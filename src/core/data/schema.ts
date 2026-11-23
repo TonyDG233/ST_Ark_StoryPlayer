@@ -24,12 +24,32 @@ export const CharacterPackSchema = z
   })
   .strict();
 
+export const EmotionNameSchema = z.enum([
+  '平静',
+  '开心',
+  '微笑',
+  '沉思',
+  '严肃',
+  '惊讶',
+  '生气',
+  '担忧',
+]);
+
+export const EmotionTagSchema = z
+  .object({
+    emotion: EmotionNameSchema,
+    confidence: z.number().min(0).max(1).optional(),
+    source: z.enum(['ai', 'human']).optional(),
+  })
+  .strict();
+
 export const CharacterEntrySchema = z
   .object({
     id: NonEmptyStringSchema,
     aliases: z.array(NonEmptyStringSchema).optional(),
     packs: z.array(CharacterPackSchema),
     faces: z.record(z.string(), CharacterFaceSchema).optional(),
+    emotionTags: z.record(NonEmptyStringSchema, EmotionTagSchema).optional(),
     source: NonEmptyStringSchema.optional(),
   })
   .strict();
@@ -134,11 +154,20 @@ export interface CharacterPack {
   readonly items: readonly string[];
 }
 
+export type EmotionName = z.infer<typeof EmotionNameSchema>;
+
+export interface EmotionTag {
+  readonly emotion: EmotionName;
+  readonly confidence?: number;
+  readonly source?: 'ai' | 'human';
+}
+
 export interface CharacterEntry {
   readonly id: string;
   readonly aliases?: readonly string[];
   readonly packs: readonly CharacterPack[];
   readonly faces?: Readonly<Record<string, CharacterFaceOffset>>;
+  readonly emotionTags?: Readonly<Record<string, EmotionTag>>;
   readonly source?: string;
 }
 

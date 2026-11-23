@@ -126,4 +126,48 @@ describe('data schema', () => {
 
     expect(() => parseCharactersFile(withContent)).toThrow(DataValidationError);
   });
+
+  const withEmotionTags = (emotionTags: unknown) => ({
+    schemaVersion: 1,
+    characters: [{ id: 'char-a', packs: [], emotionTags }],
+  });
+
+  it('characters emotionTags 合法值通过（sprite 名与 #index 键）', () => {
+    const parsed = parseCharactersFile(
+      withEmotionTags({
+        'sprite-1': { emotion: '开心', confidence: 0.85, source: 'ai' },
+        '#7': { emotion: '生气' },
+      }),
+    );
+    const tags = parsed.characters[0]?.emotionTags;
+    expect(tags?.['sprite-1']?.emotion).toBe('开心');
+    expect(tags?.['sprite-1']?.source).toBe('ai');
+    expect(tags?.['#7']?.emotion).toBe('生气');
+  });
+
+  it('characters emotionTags 非法 emotion 被拒绝', () => {
+    expect(() => parseCharactersFile(withEmotionTags({ 'sprite-1': { emotion: '暴怒' } }))).toThrow(
+      DataValidationError,
+    );
+  });
+
+  it('characters emotionTags confidence 超出 0..1 被拒绝', () => {
+    expect(() =>
+      parseCharactersFile(withEmotionTags({ 'sprite-1': { emotion: '平静', confidence: 1.5 } })),
+    ).toThrow(DataValidationError);
+    expect(() =>
+      parseCharactersFile(withEmotionTags({ 'sprite-1': { emotion: '平静', confidence: -0.1 } })),
+    ).toThrow(DataValidationError);
+  });
+
+  it('characters emotionTags 内多余字段被 strict 拒绝', () => {
+    expect(() =>
+      parseCharactersFile(withEmotionTags({ 'sprite-1': { emotion: '平静', notes: '多余字段' } })),
+    ).toThrow(DataValidationError);
+  });
+
+  it('characters 无 emotionTags 的旧数据仍通过', () => {
+    const parsed = parseCharactersFile(validCharacters);
+    expect(parsed.characters[0]?.emotionTags).toBeUndefined();
+  });
 });

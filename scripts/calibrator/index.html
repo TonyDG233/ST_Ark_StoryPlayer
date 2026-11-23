@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ARK 立绘情绪校对台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <strong>ARK 立绘情绪校对台</strong>
+        <span class="muted">只读 batches · 原子写 data/overrides</span>
+      </div>
+      <label class="zoom">
+        缩放 <output id="zoom-value">100%</output>
+        <input id="zoom" type="range" min="50" max="200" step="10" value="100" />
+      </label>
+      <span id="status" class="status">加载中…</span>
+    </header>
+
+    <main class="layout">
+      <aside class="panel left">
+        <div class="filters">
+          <label><input id="filter-low" type="checkbox" /> 仅低置信度</label>
+          <label><input id="filter-unreviewed" type="checkbox" /> 仅未校对</label>
+          <input id="filter-text" type="search" placeholder="搜索 packId / 显示名" />
+        </div>
+        <div id="pack-list" class="pack-list" role="listbox" aria-label="角色包列表"></div>
+      </aside>
+
+      <section class="panel center">
+        <div class="viewer-toolbar">
+          <span id="pack-title" class="muted">请选择左侧角色包</span>
+          <span id="pack-stats" class="muted"></span>
+        </div>
+        <div id="viewer" class="viewer">
+          <p class="empty">选择角色包后显示拼图。</p>
+        </div>
+      </section>
+
+      <aside class="panel right">
+        <div id="detail" class="detail">
+          <p class="empty">选中格子后显示 AI 情绪与先验。</p>
+        </div>
+        <div class="keys">
+          <div><kbd>1</kbd>–<kbd>8</kbd> 设置当前格情绪</div>
+          <div><kbd>↑</kbd>/<kbd>↓</kbd> 上/下一行 · <kbd>S</kbd> 保存 · <kbd>D</kbd> 下载</div>
+        </div>
+      </aside>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

@@ -1,9 +1,18 @@
 [project]
 name = "ark-storyplayer-pipeline"
 version = "0.0.0"
-description = "离线资产建表与索引管线（Phase 2 预留占位）"
+description = "离线资产建表与索引管线（M4-A：剧情统计 → data/*.json 索引）"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  "pydantic>=2",
+  "Pillow>=10",
+  "pytest>=7.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

@@ -11,7 +11,15 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  readSync,
+  statSync,
+} from 'node:fs';
 import path from 'node:path';
 
 const MEDIA_EXTENSIONS = new Set([
@@ -34,6 +42,11 @@ const ALLOWED_MEDIA_PREFIXES = ['docs/assets/', 'tests/fixtures/synthetic/'];
 const SKIPPED_PREFIXES = ['node_modules/', 'dist/'];
 const TAVERN_HELPER_DIRS = ['data/', 'docs/', 'tests/'];
 const PNG_HEAD_BYTES = 512 * 1024;
+
+const DATA_DIR = 'data';
+const DATA_MAX_BYTES = 5 * 1024 * 1024;
+const DATA_ALLOWED_EXTENSIONS = new Set(['.json', '.md']);
+const DATA_CARD_MARKERS = ['"first_mes"', '"character_book"', '"alternate_greetings"'];
 
 const PNG_TEXT_CHUNK = [Buffer.from('tEXt', 'latin1'), Buffer.from('iTXt', 'latin1')];
 const PNG_CARD_KEYWORDS = [
@@ -103,6 +116,72 @@ function collectWorkingTreePaths() {
   return paths;
 }
 
+/**
+ * 直接遍历 data/ 磁盘内容：白名单外的文件可能被 .gitignore 忽略，
+ * 单靠 git status 会漏扫，因此这里独立补齐。
+ */
+function collectDataPaths() {
+  const paths = [];
+  const walk = (directory) => {
+    let entries;
+    try {
+      entries = readdirSync(directory, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const absolute = path.join(directory, entry.name);
+      const relative = normalizePath(path.relative(process.cwd(), absolute));
+      if (entry.isDirectory()) {
+        walk(absolute);
+      } else if (entry.isFile()) {
+        paths.push(relative);
+      }
+    }
+  };
+  walk(DATA_DIR);
+  return paths;
+}
+
+function checkDataFile(relative) {
+  const fileName = path.posix.basename(relative);
+  const extension = path.posix.extname(relative).toLowerCase();
+  if (fileName === '.gitkeep') {
+    return;
+  }
+  if (!DATA_ALLOWED_EXTENSIONS.has(extension)) {
+    throw new Error(`[guard] 禁止入库: ${relative} — data/ 只允许 .json（.gitkeep/.md 例外）`);
+  }
+
+  let size;
+  try {
+    size = statSync(relative).size;
+  } catch {
+    return;
+  }
+  if (size > DATA_MAX_BYTES) {
+    throw new Error(
+      `[guard] 禁止入库: ${relative} — data/ 单文件 ${(size / 1024 / 1024).toFixed(2)} MB 超过 5 MB`,
+    );
+  }
+
+  if (extension !== '.json') {
+    return;
+  }
+  let content;
+  try {
+    content = readFileSync(relative, 'utf8');
+  } catch {
+    console.warn(`[guard] 警告：无法读取 JSON，已跳过：${relative}`);
+    return;
+  }
+  for (const marker of DATA_CARD_MARKERS) {
+    if (content.includes(marker)) {
+      throw new Error(`[guard] 禁止入库: ${relative} — data/ JSON 含角色卡字段 ${marker}`);
+    }
+  }
+}
+
 function readHeadBytes(file, maxBytes) {
   const handle = openSync(file, 'r');
   try {
@@ -163,7 +242,11 @@ function looksLikeCardJson(content, relative) {
 }
 
 function main() {
-  const candidates = new Set([...collectIndexedPaths(), ...collectWorkingTreePaths()]);
+  const candidates = new Set([
+    ...collectIndexedPaths(),
+    ...collectWorkingTreePaths(),
+    ...collectDataPaths(),
+  ]);
   const failures = new Set();
   let scanned = 0;
 
@@ -179,6 +262,14 @@ function main() {
     }
 
     const extension = path.posix.extname(relative).toLowerCase();
+
+    if (relative.startsWith(`${DATA_DIR}/`)) {
+      try {
+        checkDataFile(relative);
+      } catch (error) {
+        failures.add(error instanceof Error ? error.message : String(error));
+      }
+    }
 
     if (MEDIA_EXTENSIONS.has(extension)) {
       const allowed = ALLOWED_MEDIA_PREFIXES.some((prefix) => relative.startsWith(prefix));

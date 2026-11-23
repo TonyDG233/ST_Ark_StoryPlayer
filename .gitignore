@@ -5,6 +5,10 @@
 /data/**
 !/data/.gitkeep
 !/data/README.md
+!/data/overrides/
+!/data/overrides/**
+!/data/generated/
+!/data/generated/**
 
 # ===== 内部审计记录：不入公开仓库 =====
 /docs/reviews/

@@ -19,6 +19,8 @@
   "packageManager": "pnpm@10.18.2",
   "scripts": {
     "dev": "node scripts/build.mjs --watch",
+    "playground": "node scripts/playground/server.mjs",
+    "calibrator": "node scripts/calibrator/serve.mjs",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",

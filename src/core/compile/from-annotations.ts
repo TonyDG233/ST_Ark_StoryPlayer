@@ -37,7 +37,7 @@ export interface CompileAnnotationsResult {
   stats: { lines: number; accepted: number; rejected: number; degraded: number };
 }
 
-const EMOTIONS: ReadonlySet<string> = new Set([
+export const EMOTION_NAMES = [
   '平静',
   '开心',
   '微笑',
@@ -46,7 +46,9 @@ const EMOTIONS: ReadonlySet<string> = new Set([
   '惊讶',
   '生气',
   '担忧',
-]);
+] as const;
+
+const EMOTIONS: ReadonlySet<string> = new Set(EMOTION_NAMES);
 
 const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'background',

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ARK 剧情播放器 · 本地演练台</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2358a6ff'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/main.css" />
+  </head>
+  <body class="ark-playground">
+    <header class="pg-header">
+      <div class="pg-brand">
+        <span class="pg-brand-mark">ARK</span>
+        <span class="pg-brand-text">剧情播放器演练台</span>
+        <span class="pg-version" id="pg-version">__PLAYGROUND_VERSION__</span>
+      </div>
+      <div class="pg-hints">
+        <span><kbd>Space</kbd> 推进对白</span>
+        <span><kbd>R</kbd> 重置</span>
+        <span class="pg-muted">零框架 · 不依赖 SillyTavern · 合成资源</span>
+        <button type="button" class="pg-button pg-button-primary" id="real-case-play">
+          真实案例：阿米娅 @ 切城
+        </button>
+        <button
+          type="button"
+          class="pg-drawer-toggle"
+          id="diag-toggle"
+          aria-controls="pg-drawer"
+          aria-expanded="false"
+        >
+          诊断
+        </button>
+      </div>
+    </header>
+
+    <main class="pg-layout">
+      <aside class="pg-console" aria-label="控制台">
+        <div class="pg-tabs" role="tablist">
+          <button
+            type="button"
+            class="pg-tab is-active"
+            id="tab-dsl"
+            data-mode="dsl"
+            role="tab"
+            aria-selected="true"
+          >
+            模式 A · DSL 回放
+          </button>
+          <button
+            type="button"
+            class="pg-tab"
+            id="tab-annotations"
+            data-mode="annotations"
+            role="tab"
+            aria-selected="false"
+          >
+            模式 B · 文本 + JSONL
+          </button>
+        </div>
+
+        <section class="pg-panel pg-mode" id="mode-dsl">
+          <label class="pg-label" for="dsl-sample">合成 DSL 样本</label>
+          <select id="dsl-sample" class="pg-select"></select>
+          <label class="pg-label" for="dsl-input">DSL 文本</label>
+          <textarea id="dsl-input" class="pg-textarea pg-textarea-dsl" spellcheck="false"></textarea>
+          <div class="pg-actions">
+            <button type="button" class="pg-button pg-button-primary" id="dsl-play">
+              编译并播放
+            </button>
+            <label class="pg-check">
+              <input type="checkbox" id="pause-on-text" checked />
+              对白停顿
+            </label>
+            <label class="pg-check">
+              <input type="checkbox" id="instant" />
+              瞬时模式
+            </label>
+          </div>
+          <pre class="pg-stats" id="dsl-stats">等待编译。</pre>
+        </section>
+
+        <section class="pg-panel pg-mode" id="mode-annotations" hidden>
+          <label class="pg-label" for="ann-text">正文（人工对照；编译只消费 JSONL）</label>
+          <textarea id="ann-text" class="pg-textarea pg-textarea-text" spellcheck="false"></textarea>
+          <label class="pg-label" for="ann-jsonl">JSONL 标注</label>
+          <textarea id="ann-jsonl" class="pg-textarea pg-textarea-jsonl" spellcheck="false"></textarea>
+          <label class="pg-label" for="ann-allowed">allowedAssets（JSON 白名单）</label>
+          <textarea
+            id="ann-allowed"
+            class="pg-textarea pg-textarea-allowed"
+            spellcheck="false"
+          ></textarea>
+          <div class="pg-actions">
+            <button type="button" class="pg-button pg-button-primary" id="ann-play">
+              编译并播放
+            </button>
+            <button type="button" class="pg-button" id="ann-dirty">注入脏数据</button>
+          </div>
+          <pre class="pg-stats" id="ann-stats">等待编译。</pre>
+        </section>
+      </aside>
+
+      <section class="pg-stage-pane" aria-label="舞台">
+        <div class="pg-stage-frame" id="stage-frame">
+          <div class="stage-canvas" id="stage-canvas">
+            <div id="stage" class="pg-stage"></div>
+            <div class="stage-hotzone" id="stage-hotzone" aria-hidden="true"></div>
+            <div class="vignette" aria-hidden="true"></div>
+
+            <header class="stage-top">
+              <nav class="stage-nav" aria-label="播放器功能">
+                <button
+                  type="button"
+                  class="stage-icon"
+                  data-icon="setting"
+                  title="设置"
+                  aria-label="设置"
+                ></button>
+                <button
+                  type="button"
+                  class="stage-icon"
+                  data-icon="history"
+                  title="历史"
+                  aria-label="历史"
+                ></button>
+                <button
+                  type="button"
+                  class="stage-icon"
+                  data-icon="hide"
+                  title="纯画面"
+                  aria-label="纯画面"
+                ></button>
+                <button
+                  type="button"
+                  class="stage-icon stage-icon-status"
+                  title="状态栏"
+                  aria-label="状态栏"
+                >
+                  <svg
+                    viewBox="0 0 48 48"
+                    fill="none"
+                    stroke="#fff"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="6" y="9" width="36" height="30" rx="4" />
+                    <path d="M6 18h36" />
+                    <path d="M13 26h10M13 32h16" />
+                    <path d="M32 24l3 3 6-6" />
+                  </svg>
+                </button>
+              </nav>
+
+              <div class="stage-actions">
+                <button type="button" class="stage-prev" id="stage-prev" disabled>上一句</button>
+                <button
+                  type="button"
+                  class="stage-auto"
+                  id="stage-auto"
+                  aria-pressed="false"
+                >
+                  自动 OFF
+                </button>
+                <button
+                  type="button"
+                  class="stage-skip"
+                  id="stage-skip"
+                  title="跳过"
+                  aria-label="跳过"
+                ></button>
+              </div>
+            </header>
+
+            <button
+              type="button"
+              class="caption"
+              id="stage-caption"
+              aria-label="推进对白"
+            >
+              <span class="speaker" id="stage-speaker" data-narrator=""></span>
+              <span class="text" id="stage-text"></span>
+              <span class="advance" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div class="pg-stage-bar">
+          <span class="pg-stage-status" id="stage-status">idle</span>
+          <span class="pg-muted">点击舞台或按 Space 可放行对白 / 阻塞层</span>
+        </div>
+      </section>
+    </main>
+
+    <div class="pg-drawer-backdrop" id="pg-drawer-backdrop" hidden></div>
+    <aside class="pg-drawer" id="pg-drawer" aria-label="诊断" aria-hidden="true">
+      <div class="pg-drawer-head">
+        <h2 class="pg-diag-title">诊断</h2>
+        <button type="button" class="pg-drawer-close" id="diag-close">收起</button>
+      </div>
+      <div class="pg-drawer-body">
+        <div class="pg-diag-block">
+          <h3>状态</h3>
+          <pre id="diag-status" class="pg-diag-pre">idle</pre>
+        </div>
+        <div class="pg-diag-block">
+          <h3>warnings</h3>
+          <ul id="diag-warnings" class="pg-diag-list">
+            <li class="pg-muted">（无）</li>
+          </ul>
+        </div>
+        <div class="pg-diag-block">
+          <h3>degraded</h3>
+          <pre id="diag-degraded" class="pg-diag-pre">0</pre>
+        </div>
+        <div class="pg-diag-block">
+          <h3>repairHint</h3>
+          <pre id="diag-repair" class="pg-diag-pre">（无）</pre>
+        </div>
+        <div class="pg-diag-block">
+          <h3>capability</h3>
+          <pre id="diag-capability" class="pg-diag-pre">unknown</pre>
+        </div>
+      </div>
+    </aside>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
