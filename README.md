@@ -11,7 +11,11 @@ SillyTavern 零侵入《明日方舟》视觉小说剧情播放器插件——**
 
 ## 当前阶段状态
 
-**Phase 1：工程骨架**。业务渲染与播放逻辑尚未实现，仅提供可运行的构建、类型、测试与角色卡 CLI。
+**M0–M3 已提交**：Phase 1 骨架（`e1cf6f2`）、Phase 2 调研/蓝图（`64026d9`）、M0 契约 + M1 纯逻辑（`98ff5c7`）、M2 双模编译层 + M3 原生渲染内核（`67f0684`）。
+
+**M4 已完成待提交**：离线数据管线（`story_stats` / `build_index` / `verify_index` / `convert_webp`）、256px 拼图与本地校对台（`scripts/calibrator/`）、本地演练台（`scripts/playground/`，含真实案例 阿米娅@切尔诺伯格）。
+
+**M5–M7 未开始**：M5 酒馆装配与双层持久化、M6 目标卡映射、M7 在线按需。正式产品 UI 仍待前端阶段落地。
 
 ```powershell
 pnpm install     # 安装依赖

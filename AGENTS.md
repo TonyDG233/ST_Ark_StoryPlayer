@@ -9,7 +9,7 @@ SillyTavern 零侵入《明日方舟》视觉小说剧情播放器：剧情以�
 - **绝不修改**角色卡的开场白、正文、世界书、正则脚本或主模型预设。
 - **绝不劫持**酒馆原生生成链路：不替换 `Generate` 行为，不拦截消息事件，不伪造事件。
 - 播放器只消费消息文本里的确定性标注；对宿主状态 **100% 只读**。
-- 存储分层：`extension_settings` 只存轻量配置（< 8 KB）；按聊天/楼层的标注缓存、草稿、人工舞台修正一律存 IndexedDB（`chatIdentity + storyHash`），支持导出/导入与一键清除。
+- 存储分层：`extension_settings` 只存轻量配置（< 8 KB）与 `TavernFileBackend` 的文件指针（`chatHash → filename`）；按聊天/楼层的标注缓存、草稿、人工舞台修正存 IndexedDB（`chatIdentity + storyHash`，热缓存），硬盘真源由 `TavernFileBackend` 通过酒馆原生 `/api/files` 以 COW 落盘（详见 ADR-004 R1），支持导出/导入与一键清除。
 - `feature-detect` 优先：宿主接口缺失时降级为只读或静态展示，不允许抛错卡死扩展。
 
 ## 目录职责
@@ -42,6 +42,13 @@ pnpm build        # esbuild 双产物，应出现 [ark] verify ok
 - `pnpm check` 内部顺序为 Biome → `tsc --noEmit` → 资产守卫；CI 与本地都以它为准。
 - 修改构建脚本后额外确认 `dist/index.js`、`dist/style.css`、`dist/manifest.json`、`dist/tavernhelper/index.js` 均生成。
 - 任何门禁失败先修根因，不要用跳过检查、放宽 `tsconfig` 或注释测试的方式过关。
+
+## 浏览器与端到端测试红线（硬约束）
+
+- 本机已设置 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`。**严禁**任何子 Agent、脚本或任务命令执行 `playwright install`，或下载任何浏览器内核/驱动。
+- 后续引入 `@playwright/test` 时，统一跟随**单版本最新 Chromium**；**严禁安装 Firefox/WebKit**；升级后清理 0 引用的旧目录；**禁止硬编码本机绝对路径**；当前阶段禁止自动下载内核。
+- 本机 `ms-playwright` 下的历史内核不归本仓库管理：不得自动删除，也不得新增。
+- 本地 UI 验收优先用现有 MCP 会话或演练台截图，不为此引入仓库级浏览器依赖。
 
 ## 资产零泄露红线
 

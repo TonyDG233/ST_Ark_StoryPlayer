@@ -1,13 +1,15 @@
 # ARCHITECTURE_BLUEPRINT — Phase 3 实施蓝图
 
 > 依据：`docs/RESEARCH_PRTS_AND_AVG.md`、`docs/ASSET_PIPELINE_SPEC.md`、`docs/MIGRATION_PLAN_039.md`、`docs/RESEARCH_TARGET_CARD.md`，以及审计 `docs/reviews/REV-PHASE2-RESEARCH.md`（R2 修订后）。
-> 本文件只定义架构与里程碑，**不含任何官方剧情/世界书正文**。Phase 3 编码尚未开始。
+> 本文件只定义架构与里程碑，**不含任何官方剧情/世界书正文**。
+>
+> **当前进度（2026-11-23）**：已提交 `e1cf6f2`（Phase 1 骨架）、`64026d9`（Phase 2 调研/蓝图）、`98ff5c7`（M0 契约 + M1 纯逻辑）、`67f0684`（M2 编译层 + M3 渲染内核）；已完成但未提交 M4 离线管线（`story_stats` / `build_index` / `verify_index` / `convert_webp`）、256px 拼图与本地校对台（`scripts/calibrator/`）、演练台 `scripts/playground/`（含真实案例 阿米娅@切尔诺伯格）。**M5（酒馆装配）、M6（目标卡映射）、M7（在线按需）尚未开始**；下文里程碑中未完成项即待办清单。
 
 ---
 
 ## 0. 一句话架构
 
-**一个只读的「双模演出引擎」**：内核是一套与来源无关的演出指令 IR；两个前端共用它——① 原版 AVG 脚本回放（用于保真验证），② 酒馆 AI 正文 + 旁路 JSONL 标注实时编译（用于实际播放）；资源侧走「本地 WebP 精简包优先 → PRTS 在线增量兜底 → 分级占位」三级链路。
+**一个只读的「双模演出引擎」**：内核是一套与来源无关的演出指令 IR；两个前端共用它——① 原版 AVG 脚本回放（用于保真验证），② 酒馆 AI 正文 + 旁路 JSONL 标注实时编译（用于实际播放）；资源侧走「浏览器缓存 → PRTS 在线按需 → 分级占位」三级链路，本地 WebP 包/镜像源仅为可选覆盖层（ADR-002）。
 
 ---
 
@@ -21,7 +23,7 @@
 6. **prts-widgets 可复用（MIT）**：`src/widgets/StoryPlayer/engine/**` 的 parser/路由/缓动/图层语义可并入 GPL-3.0，须保留 MIT 声明；其 `assets/**`、`clips.json`、`interludeTemplates.ts` 属官方素材派生，**禁止复制**。
 7. **0.3.9 只能「语义重写」**：基线 20 个文件无任何许可证/版权头，且会写 `message.extra` / `chat_metadata` / `swipe_info`，与本项目零侵入铁律直接冲突。可移植的是**行为不变式**，不是代码。
 8. **目标卡可只读适配**：`data.extensions.story_stage` 7 键给出 84 组异格互斥（83 组恰好单开）与 62 套开局配置；稳定键是 `comment`（`uid` 每次导入重发，绝不可持久化）。
-9. **目标卡自带脚本必须「不调用」**：其 **2 个酒馆助手脚本**会改世界书开关、整库替换、改 swipe、自动 `generate`；另有 **5 个正则脚本**（`extensions.regex_scripts`，字段 `scriptName`）只做展示/提示词清洗，同样绝不触发或改写。我们只在其存在时识别并**绕开**，绝不触发。
+9. **目标卡与开局脚本属于用户自己的项目**：卡内 **2 个酒馆助手脚本**与 **5 个正则脚本**（`extensions.regex_scripts`，字段 `scriptName`）由用户维护，分别负责世界书开关、开局配置与提示词清洗。播放器与它们**职责隔离**：只读消费世界书与消息、做状态防抖，不调用也不改写其行为，避免互踩。
 10. **先用 DOM/CSS 就够**：15 条 MVP 原语在 60fps 预算内用 CSS transform/opacity + 少量 Canvas 可实现；PixiJS 只在第二阶段 `focusout`/`curtain.grad`/粒子立项后再评估。
 
 ---
@@ -120,8 +122,10 @@ IndexedDB 不可用（隐私模式/配额不足）时降级为内存态并提示
 聊天消息正文 ──► core/parse-story(旁路区块) ──► 正文流
 旁路 JSONL  ──► core/annotation(白名单/顺序) ──► compile/from-annotations ──► IR ──► app/session ──► ui
                                                                                   ▲
-本地索引 data/*.json ──► adapters/assets(本地包→缓存→在线→占位) ─────────────────┘
+data/*.json 索引 ──► adapters/assets(缓存 → PRTS 在线 → 占位；本地包为可选覆盖层) ─┘
 ```
+
+**持久化后端**：`TavernFileBackend` 直连酒馆原生 `/api/files`，作为跨端硬盘真源（COW 写入，详见 ADR-004 R1）；IndexedDB 只做本机热缓存。二者关系见 §7.2 的「持久化双后端」。
 
 关键数据流（Replay 模式，仅本地）：
 ```
@@ -232,6 +236,10 @@ export interface StageScript {
 ```
 规则：IR 只描述「要发生什么」，不含资源绝对路径与 URL；资源解析在渲染层由 `AssetResolver` 完成。
 
+**舞台与寻址边界**
+- **站位**：按方舟真实站位，`position/charPos/x/y/scale` 映射到 **1280×720** 舞台（单人居中 `x=640`；双人 `400/880`；三人 `320/640/960`），立绘**底边锚定**同一基线；焦点压暗用 `brightness`。四等分槽位**不是布局约束**，仅作为无坐标输入时的兜底落位。
+- **寻址**：IR 只带逻辑 ID（角色包 / 背景 / BGM / 表情键）；`AssetResolver` 负责逻辑 ID → 本地文件路径或在线 URL；解析失败按 §6.6 四级回退（`full → partial → static → none`）。
+
 ### 6.3 编译管线 A：原版 DSL → IR（保真验证）
 - 输入：`1_stories/*.txt`（方括号 DSL，`[Cmd(arg=value)]` + 同行对白）。
 - 步骤：词法切分 → 指令名大小写折叠 → 官方笔误修正（`blok`→`block`、`nameage`→`name`）→ 语义映射到 26 条原语 → IR。
@@ -272,6 +280,7 @@ export interface StageScript {
 
 实现要点：
 - 立绘容器固定 1024×1024 逻辑坐标，`transform: translate3d/scale` 合成到独立层。
+- 落位按真实站位映射（见 §6.2）：`position/charPos/x/y/scale` → 1280×720，底边锚定；四等分槽位只作无坐标兜底，避免位移跳动。
 - 震屏作用于容器父层，单 Canvas 覆盖层叠加闪白/滤镜，避免全树重排。
 - 转场用双层 crossfade，禁止 `display:none` 抖动。
 
@@ -352,7 +361,7 @@ final：extractJsonObject → 白名单裁剪 → 空则 skip（不注入、纯�
 | `3_ui_and_specs` 其余 7 张规格表 | 379/402 组 UI 参数 | 对话框/幕布/特效参数 | 参数试错 |
 | `0_demo_player/demo/avg-player.js` 377 行 | Hermite 求值、指令解析、双段 BGM、实测常量 | 作为**行为参照**重写缓动与 BGM 切换 | 参数逆向 |
 | `1_stories` 5,614 剧本 | 指令语料 | 生成 IR golden 用例 + 统计映射 | 语料采集 |
-| `-alpha` 独立通道 1,049 包 | 透明遮罩 | 换脸合成 | 抠图 |
+| `-alpha` 独立通道 1,049 包 | 透明遮罩 | 仅在 Python 生成**可选 WebP 包**时离线合成为 RGBA；在线直连主干不依赖它 | 抠图 |
 
 ### 7.2 0.3.9 模块落位（行为保真）
 | 基线 | 目标 | 策略 | 单测 |
@@ -373,6 +382,13 @@ final：extractJsonObject → 白名单裁剪 → 空则 skip（不注入、纯�
 | `annotation-client.mjs` | `src/core/net/connection.ts` + `adapters/st/chat-completions.ts` | 重构 | 8 |
 | `app.mjs` | `src/app/{mount,session}.ts` + `src/ui/{stage,dialogue-pager,panels}.ts` | 重写 | 12 |
 | `style.css` | `src/ui/style.css`（命名空间 + token） | 重写 | 2 |
+
+**持久化双后端（ADR-004 R1）**
+- **热缓存层**：IndexedDB + `navigator.storage.persist()`，毫秒级读取、离线兜底。
+- **硬盘真源层 `TavernFileBackend`**：直连酒馆原生 `/api/files`，按聊天一键落盘，跨端可读。
+- **写入走 COW**：上传新文件 → 校验字节/schema/hash → 更新 `extension_settings['ark-story-player'].filePointers[chatHash]` 指针 → 删除旧文件；文件名版本化 `ark_stage_<chatHash>_<seq>_<ts>.json`。
+- **指针体积**：`chatHash → filename` 单条约 60–80 字节，设置项总量 **< 8 KB**，超出只保留最近 N 个指针。
+- **一致性**：启动/切聊天先读 IDB；缺失或 `storyHash` 不匹配才按指针回读文件并校验；校验失败只丢指针、**不删文件**。
 
 **5 条不可让步的不变式**
 1. `spans` 拼回必须逐字符等于原文（跨所有轨道）。
@@ -413,17 +429,20 @@ final：extractJsonObject → 白名单裁剪 → 空则 skip（不注入、纯�
 
 **铁律**：严禁抓取或复用任何第三方个人图床的打标数据；全部来源限于本地 `reference/game_assets` 与自建 VLM 批标。
 
-1. **第 1 层：零成本剧情统计**（`scripts/python/story-stats`）
+1. **第 1 层：零成本剧情统计**（`scripts/python/story_stats.py`）
    - 从 5,614 个剧本统计：角色高频默认图、异格归属、差分台词的情绪先验、背景/BGM 与章节/关键词共现。
    - 输出仅统计值（计数、频率、Top-K），**不含正文**。
-2. **第 2 层：拼图式 VLM 批标**（`scripts/python/tag_contact_sheets.py`）
-   - 用 `char_sprite_hubs.json` 的 `faceSize` 框（缺失则头部区域）为单角色拼带编号的面部九宫格；背景按 4×4 缩略图拼板。
-   - **1 包 1 请求**，固定 8 项情绪枚举 + 客观外观 + 置信度；支持断点续传（已完成包记录哈希，跳过）。
-   - 结果写 `data/generated/tags/{packId}.json`（可重建、可删）。
+2. **第 2 层：VLM 高分辨率粗筛旁路（不产出情绪结论）**
+   - **已停用**：`256px` 全身拼图 + VLM 8 情绪试标（试标 80 格平均置信度 **0.457**，45/80 低于 0.5）在方舟表情差分素材上不成立；相关产物仅保留为管线测试数据，**不进入正式索引**。
+   - 表情映射主干改为「官方 `expression` 标识 + 剧本文本先验」两条确定性路径，可脚本统计复现。
+   - VLM 仅作**高分辨率**粗筛旁路（外观 / 遮挡 / 非人脸判定），用于挑样本与剔除坏图，**不产出情绪标签**。
+   - 需要批标时仍走**高分辨率**单包请求与断点续传；拼图、清单与结果只写 `reference/tagging_work/`（可重建、可删、不入库）。
+   - **`-alpha` 蒙版**：本地 1,049 个 `-alpha` 独立通道仅在 Python 生成**可选 WebP 包**时离线合成为 RGBA；**在线直连主干不依赖它**。
 3. **第 3 层：补丁隔离 + 本地校对**（`data/overrides/*.json` + `scripts/calibrator/`）
    - 合并顺序恒为 `自动生成基准 + overrides 覆盖`；重跑脚本**绝不覆盖**人工成果。
-   - 校对页仅本地开发用（Vite/静态服务），**绝不打进 `dist/`**；按剧情出场热度倒序，支持键盘快捷键。
-   - `overrides` 文件带 `source: 'human'` 与时间戳，便于审计。
+   - 情绪落点：AI 初标按 `batch_manifest.json` 的 `index → sprite` 映射写入 `characters.json` 的 `emotionTags`，人工 overrides 在同一 `packId + sprite` 上逐键覆盖并标 `source: 'human'`。
+   - 校对页仅本地开发用（`scripts/calibrator/serve.mjs`，Node 内置 `http` 静态服务，非 Vite），**绝不打进 `dist/`**；按剧情出场热度倒序，支持键盘快捷键。
+   - `overrides` 只存情绪与置信度（带 `source: 'human'` 与时间戳，便于审计），不存 AI 外观描述。
 
 ---
 
@@ -432,7 +451,7 @@ final：extractJsonObject → 白名单裁剪 → 空则 skip（不注入、纯�
 ### 8.1 `data/` 文件
 | 文件 | 内容 | 关键字段 |
 | --- | --- | --- |
-| `characters.json` | 角色 → 立绘包/差分/表情表 | `id, aliases?, packs[{packId, items[]}], faces{b?, e?}?, source?` |
+| `characters.json` | 角色 → 立绘包/差分/表情表 | `id, aliases?, packs[{packId, items[]}], faces{b?, e?}?, emotionTags{sprite: {emotion, confidence?, source?}}?, source?` |
 | `backgrounds.json` | 背景 → 文件/尺寸 | `id, path, width?, height?, source?` |
 | `audio.json` | BGM/SFX → 容器与循环点 | `key, container?, pathId?, intro?, loop?, durationMs?` |
 | `stories.json` | 剧本 → 章节/活动/角色出场统计 | `id, title?, chapter?, actors[], backgrounds[], bgms[], unmappedOps?` |
@@ -454,23 +473,29 @@ final：extractJsonObject → 白名单裁剪 → 空则 skip（不注入、纯�
 
 ---
 
-## 9. 目标卡只读适配
+## 9. 目标卡与自有开局脚本的职责隔离
+
+**归属**：目标卡、约 **1,062 条世界书**与**开局界面脚本**都是**用户自己的项目**（用户自行维护的卡与脚本），不是第三方黑盒，也不在「必须规避」之列。
+
+**定位**：**职责隔离**——播放器只读消费世界书与消息，做状态防抖；开局脚本继续负责开局/世界书开关/提示词清洗。双方各自工作，不互踩。
 
 - **结构**：`data.extensions.story_stage`（`format: "ark-v1"`，7 键：`assetRoot`、`scenarios`、`portraits`、`portraitNamesByOpening`、`figures`、`faces`、`format`）。
 - **异格识别**（只读）：读世界书快照 `entries[].extensions.group`（198 条 / 84 组）→ 恰好 1 个 `enabled` = HIGH；0 个 → 文本佐证 = MEDIUM；多开/无组 → LOW（UI 显示「形态未知」）。
 - **稳定键**：`comment`（NFKC + trim）；`id` 仅卡内；`uid` 不可持久化。
 - **开局映射**：`scenarios` 以 `swipe_id` 1..62 为键，350 条引用 100% 命中；swipe 0 视为启动菜单。
 - **缺陷接受度**：`faces` 仅 192/602 立绘有表情表（缺失 68.1%）、`defaults` 11.6% 空值 → 一律走 §6.6。
-- **雷区（禁止调用）**：`updateWorldbookWith`、`deleteWorldbook`/`createWorldbook`/`replaceWorldbook`、`rebindCharWorldbooks`、`convertCharacterBook`、`setChatMessages`、`createChatMessages`、`generate`、改写 `chat_completion_prompt_ready`、写变量面板。
+- **写入边界（由用户脚本负责，播放器不主动调用）**：`updateWorldbookWith`、`deleteWorldbook`/`createWorldbook`/`replaceWorldbook`、`rebindCharWorldbooks`、`convertCharacterBook`、`setChatMessages`、`createChatMessages`、`generate`、改写 `chat_completion_prompt_ready`、写变量面板。播放器只读取这些动作产生的结果，不回写、不覆盖。
 - **接口草案**（`src/adapters`）：`WorldbookSnapshotReader.read(name)`、`StageExtensionReader.read(character)`、`ScenarioResolver.resolve(swipeId)`、`FormResolver.resolve(snapshot)`（返回 `{formId, confidence}`）。
 
 ---
 
 ## 10. Phase 3 目标目录树
 
+### 10.1 目录树
+
 ```
 src/
-├─ app/            # 组合根（ADR-001）：session / annotation-runner / replay-session
+├─ app/            # 组合根（ADR-001）：session / annotation-runner / replay-session / mount（宿主挂载壳）
 ├─ core/
 │  ├─ story/       # parse-story（原版 DSL）
 │  ├─ ir/          # schema + validate + migrations
@@ -483,23 +508,51 @@ src/
 │  ├─ player/      # avatar
 │  ├─ persist/     # record / draft
 │  ├─ net/         # connection（旁路客户端契约）
-│  ├─ assets/      # 资源解析决策（本地→缓存→在线→占位）
+│  ├─ assets/      # 资源解析决策（缓存 → 在线 → 占位；本地包为可选覆盖层）
 │  └─ annotation/  # 已有切片校验
 ├─ adapters/
 │  ├─ st/          # chat-messages / worldbook-snapshot / events / settings / persona / chat-nodes
 │  ├─ assets/      # local-pack / prts-online / cache
 │  └─ card/        # png-card-reader（已有）
-├─ ui/             # stage-renderer / sprites / camera / transitions / audio / dialogue-pager / panels
+├─ ui/             # 正式 AVG 皮肤：stage-renderer / sprites / camera / transitions / audio / dialogue-pager
+│  ├─ panels/      # Backlog / 人工舞台修正浮层 / 扩展设置抽屉
+│  └─ mount.ts     # 当前挂载点；前端阶段迁至 src/app/mount.ts
 ├─ types/          # domain / st-host / vendor
 └─ index.ts
 scripts/python/    # build-index / convert-webp / story-stats / verify-index
+scripts/playground/ # 本地开发薄壳（无正式皮肤实现）
 ```
+
+> 注：当前 `src/ui/mount.ts` 将在前端阶段迁至 `src/app/mount.ts`（组合根职责，ADR-001）。
+
+### 10.2 正式产品 UI 架构与 `playground` 边界
+
+**正式 UI 全部在 `src/ui/` + `src/app/mount.ts` + `src/index.ts`**，构建进 `dist/index.js` 与 `dist/style.css`。`scripts/playground/` 只是本地开发薄壳，**严禁**持有私有 AVG 皮肤 / HUD / 对白栏实现；后续必须把演练台已复刻的皮肤回收到 `src/ui/`。
+
+三层交付：
+1. **AVG 演出皮肤层**（`src/ui/`）：酒馆与演练台共用同一套舞台、HUD、对白栏与转场。
+2. **酒馆宿主挂载壳**（`src/app/mount.ts`）：独立命名空间根容器，一键展开/收起沉浸舞台，**零侵入不改聊天 DOM**。
+3. **控制与配置面板层**（`src/ui/panels/`）：Backlog、人工舞台修正浮层、扩展设置抽屉。
+
+边界：演练台只做「装配最小 IR → 渲染」的验证脚手架，不得演化为第二套产品实现；皮肤一旦在演练台验证通过，即回收进 `src/ui/` 并由 `pnpm playground` 复用同一模块。
 
 ---
 
 ## 11. Phase 3 里程碑（TDD）
 
-> 每个里程碑的「完成」定义：五条门禁全绿（typecheck / test / check / guard / build）+ 列出的测试全部通过 + 对应文档更新。**不写业务代码的里程碑也要有可执行断言。**
+> 每个里程碑的「完成」定义：必须交出一条**可验收竖切**（真实输入 → 真实输出 → 可点 / 可看），前端以**真实浏览器 + 真实素材实拍截图**为唯一验收线，**不得以单测数量替代画面**；同时五条门禁全绿（typecheck / test / check / guard / build）+ 对应文档更新。不写业务代码的里程碑也要有可执行断言。
+
+**跨层欠账落位（来自 `docs/reviews/` 反思报告）**
+
+| 欠账 | 落位 |
+| --- | --- |
+| 站位映射（`position/charPos/x/y/scale` → 1280×720，底边锚定） | M3 补齐渲染契约；M5a 真实舞台实拍验收 |
+| RGB 与 `[alpha]` 配对 | M5a 立绘落位；M7 可选 WebP 包离线合成 RGBA |
+| 地点词 → 背景 id | M6 场景上下文推断 |
+| 官方 `expression` → 差分 id | M4 已产出表达式索引；M6 表情映射接入渲染 |
+| 真实素材解析（真实剧本 / 1,814 包） | M5a 实拍验收；M5 宿主资源适配 |
+| AI 标签真正影响渲染 | M5a（索引 → 渲染链路）；M6 |
+| 酒馆装配从未开始 | M5 |
 
 ### M0 契约与骨架（1–2 天）
 - ADR-001 落地：建 `src/app/`、更新 `AGENTS.md` 目录表。
@@ -521,30 +574,40 @@ scripts/python/    # build-index / convert-webp / story-stats / verify-index
 
 ### M3 渲染内核 MVP（6–7 天）
 - 15 原语 + 四通道回退 + 音频双模式 + 震屏/缩放/淡入淡出/`screen.flash`（含 `color` 与 `durationMs`）+ CSS 氛围层（尊重 `prefers-reduced-motion`）。
-- 立绘：4 槽位 + 槽位记忆防瞬移 + 聚焦压暗；有坐标走可见 Canvas 合成（**禁 `getImageData`/`toDataURL`/`toBlob`**），无坐标走 `<img>` 整图。
+- 立绘：按方舟真实站位（`position/charPos/x/y/scale` → 1280×720，底边锚定）+ 槽位记忆防瞬移 + 焦点压暗（`brightness`）；有坐标走可见 Canvas 合成（**禁 `getImageData`/`toDataURL`/`toBlob`**），无坐标走 `<img>` 整图。
 - happy-dom 结构测试 + 手动 60fps 预算记录。
 - 验收：≥ 30 个测试；四级回退每行至少 1 例；`src/ui` 不直接引用宿主全局；资源全部经 `AssetResolver` 注入。
 
 ### M4 离线数据管线（Python，5–6 天）
 - 第 1 层：`story-stats`（角色高频图/异格/情绪先验/背景与 BGM 共现，口径固定）。
-- 第 2 层：`tag_contact_sheets.py`（九宫格/4×4 拼板、1 包 1 请求、8 项情绪枚举、断点续传）+ `build-index`（4 个 data 文件）+ `convert-webp`（q80/q90）。
+- 第 2 层：`build-index`（4 个 `data/` 文件）+ `verify_index`（schema/计数校验）+ `convert-webp`（q80/q90，**可选**：离线合成 `-alpha` 为 RGBA）；表情主干为「官方 `expression` + 剧本文本先验」。
 - 第 3 层：`data/overrides/*.json` 补丁隔离（自动基准 + overrides 覆盖）+ `scripts/calibrator/` 本地校对页（不打进 `dist/`）。
-- 验收：pytest ≥ 20；输出幂等（二次运行哈希一致）；重跑不覆盖 overrides；VLM 批标可断点续传。
+- 验收：pytest 72 passed；输出幂等（二次运行哈希一致）；重跑不覆盖 overrides；256px VLM 拼图仅保留为管线测试数据。
+
+### M5a 完整 AVG 前端皮肤与酒馆 UI（主干交付，3–5 天）
+- ① `src/ui/` 的 AVG 皮肤：无边框舞台、顶部极简 HUD、底部黑渐变对白栏。
+- ② 酒馆宿主挂载壳 `src/app/mount.ts`：独立命名空间根容器、一键展开/收起沉浸舞台、不改聊天 DOM。
+- ③ `src/ui/panels/`：Backlog / 人工舞台修正浮层 / 扩展设置抽屉。
+- 把演练台已复刻的皮肤回收到 `src/ui/`，演练台只保留装配薄壳。
+- 验收：真实浏览器 + 真实素材实拍截图（阿米娅@切尔诺伯格 等真实案例）为唯一验收线；站位、底边基线、HUD 与对白栏均以截图比对。
 
 ### M5 酒馆适配 + 双层持久化（5–6 天）
 - 只读消息、世界书快照、事件订阅（只监听）；`extension_settings` 仅轻量配置（含 `filePointers`）。
 - 持久化：IndexedDB 热缓存 + `TavernFileBackend` 硬盘真源（COW：写→校验→指针→删旧；按聊天串行队列；指针 404/校验失败只丢指针不删文件）。
 - 酒馆助手文件 API feature-detect（≥4.12）；不可用时直调原生 `/api/files/upload|delete` 与 `GET /user/files/<name>`，带 `X-CSRF-Token`。
 - 生态只读适配：shujuku 探测器（未安装 `null`）、外部记忆快照并入 `query_context`；严格不写其数据。
-- 验收：≥ 25 个测试；宿主接口缺失/IndexedDB 不可用/文件后端失败均降级且不写宿主状态。
+- 补齐欠账：酒馆装配（宿主挂载壳接入真实酒馆）、真实素材解析、AI 标签经索引进入渲染。
+- 验收：≥ 25 个测试；宿主接口缺失/IndexedDB 不可用/文件后端失败均降级且不写宿主状态；真实酒馆内截图可点可看。
 
 ### M6 目标卡适配（3–4 天）
 - `story_stage` 读取、异格解析（HIGH/MEDIUM/LOW）、开局 swipe 映射、场景上下文推断。
-- 验收：≥ 15 个测试；1062 条快照解析 < 50ms（缓存）；84 组判定与卡内注解一致。
+- 补齐欠账：地点词 → 背景 id；官方 `expression` → 差分 id（接入渲染）。
+- 验收：≥ 15 个测试；1062 条快照解析 < 50ms（缓存）；84 组判定与卡内注解一致；真实卡截图验收。
 
 ### M7 在线按需（3–4 天，默认主路径）
 - 默认在线：版本检查、条件请求、按需取图/音频、Cache Storage、**逐资源 CORS 能力探测**、速率限制（≤2 req/s、并发 ≤4）、一键纯离线开关。
-- 可选覆盖层：用户配置本地 WebP 包/镜像源时优先；配置失效时静默回落在线。
+- 可选覆盖层：用户配置本地 WebP 包/镜像源时优先；配置失效时静默回落在线；`-alpha` 仅在生成可选 WebP 包时离线合成，在线主干不依赖。
+- 补齐欠账：`-alpha` 配对产物可用、真实在线素材实拍。
 - 验收：≥ 10 个测试（全部打桩，不真联网）；断网时 0 报错；CORS 受限时自动走元素直连且不重载已显示资源。
 
 ### M8 回归与发布（3–4 天）
@@ -553,7 +616,13 @@ scripts/python/    # build-index / convert-webp / story-stats / verify-index
 - 打包：`dist/` 三件套 + 体积预算；README/AGENTS 更新；版本号 0.2.0。
 - 验收：≥ 15 个测试（harness 与打包断言，含 20 个黄金 IR 快照）+ 五门禁 + 端到端手动清单。
 
-**总计约 30–42 个工作日；M0–M8 测试下限合计 208（M0 8 / M1 40 / M2 45 / M3 30 / M4 20 / M5 25 / M6 15 / M7 10 / M8 15）。**
+**浏览器与 e2e 红线（硬约束）**
+- 本机已设 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`；**严禁**任何子 Agent、脚本或 CI 步骤执行 `playwright install` 或下载浏览器内核。
+- M5 之后引入 `@playwright/test` 时，统一跟随**单版本最新 Chromium**；**严禁安装 Firefox/WebKit**；升级后清理 0 引用的旧目录；**禁止硬编码本机绝对路径**；当前阶段禁止自动下载内核。
+- 本机 `ms-playwright` 历史内核由用户自行清理；工具链不得自动删除或新增。
+- 当前阶段（Checkpoint 5 之前）只做 MCP 人工验收，`pnpm test:e2e` 推迟到 M5 装配稳定后。
+
+**总计约 33–47 个工作日；M0–M8 测试下限合计 208（M0 8 / M1 40 / M2 45 / M3 30 / M4 20 / M5 25 / M6 15 / M7 10 / M8 15），另 Python pytest 当前 72 passed。**
 
 ---
 
@@ -627,6 +696,6 @@ scripts/python/    # build-index / convert-webp / story-stats / verify-index
 | 音频 | 1,325 文件 / 724 MiB WAV；intro 99 / loop 154 | ASSET §6 |
 | PRTS 最小索引 | ≈3.6 MB（压缩 <0.6 MB） | RESEARCH §6 |
 | 统一原语 | 26 条（MVP 15） | RESEARCH §7 |
-| 目标卡 | 1062 条目 / 84 异格组 / 62 开局 / 2 酒馆助手脚本 + 5 正则脚本 | TARGET §2-§5 |
+| 用户目标卡（自有项目） | 1062 条目 / 84 异格组 / 62 开局 / 2 酒馆助手脚本 + 5 正则脚本 | TARGET §2-§5 |
 | 目标卡表情缺失 | 410/602（68.1%） | TARGET §6 |
 | 0.3.9 模块 | 20 文件 / 22 处硬编码 / 5 条不变式 | MIGRATION §3-§6 |
