@@ -1,0 +1,186 @@
+// @vitest-environment happy-dom
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  AssetLoadError,
+  AssetLoader,
+  type AssetResolver,
+  domainOf,
+} from '../../src/ui/asset-loader';
+
+function createResolver(map: Record<string, string | null>): AssetResolver {
+  return {
+    resolve: (logicalId) => map[logicalId] ?? null,
+  };
+}
+
+function captureImages(): HTMLImageElement[] {
+  const images: HTMLImageElement[] = [];
+  const original = document.createElement.bind(document);
+  vi.spyOn(document, 'createElement').mockImplementation(((
+    tagName: string,
+    options?: ElementCreationOptions,
+  ) => {
+    const element = options === undefined ? original(tagName) : original(tagName, options);
+    if (tagName.toLowerCase() === 'img') {
+      images.push(element as HTMLImageElement);
+    }
+    return element;
+  }) as typeof document.createElement);
+  return images;
+}
+
+describe('AssetLoader', () => {
+  beforeEach(() => {
+    document.body.replaceChildren();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('图片元素直连：只设置 src 与 decoding，不附加跨域属性', async () => {
+    const images = captureImages();
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: createResolver({ hero: 'https://cdn.test/hero.png' }),
+    });
+
+    const pending = loader.loadImage('hero', 'portrait');
+    expect(images).toHaveLength(1);
+    const image = images[0];
+    expect(image).toBeDefined();
+    if (image === undefined) {
+      return;
+    }
+    expect(image.decoding).toBe('async');
+    expect(image.getAttribute('crossorigin')).toBeNull();
+    expect(image.getAttribute('referrerpolicy')).toBeNull();
+    expect(image.src).toBe('https://cdn.test/hero.png');
+
+    image.dispatchEvent(new Event('load'));
+    await expect(pending).resolves.toBe(image);
+  });
+
+  it('resolver 返回 null 时立即以 unresolved 拒绝，且不创建元素', async () => {
+    const images = captureImages();
+    const loader = new AssetLoader({ doc: document, resolver: createResolver({}) });
+
+    const pending = loader.loadImage('missing', 'background');
+    await expect(pending).rejects.toBeInstanceOf(AssetLoadError);
+    await expect(pending).rejects.toMatchObject({
+      logicalId: 'missing',
+      kind: 'background',
+      url: null,
+      reason: 'unresolved',
+    });
+    expect(images).toHaveLength(0);
+  });
+
+  it('图片加载错误以 load 原因拒绝并携带 URL', async () => {
+    const images = captureImages();
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: createResolver({ bg: 'https://cdn.test/bg.png' }),
+    });
+
+    const pending = loader.loadImage('bg', 'background');
+    const image = images[0];
+    expect(image).toBeDefined();
+    image?.dispatchEvent(new Event('error'));
+    await expect(pending).rejects.toMatchObject({
+      logicalId: 'bg',
+      kind: 'background',
+      url: 'https://cdn.test/bg.png',
+      reason: 'load',
+    });
+  });
+
+  it('能力探测按域名记忆：同域两张图只探测一次', async () => {
+    const images = captureImages();
+    const probe = vi.fn(async () => 'ok' as const);
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: createResolver({
+        a: 'https://cdn.test/a.png',
+        b: 'https://cdn.test/b.png',
+      }),
+      probeCors: probe,
+    });
+
+    const first = loader.loadImage('a', 'portrait');
+    images[0]?.dispatchEvent(new Event('load'));
+    await first;
+
+    const second = loader.loadImage('b', 'portrait');
+    images[1]?.dispatchEvent(new Event('load'));
+    await second;
+    await Promise.resolve();
+
+    expect(probe).toHaveBeenCalledTimes(1);
+    expect(loader.getCapability('cdn.test')).toBe('ok');
+    expect(loader.getCapabilityForUrl('https://cdn.test/a.png')).toBe('ok');
+  });
+
+  it('探测函数抛错时能力记为 unknown 且加载不受影响', async () => {
+    const images = captureImages();
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: createResolver({ a: 'https://cdn.test/a.png' }),
+      probeCors: () => Promise.reject(new Error('network down')),
+    });
+
+    const pending = loader.loadImage('a', 'portrait');
+    images[0]?.dispatchEvent(new Event('load'));
+    await expect(pending).resolves.toBeDefined();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(loader.getCapability('cdn.test')).toBe('unknown');
+  });
+
+  it('setCapability 覆盖记忆并大小写归一', () => {
+    const loader = new AssetLoader({ doc: document, resolver: createResolver({}) });
+    loader.setCapability('CDN.Test', 'blocked');
+    expect(loader.getCapability('cdn.test')).toBe('blocked');
+    expect(loader.getCapabilityForUrl('https://cdn.test/x.png')).toBe('blocked');
+  });
+
+  it('loadElement 解析失败返回 null，成功则返回带 src 的音频元素', () => {
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: createResolver({
+        'bgm-1': 'https://cdn.test/bgm.mp3',
+      }),
+    });
+
+    expect(loader.loadElement('missing', 'bgm')).toBeNull();
+
+    const element = loader.loadElement('bgm-1', 'bgm');
+    expect(element).not.toBeNull();
+    expect(element?.src).toBe('https://cdn.test/bgm.mp3');
+    expect(element?.preload).toBe('auto');
+    expect(element?.getAttribute('crossorigin')).toBeNull();
+  });
+
+  it('超时以 timeout 原因拒绝', async () => {
+    captureImages();
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: createResolver({ slow: 'https://cdn.test/slow.png' }),
+      timeoutMs: 5,
+    });
+
+    await expect(loader.loadImage('slow', 'cg')).rejects.toMatchObject({
+      logicalId: 'slow',
+      kind: 'cg',
+      reason: 'timeout',
+    });
+  });
+
+  it('domainOf 提取主机名并对相对路径返回空串', () => {
+    expect(domainOf('https://CDN.example.com/a.png')).toBe('cdn.example.com');
+    expect(domainOf('/assets/a.png')).toBe('');
+    expect(domainOf('assets/a.png')).toBe('');
+  });
+});

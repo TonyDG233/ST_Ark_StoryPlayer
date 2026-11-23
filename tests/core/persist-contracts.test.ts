@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   type AnnotationRecord,
+  AnnotationRecordSchema,
   type AnnotationStore,
   type ExportBundle,
   ExportBundleSchema,
+  type FilePointerEntry,
   PersistValidationError,
+  parseAnnotationRecord,
   parseStoryKey,
   type StageCorrection,
+  type StageStorageBackend,
   type StoryKey,
   StoryKeySchema,
   type UnconfirmedDraft,
@@ -335,5 +339,96 @@ describe('AnnotationStore 契约（真实内存实现）', () => {
     expect(await store.listKeys()).toEqual([]);
     await expect(store.getDraft(KEY_B)).resolves.toBeNull();
     await expect(store.listCorrections(KEY_B)).resolves.toEqual([]);
+  });
+});
+
+describe('memoryDelta 扩展', () => {
+  const baseRecord = {
+    key: { chatIdentity: 'char-1:chat-1', storyHash: 'hash-1' },
+    slice: 3,
+    ops: [makeStageOp('text.say')],
+    source: 'sidecar' as const,
+    createdAt: '2026-11-23T00:00:00Z',
+    updatedAt: '2026-11-23T00:01:00Z',
+  };
+
+  it('memoryDelta 可选，缺省与携带时均能通过契约校验', () => {
+    expect(AnnotationRecordSchema.safeParse(baseRecord).success).toBe(true);
+    const withDelta = {
+      ...baseRecord,
+      memoryDelta: { affinity: 1, tags: ['合成'], nested: { flag: true } },
+    };
+    expect(parseAnnotationRecord(withDelta)).toEqual(withDelta);
+  });
+
+  it('memoryDelta 必须是对象，拒绝字符串等形状', () => {
+    expect(
+      AnnotationRecordSchema.safeParse({ ...baseRecord, memoryDelta: 'not-an-object' }).success,
+    ).toBe(false);
+    expect(AnnotationRecordSchema.safeParse({ ...baseRecord, memoryDelta: [1, 2] }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe('StageStorageBackend 契约（内存 fake）', () => {
+  class MemoryStageBackend implements StageStorageBackend {
+    private readonly chats = new Map<string, unknown>();
+    private seq = 0;
+
+    async loadChat(chatHash: string): Promise<unknown | null> {
+      return this.chats.get(chatHash) ?? null;
+    }
+
+    async saveChat(chatHash: string, payload: unknown): Promise<{ pointer?: FilePointerEntry }> {
+      this.chats.set(chatHash, payload);
+      this.seq += 1;
+      return {
+        pointer: {
+          chatHash,
+          filename: `${chatHash}-${this.seq}.json`,
+          seq: this.seq,
+          updatedAt: '2026-11-23T00:00:00Z',
+        },
+      };
+    }
+
+    async deleteChat(chatHash: string): Promise<void> {
+      this.chats.delete(chatHash);
+    }
+
+    async exportAll(): Promise<unknown> {
+      return { chats: [...this.chats.entries()] };
+    }
+
+    async importAll(bundle: unknown): Promise<void> {
+      const parsed = bundle as { chats?: readonly (readonly [string, unknown])[] };
+      this.chats.clear();
+      for (const [chatHash, payload] of parsed.chats ?? []) {
+        this.chats.set(chatHash, payload);
+      }
+    }
+  }
+
+  it('save/load/delete 与 export/import 往返可用', async () => {
+    const backend: StageStorageBackend = new MemoryStageBackend();
+    const payload = { records: [{ slice: 0 }] };
+
+    await expect(backend.loadChat('hash-a')).resolves.toBeNull();
+    const saved = await backend.saveChat('hash-a', payload);
+    expect(saved.pointer).toEqual({
+      chatHash: 'hash-a',
+      filename: 'hash-a-1.json',
+      seq: 1,
+      updatedAt: '2026-11-23T00:00:00Z',
+    });
+    await expect(backend.loadChat('hash-a')).resolves.toEqual(payload);
+
+    const bundle = await backend.exportAll();
+    await backend.deleteChat('hash-a');
+    await expect(backend.loadChat('hash-a')).resolves.toBeNull();
+
+    await backend.importAll(bundle);
+    await expect(backend.loadChat('hash-a')).resolves.toEqual(payload);
   });
 });

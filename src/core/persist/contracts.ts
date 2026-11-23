@@ -40,6 +40,7 @@ export const AnnotationRecordSchema = z
     source: z.enum(['sidecar', 'manual']),
     createdAt: NonEmptyIdentifierSchema,
     updatedAt: NonEmptyIdentifierSchema,
+    memoryDelta: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 
@@ -50,6 +51,7 @@ export interface AnnotationRecord {
   readonly source: 'sidecar' | 'manual';
   readonly createdAt: string;
   readonly updatedAt: string;
+  readonly memoryDelta?: Record<string, unknown>;
 }
 
 export const UnconfirmedDraftSchema = z
@@ -102,6 +104,32 @@ export interface ExportBundle {
   readonly records: readonly AnnotationRecord[];
   readonly drafts: readonly UnconfirmedDraft[];
   readonly corrections: readonly StageCorrection[];
+}
+
+/**
+ * 文件指针：`chatHash` 定位聊天，`seq` 单调递增，`filename` 指向当前真源文件。
+ * 指针替换前旧文件必须保留，用于崩溃后回读上一版。
+ */
+export interface FilePointerEntry {
+  chatHash: string;
+  filename: string;
+  seq: number;
+  updatedAt: string;
+}
+
+/**
+ * 标注持久化后端契约：IndexedDB 只作热缓存，文件（或宿主文件系统）是唯一真源。
+ *
+ * - 写入采用 COW：先写新文件 → 原子替换指针 → 最后清理旧文件；任一步失败保留旧指针。
+ * - `saveChat` 返回的 `pointer` 是本次写入的提交凭据，调用方据此更新缓存。
+ * - 失败时不得回退 `extension_settings`，只能降级到内存态或向调用方报错。
+ */
+export interface StageStorageBackend {
+  loadChat(chatHash: string): Promise<unknown | null>;
+  saveChat(chatHash: string, payload: unknown): Promise<{ pointer?: FilePointerEntry }>;
+  deleteChat(chatHash: string): Promise<void>;
+  exportAll(): Promise<unknown>;
+  importAll(bundle: unknown): Promise<void>;
 }
 
 /** 只读查询 + 显式写入；所有方法异步，适配器可为 IndexedDB 或内存 fake。 */

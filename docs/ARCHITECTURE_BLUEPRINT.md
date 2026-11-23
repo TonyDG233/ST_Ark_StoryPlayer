@@ -65,6 +65,13 @@
 2. 所有按聊天/楼层沉淀的数据——演出标注缓存、未确认草稿、人工舞台修正——统一存入**浏览器独立 IndexedDB**，键为 `chatIdentity + storyHash`（`chatIdentity` 由角色/聊天 id 派生，不含正文），支持按聊天清理、全量导出/导入 JSON、一键清除。
 IndexedDB 不可用（隐私模式/配额不足）时降级为内存态并提示，**不得**回退到 `extension_settings` 兜底。
 
+**修订 R1（Checkpoint 3 增补：双层持久化，免服务端插件）**
+- **热缓存层**：IndexedDB + `navigator.storage.persist()`，毫秒级读取、离线兜底。
+- **硬盘真源层 `TavernFileBackend`**：按聊天独立文件落盘，统一前缀 `ark_stage_`；采用 Copy-on-Write：上传新文件 → 校验字节/schema/hash → 更新 `extension_settings['ark-story-player'].filePointers[chatHash]` 指针 → 删除旧文件。文件名必须版本化：`ark_stage_<chatHash>_<seq>_<ts>.json`（同名上传是**覆盖**，服务端不重命名）。
+- **接口事实（实测）**：酒馆助手 `uploadTavernFile/getTavernFile/deleteTavernFile` 仅 **JS-Slash-Runner ≥ 4.12.0** 提供；其 `deleteTavernFile` 使用 `users/files/` 前缀，与 SillyTavern 真实目录 `user/files` 不一致（疑似上游 bug）；本地 4.11.3 **无该组 API**。因此实现必须 feature-detect，不可用时直调原生：`POST /api/files/upload`（JSON `{name,data}`，`data` 为纯 base64）、`POST /api/files/delete`（`{path:'/user/files/<name>'}`）、`GET /user/files/<name>`；均需会话与 `X-CSRF-Token`。扩展名黑名单不含 `.json`/`.txt`。
+- **一致性**：IDB 为主读缓存，文件为跨端真源；启动/切聊天先读 IDB，缺失或 `storyHash` 不匹配才按指针回读并校验，校验失败只丢弃指针、**不删文件**。
+- **指针表体积**：`chatHash → 文件名` 单条约 60–80 字节；设置项总量仍须 < 8 KB，超出时只保留最近 N 个指针，旧指针按需重建。
+
 ### ADR-005 0.3.9 按行为规格重写
 **决定**：不复用其代码；以 5 条不变式作为验收 oracle（见 §7.2），用 TDD 重建。若之后取得作者书面授权，可在 `THIRD-PARTY-NOTICES.md` 升级为「可复制 + 出处」。
 
@@ -241,7 +248,25 @@ export interface StageScript {
 - 与 A 的共享点：同一 `StageOp` 集合、同一渲染内核、同一资源解析器。
 
 ### 6.5 渲染内核 MVP（15 原语）
-`header` / `text` / `dialog` / `background` / `character` / `characterAction` / `delay` / `blocker` / `cameraShake` / `playMusic` + `stopMusic` + `musicVolume` / `playSound` + `stopSound` + `soundVolume` / `image` / `decision` + `predicate` / `label` + `warp` + `skipnode` + `skiptoend`。
+
+> **三个数字，别混用**：
+> - **DSL 原语 26 条**（官方 AVG 合并后的全集，见 RESEARCH §7.2）；
+> - **MVP 先做 15 条**（DSL 侧优先覆盖，见下表「MVP」列）；
+> - **IR `StageOp` 17 条**（实现侧完整支持，M3 实测 **17/17**；其中 `text.say/text.narrate` 与 `ui.dialog` 等拆分更细）。
+
+| 原语族 | DSL MVP | IR `StageOp` | M3 状态 |
+| --- | --- | --- | --- |
+| header | ✅ | —（由 `ui.dialog`/外部容器承载） | 由渲染器容器实现 |
+| text / dialog | ✅ | `text.say`、`text.narrate`、`ui.dialog` | ✅ |
+| background | ✅ | `stage.background` | ✅ |
+| character / action | ✅ | `actor.enter`、`actor.pose`、`actor.exit`、`actor.focus` | ✅ |
+| delay / blocker | ✅ | `ctrl.delay`、`ctrl.block` | ✅ |
+| camera | ✅ | `camera.shake`、`camera.zoom` | ✅ |
+| screen（黑场/闪白） | ✅（approx） | `screen.fade`、`screen.flash`（含 `color`+`durationMs`） | ✅ |
+| audio | ✅ | `audio.bgm`、`audio.stopBgm`、`audio.sfx` | ✅ |
+| image / CG | ✅（MVP 映射为未映射） | —（Phase 4 增 `image` op） | 预留 |
+| decision / predicate | ✅ | —（流程控制，Phase 4） | 预留 |
+| label / warp / skip* | ✅ | —（流程控制，Phase 4） | 预留 |
 
 扩展位（Phase 4）：`curtain` / `cameraEffect` / `focusOut` / `subtitle` / `sticker` / `multiline` / `theater` / `video` / `cgItem` / `cutin`。
 
@@ -271,6 +296,46 @@ export interface StageScript {
 - 同屏立绘 ≤ 4，贴图单边 ≤ 2048，纹理内存 ≤ 128MB。
 - 每帧只改 `transform`/`opacity`；禁止在动画循环里读布局。
 - 音频并发 ≤ 3（BGM 1 + SFX 2），失败仅 warning。
+
+### 6.8 两档渐进式旁路导演（Two-Gear Sidecar Director）
+
+**目标**：绝大多数楼层不花额外 token，只在「本楼可能引用设定」时才进入工具循环；纯前端、无 Agent 框架。
+
+**状态机（硬上限 `MAX_TOOL_TURNS = 2`）**
+```
+idle ──cue──▶ planning ──有 tool_calls──▶ tool_calls(并发≤5) ──▶ observe ──▶ (turn<2 ? planning : final)
+                 │ 无 tool_calls                                                        ▲
+                 └──────────────────────────────▶ final ◀───────────────────────────────┘
+final：extractJsonObject → 白名单裁剪 → 空则 skip（不注入、纯文本降级）
+```
+- 每轮单次 LLM 调用；第 2 轮**不传 tools**，并追加 `repairHint` 强制 JSON。
+- 超时：单轮 20s、总 45s（`AbortSignal.timeout`）；超时直接 `final(skip, reason='timeout')`，不重试。
+
+**Gear 切换判据（确定性，零 token）**
+| 进 Gear 1 的条件（任一） | 说明 |
+| --- | --- |
+| 本楼文本命中引用类表达（原话/台词/原文/说过…） | 正则，可配置 |
+| 别名表/设定术语出现在本楼正文 | 内存 `indexOf`，O(别名数) |
+| 上一层标注存在 unresolved 引用 | 来自 annotation 状态 |
+| 用户显式请求（UI 开关/按钮） | — |
+
+以上都不满足 → **Gear 0**：直接出静态旁路，零额外调用；Gear 0 一旦判定不检索，不回补升级。
+
+**5 个内存检索工具（`src/core/director/tools.ts`）**
+| 工具 | 入参 | 返回 | 硬约束 |
+| --- | --- | --- | --- |
+| `search_characters(query)` | 别名/代号 | Top 5：`{id, name, form, emotions[]}` | 别名展开 + 去重 |
+| `search_backgrounds(region?, setting?, keywords?)` | 地域/室内外/关键词 | Top 10 | 过滤纯黑；确定性排序 |
+| `search_bgm(mood, region?, intensity?)` | 氛围/地域/强度 | Top 6 | 未命中返回空 |
+| `search_cg(keywords, characters?)` | 关键词/角色 | Top 5 | — |
+| `query_context(scope, query)` | `history|memory|all` | 只读快照片段（**不含正文**） | 硬上限字符数 |
+
+并发：`Promise.allSettled(calls.slice(0,5))`，每工具 `withTimeout(1500ms)`；单个失败以 `{"error":"..."}` 回填，不重试；全部失败直接 `final(skip)`。
+
+**白名单与自修复**
+- 唯一出口 `assemble()`：`parse → 白名单 ∩ allowedAssets/检索结果 → 长度裁剪`；模型编造的 `bg_id/portraitId/bgm_key` 静默丢弃并记 warning。
+- `repairHint` 仅在「JSON 解析失败」或「有效引用为 0 且存在工具结果」时触发，**最多 1 次**；再失败即 `final(skip)`。
+- 与 M2 编译层的关系：工具只产出「候选 id 集合」，真正的 IR 由 `compile/from-annotations` 生成；导演层不得直接改 IR。
 
 ---
 
@@ -334,6 +399,32 @@ export interface StageScript {
 - 不做 45 原语全集（先 15）。
 - 不做在线批量镜像。
 
+### 7.5 生态适配（只读，源仓库不入库）
+
+| 生态 | 许可实测 | 我们怎么用 | 边界 |
+| --- | --- | --- | --- |
+| `AlbusKen/shujuku` | **无 LICENSE、无 license 字段** → 默认保留所有权利 | 只借「数据位置与字段名」等事实，**零代码复用**；运行时只读探测，未安装返回 `null` | 绝不写入其表；绝不把纪要/关系文本写入 `data/`、日志或仓库 |
+| `lena13144/lorecodex` | **MIT**（LICENSE + package.json 一致） | 只移植**结构**（双段检索、末轮剥夺 tools、白名单裁剪、`extractJsonObject` 容错），代码按本项目 strict 风格重写；如逐字移植须加 MIT 头注与 `THIRD-PARTY-NOTICES.md` 登记 | 不复用其 jQuery 设置面板、`setExtensionPrompt` 注入与 `generate_interceptor`（违反零侵入）；不抄其文案 |
+| `prts-widgets` | MIT | 见 §7.3 | 素材禁止复制 |
+
+**shujuku 只读契约要点**：数据在其 `message` 顶层属性（并非 `message.extra`），可通过 `getContext().chat` 只读；权威状态需 V2 checkpoint + 逐楼 log 回放，失败降级 `partial/null`；按表头/DDL 名匹配，禁止按列下标；聊天可达 90 MB，必须限楼层数 + 超时 + 内存缓存。
+
+### 7.6 M4 三层打标与补丁隔离（Clean-room）
+
+**铁律**：严禁抓取或复用任何第三方个人图床的打标数据；全部来源限于本地 `reference/game_assets` 与自建 VLM 批标。
+
+1. **第 1 层：零成本剧情统计**（`scripts/python/story-stats`）
+   - 从 5,614 个剧本统计：角色高频默认图、异格归属、差分台词的情绪先验、背景/BGM 与章节/关键词共现。
+   - 输出仅统计值（计数、频率、Top-K），**不含正文**。
+2. **第 2 层：拼图式 VLM 批标**（`scripts/python/tag_contact_sheets.py`）
+   - 用 `char_sprite_hubs.json` 的 `faceSize` 框（缺失则头部区域）为单角色拼带编号的面部九宫格；背景按 4×4 缩略图拼板。
+   - **1 包 1 请求**，固定 8 项情绪枚举 + 客观外观 + 置信度；支持断点续传（已完成包记录哈希，跳过）。
+   - 结果写 `data/generated/tags/{packId}.json`（可重建、可删）。
+3. **第 3 层：补丁隔离 + 本地校对**（`data/overrides/*.json` + `scripts/calibrator/`）
+   - 合并顺序恒为 `自动生成基准 + overrides 覆盖`；重跑脚本**绝不覆盖**人工成果。
+   - 校对页仅本地开发用（Vite/静态服务），**绝不打进 `dist/`**；按剧情出场热度倒序，支持键盘快捷键。
+   - `overrides` 文件带 `source: 'human'` 与时间戳，便于审计。
+
 ---
 
 ## 8. 数据契约
@@ -359,7 +450,7 @@ export interface StageScript {
 {"v":1,"slice":12,"op":"actor.enter","target":"slot0","payload":{"portraitId":"<id>","expr":"<n>"}}
 {"v":1,"slice":13,"op":"text.say","target":"speaker","payload":{"speaker":"<name>","expr":"<n>"}}
 ```
-规则：`slice` 严格递增；`op` 白名单；未知字段拒绝；单行 ≤ 4 KB；任何非法行只丢弃该行。
+规则：`v` **可选**（缺省视为 1；`v:2` 拒绝）；`slice` 严格递增；`op` 白名单；未知字段拒绝；单行 ≤ 4 KB（4096 个 UTF-16 单元）；任何非法行只丢弃该行。
 
 ---
 
@@ -421,23 +512,31 @@ scripts/python/    # build-index / convert-webp / story-stats / verify-index
 - `parse-story`（DSL 词法/折叠/笔误修正）、`stage-at`、`validate-pack`、`lineage`、`paginate`、`background-policy`。
 - 验收：≥ 40 个测试；`spans` 逐字符还原 fuzz 100 例；双哈希失配用例 8 条。
 
-### M2 编译层（3–4 天）
-- `compile/from-dsl`：45→26 原语映射表 + 未映射统计。
-- `compile/from-annotations`：JSONL → IR（幂等、非法行隔离）。
-- 验收：≥ 30 个测试；同一输入两次编译 IR 字节相同；未映射率统计可复现。
+### M2 编译层 + 导演纯逻辑（4–5 天）
+- `compile/from-dsl`：45→26 原语映射 + `mapped/approx/unmapped` 统计与 `unmappedOps[]`（M8 用未映射率 ≤5% 做门禁）。
+- `compile/from-annotations`：正文 + JSONL → IR；输出 `sliceToOpRange`；8 情绪本地查表（未命中静默降级）；`allowedAssets` 动态白名单拦幻觉；单行非法隔离；0 有效行产出 `repairHint`。
+- `director/tools`：5 个纯内存检索工具 + zod 入参；`director/prompt`：Gear 0/Gear 1 提示词与工具定义生成（`MAX_TOOL_TURNS=2`）。
+- 持久化契约扩展：`StageStorageBackend`（IDB + 文件双后端抽象）、账本 `memoryDelta?` 预留。
+- 验收：≥ 45 个测试；两次编译序列化逐字节相同；`sliceToOpRange` 对齐；白名单拦截与 `repairHint` 各有用例。
 
-### M3 渲染内核 MVP（5–7 天）
-- 15 原语 + 四通道回退 + 音频淡入淡出 + 震屏/淡入淡出/闪白。
+### M3 渲染内核 MVP（6–7 天）
+- 15 原语 + 四通道回退 + 音频双模式 + 震屏/缩放/淡入淡出/`screen.flash`（含 `color` 与 `durationMs`）+ CSS 氛围层（尊重 `prefers-reduced-motion`）。
+- 立绘：4 槽位 + 槽位记忆防瞬移 + 聚焦压暗；有坐标走可见 Canvas 合成（**禁 `getImageData`/`toDataURL`/`toBlob`**），无坐标走 `<img>` 整图。
 - happy-dom 结构测试 + 手动 60fps 预算记录。
-- 验收：≥ 25 个测试；缺资源不抛错（每条回退矩阵 1 个用例）。
+- 验收：≥ 30 个测试；四级回退每行至少 1 例；`src/ui` 不直接引用宿主全局；资源全部经 `AssetResolver` 注入。
 
-### M4 离线数据管线（Python，4–5 天）
-- `story-stats`（5 个指标，口径固定）、`build-index`（4 个 data 文件）、`convert-webp`（q80/q90 两档）、`verify-index`（幂等 + schema 校验）。
-- pytest ≥ 15；输出幂等（二次运行哈希一致）。
+### M4 离线数据管线（Python，5–6 天）
+- 第 1 层：`story-stats`（角色高频图/异格/情绪先验/背景与 BGM 共现，口径固定）。
+- 第 2 层：`tag_contact_sheets.py`（九宫格/4×4 拼板、1 包 1 请求、8 项情绪枚举、断点续传）+ `build-index`（4 个 data 文件）+ `convert-webp`（q80/q90）。
+- 第 3 层：`data/overrides/*.json` 补丁隔离（自动基准 + overrides 覆盖）+ `scripts/calibrator/` 本地校对页（不打进 `dist/`）。
+- 验收：pytest ≥ 20；输出幂等（二次运行哈希一致）；重跑不覆盖 overrides；VLM 批标可断点续传。
 
-### M5 酒馆适配（4–5 天）
-- 只读消息、世界书快照、事件订阅（只监听）；`extension_settings` 仅存轻量配置；标注缓存/草稿/舞台修正入 IndexedDB（`chatIdentity + storyHash`），提供导出/导入/清除。
-- 验收：≥ 20 个测试；宿主接口缺失或 IndexedDB 不可用时 feature-detect 降级为内存态，且不写 `extension_settings`。
+### M5 酒馆适配 + 双层持久化（5–6 天）
+- 只读消息、世界书快照、事件订阅（只监听）；`extension_settings` 仅轻量配置（含 `filePointers`）。
+- 持久化：IndexedDB 热缓存 + `TavernFileBackend` 硬盘真源（COW：写→校验→指针→删旧；按聊天串行队列；指针 404/校验失败只丢指针不删文件）。
+- 酒馆助手文件 API feature-detect（≥4.12）；不可用时直调原生 `/api/files/upload|delete` 与 `GET /user/files/<name>`，带 `X-CSRF-Token`。
+- 生态只读适配：shujuku 探测器（未安装 `null`）、外部记忆快照并入 `query_context`；严格不写其数据。
+- 验收：≥ 25 个测试；宿主接口缺失/IndexedDB 不可用/文件后端失败均降级且不写宿主状态。
 
 ### M6 目标卡适配（3–4 天）
 - `story_stage` 读取、异格解析（HIGH/MEDIUM/LOW）、开局 swipe 映射、场景上下文推断。
@@ -454,7 +553,7 @@ scripts/python/    # build-index / convert-webp / story-stats / verify-index
 - 打包：`dist/` 三件套 + 体积预算；README/AGENTS 更新；版本号 0.2.0。
 - 验收：≥ 15 个测试（harness 与打包断言，含 20 个黄金 IR 快照）+ 五门禁 + 端到端手动清单。
 
-**总计约 26–37 个工作日；M0–M8 测试下限合计 178（≥ 170）。**
+**总计约 30–42 个工作日；M0–M8 测试下限合计 208（M0 8 / M1 40 / M2 45 / M3 30 / M4 20 / M5 25 / M6 15 / M7 10 / M8 15）。**
 
 ---
 
@@ -489,6 +588,12 @@ scripts/python/    # build-index / convert-webp / story-stats / verify-index
 | 许可误用（prts-widgets 资产） | 中 | 代码/资产分类清单 + 守卫脚本 + 来源表 |
 | CORS 受限导致 canvas 污染 / 无法解码音频 | 高 | 元素直连默认 + 逐资源能力探测 + 能力分流（§5.6 / §6.6） |
 | IndexedDB 隐私模式或配额不足 | 中 | 内存态降级 + 显式提示；绝不回退写 `extension_settings` |
+| 酒馆助手文件 API 版本/前缀不一致 | 高 | feature-detect + 原生 `/api/files` fallback；COW 版本化文件名 + per-chat 串行 |
+| 文件指针与真源不一致 | 中 | 读前校验字节/schema/hash；失败只丢指针不删文件 |
+| shujuku 无许可证 + 结构漂移 | 高 | 零代码复用、只借事实；按表头名匹配；未安装/失配返回 `null` |
+| 90 MB 聊天全量扫描卡顿 | 中 | 限楼层 + 超时 + 内存缓存 + 只读快照 |
+| 工具循环失控/成本 | 中 | `MAX_TOOL_TURNS=2`、单轮 20s/总 45s、末轮剥夺 tools、`repairHint` 最多 1 次 |
+| VLM 批标污染人工校对 | 中 | `data/overrides` 补丁隔离，合并顺序固定，重跑不覆盖 |
 
 ---
 

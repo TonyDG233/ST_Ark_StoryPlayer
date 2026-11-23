@@ -1,0 +1,251 @@
+/**
+ * 资源加载器：元素直连优先，按域名记忆跨域能力，不因能力探测失败而中断显示。
+ * 图片一律创建独立元素且只设置 src / decoding；不在这里读取画布像素。
+ */
+
+import { createTimerClock, type TimerClock } from './internal/clock';
+
+export type Capability = 'ok' | 'blocked' | 'unknown';
+
+export type AssetKind = 'portrait' | 'background' | 'cg' | 'bgm' | 'sfx';
+
+export interface AssetResolver {
+  resolve(logicalId: string, kind: AssetKind): string | null;
+}
+
+export interface LoadedImage {
+  src: string;
+  el: HTMLImageElement;
+  capability: Capability;
+}
+
+export interface AssetLoaderOptions {
+  resolver: AssetResolver;
+  doc?: Document;
+  probeCors?: (url: string) => Promise<Capability>;
+  timeoutMs?: number;
+  clock?: TimerClock;
+}
+
+export type AssetErrorReason = 'unresolved' | 'load' | 'timeout' | 'disposed';
+
+/** 资源加载失败：携带足够的上下文供上层选择回退等级。 */
+export class AssetLoadError extends Error {
+  readonly logicalId: string;
+  readonly kind: AssetKind;
+  readonly url: string | null;
+  readonly reason: AssetErrorReason;
+
+  constructor(logicalId: string, kind: AssetKind, url: string | null, reason: AssetErrorReason) {
+    const target = url === null ? '未解析到 URL' : url;
+    super(`资源加载失败（${kind}）：${logicalId}，${target} [${reason}]`);
+    this.name = 'AssetLoadError';
+    this.logicalId = logicalId;
+    this.kind = kind;
+    this.url = url;
+    this.reason = reason;
+  }
+}
+
+const DEFAULT_TIMEOUT_MS = 15_000;
+
+/** 能力记忆按域名归档；相对 URL 归入空域名（同源）。 */
+export function domainOf(url: string): string {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) {
+    try {
+      return new URL(url).hostname.toLowerCase();
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
+
+function isCapability(value: unknown): value is Capability {
+  return value === 'ok' || value === 'blocked' || value === 'unknown';
+}
+
+export class AssetLoader {
+  private readonly doc: Document;
+  private readonly resolver: AssetResolver;
+  private readonly probe: AssetLoaderOptions['probeCors'];
+  private readonly timeoutMs: number;
+  private readonly clock: TimerClock;
+  private readonly capabilities = new Map<string, Capability>();
+  private readonly probes = new Map<string, Promise<Capability>>();
+  private disposed = false;
+
+  constructor(options: AssetLoaderOptions) {
+    this.doc = options.doc ?? document;
+    this.resolver = options.resolver;
+    this.probe = options.probeCors;
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.clock = options.clock ?? createTimerClock(this.doc);
+  }
+
+  getCapability(domain: string): Capability {
+    return this.capabilities.get(domain.toLowerCase()) ?? 'unknown';
+  }
+
+  setCapability(domain: string, value: Capability): void {
+    this.capabilities.set(domain.toLowerCase(), value);
+  }
+
+  /** 便捷方法：直接按 URL 查询其域名对应的能力。 */
+  getCapabilityForUrl(url: string): Capability {
+    return this.getCapability(domainOf(url));
+  }
+
+  /** 只做逻辑 id → URL 解析，不发起加载；供背景/音频等元素直连路径使用。 */
+  resolveUrl(logicalId: string, kind: AssetKind): string | null {
+    try {
+      return this.resolver.resolve(logicalId, kind);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * 加载图片元素。失败一律 reject `AssetLoadError`，由上层决定回退，不在本层吞掉。
+   */
+  async loadImage(
+    logicalId: string,
+    kind: 'portrait' | 'background' | 'cg',
+  ): Promise<HTMLImageElement> {
+    if (this.disposed) {
+      throw new AssetLoadError(logicalId, kind, null, 'disposed');
+    }
+    const url = this.resolveUrl(logicalId, kind);
+    if (url === null) {
+      throw new AssetLoadError(logicalId, kind, null, 'unresolved');
+    }
+
+    const el = this.doc.createElement('img');
+    el.decoding = 'async';
+    el.alt = '';
+
+    this.maybeProbe(url);
+
+    const settled = this.waitForImage(el, logicalId, kind, url);
+    el.src = url;
+    await settled;
+    return el;
+  }
+
+  /**
+   * 音频元素直连；解析不到 URL 时返回 null，不抛错。是否播放由音频控制器决定。
+   */
+  loadElement(logicalId: string, kind: 'bgm' | 'sfx'): HTMLAudioElement | null {
+    const url = this.resolveUrl(logicalId, kind);
+    if (url === null) {
+      return null;
+    }
+    const el = this.createAudioElement();
+    el.preload = 'auto';
+    el.src = url;
+    this.maybeProbe(url);
+    return el;
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.probes.clear();
+    this.capabilities.clear();
+  }
+
+  private createAudioElement(): HTMLAudioElement {
+    const view = this.doc.defaultView;
+    const ctor = view?.Audio;
+    if (typeof ctor === 'function') {
+      try {
+        return new ctor();
+      } catch {
+        // 宿主 Audio 构造不可用时退回通用元素创建。
+      }
+    }
+    return this.doc.createElement('audio');
+  }
+
+  /** 仅在显式注入探测函数时调用，且同一域名只探测一次。 */
+  private maybeProbe(url: string): void {
+    if (this.probe === undefined || this.disposed) {
+      return;
+    }
+    const domain = domainOf(url);
+    if (this.capabilities.has(domain) || this.probes.has(domain)) {
+      return;
+    }
+
+    let pending: Promise<Capability>;
+    try {
+      pending = Promise.resolve(this.probe(url));
+    } catch {
+      pending = Promise.resolve('unknown');
+    }
+
+    const normalized = pending
+      .then((value) => (isCapability(value) ? value : 'unknown'))
+      .catch<Capability>(() => 'unknown')
+      .then((value) => {
+        if (!this.disposed && !this.capabilities.has(domain)) {
+          this.capabilities.set(domain, value);
+        }
+        this.probes.delete(domain);
+        return value;
+      });
+    this.probes.set(domain, normalized);
+    void normalized;
+  }
+
+  private waitForImage(
+    el: HTMLImageElement,
+    logicalId: string,
+    kind: AssetKind,
+    url: string,
+  ): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      let settled = false;
+      let timer: unknown = null;
+
+      const cleanup = (): void => {
+        el.removeEventListener('load', onLoad);
+        el.removeEventListener('error', onError);
+        if (timer !== null) {
+          this.clock.clearTimeout(timer);
+          timer = null;
+        }
+      };
+      const succeed = (): void => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        cleanup();
+        resolve();
+      };
+      const fail = (reason: AssetErrorReason): void => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        cleanup();
+        reject(new AssetLoadError(logicalId, kind, url, reason));
+      };
+      const onLoad = (): void => {
+        succeed();
+      };
+      const onError = (): void => {
+        fail('load');
+      };
+
+      el.addEventListener('load', onLoad);
+      el.addEventListener('error', onError);
+
+      if (this.timeoutMs > 0) {
+        timer = this.clock.setTimeout(() => {
+          fail('timeout');
+        }, this.timeoutMs);
+      }
+    });
+  }
+}

@@ -1,0 +1,391 @@
+// @vitest-environment happy-dom
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AudioController } from '../../src/ui/audio';
+import type { TimerClock } from '../../src/ui/internal/clock';
+
+interface AudioRecord {
+  readonly el: HTMLAudioElement;
+  readonly played: number;
+  readonly pauses: number;
+  setTime(currentTime: number, duration: number): void;
+  emit(type: string): void;
+}
+
+function createAudioFactory(options: { rejectPlay?: boolean } = {}): {
+  factory: () => HTMLAudioElement;
+  records: AudioRecord[];
+} {
+  const records: AudioRecord[] = [];
+  const factory = (): HTMLAudioElement => {
+    let played = 0;
+    let pauses = 0;
+    let duration = 10;
+    let currentTime = 0;
+    const listeners = new Map<string, Array<() => void>>();
+    const element = {
+      preload: '',
+      loop: false,
+      src: '',
+      volume: 1,
+      get duration() {
+        return duration;
+      },
+      get currentTime() {
+        return currentTime;
+      },
+      set currentTime(value: number) {
+        currentTime = value;
+      },
+      play: () => {
+        played += 1;
+        return options.rejectPlay === true
+          ? Promise.reject(new Error('NotAllowedError'))
+          : Promise.resolve();
+      },
+      pause: () => {
+        pauses += 1;
+      },
+      addEventListener: (type: string, handler: () => void) => {
+        const list = listeners.get(type) ?? [];
+        list.push(handler);
+        listeners.set(type, list);
+      },
+      removeEventListener: (type: string, handler: () => void) => {
+        const list = listeners.get(type) ?? [];
+        const index = list.indexOf(handler);
+        if (index >= 0) {
+          list.splice(index, 1);
+        }
+      },
+    };
+    const record: AudioRecord = {
+      el: element as unknown as HTMLAudioElement,
+      get played() {
+        return played;
+      },
+      get pauses() {
+        return pauses;
+      },
+      setTime(next, total) {
+        currentTime = next;
+        duration = total;
+      },
+      emit(type) {
+        for (const handler of [...(listeners.get(type) ?? [])]) {
+          handler();
+        }
+      },
+    };
+    records.push(record);
+    return record.el;
+  };
+  return { factory, records };
+}
+
+interface FakeSource {
+  buffer: AudioBuffer | null;
+  loop: boolean;
+  loopStart: number;
+  loopEnd: number;
+  onended: (() => void) | null;
+  started: boolean;
+  readonly start: ReturnType<typeof vi.fn>;
+  readonly stop: ReturnType<typeof vi.fn>;
+  readonly connect: ReturnType<typeof vi.fn>;
+  readonly disconnect: ReturnType<typeof vi.fn>;
+}
+
+function createWebAudio(): {
+  context: AudioContext;
+  sources: FakeSource[];
+  decodeAudioData: ReturnType<typeof vi.fn>;
+  close: ReturnType<typeof vi.fn>;
+} {
+  const sources: FakeSource[] = [];
+  const decodeAudioData = vi.fn(
+    async (_data: ArrayBuffer) => ({ duration: 1 }) as unknown as AudioBuffer,
+  );
+  const close = vi.fn(async () => undefined);
+  const context = {
+    currentTime: 0,
+    destination: {},
+    decodeAudioData,
+    createBufferSource: () => {
+      const source: FakeSource = {
+        buffer: null,
+        loop: false,
+        loopStart: 0,
+        loopEnd: 0,
+        onended: null,
+        started: false,
+        start: vi.fn(),
+        stop: vi.fn(),
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+      };
+      source.start.mockImplementation(() => {
+        source.started = true;
+      });
+      sources.push(source);
+      return source;
+    },
+    createGain: () => ({
+      gain: {
+        value: 1,
+        setValueAtTime: vi.fn(),
+        linearRampToValueAtTime: vi.fn(),
+      },
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+    }),
+    close,
+  };
+  return { context: context as unknown as AudioContext, sources, decodeAudioData, close };
+}
+
+function stubFetch(): void {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      arrayBuffer: async () => new ArrayBuffer(8),
+    })),
+  );
+}
+
+async function flush(): Promise<void> {
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
+function createFakeClock(): { clock: TimerClock; advance(ms: number): void } {
+  let nextId = 1;
+  let now = 0;
+  const tasks = new Map<number, { at: number; handler: () => void }>();
+  return {
+    clock: {
+      setTimeout(handler, ms) {
+        const id = nextId;
+        nextId += 1;
+        tasks.set(id, { at: now + ms, handler });
+        return id;
+      },
+      clearTimeout(handle) {
+        tasks.delete(handle as number);
+      },
+    },
+    advance(ms) {
+      now += ms;
+      for (const [id, task] of [...tasks]) {
+        if (task.at <= now) {
+          tasks.delete(id);
+          task.handler();
+        }
+      }
+    },
+  };
+}
+
+describe('AudioController', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('SFX 并发上限 2：超限淘汰最旧并记警告', () => {
+    const native = createAudioFactory();
+    const controller = new AudioController({
+      doc: document,
+      audioElementFactory: native.factory,
+    });
+
+    controller.playSfx('s1', 'https://cdn.test/1.mp3');
+    controller.playSfx('s2', 'https://cdn.test/2.mp3');
+    controller.playSfx('s3', 'https://cdn.test/3.mp3');
+
+    expect(controller.getState().sfx).toEqual(['s2', 's3']);
+    expect(native.records[0]?.pauses).toBe(1);
+    expect(controller.getWarnings().some((warning) => warning.includes('淘汰'))).toBe(true);
+    controller.dispose();
+  });
+
+  it('BGM + SFX 总并发上限 3：后到 SFX 只淘汰旧 SFX，不挤掉 BGM', () => {
+    const native = createAudioFactory();
+    const controller = new AudioController({
+      doc: document,
+      audioElementFactory: native.factory,
+    });
+
+    controller.playBgm('bgm-keep', 'https://cdn.test/bgm.mp3');
+    controller.playSfx('s1', 'https://cdn.test/s1.mp3');
+    controller.playSfx('s2', 'https://cdn.test/s2.mp3');
+    controller.playSfx('s3', 'https://cdn.test/s3.mp3');
+
+    expect(controller.getState()).toEqual({
+      bgm: 'bgm-keep',
+      sfx: ['s2', 's3'],
+      muted: false,
+    });
+    expect(controller.getState().sfx).toHaveLength(2);
+    expect(controller.getWarnings().some((warning) => warning.includes('淘汰最旧：s1'))).toBe(true);
+    controller.dispose();
+  });
+
+  it('自动播放被拒：只记警告并保持静音，不抛错', async () => {
+    const native = createAudioFactory({ rejectPlay: true });
+    const controller = new AudioController({
+      doc: document,
+      audioElementFactory: native.factory,
+    });
+
+    expect(() => {
+      controller.playBgm('bgm-x', 'https://cdn.test/bgm.mp3');
+    }).not.toThrow();
+    await flush();
+
+    expect(controller.getState()).toEqual({ bgm: 'bgm-x', sfx: [], muted: true });
+    expect(controller.getWarnings().some((warning) => warning.includes('自动播放'))).toBe(true);
+    controller.dispose();
+  });
+
+  it('能力 ok 且注入上下文时走 Web Audio 循环播放', async () => {
+    const web = createWebAudio();
+    stubFetch();
+    const controller = new AudioController({
+      doc: document,
+      capability: () => 'ok',
+      audioContextFactory: () => web.context,
+    });
+
+    controller.playBgm('bgm-web', 'https://cdn.test/bgm.mp3');
+    await flush();
+
+    expect(web.decodeAudioData).toHaveBeenCalledTimes(1);
+    expect(web.sources).toHaveLength(1);
+    expect(web.sources[0]?.loop).toBe(true);
+    expect(web.sources[0]?.started).toBe(true);
+    expect(controller.getState().bgm).toBe('bgm-web');
+    controller.dispose();
+  });
+
+  it('能力受限时退回原生 audio 元素', async () => {
+    const web = createWebAudio();
+    const native = createAudioFactory();
+    stubFetch();
+    const controller = new AudioController({
+      doc: document,
+      capability: () => 'blocked',
+      audioContextFactory: () => web.context,
+      audioElementFactory: native.factory,
+    });
+
+    controller.playBgm('bgm-native', 'https://cdn.test/bgm.mp3');
+    await flush();
+
+    expect(web.sources).toHaveLength(0);
+    expect(native.records).toHaveLength(1);
+    expect(native.records[0]?.played).toBe(1);
+    expect(native.records[0]?.el.loop).toBe(true);
+    controller.dispose();
+  });
+
+  it('前奏 + 循环：距尾 0.2s 的 timeupdate 触发交叉切换', () => {
+    const fake = createFakeClock();
+    const native = createAudioFactory();
+    const controller = new AudioController({
+      doc: document,
+      audioElementFactory: native.factory,
+      clock: fake.clock,
+    });
+
+    controller.playBgm('bgm-intro', null, {
+      introUrl: 'https://cdn.test/intro.mp3',
+      loopUrl: 'https://cdn.test/loop.mp3',
+    });
+
+    expect(native.records).toHaveLength(2);
+    const intro = native.records[0];
+    const loop = native.records[1];
+    expect(intro?.played).toBe(1);
+    expect(loop?.played).toBe(0);
+
+    intro?.setTime(9.9, 10);
+    intro?.emit('timeupdate');
+
+    expect(loop?.played).toBe(1);
+    for (let index = 0; index < 8; index += 1) {
+      fake.advance(30);
+    }
+    expect(intro?.pauses).toBeGreaterThanOrEqual(1);
+    controller.dispose();
+  });
+
+  it('dispose 停止全部音频并清空状态，后续调用无副作用', () => {
+    const native = createAudioFactory();
+    const controller = new AudioController({
+      doc: document,
+      audioElementFactory: native.factory,
+    });
+
+    controller.playBgm('bgm-x', 'https://cdn.test/bgm.mp3');
+    controller.playSfx('sfx-x', 'https://cdn.test/sfx.mp3');
+    controller.dispose();
+
+    expect(controller.getState()).toEqual({ bgm: null, sfx: [], muted: false });
+    expect(native.records[0]?.pauses).toBeGreaterThanOrEqual(1);
+
+    controller.playBgm('bgm-y', 'https://cdn.test/other.mp3');
+    expect(controller.getState().bgm).toBeNull();
+  });
+
+  it('资源解析为 null 时保持状态并只记警告', () => {
+    const native = createAudioFactory();
+    const controller = new AudioController({
+      doc: document,
+      audioElementFactory: native.factory,
+    });
+
+    controller.playBgm('bgm-missing', null);
+    controller.playSfx('sfx-missing', null);
+
+    expect(controller.getState().bgm).toBe('bgm-missing');
+    expect(native.records).toHaveLength(0);
+    expect(controller.getWarnings().some((warning) => warning.includes('BGM 资源不可用'))).toBe(
+      true,
+    );
+    expect(controller.getWarnings().some((warning) => warning.includes('音效资源不可用'))).toBe(
+      true,
+    );
+    controller.dispose();
+  });
+
+  it('Web Audio 解码失败时回退原生元素并记警告', async () => {
+    const web = createWebAudio();
+    web.decodeAudioData.mockRejectedValueOnce(new Error('decode failed'));
+    stubFetch();
+    const native = createAudioFactory();
+    const controller = new AudioController({
+      doc: document,
+      capability: () => 'ok',
+      audioContextFactory: () => web.context,
+      audioElementFactory: native.factory,
+    });
+
+    controller.playBgm('bgm-fallback', 'https://cdn.test/bgm.mp3');
+    await flush();
+
+    expect(native.records).toHaveLength(1);
+    expect(native.records[0]?.played).toBe(1);
+    expect(controller.getWarnings().some((warning) => warning.includes('Web Audio BGM'))).toBe(
+      true,
+    );
+    controller.dispose();
+    expect(web.close).toHaveBeenCalledTimes(1);
+  });
+});
