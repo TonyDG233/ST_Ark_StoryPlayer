@@ -1,0 +1,52 @@
+{
+  "name": "st-ark-storyplayer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SillyTavern 零侵入《明日方舟》视觉小说剧情播放器插件（旁路标注驱动）",
+  "license": "GPL-3.0-only",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "LICENSE-DATA",
+    "THIRD-PARTY-NOTICES.md",
+    "manifest.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.18.2",
+  "scripts": {
+    "dev": "node scripts/build.mjs --watch",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "biome check . && tsc -p tsconfig.json --noEmit && node scripts/guard/check-assets.mjs",
+    "check:fix": "biome check --write .",
+    "guard": "node scripts/guard/check-assets.mjs",
+    "card:unpack": "tsx scripts/card-tools/unpack-card.ts",
+    "card:inspect": "tsx scripts/card-tools/inspect-card.ts"
+  },
+  "dependencies": {
+    "png-chunk-text": "1.0.0",
+    "png-chunks-extract": "1.0.0",
+    "zod": "4.6.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/node": "26.6.6",
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.8",
+    "happy-dom": "21.0.4",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.1"
+  }
+}

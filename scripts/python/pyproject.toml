@@ -1,0 +1,9 @@
+[project]
+name = "ark-storyplayer-pipeline"
+version = "0.0.0"
+description = "离线资产建表与索引管线（Phase 2 预留占位）"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

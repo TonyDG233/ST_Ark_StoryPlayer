@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.ab binary
+*.unity3d binary
+*.zip binary
+*.7z binary
+
+dist/** linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
+docs/** linguist-documentation=true

@@ -1,0 +1,12 @@
+{
+  "display_name": "Ark Story Player",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "ST_Ark_StoryPlayer contributors",
+  "version": "0.1.0",
+  "homePage": "https://github.com/",
+  "auto_update": false
+}

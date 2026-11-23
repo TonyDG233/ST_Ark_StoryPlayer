@@ -1,0 +1,29 @@
+#ark-story-player-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  pointer-events: none;
+}
+
+#ark-story-player-root[hidden] {
+  display: none;
+}
+
+#ark-story-player-root[data-ark-active="true"] {
+  background: #0b0e13;
+  pointer-events: auto;
+}
+
+#ark-story-player-root *,
+#ark-story-player-root *::before,
+#ark-story-player-root *::after {
+  box-sizing: border-box;
+}

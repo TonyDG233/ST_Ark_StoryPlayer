@@ -1,0 +1,52 @@
+# ===== 本地隔离区（7.68 GiB 素材 / 0.3.9 参考源码 / 待解包角色卡 / 模板仓库）=====
+/reference/
+
+# ===== data：索引数据默认不入库，需显式白名单放行（防官方剧情原文泄漏）=====
+/data/**
+!/data/.gitkeep
+!/data/README.md
+
+# ===== 内部审计记录：不入公开仓库 =====
+/docs/reviews/
+
+# ===== Node =====
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# ===== Python (uv) =====
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.uv/
+.pytest_cache/
+
+# ===== 日志与环境变量 =====
+*.log
+.env*
+!.env.example
+
+# ===== 操作系统 =====
+.DS_Store
+Thumbs.db
+
+# ===== 官方多媒体与打包二进制（防御性全局兜底）=====
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.ogg
+*.mp3
+*.wav
+*.ab
+*.unity3d
+*.zip
+*.7z
+*.mp4
+*.webm
+
+# ===== 白名单：仅允许代码生成的合成夹具与文档说明图，严禁官方素材 =====
+!tests/fixtures/synthetic/**
+!docs/assets/**
