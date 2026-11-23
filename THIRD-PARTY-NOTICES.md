@@ -18,6 +18,17 @@
 | `@types/node` | 26.6.6 | MIT | 类型检查（仅类型） |
 | `tsx` | 4.23.15 | MIT | `scripts/card-tools/**` CLI 运行 |
 
+## 预留：`prts-widgets`（MIT）
+
+- 上游：`MooncellWiki/prts-widgets`（本地只读镜像 `reference/prts-widgets`，HEAD `d8aa400`）；`LICENSE` 为 MIT，版权行 `Copyright (c) 2023 Mooncell Wiki`。
+- **当前状态：本仓库尚未复制任何 `prts-widgets` 代码**，它仅作为 Phase 2 研究参照存在于本地隔离区。
+- 若 Phase 3 引入其代码（首选范围 `src/widgets/StoryPlayer/engine/**` 的纯逻辑），必须同时完成 4 项：
+  1. 在本文件「汇总」表登记：项目名 / MIT / 版权行 / 被复用文件清单；
+  2. 分发物（`dist/index.js`、`dist/tavernhelper/index.js`）内附 MIT 全文；
+  3. 逐文件来源表（`源文件 → 目标文件`，注明上游 commit）；
+  4. 不改写、不删除上游文件头的版权与许可声明。
+- 该仓库内的资源与游戏 IP（立绘、音频、UI 图集、AnimationClip 数值）不在 MIT 范围内，永不复制。
+
 ## 上游模板的参考边界
 
 `StageDog/tavern_helper_template` 仅作为开发环境与工程思路参考；本项目**未复制、未分发**其源码或类型声明文本，相关类型已由本项目原创最小声明 `src/types/st-host.d.ts` 替代。

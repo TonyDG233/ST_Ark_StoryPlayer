@@ -8,7 +8,8 @@ SillyTavern 零侵入《明日方舟》视觉小说剧情播放器：剧情以�
 
 - **绝不修改**角色卡的开场白、正文、世界书、正则脚本或主模型预设。
 - **绝不劫持**酒馆原生生成链路：不替换 `Generate` 行为，不拦截消息事件，不伪造事件。
-- 播放器只消费消息文本里的确定性标注；所有写入（若未来存在）必须限定在自有命名空间，并可一键清除。
+- 播放器只消费消息文本里的确定性标注；对宿主状态 **100% 只读**。
+- 存储分层：`extension_settings` 只存轻量配置（< 8 KB）；按聊天/楼层的标注缓存、草稿、人工舞台修正一律存 IndexedDB（`chatIdentity + storyHash`），支持导出/导入与一键清除。
 - `feature-detect` 优先：宿主接口缺失时降级为只读或静态展示，不允许抛错卡死扩展。
 
 ## 目录职责
@@ -18,6 +19,7 @@ SillyTavern 零侵入《明日方舟》视觉小说剧情播放器：剧情以�
 | `src/core/` | 纯逻辑：卡解码、归一化、标注校验 | 禁止 DOM / SillyTavern / Node API |
 | `src/adapters/` | 旁路只读适配（宿主消息、资源、PNG 读取） | 禁止写回宿主状态 |
 | `src/ui/` | 原生 TS DOM 渲染与样式 | 禁止引入 React/Vue/jQuery |
+| `src/app/` | 组合根：会话装配、播放器状态机、生命周期编排（ADR-001） | 禁止承载可测纯逻辑；禁止直接读写宿主状态（须经 adapters） |
 | `src/types/` | 领域类型、自写宿主类型 `st-host.d.ts`、vendor shim | 禁止搬运第三方类型文本 |
 | `scripts/card-tools/` | 角色卡 inspect / unpack CLI（只读原始卡） | 禁止修改输入卡 |
 | `scripts/python/` | Phase 2 离线管线（占位） | 禁止提交官方素材产物 |
@@ -45,8 +47,9 @@ pnpm build        # esbuild 双产物，应出现 [ark] verify ok
 
 - `reference/` 与 `data/` 默认忽略：`reference/` 永不入库；`data/` 只有显式白名单文件可提交。
 - **禁止提交**任何官方美术、音频、剧情原文、视频、第三方角色卡或解包产物。
-- 测试夹具只允许 `tests/fixtures/synthetic/` 下的**代码生成**数据；不得复制真实卡或官方素材。
+- 入库夹具仅允许 `tests/fixtures/synthetic/` 下的**代码生成**数据；真实剧本/真实卡只能用于**本地一次性回归**（不落仓库、不进 CI、产物写临时目录）。对应 `docs/ASSET_PIPELINE_SPEC.md` §4.5 的「本地 runner 双轨」：`synthetic`（入库/CI）与 `local-only`（不提交）。
 - 角色卡解包输出必须落在 `reference/unpacked/` 或系统临时目录，且在用完后清理。
+- 资源默认**在线按需**（浏览器缓存 → PRTS → 逐级占位）；本地 WebP 包/镜像源是可选覆盖层；绝不批量镜像官方素材。
 - 提交前用 `git status --porcelain -uall` 自检：`reference/`、`dist/`、媒体文件必须为 0 条。
 
 ## 许可
