@@ -70,4 +70,66 @@ describe('normalizeCard', () => {
     expect(card.helperScripts).toHaveLength(1);
     expect(card.helperScripts[0]?.id).toBe('legacy');
   });
+
+  describe('regex_scripts 脚本名键名兼容', () => {
+    it('同时存在时优先 scriptName', () => {
+      const card = normalizeCard({
+        data: {
+          extensions: {
+            regex_scripts: [{ id: 'r1', scriptName: '现代名', script_name: '旧名' }],
+          },
+        },
+      });
+
+      expect(card.regexScripts[0]?.scriptName).toBe('现代名');
+    });
+
+    it('仅存在 script_name 时回退取值', () => {
+      const card = normalizeCard({
+        data: {
+          extensions: {
+            regex_scripts: [{ id: 'r2', script_name: '旧名' }],
+          },
+        },
+      });
+
+      expect(card.regexScripts[0]?.scriptName).toBe('旧名');
+    });
+
+    it('两者都缺失时为 null', () => {
+      const card = normalizeCard({
+        data: {
+          extensions: {
+            regex_scripts: [{ id: 'r3' }],
+          },
+        },
+      });
+
+      expect(card.regexScripts[0]?.scriptName).toBeNull();
+    });
+
+    it('scriptName 为纯空白时回退 script_name', () => {
+      const card = normalizeCard({
+        data: {
+          extensions: {
+            regex_scripts: [{ id: 'r4', scriptName: '   ', script_name: 'X' }],
+          },
+        },
+      });
+
+      expect(card.regexScripts[0]?.scriptName).toBe('X');
+    });
+
+    it('两个键均为纯空白时为 null', () => {
+      const card = normalizeCard({
+        data: {
+          extensions: {
+            regex_scripts: [{ id: 'r5', scriptName: '   ', script_name: '  ' }],
+          },
+        },
+      });
+
+      expect(card.regexScripts[0]?.scriptName).toBeNull();
+    });
+  });
 });

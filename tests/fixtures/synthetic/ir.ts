@@ -1,0 +1,82 @@
+/**
+ * 合成 IR 夹具：仅用于测试，全部为占位 id / 占位文本，不含任何官方剧情。
+ * 纯函数、无 IO、无随机，保证每次生成逐字段一致。
+ */
+
+import {
+  STAGE_OP_NAMES,
+  type StageOp,
+  type StageOpName,
+  type StageScript,
+} from '../../../src/core/ir/schema';
+
+/** 与 IR schema 的 op 名单保持同一来源，避免夹具漂移。 */
+const SYNTHETIC_OPS: readonly StageOpName[] = STAGE_OP_NAMES;
+
+/** 单条 op 的合成样例；参数名只用于区分类型，不代表真实资源。 */
+export function makeStageOp(name: StageOpName): StageOp {
+  switch (name) {
+    case 'stage.background':
+      return { op: name, id: 'bg-synthetic-01', fadeMs: 200 };
+    case 'actor.enter':
+      return {
+        op: name,
+        slot: 0,
+        portraitId: 'char-a',
+        expr: 'normal',
+        x: 512,
+        y: 768,
+        scale: 1,
+      };
+    case 'actor.pose':
+      return { op: name, slot: 0, portraitId: 'char-a', expr: 'smile' };
+    case 'actor.exit':
+      return { op: name, slot: 1, fadeMs: 200 };
+    case 'actor.focus':
+      return { op: name, slots: [0, 2], dimOthers: true };
+    case 'camera.shake':
+      return { op: name, amplitude: 25, durationMs: 300 };
+    case 'camera.zoom':
+      return { op: name, scale: 1.5, durationMs: 400 };
+    case 'screen.fade':
+      return { op: name, direction: 'out', color: '#000000', durationMs: 250 };
+    case 'screen.flash':
+      return { op: name, color: '#ffffff', durationMs: 120 };
+    case 'text.say':
+      return { op: name, speaker: '角色A', text: '占位对白。', expr: 'normal' };
+    case 'text.narrate':
+      return { op: name, text: '占位旁白。' };
+    case 'ui.dialog':
+      return { op: name, variant: 'normal', visible: true };
+    case 'audio.bgm':
+      return { op: name, key: 'bgm-synthetic', fadeMs: 500 };
+    case 'audio.stopBgm':
+      return { op: name, fadeMs: 300 };
+    case 'audio.sfx':
+      return { op: name, key: 'sfx-synthetic' };
+    case 'ctrl.delay':
+      return { op: name, ms: 100 };
+    case 'ctrl.block':
+      return { op: name, until: 'click' };
+    default: {
+      const exhaustive: never = name;
+      throw new Error(`未覆盖的 op: ${String(exhaustive)}`);
+    }
+  }
+}
+
+/** 17 种 op 各一条，顺序固定。 */
+export function makeAllOps(): StageOp[] {
+  return SYNTHETIC_OPS.map((name) => makeStageOp(name));
+}
+
+/** 完整合成脚本；默认 annotations 来源，可局部覆盖。 */
+export function makeStageScript(overrides: Partial<StageScript> = {}): StageScript {
+  return {
+    irVersion: overrides.irVersion ?? 1,
+    source: overrides.source ?? 'annotations',
+    ops: overrides.ops ?? makeAllOps(),
+  };
+}
+
+export { SYNTHETIC_OPS };

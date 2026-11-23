@@ -1,0 +1,241 @@
+/**
+ * 演出 IR（与来源无关的舞台指令序列）契约。
+ * 只描述「要发生什么」，不含资源绝对路径 / URL；本文件不依赖 DOM / ST / Node。
+ */
+
+import { z } from 'zod';
+
+/** 17 条 IR 原语的 op 名，作为 schema 与夹具的单一来源。 */
+export const STAGE_OP_NAMES = [
+  'stage.background',
+  'actor.enter',
+  'actor.pose',
+  'actor.exit',
+  'actor.focus',
+  'camera.shake',
+  'camera.zoom',
+  'screen.fade',
+  'screen.flash',
+  'text.say',
+  'text.narrate',
+  'ui.dialog',
+  'audio.bgm',
+  'audio.stopBgm',
+  'audio.sfx',
+  'ctrl.delay',
+  'ctrl.block',
+] as const;
+
+export type StageOpName = (typeof STAGE_OP_NAMES)[number];
+
+/** 正文字段（对白/旁白）：只要求非空，不做 trim，保留原始空白与排版。 */
+const NonEmptyStringSchema = z.string().min(1);
+/** 标识类字段（id / key / 名称 / 资源引用）：拒绝纯空白字符串。 */
+const NonEmptyIdentifierSchema = z
+  .string()
+  .refine((value) => value.trim().length > 0, { message: '标识类字段不能为纯空白' });
+const NonNegativeNumberSchema = z.number().nonnegative();
+const SlotSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
+
+export const StageOpSchema = z.discriminatedUnion('op', [
+  z
+    .object({
+      op: z.literal('stage.background'),
+      id: NonEmptyIdentifierSchema,
+      fadeMs: NonNegativeNumberSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('actor.enter'),
+      slot: SlotSchema,
+      portraitId: NonEmptyIdentifierSchema,
+      expr: NonEmptyIdentifierSchema.optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      scale: z.number().gt(0).lte(10).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('actor.pose'),
+      slot: SlotSchema,
+      portraitId: NonEmptyIdentifierSchema.optional(),
+      expr: NonEmptyIdentifierSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('actor.exit'),
+      slot: SlotSchema,
+      fadeMs: NonNegativeNumberSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('actor.focus'),
+      slots: z.array(SlotSchema),
+      dimOthers: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('camera.shake'),
+      amplitude: z.number().min(0).max(100),
+      durationMs: NonNegativeNumberSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('camera.zoom'),
+      scale: z.number().gt(0).lte(10),
+      durationMs: NonNegativeNumberSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('screen.fade'),
+      direction: z.enum(['in', 'out']),
+      color: NonEmptyIdentifierSchema.optional(),
+      durationMs: NonNegativeNumberSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('screen.flash'),
+      color: NonEmptyIdentifierSchema,
+      durationMs: NonNegativeNumberSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('text.say'),
+      speaker: NonEmptyIdentifierSchema,
+      text: NonEmptyStringSchema,
+      expr: NonEmptyIdentifierSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('text.narrate'),
+      text: NonEmptyStringSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('ui.dialog'),
+      variant: z.enum(['normal', 'comm', 'banner']),
+      visible: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('audio.bgm'),
+      key: NonEmptyIdentifierSchema,
+      fadeMs: NonNegativeNumberSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('audio.stopBgm'),
+      fadeMs: NonNegativeNumberSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('audio.sfx'),
+      key: NonEmptyIdentifierSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('ctrl.delay'),
+      ms: NonNegativeNumberSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('ctrl.block'),
+      until: z.enum(['click', 'timer']),
+      ms: NonNegativeNumberSchema.optional(),
+    })
+    .strict(),
+]);
+
+export type StageOp = z.infer<typeof StageOpSchema>;
+
+export const StageScriptSchema = z
+  .object({
+    irVersion: z.literal(1),
+    source: z.enum(['dsl', 'annotations']),
+    ops: z.array(StageOpSchema),
+  })
+  .strict();
+
+export interface StageScript {
+  readonly irVersion: 1;
+  readonly source: 'dsl' | 'annotations';
+  readonly ops: readonly StageOp[];
+}
+
+/** 与 zod 解耦的可序列化校验问题，便于测试与日志。 */
+export interface IrIssue {
+  readonly path: readonly (string | number)[];
+  readonly code: string;
+  readonly message: string;
+}
+
+export class IrValidationError extends Error {
+  readonly issues: readonly IrIssue[];
+
+  constructor(issues: readonly IrIssue[]) {
+    const first = issues[0];
+    const detail =
+      first === undefined
+        ? ''
+        : `（首个：${first.path.map(String).join('.') || '<root>'} ${first.message}）`;
+    super(`IR 校验失败：共 ${issues.length} 处问题${detail}`);
+    this.name = 'IrValidationError';
+    this.issues = issues;
+  }
+}
+
+function toIssues(error: z.ZodError): IrIssue[] {
+  return error.issues.map((issue) => ({
+    path: issue.path.map((segment) => (typeof segment === 'number' ? segment : String(segment))),
+    code: issue.code,
+    message: issue.message,
+  }));
+}
+
+/** 校验任意输入；失败抛 `IrValidationError`（携带全部 issues）。 */
+export function parseStageScript(input: unknown): StageScript {
+  const result = StageScriptSchema.safeParse(input);
+  if (!result.success) {
+    throw new IrValidationError(toIssues(result.error));
+  }
+  return result.data;
+}
+
+function sortKeysDeep(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(sortKeysDeep);
+  }
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const sorted: Record<string, unknown> = {};
+    for (const key of Object.keys(record).sort()) {
+      const entry = record[key];
+      if (entry !== undefined) {
+        sorted[key] = sortKeysDeep(entry);
+      }
+    }
+    return sorted;
+  }
+  return value;
+}
+
+/** 确定性序列化：对象键递归排序、数组保序、无多余空白。 */
+export function serializeStageScript(script: StageScript): string {
+  return JSON.stringify(sortKeysDeep(script));
+}

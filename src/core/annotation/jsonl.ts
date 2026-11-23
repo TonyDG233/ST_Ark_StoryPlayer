@@ -1,0 +1,163 @@
+/**
+ * 容错 JSONL 入口：先剥离模型残留，再逐行校验；单行失败只影响该行。
+ * 永不抛异常；本文件不依赖 DOM / SillyTavern / Node API。
+ */
+
+import type { SliceAnnotation } from '../../types/domain';
+import { SliceAnnotationSchema } from './slice-annotation';
+
+export type RejectedLineCode = 'NOT_JSON' | 'SCHEMA_ERROR' | 'ORDER_VIOLATION' | 'TRUNCATED';
+
+export interface RejectedLine {
+  line: number;
+  code: RejectedLineCode;
+  message: string;
+  raw: string;
+}
+
+export interface AnnotationJsonlResult {
+  accepted: SliceAnnotation[];
+  rejected: RejectedLine[];
+  warnings: string[];
+}
+
+/** 单行上限 4096；口径为 UTF-16 code unit 数量（即 `String#length`），与 JS 字符串一致。 */
+const MAX_LINE_CHARS = 4096;
+
+/** 删除块内容但保留其中的换行，确保行号仍指向原始输入。 */
+function blankPreservingLines(match: string): string {
+  return match.replace(/[^\n]/gu, '');
+}
+
+function stripModelBlocks(text: string): string {
+  return text
+    .replace(/<!--[\s\S]*?-->/gu, blankPreservingLines)
+    .replace(/<thinking\b[\s\S]*?<\/thinking\s*>/giu, blankPreservingLines)
+    .replace(/<thought\b[\s\S]*?<\/thought\s*>/giu, blankPreservingLines);
+}
+
+/**
+ * 去掉行尾 `//` 注释。按引号状态判断，因此字符串内的 `//` 不会被误删；
+ * 但这不是完整 JSON 词法分析，不处理 JSON 之外的模板/正则字面量。
+ */
+function stripLineComment(line: string): string {
+  let inQuote = false;
+  let escaped = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const ch = line.charAt(index);
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (inQuote && ch === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inQuote = !inQuote;
+      continue;
+    }
+    if (ch === '/' && line.charAt(index + 1) === '/' && !inQuote) {
+      return line.slice(0, index);
+    }
+  }
+  return line;
+}
+
+/** 整段被 ``` / ```jsonl 围栏包裹时，只剔除首尾围栏行。 */
+function wrapperFenceLines(lines: readonly string[]): ReadonlySet<number> {
+  let first = 0;
+  while (first < lines.length && (lines[first] ?? '').trim().length === 0) {
+    first += 1;
+  }
+  let last = lines.length - 1;
+  while (last >= 0 && (lines[last] ?? '').trim().length === 0) {
+    last -= 1;
+  }
+  if (first >= last) {
+    return new Set();
+  }
+  const firstText = (lines[first] ?? '').trim();
+  const lastText = (lines[last] ?? '').trim();
+  if (/^```[A-Za-z0-9_-]*$/u.test(firstText) && /^```$/u.test(lastText)) {
+    return new Set([first, last]);
+  }
+  return new Set();
+}
+
+/** 容错解析旁路 JSONL；非法行只记录 rejected，绝不中断后续行。 */
+export function parseAnnotationJsonl(raw: string): AnnotationJsonlResult {
+  const accepted: SliceAnnotation[] = [];
+  const rejected: RejectedLine[] = [];
+  const warnings: string[] = [];
+
+  const normalized = raw.replace(/\r\n?/gu, '\n');
+  const lines = stripModelBlocks(normalized).split('\n');
+  const fenced = wrapperFenceLines(lines);
+  let lastSlice = -1;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    if (fenced.has(index)) {
+      continue;
+    }
+    const lineNo = index + 1;
+    const original = lines[index] ?? '';
+    if (original.length > MAX_LINE_CHARS) {
+      rejected.push({
+        line: lineNo,
+        code: 'SCHEMA_ERROR',
+        message: '行超过 4096 字符上限',
+        raw: original,
+      });
+      continue;
+    }
+    const cleaned = stripLineComment(original).trim();
+    if (cleaned.length === 0) {
+      continue;
+    }
+    if (!cleaned.startsWith('{')) {
+      warnings.push(`第${lineNo}行不是 JSON 对象，已跳过：${cleaned.slice(0, 40)}`);
+      continue;
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch {
+      const truncated = !cleaned.endsWith('}');
+      rejected.push({
+        line: lineNo,
+        code: truncated ? 'TRUNCATED' : 'NOT_JSON',
+        message: truncated ? '标注行被截断' : '标注不是合法 JSON',
+        raw: cleaned,
+      });
+      continue;
+    }
+
+    const result = SliceAnnotationSchema.safeParse(parsed);
+    if (!result.success) {
+      rejected.push({
+        line: lineNo,
+        code: 'SCHEMA_ERROR',
+        message: `标注不符合 schema: ${result.error.issues[0]?.message ?? '未知错误'}`,
+        raw: cleaned,
+      });
+      continue;
+    }
+
+    if (result.data.slice <= lastSlice) {
+      rejected.push({
+        line: lineNo,
+        code: 'ORDER_VIOLATION',
+        message: `slice 必须严格递增：当前 ${result.data.slice} 不大于上一个 ${lastSlice}`,
+        raw: cleaned,
+      });
+      continue;
+    }
+
+    lastSlice = result.data.slice;
+    accepted.push(result.data);
+  }
+
+  return { accepted, rejected, warnings };
+}

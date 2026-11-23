@@ -52,6 +52,33 @@ describe('parseAnnotationLine', () => {
       expect(result.code).toBe('SCHEMA_ERROR');
     }
   });
+
+  it('带 v:1 的标注可解析', () => {
+    const result = parseAnnotationLine('{"v": 1, "slice": 1, "op": "stage.set", "payload": {}}');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.v).toBe(1);
+    }
+  });
+
+  it('无 v 字段仍然合法（向后兼容）', () => {
+    const result = parseAnnotationLine('{"slice": 1, "op": "stage.set", "payload": {}}');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.v).toBeUndefined();
+    }
+  });
+
+  it('v:2 被 strict schema 拒绝', () => {
+    const result = parseAnnotationLine('{"v": 2, "slice": 1, "op": "stage.set", "payload": {}}');
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.code).toBe('SCHEMA_ERROR');
+    }
+  });
 });
 
 describe('parseAnnotationLines', () => {

@@ -23,6 +23,8 @@ export type SliceOp = (typeof SLICE_OPS)[number];
 
 /** 单条切片标注：由消息文本中的旁路标注行解析得到。 */
 export interface SliceAnnotation {
+  /** JSONL 协议版本；当前仅 1，缺省视为兼容旧行。 */
+  readonly v?: 1;
   readonly slice: number;
   readonly op: SliceOp;
   readonly target?: string;

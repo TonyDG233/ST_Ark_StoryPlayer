@@ -48,6 +48,3 @@ declare global {
     TavernHelper?: TavernHelperLite;
   }
 }
-
-// biome-ignore lint/complexity/noUselessEmptyExport: 约定文件以显式空导出收尾，确保全局增强语义清晰
-export {};

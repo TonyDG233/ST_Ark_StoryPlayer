@@ -9,6 +9,8 @@ import { SLICE_OPS, type SliceAnnotation } from '../../types/domain';
 
 export const SliceAnnotationSchema = z
   .object({
+    // 协议版本 v=1 可选；strict 仍会拒绝 v=2 等未知值，缺失保持兼容。
+    v: z.literal(1).optional(),
     slice: z.number().int().nonnegative(),
     op: z.enum(SLICE_OPS),
     target: z.string().min(1).optional(),

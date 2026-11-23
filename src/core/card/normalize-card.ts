@@ -35,6 +35,12 @@ function readStringOrNull(record: Record<string, unknown>, key: string): string 
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
+/** 纯空白等同于缺失；返回值保持原文，不做 trim。 */
+function readNonBlankOrNull(record: Record<string, unknown>, key: string): string | null {
+  const value = readStringOrNull(record, key);
+  return value !== null && value.trim().length > 0 ? value : null;
+}
+
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return [];
@@ -133,6 +139,11 @@ function normalizeHelperScripts(extensions: Record<string, unknown>): Normalized
   return flattenHelperScripts(extensions.TavernHelper_scripts);
 }
 
+/** 正则脚本名：现代键 `scriptName` 优先，旧卡 `script_name` 回退；纯空白视为缺失。 */
+function readScriptName(script: Record<string, unknown>): string | null {
+  return readNonBlankOrNull(script, 'scriptName') ?? readNonBlankOrNull(script, 'script_name');
+}
+
 function normalizeRegexScripts(extensions: Record<string, unknown>): NormalizedRegexScript[] {
   const list = extensions.regex_scripts;
   if (!Array.isArray(list)) {
@@ -140,7 +151,7 @@ function normalizeRegexScripts(extensions: Record<string, unknown>): NormalizedR
   }
   return list.filter(isRecord).map((script) => ({
     id: readStringOrNull(script, 'id'),
-    scriptName: readStringOrNull(script, 'script_name'),
+    scriptName: readScriptName(script),
     raw: script,
   }));
 }

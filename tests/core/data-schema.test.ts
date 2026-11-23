@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DataValidationError,
+  parseAudioFile,
+  parseBackgroundsFile,
+  parseCharactersFile,
+  parseSourceVersionFile,
+  parseStoriesFile,
+} from '../../src/core/data/schema';
+
+const validCharacters = {
+  schemaVersion: 1,
+  characters: [
+    {
+      id: 'char-a',
+      aliases: ['角色A'],
+      packs: [{ packId: 'pack-1', items: ['sprite-1', 'sprite-2'] }],
+      faces: { 'sprite-1': { b: 10, e: 20 } },
+      source: 'synthetic',
+    },
+  ],
+};
+
+const validBackgrounds = {
+  schemaVersion: 1,
+  backgrounds: [{ id: 'bg-1', path: 'bg/placeholder.webp', width: 1024, height: 1024 }],
+};
+
+const validAudio = {
+  schemaVersion: 1,
+  audio: [{ key: 'bgm-1', container: 'audio-container', pathId: 'path-1', durationMs: 1000 }],
+};
+
+const validStories = {
+  schemaVersion: 1,
+  stories: [
+    {
+      id: 'story-1',
+      title: '占位标题',
+      chapter: 'chapter-1',
+      actors: ['char-a'],
+      backgrounds: ['bg-1'],
+      bgms: ['bgm-1'],
+      unmappedOps: ['unknownCommand'],
+    },
+  ],
+};
+
+const validSourceVersion = {
+  schemaVersion: 1,
+  indexBuiltAt: '2026-11-23T00:00:00Z',
+  prts: { latestId: 1, clientVersion: '0.0.0', resVersion: 'res-1' },
+  local: { baselineResVersion: 'res-0', assetsDigest: 'sha256:0' },
+  counts: { characters: 1, backgrounds: 1, audio: 1, stories: 1 },
+};
+
+describe('data schema', () => {
+  it('characters 最小样例通过', () => {
+    const parsed = parseCharactersFile(validCharacters);
+    expect(parsed.characters[0]?.id).toBe('char-a');
+    expect(parsed.characters[0]?.faces?.['sprite-1']).toEqual({ b: 10, e: 20 });
+  });
+
+  it('backgrounds 最小样例通过', () => {
+    const parsed = parseBackgroundsFile(validBackgrounds);
+    expect(parsed.backgrounds[0]?.path).toBe('bg/placeholder.webp');
+  });
+
+  it('audio 最小样例通过', () => {
+    const parsed = parseAudioFile(validAudio);
+    expect(parsed.audio[0]?.key).toBe('bgm-1');
+  });
+
+  it('stories 最小样例通过（title 允许但无 text）', () => {
+    const parsed = parseStoriesFile(validStories);
+    expect(parsed.stories[0]?.title).toBe('占位标题');
+  });
+
+  it('sourceVersion 最小样例通过', () => {
+    const parsed = parseSourceVersionFile(validSourceVersion);
+    expect(parsed.counts.stories).toBe(1);
+  });
+
+  const parsers: ReadonlyArray<{
+    name: string;
+    parse: (input: unknown) => unknown;
+    sample: Record<string, unknown>;
+  }> = [
+    { name: 'characters', parse: parseCharactersFile, sample: validCharacters },
+    { name: 'backgrounds', parse: parseBackgroundsFile, sample: validBackgrounds },
+    { name: 'audio', parse: parseAudioFile, sample: validAudio },
+    { name: 'stories', parse: parseStoriesFile, sample: validStories },
+    { name: 'sourceVersion', parse: parseSourceVersionFile, sample: validSourceVersion },
+  ];
+
+  for (const { name, parse, sample } of parsers) {
+    it(`${name} 缺失 schemaVersion 被拒绝`, () => {
+      const withoutVersion = { ...sample };
+      delete withoutVersion.schemaVersion;
+      expect(() => parse(withoutVersion)).toThrow(DataValidationError);
+    });
+  }
+
+  it('stories 含 text 字段被 strict 拒绝（证明不含正文）', () => {
+    const withText = {
+      schemaVersion: 1,
+      stories: [
+        {
+          id: 'story-1',
+          actors: [],
+          backgrounds: [],
+          bgms: [],
+          text: '任意正文占位',
+        },
+      ],
+    };
+
+    expect(() => parseStoriesFile(withText)).toThrow(DataValidationError);
+  });
+
+  it('characters 含 content 字段被 strict 拒绝', () => {
+    const withContent = {
+      schemaVersion: 1,
+      characters: [{ id: 'char-a', packs: [], content: '任意正文占位' }],
+    };
+
+    expect(() => parseCharactersFile(withContent)).toThrow(DataValidationError);
+  });
+});

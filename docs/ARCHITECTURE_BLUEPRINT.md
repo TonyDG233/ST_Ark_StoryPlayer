@@ -21,7 +21,7 @@
 6. **prts-widgets 可复用（MIT）**：`src/widgets/StoryPlayer/engine/**` 的 parser/路由/缓动/图层语义可并入 GPL-3.0，须保留 MIT 声明；其 `assets/**`、`clips.json`、`interludeTemplates.ts` 属官方素材派生，**禁止复制**。
 7. **0.3.9 只能「语义重写」**：基线 20 个文件无任何许可证/版权头，且会写 `message.extra` / `chat_metadata` / `swipe_info`，与本项目零侵入铁律直接冲突。可移植的是**行为不变式**，不是代码。
 8. **目标卡可只读适配**：`data.extensions.story_stage` 7 键给出 84 组异格互斥（83 组恰好单开）与 62 套开局配置；稳定键是 `comment`（`uid` 每次导入重发，绝不可持久化）。
-9. **目标卡自带脚本必须「不调用」**：其 2 个脚本会改世界书开关、整库替换、改 swipe、自动 `generate`。我们只在其存在时识别并**绕开**，绝不触发。
+9. **目标卡自带脚本必须「不调用」**：其 **2 个酒馆助手脚本**会改世界书开关、整库替换、改 swipe、自动 `generate`；另有 **5 个正则脚本**（`extensions.regex_scripts`，字段 `scriptName`）只做展示/提示词清洗，同样绝不触发或改写。我们只在其存在时识别并**绕开**，绝不触发。
 10. **先用 DOM/CSS 就够**：15 条 MVP 原语在 60fps 预算内用 CSS transform/opacity + 少量 Canvas 可实现；PixiJS 只在第二阶段 `focusout`/`curtain.grad`/粒子立项后再评估。
 
 ---
@@ -341,13 +341,14 @@ export interface StageScript {
 ### 8.1 `data/` 文件
 | 文件 | 内容 | 关键字段 |
 | --- | --- | --- |
-| `characters.json` | 角色 → 立绘包/差分/表情表 | `id, aliases, packs[{packId, items[]}], faces{...}, source` |
-| `backgrounds.json` | 背景 → 文件/尺寸 | `id, path, width, height, source` |
-| `audio.json` | BGM/SFX → 容器与循环点 | `key, container, pathId, intro?, loop?, durationMs?` |
-| `stories.json` | 剧本 → 章节/活动/角色出场统计 | `id, title?, chapter, actors[], backgrounds[], bgms[], unmappedOps[]` |
+| `characters.json` | 角色 → 立绘包/差分/表情表 | `id, aliases?, packs[{packId, items[]}], faces{b?, e?}?, source?` |
+| `backgrounds.json` | 背景 → 文件/尺寸 | `id, path, width?, height?, source?` |
+| `audio.json` | BGM/SFX → 容器与循环点 | `key, container?, pathId?, intro?, loop?, durationMs?` |
+| `stories.json` | 剧本 → 章节/活动/角色出场统计 | `id, title?, chapter?, actors[], backgrounds[], bgms[], unmappedOps?` |
 | `source-version.json` | 版本与计数（见 §5.3） | — |
 
 约束：`schemaVersion` 必填；所有 `text` 字段禁止出现；单文件 ≤ 5 MB；生成脚本可重跑且幂等（输出稳定排序）。
+可选性以 `src/core/data/schema.ts` 为准：只有标 `?` 的字段可省略；`id`/`key`/`path`、`packs[{packId, items[]}]` 与各数组字段必填。
 
 ### 8.2 IR 版本
 `irVersion: 1`。新增字段必须可选；删除/改语义必须升版本并在 `src/core/ir/migrations.ts` 提供迁移。
@@ -521,6 +522,6 @@ scripts/python/    # build-index / convert-webp / story-stats / verify-index
 | 音频 | 1,325 文件 / 724 MiB WAV；intro 99 / loop 154 | ASSET §6 |
 | PRTS 最小索引 | ≈3.6 MB（压缩 <0.6 MB） | RESEARCH §6 |
 | 统一原语 | 26 条（MVP 15） | RESEARCH §7 |
-| 目标卡 | 1062 条目 / 84 异格组 / 62 开局 / 2 脚本 | TARGET §2-§5 |
+| 目标卡 | 1062 条目 / 84 异格组 / 62 开局 / 2 酒馆助手脚本 + 5 正则脚本 | TARGET §2-§5 |
 | 目标卡表情缺失 | 410/602（68.1%） | TARGET §6 |
 | 0.3.9 模块 | 20 文件 / 22 处硬编码 / 5 条不变式 | MIGRATION §3-§6 |
