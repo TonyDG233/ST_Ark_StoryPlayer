@@ -246,12 +246,15 @@ def _valid_items(manifest: dict) -> list[dict]:
     return [
         {
             "id": item["id"],
-            "emotion": "平静",
+            "coreEmotion": "平静",
+            "faceOccluded": False,
+            "nuanceTags": ["克制无奈", "礼貌疏离"],
             "eyes": "open",
             "mouth": "closed",
-            "secondaryEmotion": None,
-            "confidence": 0.8,
-            "visualCue": "眼睛放松，嘴角平直",
+            "usageContexts": ["面对沉重真相或棘手妥协时", "评估局势、审慎追问时"],
+            "evidenceSource": "visual+script",
+            "confidence": 0.86,
+            "visualCue": "眉峰微蹙、嘴角轻抿，上眼睑略压低。",
         }
         for item in manifest["items"]
     ]
@@ -302,15 +305,29 @@ def test_build_writes_single_row_groups_and_skips_single_sprite(tmp_path: Path) 
     assert face["crop"]["source"] == "faceRect"
 
     compare = summary["groupCompare"]
-    assert compare["image"] == "avg_4046_ebnhlz_1_group_compare.png"
+    assert compare["image"] == "avg_4046_ebnhlz_1_group_compare_4d.png"
     assert (options.out_dir / compare["image"]).is_file()
     assert compare["width"] == 1280
-    assert compare["height"] == 760
+    assert compare["height"] == 816
+    assert compare["dimensions"] == list(face_batches.STATE_DIMENSIONS)
+    assert compare["dimensions"][0] == "outfit"
     assert [item["groupIndex"] for item in compare["groups"]] == [0, 1]
     assert [item["crop"]["source"] for item in compare["groups"]] == [
         "halfBody",
         "halfBody",
     ]
+    assert all(item["dimensions"] == list(face_batches.STATE_DIMENSIONS) for item in compare["groups"])
+
+    for group in summary["groups"]:
+        assert group["promptPath"].endswith(
+            f"{group['pack']}_g{group['groupIndex']}.prompt.md"
+        )
+        assert group["refBandPath"] is None
+        assert group["refBandNote"] is None
+    assert summary["referenceBand"] is None
+    head_manifest = _read_manifest(options, groups[("p_head", 0)])
+    assert head_manifest["promptPath"] == "reference/tagging_work/prompts/p_head_g0.prompt.md"
+    assert head_manifest["refBandPath"] is None
 
 
 def test_group_manifest_crop_and_resume(tmp_path: Path) -> None:
@@ -421,6 +438,84 @@ def test_diff_union_crop_reaches_head_lower_edge(tmp_path: Path) -> None:
     assert crop["y"] + crop["height"] >= int(400 * face_batches.HEAD_LOWER_RATIO)
 
 
+def test_reference_band_uses_avg_diff_and_keeps_three_cell_bottom(tmp_path: Path) -> None:
+    assets = tmp_path / "assets"
+    kalts_dir = assets / "char_003_kalts_1"
+    for index in range(1, 4):
+        _image(kalts_dir / f"T_char_003_kalts_{index}.png", (300, 400), (20, 10, 279, 389))
+
+    source_dir = assets / "avg_003_kalts_1"
+    _image(source_dir / "T_avg_003_kalts_1_1.png", (512, 512), (20, 20, 491, 491))
+    for index in range(1, 7):
+        _patch(source_dir / f"T_{index}_1.png", (128, 128), (4, 4, 124, 124))
+
+    layout = {
+        "portraits": {
+            "char_003_kalts_1": {
+                "bodySprite": "char_003_kalts_1",
+                "sprites": [
+                    _sprite("char_003_kalts_1", alias="normal", body=True),
+                    _sprite("char_003_kalts_2"),
+                    _sprite("char_003_kalts_3"),
+                ],
+            },
+            "avg_003_kalts_1": {
+                "bodySprite": "avg_003_kalts_1$1",
+                "sprites": [
+                    *[_sprite(f"{index}$1", raw=(128, 128)) for index in range(1, 7)],
+                    _sprite(
+                        "avg_003_kalts_1$1",
+                        body=True,
+                        face=[100, 100, 300, 300],
+                        bbox=[20, 20, 491, 491],
+                        raw=(512, 512),
+                    ),
+                ],
+            },
+        }
+    }
+    catalog = {
+        "characters": {
+            "char_003_kalts_1": {
+                "name": "凯尔希",
+                "frequency": 10,
+                "observedSpeakers": [{"name": "凯尔希", "count": 2}],
+            }
+        }
+    }
+    layout_path = tmp_path / "layout.json"
+    catalog_path = tmp_path / "catalog.json"
+    layout_path.write_text(json.dumps(layout, ensure_ascii=False), encoding="utf-8")
+    catalog_path.write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+    options = face_batches.BuildOptions(
+        layout_path=layout_path,
+        catalog_path=catalog_path,
+        assets_dir=assets,
+        out_dir=tmp_path / "face",
+        packs=("char_003_kalts_1",),
+        max_diffs=3,
+        fixed_time=FIXED,
+    )
+    summary = face_batches.build_batches(options)
+
+    assert summary["referenceBand"] is not None
+    band = summary["referenceBand"]
+    assert band["image"] == "char_003_kalts_1_g0_refband.png"
+    assert band["width"] == 1280
+    assert band["height"] > 320
+    assert band["sourcePack"] == "avg_003_kalts_1"
+    assert 4 <= band["count"] <= 6
+    band_path = options.out_dir / band["image"]
+    assert band_path.is_file()
+    with Image.open(band_path) as image:
+        assert image.size == (band["width"], band["height"])
+
+    manifest = _read_manifest(options, summary["groups"][0])
+    assert manifest["refBandPath"] == "reference/tagging_work/face/char_003_kalts_1_g0_refband.png"
+    assert manifest["refBandNote"] == "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+    assert manifest["promptPath"].endswith("char_003_kalts_1_g0.prompt.md")
+
+
 def test_validate_face_results_accepts_new_items_schema(tmp_path: Path) -> None:
     options = _options(tmp_path)
     summary = face_batches.build_batches(options)
@@ -432,7 +527,6 @@ def test_validate_face_results_accepts_new_items_schema(tmp_path: Path) -> None:
             {
                 "pack": manifest["pack"],
                 "groupIndex": manifest["groupIndex"],
-                "poseState": "站立",
                 "items": _valid_items(manifest),
             },
         )
@@ -445,6 +539,34 @@ def test_validate_face_results_accepts_new_items_schema(tmp_path: Path) -> None:
     assert validate_face_results.main(
         ["--face", str(options.out_dir), "--results", str(results)]
     ) == 0
+
+
+def test_validate_face_results_accepts_inherited_and_new_evidence(tmp_path: Path) -> None:
+    options = _options(tmp_path)
+    face_batches.build_batches(options)
+    results = tmp_path / "results-inherited"
+    manifests = validate_face_results.discover_manifests(options.out_dir)
+    for _path, manifest in manifests:
+        items = _valid_items(manifest)
+        if manifest["pack"] == "avg_4046_ebnhlz_1" and manifest["groupIndex"] == 1:
+            items[0]["inheritedFromGroup"] = 0
+            items[1].update({"evidenceSource": "visual+alias", "confidence": 0.90})
+            items[2].update({"evidenceSource": "ref", "confidence": 0.75})
+            items[3].update(
+                {"evidenceSource": "visual+ref+script+alias", "confidence": 0.95}
+            )
+        _write_results(
+            results / f"{manifest['pack']}_g{manifest['groupIndex']}.json",
+            {
+                "pack": manifest["pack"],
+                "groupIndex": manifest["groupIndex"],
+                "items": items,
+            },
+        )
+    report = validate_face_results.validate_face_results(
+        face_dir=options.out_dir, results_dir=results
+    )
+    assert report["ok"] is True
 
 
 def test_validate_face_results_rejects_cells_and_bad_values(tmp_path: Path) -> None:
@@ -481,7 +603,6 @@ def test_validate_face_results_rejects_cells_and_bad_values(tmp_path: Path) -> N
         {
             "pack": group_key[0],
             "groupIndex": group_key[1],
-            "poseState": "站立",
             "items": valid[:-1],
         },
         "missing",
@@ -492,7 +613,6 @@ def test_validate_face_results_rejects_cells_and_bad_values(tmp_path: Path) -> N
         {
             "pack": group_key[0],
             "groupIndex": group_key[1],
-            "poseState": "站立",
             "items": valid + [dict(valid[0], id="extra|0|x")],
         },
         "extra",
@@ -501,13 +621,29 @@ def test_validate_face_results_rejects_cells_and_bad_values(tmp_path: Path) -> N
 
     for position, (key, value) in enumerate(
         (
-            ("emotion", "狂喜"),
+            ("coreEmotion", "狂喜"),
+            ("faceOccluded", "false"),
             ("eyes", "sleepy"),
             ("mouth", "grin"),
-            ("secondaryEmotion", "狂喜"),
-            ("confidence", 1.5),
+            ("nuanceTags", ["只有一项"]),
+            ("nuanceTags", ["一", "二", "三", "四", "五"]),
+            ("nuanceTags", ["眉眼放松", "唇线平直"]),
+            ("nuanceTags", ["上眼睑半垂", "下颌微收"]),
+            ("usageContexts", []),
+            ("usageContexts", ["一", "二", "三"]),
+            ("usageContexts", ["面对"]),
+            ("usageContexts", ["常规对话"]),
+            ("usageContexts", ["审阅申请"]),
+            ("evidenceSource", "guess"),
+            ("confidence", 0.5),
+            ("confidence", 0.99),
             ("confidence", True),
             ("visualCue", "   "),
+            ("inheritedFromGroup", "0"),
+            ("inheritedFromGroup", -1),
+            ("reviewStatus", "pending"),
+            ("emotion", "平静"),
+            ("secondaryEmotion", "平静"),
         )
     ):
         items = [dict(item) for item in valid]
@@ -516,43 +652,109 @@ def test_validate_face_results_rejects_cells_and_bad_values(tmp_path: Path) -> N
             {
                 "pack": group_key[0],
                 "groupIndex": group_key[1],
-                "poseState": "站立",
                 "items": items,
             },
             f"bad-{position}",
         )
         assert report["ok"] is False
 
+    occluded_dir = tmp_path / "occluded"
+    for _manifest_path, current in manifests:
+        current_items = _valid_items(current)
+        if (current["pack"], current["groupIndex"]) == group_key:
+            current_items[0].update(
+                {
+                    "coreEmotion": None,
+                    "faceOccluded": True,
+                    "nuanceTags": ["面部被面具遮挡", "仅见眼部轮廓"],
+                    "eyes": "occluded",
+                    "mouth": "occluded",
+                    "evidenceSource": "visual+script",
+                    "confidence": 0.86,
+                }
+            )
+        _write_results(
+            occluded_dir / f"{current['pack']}_g{current['groupIndex']}.json",
+            {
+                "pack": current["pack"],
+                "groupIndex": current["groupIndex"],
+                "items": current_items,
+            },
+        )
+    occluded = validate_face_results.validate_face_results(
+        face_dir=options.out_dir, results_dir=occluded_dir
+    )
+    assert occluded["ok"] is True
 
-def test_validate_pose_results_schema(tmp_path: Path) -> None:
+    extra_field = _run(
+        {
+            "pack": group_key[0],
+            "groupIndex": group_key[1],
+            "poseState": "站立",
+            "items": valid,
+        },
+        "extra-field",
+    )
+    assert extra_field["ok"] is False
+    assert any(
+        "多余顶层字段" in error
+        for failure in extra_field["failures"]
+        for error in failure["errors"]
+    )
+
+
+def _state(group_index: int, **overrides: object) -> dict:
+    payload = {
+        "groupIndex": group_index,
+        "outfit": "常规制服",
+        "prop": "法杖",
+        "pose": "持杖侧身站立",
+        "sceneUsage": "战斗施术",
+        "shortLabel": "常规持杖",
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_validate_pose_results_four_dimension_schema(tmp_path: Path) -> None:
     results = tmp_path / "pose"
     _write_results(
         results / "compare.json",
         {
             "pack": "avg_4046_ebnhlz_1",
-            "groups": [
-                {"groupIndex": 0, "poseState": "持杖站立"},
-                {"groupIndex": 1, "poseState": "侧身"},
-            ],
+            "groups": [_state(0), _state(1, prop="长笛", pose="竖笛而立")],
         },
     )
     report = validate_pose_results.validate_pose_results(results_path=results)
     assert report["ok"] is True
     assert report["checkedGroups"] == 2
 
-    bad = tmp_path / "pose-bad"
-    _write_results(
-        bad / "compare.json",
-        {
-            "pack": "avg_4046_ebnhlz_1",
-            "groups": [
-                {"groupIndex": 0, "poseState": ""},
-                {"groupIndex": 1, "poseState": "侧身", "items": [{"id": "x"}]},
-            ],
-        },
-    )
-    bad_report = validate_pose_results.validate_pose_results(results_path=bad)
-    assert bad_report["ok"] is False
+    def _bad(name: str, group: dict) -> dict:
+        directory = tmp_path / name
+        _write_results(
+            directory / "compare.json",
+            {"pack": "avg_4046_ebnhlz_1", "groups": [group]},
+        )
+        return validate_pose_results.validate_pose_results(results_path=directory)
+
+    assert _bad("legacy", _state(0, poseState="持杖站立"))["ok"] is False
+    assert _bad("missing", {key: value for key, value in _state(0).items() if key != "prop"})["ok"] is False
+    assert _bad("empty", _state(0, pose="  "))["ok"] is False
+    assert _bad("extra", _state(0, visualDiff="左手抬起"))["ok"] is False
+    wrong_order = _state(0)
+    wrong_order = {
+        "groupIndex": 0,
+        "prop": wrong_order["prop"],
+        "outfit": wrong_order["outfit"],
+        "pose": wrong_order["pose"],
+        "sceneUsage": wrong_order["sceneUsage"],
+        "shortLabel": wrong_order["shortLabel"],
+    }
+    assert _bad("order", wrong_order)["ok"] is False
+
+    bad_item = _state(0)
+    bad_item["items"] = [{"id": "x"}]
+    assert _bad("items", bad_item)["ok"] is False
 
     cells = tmp_path / "pose-cells"
     _write_results(

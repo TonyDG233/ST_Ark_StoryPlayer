@@ -1,4 +1,14 @@
-"""校验 R1 表情结果：只允许 ``items``、17 情绪枚举、眼/嘴状态与置信度。"""
+"""校验最终打标规范的面部结果：只允许 ``items``、13 核心情绪与 10 项字段。
+
+规则真源见 ``docs/DATA_SCHEMAS.md`` 的「最终打标规范」章节：
+- ``coreEmotion`` 13 词锁定；``faceOccluded=true`` 时 ``coreEmotion=null``；
+- ``nuanceTags`` 2–4 个，只写情绪/神态/语气微调，拒绝纯五官解剖；
+- ``usageContexts`` 1–2 个，拒绝废话与单次事件，必须抽象为可复用 RP 情景；
+- ``evidenceSource`` 十枚举与置信度分段；``<0.70`` 视为缺证据；
+- 允许可选 ``inheritedFromGroup``（非负整数），供组继承结果使用；
+- 允许可选 ``reviewStatus``（``auto``/``verified``，默认 ``auto``）；
+- 结果文件只允许 ``pack/groupIndex/items``，禁止 ``cells``。
+"""
 
 from __future__ import annotations
 
@@ -14,10 +24,24 @@ _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 if str(_PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_PACKAGE_ROOT))
 
-from tagging.face_batches import EMOTIONS, EYE_STATES, MOUTH_STATES  # noqa: E402
+from tagging.face_batches import (  # noqa: E402
+    CONFIDENCE_BANDS,
+    EMOTIONS,
+    EVIDENCE_SOURCES,
+    EYE_STATES,
+    MOUTH_STATES,
+    NUANCE_TAG_RANGE,
+    USAGE_CONTEXT_RANGE,
+    is_anatomy_only_nuance,
+    is_generic_usage_context,
+)
+from tagging.review import REVIEW_STATUSES  # noqa: E402
 
 DEFAULT_FACE_DIR = Path("reference/tagging_work/face")
 DEFAULT_RESULTS_DIR = Path("reference/tagging_work/face/results")
+ALLOWED_RESULT_KEYS = frozenset({"pack", "groupIndex", "items", "schemaVersion"})
+LEGACY_ITEM_KEYS = ("emotion", "secondaryEmotion")
+_MISSING = object()
 
 
 class FaceValidationError(ValueError):
@@ -59,7 +83,9 @@ def _result_files(results_path: Path) -> list[Path]:
         (
             path
             for path in results_path.rglob("*.json")
-            if "manifest" not in path.name and path.name != "alias_anchors.json"
+            if "manifest" not in path.name
+            and path.name != "alias_anchors.json"
+            and "pose" not in path.relative_to(results_path).parts[:-1]
         ),
         key=lambda item: item.as_posix(),
     )
@@ -136,28 +162,132 @@ def expected_targets(
     return expected, errors
 
 
-def _check_item(item: Mapping[str, Any]) -> list[str]:
+def _string_list_errors(
+    value: object, *, label: str, minimum: int, maximum: int
+) -> list[str]:
     errors: list[str] = []
-    emotion = item.get("emotion")
-    if emotion not in EMOTIONS:
-        errors.append(f"emotion 非法：{emotion!r}")
-    eyes = item.get("eyes")
-    if eyes not in EYE_STATES:
-        errors.append(f"eyes 非法：{eyes!r}")
-    mouth = item.get("mouth")
-    if mouth not in MOUTH_STATES:
-        errors.append(f"mouth 非法：{mouth!r}")
-    secondary = item.get("secondaryEmotion")
-    if secondary is not None and secondary not in EMOTIONS:
-        errors.append(f"secondaryEmotion 非法：{secondary!r}")
-    confidence = item.get("confidence")
+    if not isinstance(value, list):
+        return [f"{label} 必须是数组"]
+    if len(value) < minimum or len(value) > maximum:
+        errors.append(f"{label} 必须包含 {minimum}–{maximum} 项（当前 {len(value)}）")
+    strings = [item for item in value if isinstance(item, str) and item.strip()]
+    if len(strings) != len(value):
+        errors.append(f"{label} 必须是非空字符串数组")
+    if len(set(strings)) != len(strings):
+        errors.append(f"{label} 不得重复")
+    return errors
+
+
+def _confidence_errors(source: str, confidence: object) -> list[str]:
     if (
         isinstance(confidence, bool)
         or not isinstance(confidence, (int, float))
         or not math.isfinite(float(confidence))
-        or not 0 <= float(confidence) <= 1
     ):
-        errors.append(f"confidence 必须是 [0,1] 数值：{confidence!r}")
+        return [f"confidence 必须是有限数值：{confidence!r}"]
+    band = CONFIDENCE_BANDS.get(source)
+    if band is None:
+        return []
+    low, high = band
+    value = float(confidence)
+    if value < low or value > high:
+        return [
+            f"confidence 与 evidenceSource={source} 不匹配：应在 {low:.2f}–{high:.2f}"
+            f"（当前 {value:.2f}；<0.70 属缺证据，禁止提交）"
+        ]
+    return []
+
+
+def _check_item(item: Mapping[str, Any]) -> list[str]:
+    errors: list[str] = []
+    for legacy in LEGACY_ITEM_KEYS:
+        if legacy in item:
+            errors.append(f"旧字段 {legacy} 已废弃：改用 coreEmotion/faceOccluded/nuanceTags")
+
+    occluded = item.get("faceOccluded", _MISSING)
+    if not isinstance(occluded, bool):
+        errors.append(f"faceOccluded 必须是布尔值：{occluded!r}")
+        occluded = None
+
+    core = item.get("coreEmotion", _MISSING)
+    if core is _MISSING:
+        errors.append("缺少字段 coreEmotion")
+    elif occluded is True:
+        if core is not None:
+            errors.append("faceOccluded=true 时 coreEmotion 必须为 null")
+    elif occluded is False:
+        if core not in EMOTIONS:
+            errors.append(f"coreEmotion 非法：{core!r}（必须是 13 词之一）")
+    elif core is not None and core not in EMOTIONS:
+        errors.append(f"coreEmotion 非法：{core!r}（必须是 13 词之一或 null）")
+
+    errors.extend(
+        _string_list_errors(
+            item.get("nuanceTags"),
+            label="nuanceTags",
+            minimum=NUANCE_TAG_RANGE[0],
+            maximum=NUANCE_TAG_RANGE[1],
+        )
+    )
+    nuance = item.get("nuanceTags")
+    if isinstance(nuance, list):
+        if core is not _MISSING and core in nuance:
+            errors.append("nuanceTags 不得重复 coreEmotion")
+        for tag in nuance:
+            if isinstance(tag, str) and is_anatomy_only_nuance(tag):
+                errors.append(
+                    f"nuanceTags 不得写纯五官解剖：{tag!r}"
+                    "（眉/眼/睑/唇/嘴角/下颌/瞳孔/睫毛/鼻/脸等移入 visualCue）"
+                )
+
+    eyes = item.get("eyes")
+    if occluded is True:
+        if eyes is not None and eyes not in EYE_STATES:
+            errors.append(f"eyes 非法：{eyes!r}")
+    elif eyes not in EYE_STATES or eyes == "occluded":
+        errors.append(f"eyes 非法：{eyes!r}（遮挡时 faceOccluded=true）")
+
+    mouth = item.get("mouth")
+    if occluded is True:
+        if mouth is not None and mouth not in MOUTH_STATES:
+            errors.append(f"mouth 非法：{mouth!r}")
+    elif mouth not in MOUTH_STATES or mouth == "occluded":
+        errors.append(f"mouth 非法：{mouth!r}（遮挡时 faceOccluded=true）")
+
+    usage_errors = _string_list_errors(
+        item.get("usageContexts"),
+        label="usageContexts",
+        minimum=USAGE_CONTEXT_RANGE[0],
+        maximum=USAGE_CONTEXT_RANGE[1],
+    )
+    errors.extend(usage_errors)
+    usage = item.get("usageContexts")
+    if isinstance(usage, list):
+        for context in usage:
+            if isinstance(context, str) and is_generic_usage_context(context):
+                errors.append(
+                    f"usageContexts 必须是可复用 RP 触发情景，禁止废话或单次事件：{context!r}"
+                )
+
+    inherited = item.get("inheritedFromGroup", _MISSING)
+    if inherited is not _MISSING:
+        if isinstance(inherited, bool) or not isinstance(inherited, int) or inherited < 0:
+            errors.append(f"inheritedFromGroup 必须是非负整数：{inherited!r}")
+
+    review = item.get("reviewStatus", _MISSING)
+    if review is not _MISSING and review not in REVIEW_STATUSES:
+        errors.append(
+            f"reviewStatus 非法：{review!r}（允许 {'/'.join(REVIEW_STATUSES)}）"
+        )
+
+    source = item.get("evidenceSource")
+    if source not in EVIDENCE_SOURCES:
+        errors.append(
+            f"evidenceSource 非法：{source!r}（允许 {'/'.join(EVIDENCE_SOURCES)}）"
+        )
+    else:
+        errors.extend(_confidence_errors(source, item.get("confidence")))
+
     visual_cue = item.get("visualCue")
     if not isinstance(visual_cue, str) or not visual_cue.strip():
         errors.append("visualCue 不能为空")
@@ -226,7 +356,17 @@ def validate_face_results(
                 {
                     "file": path.as_posix(),
                     "groupId": None,
-                    "errors": ["禁止 cells，R1 结果只允许 items"],
+                    "errors": ["禁止 cells：最终结果只允许 items"],
+                }
+            )
+            continue
+        extra = sorted(set(payload) - ALLOWED_RESULT_KEYS)
+        if extra:
+            summary["failures"].append(
+                {
+                    "file": path.as_posix(),
+                    "groupId": None,
+                    "errors": [f"禁止多余顶层字段：{extra}（只允许 pack/groupIndex/items）"],
                 }
             )
             continue
@@ -252,11 +392,6 @@ def validate_face_results(
             )
             continue
         seen_groups[key] = path.as_posix()
-        pose_state = payload.get("poseState")
-        if pose_state is not None and not isinstance(pose_state, str):
-            summary["failures"].append(
-                {"file": path.as_posix(), "groupId": group_id, "errors": ["poseState 必须是字符串或 null"]}
-            )
         items = payload.get("items")
         if not isinstance(items, list):
             summary["failures"].append(
@@ -326,7 +461,7 @@ def validate_face_results(
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="校验 R1 表情批次结果")
+    parser = argparse.ArgumentParser(description="校验最终打标规范的面部结果")
     parser.add_argument("--face", default=str(DEFAULT_FACE_DIR))
     parser.add_argument("--results", default=str(DEFAULT_RESULTS_DIR))
     parser.add_argument("--json", action="store_true")

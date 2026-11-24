@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-24T00:00:00Z",
+  "threshold": 0.78,
+  "singleSignalSources": [
+    "alias",
+    "ref",
+    "script",
+    "visual"
+  ],
+  "scannedItems": 11,
+  "count": 2,
+  "items": [
+    {
+      "id": "avg_4046_ebnhlz_1|0|1$1",
+      "pack": "avg_4046_ebnhlz_1",
+      "groupIndex": 0,
+      "reasons": [
+        "confidence<0.78",
+        "single-signal:visual"
+      ],
+      "confidence": 0.74,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4046_ebnhlz_1|1|1$2",
+      "pack": "avg_4046_ebnhlz_1",
+      "groupIndex": 1,
+      "reasons": [
+        "confidence<0.78",
+        "single-signal:visual"
+      ],
+      "confidence": 0.74,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    }
+  ]
+}

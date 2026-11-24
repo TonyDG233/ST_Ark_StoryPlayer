@@ -10,7 +10,7 @@
 | `portrait_layouts.json` | 已生成 | 1,865 个立绘包 / 14,500 个 sprite | 10,787,785 | 468,038 | 2 |
 | `character_catalog.json` | 已生成 | 1,808 个角色包 + `missing[]` 6 | 4,376,296 | 182,179 | 3 |
 | `alter_groups.json` | 已生成 | 38 组（37 alter + 1 patch） | 44,588 | 2,029 | 3 |
-| `face_emotions.json` | **pending，尚未生成** | 0 | 不存在 | — | 计划 1 |
+| `face_emotions.json` | **pending，尚未生成** | 0 | 不存在 | — | 计划 2 |
 | `background_catalog.json` | 已生成 | 1,085 条 + `missing[]` 69 | 810,222 | 21,971 | 1 |
 | `bgm_catalog.json` | 已生成 | 295 个基名 | 180,769 | 5,201 | 1 |
 | `sfx_catalog.json` | 已生成 | 1,338 条 + `missing[]` 248 | 1,628,011 | 59,050 | 1 |
@@ -32,7 +32,7 @@
 - 在线寻址实测、缺包清单、清洗基线、同步队列与验收证据，只用于追溯和回归。
 - **不进入正式索引**，不能被播放器当成数据源，也不参与 `generated/` 的构建输入。
 - 允许包含 `status`、`bytes`、`checkedAt` 等随时间变化的证据字段，因此不保证字节幂等。
-- 当前文件：`portrait_online_check.json`、`portrait_missing_report.json`、`background_online_check.json`、`character_unmapped_report.json`、`bgm_sfx_online_check.json`、`cg_online_check.json`、`sync_queue.json`、`sync_prts_verification.json`。
+- 当前文件：`portrait_online_check.json`、`portrait_missing_report.json`、`background_online_check.json`、`character_unmapped_report.json`、`bgm_sfx_online_check.json`、`cg_online_check.json`、`sync_queue.json`、`sync_prts_verification.json`、`needs_review.json`。
 - 将 `checks/` 的内容提升为正式数据，必须通过对应 builder 重新生成，不能手工复制。
 
 ### 1.3 `data/overrides/`
@@ -417,6 +417,11 @@ prts: { latestId, clientVersion, resVersion }
 
 ## 6. `face_emotions.json`（pending，计划 schema）
 
+> **打标字段与枚举以 §13「最终打标规范」为唯一真源。** 本节只描述
+> `face_emotions.json` 的计划容器结构；§13 的 13 核心情绪、`faceOccluded` 互斥、
+> `nuanceTags`/`usageContexts`/`evidenceSource` 与置信度分段优先于本节旧描述。
+> 旧 17 情绪（含「遮面不可辨」）已废弃。
+
 **当前状态：文件不存在，条目数 0，字节数不适用。本节是计划契约，不是已生成数据；禁止伪造样例。**
 
 计划生成脚本：`scripts/python/build_face_emotions.py`（尚未创建）。
@@ -427,7 +432,7 @@ prts: { latestId, clientVersion, resVersion }
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sourceVersion": {
     "portraitLayoutsSchema": 2,
     "hubsSha256": "sha256:<hex>",
@@ -462,7 +467,7 @@ prts: { latestId, clientVersion, resVersion }
 
 | 字段 | 类型 | 可空 | 说明 |
 | --- | --- | --- | --- |
-| `schemaVersion` | int | 否 | 计划 `1` |
+| `schemaVersion` | int | 否 | 计划 `2` |
 | `sourceVersion` | object | 否 | 输入快照；不写时间戳 |
 | `faces` | object | 否 | 键为立绘包 id |
 | `faces[].baseSprite` | string | 是 | 与 `portrait_layouts.bodySprite` 对齐 |
@@ -479,7 +484,7 @@ prts: { latestId, clientVersion, resVersion }
 ### 6.2 计划规则
 
 - 只使用可复核的官方/半官方标识：PRTS `array[].alias`、hub `sprites[].alias`；不把没有来源的语义猜测写成正式值。
-- 若要接入 8 项中文情绪枚举（`平静/开心/微笑/沉思/严肃/惊讶/生气/担忧`），必须另建显式映射并保留 `provisional`/`source`；不能直接假设 `1$1` 等编号对应某个情绪。
+- 中文核心情绪枚举以 §13 的 13 词为准（旧 8 项枚举仅存在于早期 TS 契约，不得用于本表打标）；必须另建显式映射并保留 `provisional`/`source`，不能直接假设 `1$1` 等编号对应某个情绪。
 - 没有任何 alias/expression 的包写入 `missing[]`，不伪造 `expressions`。
 - 生成后应与 `portrait_layouts.groups[]` 做一致性校验：`portraitId/groupIndex/sprite` 必须存在，`faceRect` 必须与布局表同值。
 
@@ -879,7 +884,179 @@ uv run --project scripts/python python scripts/python/sync_prts_updates.py
 6. **BGM 299 与 295 的文档口径容易被误读。**
    - `docs/ARCHITECTURE_BLUEPRINT.md:690` 写“BGM 唯一 key 299”，`data/README.md:64` 写“295 个基名”；两者分别指剧本引用 key 与合并 intro/loop 后的曲目基名，不是同一计数。本文 §8.3 已固定该口径。
 
-## 13. 复验清单
+## 13. 最终打标规范（锁定）
+
+本节是表情与状态打标的**唯一真源**。`scripts/python/tagging/validate_face_results.py`、
+`validate_pose_results.py`、批次清单与后续 `face_emotions.json` 落库都必须按本节校验；
+与其他章节冲突时以本节为准。
+
+### 13.1 核心情绪 13 词（不得增删、不得重排）
+
+```text
+微笑 / 开心 / 害羞 / 平静 / 沉思 / 疑惑 / 严肃 / 生气 / 惊讶 / 担忧 / 无奈 / 悲伤 / 痛苦
+```
+
+- 顺序固定，供确定性输出与回归比对；新增/删除/改名一律视为破坏性变更。
+- 旧 17 情绪（`得意/冷酷/慌张/遮面不可辨` 等）全部废弃；`遮面不可辨` 不再作为情绪值。
+- 面部被遮挡时只写 `faceOccluded: true` 与 `coreEmotion: null`，不得用情绪词兜底。
+
+### 13.2 `face_emotions` 条目字段
+
+每次表情结果与最终 `face_emotions` 条目允许下面 10 个标注字段与可选 `reviewStatus`（推荐顺序如下）：
+
+| 字段 | 类型 | 可空 | 规则 |
+| --- | --- | --- | --- |
+| `id` | string | 否 | 批次内唯一；必须命中 manifest 的 `items[].id` |
+| `coreEmotion` | string \| null | 是 | `faceOccluded=false` 时必须是 13 词之一；`true` 时必须为 `null` |
+| `faceOccluded` | boolean | 否 | 面部是否被面具/手/头发/画框等遮挡到无法判读核心情绪 |
+| `nuanceTags` | array\<string\> | 否 | 恰好 **2–4** 个非空、去重标签；不得与 `coreEmotion` 重复；只写**情绪/神态/语气微调词**（如 `神色复杂`、`克制无奈`、`挑眉审视`、`礼貌疏离`、`闭目沉吟`、`浅淡自嘲`）；**禁止纯五官解剖**（眉/眼/睑/唇/嘴角/下颌/瞳孔/睫毛/鼻/脸等），五官物理变化只进 `visualCue` |
+| `eyes` | enum | 是 | `open` / `closed` / `narrowed` / `wide` / `occluded`；`faceOccluded=false` 时不得用 `occluded` |
+| `mouth` | enum | 是 | `closed` / `talking` / `smile` / `frown` / `open_wide` / `occluded`；`faceOccluded=false` 时不得用 `occluded` |
+| `usageContexts` | array\<string\> | 否 | 恰好 **1–2** 个非空、去重标签；必须是抽象后的**可复用 RP 触发情景**（如 `面对沉重真相或棘手妥协时`、`评估局势、审慎追问时`）；每个至少 4 个字符；禁止 `剧情对话`/`常规对话`/`战斗指挥` 等废话，禁止照抄单次事件（如 `审阅申请`） |
+| `evidenceSource` | enum | 否 | `visual` / `script` / `alias` / `ref` / `visual+script` / `visual+alias` / `visual+ref` / `visual+script+alias` / `visual+ref+script+alias` / `human` |
+| `confidence` | number | 否 | 见 §13.3 分段；`<0.70` 视为缺证据，禁止提交 |
+| `visualCue` | string | 否 | 非空中文视觉描述，**专职五官物理变化**（如 `眉峰微蹙、嘴角轻抿`）；只描述可复核差异，不得抄写台词 |
+| `reviewStatus` | string | 是 | 可选；`auto` / `verified`，默认 `auto`。`verified` 表示人工已复核，批跑与组继承不得覆盖；`data/overrides/` 补丁始终最后覆盖并默认写 `verified` |
+
+`nuanceTags` 与 `visualCue` 的分工固定：前者回答“这是什么情绪/神态/语气”，后者回答“五官具体怎么变”。
+
+例如 `nuanceTags: ["克制无奈", "礼貌疏离"]` + `visualCue: "眉峰微蹙、嘴角轻抿"` 合规；
+`nuanceTags: ["眉眼放松", "唇线平直"]` 不合规（纯解剖，应移入 `visualCue`）。
+
+结果文件外壳只允许 `pack`、`groupIndex`、`items`（可选 `schemaVersion`）。条目除上述字段外，还允许以下可选字段：
+
+| 可选字段 | 类型 | 规则 |
+| --- | --- | --- |
+| `inheritedFromGroup` | int | 仅由 `scripts/python/tagging/apply_group_inheritance.py` 生成；标记该条目复制自 `group 0`（≥0），普通视觉结果不得携带 |
+| `reviewStatus` | string | `auto` / `verified`，默认 `auto`；`verified` 条目不得被批跑或组继承覆盖，`data/overrides/` 补丁可最后覆盖并默认置为 `verified` |
+
+组继承不再依赖 manifest 的 `inheritFaceFromGroup` 标记，而是按差分序号结构自动判定；四维状态仍按从组独立标注。
+
+```json
+{
+  "pack": "char_003_kalts_1",
+  "groupIndex": 0,
+  "items": [
+    {
+      "id": "char_003_kalts_1|0|char_003_kalts_1",
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "nuanceTags": ["克制无奈", "礼貌疏离"],
+      "eyes": "open",
+      "mouth": "closed",
+      "usageContexts": ["面对沉重真相或棘手妥协时", "评估局势、审慎追问时"],
+      "evidenceSource": "visual+script",
+      "confidence": 0.86,
+      "visualCue": "眉峰微蹙、嘴角轻抿，上眼睑略压低，绿瞳平视。"
+    }
+  ]
+}
+```
+
+**禁止 `cells`、禁止旧字段 `emotion` / `secondaryEmotion`、禁止多余顶层字段。**
+
+### 13.3 `evidenceSource` 与置信度分段
+
+| `evidenceSource` | 含义 | `confidence` |
+| --- | --- | --- |
+| `visual` | 仅视觉可复核差异 | `0.70–0.84` |
+| `script` | 仅剧本溯源强信号 | `0.70–0.84` |
+| `alias` | 仅官方 alias/expression 命名信号 | `0.70–0.84` |
+| `ref` | 仅参考带/同角色基准对照 | `0.70–0.84` |
+| `visual+script` | 视觉与剧本双信号一致 | `0.85–0.95` |
+| `visual+alias` | 视觉与官方 alias 双信号一致 | `0.85–0.95` |
+| `visual+ref` | 视觉与参考带双信号一致 | `0.85–0.95` |
+| `visual+script+alias` | 视觉 + 剧本 + alias 三信号一致 | `0.85–0.95` |
+| `visual+ref+script+alias` | 视觉 + 参考带 + 剧本 + alias 四信号一致 | `0.85–0.95` |
+| `human` | 人工复核 | `0.70–0.95` |
+
+- 双/多信号（含 `visual+` 前缀的组合）不得低报成单信号来规避门线；单信号也不得虚报 ≥0.85。
+- `alias` / `ref` 不再默认视为强信号：只有与 `visual` 组成双/多信号时才进入 `0.85–0.95`。
+- `confidence < 0.70` 一律拒绝，必须补证据或标记 `faceOccluded` 后重标。
+
+### 13.4 四维状态（`outfit` 首位）
+
+多包/多 group 的对比图与状态结果必须按固定 5 项输出，`outfit` 必须位于首位：
+
+```text
+outfit → prop → pose → sceneUsage → shortLabel
+```
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `outfit` | string | 服装/制服/披风等外观状态；首位 |
+| `prop` | string | 手持或随身道具；无则写 `无` |
+| `pose` | string | 站姿/手势/朝向 |
+| `sceneUsage` | string | 典型使用场景（战斗/汇报/安抚/日常…） |
+| `shortLabel` | string | 中文短标签，供 UI 下拉直接显示 |
+
+状态结果文件：
+
+```json
+{
+  "pack": "avg_4046_ebnhlz_1",
+  "groups": [
+    {
+      "groupIndex": 0,
+      "outfit": "深色斗篷与紫灰内衬",
+      "prop": "发光晶体法杖",
+      "pose": "持杖侧身站立",
+      "sceneUsage": "战斗施术",
+      "shortLabel": "常规持杖",
+      "items": []
+    }
+  ]
+}
+```
+
+- **废弃旧写法「道具|姿态」**；状态结果禁止 `poseState`、`packRole`、`stateLabel`、
+  `visualDiff`（这些仍是 `character_catalog.json` 的实体字段，不进入状态结果）。
+- `items` 可选；一旦出现，条目必须符合 §13.2。
+
+### 13.5 剧本溯源与产物边界
+
+- 6 类溯源（立绘表情、角色多包/多 group、BG、BGM、CG、SFX）由
+  `scripts/python/tagging/script_context.py` 生成，输入只读
+  `reference/game_assets/1_stories`。
+- 产物（含官方台词摘录）**只能**落在 `reference/tagging_work/prompts/`；该目录在
+  `reference/` 隔离区内，永不入库。
+- 严禁把台词、剧本正文、第三方图床打标写入 `data/`；`data/` 只接收去文本化的
+  情绪/状态标签与置信度。
+- 跨组继承按**差分序号结构对齐**判定，不再使用像素 `MAE` 门槛：同一 `pack` 下把
+  sprite 归一为 `base` 与 `N`（`base$1` / `base$2` → `base`；`1$1` / `1$2` → `1`），
+  集合完全一致即结构对齐。对齐时由 `group 0` 继承全部表情字段（`coreEmotion` /
+  `faceOccluded` / `nuanceTags` / `eyes` / `mouth` / `usageContexts` /
+  `evidenceSource` / `confidence` / `visualCue`），写 `inheritedFromGroup: 0`，
+  保留目标 `groupIndex`；四维状态（outfit / prop / pose / sceneUsage / shortLabel）
+  仍按从组独立标注，不随面部继承。序号不对齐才回退独立打标。
+- 目标结果中 `reviewStatus=verified` 或 `evidenceSource=human` 的人工条目不得被继承或
+  批跑覆盖；`data/overrides/` 的面部补丁在继承后最后应用，并默认标记
+  `reviewStatus=verified`。
+- SFX 溯源：以 `[PlaySound]` 命中的行为锚点，抽取前后 3–5 行内的伴随演出指令
+  （如 `[CameraShake]`、`[Blocker]`、`[Character]` 动作、背景/特效切换），并汇总高频
+  共现模式，辅助判别武器、爆炸与环境音。
+- BGM 溯源：合并 PRTS 官方曲名与归属活动（`bgm_catalog.json` 的 `displayName`、
+  `bank` 中的活动标识）与剧本高频使用环境（章节 / 背景 / 特效），作为联合上下文；
+  不得只凭曲名臆断用途。
+
+### 13.6 迁移与复验
+
+- 旧 17 情绪 schema 的结果文件不兼容，统一移入
+  `reference/tagging_work/_discarded_face_b1/`，等待按本节重标。
+- 复验命令：
+
+```powershell
+$env:PYTHONNOUSERSITE='1'; python scripts/python/tagging/validate_face_results.py
+$env:PYTHONNOUSERSITE='1'; python scripts/python/tagging/validate_pose_results.py
+$env:PYTHONNOUSERSITE='1'; python scripts/python/tagging/apply_group_inheritance.py
+$env:PYTHONNOUSERSITE='1'; python scripts/python/tagging/build_needs_review.py
+```
+
+`build_needs_review.py` 只读表情结果，输出 `data/checks/needs_review.json`：
+`confidence < 0.78` 或 `evidenceSource` 为单信号（visual / script / alias / ref）
+的条目入列，`reviewStatus=verified` 与 `evidenceSource=human` 的人工条目除外。
+
+## 14. 复验清单
 
 ```powershell
 pnpm guard        # 确认 data/** 扩展名、体积、角色卡字段

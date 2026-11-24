@@ -2,7 +2,8 @@
 
 只读 ``reference/game_assets``、``data/generated/portrait_layouts.json`` 与
 ``data/generated/character_catalog.json``；产物全部落在
-``reference/tagging_work/face``。本模块不调用 VLM。
+``reference/tagging_work/face`` 与 ``reference/tagging_work/prompts``。
+本模块不调用 VLM，也不写 ``data/``。
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from typing import Any, Iterable, Mapping, Sequence
 import argparse
 import json
 import os
+import re
 import sys
 
 from PIL import Image, ImageDraw
@@ -39,35 +41,172 @@ from build_portrait_layouts import (  # noqa: E402
     visible_diff_bbox,
 )
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+# 最终打标规范锁定的 13 个核心情绪，顺序不可增删或重排。
 EMOTIONS = (
-    "平静",
     "微笑",
     "开心",
-    "得意",
-    "惊讶",
+    "害羞",
+    "平静",
+    "沉思",
     "疑惑",
     "严肃",
     "生气",
-    "冷酷",
+    "惊讶",
     "担忧",
+    "无奈",
     "悲伤",
     "痛苦",
-    "慌张",
-    "害羞",
-    "沉思",
-    "无奈",
-    "遮面不可辨",
 )
 EYE_STATES = ("open", "closed", "narrowed", "wide", "occluded")
 MOUTH_STATES = ("closed", "talking", "smile", "frown", "open_wide", "occluded")
+EVIDENCE_SOURCES = (
+    "visual",
+    "script",
+    "alias",
+    "ref",
+    "visual+script",
+    "visual+alias",
+    "visual+ref",
+    "visual+script+alias",
+    "visual+ref+script+alias",
+    "human",
+)
+# (下限, 上限)；单信号 0.70–0.84，双/多信号 0.85–0.95；<0.70 视为缺证据。
+CONFIDENCE_BANDS = {
+    "visual": (0.70, 0.84),
+    "script": (0.70, 0.84),
+    "alias": (0.70, 0.84),
+    "ref": (0.70, 0.84),
+    "visual+script": (0.85, 0.95),
+    "visual+alias": (0.85, 0.95),
+    "visual+ref": (0.85, 0.95),
+    "visual+script+alias": (0.85, 0.95),
+    "visual+ref+script+alias": (0.85, 0.95),
+    "human": (0.70, 0.95),
+}
+NUANCE_TAG_RANGE = (2, 4)
+USAGE_CONTEXT_RANGE = (1, 2)
+STATE_DIMENSIONS = ("outfit", "prop", "pose", "sceneUsage", "shortLabel")
+
+# nuanceTags 只写情绪/神态/语气微调；这些解剖词只属于 visualCue。
+ANATOMY_TERMS = (
+    "嘴角",
+    "下颌",
+    "下巴",
+    "瞳孔",
+    "睫毛",
+    "虹膜",
+    "眼眶",
+    "眼睑",
+    "眼形",
+    "眼",
+    "眉心",
+    "眉峰",
+    "眉尾",
+    "眉梢",
+    "眉",
+    "睑",
+    "唇形",
+    "唇线",
+    "唇",
+    "鼻梁",
+    "鼻",
+    "脸颊",
+    "脸",
+)
+# 解剖词旁的方位/程度/动作修饰不算语义信息。
+_ANATOMY_NOISE = frozenset(
+    "上下左右内外双侧半微略再很稍更最轻紧收张闭合压抬垂平直弯舒展放柔硬短长大小圆扁"
+    "线形峰梢尾尖梁翼心窝球带区段度些许有无一二三两边缘面前后中央扬低蹙绑颊角"
+)
+GENERIC_USAGE_CONTEXTS = frozenset(
+    {
+        "剧情对话",
+        "常规对话",
+        "战斗指挥",
+        "日常对话",
+        "普通对话",
+        "通用对话",
+        "剧情独白",
+        "静场对话",
+        "闲聊",
+        "对话",
+        "战斗",
+        "剧情",
+        "独白",
+        "场景",
+    }
+)
+_GENERIC_USAGE_RE = re.compile(
+    r"^(剧情|常规|普通|日常|通用|战斗|闲聊|对白|对话|演出|应试)(的)?"
+    r"(对话|交流|互动|指挥|场景|独白)?$"
+)
+SINGLE_EVENT_USAGE = frozenset(
+    {"审阅申请", "登台演出", "选拔赛应试", "提交报告", "递交申请"}
+)
+_SCENARIO_MARKERS = (
+    "时",
+    "际",
+    "场合",
+    "场景",
+    "局面",
+    "局势",
+    "面对",
+    "应对",
+    "处于",
+    "期间",
+    "之前",
+    "之后",
+    "当下",
+    "瞬间",
+    "时刻",
+    "关头",
+    "途中",
+    "底下",
+)
+
+
+def is_anatomy_only_nuance(value: str) -> bool:
+    """判断标签是否只是纯五官解剖（含修饰、无任何情绪/神态语义残留）。"""
+    text = value.strip()
+    if not text:
+        return False
+    residue = text
+    for term in ANATOMY_TERMS:
+        residue = residue.replace(term, "")
+    if residue == text:
+        return False
+    residue = "".join(ch for ch in residue if ch not in _ANATOMY_NOISE and not ch.isspace())
+    return residue == ""
+
+
+def is_generic_usage_context(value: str) -> bool:
+    """命中废话表、纯类型短语或未抽象的单次事件。"""
+    text = value.strip()
+    if not text:
+        return True
+    if text in GENERIC_USAGE_CONTEXTS or text in SINGLE_EVENT_USAGE:
+        return True
+    if _GENERIC_USAGE_RE.fullmatch(text):
+        return True
+    if len(text) < 4:
+        return True
+    if len(text) <= 5 and not any(marker in text for marker in _SCENARIO_MARKERS):
+        return True
+    return False
 
 DEFAULT_LAYOUT = Path("data/generated/portrait_layouts.json")
 DEFAULT_CATALOG = Path("data/generated/character_catalog.json")
 DEFAULT_ASSETS = Path("reference/game_assets/4_visual_assets/characters")
 DEFAULT_OUT = Path("reference/tagging_work/face")
+DEFAULT_PROMPTS = Path("reference/tagging_work/prompts")
 DEFAULT_PACKS = ("char_003_kalts_1", "avg_4046_ebnhlz_1")
 COMPARE_PACK = "avg_4046_ebnhlz_1"
+REF_BAND_PACK = "char_003_kalts_1"
+REF_BAND_SOURCE_PACK = "avg_003_kalts_1"
+REF_BAND_COUNT = 6
+REF_BAND_NOTE = "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
 
 BOARD_WIDTH = 1280
 CELL_WIDTH = 320
@@ -80,6 +219,12 @@ MAX_CELLS = 1 + MAX_DIFFS
 COMPARE_CELL_SIZE = 640
 COMPARE_HEADER = 40
 COMPARE_CAPTION = 80
+COMPARE_4D_ROW = 24
+COMPARE_4D_FOOTER = COMPARE_4D_ROW * len(STATE_DIMENSIONS) + 16
+REF_BAND_HEADER = 38
+REF_BAND_IMAGE_HEIGHT = 246
+REF_BAND_CAPTION = 34
+REF_BAND_FOOTER = 38
 BACKGROUND = (18, 24, 34)
 GREY = (128, 128, 128)
 FACE_CROP_FACTOR = 1.5
@@ -97,6 +242,7 @@ class BuildOptions:
     catalog_path: Path = DEFAULT_CATALOG
     assets_dir: Path = DEFAULT_ASSETS
     out_dir: Path = DEFAULT_OUT
+    prompts_dir: Path = DEFAULT_PROMPTS
     packs: tuple[str, ...] = DEFAULT_PACKS
     max_diffs: int = MAX_DIFFS
     fixed_time: str | None = None
@@ -611,6 +757,34 @@ def _group_paths(out_dir: Path, pack: str, group_index: int) -> tuple[Path, Path
     return image_path, manifest_path
 
 
+def prompt_path_for(
+    pack: str, group_index: int, prompts_dir: Path = DEFAULT_PROMPTS
+) -> str:
+    return f"{prompts_dir.as_posix()}/{pack}_g{group_index}.prompt.md"
+
+
+def ref_band_path_for(pack: str, group_index: int) -> str | None:
+    if pack != REF_BAND_PACK or group_index != 0:
+        return None
+    return f"{DEFAULT_OUT.as_posix()}/{pack}_g{group_index}_refband.png"
+
+
+def ref_band_note_for(pack: str, group_index: int) -> str | None:
+    if pack != REF_BAND_PACK or group_index != 0:
+        return None
+    return REF_BAND_NOTE
+
+
+def _manifest_trace_fields(
+    pack: str, group_index: int, prompts_dir: Path = DEFAULT_PROMPTS
+) -> dict[str, Any]:
+    return {
+        "promptPath": prompt_path_for(pack, group_index, prompts_dir),
+        "refBandPath": ref_band_path_for(pack, group_index),
+        "refBandNote": ref_band_note_for(pack, group_index),
+    }
+
+
 def _group_complete(
     out_dir: Path, pack: str, group_index: int
 ) -> Mapping[str, Any] | None:
@@ -645,14 +819,16 @@ def _half_body_box(image: Image.Image) -> tuple[int, int, int, int]:
 def render_group_compare(
     groups: Sequence[GroupPlan], assets: PackAssets
 ) -> tuple[Image.Image, list[dict[str, Any]]]:
+    """两格并排 + 底部五行 4 维状态待标位（outfit 在首位）。"""
     selected = {group.group_index: group for group in groups}
     width = COMPARE_CELL_SIZE * 2
-    height = COMPARE_HEADER + COMPARE_CELL_SIZE + COMPARE_CAPTION
+    height = COMPARE_HEADER + COMPARE_CELL_SIZE + COMPARE_4D_FOOTER
     canvas = Image.new("RGB", (width, height), BACKGROUND)
     draw = ImageDraw.Draw(canvas)
     draw.text(
         (12, 12),
-        f"{selected[next(iter(selected))].pack} | group compare | poseState 待标",
+        f"{selected[next(iter(selected))].pack} | group compare 4d | "
+        "outfit / prop / pose / sceneUsage / shortLabel 待标",
         fill=(232, 238, 248),
         font=_font(14),
     )
@@ -670,13 +846,24 @@ def render_group_compare(
         x = position * COMPARE_CELL_SIZE
         y = COMPARE_HEADER
         canvas.paste(resized, (x, y), resized)
-        draw.rectangle([x, y, x + COMPARE_CELL_SIZE - 1, y + COMPARE_CELL_SIZE], outline=(70, 90, 120))
-        draw.text(
-            (x + 10, y + COMPARE_CELL_SIZE + 8),
-            f"group {group_index} | 道具：? | 姿态：?",
-            fill=(220, 228, 240),
-            font=_font(14),
+        draw.rectangle(
+            [x, y, x + COMPARE_CELL_SIZE - 1, y + COMPARE_CELL_SIZE],
+            outline=(70, 90, 120),
         )
+        draw.text(
+            (x + 10, y + 8),
+            f"group {group_index} | {group.base.name}",
+            fill=(255, 236, 140),
+            font=_font(12),
+        )
+        row_top = y + COMPARE_CELL_SIZE + 8
+        for offset, dimension in enumerate(STATE_DIMENSIONS):
+            draw.text(
+                (x + 10, row_top + offset * COMPARE_4D_ROW),
+                f"{dimension}：?",
+                fill=(220, 228, 240),
+                font=_font(13),
+            )
         placements.append(
             {
                 "groupIndex": group_index,
@@ -685,9 +872,140 @@ def render_group_compare(
                 "width": COMPARE_CELL_SIZE,
                 "height": COMPARE_CELL_SIZE,
                 "crop": _crop_dict(box, "halfBody"),
+                "dimensions": list(STATE_DIMENSIONS),
             }
         )
     return canvas, placements
+
+
+def _evenly_spaced(items: Sequence[SpriteInfo], count: int) -> list[SpriteInfo]:
+    if len(items) <= count:
+        return list(items)
+    step = (len(items) - 1) / (count - 1)
+    picked: list[SpriteInfo] = []
+    for index in range(count):
+        candidate = items[round(index * step)]
+        if candidate not in picked:
+            picked.append(candidate)
+    return picked
+
+
+def _reference_sprite_order(sprite: SpriteInfo) -> tuple[int, str]:
+    head = sprite.name.split("$", 1)[0]
+    try:
+        return int(head), sprite.name
+    except ValueError:
+        return 10**6, sprite.name
+
+
+def render_reference_band(
+    options: BuildOptions, source_entry: Mapping[str, Any]
+) -> dict[str, Any] | None:
+    """上方参考带（avg 差分，先合成再裁脸）+ 下方已生成的 3 格主图。"""
+    directory = options.assets_dir / REF_BAND_SOURCE_PACK
+    if not directory.is_dir():
+        raise FaceBatchError(f"参考带素材目录不存在：{directory}")
+    base_image_path = options.out_dir / f"{REF_BAND_PACK}_g0.png"
+    if not base_image_path.is_file():
+        raise FaceBatchError(f"参考带缺少下方主图：{base_image_path}")
+
+    assets = PackAssets(directory=directory, index=index_directory(directory))
+    sprites = source_entry.get("sprites")
+    if not isinstance(sprites, list):
+        return None
+    usable = [
+        info
+        for sprite in sprites
+        if isinstance(sprite, Mapping)
+        for info in [_sprite_info(REF_BAND_SOURCE_PACK, 0, sprite)]
+        if info is not None and assets.has(info)
+    ]
+    if len(usable) < 2:
+        return None
+    body_sprite = source_entry.get("bodySprite")
+    base = _choose_base(usable, body_sprite if isinstance(body_sprite, str) else None)
+    diffs = sorted(
+        (item for item in usable if item.name != base.name),
+        key=_reference_sprite_order,
+    )
+    selected = _evenly_spaced(diffs, REF_BAND_COUNT)
+    if not selected:
+        return None
+
+    base_image = assets.load(base)
+    if base.face is not None:
+        crop = face_square_crop_box(base.face, base_image.size)
+    else:
+        crop = _half_body_box(base_image)
+
+    tile_width = BOARD_WIDTH // len(selected)
+    band_height = REF_BAND_IMAGE_HEIGHT + REF_BAND_CAPTION
+    with Image.open(base_image_path) as bottom_source:
+        bottom = bottom_source.convert("RGB")
+    if bottom.width != BOARD_WIDTH:
+        bottom = bottom.resize((BOARD_WIDTH, int(bottom.height * BOARD_WIDTH / bottom.width)))
+
+    height = REF_BAND_HEADER + band_height + 8 + bottom.height + REF_BAND_FOOTER
+    canvas = Image.new("RGB", (BOARD_WIDTH, height), BACKGROUND)
+    draw = ImageDraw.Draw(canvas)
+    draw.text(
+        (12, 10),
+        "REFERENCE ONLY - DO NOT LABEL｜avg_003_kalts_1 代表差分（仅参考，不标注）",
+        fill=(255, 120, 120),
+        font=_font(14),
+    )
+
+    for position, sprite in enumerate(selected):
+        image = assets.load(sprite)
+        if base.face is not None and sprite.name != base.name:
+            image = composite_face(base_image, image, base.face)
+        cropped = image.convert("RGBA").crop(crop)
+        thumb = cropped.copy()
+        thumb.thumbnail((tile_width, REF_BAND_IMAGE_HEIGHT), Image.LANCZOS)
+        fitted = Image.new("RGBA", (tile_width, REF_BAND_IMAGE_HEIGHT), (*BACKGROUND, 255))
+        fitted.paste(
+            thumb,
+            ((tile_width - thumb.width) // 2, (REF_BAND_IMAGE_HEIGHT - thumb.height) // 2),
+            thumb,
+        )
+        x = position * tile_width
+        y = REF_BAND_HEADER
+        canvas.paste(fitted, (x, y))
+        draw.rectangle(
+            [x, y, x + tile_width - 1, y + REF_BAND_IMAGE_HEIGHT], outline=(90, 90, 100)
+        )
+        draw.text(
+            (x + 6, y + REF_BAND_IMAGE_HEIGHT + 6),
+            f"REF {sprite.name}"[:30],
+            fill=(230, 200, 200),
+            font=_font(10),
+        )
+
+    bottom_top = REF_BAND_HEADER + band_height + 8
+    canvas.paste(bottom, (0, bottom_top))
+    draw.rectangle(
+        [0, bottom_top, BOARD_WIDTH - 1, bottom_top + bottom.height - 1],
+        outline=(70, 90, 120),
+    )
+    draw.text(
+        (12, bottom_top + bottom.height + 8),
+        "01 BASE=该角色常态 0 点；02/03 待标（char_003_kalts_1 g0）",
+        fill=(255, 236, 140),
+        font=_font(13),
+    )
+
+    output_path = options.out_dir / f"{REF_BAND_PACK}_g0_refband.png"
+    _atomic_write_bytes(output_path, _encode_png(canvas))
+    return {
+        "image": output_path.name,
+        "width": canvas.width,
+        "height": canvas.height,
+        "sourcePack": REF_BAND_SOURCE_PACK,
+        "count": len(selected),
+        "sprites": [sprite.name for sprite in selected],
+        "crop": _crop_dict(crop, "faceRect" if base.face is not None else "halfBody"),
+        "note": REF_BAND_NOTE,
+    }
 
 
 def build_batches(options: BuildOptions) -> dict[str, Any]:
@@ -748,6 +1066,7 @@ def build_batches(options: BuildOptions) -> dict[str, Any]:
                         "crop": existing.get("crop"),
                         "cellCount": item_count,
                         "resumed": True,
+                        **_manifest_trace_fields(group.pack, group.group_index, options.prompts_dir),
                     }
                 )
                 continue
@@ -765,6 +1084,7 @@ def build_batches(options: BuildOptions) -> dict[str, Any]:
                 "crop": _crop_dict(crop, crop_source),
                 "items": _manifest_items(group, cells),
                 "singleSprite": False,
+                **_manifest_trace_fields(group.pack, group.group_index, options.prompts_dir),
             }
             if options.render:
                 _atomic_write_bytes(image_path, _encode_png(render_group(group, cells, crop)))
@@ -780,20 +1100,33 @@ def build_batches(options: BuildOptions) -> dict[str, Any]:
                     "crop": manifest["crop"],
                     "cellCount": len(cells),
                     "resumed": False,
+                    **_manifest_trace_fields(group.pack, group.group_index, options.prompts_dir),
                 }
             )
+
+    ref_band_meta: dict[str, Any] | None = None
+    if (
+        options.render
+        and REF_BAND_PACK in options.packs
+        and (options.force or not (options.out_dir / f"{REF_BAND_PACK}_g0_refband.png").is_file())
+    ):
+        source_entry = portraits.get(REF_BAND_SOURCE_PACK.lower())
+        if source_entry is not None:
+            ref_band_meta = render_reference_band(options, source_entry)
 
     compare_meta: dict[str, Any] | None = None
     if compare_groups and compare_assets is not None and options.render:
         compare_image, placements = render_group_compare(
             compare_groups, compare_assets
         )
-        compare_path = options.out_dir / f"{COMPARE_PACK}_group_compare.png"
+        compare_path = options.out_dir / f"{COMPARE_PACK}_group_compare_4d.png"
         _atomic_write_bytes(compare_path, _encode_png(compare_image))
         compare_meta = {
             "image": compare_path.name,
             "width": compare_image.width,
             "height": compare_image.height,
+            "dimensions": list(STATE_DIMENSIONS),
+            "promptPath": prompt_path_for(COMPARE_PACK, 0, options.prompts_dir),
             "groups": placements,
         }
 
@@ -808,6 +1141,7 @@ def build_batches(options: BuildOptions) -> dict[str, Any]:
         "resumedGroups": resumed,
         "singleSpriteGroups": single_sprite_groups,
         "groups": groups_meta,
+        "referenceBand": ref_band_meta,
         "groupCompare": compare_meta,
     }
     if options.render:
@@ -823,6 +1157,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--catalog", default=str(DEFAULT_CATALOG))
     parser.add_argument("--assets", default=str(DEFAULT_ASSETS))
     parser.add_argument("--out", default=str(DEFAULT_OUT))
+    parser.add_argument("--prompts", default=str(DEFAULT_PROMPTS))
     parser.add_argument("--packs", nargs="+", default=list(DEFAULT_PACKS))
     parser.add_argument("--max-diffs", type=int, default=MAX_DIFFS)
     parser.add_argument("--fixed-time", default=None)
@@ -839,6 +1174,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         catalog_path=Path(args.catalog),
         assets_dir=Path(args.assets),
         out_dir=Path(args.out),
+        prompts_dir=Path(args.prompts),
         packs=tuple(args.packs),
         max_diffs=args.max_diffs,
         fixed_time=args.fixed_time,
