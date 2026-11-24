@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-24T19:20:50Z",
+  "threshold": 0.78,
+  "singleSignalSources": [
+    "alias",
+    "ref",
+    "script",
+    "visual"
+  ],
+  "scannedItems": 398,
+  "count": 0,
+  "items": []
+}
