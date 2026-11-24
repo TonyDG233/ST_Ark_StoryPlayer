@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-11-24T09:10:06Z",
+  "historyNote": "历史报告：reference/tagging_work 已重命名为 reference/_deprecated_tagging_work_202611，以下路径仅作历史留痕。",
   "scope": "B1 小样本聚合（不调用 VLM）：3 个表情组 + 1 个姿态文件",
   "sampleFiles": {
     "face": [
-      "reference/tagging_work/face/results/char_003_kalts_1_g0.json",
-      "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g0.json",
-      "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g1.json"
+      "reference/_deprecated_tagging_work_202611/face/results/char_003_kalts_1_g0.json",
+      "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g0.json",
+      "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g1.json"
     ],
-    "pose": "reference/tagging_work/face/results/pose/avg_4046_ebnhlz_1_pose.json"
+    "pose": "reference/_deprecated_tagging_work_202611/face/results/pose/avg_4046_ebnhlz_1_pose.json"
   },
   "validators": {
     "face": {
@@ -44,7 +45,7 @@
   "stats": {
     "groups": [
       {
-        "file": "reference/tagging_work/face/results/char_003_kalts_1_g0.json",
+        "file": "reference/_deprecated_tagging_work_202611/face/results/char_003_kalts_1_g0.json",
         "pack": "char_003_kalts_1",
         "groupIndex": 0,
         "poseState": "常规站立（无需道具）",
@@ -99,7 +100,7 @@
         ]
       },
       {
-        "file": "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g0.json",
+        "file": "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g0.json",
         "pack": "avg_4046_ebnhlz_1",
         "groupIndex": 0,
         "poseState": "staff_glow_side_stance",
@@ -155,7 +156,7 @@
         ]
       },
       {
-        "file": "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g1.json",
+        "file": "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g1.json",
         "pack": "avg_4046_ebnhlz_1",
         "groupIndex": 1,
         "poseState": "flute_vertical_stance",
@@ -274,7 +275,7 @@
     }
   ],
   "amiyaPackOverrides": {
-    "source": "reference/tagging_work/entities/char_002_amiya_states.json",
+    "source": "reference/_deprecated_tagging_work_202611/entities/char_002_amiya_states.json",
     "target": "data/overrides/character_entities.json#packOverrides",
     "rebuild": "data/generated/character_catalog.json",
     "entityId": "char_002_amiya",

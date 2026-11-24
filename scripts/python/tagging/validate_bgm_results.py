@@ -40,12 +40,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="校验 BGM 批标结果（mood/region/aliases/intensity）")
     parser.add_argument(
         "--manifest",
-        default="reference/tagging_work/bgm/manifest.json",
+        default="reference/tagging_tasks/bgm/manifest.json",
         help="BGM 批次 manifest",
     )
     parser.add_argument(
         "--results",
-        default="reference/tagging_work/results_bgm",
+        default="reference/tagging_tasks/bgm/results",
         help="结果 JSON 文件或目录",
     )
     parser.add_argument("--json", action="store_true", help="只输出机器可读 JSON")

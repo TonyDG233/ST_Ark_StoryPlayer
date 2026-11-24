@@ -37,8 +37,8 @@ from tagging.face_batches import (  # noqa: E402
 )
 from tagging.review import REVIEW_STATUSES  # noqa: E402
 
-DEFAULT_FACE_DIR = Path("reference/tagging_work/face")
-DEFAULT_RESULTS_DIR = Path("reference/tagging_work/face/results")
+DEFAULT_FACE_DIR = Path("reference/tagging_tasks/portrait_face/batches")
+DEFAULT_RESULTS_DIR = Path("reference/tagging_tasks/portrait_face/batches/results")
 ALLOWED_RESULT_KEYS = frozenset({"pack", "groupIndex", "items", "schemaVersion"})
 LEGACY_ITEM_KEYS = ("emotion", "secondaryEmotion")
 _MISSING = object()

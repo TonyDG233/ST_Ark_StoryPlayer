@@ -1,7 +1,9 @@
 """只读根路径与默认输出根。
 
-默认输出全部落在 ``reference/tagging_work/``（该目录已被 ``.gitignore`` 的
+默认输出全部落在 ``reference/tagging_tasks/``（该目录已被 ``.gitignore`` 的
 ``/reference/`` 整目录忽略），因此管线永远不会往版本化目录写产物。
+旧 ``reference/tagging_work/``（迁移前）已重命名为
+``reference/_deprecated_tagging_work_202611/``，仅作历史只读数据，不得再写入。
 """
 
 from __future__ import annotations
@@ -10,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 GAME_ASSETS_REL = Path("reference") / "game_assets"
-WORK_ROOT_REL = Path("reference") / "tagging_work"
+WORK_ROOT_REL = Path("reference") / "tagging_tasks"
 
 STORIES_REL = GAME_ASSETS_REL / "1_stories"
 MAPPINGS_REL = GAME_ASSETS_REL / "2_mappings"

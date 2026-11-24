@@ -1,34 +1,35 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-11-24T14:41:40Z",
+  "historyNote": "历史报告：reference/tagging_work 已重命名为 reference/_deprecated_tagging_work_202611，以下路径仅作历史留痕。",
   "scope": "B1 最终规范小样本聚合（不调用 VLM、不修改标注）：3 个表情组（11 格）+ 1 个四维状态文件（2 组）",
   "sampleFiles": {
     "face": [
-      "reference/tagging_work/face/results/char_003_kalts_1_g0.json",
-      "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g0.json",
-      "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g1.json"
+      "reference/_deprecated_tagging_work_202611/face/results/char_003_kalts_1_g0.json",
+      "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g0.json",
+      "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g1.json"
     ],
-    "pose": "reference/tagging_work/face/results/pose/avg_4046_ebnhlz_1_pose.json"
+    "pose": "reference/_deprecated_tagging_work_202611/face/results/pose/avg_4046_ebnhlz_1_pose.json"
   },
   "imagePaths": {
-    "kaltsRefBand": "reference/tagging_work/face/char_003_kalts_1_g0_refband.png",
-    "kaltsFaceBoard": "reference/tagging_work/face/char_003_kalts_1_g0.png",
-    "ebnhlz4dCompare": "reference/tagging_work/face/avg_4046_ebnhlz_1_group_compare_4d.png",
-    "ebnhlzG0": "reference/tagging_work/face/avg_4046_ebnhlz_1_g0.png",
-    "ebnhlzG1": "reference/tagging_work/face/avg_4046_ebnhlz_1_g1.png"
+    "kaltsRefBand": "reference/_deprecated_tagging_work_202611/face/char_003_kalts_1_g0_refband.png",
+    "kaltsFaceBoard": "reference/_deprecated_tagging_work_202611/face/char_003_kalts_1_g0.png",
+    "ebnhlz4dCompare": "reference/_deprecated_tagging_work_202611/face/avg_4046_ebnhlz_1_group_compare_4d.png",
+    "ebnhlzG0": "reference/_deprecated_tagging_work_202611/face/avg_4046_ebnhlz_1_g0.png",
+    "ebnhlzG1": "reference/_deprecated_tagging_work_202611/face/avg_4046_ebnhlz_1_g1.png"
   },
   "jsonPaths": {
     "faceResults": [
-      "reference/tagging_work/face/results/char_003_kalts_1_g0.json",
-      "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g0.json",
-      "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g1.json"
+      "reference/_deprecated_tagging_work_202611/face/results/char_003_kalts_1_g0.json",
+      "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g0.json",
+      "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g1.json"
     ],
-    "poseResult": "reference/tagging_work/face/results/pose/avg_4046_ebnhlz_1_pose.json",
+    "poseResult": "reference/_deprecated_tagging_work_202611/face/results/pose/avg_4046_ebnhlz_1_pose.json",
     "output": "data/checks/b1_sample_final.json"
   },
   "validators": {
     "face": {
-      "command": "python scripts/python/tagging/validate_face_results.py --face reference/tagging_work/face --results reference/tagging_work/face/results",
+      "command": "python scripts/python/tagging/validate_face_results.py --face reference/_deprecated_tagging_work_202611/face --results reference/_deprecated_tagging_work_202611/face/results",
       "ok": true,
       "exitCode": 0,
       "output": "validate face: manifests=3 groups=3 expected=11 checked=11 files=3 failed=0",
@@ -40,7 +41,7 @@
       "failures": []
     },
     "pose": {
-      "command": "python scripts/python/tagging/validate_pose_results.py --results reference/tagging_work/face/results/pose",
+      "command": "python scripts/python/tagging/validate_pose_results.py --results reference/_deprecated_tagging_work_202611/face/results/pose",
       "ok": true,
       "exitCode": 0,
       "output": "validate pose: files=1 groups=2 items=0 failed=0",
@@ -111,7 +112,7 @@
   "stats": {
     "groups": [
       {
-        "file": "reference/tagging_work/face/results/char_003_kalts_1_g0.json",
+        "file": "reference/_deprecated_tagging_work_202611/face/results/char_003_kalts_1_g0.json",
         "pack": "char_003_kalts_1",
         "groupIndex": 0,
         "itemCount": 3,
@@ -136,7 +137,7 @@
         }
       },
       {
-        "file": "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g0.json",
+        "file": "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g0.json",
         "pack": "avg_4046_ebnhlz_1",
         "groupIndex": 0,
         "itemCount": 4,
@@ -163,7 +164,7 @@
         }
       },
       {
-        "file": "reference/tagging_work/face/results/avg_4046_ebnhlz_1_g1.json",
+        "file": "reference/_deprecated_tagging_work_202611/face/results/avg_4046_ebnhlz_1_g1.json",
         "pack": "avg_4046_ebnhlz_1",
         "groupIndex": 1,
         "itemCount": 4,

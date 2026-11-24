@@ -1,6 +1,6 @@
 """索引验收：契约 / 正文字段 / 体积 / 绝对路径 / 幂等复算 / override 优先级。
 
-默认读取 ``reference/tagging_work/index`` 与 ``data/overrides``，也可用 CLI
+默认读取 ``reference/tagging_tasks/index`` 与 ``data/overrides``，也可用 CLI
 参数覆盖。任何一项失败 ``exit 1``；``--json`` 输出机器可读摘要。
 """
 

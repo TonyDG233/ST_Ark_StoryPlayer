@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-24T00:00:00Z",
+  "historyNote": "历史报告：reference/tagging_work 已重命名为 reference/_deprecated_tagging_work_202611，以下路径仅作历史留痕。",
+  "dryRun": false,
+  "plan": "reference/_deprecated_tagging_work_202611/night/plan.json",
+  "threshold": 0.78,
+  "packs": [
+    {
+      "pack": "char_002_amiya_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "char_010_chen_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_npc_394_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_322_lmlee_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_172_svrash_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_003_kalts_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_npc_061",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_1032_excu2_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_1037_amiya3_1",
+      "status": "pending",
+      "groups": 4,
+      "labelGroups": 1,
+      "inheritedGroups": 3,
+      "detail": {
+        "missingGroups": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "pack": "avg_npc_122",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_222_bpipe_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_4065_judge_1",
+      "status": "pending",
+      "groups": 2,
+      "labelGroups": 1,
+      "inheritedGroups": 1,
+      "detail": {
+        "missingGroups": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "pack": "avg_248_mgllan_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_474_gladiia_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "char_2005_weiyw_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_1024_hbisc2_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "char_278_orchid_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "char_187_ccheal_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_1012_skadisp_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "char_007_closre_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_npc_295_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_npc_229_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_npc_064_weapon_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_1034_jesca2_1",
+      "status": "pending",
+      "groups": 2,
+      "labelGroups": 1,
+      "inheritedGroups": 1,
+      "detail": {
+        "missingGroups": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "pack": "char_345_folnic_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_4146_nymph_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "avg_4009_irene_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "char_101_sora_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "char_102_texas_1",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    },
+    {
+      "pack": "char_195_glassb_2",
+      "status": "pending",
+      "groups": 1,
+      "labelGroups": 1,
+      "inheritedGroups": 0,
+      "detail": {
+        "missingGroups": [
+          0
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "packs": 30,
+    "done": 0,
+    "pending": 30,
+    "failed": 0,
+    "labelGroups": 30,
+    "inheritedGroupsPlanned": 5,
+    "inheritedSavedBatches": 5,
+    "inheritedGroupsDone": 0,
+    "scannedItems": 0
+  },
+  "confidence": {
+    "bins": {},
+    "count": 0,
+    "mean": null,
+    "min": null,
+    "max": null
+  },
+  "needsReview": {
+    "count": 0,
+    "items": []
+  },
+  "pendingPacks": [
+    {
+      "pack": "char_002_amiya_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "char_010_chen_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_npc_394_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_322_lmlee_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_172_svrash_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_003_kalts_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_npc_061",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_1032_excu2_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_1037_amiya3_1",
+      "missingGroups": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "pack": "avg_npc_122",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_222_bpipe_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_4065_judge_1",
+      "missingGroups": [
+        0,
+        1
+      ]
+    },
+    {
+      "pack": "avg_248_mgllan_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_474_gladiia_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "char_2005_weiyw_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_1024_hbisc2_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "char_278_orchid_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "char_187_ccheal_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_1012_skadisp_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "char_007_closre_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_npc_295_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_npc_229_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_npc_064_weapon_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_1034_jesca2_1",
+      "missingGroups": [
+        0,
+        1
+      ]
+    },
+    {
+      "pack": "char_345_folnic_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_4146_nymph_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "avg_4009_irene_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "char_101_sora_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "char_102_texas_1",
+      "missingGroups": [
+        0
+      ]
+    },
+    {
+      "pack": "char_195_glassb_2",
+      "missingGroups": [
+        0
+      ]
+    }
+  ],
+  "failedPacks": []
+}

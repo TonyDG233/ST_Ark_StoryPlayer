@@ -1,7 +1,11 @@
 # 立绘情绪校对台（Calibrator）
 
-本地只读校对台：把 `reference/tagging_work/batches/` 的拼图与 AI 初标放在同一屏，
+本地只读校对台：把历史批次的拼图与 AI 初标放在同一屏，
 人工确认后把情绪补丁原子写入 `data/overrides/characters.override.json`。
+
+> 迁移说明：旧批次默认位于 `reference/_deprecated_tagging_work_202611/batches/`（只读历史），
+> 活动任务包在 `reference/tagging_tasks/`。可用环境变量
+> `ARK_TAGGING_TASKS_ROOT=reference/tagging_tasks` 覆盖工作根。
 
 ## 启动
 
@@ -59,7 +63,7 @@ build_index.py / verify_index.py 按「自动基准 < AI 初标 < 人工 overrid
 - 服务器硬编码绑定 `127.0.0.1`，不提供 `--host`，不接受外部连接。
 - 所有路由响应 `Cache-Control: no-store`。
 - `GET /api/sheet/:packId` 只允许 `[A-Za-z0-9._-]`，并用 `path.relative` 校验必须落在
-  `reference/tagging_work/batches/` 前缀内，防路径穿越。
+  当前 `WORK_ROOT/batches/` 前缀内，防路径穿越。
 - 写盘只发生在 `data/overrides/characters.override.json`；临时文件与目标同目录，
   `rename` 原子替换。绝不写 `reference/game_assets/`、`src/`、`docs/`、`tests/`。
 - 不启动浏览器、不下载内核、不依赖 Playwright；纯 Node 内置模块 + 原生 DOM。

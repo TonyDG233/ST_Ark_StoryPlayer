@@ -1,4 +1,4 @@
-"""地点词 → 背景 id 的共现统计 → ``reference/tagging_work/stats/bg_location.json``。
+"""地点词 → 背景 id 的共现统计 → ``reference/tagging_tasks/stats/bg_location.json``。
 
 独立于 ``story_stats.py``：只读剧本与索引，不改既有产物。对每个
 ``[Background(image=...)]`` / ``[background(...)]`` / ``[bg(...)]`` 指令取前后各

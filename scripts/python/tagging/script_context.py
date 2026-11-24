@@ -1,4 +1,4 @@
-"""剧本溯源提取器：6 类打标证据，只写 ``reference/tagging_work/prompts/``。
+"""剧本溯源提取器：6 类打标证据，只写 ``reference/tagging_tasks/portrait_face/prompts/``。
 
 数据源仅限本地 ``reference/game_assets/1_stories``（gitignored）。本模块：
 
@@ -10,7 +10,7 @@
 5. CG：前后 5 句在场角色与场面。
 6. SFX：``[PlaySound]`` 前后 3–5 行的伴随演出指令与高频共现模式。
 
-官方台词只会落在 ``reference/tagging_work/prompts/``；本模块不写 ``data/``。
+官方台词只会落在 ``reference/tagging_tasks/portrait_face/prompts/``；本模块不写 ``data/``。
 """
 
 from __future__ import annotations
@@ -50,8 +50,8 @@ from tagging.face_batches import (  # noqa: E402
 DEFAULT_STORIES = Path("reference/game_assets/1_stories")
 DEFAULT_LAYOUT = Path("data/generated/portrait_layouts.json")
 DEFAULT_BGM_CATALOG = Path("data/generated/bgm_catalog.json")
-DEFAULT_FACE_DIR = Path("reference/tagging_work/face")
-DEFAULT_PROMPTS = Path("reference/tagging_work/prompts")
+DEFAULT_FACE_DIR = Path("reference/tagging_tasks/portrait_face/batches")
+DEFAULT_PROMPTS = Path("reference/tagging_tasks/portrait_face/prompts")
 
 MAX_ENTRIES = 6
 BG_CLUE_LINES = 10
@@ -526,6 +526,9 @@ class ScriptContext:
                     chapters.append(doc.chapter)
                 if len(entries) >= max_entries:
                     continue
+                window = doc.lines[
+                    max(0, line.index - SFX_WINDOW) : line.index + SFX_WINDOW + 1
+                ]
                 entry = {
                     "chapter": doc.chapter,
                     "story": doc.rel_path,
@@ -535,6 +538,10 @@ class ScriptContext:
                     "replies": self._following_replies(doc, line.index, pack),
                     "background": self._current_background(doc, line.index),
                     "bgm": self._current_bgm(doc, line.index),
+                    "sfx": sorted({sound for item in window for sound in item.sounds}),
+                    "effects": sorted(
+                        {effect for item in window for effect in item.effects}
+                    ),
                     "alias": alias if alias is not None else self.alias_for(pack, sprite),
                 }
                 if entry not in entries:
@@ -874,6 +881,10 @@ def _prompt_markdown(
         "- 参考带：仅用于理解角色常态，**不得作为标注对象**。"
         if ref_band_note
         else "- 参考带：无。",
+        f"- 参考带图：`{manifest.get('refBandPath')}`" if ref_band_note else "",
+        f"- 参考带来源：`{manifest.get('refBandSource')}`"
+        if ref_band_note and manifest.get("refBandSource")
+        else "",
         f"- refBandNote：{ref_band_note}" if ref_band_note else "",
         "",
         "## 锁定规范（`docs/DATA_SCHEMAS.md` 最终打标规范）",
@@ -913,6 +924,11 @@ def _prompt_markdown(
     lines.append("")
     lines.append("## 剧本溯源证据（本地剧本文本，仅用于推理）")
     lines.append("")
+    lines.append(
+        "- 每条 `bg/bgm/sfx/effects` 取自切换行邻近窗口，只作情绪与气氛线索；"
+        "官方台词不得写入结果 JSON。"
+    )
+    lines.append("")
     for item, context in contexts:
         lines.append(f"### {item.get('cellIndex')} {item.get('sprite')}（hit={context.get('scriptHitCount')}）")
         lines.append("")
@@ -922,9 +938,12 @@ def _prompt_markdown(
             lines.append("")
             continue
         for entry in entries:
+            sfx = ",".join(entry.get("sfx") or []) or "-"
+            effects = ",".join(entry.get("effects") or []) or "-"
             lines.append(
                 f"- `{entry.get('story')}` L{entry.get('line')}｜chapter={entry.get('chapter')}"
                 f"｜bg={entry.get('background')}｜bgm={entry.get('bgm')}｜alias={entry.get('alias') or '-'}"
+                f"｜sfx={sfx}｜effects={effects}"
             )
             lines.append(_quote_block([entry.get("stimulus"), *list(entry.get("replies") or [])]))
             lines.append("")

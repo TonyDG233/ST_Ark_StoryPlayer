@@ -27,8 +27,8 @@ if str(_PACKAGE_ROOT) not in sys.path:
 
 from tagging.review import is_human_protected  # noqa: E402
 
-DEFAULT_FACE_DIR = Path("reference/tagging_work/face")
-DEFAULT_RESULTS_DIR = Path("reference/tagging_work/face/results")
+DEFAULT_FACE_DIR = Path("reference/tagging_tasks/portrait_face/batches")
+DEFAULT_RESULTS_DIR = Path("reference/tagging_tasks/portrait_face/batches/results")
 DEFAULT_OVERRIDES_DIR = Path("data/overrides")
 BASE_TOKEN = "base"
 ANNOTATION_FIELDS = (

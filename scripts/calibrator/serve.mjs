@@ -11,7 +11,11 @@ import { fileURLToPath } from 'node:url';
 
 const CALIBRATOR_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(CALIBRATOR_DIR, '..', '..');
-const WORK_ROOT = path.join(ROOT_DIR, 'reference', 'tagging_work');
+// 旧情绪校对台只服务于迁移前批次；历史数据在 deprecated 目录（只读）。
+// 如需指向新批次根，可设 ARK_TAGGING_TASKS_ROOT=reference/tagging_tasks。
+const WORK_ROOT =
+  process.env.ARK_TAGGING_TASKS_ROOT ??
+  path.join(ROOT_DIR, 'reference', '_deprecated_tagging_work_202611');
 const BATCH_ROOT = path.join(WORK_ROOT, 'batches');
 const RESULTS_ROOT = path.join(WORK_ROOT, 'results');
 const VALIDATED_ROOT = path.join(WORK_ROOT, 'validated');

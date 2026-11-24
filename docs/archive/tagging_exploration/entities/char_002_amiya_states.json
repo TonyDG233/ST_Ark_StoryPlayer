@@ -1,0 +1,42 @@
+{
+  "entityId": "char_002_amiya",
+  "canonicalName": "阿米娅",
+  "packs": [
+    {
+      "pack": "char_002_amiya_1",
+      "packRole": "operator",
+      "stateLabel": "干员默认",
+      "visualDiff": "黑色连帽外套配蓝色内衬、白衬衫与短裙，双手无武器，标准干员立绘。"
+    },
+    {
+      "pack": "char_002_amiya_summer_2",
+      "packRole": "outfit_or_state",
+      "stateLabel": "夏装（泳装）",
+      "visualDiff": "草帽加花环、粉白格纹上衣与牛仔短裤，挎饮品保温袋，整个人换成夏日亮色配色。"
+    },
+    {
+      "pack": "avg_1037_amiya3_1",
+      "packRole": "alter",
+      "stateLabel": "升变（医疗）",
+      "visualDiff": "白色层叠长裙外罩黑蓝短外套，双手呈黑色爪状、无武器，是升变后的医疗形态。"
+    },
+    {
+      "pack": "avg_npc_394_1",
+      "packRole": "story_default",
+      "stateLabel": "主线常服（第十章）",
+      "visualDiff": "黑蓝立领长外套配条纹领带与短裙，颈戴项圈，手持断刃残剑，主线剧情常服。"
+    },
+    {
+      "pack": "avg_npc_1295_1",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年白裙",
+      "visualDiff": "幼女体型、白色吊带连衣裙配黑色项圈，兔耳比例更长，双手交叠无武器。"
+    },
+    {
+      "pack": "avg_npc_087",
+      "packRole": "battle_damaged",
+      "stateLabel": "战损/战斗常服",
+      "visualDiff": "同款黑蓝外套但衣摆破损、右臂覆黑色爪甲并背残破武器，明显战损。"
+    }
+  ]
+}

@@ -326,7 +326,9 @@ def test_build_writes_single_row_groups_and_skips_single_sprite(tmp_path: Path) 
         assert group["refBandNote"] is None
     assert summary["referenceBand"] is None
     head_manifest = _read_manifest(options, groups[("p_head", 0)])
-    assert head_manifest["promptPath"] == "reference/tagging_work/prompts/p_head_g0.prompt.md"
+    assert head_manifest["promptPath"] == (
+        "reference/tagging_tasks/portrait_face/prompts/p_head_g0.prompt.md"
+    )
     assert head_manifest["refBandPath"] is None
 
 
@@ -511,7 +513,9 @@ def test_reference_band_uses_avg_diff_and_keeps_three_cell_bottom(tmp_path: Path
         assert image.size == (band["width"], band["height"])
 
     manifest = _read_manifest(options, summary["groups"][0])
-    assert manifest["refBandPath"] == "reference/tagging_work/face/char_003_kalts_1_g0_refband.png"
+    assert manifest["refBandPath"] == (
+        "reference/tagging_tasks/portrait_face/batches/char_003_kalts_1_g0_refband.png"
+    )
     assert manifest["refBandNote"] == "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
     assert manifest["promptPath"].endswith("char_003_kalts_1_g0.prompt.md")
 

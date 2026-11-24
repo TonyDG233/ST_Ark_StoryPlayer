@@ -147,7 +147,7 @@ def test_build_all_writes_boards_and_manifests(tmp_path: Path) -> None:
         generated_at="2026-11-24T00:00:00Z",
         online_probe=0,
     )
-    work = tmp_path / "reference" / "tagging_work"
+    work = tmp_path / "reference" / "tagging_tasks" / "legacy_all_assets"
     assert summary["background"]["selected"] == 2
     assert summary["cg"]["selected"] == 2
     assert summary["bgm"]["selected"] == 3

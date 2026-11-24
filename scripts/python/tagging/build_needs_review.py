@@ -29,7 +29,7 @@ from tagging.review import (  # noqa: E402
     review_status,
 )
 
-DEFAULT_RESULTS_DIR = Path("reference/tagging_work/face/results")
+DEFAULT_RESULTS_DIR = Path("reference/tagging_tasks/portrait_face/batches/results")
 DEFAULT_OUT = Path("data/checks/needs_review.json")
 DEFAULT_THRESHOLD = 0.78
 

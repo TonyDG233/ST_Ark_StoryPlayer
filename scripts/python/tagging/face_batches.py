@@ -2,7 +2,8 @@
 
 只读 ``reference/game_assets``、``data/generated/portrait_layouts.json`` 与
 ``data/generated/character_catalog.json``；产物全部落在
-``reference/tagging_work/face`` 与 ``reference/tagging_work/prompts``。
+``reference/tagging_tasks/portrait_face/batches`` 与
+``reference/tagging_tasks/portrait_face/prompts``。
 本模块不调用 VLM，也不写 ``data/``。
 """
 
@@ -199,8 +200,8 @@ def is_generic_usage_context(value: str) -> bool:
 DEFAULT_LAYOUT = Path("data/generated/portrait_layouts.json")
 DEFAULT_CATALOG = Path("data/generated/character_catalog.json")
 DEFAULT_ASSETS = Path("reference/game_assets/4_visual_assets/characters")
-DEFAULT_OUT = Path("reference/tagging_work/face")
-DEFAULT_PROMPTS = Path("reference/tagging_work/prompts")
+DEFAULT_OUT = Path("reference/tagging_tasks/portrait_face/batches")
+DEFAULT_PROMPTS = Path("reference/tagging_tasks/portrait_face/prompts")
 DEFAULT_PACKS = ("char_003_kalts_1", "avg_4046_ebnhlz_1")
 COMPARE_PACK = "avg_4046_ebnhlz_1"
 REF_BAND_PACK = "char_003_kalts_1"

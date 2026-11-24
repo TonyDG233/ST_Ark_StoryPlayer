@@ -1,6 +1,6 @@
 /**
  * 本地真实素材案例解析（只读 reference/game_assets，不复制素材）。
- * 基名索引只遍历一次并缓存到 reference/tagging_work/asset_paths.json（gitignore），
+ * 基名索引只遍历一次并缓存到 reference/tagging_tasks/asset_paths.json（gitignore），
  * 后续直接读缓存；缓存缺失时才重建一次。
  */
 
@@ -11,30 +11,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ASSETS_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
 const VISUAL_ROOT = path.join(ASSETS_ROOT, '4_visual_assets');
-const CACHE_FILE = path.join(ROOT_DIR, 'reference', 'tagging_work', 'asset_paths.json');
-const CHARACTERS_INDEX = path.join(
-  ROOT_DIR,
-  'reference',
-  'tagging_work',
-  'index',
-  'characters.json',
-);
+// 本地派生缓存/索引（tagging_tasks 为活动隔离根；历史数据见 _deprecated_tagging_work_202611）
+const TAGGING_ROOT = path.join(ROOT_DIR, 'reference', 'tagging_tasks');
+const CACHE_FILE = path.join(TAGGING_ROOT, 'asset_paths.json');
+const CHARACTERS_INDEX = path.join(TAGGING_ROOT, 'index', 'characters.json');
 const AVG_CONTAINER_INDEX = path.join(ASSETS_ROOT, '2_mappings', 'avg_container_index.json');
 const SPRITE_HUBS = path.join(ASSETS_ROOT, '3_ui_and_specs', 'char_sprite_hubs.json');
-const BG_LOCATION_QUERY = path.join(
-  ROOT_DIR,
-  'reference',
-  'tagging_work',
-  'stats',
-  'bg_location_query.json',
-);
-const BACKGROUNDS_INDEX = path.join(
-  ROOT_DIR,
-  'reference',
-  'tagging_work',
-  'index',
-  'backgrounds.json',
-);
+const BG_LOCATION_QUERY = path.join(TAGGING_ROOT, 'stats', 'bg_location_query.json');
+const BACKGROUNDS_INDEX = path.join(TAGGING_ROOT, 'index', 'backgrounds.json');
 
 const AMIYA_ID = 'char_002_amiya_1';
 const AMIYA_SPRITE_KEY = `t_${AMIYA_ID}`;

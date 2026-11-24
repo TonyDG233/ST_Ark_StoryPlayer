@@ -43,12 +43,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="校验背景批标结果（region/setting/timeOfDay 等）")
     parser.add_argument(
         "--manifest",
-        default="reference/tagging_work/background/manifest.json",
+        default="reference/tagging_tasks/bg/manifest.json",
         help="背景批次 manifest",
     )
     parser.add_argument(
         "--results",
-        default="reference/tagging_work/results_background",
+        default="reference/tagging_tasks/bg/results",
         help="结果 JSON 文件或目录",
     )
     parser.add_argument("--json", action="store_true", help="只输出机器可读 JSON")

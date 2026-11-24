@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-11-23T17:38:30Z",
+  "queries": [
+    {
+      "query": "切城",
+      "top5": [
+        {
+          "bgId": "73_g7_newinstitutelaboratory",
+          "count": 2
+        },
+        {
+          "bgId": "bg_chercen_1",
+          "count": 2
+        },
+        {
+          "bgId": "bg_rooftop",
+          "count": 2
+        },
+        {
+          "bgId": "bg_uptown_1",
+          "count": 2
+        },
+        {
+          "bgId": "bg_battlefield",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "query": "切尔诺伯格",
+      "top5": [
+        {
+          "bgId": "bg_cher_1",
+          "count": 15
+        },
+        {
+          "bgId": "bg_cher_5",
+          "count": 8
+        },
+        {
+          "bgId": "bg_cher_3",
+          "count": 6
+        },
+        {
+          "bgId": "bg_bridge",
+          "count": 5
+        },
+        {
+          "bgId": "bg_laccolith",
+          "count": 5
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 1
+}

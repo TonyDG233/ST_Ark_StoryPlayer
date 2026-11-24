@@ -15,7 +15,7 @@
 
 ## 强制红线
 
-- **单文件 ≤ 5 MB**（`data/generated/` 生成表除外，不设 5 MB 上限）；其余 `data/` 超限必须拆分或改存 `reference/tagging_work/`（不入库）。
+- **单文件 ≤ 5 MB**（`data/generated/` 生成表除外，不设 5 MB 上限）；其余 `data/` 超限必须拆分或改存 `reference/tagging_tasks/`（不入库）。
 - **零正文**：不得出现剧情台词、旁白、角色卡字段（`first_mes`、`character_book`、`alternate_greetings` 等）。
 - **零图片 / 零音频 / 零视频 / 零打包二进制**：本目录只允许 `.json`（以及 `.gitkeep`、说明用 `.md`）。
 - **零绝对路径**：不得写入 `C:\...`、`/home/...`、`file://` 等本机路径。
@@ -74,7 +74,7 @@
 
 > PRTS 增量同步：在线只访问 `torappu.prts.wiki` 的 `/api/v1/version`、`/api/v1/version/{id}`、`assets/avg/character.json` 与 `assets/avg/background.json`；请求串行且相邻至少 0.5 s（≤2 req/s），manifest/ETag 原始响应缓存在 `reference/prts_cache/`（不入库）。默认只写 `source-version.json` + `sync_queue.json`；`--merge` 才按受影响类别调用现有 builder（其本身是全量重建入口）。`counts` 是该 `resVersion` 下四类相关 bundle 的数量，不是索引条目数，也不等同于 `src/core/data/schema.ts` 的编译期 `source-version.json` 契约。
 >
-> 注：索引产物默认写入 `reference/tagging_work/index/`，只有确认可公开的派生文件才复制到 `data/generated/` 并登记。
+> 注：索引产物默认写入 `reference/tagging_tasks/index/`，只有确认可公开的派生文件才复制到 `data/generated/` 并登记。旧 `reference/tagging_work/` 已归档为 `reference/_deprecated_tagging_work_202611/`（只读历史）。
 >
 > 在线字段只读 `torappu.prts.wiki`；`version.json` / `audio_data.json` / `explore_image_*.json` 原始响应缓存在 `reference/prts_cache/`（永不入库）。`--offline` 不访问网络；`--refresh` 重新抓取缓存。
 >

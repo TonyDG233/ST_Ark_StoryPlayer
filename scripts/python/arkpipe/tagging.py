@@ -1,6 +1,6 @@
 """立绘情绪批标：裁切、拼图、清单。
 
-只读 ``reference/game_assets``，产物默认写入 ``reference/tagging_work``。
+只读 ``reference/game_assets``，产物默认写入 ``reference/tagging_tasks``。
 所有坐标与路径都经过归一化，清单不含绝对路径。
 """
 

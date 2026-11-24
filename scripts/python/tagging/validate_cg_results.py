@@ -42,12 +42,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="校验 CG 批标结果（characters/keywords/visualTags）")
     parser.add_argument(
         "--manifest",
-        default="reference/tagging_work/cg/manifest.json",
+        default="reference/tagging_tasks/cg/manifest.json",
         help="CG 批次 manifest",
     )
     parser.add_argument(
         "--results",
-        default="reference/tagging_work/results_cg",
+        default="reference/tagging_tasks/cg/results",
         help="结果 JSON 文件或目录",
     )
     parser.add_argument("--json", action="store_true", help="只输出机器可读 JSON")

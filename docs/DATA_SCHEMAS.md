@@ -882,7 +882,7 @@ uv run --project scripts/python python scripts/python/sync_prts_updates.py
    - `data/README.md:74` 只提醒了 `counts` 语义，未明确这两套契约的层级关系；建议后续在类型层标注“generated catalog 契约”与“Phase-1 data 契约”互不替代。
 
 6. **BGM 299 与 295 的文档口径容易被误读。**
-   - `docs/ARCHITECTURE_BLUEPRINT.md:690` 写“BGM 唯一 key 299”，`data/README.md:64` 写“295 个基名”；两者分别指剧本引用 key 与合并 intro/loop 后的曲目基名，不是同一计数。本文 §8.3 已固定该口径。
+   - `docs/architecture/ARCHITECTURE_BLUEPRINT.md:690` 写“BGM 唯一 key 299”，`data/README.md:64` 写“295 个基名”；两者分别指剧本引用 key 与合并 intro/loop 后的曲目基名，不是同一计数。本文 §8.3 已固定该口径。
 
 ## 13. 最终打标规范（锁定）
 
@@ -1018,8 +1018,9 @@ outfit → prop → pose → sceneUsage → shortLabel
 - 6 类溯源（立绘表情、角色多包/多 group、BG、BGM、CG、SFX）由
   `scripts/python/tagging/script_context.py` 生成，输入只读
   `reference/game_assets/1_stories`。
-- 产物（含官方台词摘录）**只能**落在 `reference/tagging_work/prompts/`；该目录在
-  `reference/` 隔离区内，永不入库。
+- 产物（含官方台词摘录）**只能**落在 `reference/tagging_tasks/**/prompts/`；该目录在
+  `reference/` 隔离区内，永不入库。历史批次仅保留在
+  `reference/_deprecated_tagging_work_202611/`，不再写入。
 - 严禁把台词、剧本正文、第三方图床打标写入 `data/`；`data/` 只接收去文本化的
   情绪/状态标签与置信度。
 - 跨组继承按**差分序号结构对齐**判定，不再使用像素 `MAE` 门槛：同一 `pack` 下把
@@ -1042,7 +1043,7 @@ outfit → prop → pose → sceneUsage → shortLabel
 ### 13.6 迁移与复验
 
 - 旧 17 情绪 schema 的结果文件不兼容，统一移入
-  `reference/tagging_work/_discarded_face_b1/`，等待按本节重标。
+  `reference/_deprecated_tagging_work_202611/_discarded_face_b1/`，等待按本节重标。
 - 复验命令：
 
 ```powershell

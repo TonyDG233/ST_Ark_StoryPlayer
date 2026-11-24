@@ -1,0 +1,1782 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-24T00:00:00Z",
+  "paths": {
+    "face": "reference/tagging_work/night/face",
+    "prompts": "reference/tagging_work/night/prompts",
+    "compare": "reference/tagging_work/night/compare",
+    "refband": "reference/tagging_work/night/refband",
+    "results": "reference/tagging_work/night/results"
+  },
+  "selection": {
+    "count": 30,
+    "rank": "frequency desc; multi-group first on ties",
+    "exclude": [
+      "char_003_kalts_1",
+      "avg_4046_ebnhlz_1"
+    ],
+    "maxDiffs": 3,
+    "candidateCount": 1071,
+    "refBand": true,
+    "groupCompare": true
+  },
+  "packs": [
+    {
+      "pack": "char_002_amiya_1",
+      "name": "阿米娅",
+      "frequency": 2755,
+      "packRole": "operator",
+      "entityId": "char_002_amiya",
+      "spriteCount": 11,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_002_amiya_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_002_amiya_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_002_amiya_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_002_amiya_1_g0.json",
+          "crop": {
+            "x": 462,
+            "y": 209,
+            "width": 100,
+            "height": 100,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_002_amiya_2",
+            "char_002_amiya_3",
+            "char_002_amiya_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/char_002_amiya_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_1037_amiya3_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "4$3",
+          "8$1",
+          "11$3",
+          "15$1",
+          "avg_1037_amiya3_1$4"
+        ],
+        "crop": {
+          "x": 528,
+          "y": 180,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_002_amiya_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_010_chen_1",
+      "name": "陈",
+      "frequency": 1635,
+      "packRole": "operator",
+      "entityId": "char_010_chen",
+      "spriteCount": 7,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_010_chen_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_010_chen_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_010_chen_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_010_chen_1_g0.json",
+          "crop": {
+            "x": 496,
+            "y": 132,
+            "width": 92,
+            "height": 92,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_010_chen_2",
+            "char_010_chen_3",
+            "char_010_chen_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/char_010_chen_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_1050_chen3_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "4$1",
+          "7$1",
+          "10$1",
+          "13$1",
+          "avg_1050_chen3_1$2"
+        ],
+        "crop": {
+          "x": 570,
+          "y": 40,
+          "width": 304,
+          "height": 304,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_010_chen_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_npc_394_1",
+      "name": "阿米娅",
+      "frequency": 1389,
+      "packRole": "story_default",
+      "entityId": "char_002_amiya",
+      "spriteCount": 23,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_npc_394_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_npc_394_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_npc_394_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_npc_394_1_g0.json",
+          "crop": {
+            "x": 411,
+            "y": 132,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/avg_npc_394_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_1037_amiya3_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "4$3",
+          "8$1",
+          "11$3",
+          "15$1",
+          "avg_1037_amiya3_1$4"
+        ],
+        "crop": {
+          "x": 528,
+          "y": 180,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_npc_394_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_322_lmlee_1",
+      "name": "老鲤",
+      "frequency": 1357,
+      "packRole": "story_default",
+      "entityId": "char_322_lmlee",
+      "spriteCount": 11,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_322_lmlee_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_322_lmlee_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_322_lmlee_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_322_lmlee_1_g0.json",
+          "crop": {
+            "x": 412,
+            "y": 15,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_322_lmlee_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_172_svrash_1",
+      "name": "银灰",
+      "frequency": 1282,
+      "packRole": "story_default",
+      "entityId": "char_172_svrash",
+      "spriteCount": 13,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_172_svrash_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_172_svrash_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_172_svrash_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_172_svrash_1_g0.json",
+          "crop": {
+            "x": 448,
+            "y": 15,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_172_svrash_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_003_kalts_1",
+      "name": "凯尔希",
+      "frequency": 1258,
+      "packRole": "story_default",
+      "entityId": "char_003_kalts",
+      "spriteCount": 16,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_003_kalts_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_003_kalts_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_003_kalts_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_003_kalts_1_g0.json",
+          "crop": {
+            "x": 483,
+            "y": 16,
+            "width": 272,
+            "height": 272,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/avg_003_kalts_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_1052_kalts2_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "3$1",
+          "5$2",
+          "7$2",
+          "10$1",
+          "avg_1052_kalts2_1$2"
+        ],
+        "crop": {
+          "x": 994,
+          "y": 670,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_003_kalts_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_npc_061",
+      "name": "玛莉娅",
+      "frequency": 1185,
+      "packRole": "early_npc",
+      "entityId": "npc:玛莉娅",
+      "spriteCount": 7,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_npc_061_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_npc_061_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_npc_061_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_npc_061_g0.json",
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 1024,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "_2",
+            "_3",
+            "_4",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_npc_061_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_1032_excu2_1",
+      "name": "圣约送葬人",
+      "frequency": 1141,
+      "packRole": "alter",
+      "entityId": "char_279_excu",
+      "spriteCount": 11,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_1032_excu2_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_1032_excu2_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_1032_excu2_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_1032_excu2_1_g0.json",
+          "crop": {
+            "x": 436,
+            "y": 33,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_1032_excu2_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_1037_amiya3_1",
+      "name": "阿米娅",
+      "frequency": 1068,
+      "packRole": "alter",
+      "entityId": "char_002_amiya",
+      "spriteCount": 72,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_1037_amiya3_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_1037_amiya3_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_1037_amiya3_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_1037_amiya3_1_g0.json",
+          "crop": {
+            "x": 528,
+            "y": 180,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        },
+        {
+          "groupIndex": 1,
+          "sheet": null,
+          "manifest": "reference/tagging_work/night/face/avg_1037_amiya3_1_g1.manifest.json",
+          "prompt": null,
+          "labelRequired": false,
+          "inheritFrom": 0,
+          "resultPath": "reference/tagging_work/night/results/avg_1037_amiya3_1_g1.json",
+          "crop": {
+            "x": 528,
+            "y": 180,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        },
+        {
+          "groupIndex": 2,
+          "sheet": null,
+          "manifest": "reference/tagging_work/night/face/avg_1037_amiya3_1_g2.manifest.json",
+          "prompt": null,
+          "labelRequired": false,
+          "inheritFrom": 0,
+          "resultPath": "reference/tagging_work/night/results/avg_1037_amiya3_1_g2.json",
+          "crop": {
+            "x": 528,
+            "y": 180,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        },
+        {
+          "groupIndex": 3,
+          "sheet": null,
+          "manifest": "reference/tagging_work/night/face/avg_1037_amiya3_1_g3.manifest.json",
+          "prompt": null,
+          "labelRequired": false,
+          "inheritFrom": 0,
+          "resultPath": "reference/tagging_work/night/results/avg_1037_amiya3_1_g3.json",
+          "crop": {
+            "x": 528,
+            "y": 180,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": {
+        "image": "reference/tagging_work/night/compare/avg_1037_amiya3_1_group_compare_4d.png",
+        "width": 1280,
+        "height": 496,
+        "dimensions": [
+          "outfit",
+          "prop",
+          "pose",
+          "sceneUsage",
+          "shortLabel"
+        ],
+        "groups": [
+          {
+            "groupIndex": 0,
+            "x": 0,
+            "y": 40,
+            "width": 320,
+            "height": 320,
+            "crop": {
+              "x": 240,
+              "y": 0,
+              "width": 768,
+              "height": 768,
+              "source": "halfBody"
+            },
+            "dimensions": [
+              "outfit",
+              "prop",
+              "pose",
+              "sceneUsage",
+              "shortLabel"
+            ]
+          },
+          {
+            "groupIndex": 1,
+            "x": 320,
+            "y": 40,
+            "width": 320,
+            "height": 320,
+            "crop": {
+              "x": 228,
+              "y": 0,
+              "width": 768,
+              "height": 768,
+              "source": "halfBody"
+            },
+            "dimensions": [
+              "outfit",
+              "prop",
+              "pose",
+              "sceneUsage",
+              "shortLabel"
+            ]
+          },
+          {
+            "groupIndex": 2,
+            "x": 640,
+            "y": 40,
+            "width": 320,
+            "height": 320,
+            "crop": {
+              "x": 160,
+              "y": 0,
+              "width": 959,
+              "height": 959,
+              "source": "halfBody"
+            },
+            "dimensions": [
+              "outfit",
+              "prop",
+              "pose",
+              "sceneUsage",
+              "shortLabel"
+            ]
+          },
+          {
+            "groupIndex": 3,
+            "x": 960,
+            "y": 40,
+            "width": 320,
+            "height": 320,
+            "crop": {
+              "x": 242,
+              "y": 0,
+              "width": 768,
+              "height": 768,
+              "source": "halfBody"
+            },
+            "dimensions": [
+              "outfit",
+              "prop",
+              "pose",
+              "sceneUsage",
+              "shortLabel"
+            ]
+          }
+        ]
+      },
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_1037_amiya3_1_g0.json",
+        "reference/tagging_work/night/results/avg_1037_amiya3_1_g1.json",
+        "reference/tagging_work/night/results/avg_1037_amiya3_1_g2.json",
+        "reference/tagging_work/night/results/avg_1037_amiya3_1_g3.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_npc_122",
+      "name": "索娜",
+      "frequency": 1043,
+      "packRole": "early_npc",
+      "entityId": "npc:索娜",
+      "spriteCount": 9,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_npc_122_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_npc_122_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_npc_122_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_npc_122_g0.json",
+          "crop": {
+            "x": 488,
+            "y": 59,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "_1"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_npc_122_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_222_bpipe_1",
+      "name": "风笛",
+      "frequency": 1033,
+      "packRole": "story_default",
+      "entityId": "char_222_bpipe",
+      "spriteCount": 10,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_222_bpipe_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_222_bpipe_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_222_bpipe_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_222_bpipe_1_g0.json",
+          "crop": {
+            "x": 446,
+            "y": 162,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_222_bpipe_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_4065_judge_1",
+      "name": "斥罪",
+      "frequency": 984,
+      "packRole": "story_default",
+      "entityId": "char_4065_judge",
+      "spriteCount": 32,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_4065_judge_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_4065_judge_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_4065_judge_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_4065_judge_1_g0.json",
+          "crop": {
+            "x": 666,
+            "y": 66,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        },
+        {
+          "groupIndex": 1,
+          "sheet": null,
+          "manifest": "reference/tagging_work/night/face/avg_4065_judge_1_g1.manifest.json",
+          "prompt": null,
+          "labelRequired": false,
+          "inheritFrom": 0,
+          "resultPath": "reference/tagging_work/night/results/avg_4065_judge_1_g1.json",
+          "crop": {
+            "x": 666,
+            "y": 66,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": {
+        "image": "reference/tagging_work/night/compare/avg_4065_judge_1_group_compare_4d.png",
+        "width": 1280,
+        "height": 816,
+        "dimensions": [
+          "outfit",
+          "prop",
+          "pose",
+          "sceneUsage",
+          "shortLabel"
+        ],
+        "groups": [
+          {
+            "groupIndex": 0,
+            "x": 0,
+            "y": 40,
+            "width": 640,
+            "height": 640,
+            "crop": {
+              "x": 272,
+              "y": 0,
+              "width": 991,
+              "height": 991,
+              "source": "halfBody"
+            },
+            "dimensions": [
+              "outfit",
+              "prop",
+              "pose",
+              "sceneUsage",
+              "shortLabel"
+            ]
+          },
+          {
+            "groupIndex": 1,
+            "x": 640,
+            "y": 40,
+            "width": 640,
+            "height": 640,
+            "crop": {
+              "x": 272,
+              "y": 0,
+              "width": 991,
+              "height": 991,
+              "source": "halfBody"
+            },
+            "dimensions": [
+              "outfit",
+              "prop",
+              "pose",
+              "sceneUsage",
+              "shortLabel"
+            ]
+          }
+        ]
+      },
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_4065_judge_1_g0.json",
+        "reference/tagging_work/night/results/avg_4065_judge_1_g1.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_248_mgllan_1",
+      "name": "麦哲伦",
+      "frequency": 983,
+      "packRole": "story_default",
+      "entityId": "char_248_mgllan",
+      "spriteCount": 11,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_248_mgllan_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_248_mgllan_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_248_mgllan_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_248_mgllan_1_g0.json",
+          "crop": {
+            "x": 364,
+            "y": 0,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_248_mgllan_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_474_gladiia_1",
+      "name": "歌蕾蒂娅",
+      "frequency": 979,
+      "packRole": "story_default",
+      "entityId": "char_474_glady",
+      "spriteCount": 5,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_474_gladiia_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_474_gladiia_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_474_gladiia_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_474_gladiia_1_g0.json",
+          "crop": {
+            "x": 441,
+            "y": 77,
+            "width": 130,
+            "height": 130,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "_1",
+            "_2",
+            "_3",
+            "_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_474_gladiia_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_2005_weiyw_1",
+      "name": "魏彦吾",
+      "frequency": 970,
+      "packRole": "early_npc",
+      "entityId": "npc:魏彦吾",
+      "spriteCount": 5,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_2005_weiyw_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_2005_weiyw_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_2005_weiyw_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_2005_weiyw_1_g0.json",
+          "crop": {
+            "x": 408,
+            "y": 0,
+            "width": 274,
+            "height": 274,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_2005_weiyw_2",
+            "char_2005_weiyw_4",
+            "char_2005_weiyw_5"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_2005_weiyw_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_1024_hbisc2_1",
+      "name": "濯尘芙蓉",
+      "frequency": 923,
+      "packRole": "alter",
+      "entityId": "char_120_hibisc",
+      "spriteCount": 12,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_1024_hbisc2_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_1024_hbisc2_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_1024_hbisc2_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_1024_hbisc2_1_g0.json",
+          "crop": {
+            "x": 312,
+            "y": 3,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_1024_hbisc2_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_278_orchid_1",
+      "name": "梓兰",
+      "frequency": 909,
+      "packRole": "operator",
+      "entityId": "char_278_orchid",
+      "spriteCount": 7,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_278_orchid_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_278_orchid_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_278_orchid_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_278_orchid_1_g0.json",
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 1024,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_278_orchid_2",
+            "char_278_orchid_3",
+            "char_278_orchid_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/char_278_orchid_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_1048_orchd2_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "3$1",
+          "5$2",
+          "7$2",
+          "10$1",
+          "avg_1048_orchd2_1$2"
+        ],
+        "crop": {
+          "x": 668,
+          "y": 194,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_278_orchid_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_187_ccheal_1",
+      "name": "嘉维尔",
+      "frequency": 898,
+      "packRole": "operator",
+      "entityId": "char_187_ccheal",
+      "spriteCount": 5,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_187_ccheal_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_187_ccheal_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_187_ccheal_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_187_ccheal_1_g0.json",
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1024,
+            "height": 1024,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_187_ccheal_2",
+            "char_187_ccheal_3",
+            "char_187_ccheal_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/char_187_ccheal_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_1026_gvial2_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "3$1",
+          "5$1",
+          "6$1",
+          "8$1",
+          "10$1"
+        ],
+        "crop": {
+          "x": 428,
+          "y": 27,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_187_ccheal_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_1012_skadisp_1",
+      "name": "浊心斯卡蒂",
+      "frequency": 885,
+      "packRole": "alter",
+      "entityId": "char_263_skadi",
+      "spriteCount": 8,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_1012_skadisp_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_1012_skadisp_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_1012_skadisp_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_1012_skadisp_1_g0.json",
+          "crop": {
+            "x": 426,
+            "y": 126,
+            "width": 91,
+            "height": 91,
+            "source": "diffUnion"
+          },
+          "cellCount": 3,
+          "signature": [
+            "avg_1012_skadisp_2",
+            "avg_1012_skadisp_3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_1012_skadisp_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_007_closre_1",
+      "name": "可露希尔",
+      "frequency": 883,
+      "packRole": "operator",
+      "entityId": "char_4228_closur",
+      "spriteCount": 6,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_007_closre_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_007_closre_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_007_closre_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_007_closre_1_g0.json",
+          "crop": {
+            "x": 469,
+            "y": 0,
+            "width": 214,
+            "height": 214,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_007_closre_2",
+            "char_007_closre_3",
+            "char_007_closre_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/char_007_closre_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_4228_closur_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "4$1",
+          "7$2",
+          "10$2",
+          "14$1",
+          "avg_4228_closur_1$2"
+        ],
+        "crop": {
+          "x": 739,
+          "y": 274,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_007_closre_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_npc_295_1",
+      "name": "梁洵",
+      "frequency": 876,
+      "packRole": "early_npc",
+      "entityId": "npc:梁洵",
+      "spriteCount": 11,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_npc_295_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_npc_295_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_npc_295_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_npc_295_1_g0.json",
+          "crop": {
+            "x": 520,
+            "y": 26,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_npc_295_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_npc_229_1",
+      "name": "号角",
+      "frequency": 872,
+      "packRole": "early_npc",
+      "entityId": "char_4039_horn",
+      "spriteCount": 11,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_npc_229_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_npc_229_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_npc_229_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_npc_229_1_g0.json",
+          "crop": {
+            "x": 416,
+            "y": 6,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_npc_229_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_npc_064_weapon_1",
+      "name": "佐菲娅",
+      "frequency": 870,
+      "packRole": "early_npc",
+      "entityId": "npc:佐菲娅",
+      "spriteCount": 6,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_npc_064_weapon_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_npc_064_weapon_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_npc_064_weapon_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_npc_064_weapon_1_g0.json",
+          "crop": {
+            "x": 138,
+            "y": 0,
+            "width": 746,
+            "height": 746,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "avg_npc_064_weapon_2",
+            "avg_npc_064_weapon_3",
+            "avg_npc_064_weapon_4",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_npc_064_weapon_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_1034_jesca2_1",
+      "name": "涤火杰西卡",
+      "frequency": 836,
+      "packRole": "alter",
+      "entityId": "char_235_jesica",
+      "spriteCount": 34,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_1034_jesca2_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_1034_jesca2_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_1034_jesca2_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_1034_jesca2_1_g0.json",
+          "crop": {
+            "x": 438,
+            "y": 62,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        },
+        {
+          "groupIndex": 1,
+          "sheet": null,
+          "manifest": "reference/tagging_work/night/face/avg_1034_jesca2_1_g1.manifest.json",
+          "prompt": null,
+          "labelRequired": false,
+          "inheritFrom": 0,
+          "resultPath": "reference/tagging_work/night/results/avg_1034_jesca2_1_g1.json",
+          "crop": {
+            "x": 438,
+            "y": 62,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": {
+        "image": "reference/tagging_work/night/compare/avg_1034_jesca2_1_group_compare_4d.png",
+        "width": 1280,
+        "height": 816,
+        "dimensions": [
+          "outfit",
+          "prop",
+          "pose",
+          "sceneUsage",
+          "shortLabel"
+        ],
+        "groups": [
+          {
+            "groupIndex": 0,
+            "x": 0,
+            "y": 40,
+            "width": 640,
+            "height": 640,
+            "crop": {
+              "x": 236,
+              "y": 45,
+              "width": 586,
+              "height": 586,
+              "source": "halfBody"
+            },
+            "dimensions": [
+              "outfit",
+              "prop",
+              "pose",
+              "sceneUsage",
+              "shortLabel"
+            ]
+          },
+          {
+            "groupIndex": 1,
+            "x": 640,
+            "y": 40,
+            "width": 640,
+            "height": 640,
+            "crop": {
+              "x": 208,
+              "y": 0,
+              "width": 613,
+              "height": 613,
+              "source": "halfBody"
+            },
+            "dimensions": [
+              "outfit",
+              "prop",
+              "pose",
+              "sceneUsage",
+              "shortLabel"
+            ]
+          }
+        ]
+      },
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_1034_jesca2_1_g0.json",
+        "reference/tagging_work/night/results/avg_1034_jesca2_1_g1.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_345_folnic_1",
+      "name": "亚叶",
+      "frequency": 836,
+      "packRole": "operator",
+      "entityId": "char_345_folnic",
+      "spriteCount": 6,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_345_folnic_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_345_folnic_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_345_folnic_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_345_folnic_1_g0.json",
+          "crop": {
+            "x": 444,
+            "y": 26,
+            "width": 192,
+            "height": 192,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_345_folnic_2",
+            "char_345_folnic_3",
+            "char_345_folnic_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_345_folnic_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_4146_nymph_1",
+      "name": "妮芙",
+      "frequency": 815,
+      "packRole": "story_default",
+      "entityId": "char_4146_nymph",
+      "spriteCount": 18,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_4146_nymph_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_4146_nymph_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_4146_nymph_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_4146_nymph_1_g0.json",
+          "crop": {
+            "x": 365,
+            "y": 92,
+            "width": 200,
+            "height": 200,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_4146_nymph_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "avg_4009_irene_1",
+      "name": "艾丽妮",
+      "frequency": 814,
+      "packRole": "story_default",
+      "entityId": "char_4009_irene",
+      "spriteCount": 14,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/avg_4009_irene_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/avg_4009_irene_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/avg_4009_irene_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/avg_4009_irene_1_g0.json",
+          "crop": {
+            "x": 705,
+            "y": 27,
+            "width": 234,
+            "height": 234,
+            "source": "faceRect"
+          },
+          "cellCount": 4,
+          "signature": [
+            "1",
+            "2",
+            "3",
+            "base"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": null,
+      "resultPaths": [
+        "reference/tagging_work/night/results/avg_4009_irene_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_101_sora_1",
+      "name": "空",
+      "frequency": 809,
+      "packRole": "operator",
+      "entityId": "char_101_sora",
+      "spriteCount": 7,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_101_sora_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_101_sora_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_101_sora_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_101_sora_1_g0.json",
+          "crop": {
+            "x": 456,
+            "y": 108,
+            "width": 118,
+            "height": 118,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_101_sora_2",
+            "char_101_sora_3",
+            "char_101_sora_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/char_101_sora_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_npc_684_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "3$1",
+          "5$1",
+          "6$1",
+          "8$1",
+          "10$1"
+        ],
+        "crop": {
+          "x": 408,
+          "y": 19,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_101_sora_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_102_texas_1",
+      "name": "德克萨斯",
+      "frequency": 792,
+      "packRole": "operator",
+      "entityId": "char_102_texas",
+      "spriteCount": 5,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_102_texas_1_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_102_texas_1_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_102_texas_1_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_102_texas_1_g0.json",
+          "crop": {
+            "x": 470,
+            "y": 90,
+            "width": 126,
+            "height": 126,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_102_texas_2",
+            "char_102_texas_3",
+            "char_102_texas_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/char_102_texas_1_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_1028_texas2_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "3$1",
+          "5$1",
+          "7$1",
+          "9$1",
+          "avg_1028_texas2_1$2"
+        ],
+        "crop": {
+          "x": 408,
+          "y": 22,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_102_texas_1_g0.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "pack": "char_195_glassb_2",
+      "name": "真理",
+      "frequency": 785,
+      "packRole": "outfit_or_state",
+      "entityId": "char_195_glassb",
+      "spriteCount": 7,
+      "groups": [
+        {
+          "groupIndex": 0,
+          "sheet": "reference/tagging_work/night/face/char_195_glassb_2_g0.png",
+          "manifest": "reference/tagging_work/night/face/char_195_glassb_2_g0.manifest.json",
+          "prompt": "reference/tagging_work/night/prompts/char_195_glassb_2_g0.prompt.md",
+          "labelRequired": true,
+          "inheritFrom": null,
+          "resultPath": "reference/tagging_work/night/results/char_195_glassb_2_g0.json",
+          "crop": {
+            "x": 436,
+            "y": 90,
+            "width": 128,
+            "height": 128,
+            "source": "diffUnion"
+          },
+          "cellCount": 4,
+          "signature": [
+            "base",
+            "char_195_glassb_1",
+            "char_195_glassb_3",
+            "char_195_glassb_4"
+          ]
+        }
+      ],
+      "skippedGroups": [],
+      "poseCompare": null,
+      "refBand": {
+        "image": "reference/tagging_work/night/refband/char_195_glassb_2_g0_refband.png",
+        "width": 1280,
+        "height": 684,
+        "sourcePack": "avg_npc_2156_1",
+        "count": 6,
+        "sprites": [
+          "1$1",
+          "4$1",
+          "7$1",
+          "9$1",
+          "12$1",
+          "15$1"
+        ],
+        "crop": {
+          "x": 460,
+          "y": 40,
+          "width": 200,
+          "height": 200,
+          "source": "faceRect"
+        },
+        "note": "REFERENCE ONLY - DO NOT LABEL；01 BASE=该角色常态 0 点"
+      },
+      "resultPaths": [
+        "reference/tagging_work/night/results/char_195_glassb_2_g0.json"
+      ],
+      "status": "pending"
+    }
+  ],
+  "totals": {
+    "packs": 30,
+    "groups": 35,
+    "labelGroups": 30,
+    "inheritedGroups": 5,
+    "sheets": 30,
+    "prompts": 30,
+    "compareImages": 3,
+    "refBands": 10,
+    "multiGroupPacks": 3
+  }
+}

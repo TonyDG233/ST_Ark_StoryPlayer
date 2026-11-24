@@ -54,7 +54,9 @@ PACK_OVERRIDE_FIELDS = ("packRole", "stateLabel", "visualDiff")
 DEFAULT_ENTITY_OVERRIDES = (
     Path("data") / "overrides" / "character_entities.json"
 )
-DEFAULT_ENTITY_WORK_DIR = Path("reference") / "tagging_work" / "entities"
+DEFAULT_ENTITY_WORK_DIR = (
+    Path("reference") / "tagging_tasks" / "portrait_face" / "entities"
+)
 DEFAULT_AMIYA_COMPARE = DEFAULT_ENTITY_WORK_DIR / "char_002_amiya_compare.png"
 AMIYA_ENTITY_ID = "char_002_amiya"
 AMIYA_CANONICAL_NAME = "阿米娅"

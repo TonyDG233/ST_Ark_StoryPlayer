@@ -20,14 +20,10 @@ const INDEX_FILE = path.join(PLAYGROUND_DIR, 'index.html');
 const DATA_ROOT = path.join(ROOT_DIR, 'data');
 const REF_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
 const STORY_ROOT = path.join(REF_ROOT, '1_stories', 'activities');
-const ASSET_INDEX_FILE = path.join(ROOT_DIR, 'reference', 'tagging_work', 'asset_paths.json');
-const BACKGROUNDS_INDEX_FILE = path.join(
-  ROOT_DIR,
-  'reference',
-  'tagging_work',
-  'index',
-  'backgrounds.json',
-);
+// 本地派生缓存/索引（tagging_tasks 为活动隔离根；历史数据见 _deprecated_tagging_work_202611）
+const TAGGING_ROOT = path.join(ROOT_DIR, 'reference', 'tagging_tasks');
+const ASSET_INDEX_FILE = path.join(TAGGING_ROOT, 'asset_paths.json');
+const BACKGROUNDS_INDEX_FILE = path.join(TAGGING_ROOT, 'index', 'backgrounds.json');
 
 /**
  * 真实案例只读来源：逐字取 reference/game_assets 内的原版剧本行。

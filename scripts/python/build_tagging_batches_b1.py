@@ -1,7 +1,7 @@
 """B1 批标素材准备：背景 50 / CG 30 / BGM 30。
 
 只读 ``data/generated`` 与 ``reference/game_assets``，产物全部写入
-``reference/tagging_work``。不调用任何视觉/音频模型，也不改写正式表。
+``reference/tagging_tasks/legacy_all_assets``。不调用任何视觉/音频模型，也不改写正式表。
 
 批次结构：
 * 背景：50 张 → 13 块 2×2 拼板（6–8 板/批，共 2 批）
@@ -831,7 +831,7 @@ def build_all(
     online_probe: int = 2,
 ) -> dict[str, Any]:
     root = root or repo_root()
-    out_root = out_root or root / "reference" / "tagging_work"
+    out_root = out_root or root / "reference" / "tagging_tasks" / "legacy_all_assets"
     assets_root = assets_root or root / "reference" / "game_assets"
     generated_at = generated_at or iso_timestamp()
     data_dir = root / "data" / "generated"
@@ -883,7 +883,9 @@ def build_all(
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="生成 B1 背景/CG/BGM 批标素材与清单")
     parser.add_argument("--root", default=None, help="仓库根（默认自动探测）")
-    parser.add_argument("--out", default=None, help="输出根（默认 reference/tagging_work）")
+    parser.add_argument(
+        "--out", default=None, help="输出根（默认 reference/tagging_tasks/legacy_all_assets）"
+    )
     parser.add_argument("--assets", default=None, help="素材根（默认 reference/game_assets）")
     parser.add_argument("--fixed-time", default=None, help="固定 generatedAt（ISO-8601）")
     parser.add_argument(

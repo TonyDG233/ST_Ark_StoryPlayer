@@ -1,4 +1,4 @@
-"""剧本全库统计 → ``reference/tagging_work/stats/story_stats.json``。
+"""剧本全库统计 → ``reference/tagging_tasks/stats/story_stats.json``。
 
 只读剧本与映射表；输出仅含计数、id、词频与字符长度，不含任何正文句子。
 """

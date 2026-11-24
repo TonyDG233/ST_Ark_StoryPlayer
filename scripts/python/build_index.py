@@ -1,4 +1,4 @@
-"""三层合并 → ``reference/tagging_work/index/*.json``（契约 + provenance）。"""
+"""三层合并 → ``reference/tagging_tasks/index/*.json``（契约 + provenance）。"""
 
 from __future__ import annotations
 

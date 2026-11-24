@@ -21,7 +21,7 @@ if str(_PACKAGE_ROOT) not in sys.path:
 from tagging.face_batches import STATE_DIMENSIONS  # noqa: E402
 from tagging.validate_face_results import _check_item  # noqa: E402
 
-DEFAULT_RESULTS = Path("reference/tagging_work/face/results/pose")
+DEFAULT_RESULTS = Path("reference/tagging_tasks/portrait_face/batches/results/pose")
 ALLOWED_RESULT_KEYS = frozenset({"pack", "groups", "schemaVersion"})
 ALLOWED_GROUP_KEYS = frozenset({"groupIndex", "items", *STATE_DIMENSIONS})
 LEGACY_GROUP_KEYS = ("poseState", "packRole", "stateLabel", "visualDiff")

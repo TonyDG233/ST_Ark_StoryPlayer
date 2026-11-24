@@ -1,6 +1,6 @@
 # ARCHITECTURE_BLUEPRINT — Phase 3 实施蓝图
 
-> 依据：`docs/RESEARCH_PRTS_AND_AVG.md`、`docs/ASSET_PIPELINE_SPEC.md`、`docs/MIGRATION_PLAN_039.md`、`docs/RESEARCH_TARGET_CARD.md`，以及审计 `docs/reviews/REV-PHASE2-RESEARCH.md`（R2 修订后）。
+> 依据：`docs/research/prts_and_avg.md`、`docs/ASSET_PIPELINE_SPEC.md`、`docs/archive/migration_plan_039.md`、`docs/research/target_card.md`，以及审计 `docs/reviews/REV-PHASE2-RESEARCH.md`（R2 修订后）。
 > 本文件只定义架构与里程碑，**不含任何官方剧情/世界书正文**。
 >
 > **当前进度（2026-11-23）**：已提交 `e1cf6f2`（Phase 1 骨架）、`64026d9`（Phase 2 调研/蓝图）、`98ff5c7`（M0 契约 + M1 纯逻辑）、`67f0684`（M2 编译层 + M3 渲染内核）；已完成但未提交 M4 离线管线（`story_stats` / `build_index` / `verify_index` / `convert_webp`）、256px 拼图与本地校对台（`scripts/calibrator/`）、演练台 `scripts/playground/`（含真实案例 阿米娅@切尔诺伯格）。**M5（酒馆装配）、M6（目标卡映射）、M7（在线按需）尚未开始**；下文里程碑中未完成项即待办清单。

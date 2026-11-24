@@ -1,5 +1,33 @@
 # AGENTS.md
 
+## 文档导航（开工先读）
+
+| 顺序 | 文档 | 用途 |
+| --- | --- | --- |
+| 1 | `docs/TASK_BOARD.md` | 总任务看板：双轨进度、阻塞、下一步、变更记录 |
+| 2 | `docs/BLUEPRINT.md` | 一页系统蓝图：数据流、模块边界、MVP、双线写入隔离 |
+| 3 | `docs/specs/ASSET_TAGGING_ROADMAP.md` | 打标批次 B1–B4、背景优先、schema 冻结 |
+| 4 | `docs/architecture/ARCHITECTURE_BLUEPRINT.md` | 完整实施蓝图（ADR、里程碑、风险） |
+| 5 | `docs/DATA_SCHEMAS.md` | `data/generated/` 唯一数据真源与打标字段 |
+| 6 | `docs/ASSET_PIPELINE_SPEC.md` | 资产管线规格（只读勘探结论） |
+| 7 | `docs/specs/portrait_face_tagging_spec.md` | 表情打标施工与校验规范 |
+| 8 | `docs/research/*.md` | PRTS / 目标卡 / 生态适配 / 模板调研 |
+| — | `docs/archive/` | 历史与归档；`docs/reviews/` 为内部审计（已 gitignore） |
+
+## 标准开工指南
+
+1. **阅读顺序**：本文件 → `docs/TASK_BOARD.md` → `docs/BLUEPRINT.md` → 所属领域文档（第 3–7 项）→ 对应代码目录。不要只凭文件名猜结构。
+2. **认领任务**：先在 `docs/TASK_BOARD.md` 的「下一步勾选清单」勾选并写明会话标识；一个 Worker 只认一条轨道，跨轨需求先提问题或走 `data/overrides/`，不直接改对方文件。
+3. **交接**：完成后更新 `docs/TASK_BOARD.md` §6「变更记录」，附提交哈希/文件路径/门禁结果；不写无证据的「已完成」。
+4. **不擅自提交**：未明确要求不执行 `git add` / `git commit` / `git push`；提交前五条门禁全绿。
+
+## 双线并行与写入隔离（硬规则）
+
+- **数据打标旁路**只写：`reference/tagging_tasks/<资产域>/<批次>/`（任务包/结果/报告，永不入库）、`data/overrides/*.json`（人工补丁）、`data/checks/*.json`（机器报告）。**严禁**改 `src/`（含 `src/ui/`）、`scripts/` 里的 UI/管线代码与 `dist/`。
+- **UI / 剧情演出主线**只**读** `data/generated/*.json` 与 `data/overrides/*.json`；**严禁**改打标脚本、任务包与 `data/overrides/`，严禁把打标中间产物塞进 `src/` 或 `dist/`。
+- **共享契约**（`DATA_SCHEMAS.md` §13、IR schema、`data/generated` 字段）变更必须先在 `docs/TASK_BOARD.md` 记录并升版本；冻结后两侧只按新版本读，不各自改语义。
+- 历史批次 `reference/_deprecated_tagging_work_202611/` 只追溯、不再写入。
+
 ## 项目定位
 
 SillyTavern 零侵入《明日方舟》视觉小说剧情播放器：剧情以「旁路标注」潜藏在普通聊天消息里，播放器只读取、不改写酒馆状态，卸载即复原。
@@ -22,8 +50,12 @@ SillyTavern 零侵入《明日方舟》视觉小说剧情播放器：剧情以�
 | `src/app/` | 组合根：会话装配、播放器状态机、生命周期编排（ADR-001） | 禁止承载可测纯逻辑；禁止直接读写宿主状态（须经 adapters） |
 | `src/types/` | 领域类型、自写宿主类型 `st-host.d.ts`、vendor shim | 禁止搬运第三方类型文本 |
 | `scripts/card-tools/` | 角色卡 inspect / unpack CLI（只读原始卡） | 禁止修改输入卡 |
-| `scripts/python/` | Phase 2 离线管线（占位） | 禁止提交官方素材产物 |
-| `docs/` | 原创分析与 API 导读（CC BY-NC-SA 4.0） | 禁止逐字摘录上游文档 |
+| `scripts/python/` | 离线数据管线与打标脚本（只读 `reference/`，产物只落 `data/` 与 `reference/tagging_tasks/`） | 禁止提交官方素材产物；禁止改写 UI/宿主状态 |
+| `docs/` | 原创分析与 API 导读（CC BY-NC-SA 4.0）；根目录只放开开工必读与代码引用文档 | 禁止逐字摘录上游文档 |
+| `docs/architecture/` | 完整实施蓝图与架构决策 | 禁止写剧情正文 |
+| `docs/research/` | PRTS / 目标卡 / 生态 / 模板调研 | 禁止逐字搬运上游文档或代码 |
+| `docs/specs/` | 各资产域施工规范与打标路线 | 禁止写素材产物或绝对本机路径 |
+| `docs/archive/` | 历史与过期文档（含 `MOVED.md` 迁移清单） | 禁止把活动文档归档后继续引用旧语义 |
 | `data/` | 机器派生索引（默认忽略，白名单入库） | 禁止官方剧情原文 |
 | `reference/` | 本地隔离区（素材、参考源码、角色卡、克隆仓库） | 永不提交 |
 

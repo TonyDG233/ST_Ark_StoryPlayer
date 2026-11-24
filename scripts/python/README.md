@@ -1,8 +1,9 @@
 # Python 离线管线（M4-A 第 1 层）
 
 只读扫描 `reference/game_assets/`，产出**零正文**的统计与索引。产物默认写
-`reference/tagging_work/`（已被 `.gitignore` 的 `/reference/` 忽略），不会污染
-版本化目录。
+`reference/tagging_tasks/`（已被 `.gitignore` 的 `/reference/` 忽略），不会污染
+版本化目录。旧 `reference/tagging_work/` 已重命名为
+`reference/_deprecated_tagging_work_202611/`，仅作历史只读数据，禁止再写入。
 
 ```powershell
 # 环境：复用系统 Python 的 Pillow / pydantic / pytest（不重复下载依赖）
@@ -20,12 +21,12 @@ $env:PYTHONNOUSERSITE='1'; uv run --project scripts/python pytest scripts/python
 各脚本的真实示例（均可从仓库根目录直接运行；加 `--help` 查看全部参数）：
 
 ```powershell
-# 1) 全量统计（只读剧本 + 映射表）→ reference/tagging_work/stats/story_stats.json
+# 1) 全量统计（只读剧本 + 映射表）→ reference/tagging_tasks/stats/story_stats.json
 $env:PYTHONNOUSERSITE='1'; uv run --project scripts/python python scripts/python/story_stats.py --fixed-time 2026-11-23T00:00:00Z
 
-# 2) 三层合并（自动基准 < AI 初标 < data/overrides）→ reference/tagging_work/index/*.json
+# 2) 三层合并（自动基准 < AI 初标 < data/overrides）→ reference/tagging_tasks/index/*.json
 #    --results/--tag-results 指向 AI 批标结果（{packId, cells}），--batches 用于 index→sprite 映射
-$env:PYTHONNOUSERSITE='1'; uv run --project scripts/python python scripts/python/build_index.py --results reference/tagging_work/results --batches reference/tagging_work/batches --fixed-time 2026-11-23T00:00:00Z
+$env:PYTHONNOUSERSITE='1'; uv run --project scripts/python python scripts/python/build_index.py --results reference/tagging_tasks/results --batches reference/tagging_tasks/batches --fixed-time 2026-11-23T00:00:00Z
 
 # 3) 验收（契约 / 体积 / 正文字段 / 绝对路径 / 幂等复算 / override / emotionTags）
 $env:PYTHONNOUSERSITE='1'; uv run --project scripts/python python scripts/python/verify_index.py --json --expect-tags
@@ -33,22 +34,22 @@ $env:PYTHONNOUSERSITE='1'; uv run --project scripts/python python scripts/python
 # 4) PNG → WebP（只读 src；拒绝写入 data/docs/tests/src/scripts/dist）
 $env:PYTHONNOUSERSITE='1'; uv run --project scripts/python python scripts/python/convert_webp.py --src <png目录> --out <输出目录> --quality 80 --dry-run
 
-# 5) 生成人工拼图批次 → reference/tagging_work/batches/
+# 5) 生成人工拼图批次 → reference/tagging_tasks/batches/
 $env:PYTHONNOUSERSITE='1'; uv run --project scripts/python python scripts/python/prepare_tagging_batches.py --top 5 --cell 256 --cols 4
 
-# 6) 校验 AI 初标 → reference/tagging_work/validated/
+# 6) 校验 AI 初标 → reference/tagging_tasks/validated/
 $env:PYTHONNOUSERSITE='1'; uv run --project scripts/python python scripts/python/validate_tag_results.py --json
 ```
 
-> 产物落盘约定：以上脚本默认写 `reference/tagging_work/`（已被 `.gitignore` 的
+> 产物落盘约定：以上脚本默认写 `reference/tagging_tasks/`（已被 `.gitignore` 的
 > `/reference/` 忽略）；`data/` 只允许提交纯文本派生 JSON（单文件 ≤ 5 MB、零正文），
 > 拼图、截图、素材一律不得入库。
 
 ### 情绪批标合并（AI / human）
 
-- `build_index.py`：`--results`（AI 批标目录，默认 `reference/tagging_work/results`）、
+- `build_index.py`：`--results`（AI 批标目录，默认 `reference/tagging_tasks/results`）、
   `--tag-results`（同义，优先于 `--results`）、`--batches`（默认
-  `reference/tagging_work/batches`）、`--overrides`（默认 `data/overrides`）。
+  `reference/tagging_tasks/batches`）、`--overrides`（默认 `data/overrides`）。
 - 结果文件两种外壳都接受：裸 `{packId, cells}` 与 `{overrides: [{packId, cells}]}`。
 - `cells[].index` 经 `batches/<packId>/batch_manifest.json` 的 `cells[].sprite` 换算成
   `emotionTags` 的键；manifest 缺失或 index 不命中 → 跳过并计入
