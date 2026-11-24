@@ -53,6 +53,7 @@ pnpm build        # esbuild 双产物，应出现 [ark] verify ok
 ## 资产零泄露红线
 
 - `reference/` 与 `data/` 默认忽略：`reference/` 永不入库；`data/` 只有显式白名单文件可提交。
+- `data/generated/` 生成表不设 5 MB 上限；其余 `data/` 仍 ≤5 MB。
 - **禁止提交**任何官方美术、音频、剧情原文、视频、第三方角色卡或解包产物。
 - 入库夹具仅允许 `tests/fixtures/synthetic/` 下的**代码生成**数据；真实剧本/真实卡只能用于**本地一次性回归**（不落仓库、不进 CI、产物写临时目录）。对应 `docs/ASSET_PIPELINE_SPEC.md` §4.5 的「本地 runner 双轨」：`synthetic`（入库/CI）与 `local-only`（不提交）。
 - 角色卡解包输出必须落在 `reference/unpacked/` 或系统临时目录，且在用完后清理。

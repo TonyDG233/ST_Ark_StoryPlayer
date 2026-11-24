@@ -1,0 +1,85 @@
+{
+  "assetsDigest": "sha256:15b3c017afc090deeec05e3cf06678a2aa1dfc76782e74900ff8a224bfda42de",
+  "counts": {
+    "added": 5,
+    "byCategory": {
+      "audio": {
+        "added": 5,
+        "changed": 0
+      },
+      "backgrounds": {
+        "added": 0,
+        "changed": 0
+      },
+      "characters": {
+        "added": 0,
+        "changed": 0
+      },
+      "images": {
+        "added": 0,
+        "changed": 0
+      }
+    },
+    "changed": 0
+  },
+  "from": {
+    "id": 367,
+    "manifestName": "8f1d5961e5fe6aa43fa0072951df7b43.idx",
+    "resVersion": "26-11-06-12-56-09-07186384"
+  },
+  "generatedAt": "2026-11-24T05:57:25Z",
+  "indexes": {
+    "background": {
+      "etag": "\"6b047c1f.26205b63-79f6\"",
+      "status": "not-modified",
+      "url": "https://torappu.prts.wiki/assets/avg/background.json"
+    },
+    "character": {
+      "etag": "\"6b047c1f.2af450fd-1a1bef\"",
+      "status": "not-modified",
+      "url": "https://torappu.prts.wiki/assets/avg/character.json"
+    }
+  },
+  "initial": false,
+  "queue": [
+    {
+      "bundle": "audio/custom_se/act46side.ab",
+      "category": "audio",
+      "change": "added",
+      "md5": "8c64aef4ea67ab09690c1bc2531cb960"
+    },
+    {
+      "bundle": "audio/sound_beta_2/music/act46side/m_bat1_act46side.ab",
+      "category": "audio",
+      "change": "added",
+      "md5": "766cc80b2b7e2a9f0ae116eee8dd9bb2"
+    },
+    {
+      "bundle": "audio/sound_beta_2/music/act46side/m_bat2_act46side.ab",
+      "category": "audio",
+      "change": "added",
+      "md5": "5b0cd9fc82c2897c79a63aeb1190b25b"
+    },
+    {
+      "bundle": "audio/sound_beta_2/music/act46side/m_bat_xdagt.ab",
+      "category": "audio",
+      "change": "added",
+      "md5": "f22f0c8b793db0d34fc5da5fa58670fe"
+    },
+    {
+      "bundle": "audio/sound_beta_2/music/act46side/m_bat_xdmon.ab",
+      "category": "audio",
+      "change": "added",
+      "md5": "7e7bf20272cddd82cf65575328e7ac69"
+    }
+  ],
+  "schemaVersion": 1,
+  "to": {
+    "clientVersion": "2.7.91",
+    "id": 368,
+    "manifestName": "2a7d87762a96cd779cd81028335beed3.idx",
+    "manifestVersion": "V079",
+    "resVersion": "26-11-13-06-37-23-89286612"
+  },
+  "versionSource": "network"
+}

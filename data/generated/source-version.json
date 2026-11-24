@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "indexBuiltAt": "2026-11-24T05:57:12Z",
+  "prts": {
+    "latestId": 368,
+    "clientVersion": "2.7.91",
+    "resVersion": "26-11-13-06-37-23-89286612"
+  },
+  "local": {
+    "baselineResVersion": "26-11-13-06-37-23-89286612",
+    "assetsDigest": "sha256:15b3c017afc090deeec05e3cf06678a2aa1dfc76782e74900ff8a224bfda42de"
+  },
+  "counts": {
+    "characters": 1859,
+    "backgrounds": 100,
+    "audio": 2824,
+    "images": 204
+  }
+}

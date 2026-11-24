@@ -9,6 +9,8 @@
 !/data/overrides/**
 !/data/generated/
 !/data/generated/**
+!/data/checks/
+!/data/checks/**
 
 # ===== 内部审计记录：不入公开仓库 =====
 /docs/reviews/

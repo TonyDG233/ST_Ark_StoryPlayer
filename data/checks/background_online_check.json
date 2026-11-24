@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "bytes": 555877,
+      "id": "21_g1_interrogat_room",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/background/21_g1_interrogat_room.png"
+    },
+    {
+      "bytes": 638546,
+      "id": "21_g2_opera_room",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/background/21_g2_opera_room.png"
+    },
+    {
+      "bytes": 720803,
+      "id": "21_g3_victoria_street_d",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/background/21_g3_victoria_street_d.png"
+    },
+    {
+      "bytes": 1206323,
+      "id": "71_g10_bottomruins",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/background/71_g10_bottomruins.png"
+    },
+    {
+      "bytes": 1395948,
+      "id": "71_g11_invertedaltar_closed",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/background/71_g11_invertedaltar_closed.png"
+    }
+  ],
+  "schemaVersion": 1
+}

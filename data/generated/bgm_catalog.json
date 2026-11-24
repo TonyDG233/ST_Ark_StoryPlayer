@@ -1,0 +1,5201 @@
+{
+  "bgm": {
+    "aboutfuture": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_aboutfuture.ab",
+      "frequency": 3,
+      "id": "aboutfuture",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_aboutfuture_loop.mp3"
+      },
+      "pathId": "-4955222435399494219"
+    },
+    "act15": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act15d0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15d0d0/m_sys_act15.ab",
+      "frequency": 7,
+      "id": "act15",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_sys_act15_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_sys_act15_loop.mp3"
+      },
+      "pathId": "-5957400904597476173"
+    },
+    "act16": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act16d5",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act16d5d0/m_sys_act16.ab",
+      "frequency": 3,
+      "id": "act16",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act16d5d0/m_sys_act16_loop.mp3"
+      },
+      "pathId": "8289291990328738799"
+    },
+    "act17": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act17d0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act17d0d0/m_sys_act17.ab",
+      "frequency": 5,
+      "id": "act17",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act17d0d0/m_sys_act17_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act17d0d0/m_sys_act17_loop.mp3"
+      },
+      "pathId": "6449282066357682365"
+    },
+    "act17side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act17side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act17side/m_sys_act17side.ab",
+      "displayName": "黄金时代的遗产",
+      "frequency": 3,
+      "id": "act17side",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act17side/m_sys_act17side_loop.mp3"
+      },
+      "pathId": "6174091376427863346"
+    },
+    "act18d0d0": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act18d0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18d0d0/m_sys_act18d0d0.ab",
+      "frequency": 3,
+      "id": "act18d0d0",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18d0d0/m_sys_act18d0d0_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18d0d0/m_sys_act18d0d0_loop.mp3"
+      },
+      "pathId": "-776166202326908595"
+    },
+    "act18d3d0": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act18d3",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18d3d0/m_sys_act18d3d0.ab",
+      "frequency": 4,
+      "id": "act18d3d0",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18d3d0/m_sys_act18d3d0_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18d3d0/m_sys_act18d3d0_loop.mp3"
+      },
+      "pathId": "-6195254141890801693"
+    },
+    "act19side": {
+      "availability": "online-only",
+      "bank": "sys.ON_MUSIC.bg_rhine",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act19side/m_sys_act19side.ab",
+      "displayName": "旅程",
+      "frequency": 7,
+      "id": "act19side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act19side/m_sys_act19side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act19side/m_sys_act19side_loop.mp3"
+      },
+      "pathId": "5098007078004694237"
+    },
+    "act19side_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act19side_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act19side/m_bat_act19side_01.ab",
+      "frequency": 4,
+      "id": "act19side_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act19side/m_bat_act19side_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act19side/m_bat_act19side_01_loop.mp3"
+      },
+      "pathId": "3428805705346176865"
+    },
+    "act21side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act21side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act21side/m_sys_act21side.ab",
+      "frequency": 6,
+      "id": "act21side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act21side/m_sys_act21side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act21side/m_sys_act21side_loop.mp3"
+      },
+      "pathId": "2913736523547596418"
+    },
+    "act21side_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act21side_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act21side/m_bat_act21side_01.ab",
+      "frequency": 1,
+      "id": "act21side_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act21side/m_bat_act21side_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act21side/m_bat_act21side_01_loop.mp3"
+      },
+      "pathId": "1085782047011382368"
+    },
+    "act25side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act25side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act25side/m_sys_act25side.ab",
+      "displayName": "Ad astra",
+      "frequency": 4,
+      "id": "act25side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act25side/m_sys_act25side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act25side/m_sys_act25side_loop.mp3"
+      },
+      "pathId": "4268595607529098797"
+    },
+    "act25side_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.Rhinelabbattle",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act25side/m_bat_act25side_01.ab",
+      "frequency": 4,
+      "id": "act25side_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act25side/m_bat_act25side_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act25side/m_bat_act25side_01_loop.mp3"
+      },
+      "pathId": "-6679475079656188503"
+    },
+    "alive": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act3d0.camp_AliveUntilSunset",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/obt/m_sys_alive.ab",
+      "frequency": 2,
+      "id": "alive",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/obt/m_sys_alive_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/obt/m_sys_alive_loop.mp3"
+      },
+      "pathId": "-2643100926518543056"
+    },
+    "amiyaevolution": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act14d0d0/m_avg_amiyaevolution_animationintro.ab",
+      "frequency": 2,
+      "id": "amiyaevolution",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_avg_amiyaevolution_animationintro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_avg_amiyaevolution_autoloop.mp3"
+      },
+      "pathId": "3831191798763978259"
+    },
+    "arturiaperforming": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act29side/m_avg_arturiaperforming.ab",
+      "frequency": 2,
+      "id": "arturiaperforming",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act29side/m_avg_arturiaperforming_loop.mp3"
+      },
+      "pathId": "-8685033294555342200"
+    },
+    "awakening": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_awakening",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act16d5d0/m_bat_awakening.ab",
+      "frequency": 2,
+      "id": "awakening",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act16d5d0/m_bat_awakening_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act16d5d0/m_bat_awakening_loop.mp3"
+      },
+      "pathId": "1457177719285347612"
+    },
+    "babel": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/beta1_180603/m_dia_babel.ab",
+      "frequency": 5,
+      "id": "babel",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_babel_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_babel_loop.mp3"
+      },
+      "pathId": "-4111602880921953785"
+    },
+    "bar": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act5d0/m_avg_longmenbar.ab",
+      "frequency": 76,
+      "id": "bar",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_longmenbar_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_longmenbar_loop.mp3"
+      },
+      "pathId": "4523003920846884058"
+    },
+    "bat_ausband": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_ausband",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act12d0d0/m_bat_ausband.ab",
+      "frequency": 1,
+      "id": "bat_ausband",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act12d0d0/m_bat_ausband_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act12d0d0/m_bat_ausband_loop.mp3"
+      },
+      "pathId": "1436038415502605380"
+    },
+    "bat_imfxingback": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_Imfxingback",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act12d0d0/m_bat_imfxingback.ab",
+      "frequency": 9,
+      "id": "bat_imfxingback",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act12d0d0/m_bat_imfxingback_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act12d0d0/m_bat_imfxingback_loop.mp3"
+      },
+      "pathId": "-21861693875992544"
+    },
+    "bat_ironguy": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_ironguy",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act12d0d0/m_bat_ironguy.ab",
+      "frequency": 3,
+      "id": "bat_ironguy",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act12d0d0/m_bat_ironguy_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act12d0d0/m_bat_ironguy_loop.mp3"
+      },
+      "pathId": "-8450592413721196514"
+    },
+    "bat_patriot": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.patriot",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d2d0/m_bat_patriot.ab",
+      "frequency": 1,
+      "id": "bat_patriot",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d2d0/m_bat_patriot_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d2d0/m_bat_patriot_loop.mp3"
+      },
+      "pathId": "2848662580505088251"
+    },
+    "bat_patriotextra": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.patriotextra",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d2d1/m_bat_patriotextra.ab",
+      "frequency": 1,
+      "id": "bat_patriotextra",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d2d1/m_bat_patriotextra_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d2d1/m_bat_patriotextra_loop.mp3"
+      },
+      "pathId": "-2183410384755602206"
+    },
+    "batmeeting": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.main7bgm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_batmeeting.ab",
+      "frequency": 58,
+      "id": "batmeeting",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_batmeeting_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_batmeeting_loop.mp3"
+      },
+      "pathId": "925172356862308699"
+    },
+    "bbrain": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bbrain",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act19side/m_bat_bbrain.ab",
+      "frequency": 1,
+      "id": "bbrain",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act19side/m_bat_bbrain_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act19side/m_bat_bbrain_loop.mp3"
+      },
+      "pathId": "8310379778533808325"
+    },
+    "blkswb": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.blkswb",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14side/m_bat_blkswb.ab",
+      "frequency": 2,
+      "id": "blkswb",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14side/m_bat_blkswb_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14side/m_bat_blkswb_loop.mp3"
+      },
+      "pathId": "-505769691474464171"
+    },
+    "calamity": {
+      "availability": "local+online",
+      "bank": "battle.ON_GAME_READY.calamity",
+      "bankVerified": true,
+      "bytes": 12348088,
+      "chapters": [
+        "act15d0",
+        "act16d5",
+        "act17side",
+        "act18side",
+        "act21side",
+        "act22side",
+        "act28side",
+        "act38side",
+        "act39side",
+        "act4d0",
+        "act6d5",
+        "level_main",
+        "level_rogue2",
+        "level_st",
+        "story_ifrit",
+        "story_kirara",
+        "story_prove",
+        "story_toddi"
+      ],
+      "container": "audio/sound_beta_2/music/beta2_180603/m_dia_calamity.ab",
+      "durationMs": 60000,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 43,
+        "key": 0,
+        "loop": 43
+      },
+      "intro": "calamity_intro",
+      "key": "calamity",
+      "kind": "bgm",
+      "loop": "calamity_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_dia_calamity_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_dia_calamity_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/calamity_loop.wav",
+      "pathId": "745855384417878151",
+      "variants": [
+        {
+          "bytes": 1764044,
+          "container": "audio/sound_beta_2/music/beta2_180603/m_dia_calamity.ab",
+          "durationMs": 10000,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/calamity_intro.wav",
+          "pathId": "-3516903451484272649",
+          "role": "intro"
+        },
+        {
+          "bytes": 10584044,
+          "container": "audio/sound_beta_2/music/beta2_180603/m_dia_calamity.ab",
+          "durationMs": 60000,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/calamity_loop.wav",
+          "pathId": "745855384417878151",
+          "role": "loop"
+        }
+      ]
+    },
+    "calm": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_calm.ab",
+      "frequency": 251,
+      "id": "calm",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_calm_loop.mp3"
+      },
+      "pathId": "5016877752872418219"
+    },
+    "chasing": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.chasing",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act5d0/m_bat_chasing.ab",
+      "frequency": 72,
+      "id": "chasing",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_bat_chasing_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_bat_chasing_loop.mp3"
+      },
+      "pathId": "6276521116043479055"
+    },
+    "chenandwei": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act10mini",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14d0d0/m_avg_chenandwei.ab",
+      "frequency": 17,
+      "id": "chenandwei",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_avg_chenandwei_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_avg_chenandwei_loop.mp3"
+      },
+      "pathId": "3243684322643871258"
+    },
+    "cherimp": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.chernoimp",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta2_180603/m_bat_qiechengimp.ab",
+      "frequency": 13,
+      "id": "cherimp",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_qiechengimp_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_qiechengimp_loop.mp3"
+      },
+      "pathId": "6659493743793456114"
+    },
+    "chernobog": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.chernobog",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d2d0/m_bat_chernobog.ab",
+      "frequency": 6,
+      "id": "chernobog",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d2d0/m_bat_chernobog_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d2d0/m_bat_chernobog_loop.mp3"
+      },
+      "pathId": "2152308863418880987"
+    },
+    "chernormal": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.cherno",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta2_180603/m_bat_qiecheng.ab",
+      "frequency": 7,
+      "id": "chernormal",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_qiecheng_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_qiecheng_loop.mp3"
+      },
+      "pathId": "7677635378924844083"
+    },
+    "chill": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_chill.ab",
+      "frequency": 10,
+      "id": "chill",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_chill_loop.mp3"
+      },
+      "pathId": "3138602213344633847"
+    },
+    "church": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.church",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18d3d0/m_bat_church.ab",
+      "frequency": 5,
+      "id": "church",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18d3d0/m_bat_church_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18d3d0/m_bat_church_loop.mp3"
+      },
+      "pathId": "3782209926742965764"
+    },
+    "comedy": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_comedy.ab",
+      "frequency": 73,
+      "id": "comedy",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_comedy_loop.mp3"
+      },
+      "pathId": "-8813541208657310301"
+    },
+    "corrosion": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.corrosion",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act13d5d0/m_bat_corrosion.ab",
+      "frequency": 21,
+      "id": "corrosion",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act13d5d0/m_bat_corrosion_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act13d5d0/m_bat_corrosion_loop.mp3"
+      },
+      "pathId": "-1585075127743602790"
+    },
+    "counterstrike": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_counterstrike.ab",
+      "frequency": 1,
+      "id": "counterstrike",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_counterstrike_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_counterstrike_loop.mp3"
+      },
+      "pathId": "-6102947718501196389"
+    },
+    "crzjdg": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_boss_crzjdg",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act39side/m_bat_crzjdg.ab",
+      "frequency": 1,
+      "id": "crzjdg",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act39side/m_bat_crzjdg_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act39side/m_bat_crzjdg_loop.mp3"
+      },
+      "pathId": "-7548178737161924169"
+    },
+    "darkalley": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act5d0/m_avg_longmendarkalley.ab",
+      "frequency": 62,
+      "id": "darkalley",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_longmendarkalley_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_longmendarkalley_loop.mp3"
+      },
+      "pathId": "-9133929425870492699"
+    },
+    "darkness01": {
+      "availability": "local+online",
+      "bank": "sys.ON_ACTIVITY_LOADED.act11mini",
+      "bankVerified": true,
+      "bytes": 13352224,
+      "chapters": [
+        "0",
+        "act10d5",
+        "act10mini",
+        "act11d0",
+        "act12d0",
+        "act12d6",
+        "act12mini",
+        "act13d0",
+        "act13d5",
+        "act13side",
+        "act14mini",
+        "act14side",
+        "act15d5",
+        "act15mini",
+        "act15side",
+        "act16d5",
+        "act16mini",
+        "act16side",
+        "act17mini",
+        "act17side",
+        "act18d0",
+        "act18mini",
+        "act18side",
+        "act19mini",
+        "act19side",
+        "act20mini",
+        "act21mini",
+        "act21side",
+        "act22side",
+        "act23side",
+        "act25side",
+        "act26side",
+        "act27side",
+        "act28side",
+        "act29side",
+        "act30side",
+        "act31side",
+        "act32side",
+        "act33side",
+        "act34side",
+        "act35side",
+        "act36side",
+        "act37side",
+        "act38side",
+        "act39side",
+        "act3d0",
+        "act40side",
+        "act41side",
+        "act42side",
+        "act43side",
+        "act44side",
+        "act45side",
+        "act46side",
+        "act47side",
+        "act49side",
+        "act4d0",
+        "act50side",
+        "act51side",
+        "act52side",
+        "act53side",
+        "act5d0",
+        "act6d5",
+        "act6fun",
+        "act7mini",
+        "act8d2",
+        "act9d0",
+        "act9mini",
+        "level_a001",
+        "level_main",
+        "level_spst",
+        "level_st",
+        "sandbox_1",
+        "story_absin",
+        "story_acdrop",
+        "story_adnach",
+        "story_almond",
+        "story_ansel",
+        "story_aprl",
+        "story_aprot2",
+        "story_aroma",
+        "story_ash",
+        "story_ayer",
+        "story_beagle",
+        "story_billro",
+        "story_bison",
+        "story_blackd",
+        "story_bldsk",
+        "story_blkngt",
+        "story_brigid",
+        "story_broca",
+        "story_brownb",
+        "story_cammou",
+        "story_caper",
+        "story_catap",
+        "story_chen",
+        "story_chimes",
+        "story_crow",
+        "story_deepcl",
+        "story_doroth",
+        "story_ela",
+        "story_excu",
+        "story_fartth",
+        "story_firwhl",
+        "story_fuze",
+        "story_gdglow",
+        "story_glacus",
+        "story_grani",
+        "story_greyy",
+        "story_gyuki",
+        "story_haak",
+        "story_haini",
+        "story_halo",
+        "story_headbr",
+        "story_heidi",
+        "story_helage",
+        "story_hibisc",
+        "story_humus",
+        "story_iris",
+        "story_ironmn",
+        "story_jesca2",
+        "story_jesica",
+        "story_judge",
+        "story_kafka",
+        "story_kaitou",
+        "story_kroos2",
+        "story_leizi",
+        "story_lionhd",
+        "story_lumen",
+        "story_makiri",
+        "story_mberry",
+        "story_melnte",
+        "story_mgllan",
+        "story_milu",
+        "story_mint",
+        "story_mitm",
+        "story_mizuki",
+        "story_morgan",
+        "story_nian",
+        "story_panda",
+        "story_peper",
+        "story_pinecn",
+        "story_platnm",
+        "story_plosis",
+        "story_prove",
+        "story_provs",
+        "story_quartz",
+        "story_quercu",
+        "story_rfrost",
+        "story_rockr",
+        "story_sesa",
+        "story_shining",
+        "story_shwaz",
+        "story_slchan",
+        "story_sleach",
+        "story_snakek",
+        "story_snsant",
+        "story_sntlla",
+        "story_spikes",
+        "story_svrash",
+        "story_swire",
+        "story_swllow",
+        "story_tachak",
+        "story_thorns",
+        "story_totter",
+        "story_udflow",
+        "story_utage",
+        "story_vodfox",
+        "story_wang",
+        "story_yak",
+        "story_zebra"
+      ],
+      "container": "audio/sound_beta_2/music/beta1_180603/m_dia_darkness01.ab",
+      "durationMs": 59077,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 593,
+        "key": 0,
+        "loop": 596
+      },
+      "intro": "darkness01_intro",
+      "key": "darkness01",
+      "kind": "bgm",
+      "loop": "darkness01_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_darkness01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_darkness01_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/darkness01_loop.wav",
+      "pathId": "-6284154671118216652",
+      "variants": [
+        {
+          "bytes": 2931004,
+          "container": "audio/sound_beta_2/music/beta1_180603/m_dia_darkness01.ab",
+          "durationMs": 16615,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/darkness01_intro.wav",
+          "pathId": "-8184982894519378949",
+          "role": "intro"
+        },
+        {
+          "bytes": 10421220,
+          "container": "audio/sound_beta_2/music/beta1_180603/m_dia_darkness01.ab",
+          "durationMs": 59077,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/darkness01_loop.wav",
+          "pathId": "-6284154671118216652",
+          "role": "loop"
+        }
+      ]
+    },
+    "darkness02": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/beta1_180603/m_dia_darkness01.ab",
+      "frequency": 172,
+      "id": "darkness02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_darkness02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_darkness02_loop.mp3"
+      },
+      "pathId": "-8184982894519378949"
+    },
+    "darkness_03": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_darkness_03.ab",
+      "frequency": 180,
+      "id": "darkness_03",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_darkness_03_loop.mp3"
+      },
+      "pathId": "3278308382328093933"
+    },
+    "ddd": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act3d0.camp_DDD",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/obt/m_sys_ddd.ab",
+      "frequency": 3,
+      "id": "ddd",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/obt/m_sys_ddd_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/obt/m_sys_ddd_loop.mp3"
+      },
+      "pathId": "-6020299517825400370"
+    },
+    "decisivebattle": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act25side/m_avg_decisivebattle.ab",
+      "frequency": 3,
+      "id": "decisivebattle",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act25side/m_avg_decisivebattle_loop.mp3"
+      },
+      "pathId": "-7388540275022831463"
+    },
+    "desolate": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_desolate.ab",
+      "frequency": 10,
+      "id": "desolate",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_desolate_loop.mp3"
+      },
+      "pathId": "4993468793606699947"
+    },
+    "dignified": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.main10bgm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_dignified.ab",
+      "frequency": 115,
+      "id": "dignified",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_dignified_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_dignified_loop.mp3"
+      },
+      "pathId": "-7124960114048723556"
+    },
+    "distressed": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_distressed.ab",
+      "frequency": 182,
+      "id": "distressed",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_distressed_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_distressed_loop.mp3"
+      },
+      "pathId": "518221312055657178"
+    },
+    "dontmaketrouble": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act12d0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act12d0d0/m_sys_dontmaketrouble.ab",
+      "frequency": 22,
+      "id": "dontmaketrouble",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act12d0d0/m_sys_dontmaketrouble_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act12d0d0/m_sys_dontmaketrouble_loop.mp3"
+      },
+      "pathId": "-1965699655032555222"
+    },
+    "doubledragons": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act14d0d0/m_avg_doubledragons.ab",
+      "frequency": 1,
+      "id": "doubledragons",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_avg_doubledragons_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_avg_doubledragons_loop.mp3"
+      },
+      "pathId": "396435271862175136"
+    },
+    "drift": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act12mini",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_drift.ab",
+      "frequency": 396,
+      "id": "drift",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_drift_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_drift_loop.mp3"
+      },
+      "pathId": "7100321243787339115"
+    },
+    "duskdragon": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_duskdragon",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act16d5d0/m_bat_duskdragon.ab",
+      "frequency": 5,
+      "id": "duskdragon",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act16d5d0/m_bat_duskdragon_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act16d5d0/m_bat_duskdragon_loop.mp3"
+      },
+      "pathId": "-2685720160900508622"
+    },
+    "eblana": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act22side/m_avg_act22side.ab",
+      "frequency": 2,
+      "id": "eblana",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act22side/m_avg_act22side_loop.mp3"
+      },
+      "pathId": "-8032796527638064847"
+    },
+    "ekg": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/dialog.ab",
+      "frequency": 5,
+      "id": "ekg",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/dialog/d_avg_ekg_loop.mp3"
+      },
+      "pathId": "5753594969228857146"
+    },
+    "emperor": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act3d0.camp_Emperor",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/obt/m_sys_emperor.ab",
+      "frequency": 10,
+      "id": "emperor",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/obt/m_sys_emperor_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/obt/m_sys_emperor_loop.mp3"
+      },
+      "pathId": "-3767394134338844330"
+    },
+    "empty": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act3d0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/btl_snd_3.ab",
+      "frequency": 22,
+      "id": "empty",
+      "kind": "bgm",
+      "online": {
+        "single": "https://torappu.prts.wiki/assets/audio/music/obt/empty.mp3"
+      },
+      "pathId": "-905144561396584209"
+    },
+    "epic": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.epic",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta1_180603/m_bat_epic.ab",
+      "frequency": 10,
+      "id": "epic",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_epic_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_epic_loop.mp3"
+      },
+      "pathId": "3017795304977961734"
+    },
+    "escape": {
+      "availability": "local+online",
+      "bank": "battle.ON_GAME_READY.escape",
+      "bankVerified": true,
+      "bytes": 20402716,
+      "chapters": [
+        "0",
+        "2",
+        "act10d5",
+        "act13side",
+        "act14mini",
+        "act14side",
+        "act15mini",
+        "act16d5",
+        "act16mini",
+        "act17side",
+        "act18side",
+        "act19side",
+        "act21side",
+        "act22side",
+        "act23side",
+        "act25side",
+        "act26side",
+        "act27side",
+        "act28side",
+        "act29side",
+        "act31side",
+        "act32side",
+        "act34side",
+        "act35side",
+        "act37side",
+        "act38side",
+        "act40side",
+        "act44side",
+        "act47side",
+        "act49side",
+        "act51side",
+        "act52side",
+        "act6d5",
+        "act8mini",
+        "act9d0",
+        "level_main",
+        "story_blackd",
+        "story_bstalk",
+        "story_cgbird",
+        "story_chen",
+        "story_chnut",
+        "story_ebnhlz",
+        "story_elysm",
+        "story_flint",
+        "story_headbr",
+        "story_hpsts",
+        "story_kirara",
+        "story_lunacu",
+        "story_saga",
+        "story_sesa",
+        "story_skgoat",
+        "story_spot",
+        "story_spuria",
+        "story_susuro",
+        "story_toddi",
+        "story_wildmn"
+      ],
+      "container": "audio/sound_beta_2/music/beta2_180603/m_dia_escape.ab",
+      "durationMs": 56740,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 132,
+        "key": 0,
+        "loop": 132
+      },
+      "intro": "escape_intro",
+      "key": "escape",
+      "kind": "bgm",
+      "loop": "escape_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_dia_escape_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_dia_escape_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/escape_loop.wav",
+      "pathId": "-1134011454463259058",
+      "variants": [
+        {
+          "bytes": 10393792,
+          "container": "audio/sound_beta_2/music/beta2_180603/m_dia_escape.ab",
+          "durationMs": 58921,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/escape_intro.wav",
+          "pathId": "-9160225034087797995",
+          "role": "intro"
+        },
+        {
+          "bytes": 10008924,
+          "container": "audio/sound_beta_2/music/beta2_180603/m_dia_escape.ab",
+          "durationMs": 56740,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/escape_loop.wav",
+          "pathId": "-1134011454463259058",
+          "role": "loop"
+        }
+      ]
+    },
+    "escapebattle": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.escapebattle",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta2_180603/m_bat_escapebattle.ab",
+      "frequency": 9,
+      "id": "escapebattle",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_escapebattle_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_escapebattle_loop.mp3"
+      },
+      "pathId": "-4011095182947171042"
+    },
+    "exciting": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_exciting02.ab",
+      "frequency": 85,
+      "id": "exciting",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_exciting02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_exciting02_loop.mp3"
+      },
+      "pathId": "4862435296224986771"
+    },
+    "exterminate": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_exterminate",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_bat_exterminate.ab",
+      "frequency": 1,
+      "id": "exterminate",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_bat_exterminate_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_bat_exterminate_loop.mp3"
+      },
+      "pathId": "-5590464095446339342"
+    },
+    "eyjafjalladream": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act27side/m_avg_eyjafjalladream.ab",
+      "frequency": 4,
+      "id": "eyjafjalladream",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act27side/m_avg_eyjafjalladream.mp3"
+      },
+      "pathId": "7894929935680904129"
+    },
+    "faceoff": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_faceoff.ab",
+      "frequency": 11,
+      "id": "faceoff",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_faceoff_loop.mp3"
+      },
+      "pathId": "7189756454476529859"
+    },
+    "farce": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/a001/m_dia_farce.ab",
+      "frequency": 274,
+      "id": "farce",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/a001/m_dia_farce_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/a001/m_dia_farce_loop.mp3"
+      },
+      "pathId": "6251995150233427116"
+    },
+    "farce_n": {
+      "availability": "online-only",
+      "bank": "sys.ON_ARKODC_MUSIC.farce_n",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avg/m_avg_farce_n.ab",
+      "frequency": 5,
+      "id": "farce_n",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_farce_n_loop.mp3"
+      },
+      "pathId": "-2228549840595352540"
+    },
+    "fesedm": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.fesedm_delay",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/obt/m_bat_fesedm.ab",
+      "frequency": 4,
+      "id": "fesedm",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/obt/m_bat_fesedm_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/obt/m_bat_fesedm_loop.mp3"
+      },
+      "pathId": "-3009341573434834003"
+    },
+    "fesmetal": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.fesmetal_delay",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/obt/m_bat_fesmetal.ab",
+      "frequency": 14,
+      "id": "fesmetal",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/obt/m_bat_fesmetal_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/obt/m_bat_fesmetal_loop.mp3"
+      },
+      "pathId": "-2878264187994529404"
+    },
+    "fesready": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/obt/m_sys_fesready.ab",
+      "frequency": 3,
+      "id": "fesready",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/obt/m_sys_fesready_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/obt/m_sys_fesready_loop.mp3"
+      },
+      "pathId": "-3958696221694582284"
+    },
+    "fightback": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_fightback.ab",
+      "frequency": 2,
+      "id": "fightback",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_fightback_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_fightback_loop.mp3"
+      },
+      "pathId": "5982854494478237214"
+    },
+    "finalrush": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_finalrush.ab",
+      "frequency": 2,
+      "id": "finalrush",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_finalrush_loop.mp3"
+      },
+      "pathId": "-5734872057766392596"
+    },
+    "flame": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_flame.ab",
+      "frequency": 1,
+      "id": "flame",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_flame_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_flame_loop.mp3"
+      },
+      "pathId": "8136162082317159214"
+    },
+    "formal": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_formal.ab",
+      "frequency": 82,
+      "id": "formal",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_formal_loop.mp3"
+      },
+      "pathId": "5556747190200714678"
+    },
+    "friend": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act11d0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act11d0d0/m_sys_friend.ab",
+      "frequency": 3,
+      "id": "friend",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_sys_friend_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_sys_friend_loop.mp3"
+      },
+      "pathId": "-8377541937769009606"
+    },
+    "frontline": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_frontline.ab",
+      "frequency": 81,
+      "id": "frontline",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_frontline_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_frontline_loop.mp3"
+      },
+      "pathId": "8048790854186224875"
+    },
+    "frostnova": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.frstar",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta2_180603/m_bat_frostnova.ab",
+      "frequency": 4,
+      "id": "frostnova",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_frostnova_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_frostnova_loop.mp3"
+      },
+      "pathId": "-8174624878944452166"
+    },
+    "frostnovadie": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.frostnovadie",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/static/m_avg/m_avg_frostnovadie.ab",
+      "frequency": 3,
+      "id": "frostnovadie",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/static/m_avg/m_avg_frostnovadie_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/static/m_avg/m_avg_frostnovadie_loop.mp3"
+      },
+      "pathId": "7291484314938296855"
+    },
+    "frostnovaevolution": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.frostnovaevolution",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/static/m_bat/m_bat_frostnovaevolution.ab",
+      "frequency": 1,
+      "id": "frostnovaevolution",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/static/m_bat/m_bat_frostnovaevolution_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/static/m_bat/m_bat_frostnovaevolution_loop.mp3"
+      },
+      "pathId": "3316044254624594480"
+    },
+    "gardener": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act26side/m_avg_cledub_sad.ab",
+      "frequency": 4,
+      "id": "gardener",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act26side/m_avg_cledub_sad.mp3"
+      },
+      "pathId": "52763824606031209"
+    },
+    "ghosthunter": {
+      "availability": "online-only",
+      "bank": "sys.ON_MUSIC.bg_ghosthunter",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avg/m_avg_ghosthunter.ab",
+      "displayName": "Ghost Hunter",
+      "frequency": 36,
+      "id": "ghosthunter",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_ghosthunter_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_ghosthunter_loop.mp3"
+      },
+      "pathId": "7494110156413693957"
+    },
+    "ghosthunter01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_ghosthunter01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act22d0d0/m_bat_ghosthunter01.ab",
+      "frequency": 4,
+      "id": "ghosthunter01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act22d0d0/m_bat_ghosthunter01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act22d0d0/m_bat_ghosthunter01_loop.mp3"
+      },
+      "pathId": "-7293311823792190348"
+    },
+    "ghosthunter02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_ghosthunter02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act22d0d0/m_bat_ghosthunter02.ab",
+      "frequency": 1,
+      "id": "ghosthunter02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act22d0d0/m_bat_ghosthunter02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act22d0d0/m_bat_ghosthunter02_loop.mp3"
+      },
+      "pathId": "1415780322387321693"
+    },
+    "gorgeousdebut": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.gorgeousdebut",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act5d0/m_bat_gorgeousdebut.ab",
+      "frequency": 7,
+      "id": "gorgeousdebut",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_bat_gorgeousdebut_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_bat_gorgeousdebut_loop.mp3"
+      },
+      "pathId": "-5048807496654670620"
+    },
+    "higherdimensionalspaces": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act29side/m_avg_higherdimensionalspaces.ab",
+      "frequency": 3,
+      "id": "higherdimensionalspaces",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act29side/m_avg_higherdimensionalspaces_loop.mp3"
+      },
+      "pathId": "9189775450608567619"
+    },
+    "holiday": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_holiday.ab",
+      "frequency": 39,
+      "id": "holiday",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_holiday_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_holiday_loop.mp3"
+      },
+      "pathId": "1664396958296694044"
+    },
+    "hope_g2": {
+      "availability": "online-only",
+      "bank": "sys.ON_ARKODC_MUSIC.hope_g2",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avg/m_avg_hope_g2.ab",
+      "frequency": 2,
+      "id": "hope_g2",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_hope_g2_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_hope_g2_loop.mp3"
+      },
+      "pathId": "-7709408135683134445"
+    },
+    "humanity_g2": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_humanity_g2.ab",
+      "frequency": 2,
+      "id": "humanity_g2",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_humanity_g2_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_humanity_g2_loop.mp3"
+      },
+      "pathId": "7637206412783740391"
+    },
+    "indust": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta1_180603/m_bat_indust.ab",
+      "frequency": 20,
+      "id": "indust",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_indust_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_indust_loop.mp3"
+      },
+      "pathId": "5596525288594712983"
+    },
+    "industv2": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.industv2",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14d0d0/m_bat_industv2.ab",
+      "frequency": 11,
+      "id": "industv2",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_bat_industv2_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_bat_industv2_loop.mp3"
+      },
+      "pathId": "1108016261631481191"
+    },
+    "jealous": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act15d0d0/m_avg_jealous.ab",
+      "frequency": 39,
+      "id": "jealous",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_avg_jealous_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_avg_jealous_loop.mp3"
+      },
+      "pathId": "-5164848658077663195"
+    },
+    "kaltsitteam": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.kaltsitteam",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d2d0/m_bat_kaltsitteam.ab",
+      "frequency": 4,
+      "id": "kaltsitteam",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d2d0/m_bat_kaltsitteam_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d2d0/m_bat_kaltsitteam_loop.mp3"
+      },
+      "pathId": "4866482943175963013"
+    },
+    "katzdale": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_katzdale",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_bat_katzdale.ab",
+      "frequency": 7,
+      "id": "katzdale",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_bat_katzdale_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_bat_katzdale_loop.mp3"
+      },
+      "pathId": "-2839063237415844404"
+    },
+    "kazimierz2_1": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_kazimierz2_1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act13side/m_bat_kazimierz2_1.ab",
+      "displayName": "骑士之日",
+      "frequency": 8,
+      "id": "kazimierz2_1",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act13side/m_bat_kazimierz2_1_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act13side/m_bat_kazimierz2_1_loop.mp3"
+      },
+      "pathId": "8664811742306283253"
+    },
+    "kingmouse": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.kingmouse",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act5d0/m_bat_kingmouse.ab",
+      "frequency": 6,
+      "id": "kingmouse",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_bat_kingmouse_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_bat_kingmouse_loop.mp3"
+      },
+      "pathId": "6614553883393052585"
+    },
+    "kjerag": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act14side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14side/m_sys_kjerag.ab",
+      "frequency": 3,
+      "id": "kjerag",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14side/m_sys_kjerag_loop.mp3"
+      },
+      "pathId": "7084475007861133920"
+    },
+    "kjerag02": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_kjerag.ab",
+      "frequency": 2,
+      "id": "kjerag02",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_kjerag_loop.mp3"
+      },
+      "pathId": "5577100325791283202"
+    },
+    "kjerag_n": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.kjerag_n",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14side/m_bat_kjerag_n.ab",
+      "frequency": 16,
+      "id": "kjerag_n",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14side/m_bat_kjerag_n_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14side/m_bat_kjerag_n_loop.mp3"
+      },
+      "pathId": "-5821878306012503879"
+    },
+    "kjeragchanting": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_kjeragchanting.ab",
+      "frequency": 1,
+      "id": "kjeragchanting",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_kjeragchanting_loop.mp3"
+      },
+      "pathId": "6877380384282363731"
+    },
+    "lab": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.main0bgm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta3_181101/m_sys_lab.ab",
+      "frequency": 27,
+      "id": "lab",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_sys_lab_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_sys_lab_loop.mp3"
+      },
+      "pathId": "-6324533501452332754"
+    },
+    "leithanien": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act18side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18side/m_sys_leithanien.ab",
+      "frequency": 5,
+      "id": "leithanien",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18side/m_sys_leithanien_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18side/m_sys_leithanien_loop.mp3"
+      },
+      "pathId": "-6140282792088593071"
+    },
+    "loading": {
+      "availability": "local+online",
+      "bytes": 13026564,
+      "chapters": [
+        "act15d0",
+        "act18mini",
+        "act20mini",
+        "act21mini",
+        "act21side",
+        "act23side",
+        "act25side",
+        "act28side",
+        "act29side",
+        "act31side",
+        "act33side",
+        "act34side",
+        "act37side",
+        "act38side",
+        "act39side",
+        "act40side",
+        "act41side",
+        "act42side",
+        "act44side",
+        "act45side",
+        "act46side",
+        "act47side",
+        "act49side",
+        "act51side",
+        "act52side",
+        "act53side",
+        "act6d5",
+        "level_main",
+        "story_ascln",
+        "story_lolxh",
+        "story_meteo",
+        "story_provs"
+      ],
+      "container": "audio/sound_beta_2/music/beta1_180603/m_sys_loading.ab",
+      "durationMs": 59077,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 99,
+        "key": 0,
+        "loop": 99
+      },
+      "intro": "loading_intro",
+      "key": "loading",
+      "kind": "bgm",
+      "loop": "loading_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_sys_loading_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_sys_loading_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/loading_loop.wav",
+      "pathId": "6779592743913150824",
+      "variants": [
+        {
+          "bytes": 2605344,
+          "container": "audio/sound_beta_2/music/beta1_180603/m_sys_loading.ab",
+          "durationMs": 14769,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/loading_intro.wav",
+          "pathId": "-1722591948078565047",
+          "role": "intro"
+        },
+        {
+          "bytes": 10421220,
+          "container": "audio/sound_beta_2/music/beta1_180603/m_sys_loading.ab",
+          "durationMs": 59077,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/loading_loop.wav",
+          "pathId": "6779592743913150824",
+          "role": "loop"
+        }
+      ]
+    },
+    "loneliness": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.loneliness",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/static/m_avg/m_avg_loneliness.ab",
+      "frequency": 346,
+      "id": "loneliness",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/static/m_avg/m_avg_loneliness_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/static/m_avg/m_avg_loneliness_loop.mp3"
+      },
+      "pathId": "-3063878583024207918"
+    },
+    "longmenbat": {
+      "availability": "local+online",
+      "bank": "battle.ON_GAME_READY.longmenbat",
+      "bankVerified": true,
+      "bytes": 23649868,
+      "chapters": [
+        "act11mini",
+        "act15d0",
+        "act16d5",
+        "act6d5",
+        "story_angel",
+        "story_franka",
+        "story_strong"
+      ],
+      "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenbat.ab",
+      "durationMs": 117517,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 13,
+        "key": 0,
+        "loop": 13
+      },
+      "intro": "longmenbat_intro",
+      "key": "longmenbat",
+      "kind": "bgm",
+      "loop": "longmenbat_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_bat_longmenbat_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_bat_longmenbat_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/longmenbat_loop.wav",
+      "pathId": "3454798359778064839",
+      "variants": [
+        {
+          "bytes": 2919776,
+          "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenbat.ab",
+          "durationMs": 16552,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/longmenbat_intro.wav",
+          "pathId": "-1863635064247291516",
+          "role": "intro"
+        },
+        {
+          "bytes": 20730092,
+          "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenbat.ab",
+          "durationMs": 117517,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/longmenbat_loop.wav",
+          "pathId": "3454798359778064839",
+          "role": "loop"
+        }
+      ]
+    },
+    "longmenbatimp": {
+      "availability": "local+online",
+      "bank": "battle.ON_GAME_READY.longmenbatimp",
+      "bankVerified": true,
+      "bytes": 21786220,
+      "chapters": [
+        "act6d5",
+        "level_main"
+      ],
+      "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenbatimp.ab",
+      "durationMs": 105856,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 7,
+        "key": 0,
+        "loop": 7
+      },
+      "intro": "longmenbatimp_intro",
+      "key": "longmenbatimp",
+      "kind": "bgm",
+      "loop": "longmenbatimp_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_bat_longmenbatimp_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_bat_longmenbatimp_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/longmenbatimp_loop.wav",
+      "pathId": "3959255900524367037",
+      "variants": [
+        {
+          "bytes": 3113124,
+          "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenbatimp.ab",
+          "durationMs": 17648,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/longmenbatimp_intro.wav",
+          "pathId": "4380712955557574198",
+          "role": "intro"
+        },
+        {
+          "bytes": 18673096,
+          "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenbatimp.ab",
+          "durationMs": 105856,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/longmenbatimp_loop.wav",
+          "pathId": "3959255900524367037",
+          "role": "loop"
+        }
+      ]
+    },
+    "longmenoffice": {
+      "availability": "local+online",
+      "bank": "sys.ON_ACTIVITY_LOADED.main5bgm",
+      "bankVerified": true,
+      "bytes": 23396304,
+      "chapters": [
+        "act11mini",
+        "act14side",
+        "act40side",
+        "act6d5",
+        "level_main",
+        "story_chen",
+        "story_strong",
+        "story_yuki"
+      ],
+      "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenoffice.ab",
+      "durationMs": 121263,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 12,
+        "key": 0,
+        "loop": 12
+      },
+      "intro": "longmenoffice_intro",
+      "key": "longmenoffice",
+      "kind": "bgm",
+      "loop": "longmenoffice_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_bat_longmenoffice_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_bat_longmenoffice_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/longmenoffice_loop.wav",
+      "pathId": "1437231812557725366",
+      "variants": [
+        {
+          "bytes": 2005436,
+          "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenoffice.ab",
+          "durationMs": 11368,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/longmenoffice_intro.wav",
+          "pathId": "6248373038006164263",
+          "role": "intro"
+        },
+        {
+          "bytes": 21390868,
+          "container": "audio/sound_beta_2/music/beta3_181101/m_bat_longmenoffice.ab",
+          "durationMs": 121263,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/longmenoffice_loop.wav",
+          "pathId": "1437231812557725366",
+          "role": "loop"
+        }
+      ]
+    },
+    "lostmemory": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.lostmemory",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14d0d0/m_bat_lostmemory.ab",
+      "frequency": 1,
+      "id": "lostmemory",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_bat_lostmemory_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_bat_lostmemory_loop.mp3"
+      },
+      "pathId": "-1394927494341615833"
+    },
+    "m_act1mainss_bat1": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.main14_1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act1mainss/m_act1mainss_bat1.ab",
+      "frequency": 5,
+      "id": "m_act1mainss_bat1",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act1mainss/m_act1mainss_bat1_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act1mainss/m_act1mainss_bat1_loop.mp3"
+      },
+      "pathId": "-9090615716584464501"
+    },
+    "m_act29side_bat2": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act29side_02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act29side/m_act29side_bat2.ab",
+      "frequency": 3,
+      "id": "m_act29side_bat2",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act29side/m_act29side_bat2_loop.mp3"
+      },
+      "pathId": "1321792940450203437"
+    },
+    "m_act29side_sys": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act29side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act29side/m_act29side_sys.ab",
+      "frequency": 3,
+      "id": "m_act29side_sys",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act29side/m_act29side_sys_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act29side/m_act29side_sys_loop.mp3"
+      },
+      "pathId": "-4935266077057261416"
+    },
+    "m_act31side_bat1": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.wetfield_bat01_ease",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act31side/m_act31side_bat1.ab",
+      "frequency": 3,
+      "id": "m_act31side_bat1",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act31side/m_act31side_bat1_loop.mp3"
+      },
+      "pathId": "2026166217225579983"
+    },
+    "m_act31side_bat2": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.wetfield_bat02_tense",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act31side/m_act31side_bat2.ab",
+      "frequency": 4,
+      "id": "m_act31side_bat2",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act31side/m_act31side_bat2_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act31side/m_act31side_bat2_loop.mp3"
+      },
+      "pathId": "-8752441677266108472"
+    },
+    "m_act42side_bat2": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.breakdream",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act42side/m_act42side_bat2.ab",
+      "frequency": 1,
+      "id": "m_act42side_bat2",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act42side/m_act42side_bat2_loop.mp3"
+      },
+      "pathId": "4619504431866917623"
+    },
+    "m_act42side_sys": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act42side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act42side/m_act42side_sys.ab",
+      "frequency": 1,
+      "id": "m_act42side_sys",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act42side/m_act42side_sys_loop.mp3"
+      },
+      "pathId": "-4334220044692850260"
+    },
+    "m_avg1_act54side": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg1_act54side.ab",
+      "frequency": 1,
+      "id": "m_avg1_act54side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg1_act54side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg1_act54side_loop.mp3"
+      },
+      "pathId": "961881368845610323"
+    },
+    "m_avg2_act54side": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg2_act54side.ab",
+      "frequency": 3,
+      "id": "m_avg2_act54side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg2_act54side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg2_act54side_loop.mp3"
+      },
+      "pathId": "8441833960886484404"
+    },
+    "m_avg3_act54side": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg3_act54side.ab",
+      "frequency": 5,
+      "id": "m_avg3_act54side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg3_act54side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg3_act54side_loop.mp3"
+      },
+      "pathId": "-232422478608948554"
+    },
+    "m_avg_act15mini_1": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act15mini",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15mini/m_avg_act15mini_1.ab",
+      "frequency": 2,
+      "id": "m_avg_act15mini_1",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15mini/m_avg_act15mini_1_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15mini/m_avg_act15mini_1_loop.mp3"
+      },
+      "pathId": "4166472192554650317"
+    },
+    "m_avg_banshee": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_banshee.ab",
+      "frequency": 1,
+      "id": "m_avg_banshee",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_banshee_loop.mp3"
+      },
+      "pathId": "-158115627699987071"
+    },
+    "m_avg_barcarolle": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_barcarolle.ab",
+      "frequency": 4,
+      "id": "m_avg_barcarolle",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_barcarolle_loop.mp3"
+      },
+      "pathId": "-4775931670069549785"
+    },
+    "m_avg_chasing": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.chasing",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avg/m_avg_chasing.ab",
+      "frequency": 6,
+      "id": "m_avg_chasing",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_bat_chasing_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_chasing_loop.mp3"
+      },
+      "pathId": "-2388947412317791908"
+    },
+    "m_avg_cityvibefull": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_cityvibefull.ab",
+      "frequency": 3,
+      "id": "m_avg_cityvibefull",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_cityvibefull_loop.mp3"
+      },
+      "pathId": "-160350114812551991"
+    },
+    "m_avg_creepy": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_creepy.ab",
+      "frequency": 4,
+      "id": "m_avg_creepy",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_creepy_loop.mp3"
+      },
+      "pathId": "3564246546526673513"
+    },
+    "m_avg_dailylifeofbaizao": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_dailylifeofbaizao.ab",
+      "frequency": 3,
+      "id": "m_avg_dailylifeofbaizao",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_dailylifeofbaizao_loop.mp3"
+      },
+      "pathId": "-7777596174852639490"
+    },
+    "m_avg_dailylifeofsargon": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_dailylifeofsargon.ab",
+      "frequency": 3,
+      "id": "m_avg_dailylifeofsargon",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_dailylifeofsargon_loop.mp3"
+      },
+      "pathId": "-7896705803169993366"
+    },
+    "m_avg_darkduel": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_darkduel.ab",
+      "frequency": 1,
+      "id": "m_avg_darkduel",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_darkduel_loop.mp3"
+      },
+      "pathId": "2830188070659009570"
+    },
+    "m_avg_death": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_death.ab",
+      "frequency": 1,
+      "id": "m_avg_death",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_death_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_death_loop.mp3"
+      },
+      "pathId": "-2537705968198528649"
+    },
+    "m_avg_destiny": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_destiny.ab",
+      "frequency": 3,
+      "id": "m_avg_destiny",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_destiny_loop.mp3"
+      },
+      "pathId": "5616904291490682573"
+    },
+    "m_avg_dreamrite": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_dreamrite.ab",
+      "frequency": 5,
+      "id": "m_avg_dreamrite",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_dreamrite_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_dreamrite_loop.mp3"
+      },
+      "pathId": "-2766647986498837012"
+    },
+    "m_avg_elegance": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_elegance.ab",
+      "frequency": 8,
+      "id": "m_avg_elegance",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_elegance_loop.mp3"
+      },
+      "pathId": "-8259932501314281461"
+    },
+    "m_avg_endingfareware": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_endingfareware.ab",
+      "frequency": 1,
+      "id": "m_avg_endingfareware",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_endingfareware_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_endingfareware_loop.mp3"
+      },
+      "pathId": "1747783011463642413"
+    },
+    "m_avg_epic": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.epic",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avg/m_avg_epic.ab",
+      "frequency": 8,
+      "id": "m_avg_epic",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_epic_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_epic_loop.mp3"
+      },
+      "pathId": "2104214362946646995"
+    },
+    "m_avg_goldenrulesymphony": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act29side/m_avg_goldenrulesymphony.ab",
+      "frequency": 2,
+      "id": "m_avg_goldenrulesymphony",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act29side/m_avg_goldenrulesymphony_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act29side/m_avg_goldenrulesymphony_loop.mp3"
+      },
+      "pathId": "6196225064528781018"
+    },
+    "m_avg_grandpilgrimage": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_grandpilgrimage.ab",
+      "frequency": 3,
+      "id": "m_avg_grandpilgrimage",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_grandpilgrimage_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_grandpilgrimage_loop.mp3"
+      },
+      "pathId": "-6842849489113854827"
+    },
+    "m_avg_mechdeath": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_mechdeath.ab",
+      "frequency": 1,
+      "id": "m_avg_mechdeath",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_mechdeath_loop.mp3"
+      },
+      "pathId": "7123445040238499562"
+    },
+    "m_avg_nasty": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_nasty.ab",
+      "frequency": 2,
+      "id": "m_avg_nasty",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_nasty_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_nasty_loop.mp3"
+      },
+      "pathId": "-7119860603131564259"
+    },
+    "m_avg_opening": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_opening.ab",
+      "frequency": 4,
+      "id": "m_avg_opening",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_opening_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_opening_loop.mp3"
+      },
+      "pathId": "-5086817934999131493"
+    },
+    "m_avg_pirate": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_pirate.ab",
+      "frequency": 4,
+      "id": "m_avg_pirate",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_pirate_loop.mp3"
+      },
+      "pathId": "278351601161862570"
+    },
+    "m_avg_playful": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_playful.ab",
+      "frequency": 1,
+      "id": "m_avg_playful",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_playful_loop.mp3"
+      },
+      "pathId": "-4264444209927969902"
+    },
+    "m_avg_prts": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_prts.ab",
+      "frequency": 4,
+      "id": "m_avg_prts",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_prts_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_prts_loop.mp3"
+      },
+      "pathId": "1732157222170448743"
+    },
+    "m_avg_regainhope": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_regainhope.ab",
+      "frequency": 2,
+      "id": "m_avg_regainhope",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_regainhope_loop.mp3"
+      },
+      "pathId": "-2710844968142292379"
+    },
+    "m_avg_rglk1secretevent": {
+      "availability": "online-only",
+      "bank": "sys.ON_ROGUELIKE_SECRET_EVENT.rogue_1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/rogue_1/m_avg_rglk1secretevent.ab",
+      "displayName": "征兆",
+      "frequency": 3,
+      "id": "m_avg_rglk1secretevent",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/rogue_1/m_avg_rglk1secretevent_loop.mp3"
+      },
+      "pathId": "3231782951076046509"
+    },
+    "m_avg_riversnow": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_riversnow.ab",
+      "frequency": 6,
+      "id": "m_avg_riversnow",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_riversnow_loop.mp3"
+      },
+      "pathId": "-6486391329422430310"
+    },
+    "m_avg_ursusdaily": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_ursusdaily.ab",
+      "frequency": 14,
+      "id": "m_avg_ursusdaily",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_ursusdaily_loop.mp3"
+      },
+      "pathId": "-7346057120849885922"
+    },
+    "m_avg_ursusspecial": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_ursusspecial.ab",
+      "frequency": 1,
+      "id": "m_avg_ursusspecial",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_ursusspecial_loop.mp3"
+      },
+      "pathId": "219379285598319042"
+    },
+    "m_avg_yumennormal": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_yumennormal.ab",
+      "frequency": 7,
+      "id": "m_avg_yumennormal",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_yumennormal_loop.mp3"
+      },
+      "pathId": "2217620957651502833"
+    },
+    "m_bat1_act15main": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.act2mainss_bat1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15main/m_bat1_act15main.ab",
+      "frequency": 1,
+      "id": "m_bat1_act15main",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15main/m_bat1_act15main_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15main/m_bat1_act15main_loop.mp3"
+      },
+      "pathId": "6908518722819216711"
+    },
+    "m_bat1_act54side": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.p3rbattle1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act54side/m_bat1_act54side.ab",
+      "frequency": 1,
+      "id": "m_bat1_act54side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act54side/m_bat1_act54side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act54side/m_bat1_act54side_loop.mp3"
+      },
+      "pathId": "-3691801547244396626"
+    },
+    "m_bat2_act4mainss": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.act4mainss_nbat2",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act4mainss/m_bat2_act4mainss.ab",
+      "frequency": 1,
+      "id": "m_bat2_act4mainss",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act4mainss/m_bat2_act4mainss_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act4mainss/m_bat2_act4mainss_loop.mp3"
+      },
+      "pathId": "8518445636063471113"
+    },
+    "m_bat_abyssalhunters": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.abyssalhunters",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18d3d0/m_bat_abyssalhunters.ab",
+      "frequency": 2,
+      "id": "m_bat_abyssalhunters",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18d3d0/m_bat_abyssalhunters_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18d3d0/m_bat_abyssalhunters_loop.mp3"
+      },
+      "pathId": "596155146272138064"
+    },
+    "m_bat_act16side_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act16side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act16side/m_bat_act16side_01.ab",
+      "frequency": 1,
+      "id": "m_bat_act16side_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act16side/m_bat_act16side_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act16side/m_bat_act16side_01_loop.mp3"
+      },
+      "pathId": "1457187177169290897"
+    },
+    "m_bat_act17side_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act17side_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act17side/m_bat_act17side_01.ab",
+      "displayName": "蔓延",
+      "frequency": 5,
+      "id": "m_bat_act17side_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act17side/m_bat_act17side_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act17side/m_bat_act17side_01_loop.mp3"
+      },
+      "pathId": "-3110585813646883119"
+    },
+    "m_bat_act17side_02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act17side_02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act17side/m_bat_act17side_02.ab",
+      "displayName": "礁石不朽",
+      "frequency": 4,
+      "id": "m_bat_act17side_02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act17side/m_bat_act17side_02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act17side/m_bat_act17side_02_loop.mp3"
+      },
+      "pathId": "7661487766066891734"
+    },
+    "m_bat_act17side_03": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act17side_03",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act17side/m_bat_act17side_03.ab",
+      "displayName": "深渊梦呓",
+      "frequency": 3,
+      "id": "m_bat_act17side_03",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act17side/m_bat_act17side_03_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act17side/m_bat_act17side_03_loop.mp3"
+      },
+      "pathId": "2214341242235356249"
+    },
+    "m_bat_act23side_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act23side_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act23side/m_bat_act23side_01.ab",
+      "frequency": 5,
+      "id": "m_bat_act23side_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act23side/m_bat_act23side_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act23side/m_bat_act23side_01_loop.mp3"
+      },
+      "pathId": "-8971024357852512657"
+    },
+    "m_bat_act23side_02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act23side_02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act23side/m_bat_act23side_02.ab",
+      "frequency": 3,
+      "id": "m_bat_act23side_02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act23side/m_bat_act23side_02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act23side/m_bat_act23side_02_loop.mp3"
+      },
+      "pathId": "9063216219169388985"
+    },
+    "m_bat_act26side": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.act26sidebattle",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act26side/m_bat_act26side.ab",
+      "frequency": 2,
+      "id": "m_bat_act26side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act26side/m_bat_act26side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act26side/m_bat_act26side_loop.mp3"
+      },
+      "pathId": "1454038505763371082"
+    },
+    "m_bat_act37d0d0_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.wdspy_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act37d0d0/m_bat_act37d0d0_01.ab",
+      "frequency": 5,
+      "id": "m_bat_act37d0d0_01",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act37d0d0/m_bat_act37d0d0_01_loop.mp3"
+      },
+      "pathId": "4040657286502528889"
+    },
+    "m_bat_act37d0d0_02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.wdspy_02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act37d0d0/m_bat_act37d0d0_02.ab",
+      "frequency": 3,
+      "id": "m_bat_act37d0d0_02",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act37d0d0/m_bat_act37d0d0_02_loop.mp3"
+      },
+      "pathId": "5456649333861813833"
+    },
+    "m_bat_act38side": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act38side_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act38side/m_bat_act38side.ab",
+      "frequency": 1,
+      "id": "m_bat_act38side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act38side/m_bat_act38side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act38side/m_bat_act38side_loop.mp3"
+      },
+      "pathId": "148635999468183905"
+    },
+    "m_bat_act43d0_1": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.chapter13_bat1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act43d0/m_bat_act43d0_1.ab",
+      "frequency": 1,
+      "id": "m_bat_act43d0_1",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act43d0/m_bat_act43d0_1_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act43d0/m_bat_act43d0_1_loop.mp3"
+      },
+      "pathId": "1399871100303114823"
+    },
+    "m_bat_act51side": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_bat_act51side.ab",
+      "frequency": 1,
+      "id": "m_bat_act51side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_bat_act51side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_bat_act51side_loop.mp3"
+      },
+      "pathId": "3449625236629428800"
+    },
+    "m_bat_act52side": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.act52side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act52side/m_bat_act52side.ab",
+      "frequency": 2,
+      "id": "m_bat_act52side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act52side/m_bat_act52side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act52side/m_bat_act52side_loop.mp3"
+      },
+      "pathId": "-2692088210528725304"
+    },
+    "m_bat_bitw1": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bitw1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15side/m_bat_bitw1.ab",
+      "frequency": 1,
+      "id": "m_bat_bitw1",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15side/m_bat_bitw1_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15side/m_bat_bitw1_loop.mp3"
+      },
+      "pathId": "-8955133080118070332"
+    },
+    "m_bat_bitw2": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bitw2",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15side/m_bat_bitw2.ab",
+      "frequency": 4,
+      "id": "m_bat_bitw2",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15side/m_bat_bitw2_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15side/m_bat_bitw2_loop.mp3"
+      },
+      "pathId": "6511933621070484328"
+    },
+    "m_bat_deadspirit": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.main14_deadspirit",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act1mainss/m_bat_deadspirit.ab",
+      "frequency": 1,
+      "id": "m_bat_deadspirit",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act1mainss/m_bat_deadspirit_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act1mainss/m_bat_deadspirit_loop.mp3"
+      },
+      "pathId": "-8087084996703605509"
+    },
+    "m_bat_epic": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.epic",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta1_180603/m_bat_epic.ab",
+      "frequency": 6,
+      "id": "m_bat_epic",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_epic_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_epic_loop.mp3"
+      },
+      "pathId": "3017795304977961734"
+    },
+    "m_bat_essenceofevolution": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.essenceofevolution",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act17d0d0/m_bat_essenceofevolution.ab",
+      "frequency": 10,
+      "id": "m_bat_essenceofevolution",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act17d0d0/m_bat_essenceofevolution_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act17d0d0/m_bat_essenceofevolution_loop.mp3"
+      },
+      "pathId": "-5719685768911008282"
+    },
+    "m_bat_game02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.game02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta3_181101/m_bat_game02.ab",
+      "frequency": 18,
+      "id": "m_bat_game02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_bat_game02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_bat_game02_loop.mp3"
+      },
+      "pathId": "7001226692534358425"
+    },
+    "m_bat_imprisonment": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.imprisonment",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15d0d0/m_bat_imprisonment.ab",
+      "frequency": 12,
+      "id": "m_bat_imprisonment",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_bat_imprisonment_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_bat_imprisonment_loop.mp3"
+      },
+      "pathId": "-9129780002446076553"
+    },
+    "m_bat_jakiller": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.jakiller",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15d0d0/m_bat_jakiller.ab",
+      "frequency": 5,
+      "id": "m_bat_jakiller",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_bat_jakiller_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_bat_jakiller_loop.mp3"
+      },
+      "pathId": "-5961986020035974244"
+    },
+    "m_bat_kjerag_h": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.kjerag_h",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14side/m_bat_kjerag_h.ab",
+      "frequency": 7,
+      "id": "m_bat_kjerag_h",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14side/m_bat_kjerag_h_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14side/m_bat_kjerag_h_loop.mp3"
+      },
+      "pathId": "-2809064700764712603"
+    },
+    "m_bat_martyr": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_martyr",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act16side/m_bat_martyr.ab",
+      "frequency": 1,
+      "id": "m_bat_martyr",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act16side/m_bat_martyr_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act16side/m_bat_martyr_loop.mp3"
+      },
+      "pathId": "2110548732325095975"
+    },
+    "m_bat_mptxs": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.act2mainss_theresis",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15main/m_bat_mptxs.ab",
+      "frequency": 1,
+      "id": "m_bat_mptxs",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15main/m_bat_mptxs_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15main/m_bat_mptxs_loop.mp3"
+      },
+      "pathId": "3691352863685001656"
+    },
+    "m_bat_nanzhi": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.wetfield_boss",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act31side/m_bat_nanzhi.ab",
+      "frequency": 2,
+      "id": "m_bat_nanzhi",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act31side/m_bat_nanzhi_loop.mp3"
+      },
+      "pathId": "4466692445972957726"
+    },
+    "m_bat_pope_p1": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.saintonground",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act42side/m_bat_pope_p1.ab",
+      "frequency": 1,
+      "id": "m_bat_pope_p1",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act42side/m_bat_pope_p1_loop.mp3"
+      },
+      "pathId": "1363610703890609307"
+    },
+    "m_bat_pope_p2": {
+      "availability": "online-only",
+      "bank": "battle.ON_CUSTOM_TRIGGER.saintonsky",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act42side/m_bat_pope_p2.ab",
+      "frequency": 1,
+      "id": "m_bat_pope_p2",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act42side/m_bat_pope_p2_loop.mp3"
+      },
+      "pathId": "-3239470319637814722"
+    },
+    "m_bat_pppdth": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.p3rboss",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act54side/m_bat_pppdth.ab",
+      "frequency": 1,
+      "id": "m_bat_pppdth",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act54side/m_bat_pppdth_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act54side/m_bat_pppdth_loop.mp3"
+      },
+      "pathId": "517551600697247254"
+    },
+    "m_bat_prisonbreak": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.prisonbreak",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15d0d0/m_bat_prisonbreak.ab",
+      "frequency": 2,
+      "id": "m_bat_prisonbreak",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_bat_prisonbreak_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_bat_prisonbreak_loop.mp3"
+      },
+      "pathId": "949024229810507775"
+    },
+    "m_bat_rglk1normal1": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.rglk1normal1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/rogue_1/m_bat_rglk1normal1.ab",
+      "displayName": "浅尝不止",
+      "frequency": 2,
+      "id": "m_bat_rglk1normal1",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/rogue_1/m_bat_rglk1normal1_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/rogue_1/m_bat_rglk1normal1_loop.mp3"
+      },
+      "pathId": "-903633432319201316"
+    },
+    "m_bat_rglk1normal2": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.rglk1normal2",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/rogue_1/m_bat_rglk1normal2.ab",
+      "displayName": "深层迷醉",
+      "frequency": 1,
+      "id": "m_bat_rglk1normal2",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/rogue_1/m_bat_rglk1normal2_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/rogue_1/m_bat_rglk1normal2_loop.mp3"
+      },
+      "pathId": "-4971141824584496400"
+    },
+    "m_bat_rouge5boss3": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.rl5boss3",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/rogue_5/m_bat_rouge5boss3.ab",
+      "displayName": "意难平",
+      "frequency": 1,
+      "id": "m_bat_rouge5boss3",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/rogue_5/m_bat_rouge5boss3_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/rogue_5/m_bat_rouge5boss3_loop.mp3"
+      },
+      "pathId": "-4726280940446192161"
+    },
+    "m_bat_sanguinarch": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.sanguinarch",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act43d0/m_bat_sanguinarch.ab",
+      "frequency": 1,
+      "id": "m_bat_sanguinarch",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act43d0/m_bat_sanguinarch_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act43d0/m_bat_sanguinarch_loop.mp3"
+      },
+      "pathId": "-8842533339247164319"
+    },
+    "m_bat_sfsui": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.sfsui boss",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15side/m_bat_sfsui.ab",
+      "frequency": 5,
+      "id": "m_bat_sfsui",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15side/m_bat_sfsui_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15side/m_bat_sfsui_loop.mp3"
+      },
+      "pathId": "-4060744140654751290"
+    },
+    "m_bat_theresa": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.main14_tersia",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act1mainss/m_bat_theresa.ab",
+      "frequency": 1,
+      "id": "m_bat_theresa",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act1mainss/m_bat_theresa_loop.mp3"
+      },
+      "pathId": "6784164523859226363"
+    },
+    "m_bat_walkinthedust": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_walkinthedust",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18d0d0/m_bat_walkinthedust.ab",
+      "frequency": 7,
+      "id": "m_bat_walkinthedust",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18d0d0/m_bat_walkinthedust_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18d0d0/m_bat_walkinthedust_loop.mp3"
+      },
+      "pathId": "5599465658863166727"
+    },
+    "m_bat_wang": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.act40side3",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act40side/m_bat_wang.ab",
+      "frequency": 1,
+      "id": "m_bat_wang",
+      "kind": "bgm",
+      "online": {
+        "single": "https://torappu.prts.wiki/assets/audio/music/act40side/m_bat_wang.mp3"
+      },
+      "pathId": "2408734267054137505"
+    },
+    "m_bat_wdslm": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.wdslm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act37d0d0/m_bat_wdslm.ab",
+      "frequency": 4,
+      "id": "m_bat_wdslm",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act37d0d0/m_bat_wdslm_loop.mp3"
+      },
+      "pathId": "3805626176650171876"
+    },
+    "m_bat_ymmons": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_boss_ymmons",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act23side/m_bat_ymmons.ab",
+      "frequency": 2,
+      "id": "m_bat_ymmons",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act23side/m_bat_ymmons_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act23side/m_bat_ymmons_loop.mp3"
+      },
+      "pathId": "5383370862314627473"
+    },
+    "m_dia_street": {
+      "availability": "local+online",
+      "bank": "sys.ON_MUSIC.bg_street",
+      "bankVerified": true,
+      "bytes": 24824388,
+      "chapters": [
+        "act10mini",
+        "act11d7",
+        "act11mini",
+        "act12side",
+        "act13d5",
+        "act14mini",
+        "act14side",
+        "act15d0",
+        "act15mini",
+        "act15side",
+        "act16mini",
+        "act16side",
+        "act17mini",
+        "act17side",
+        "act18d3",
+        "act18mini",
+        "act18side",
+        "act19side",
+        "act20mini",
+        "act20side",
+        "act21mini",
+        "act21side",
+        "act22side",
+        "act23side",
+        "act25side",
+        "act26side",
+        "act27side",
+        "act28side",
+        "act29side",
+        "act30side",
+        "act31side",
+        "act32side",
+        "act33side",
+        "act34side",
+        "act35side",
+        "act36side",
+        "act37side",
+        "act38side",
+        "act39side",
+        "act3d0",
+        "act40side",
+        "act41side",
+        "act42side",
+        "act43side",
+        "act44side",
+        "act45side",
+        "act46side",
+        "act47side",
+        "act48side",
+        "act49side",
+        "act4d0",
+        "act50side",
+        "act51side",
+        "act52side",
+        "act53side",
+        "act54side",
+        "act5d0",
+        "act5d1",
+        "act6d5",
+        "act7d5",
+        "act8mini",
+        "level_a001",
+        "level_main",
+        "level_st",
+        "story_acdrop",
+        "story_agoat2",
+        "story_ashlok",
+        "story_astesi",
+        "story_aurora",
+        "story_bdhkgt",
+        "story_bibeak",
+        "story_blitz",
+        "story_bluep",
+        "story_cast3",
+        "story_catap",
+        "story_cathy",
+        "story_ceylon",
+        "story_chen",
+        "story_chen2",
+        "story_chimes",
+        "story_chnut",
+        "story_coldst",
+        "story_confes",
+        "story_dagda",
+        "story_dusk",
+        "story_ela",
+        "story_estell",
+        "story_f12yin",
+        "story_flint",
+        "story_flower",
+        "story_franka",
+        "story_ghost",
+        "story_graceb",
+        "story_greyy2",
+        "story_hadiya",
+        "story_hamoni",
+        "story_hbisc2",
+        "story_headbr",
+        "story_hibisc",
+        "story_hmau",
+        "story_hpsts",
+        "story_humus",
+        "story_indigo",
+        "story_ironmn",
+        "story_jaksel",
+        "story_ju",
+        "story_kichi",
+        "story_lasher",
+        "story_lava2",
+        "story_lessng",
+        "story_lunacu",
+        "story_malist",
+        "story_mantic",
+        "story_meteo",
+        "story_mitm",
+        "story_moeshd",
+        "story_mudrok",
+        "story_nymph",
+        "story_orchid",
+        "story_phenxi",
+        "story_podego",
+        "story_provs",
+        "story_puzzle",
+        "story_quercu",
+        "story_rfalcn",
+        "story_serum",
+        "story_sesa",
+        "story_shwaz",
+        "story_silent",
+        "story_skadi",
+        "story_skfire",
+        "story_skgoat",
+        "story_skybx",
+        "story_sntlla",
+        "story_sora",
+        "story_spot",
+        "story_spuria",
+        "story_strong",
+        "story_sunbr",
+        "story_swllow",
+        "story_tinman",
+        "story_toddi",
+        "story_turdus",
+        "story_vodfox",
+        "story_vrdant",
+        "story_weedy",
+        "story_wildmn",
+        "story_wyvern"
+      ],
+      "container": "audio/sound_beta_2/music/beta3_181101/m_dia_street.ab",
+      "displayName": "City",
+      "durationMs": 122182,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 408,
+        "key": 0,
+        "loop": 408
+      },
+      "intro": "m_dia_street_intro",
+      "key": "m_dia_street",
+      "kind": "bgm",
+      "loop": "m_dia_street_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_dia_street_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_dia_street_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/m_dia_street_loop.wav",
+      "pathId": "-6319207151927501154",
+      "variants": [
+        {
+          "bytes": 3271468,
+          "container": "audio/sound_beta_2/music/beta3_181101/m_dia_street.ab",
+          "durationMs": 18545,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/m_dia_street_intro.wav",
+          "pathId": "-8100312288937530858",
+          "role": "intro"
+        },
+        {
+          "bytes": 21552920,
+          "container": "audio/sound_beta_2/music/beta3_181101/m_dia_street.ab",
+          "durationMs": 122182,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/m_dia_street_loop.wav",
+          "pathId": "-6319207151927501154",
+          "role": "loop"
+        }
+      ]
+    },
+    "m_sys3_avemujica": {
+      "availability": "online-only",
+      "bank": "sys.ON_MUSIC.bg_avemujica_1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avemujica/m_sys3_avemujica.ab",
+      "displayName": "Georgette Me, Georgette You (Arknights Piano Arrangement)",
+      "frequency": 1,
+      "id": "m_sys3_avemujica",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avemujica/m_sys3_avemujica_loop.mp3"
+      },
+      "pathId": "461475904791127007"
+    },
+    "m_sys_act01": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act13d2",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act13d2d0/m_sys_act01.ab",
+      "frequency": 1,
+      "id": "m_sys_act01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act13d2d0/m_sys_act01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act13d2d0/m_sys_act01_loop.mp3"
+      },
+      "pathId": "-9037962969922013754"
+    },
+    "m_sys_act14mini": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act14mini",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14mini/m_sys_act14mini.ab",
+      "frequency": 10,
+      "id": "m_sys_act14mini",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14mini/m_sys_act14mini_loop.mp3"
+      },
+      "pathId": "8909966357318945518"
+    },
+    "m_sys_act15main": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act2mainss",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15main/m_sys_act15main.ab",
+      "frequency": 5,
+      "id": "m_sys_act15main",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15main/m_sys_act15main_loop.mp3"
+      },
+      "pathId": "3749274365549413583"
+    },
+    "m_sys_act16side": {
+      "availability": "online-only",
+      "bank": "sys.ON_MUSIC.bg_laterano",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act16side/m_sys_act16side.ab",
+      "displayName": "圣城日常",
+      "frequency": 9,
+      "id": "m_sys_act16side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act16side/m_sys_act16side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act16side/m_sys_act16side_loop.mp3"
+      },
+      "pathId": "-5913005390196995471"
+    },
+    "m_sys_act18d3d0": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act18d3",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18d3d0/m_sys_act18d3d0.ab",
+      "frequency": 1,
+      "id": "m_sys_act18d3d0",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18d3d0/m_sys_act18d3d0_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18d3d0/m_sys_act18d3d0_loop.mp3"
+      },
+      "pathId": "-6195254141890801693"
+    },
+    "m_sys_act18mini": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act18mini",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18mini/m_sys_act18mini.ab",
+      "frequency": 1,
+      "id": "m_sys_act18mini",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18mini/m_sys_act18mini_loop.mp3"
+      },
+      "pathId": "4492336801196342779"
+    },
+    "m_sys_act1mainss": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act1mainss",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act1mainss/m_sys_act1mainss.ab",
+      "frequency": 5,
+      "id": "m_sys_act1mainss",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act1mainss/m_sys_act1mainss_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act1mainss/m_sys_act1mainss_loop.mp3"
+      },
+      "pathId": "8933448153590617699"
+    },
+    "m_sys_act20mini": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act20mini",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act20mini/m_sys_act20mini.ab",
+      "frequency": 1,
+      "id": "m_sys_act20mini",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act20mini/m_sys_act20mini_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act20mini/m_sys_act20mini_loop.mp3"
+      },
+      "pathId": "-1440143350003202657"
+    },
+    "m_sys_act22side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act22side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act22side/m_sys_act22side.ab",
+      "frequency": 1,
+      "id": "m_sys_act22side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act22side/m_sys_act22side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act22side/m_sys_act22side_loop.mp3"
+      },
+      "pathId": "-334388273924111558"
+    },
+    "m_sys_act23side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act23side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act23side/m_sys_act23side.ab",
+      "frequency": 9,
+      "id": "m_sys_act23side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act23side/m_sys_act23side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act23side/m_sys_act23side_loop.mp3"
+      },
+      "pathId": "-3989570990589607065"
+    },
+    "m_sys_act26side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act26side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act26side/m_sys_act26side.ab",
+      "frequency": 3,
+      "id": "m_sys_act26side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act26side/m_sys_act26side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act26side/m_sys_act26side_loop.mp3"
+      },
+      "pathId": "-4232664279146792475"
+    },
+    "m_sys_act38side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act38side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act38side/m_sys_act38side.ab",
+      "frequency": 2,
+      "id": "m_sys_act38side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act38side/m_sys_act38side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act38side/m_sys_act38side_loop.mp3"
+      },
+      "pathId": "-635093003630295681"
+    },
+    "m_sys_act40side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act40side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act40side/m_sys_act40side.ab",
+      "frequency": 4,
+      "id": "m_sys_act40side",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act40side/m_sys_act40side_loop.mp3"
+      },
+      "pathId": "2682512965694481324"
+    },
+    "m_sys_act43side": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act43side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act43side/m_sys_act43side.ab",
+      "frequency": 2,
+      "id": "m_sys_act43side",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act43side/m_bat_act43side_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act43side/m_sys_act43side_loop.mp3"
+      },
+      "pathId": "7833546284791219150"
+    },
+    "m_sys_act49side": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act49side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act49side/m_sys_act49side.ab",
+      "frequency": 1,
+      "id": "m_sys_act49side",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act49side/m_sys_act49side_loop.mp3"
+      },
+      "pathId": "-6217967408880643523"
+    },
+    "m_sys_act4mainss": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act4mainss",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act4mainss/m_sys_act4mainss.ab",
+      "frequency": 1,
+      "id": "m_sys_act4mainss",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act4mainss/m_sys_act4mainss_loop.mp3"
+      },
+      "pathId": "3883902139019305826"
+    },
+    "m_sys_act51sideinstrumental": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_sys_act51sideinstrumental.ab",
+      "frequency": 1,
+      "id": "m_sys_act51sideinstrumental",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_sys_act51sideinstrumental_loop.mp3"
+      },
+      "pathId": "-7294972824757277105"
+    },
+    "m_sys_bitw": {
+      "availability": "online-only",
+      "bank": "sys.ON_MUSIC.bg_yan",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15side/m_sys_bitw.ab",
+      "displayName": "敬属春山",
+      "frequency": 10,
+      "id": "m_sys_bitw",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15side/m_sys_bitw_loop.mp3"
+      },
+      "pathId": "5454053248545666211"
+    },
+    "m_sys_rglk1phantomcastle": {
+      "availability": "online-only",
+      "bank": "sys.ON_ROGUELIKE_LOADED.rogue_1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/rogue_1/m_sys_rglk1phantomcastle.ab",
+      "displayName": "猩红孤钻",
+      "frequency": 3,
+      "id": "m_sys_rglk1phantomcastle",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/rogue_1/m_sys_rglk1phantomcastle_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/rogue_1/m_sys_rglk1phantomcastle_loop.mp3"
+      },
+      "pathId": "-5945211022613298509"
+    },
+    "m_sys_rglk1secretstage": {
+      "availability": "online-only",
+      "bank": "sys.ON_ROGUELIKE_SECRET_MAP.rogue_1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/rogue_1/m_sys_rglk1secretstage.ab",
+      "displayName": "宁静之渊",
+      "frequency": 1,
+      "id": "m_sys_rglk1secretstage",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/rogue_1/m_sys_rglk1secretstage_loop.mp3"
+      },
+      "pathId": "-6083137673249669892"
+    },
+    "m_sys_science": {
+      "availability": "online-only",
+      "bank": "sys.ON_SCENE_LOADED.building",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta3_181101/m_sys_science.ab",
+      "displayName": "泛用型自动化解决方案O.3.2.9F2",
+      "frequency": 1,
+      "id": "m_sys_science",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_sys_science_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_sys_science_loop.mp3"
+      },
+      "pathId": "3367042622138718368"
+    },
+    "manfri_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.manfri_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act27d0d0/m_bat_manfri_01.ab",
+      "frequency": 2,
+      "id": "manfri_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act27d0d0/m_bat_manfri_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act27d0d0/m_bat_manfri_01_loop.mp3"
+      },
+      "pathId": "-1060592541356581793"
+    },
+    "marketplace": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act13mini",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act5d0/m_avg_longmenmarketplace.ab",
+      "frequency": 23,
+      "id": "marketplace",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_longmenmarketplace_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_longmenmarketplace_loop.mp3"
+      },
+      "pathId": "-2243700185999808139"
+    },
+    "memory": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_memory.ab",
+      "frequency": 16,
+      "id": "memory",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_memory_loop.mp3"
+      },
+      "pathId": "5990324106481820981"
+    },
+    "mhr_bat_monsterhunter2boss": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_act50side_boss",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act50side/m_bat_monsterhunter2boss.ab",
+      "frequency": 3,
+      "id": "mhr_bat_monsterhunter2boss",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act50side/m_bat_monsterhunter2boss_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act50side/m_bat_monsterhunter2boss_loop.mp3"
+      },
+      "pathId": "-1041226775914522690"
+    },
+    "mhr_sys_monsterhunter2": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act50side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act50side/m_sys_monsterhunter2.ab",
+      "frequency": 2,
+      "id": "mhr_sys_monsterhunter2",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act50side/m_sys_monsterhunter2_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act50side/m_sys_monsterhunter2_loop.mp3"
+      },
+      "pathId": "3385954120077836174"
+    },
+    "midautumn": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act13d0.0",
+      "bankVerified": true,
+      "container": null,
+      "frequency": 24,
+      "id": "midautumn",
+      "kind": "bgm",
+      "online": {
+        "single": "https://torappu.prts.wiki/assets/audio/music/act13d0d0/m_sys_midautumn20.mp3"
+      },
+      "pathId": null
+    },
+    "minos_folk": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_minos_folk.ab",
+      "frequency": 3,
+      "id": "minos_folk",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_minos_folk_loop.mp3"
+      },
+      "pathId": "4501851149246152316"
+    },
+    "minos_lyresolo": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_minos_lyresolo.ab",
+      "frequency": 3,
+      "id": "minos_lyresolo",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_minos_lyresolo_loop.mp3"
+      },
+      "pathId": "-7581521153510592041"
+    },
+    "minos_wardance": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_minos_wardance.ab",
+      "frequency": 1,
+      "id": "minos_wardance",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_minos_wardance_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_minos_wardance_loop.mp3"
+      },
+      "pathId": "3219315292357197531"
+    },
+    "mist": {
+      "availability": "local+online",
+      "bank": "sys.ON_SCENE_LOADED.story",
+      "bankVerified": true,
+      "bytes": 7056104,
+      "chapters": [
+        "act10mini",
+        "act11mini",
+        "act12side",
+        "act13d0",
+        "act13side",
+        "act14mini",
+        "act14side",
+        "act15d0",
+        "act15mini",
+        "act15side",
+        "act16d5",
+        "act16mini",
+        "act16side",
+        "act17d0",
+        "act17mini",
+        "act17side",
+        "act18d0",
+        "act18d3",
+        "act18mini",
+        "act18side",
+        "act19mini",
+        "act19side",
+        "act21mini",
+        "act21side",
+        "act22side",
+        "act23side",
+        "act25side",
+        "act26side",
+        "act27side",
+        "act28side",
+        "act29side",
+        "act30side",
+        "act31side",
+        "act32side",
+        "act33side",
+        "act34side",
+        "act36side",
+        "act37side",
+        "act38side",
+        "act39side",
+        "act3d0",
+        "act3fun",
+        "act40side",
+        "act41side",
+        "act42side",
+        "act43side",
+        "act44side",
+        "act45side",
+        "act46side",
+        "act47side",
+        "act48side",
+        "act49side",
+        "act4d0",
+        "act51side",
+        "act52side",
+        "act53side",
+        "act54side",
+        "act6d5",
+        "act7fun",
+        "act7mini",
+        "act8mini",
+        "act9d0",
+        "level_a001",
+        "level_main",
+        "level_rogue1",
+        "level_st",
+        "story_ardign",
+        "story_blackd",
+        "story_blemsh",
+        "story_ela",
+        "story_f12yin",
+        "story_firwhl",
+        "story_ghost",
+        "story_gnosis",
+        "story_grani",
+        "story_greyy",
+        "story_headbr",
+        "story_heidi",
+        "story_helage",
+        "story_hmau",
+        "story_ifrit",
+        "story_jaksel",
+        "story_kazema",
+        "story_kirara",
+        "story_mantra",
+        "story_mberry",
+        "story_mint",
+        "story_pianst",
+        "story_provs",
+        "story_puzzle",
+        "story_quercu",
+        "story_scave",
+        "story_sesa",
+        "story_skfire",
+        "story_strong",
+        "story_sunbr",
+        "story_tecno",
+        "story_totter",
+        "story_turdus",
+        "story_vigil",
+        "story_whitw2",
+        "story_wildmn",
+        "story_wscoot",
+        "story_wyvern",
+        "story_zebra"
+      ],
+      "container": "audio/sound_beta_2/music/beta1_180603/m_dia_mist.ab",
+      "durationMs": 25600,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 356,
+        "key": 0,
+        "loop": 398
+      },
+      "intro": "mist_intro",
+      "key": "mist",
+      "kind": "bgm",
+      "loop": "mist_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_mist_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_mist_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/mist_loop.wav",
+      "pathId": "1702355677421944973",
+      "variants": [
+        {
+          "bytes": 2540212,
+          "container": "audio/sound_beta_2/music/beta1_180603/m_dia_mist.ab",
+          "durationMs": 14400,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/mist_intro.wav",
+          "pathId": "8911949137434323316",
+          "role": "intro"
+        },
+        {
+          "bytes": 4515892,
+          "container": "audio/sound_beta_2/music/beta1_180603/m_dia_mist.ab",
+          "durationMs": 25600,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/mist_loop.wav",
+          "pathId": "1702355677421944973",
+          "role": "loop"
+        }
+      ]
+    },
+    "mist_n": {
+      "availability": "online-only",
+      "bank": "sys.ON_ARKODC_MUSIC.mist_n",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avg/m_avg_mist_n.ab",
+      "frequency": 5,
+      "id": "mist_n",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_mist_n_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_mist_n_loop.mp3"
+      },
+      "pathId": "8459209080449173717"
+    },
+    "monastery_sad": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_monastery_nomal.ab",
+      "frequency": 75,
+      "id": "monastery_sad",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_monastery_nomal.mp3"
+      },
+      "pathId": "-4402111467057094953"
+    },
+    "mudrock": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.mudrock",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act11d0d0/m_bat_mudrock.ab",
+      "frequency": 3,
+      "id": "mudrock",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_bat_mudrock_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_bat_mudrock_loop.mp3"
+      },
+      "pathId": "8612681211741465625"
+    },
+    "mutate": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.mutate",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act17d0d0/m_bat_mutate.ab",
+      "frequency": 6,
+      "id": "mutate",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act17d0d0/m_bat_mutate_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act17d0d0/m_bat_mutate_loop.mp3"
+      },
+      "pathId": "-939003453203518419"
+    },
+    "ncrmcr": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.bat_boss_ncrmcr",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act22side/m_bat_ncrmcr.ab",
+      "frequency": 1,
+      "id": "ncrmcr",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act22side/m_bat_ncrmcr_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act22side/m_bat_ncrmcr_loop.mp3"
+      },
+      "pathId": "4475376778978286900"
+    },
+    "nervous": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_nervous.ab",
+      "frequency": 527,
+      "id": "nervous",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_nervous_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_nervous_loop.mp3"
+      },
+      "pathId": "7249117170184684902"
+    },
+    "newhope01": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.main4bgm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta3_181101/m_dia_newhope01.ab",
+      "frequency": 151,
+      "id": "newhope01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_dia_newhope01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_dia_newhope01_loop.mp3"
+      },
+      "pathId": "-6636029701665019681"
+    },
+    "newhope02": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/beta3_181101/m_dia_newhope02.ab",
+      "frequency": 24,
+      "id": "newhope02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_dia_newhope02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta3_181101/m_dia_newhope02_loop.mp3"
+      },
+      "pathId": "-1426605633143050434"
+    },
+    "nightoflongmen": {
+      "availability": "local+online",
+      "bank": "sys.ON_MUSIC.bg_anniversary",
+      "bankVerified": true,
+      "bytes": 10848688,
+      "chapters": [
+        "act15d0",
+        "act15d5",
+        "act40side",
+        "act45side",
+        "act6d5",
+        "story_angel",
+        "story_chyue",
+        "story_dusk",
+        "story_hmau",
+        "story_hsguma",
+        "story_kirara",
+        "story_lmlee",
+        "story_moeshd"
+      ],
+      "container": "audio/sound_beta_2/music/beta2_180603/m_dia_nightoflongmen.ab",
+      "displayName": "大柏墟",
+      "durationMs": 60000,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 31,
+        "key": 0,
+        "loop": 31
+      },
+      "intro": "nightoflongmen_intro",
+      "key": "nightoflongmen",
+      "kind": "bgm",
+      "loop": "nightoflongmen_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_dia_nightoflongmen_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_dia_nightoflongmen_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/nightoflongmen_loop.wav",
+      "pathId": "-8561038088676014337",
+      "variants": [
+        {
+          "bytes": 264644,
+          "container": "audio/sound_beta_2/music/beta2_180603/m_dia_nightoflongmen.ab",
+          "durationMs": 1500,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/nightoflongmen_intro.wav",
+          "pathId": "5300849552602408853",
+          "role": "intro"
+        },
+        {
+          "bytes": 10584044,
+          "container": "audio/sound_beta_2/music/beta2_180603/m_dia_nightoflongmen.ab",
+          "durationMs": 60000,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/nightoflongmen_loop.wav",
+          "pathId": "-8561038088676014337",
+          "role": "loop"
+        }
+      ]
+    },
+    "normal": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_normal.ab",
+      "frequency": 287,
+      "id": "normal",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_normal_loop.mp3"
+      },
+      "pathId": "7209925592846655756"
+    },
+    "normal01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.boss01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta1_180603/m_bat_normal01.ab",
+      "frequency": 9,
+      "id": "normal01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_normal01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_normal01_loop.mp3"
+      },
+      "pathId": "6231201020006829100"
+    },
+    "normal02": {
+      "availability": "local+online",
+      "bank": "battle.ON_GAME_READY.normal02",
+      "bankVerified": true,
+      "bytes": 21684060,
+      "chapters": [
+        "act13side",
+        "act15side",
+        "act16mini",
+        "act17d0",
+        "act21side",
+        "act30side",
+        "act36side",
+        "act44side",
+        "act6d5",
+        "level_main",
+        "level_st",
+        "story_ayer",
+        "story_bibeak",
+        "story_billro",
+        "story_chimes",
+        "story_dagda",
+        "story_durnar",
+        "story_huang",
+        "story_nblade",
+        "story_peper",
+        "story_slchan",
+        "story_svrash"
+      ],
+      "container": "audio/sound_beta_2/music/beta1_180603/m_bat_normal02.ab",
+      "durationMs": 82970,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 34,
+        "key": 0,
+        "loop": 34
+      },
+      "intro": "normal02_intro",
+      "key": "normal02",
+      "kind": "bgm",
+      "loop": "normal02_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_normal02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_normal02_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/normal02_loop.wav",
+      "pathId": "-5404621974444960727",
+      "variants": [
+        {
+          "bytes": 7048108,
+          "container": "audio/sound_beta_2/music/beta1_180603/m_bat_normal02.ab",
+          "durationMs": 39955,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/normal02_intro.wav",
+          "pathId": "-7372204796172726686",
+          "role": "intro"
+        },
+        {
+          "bytes": 14635952,
+          "container": "audio/sound_beta_2/music/beta1_180603/m_bat_normal02.ab",
+          "durationMs": 82970,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/normal02_loop.wav",
+          "pathId": "-5404621974444960727",
+          "role": "loop"
+        }
+      ]
+    },
+    "normal03": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.normal03",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta2_180603/m_bat_normal03.ab",
+      "frequency": 1,
+      "id": "normal03",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_normal03_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_normal03_loop.mp3"
+      },
+      "pathId": "171755488876264269"
+    },
+    "normalbattle": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.normal05",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta2_180603/m_bat_normalbattle.ab",
+      "frequency": 6,
+      "id": "normalbattle",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_normalbattle_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_bat_normalbattle_loop.mp3"
+      },
+      "pathId": "-4124621095507564498"
+    },
+    "ouat": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_ouat.ab",
+      "frequency": 13,
+      "id": "ouat",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_ouat_loop.mp3"
+      },
+      "pathId": "-2556974615873357800"
+    },
+    "path": {
+      "availability": "local+online",
+      "bytes": 25394008,
+      "chapters": [
+        "act10d5",
+        "act10mini",
+        "act11mini",
+        "act12d0",
+        "act12d6",
+        "act12mini",
+        "act12side",
+        "act13d0",
+        "act13d5",
+        "act13side",
+        "act14mini",
+        "act14side",
+        "act15d5",
+        "act15mini",
+        "act15side",
+        "act16d5",
+        "act16mini",
+        "act16side",
+        "act17mini",
+        "act18d0",
+        "act18side",
+        "act19mini",
+        "act19side",
+        "act1lock",
+        "act20mini",
+        "act20side",
+        "act21mini",
+        "act21side",
+        "act22side",
+        "act23side",
+        "act26side",
+        "act27side",
+        "act30side",
+        "act31side",
+        "act32side",
+        "act33side",
+        "act34side",
+        "act35side",
+        "act36side",
+        "act38side",
+        "act39side",
+        "act3d0",
+        "act40side",
+        "act42side",
+        "act43side",
+        "act45side",
+        "act46side",
+        "act47side",
+        "act48side",
+        "act4fun",
+        "act50side",
+        "act51side",
+        "act52side",
+        "act53side",
+        "act5d0",
+        "act6d5",
+        "act7mini",
+        "act8mini",
+        "act9mini",
+        "level_a001",
+        "level_main",
+        "level_st",
+        "sandbox_1",
+        "sandbox_2",
+        "story_aglina",
+        "story_agoat2",
+        "story_akafyu",
+        "story_alanna",
+        "story_almond",
+        "story_amgoat",
+        "story_angel",
+        "story_ansel",
+        "story_aosta",
+        "story_archet",
+        "story_ash",
+        "story_ashlok",
+        "story_astesi",
+        "story_ayer",
+        "story_beewax",
+        "story_bena",
+        "story_bibeak",
+        "story_billro",
+        "story_blackd",
+        "story_bldsk",
+        "story_blitz",
+        "story_blkngt",
+        "story_bluep",
+        "story_breeze",
+        "story_broca",
+        "story_bryota",
+        "story_bubble",
+        "story_buildr",
+        "story_cammou",
+        "story_caper",
+        "story_cast3",
+        "story_cathy",
+        "story_cement",
+        "story_cerber",
+        "story_ceylon",
+        "story_cgbird",
+        "story_chimes",
+        "story_chnut",
+        "story_christ",
+        "story_chyue",
+        "story_closur",
+        "story_clour",
+        "story_confes",
+        "story_ctrail",
+        "story_dagda",
+        "story_deepcl",
+        "story_durin",
+        "story_erato",
+        "story_estell",
+        "story_ethan",
+        "story_excu2",
+        "story_f12yin",
+        "story_falco",
+        "story_fang",
+        "story_finlpp",
+        "story_firwhl",
+        "story_flamtl",
+        "story_flint",
+        "story_flower",
+        "story_fmout",
+        "story_folivo",
+        "story_forcer",
+        "story_frncat",
+        "story_frostl",
+        "story_fuze",
+        "story_ghost",
+        "story_glassb",
+        "story_glider",
+        "story_grani",
+        "story_greyy2",
+        "story_gvial2",
+        "story_haak",
+        "story_hadiya",
+        "story_halo2",
+        "story_harold",
+        "story_hbisc2",
+        "story_headb2",
+        "story_headbr",
+        "story_hpsts",
+        "story_hsguma",
+        "story_humus",
+        "story_iana",
+        "story_ifrit",
+        "story_indigo",
+        "story_iris",
+        "story_ironmn",
+        "story_jaksel",
+        "story_jesica",
+        "story_jnight",
+        "story_kaitou",
+        "story_kazema",
+        "story_kirara",
+        "story_lasher",
+        "story_lava",
+        "story_lava2",
+        "story_lessng",
+        "story_leto",
+        "story_ling",
+        "story_lionhd",
+        "story_liskam",
+        "story_lmlee",
+        "story_lolxh",
+        "story_luton",
+        "story_malist",
+        "story_mantic",
+        "story_mberry",
+        "story_medic2",
+        "story_melan",
+        "story_melnte",
+        "story_meteo",
+        "story_mgllan",
+        "story_midn",
+        "story_mlyss",
+        "story_mm",
+        "story_moeshd",
+        "story_mostma",
+        "story_mudrok",
+        "story_myrrh",
+        "story_myrtle",
+        "story_narant",
+        "story_nblade",
+        "story_nights",
+        "story_noirc",
+        "story_orchid",
+        "story_otter",
+        "story_panda",
+        "story_papyrs",
+        "story_peper",
+        "story_phenxi",
+        "story_pianst",
+        "story_pinecn",
+        "story_platnm",
+        "story_plosis",
+        "story_poca",
+        "story_podego",
+        "story_popka",
+        "story_pudd",
+        "story_puzzle",
+        "story_quartz",
+        "story_quercu",
+        "story_ray",
+        "story_reckpr",
+        "story_rfalcn",
+        "story_robin",
+        "story_rockr",
+        "story_rope",
+        "story_rosesa",
+        "story_saga",
+        "story_savage",
+        "story_sesa",
+        "story_shotst",
+        "story_shwaz",
+        "story_sidero",
+        "story_skadi",
+        "story_skgoat",
+        "story_slbell",
+        "story_slchan",
+        "story_sleach",
+        "story_snakek",
+        "story_snhunt",
+        "story_snsant",
+        "story_sophia",
+        "story_sora",
+        "story_spot",
+        "story_spuria",
+        "story_sqrrel",
+        "story_sunbr",
+        "story_surfer",
+        "story_svrash",
+        "story_takila",
+        "story_therex",
+        "story_tiger",
+        "story_tknogi",
+        "story_toddi",
+        "story_tomimi",
+        "story_tuye",
+        "story_utage",
+        "story_vigna",
+        "story_vrdant",
+        "story_vvana",
+        "story_waaifu",
+        "story_wanqin",
+        "story_weedy",
+        "story_whispr",
+        "story_wildmn",
+        "story_windft",
+        "story_wscoot",
+        "story_wyvern",
+        "story_xingzh",
+        "story_yak",
+        "story_yuki",
+        "story_zumama"
+      ],
+      "container": "audio/sound_beta_2/music/a001/m_dia_path.ab",
+      "durationMs": 115178,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 571,
+        "key": 0,
+        "loop": 571
+      },
+      "intro": "path_intro",
+      "key": "path",
+      "kind": "bgm",
+      "loop": "path_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/a001/m_dia_path_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/a001/m_dia_path_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/path_loop.wav",
+      "pathId": "-2593753541194352554",
+      "variants": [
+        {
+          "bytes": 5076524,
+          "container": "audio/sound_beta_2/music/a001/m_dia_path.ab",
+          "durationMs": 28778,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/path_intro.wav",
+          "pathId": "-4081050941956252261",
+          "role": "intro"
+        },
+        {
+          "bytes": 20317484,
+          "container": "audio/sound_beta_2/music/a001/m_dia_path.ab",
+          "durationMs": 115178,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/path_loop.wav",
+          "pathId": "-2593753541194352554",
+          "role": "loop"
+        }
+      ]
+    },
+    "path_n": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_path_n.ab",
+      "frequency": 2,
+      "id": "path_n",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_path_n_loop.mp3"
+      },
+      "pathId": "-1727699000862022441"
+    },
+    "patriot": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d2d0/m_avg_patriot.ab",
+      "frequency": 3,
+      "id": "patriot",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d2d0/m_avg_patriot_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d2d0/m_avg_patriot_loop.mp3"
+      },
+      "pathId": "-3451372822414125586"
+    },
+    "penguinlogistics": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act5d0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act5d0/m_sys_penguinlogistics.ab",
+      "frequency": 15,
+      "id": "penguinlogistics",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_sys_penguinlogistics_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_sys_penguinlogistics_loop.mp3"
+      },
+      "pathId": "-4423768325724307744"
+    },
+    "plot": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.main12bgm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_plot.ab",
+      "frequency": 145,
+      "id": "plot",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_plot_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_plot_loop.mp3"
+      },
+      "pathId": "-7334175570265377150"
+    },
+    "ponder": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act15d0d0/m_avg_ponder.ab",
+      "frequency": 216,
+      "id": "ponder",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_avg_ponder_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_avg_ponder_loop.mp3"
+      },
+      "pathId": "-5350588360780240663"
+    },
+    "prisonbreak": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.prisonbreak",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15d0d0/m_bat_prisonbreak.ab",
+      "frequency": 4,
+      "id": "prisonbreak",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_bat_prisonbreak_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_bat_prisonbreak_loop.mp3"
+      },
+      "pathId": "949024229810507775"
+    },
+    "prommelody": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/d_avg_prommelody_throughdoor.ab",
+      "frequency": 1,
+      "id": "prommelody",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/d_avg_prommelody_throughdoor.mp3"
+      },
+      "pathId": "-1446087856277933739"
+    },
+    "putrid": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.putrid",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act13d5d0/m_bat_putrid.ab",
+      "frequency": 2,
+      "id": "putrid",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act13d5d0/m_bat_putrid_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act13d5d0/m_bat_putrid_loop.mp3"
+      },
+      "pathId": "-5588913935086098374"
+    },
+    "reawakening": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_reawakening.ab",
+      "frequency": 1,
+      "id": "reawakening",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_reawakening_loop.mp3"
+      },
+      "pathId": "-8031846707502947865"
+    },
+    "reawakeningpiano": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_reawakeningpiano.ab",
+      "frequency": 3,
+      "id": "reawakeningpiano",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_reawakeningpiano_loop.mp3"
+      },
+      "pathId": "-7984543680570909491"
+    },
+    "rebel": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.rebel",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act11d0d0/m_bat_rebel.ab",
+      "frequency": 17,
+      "id": "rebel",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_bat_rebel_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_bat_rebel_loop.mp3"
+      },
+      "pathId": "1465841055421136414"
+    },
+    "relax": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_relax.ab",
+      "frequency": 42,
+      "id": "relax",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_relax_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_relax_loop.mp3"
+      },
+      "pathId": "4908434623238491450"
+    },
+    "resurrection": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_resurrection.ab",
+      "frequency": 2,
+      "id": "resurrection",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_resurrection_loop.mp3"
+      },
+      "pathId": "-612056337945511011"
+    },
+    "returntomist_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.returntomist_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act32d3d0/m_bat_returntomist_01.ab",
+      "frequency": 1,
+      "id": "returntomist_01",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act32d3d0/m_bat_returntomist_01_loop.mp3"
+      },
+      "pathId": "-2509732316304216311"
+    },
+    "returntomist_02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.returntomist_02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act32d3d0/m_bat_returntomist_02.ab",
+      "frequency": 2,
+      "id": "returntomist_02",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act32d3d0/m_bat_returntomist_02_loop.mp3"
+      },
+      "pathId": "-3186347628790823145"
+    },
+    "rglk0suspective": {
+      "availability": "online-only",
+      "bank": "sys.ON_ROGUELIKE_STATE_CHANGED.SHOP",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act12d6d0/m_sys_rglk0suspective.ab",
+      "frequency": 1,
+      "id": "rglk0suspective",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act12d6d0/m_sys_rglk0suspective_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act12d6d0/m_sys_rglk0suspective_loop.mp3"
+      },
+      "pathId": "7393465922637536434"
+    },
+    "rimbillitondaily": {
+      "availability": "online-only",
+      "bank": "sys.ON_ARKODC_ENTRY.act53side",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avg/m_avg_rimbillitondaily.ab",
+      "frequency": 4,
+      "id": "rimbillitondaily",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_rimbillitondaily_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_rimbillitondaily_loop.mp3"
+      },
+      "pathId": "-9173024279637764810"
+    },
+    "rosmontisteam": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.rosmontisteam",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14d0d0/m_bat_rosmontisteam.ab",
+      "frequency": 2,
+      "id": "rosmontisteam",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_bat_rosmontisteam_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_bat_rosmontisteam_loop.mp3"
+      },
+      "pathId": "-6054493614026606498"
+    },
+    "sacrifice": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_sacrifice",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_bat_sacrifice.ab",
+      "frequency": 12,
+      "id": "sacrifice",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_bat_sacrifice_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_bat_sacrifice_loop.mp3"
+      },
+      "pathId": "5916143341919034735"
+    },
+    "saferoom": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act28side/m_avg_saferoom.ab",
+      "frequency": 112,
+      "id": "saferoom",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act28side/m_avg_saferoom_loop.mp3"
+      },
+      "pathId": "6194454194115207868"
+    },
+    "satellitescty": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_satellitescty.ab",
+      "frequency": 2,
+      "id": "satellitescty",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_satellitescty_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_satellitescty_loop.mp3"
+      },
+      "pathId": "2533790803963318366"
+    },
+    "seize": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.seize",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act17d0d0/m_bat_seize.ab",
+      "frequency": 1,
+      "id": "seize",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act17d0d0/m_bat_seize_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act17d0d0/m_bat_seize_loop.mp3"
+      },
+      "pathId": "-6762700999265049938"
+    },
+    "shatterpoint": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.main13bgm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act27d0d0/m_avg_shatterpoint.ab",
+      "frequency": 5,
+      "id": "shatterpoint",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act27d0d0/m_avg_shatterpoint_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act27d0d0/m_avg_shatterpoint_loop.mp3"
+      },
+      "pathId": "-9200426540343550360"
+    },
+    "shatterpoint_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.shatterpoint_01",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act27d0d0/m_bat_shatterpoint_01.ab",
+      "frequency": 6,
+      "id": "shatterpoint_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act27d0d0/m_bat_shatterpoint_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act27d0d0/m_bat_shatterpoint_01_loop.mp3"
+      },
+      "pathId": "212584659564120632"
+    },
+    "shatterpoint_02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.shatterpoint_02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act27d0d0/m_bat_shatterpoint_02.ab",
+      "frequency": 6,
+      "id": "shatterpoint_02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act27d0d0/m_bat_shatterpoint_02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act27d0d0/m_bat_shatterpoint_02_loop.mp3"
+      },
+      "pathId": "529010613727878905"
+    },
+    "siestacity": {
+      "availability": "online-only",
+      "bank": "sys.ON_MUSIC.bg_sanrio",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act27side/m_avg_siestacity.ab",
+      "displayName": "Our Life",
+      "frequency": 6,
+      "id": "siestacity",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act27side/m_avg_siestacity.mp3"
+      },
+      "pathId": "-842686550150554504"
+    },
+    "sjoyasorrow": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act7mini.0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_sjoyasorrow.ab",
+      "frequency": 72,
+      "id": "sjoyasorrow",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_sjoyasorrow_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_sjoyasorrow_loop.mp3"
+      },
+      "pathId": "-4211280329047049808"
+    },
+    "skydome": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_skydome.ab",
+      "frequency": 2,
+      "id": "skydome",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_skydome_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_skydome_loop.mp3"
+      },
+      "pathId": "-7597291159510845243"
+    },
+    "skydome2": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_skydome2.ab",
+      "frequency": 1,
+      "id": "skydome2",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_skydome2_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_skydome2_loop.mp3"
+      },
+      "pathId": "-1536979359383982391"
+    },
+    "snowmonster": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.snowmonster",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/static/m_bat/m_bat_snowmonster.ab",
+      "frequency": 4,
+      "id": "snowmonster",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/static/m_bat/m_bat_snowmonster_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/static/m_bat/m_bat_snowmonster_loop.mp3"
+      },
+      "pathId": "6164847859579027345"
+    },
+    "sound_beta_2/music/act15side/m_sys_bitw": {
+      "availability": "online-only",
+      "bank": "sys.ON_MUSIC.bg_yan",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15side/m_sys_bitw.ab",
+      "displayName": "敬属春山",
+      "frequency": 1,
+      "id": "sound_beta_2/music/act15side/m_sys_bitw",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15side/m_sys_bitw_loop.mp3"
+      },
+      "pathId": "5454053248545666211"
+    },
+    "speedoflight": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act5d0/m_avg_speedoflight.ab",
+      "frequency": 5,
+      "id": "speedoflight",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_speedoflight_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_speedoflight_loop.mp3"
+      },
+      "pathId": "1792824652861304348"
+    },
+    "stmkgt_02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.stmkgt_02",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act32d3d0/m_bat_stmkgt_02.ab",
+      "frequency": 1,
+      "id": "stmkgt_02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act32d3d0/m_bat_stmkgt_02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act32d3d0/m_bat_stmkgt_02_loop.mp3"
+      },
+      "pathId": "603555767338695210"
+    },
+    "storyendjp": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act5d0/m_avg_storyendjp.ab",
+      "frequency": 74,
+      "id": "storyendjp",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_storyendjp_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act5d0/m_avg_storyendjp_loop.mp3"
+      },
+      "pathId": "-1218763050527958293"
+    },
+    "stranger": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_stranger",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_bat_stranger.ab",
+      "frequency": 16,
+      "id": "stranger",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_bat_stranger_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_bat_stranger_loop.mp3"
+      },
+      "pathId": "-4831634947111818155"
+    },
+    "suifamilybond": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_suifamilybond.ab",
+      "frequency": 3,
+      "id": "suifamilybond",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_suifamilybond_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_suifamilybond_loop.mp3"
+      },
+      "pathId": "-1121549309331506917"
+    },
+    "suilaststrick": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_suilaststrick.ab",
+      "frequency": 2,
+      "id": "suilaststrick",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_suilaststrick_loop.mp3"
+      },
+      "pathId": "3544357039572710641"
+    },
+    "suspenseful": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.main9bgm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act15d0d0/m_avg_suspenseful.ab",
+      "frequency": 189,
+      "id": "suspenseful",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_avg_suspenseful_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_avg_suspenseful_loop.mp3"
+      },
+      "pathId": "-7258016591196354682"
+    },
+    "sys_friend": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act11d0",
+      "bankVerified": true,
+      "container": null,
+      "frequency": 1,
+      "id": "sys_friend",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_sys_friend_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_sys_friend_loop.mp3"
+      },
+      "pathId": null
+    },
+    "sys_w": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.act9d0",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act9d0d0/m_sys_w.ab",
+      "frequency": 1,
+      "id": "sys_w",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_sys_w_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_sys_w_loop.mp3"
+      },
+      "pathId": "445395682099711098"
+    },
+    "taoyuan": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.m_bat_taoyuan",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act16d5d0/m_bat_taoyuan.ab",
+      "frequency": 1,
+      "id": "taoyuan",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act16d5d0/m_bat_taoyuan_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act16d5d0/m_bat_taoyuan_loop.mp3"
+      },
+      "pathId": "3621703683018049537"
+    },
+    "tara": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_tara.ab",
+      "frequency": 7,
+      "id": "tara",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_tara_loop.mp3"
+      },
+      "pathId": "-4360805596034662058"
+    },
+    "tech": {
+      "availability": "local+online",
+      "bank": "sys.ON_ACTIVITY_LOADED.act8mini.0",
+      "bankVerified": true,
+      "bytes": 28685704,
+      "chapters": [
+        "act12d0",
+        "act13d0",
+        "act15mini",
+        "act16mini",
+        "act17side",
+        "act1vautochess",
+        "act23side",
+        "act25side",
+        "act28side",
+        "act29side",
+        "act31side",
+        "act32side",
+        "act33side",
+        "act34side",
+        "act35side",
+        "act38side",
+        "act40side",
+        "act42side",
+        "act44side",
+        "act49side",
+        "act4d0",
+        "act52side",
+        "act53side",
+        "act6d5",
+        "level_main",
+        "level_rogue3",
+        "level_st",
+        "story_ansel",
+        "story_cello",
+        "story_elysm",
+        "story_excu",
+        "story_hibisc",
+        "story_melnte",
+        "story_otter",
+        "story_serum",
+        "story_silent",
+        "story_udflow",
+        "system"
+      ],
+      "container": "audio/sound_beta_2/music/beta2_180603/m_sys_tech.ab",
+      "durationMs": 125608,
+      "durationSource": "wave",
+      "frequency": {
+        "intro": 66,
+        "key": 0,
+        "loop": 67
+      },
+      "intro": "tech_intro",
+      "key": "tech",
+      "kind": "bgm",
+      "loop": "tech_loop",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_sys_tech_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_sys_tech_loop.mp3"
+      },
+      "path": "0_demo_player/demo/assets/audio/tech_loop.wav",
+      "pathId": "8473920135692904575",
+      "variants": [
+        {
+          "bytes": 6528496,
+          "container": "audio/sound_beta_2/music/beta2_180603/m_sys_tech.ab",
+          "durationMs": 37009,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/tech_intro.wav",
+          "pathId": "-368946904501916821",
+          "role": "intro"
+        },
+        {
+          "bytes": 22157208,
+          "container": "audio/sound_beta_2/music/beta2_180603/m_sys_tech.ab",
+          "durationMs": 125608,
+          "durationSource": "wave",
+          "path": "0_demo_player/demo/assets/audio/tech_loop.wav",
+          "pathId": "8473920135692904575",
+          "role": "loop"
+        }
+      ]
+    },
+    "tense": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act15d0d0/m_avg_tense.ab",
+      "frequency": 105,
+      "id": "tense",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_avg_tense_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_avg_tense_loop.mp3"
+      },
+      "pathId": "-8496598328940178009"
+    },
+    "thedeathofwitchking_cello": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act29side/m_avg_thedeathofwitchking_cello.ab",
+      "frequency": 1,
+      "id": "thedeathofwitchking_cello",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act29side/m_avg_thedeathofwitchking_cello_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act29side/m_avg_thedeathofwitchking_cello_loop.mp3"
+      },
+      "pathId": "-5361754927667915573"
+    },
+    "towerfierce": {
+      "availability": "online-only",
+      "bank": "sys.ON_ACTIVITY_LOADED.main8bgm",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act14d0d0/m_avg_towerfierce.ab",
+      "frequency": 5,
+      "id": "towerfierce",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_avg_towerfierce_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act14d0d0/m_avg_towerfierce_loop.mp3"
+      },
+      "pathId": "6862794949285916929"
+    },
+    "tremont": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act25side/m_avg_tremont.ab",
+      "frequency": 6,
+      "id": "tremont",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act25side/m_avg_tremont_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act25side/m_avg_tremont_loop.mp3"
+      },
+      "pathId": "-7360243500442196596"
+    },
+    "victorianormal": {
+      "availability": "online-only",
+      "bank": "sys.ON_MUSIC.bg_hunter_1",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/avg/m_avg_victorianormal.ab",
+      "displayName": "云卷之日",
+      "frequency": 18,
+      "id": "victorianormal",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_victorianormal_loop.mp3"
+      },
+      "pathId": "1710885455017760698"
+    },
+    "victory": {
+      "availability": "online-only",
+      "bank": "ui.ON_BATTLE_FINISH.PASS",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/beta1_180603/m_bat_victory.ab",
+      "frequency": 3,
+      "id": "victory",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_victory_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_bat_victory_loop.mp3"
+      },
+      "pathId": "5438764658588432122"
+    },
+    "volcano": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.volcano_delay",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/obt/m_bat_volcano.ab",
+      "frequency": 3,
+      "id": "volcano",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/obt/m_bat_volcano_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/obt/m_bat_volcano_loop.mp3"
+      },
+      "pathId": "7706843734007298182"
+    },
+    "w": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_w.ab",
+      "frequency": 1,
+      "id": "w",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_w_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_w_loop.mp3"
+      },
+      "pathId": "8756972363982951807"
+    },
+    "wallemdtown": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.wallemdtown",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act11d0d0/m_bat_wallemdtown.ab",
+      "frequency": 3,
+      "id": "wallemdtown",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_bat_wallemdtown_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act11d0d0/m_bat_wallemdtown_loop.mp3"
+      },
+      "pathId": "672587267177996550"
+    },
+    "warchaos": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.warchaos",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act13d5d0/m_bat_warchaos.ab",
+      "frequency": 62,
+      "id": "warchaos",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act13d5d0/m_bat_warchaos_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act13d5d0/m_bat_warchaos_loop.mp3"
+      },
+      "pathId": "-7511339767745980270"
+    },
+    "warm": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act9d0d0/m_avg_warm.ab",
+      "frequency": 401,
+      "id": "warm",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_warm_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act9d0d0/m_avg_warm_loop.mp3"
+      },
+      "pathId": "7254580432498558467"
+    },
+    "wasteland": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/act28side/m_avg_wasteland.ab",
+      "frequency": 113,
+      "id": "wasteland",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act28side/m_avg_wasteland_loop.mp3"
+      },
+      "pathId": "295273259065905840"
+    },
+    "wheel": {
+      "availability": "online-only",
+      "container": "audio/sound_beta_2/music/avg/m_avg_wheel.ab",
+      "frequency": 3,
+      "id": "wheel",
+      "kind": "bgm",
+      "online": {
+        "loop": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_wheel_loop.mp3"
+      },
+      "pathId": "3480334917653517726"
+    },
+    "white_01": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.greatking",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18side/m_bat_white_01.ab",
+      "frequency": 2,
+      "id": "white_01",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18side/m_bat_white_01_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18side/m_bat_white_01_loop.mp3"
+      },
+      "pathId": "-4989815796032888972"
+    },
+    "white_02": {
+      "availability": "online-only",
+      "bank": "battle.ON_GAME_READY.madking",
+      "bankVerified": true,
+      "container": "audio/sound_beta_2/music/act18side/m_bat_white_02.ab",
+      "frequency": 1,
+      "id": "white_02",
+      "kind": "bgm",
+      "online": {
+        "intro": "https://torappu.prts.wiki/assets/audio/music/act18side/m_bat_white_02_intro.mp3",
+        "loop": "https://torappu.prts.wiki/assets/audio/music/act18side/m_bat_white_02_loop.mp3"
+      },
+      "pathId": "2368350356806283374"
+    }
+  },
+  "onlineRules": {
+    "bgm": "https://torappu.prts.wiki/assets/audio/{resource}.mp3",
+    "sfx": "https://torappu.prts.wiki/assets/audio/{resource}.mp3",
+    "source": "prts-online"
+  },
+  "schemaVersion": 1,
+  "sourceVersion": {
+    "audioBytes": 1013490960,
+    "audioFileCount": 1368,
+    "audioMeta": {
+      "bgmBankCount": 589,
+      "musicCount": 246
+    },
+    "avgMaterialsEntries": 9,
+    "commands": {
+      "playMusic": 8727,
+      "playSound": 40294,
+      "stopMusic": 10373,
+      "stopSound": 3660
+    },
+    "containerIndexEntries": 9311,
+    "duplicateStemCount": 4,
+    "online": {
+      "bgmLocal": 13,
+      "bgmLocalWithoutOnline": 0,
+      "bgmOnlineOnly": 282,
+      "bgmUnresolved": 0,
+      "sfxLocal": 1337,
+      "sfxLocalWithoutOnline": 1,
+      "sfxOnlineOnly": 248,
+      "sfxUnresolved": 0
+    },
+    "prts": {
+      "latestId": 368,
+      "resVersion": "26-11-13-06-37-23-89286612"
+    },
+    "storyFileCount": 5614
+  }
+}

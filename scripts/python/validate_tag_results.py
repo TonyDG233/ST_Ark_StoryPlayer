@@ -3,40 +3,44 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Any, Literal
 
 import argparse
 import json
 import os
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import ValidationError
 
+from arkpipe._compat import (
+    AppearanceText,
+    ForbidExtraModel,
+    NonEmptyStr,
+    NotesText,
+    PositiveIntGE1,
+    UnitFloat,
+)
 from arkpipe.paths import default_work_root, iso_timestamp
 
 EMOTIONS = ("平静", "开心", "微笑", "沉思", "严肃", "惊讶", "生气", "担忧")
 Emotion = Literal["平静", "开心", "微笑", "沉思", "严肃", "惊讶", "生气", "担忧"]
 
 
-class TagCell(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    index: Annotated[int, Field(ge=1)]
+class TagCell(ForbidExtraModel):
+    index: PositiveIntGE1
     emotion: Emotion
-    appearance: Annotated[str, Field(max_length=120)]
-    confidence: Annotated[float, Field(ge=0, le=1)]
-    notes: Annotated[str, Field(max_length=200)] = ""
+    appearance: AppearanceText
+    confidence: UnitFloat
+    notes: NotesText = ""
 
 
-class TagResultFile(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class TagResultFile(ForbidExtraModel):
     schemaVersion: Literal[1]
-    packId: Annotated[str, Field(min_length=1)]
+    packId: NonEmptyStr
     cells: list[TagCell]
 
 
 class ValidatedTagFile(TagResultFile):
-    validatedAt: Annotated[str, Field(min_length=1)]
+    validatedAt: NonEmptyStr
 
 
 def read_json(path: str | Path) -> Any:

@@ -1,0 +1,18 @@
+{
+  "infos": {
+    "char_090_patch": {
+      "tmplIds": ["char_090_patch", "char_0901_patch2"],
+      "default": "char_090_patch"
+    }
+  },
+  "patchChars": {
+    "char_0901_patch2": {
+      "name": "帕奇二",
+      "sortIndex": 42,
+      "appellation": "Patch II",
+      "isSpChar": false,
+      "profession": "MEDIC",
+      "subProfessionId": "physician"
+    }
+  }
+}

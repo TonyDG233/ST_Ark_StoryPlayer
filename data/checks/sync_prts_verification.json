@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-24T05:57:39Z",
+  "tool": "scripts/python/sync_prts_updates.py",
+  "constraints": {
+    "onlineHosts": [
+      "torappu.prts.wiki"
+    ],
+    "rateLimit": "serial requests, >= 0.5s interval (<= 2 req/s)",
+    "concurrency": 1,
+    "mergeExecuted": false,
+    "untouchedTables": [
+      "data/generated/character_catalog.json",
+      "data/generated/background_catalog.json",
+      "data/generated/bgm_catalog.json",
+      "data/generated/sfx_catalog.json",
+      "data/generated/cg_catalog.json",
+      "data/generated/portrait_layouts.json",
+      "data/generated/alter_groups.json"
+    ],
+    "referenceCacheOnly": "reference/prts_cache/ (gitignored)"
+  },
+  "runs": [
+    {
+      "name": "first-online-sync",
+      "command": "uv run --project scripts/python python scripts/python/sync_prts_updates.py",
+      "env": "PYTHONNOUSERSITE=1",
+      "exitCode": 0,
+      "elapsedMs": 2160,
+      "toolElapsedMs": 1926,
+      "result": {
+        "initial": true,
+        "latestId": 368,
+        "resVersion": "26-11-13-06-37-23-89286612",
+        "manifestName": "2a7d87762a96cd779cd81028335beed3.idx",
+        "manifestVersion": "V079",
+        "totalBundles": 15827,
+        "relevantBundles": 4987,
+        "queueEntries": 4987,
+        "byCategory": {
+          "characters": {
+            "added": 1859,
+            "changed": 0
+          },
+          "backgrounds": {
+            "added": 100,
+            "changed": 0
+          },
+          "images": {
+            "added": 204,
+            "changed": 0
+          },
+          "audio": {
+            "added": 2824,
+            "changed": 0
+          }
+        },
+        "indexes": {
+          "character": "updated",
+          "background": "updated"
+        }
+      },
+      "stdout": [
+        "[sync] prts latest: id=368 clientVersion=2.7.91 resVersion=26-11-13-06-37-23-89286612",
+        "[sync] local baseline: none (initial)",
+        "[sync] manifest: 2a7d87762a96cd779cd81028335beed3.idx V079 bundles=15827 relevant=4987",
+        "[sync] assets: added=4987 changed=0 byCategory={'characters': {'added': 1859, 'changed': 0}, 'backgrounds': {'added': 100, 'changed': 0}, 'images': {'added': 204, 'changed': 0}, 'audio': {'added': 2824, 'changed': 0}}",
+        "[sync] etag character: updated",
+        "[sync] etag background: updated",
+        "[sync] queue -> data/checks/sync_queue.json (4987 entries)",
+        "[sync] source-version -> data/generated/source-version.json",
+        "[sync] done in 1926ms"
+      ]
+    },
+    {
+      "name": "rollback-previous-version",
+      "command": "uv run --project scripts/python python scripts/python/sync_prts_updates.py --state-file reference/prts_cache/rollback_source-version.json",
+      "env": "PYTHONNOUSERSITE=1",
+      "exitCode": 0,
+      "elapsedMs": 1829,
+      "toolElapsedMs": 1650,
+      "baseline": {
+        "id": 367,
+        "resVersion": "26-11-06-12-56-09-07186384",
+        "manifestName": "8f1d5961e5fe6aa43fa0072951df7b43.idx"
+      },
+      "latest": {
+        "id": 368,
+        "resVersion": "26-11-13-06-37-23-89286612",
+        "manifestName": "2a7d87762a96cd779cd81028335beed3.idx",
+        "manifestVersion": "V079"
+      },
+      "realStateSha256Before": "812D8322F584CFCCD567DF28383A2A635441CEF272DD598FD6E34C8BAD8934B4",
+      "realStateSha256After": "812D8322F584CFCCD567DF28383A2A635441CEF272DD598FD6E34C8BAD8934B4",
+      "realStateUnchanged": true,
+      "queueEntries": 5,
+      "byCategory": {
+        "characters": {
+          "added": 0,
+          "changed": 0
+        },
+        "backgrounds": {
+          "added": 0,
+          "changed": 0
+        },
+        "images": {
+          "added": 0,
+          "changed": 0
+        },
+        "audio": {
+          "added": 5,
+          "changed": 0
+        }
+      },
+      "indexes": {
+        "character": "not-modified",
+        "background": "not-modified"
+      },
+      "stdout": [
+        "[sync] prts latest: id=368 clientVersion=2.7.91 resVersion=26-11-13-06-37-23-89286612",
+        "[sync] local baseline: 26-11-06-12-56-09-07186384",
+        "[sync] manifest: 2a7d87762a96cd779cd81028335beed3.idx V079 bundles=15827 relevant=4987",
+        "[sync] assets: added=5 changed=0 byCategory={'characters': {'added': 0, 'changed': 0}, 'backgrounds': {'added': 0, 'changed': 0}, 'images': {'added': 0, 'changed': 0}, 'audio': {'added': 5, 'changed': 0}}",
+        "[sync] etag character: not-modified",
+        "[sync] etag background: not-modified",
+        "[sync] queue -> data/checks/sync_queue.json (5 entries)",
+        "[sync] source-version -> reference/prts_cache/rollback_source-version.json",
+        "[sync] done in 1650ms"
+      ]
+    },
+    {
+      "name": "same-version-zero-download",
+      "command": "uv run --project scripts/python python scripts/python/sync_prts_updates.py",
+      "env": "PYTHONNOUSERSITE=1",
+      "exitCode": 0,
+      "elapsedMs": 389,
+      "toolElapsedMs": 164,
+      "result": {
+        "zeroDownload": true,
+        "resVersion": "26-11-13-06-37-23-89286612",
+        "manifestOrAssetFetches": 0
+      },
+      "stdout": [
+        "[sync] prts latest: id=368 clientVersion=2.7.91 resVersion=26-11-13-06-37-23-89286612",
+        "[sync] zero-download: resVersion unchanged (26-11-13-06-37-23-89286612); no manifest/asset fetch",
+        "[sync] done in 164ms"
+      ]
+    }
+  ],
+  "sourceVersion": {
+    "schemaVersion": 1,
+    "indexBuiltAt": "2026-11-24T05:57:12Z",
+    "prts": {
+      "latestId": 368,
+      "clientVersion": "2.7.91",
+      "resVersion": "26-11-13-06-37-23-89286612"
+    },
+    "local": {
+      "baselineResVersion": "26-11-13-06-37-23-89286612",
+      "assetsDigest": "sha256:15b3c017afc090deeec05e3cf06678a2aa1dfc76782e74900ff8a224bfda42de"
+    },
+    "counts": {
+      "characters": 1859,
+      "backgrounds": 100,
+      "audio": 2824,
+      "images": 204
+    }
+  },
+  "sourceVersionSha256": "812D8322F584CFCCD567DF28383A2A635441CEF272DD598FD6E34C8BAD8934B4",
+  "queue": {
+    "path": "data/checks/sync_queue.json",
+    "sha256": "54CAE32DB00099846D47EDE95E5C1CC660EBDDD5E47C4AD2B8CA0E82D9B86ADB",
+    "bytes": 2182,
+    "entries": 5,
+    "counts": {
+      "added": 5,
+      "byCategory": {
+        "audio": {
+          "added": 5,
+          "changed": 0
+        },
+        "backgrounds": {
+          "added": 0,
+          "changed": 0
+        },
+        "characters": {
+          "added": 0,
+          "changed": 0
+        },
+        "images": {
+          "added": 0,
+          "changed": 0
+        }
+      },
+      "changed": 0
+    },
+    "from": {
+      "id": 367,
+      "manifestName": "8f1d5961e5fe6aa43fa0072951df7b43.idx",
+      "resVersion": "26-11-06-12-56-09-07186384"
+    },
+    "to": {
+      "clientVersion": "2.7.91",
+      "id": 368,
+      "manifestName": "2a7d87762a96cd779cd81028335beed3.idx",
+      "manifestVersion": "V079",
+      "resVersion": "26-11-13-06-37-23-89286612"
+    },
+    "indexes": {
+      "background": {
+        "etag": "\"6b047c1f.26205b63-79f6\"",
+        "status": "not-modified",
+        "url": "https://torappu.prts.wiki/assets/avg/background.json"
+      },
+      "character": {
+        "etag": "\"6b047c1f.2af450fd-1a1bef\"",
+        "status": "not-modified",
+        "url": "https://torappu.prts.wiki/assets/avg/character.json"
+      }
+    },
+    "sample": [
+      {
+        "bundle": "audio/custom_se/act46side.ab",
+        "category": "audio",
+        "change": "added",
+        "md5": "8c64aef4ea67ab09690c1bc2531cb960"
+      },
+      {
+        "bundle": "audio/sound_beta_2/music/act46side/m_bat1_act46side.ab",
+        "category": "audio",
+        "change": "added",
+        "md5": "766cc80b2b7e2a9f0ae116eee8dd9bb2"
+      },
+      {
+        "bundle": "audio/sound_beta_2/music/act46side/m_bat2_act46side.ab",
+        "category": "audio",
+        "change": "added",
+        "md5": "5b0cd9fc82c2897c79a63aeb1190b25b"
+      },
+      {
+        "bundle": "audio/sound_beta_2/music/act46side/m_bat_xdagt.ab",
+        "category": "audio",
+        "change": "added",
+        "md5": "f22f0c8b793db0d34fc5da5fa58670fe"
+      },
+      {
+        "bundle": "audio/sound_beta_2/music/act46side/m_bat_xdmon.ab",
+        "category": "audio",
+        "change": "added",
+        "md5": "7e7bf20272cddd82cf65575328e7ac69"
+      }
+    ],
+    "note": "The first run wrote 4987 initial entries; the rollback run then replaced the queue with the 5-bundle 367->368 delta."
+  },
+  "cacheEvidence": {
+    "version": "reference/prts_cache/version.json",
+    "manifests": [
+      {
+        "path": "reference/prts_cache/manifest_26-11-06-12-56-09-07186384.json",
+        "resVersion": "26-11-06-12-56-09-07186384",
+        "bytes": 2213008
+      },
+      {
+        "path": "reference/prts_cache/manifest_26-11-13-06-37-23-89286612.json",
+        "resVersion": "26-11-13-06-37-23-89286612",
+        "bytes": 2223865
+      }
+    ],
+    "etags": {
+      "path": "reference/prts_cache/sync_etags.json",
+      "bytes": 394
+    },
+    "rollbackState": {
+      "path": "reference/prts_cache/rollback_source-version.json",
+      "bytes": 455,
+      "sha256": "0B9A2D371FA6760747962F45EC22D7A30094695DA1343227814454202CA35260"
+    }
+  },
+  "unitTests": {
+    "command": "uv run --project scripts/python pytest scripts/python/tests -q -o addopts=\"\"",
+    "env": "PYTHONNOUSERSITE=1",
+    "passed": 219,
+    "failed": 0,
+    "durationSeconds": 1.81,
+    "newTestFile": "scripts/python/tests/test_sync_prts_updates.py",
+    "newTestCount": 16
+  },
+  "notes": [
+    "First run had no local baseline, so all 4987 relevant bundles were queued as added; this is the initial import signal, not a claim that all bundles are new to PRTS.",
+    "Rollback used a temporary copy of source-version.json under reference/prts_cache/ (gitignored); the real data/generated/source-version.json hash was identical before and after.",
+    "Between id 367 and id 368 the relevant delta was 5 added audio bundles; both avg index JSONs answered 304 to If-None-Match.",
+    "The same-version run fetched only /api/v1/version, then exited with zero-download in 320ms (tool) / 542ms (process).",
+    "No data/generated table other than the new source-version.json was written; no --merge was executed."
+  ]
+}

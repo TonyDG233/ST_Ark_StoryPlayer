@@ -115,11 +115,8 @@ def test_red_index_badge_pixels(tmp_path: Path) -> None:
     )
     image = Image.open(tmp_path / "out" / "pack_a" / "sheet.png").convert("RGB")
     region = image.crop((0, 0, 32, 32))
-    red = sum(
-        1
-        for r, g, b in region.get_flattened_data()
-        if r > 150 and g < 80 and b < 80
-    )
+    get_pixels = getattr(region, "get_flattened_data", None) or region.getdata
+    red = sum(1 for r, g, b in get_pixels() if r > 150 and g < 80 and b < 80)
     assert red > 0
 
 

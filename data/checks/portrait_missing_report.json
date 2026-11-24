@@ -1,0 +1,320 @@
+{
+  "counts": {
+    "characterDirs": 1808,
+    "hubKeys": 1814,
+    "maskedSprites": 6517,
+    "missingPacks": 7,
+    "missingSprites": 48,
+    "packsWithValidSprite": 1807,
+    "sprites": 14107,
+    "validSprites": 14059,
+    "writtenSprites": 14059
+  },
+  "missing": [
+    {
+      "id": "avg_npc_1750_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1750_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1750_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1750_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1750_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1750_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1751_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1751_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1751_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1751_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1751_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1751_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1754_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1754_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1754_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1754_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1754_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1754_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1755_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1755_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1755_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1755_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1755_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_1755_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2163_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_2164_1",
+      "reason": "missing_directory",
+      "sprite": "0",
+      "tried": []
+    },
+    {
+      "id": "avg_npc_9999_1",
+      "reason": "no_visible_pixels",
+      "sprite": "1$1",
+      "tried": [
+        "T_1_1.png",
+        "T_1_[alpha].png"
+      ]
+    },
+    {
+      "id": "char_empty",
+      "reason": "no_visible_pixels",
+      "sprite": "char_empty",
+      "tried": [
+        "T_char_empty.png",
+        "T_char_empty[alpha].png"
+      ]
+    }
+  ],
+  "schemaVersion": 2,
+  "sourceVersion": {
+    "charactersDirCount": 1808,
+    "hubsSha256": "sha256:ab102f8d6618ea8fb074ef5c6d73f9c9d29e55e908996d2ba18d6eeb8868de16",
+    "online": {
+      "characterJsonKeys": 1872,
+      "latestId": 368,
+      "onlineOnlyPacks": 58,
+      "resVersion": "26-11-13-06-37-23-89286612"
+    }
+  }
+}

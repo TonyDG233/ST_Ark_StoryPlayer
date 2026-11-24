@@ -15,20 +15,23 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Annotated, Any, Iterator, Literal
+from typing import Any, Iterator, Literal
 
 import json
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from . import SCHEMA_VERSION
+from ._compat import (
+    NonEmptyStr,
+    NonNegFloat,
+    NonNegInt,
+    PositiveInt,
+    StrictModel,
+    TitleText,
+    UnitFloat,
+)
 from .normalize import normalize_id
 from .paths import sha256_hex
 from .story_scan import load_json, load_story_variables
-
-NonEmpty = Annotated[str, Field(min_length=1)]
-NonNegInt = Annotated[int, Field(ge=0)]
-PositiveInt = Annotated[int, Field(gt=0)]
 
 PROVENANCE_VALUES = ("auto", "ai", "human")
 KINDS = ("characters", "backgrounds", "audio", "stories")
@@ -60,133 +63,103 @@ FORBIDDEN_KEYS = frozenset(
 )
 
 
-class CharacterFace(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
+class CharacterFace(StrictModel):
     b: NonNegInt | None = None
     e: NonNegInt | None = None
 
 
-class CharacterPack(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    packId: NonEmpty
-    items: list[NonEmpty]
+class CharacterPack(StrictModel):
+    packId: NonEmptyStr
+    items: list[NonEmptyStr]
 
 
-class EmotionTag(BaseModel):
+class EmotionTag(StrictModel):
     """单个立绘格的情绪落点；``source`` 标 `ai` 或 `human`。"""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
 
     emotion: Literal[
         "平静", "开心", "微笑", "沉思", "严肃", "惊讶", "生气", "担忧"
     ]
-    confidence: Annotated[float, Field(ge=0, le=1)] | None = None
+    confidence: UnitFloat | None = None
     source: Literal["ai", "human"] | None = None
 
 
-class CharacterEntry(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    id: NonEmpty
-    aliases: list[NonEmpty] | None = None
+class CharacterEntry(StrictModel):
+    id: NonEmptyStr
+    aliases: list[NonEmptyStr] | None = None
     packs: list[CharacterPack]
     faces: dict[str, CharacterFace] | None = None
-    emotionTags: dict[NonEmpty, EmotionTag] | None = None
-    source: NonEmpty | None = None
+    emotionTags: dict[NonEmptyStr, EmotionTag] | None = None
+    source: NonEmptyStr | None = None
 
 
-class CharactersFile(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
+class CharactersFile(StrictModel):
     schemaVersion: Literal[1]
     characters: list[CharacterEntry]
 
 
-class BackgroundEntry(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    id: NonEmpty
-    path: NonEmpty
+class BackgroundEntry(StrictModel):
+    id: NonEmptyStr
+    path: NonEmptyStr
     width: PositiveInt | None = None
     height: PositiveInt | None = None
-    source: NonEmpty | None = None
+    source: NonEmptyStr | None = None
 
 
-class BackgroundsFile(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
+class BackgroundsFile(StrictModel):
     schemaVersion: Literal[1]
     backgrounds: list[BackgroundEntry]
 
 
-class AudioEntry(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    key: NonEmpty
-    container: NonEmpty | None = None
-    pathId: NonEmpty | None = None
-    intro: NonEmpty | None = None
-    loop: NonEmpty | None = None
-    durationMs: Annotated[float, Field(ge=0)] | None = None
+class AudioEntry(StrictModel):
+    key: NonEmptyStr
+    container: NonEmptyStr | None = None
+    pathId: NonEmptyStr | None = None
+    intro: NonEmptyStr | None = None
+    loop: NonEmptyStr | None = None
+    durationMs: NonNegFloat | None = None
 
 
-class AudioFile(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
+class AudioFile(StrictModel):
     schemaVersion: Literal[1]
     audio: list[AudioEntry]
 
 
-class StoryEntry(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    id: NonEmpty
-    title: Annotated[str, Field(min_length=1, max_length=200)] | None = None
-    chapter: NonEmpty | None = None
-    actors: list[NonEmpty]
-    backgrounds: list[NonEmpty]
-    bgms: list[NonEmpty]
-    unmappedOps: list[NonEmpty] | None = None
+class StoryEntry(StrictModel):
+    id: NonEmptyStr
+    title: TitleText | None = None
+    chapter: NonEmptyStr | None = None
+    actors: list[NonEmptyStr]
+    backgrounds: list[NonEmptyStr]
+    bgms: list[NonEmptyStr]
+    unmappedOps: list[NonEmptyStr] | None = None
 
 
-class StoriesFile(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
+class StoriesFile(StrictModel):
     schemaVersion: Literal[1]
     stories: list[StoryEntry]
 
 
-class PrtsVersion(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
+class PrtsVersion(StrictModel):
     latestId: NonNegInt
-    clientVersion: NonEmpty
-    resVersion: NonEmpty
+    clientVersion: NonEmptyStr
+    resVersion: NonEmptyStr
 
 
-class LocalVersion(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    baselineResVersion: NonEmpty
-    assetsDigest: NonEmpty
+class LocalVersion(StrictModel):
+    baselineResVersion: NonEmptyStr
+    assetsDigest: NonEmptyStr
 
 
-class IndexCounts(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
+class IndexCounts(StrictModel):
     characters: NonNegInt
     backgrounds: NonNegInt
     audio: NonNegInt
     stories: NonNegInt
 
 
-class SourceVersionFile(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
+class SourceVersionFile(StrictModel):
     schemaVersion: Literal[1]
-    indexBuiltAt: NonEmpty
+    indexBuiltAt: NonEmptyStr
     prts: PrtsVersion
     local: LocalVersion
     counts: IndexCounts

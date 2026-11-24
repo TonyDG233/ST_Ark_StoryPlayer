@@ -1,0 +1,154 @@
+{
+  "alpha": {
+    "listings": [
+      {
+        "alphaFiles": [],
+        "listed": true,
+        "pack": "char_002_amiya_1"
+      },
+      {
+        "alphaFiles": [],
+        "listed": true,
+        "pack": "avg_007_closre_1"
+      }
+    ],
+    "probes": [
+      {
+        "alpha": "char_002_amiya_3[alpha]",
+        "found": false,
+        "pack": "char_002_amiya_1",
+        "urls": [
+          {
+            "bytes": 0,
+            "status": 404,
+            "type": "",
+            "url": "https://torappu.prts.wiki/assets/avg/characters/char_002_amiya_1/char_002_amiya_3[alpha].png"
+          },
+          {
+            "bytes": 0,
+            "status": 404,
+            "type": "",
+            "url": "https://torappu.prts.wiki/assets/avg/characters/char_002_amiya_1/char_002_amiya_3%5Balpha%5D.png"
+          }
+        ]
+      },
+      {
+        "alpha": "char_002_amiya_2[alpha]",
+        "found": false,
+        "pack": "char_002_amiya_1",
+        "urls": [
+          {
+            "bytes": 0,
+            "status": 404,
+            "type": "",
+            "url": "https://torappu.prts.wiki/assets/avg/characters/char_002_amiya_1/char_002_amiya_2[alpha].png"
+          },
+          {
+            "bytes": 0,
+            "status": 404,
+            "type": "",
+            "url": "https://torappu.prts.wiki/assets/avg/characters/char_002_amiya_1/char_002_amiya_2%5Balpha%5D.png"
+          }
+        ]
+      },
+      {
+        "alpha": "1$[alpha]",
+        "found": false,
+        "pack": "avg_007_closre_1",
+        "urls": [
+          {
+            "bytes": 0,
+            "status": 404,
+            "type": "",
+            "url": "https://torappu.prts.wiki/assets/avg/characters/avg_007_closre_1/1%24[alpha].png"
+          },
+          {
+            "bytes": 0,
+            "status": 404,
+            "type": "",
+            "url": "https://torappu.prts.wiki/assets/avg/characters/avg_007_closre_1/1%24%5Balpha%5D.png"
+          }
+        ]
+      }
+    ]
+  },
+  "alphaOnline": null,
+  "alphaTemplate": null,
+  "checks": [
+    {
+      "bytes": 259917,
+      "kind": "local",
+      "pack": "char_002_amiya_1",
+      "sprite": "char_002_amiya_1",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/characters/char_002_amiya_1/char_002_amiya_1.png"
+    },
+    {
+      "bytes": 629860,
+      "kind": "local",
+      "pack": "avg_003_kalts_1",
+      "sprite": "avg_003_kalts_1$1",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/characters/avg_003_kalts_1/avg_003_kalts_1%241.png"
+    },
+    {
+      "bytes": 396359,
+      "kind": "local",
+      "pack": "avg_007_closre_1",
+      "sprite": "avg_007_closre_1$1",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/characters/avg_007_closre_1/avg_007_closre_1%241.png"
+    },
+    {
+      "bytes": 506336,
+      "kind": "local",
+      "pack": "avg_1012_skadisp_1",
+      "sprite": "avg_1012_skadisp_1",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/characters/avg_1012_skadisp_1/avg_1012_skadisp_1.png"
+    },
+    {
+      "bytes": 296613,
+      "kind": "local",
+      "pack": "avg_1013_spchen_1",
+      "sprite": "avg_1013_spchen_1",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/characters/avg_1013_spchen_1/avg_1013_spchen_1.png"
+    },
+    {
+      "bytes": 20691,
+      "kind": "online-only",
+      "pack": "avg_1029_Yato2_1",
+      "sprite": "1$1",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/characters/avg_1029_Yato2_1/1%241.png"
+    },
+    {
+      "bytes": 2651,
+      "kind": "online-only",
+      "pack": "avg_npc_750_1",
+      "sprite": "1$1",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/characters/avg_npc_750_1/1%241.png"
+    },
+    {
+      "bytes": 35741,
+      "kind": "online-only",
+      "pack": "avg_4244_tocka_1",
+      "sprite": "1$1",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/characters/avg_4244_tocka_1/1%241.png"
+    }
+  ],
+  "portraitTemplate": "https://torappu.prts.wiki/assets/avg/characters/{pack}/{name}.png",
+  "schemaVersion": 1,
+  "source": "https://torappu.prts.wiki/assets/avg/character.json"
+}

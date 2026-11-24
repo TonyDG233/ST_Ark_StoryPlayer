@@ -159,7 +159,10 @@ function checkDataFile(relative) {
   } catch {
     return;
   }
-  if (size > DATA_MAX_BYTES) {
+  // data/generated/ 是机器派生大表（如 portrait_layouts），不设 5 MB 上限；
+  // 其余 data/ 手写/补丁文件仍受 5 MB 约束。
+  const isGenerated = relative.startsWith('data/generated/');
+  if (!isGenerated && size > DATA_MAX_BYTES) {
     throw new Error(
       `[guard] 禁止入库: ${relative} — data/ 单文件 ${(size / 1024 / 1024).toFixed(2)} MB 超过 5 MB`,
     );

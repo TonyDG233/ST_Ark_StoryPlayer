@@ -1,0 +1,92 @@
+{
+  "char_001_alpha": {
+    "name": "阿尔法",
+    "sortIndex": 11,
+    "appellation": "Alpha",
+    "isSpChar": false,
+    "profession": "CASTER",
+    "subProfessionId": "corecaster",
+    "groupId": null
+  },
+  "char_101_alpha2": {
+    "name": "阿尔法·异格",
+    "sortIndex": 12,
+    "appellation": "Alpha the Second",
+    "isSpChar": true,
+    "profession": "SUPPORT",
+    "subProfessionId": "bard",
+    "groupId": null
+  },
+  "char_002_beta": {
+    "name": "贝塔",
+    "sortIndex": 21,
+    "appellation": "Beta",
+    "isSpChar": false,
+    "profession": "WARRIOR",
+    "subProfessionId": "sword",
+    "groupId": null
+  },
+  "char_102_beta2": {
+    "name": "贝塔·异格",
+    "sortIndex": 22,
+    "appellation": "Beta the Second",
+    "isSpChar": true,
+    "profession": "SNIPER",
+    "subProfessionId": "fastshot",
+    "groupId": null
+  },
+  "char_003_gamma": {
+    "name": "伽马",
+    "sortIndex": 31,
+    "appellation": "Gamma",
+    "isSpChar": false,
+    "profession": "MEDIC",
+    "subProfessionId": "physician",
+    "groupId": null
+  },
+  "char_104_gamma2": {
+    "name": "伽马二",
+    "sortIndex": 32,
+    "appellation": "Gamma II",
+    "isSpChar": true,
+    "profession": "MEDIC",
+    "subProfessionId": "healer",
+    "groupId": null
+  },
+  "char_104_gamma3": {
+    "name": "伽马三",
+    "sortIndex": 33,
+    "appellation": "Gamma III",
+    "isSpChar": true,
+    "profession": "MEDIC",
+    "subProfessionId": "healer",
+    "groupId": null
+  },
+  "char_090_patch": {
+    "name": "帕奇",
+    "sortIndex": 41,
+    "appellation": "Patch",
+    "isSpChar": false,
+    "profession": "CASTER",
+    "subProfessionId": "corecaster",
+    "groupId": null
+  },
+  "char_999_lonely": {
+    "name": "独行",
+    "sortIndex": 51,
+    "appellation": "Lonely",
+    "isSpChar": false,
+    "profession": "PIONEER",
+    "subProfessionId": "pioneer",
+    "groupId": null
+  },
+  "trap_001_trap": {
+    "name": "陷阱",
+    "sortIndex": 0,
+    "appellation": "Trap",
+    "isSpChar": false,
+    "profession": "TRAP",
+    "subProfessionId": "trap",
+    "groupId": null
+  }
+}

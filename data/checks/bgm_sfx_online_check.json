@@ -1,0 +1,75 @@
+{
+  "checks": [
+    {
+      "availability": "online-only",
+      "bytes": 2016620,
+      "id": "aboutfuture",
+      "kind": "bgm",
+      "role": "loop",
+      "status": 200,
+      "type": "audio/mpeg",
+      "url": "https://torappu.prts.wiki/assets/audio/music/avg/m_avg_aboutfuture_loop.mp3"
+    },
+    {
+      "availability": "online-only",
+      "bytes": 512670,
+      "id": "act15",
+      "kind": "bgm",
+      "role": "intro",
+      "status": 200,
+      "type": "audio/mpeg",
+      "url": "https://torappu.prts.wiki/assets/audio/music/act15d0d0/m_sys_act15_intro.mp3"
+    },
+    {
+      "availability": "online-only",
+      "bytes": 2941849,
+      "id": "act16",
+      "kind": "bgm",
+      "role": "loop",
+      "status": 200,
+      "type": "audio/mpeg",
+      "url": "https://torappu.prts.wiki/assets/audio/music/act16d5d0/m_sys_act16_loop.mp3"
+    },
+    {
+      "availability": "local+online",
+      "bytes": 160749,
+      "id": "calamity",
+      "kind": "bgm",
+      "role": "intro",
+      "status": 200,
+      "type": "audio/mpeg",
+      "url": "https://torappu.prts.wiki/assets/audio/music/beta2_180603/m_dia_calamity_intro.mp3"
+    },
+    {
+      "availability": "local+online",
+      "bytes": 266910,
+      "id": "darkness01",
+      "kind": "bgm",
+      "role": "intro",
+      "status": 200,
+      "type": "audio/mpeg",
+      "url": "https://torappu.prts.wiki/assets/audio/music/beta1_180603/m_dia_darkness01_intro.mp3"
+    },
+    {
+      "availability": "local+online",
+      "bytes": 310378,
+      "id": "d_amb_beach",
+      "kind": "sfx",
+      "role": "single",
+      "status": 200,
+      "type": "audio/mpeg",
+      "url": "https://torappu.prts.wiki/assets/audio/avg/d_amb_beach.mp3"
+    },
+    {
+      "availability": "online-only",
+      "bytes": 86351,
+      "id": "a_bat_buildingshaking_1",
+      "kind": "sfx",
+      "role": "single",
+      "status": 200,
+      "type": "audio/mpeg",
+      "url": "https://torappu.prts.wiki/assets/audio/ambience/a_bat/a_bat_buildingshaking_1.mp3"
+    }
+  ],
+  "schemaVersion": 1
+}

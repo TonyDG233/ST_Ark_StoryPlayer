@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "availability": "local+online",
+      "bytes": 1628294,
+      "id": "071_mini01",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/images/071_mini01.png"
+    },
+    {
+      "availability": "local+online",
+      "bytes": 1604091,
+      "id": "071_mini02",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/images/071_mini02.png"
+    },
+    {
+      "availability": "online-only",
+      "bytes": 1568948,
+      "id": "61_i11",
+      "status": 200,
+      "type": "image/png",
+      "url": "https://torappu.prts.wiki/assets/avg/images/61_i11.png"
+    }
+  ],
+  "schemaVersion": 1
+}

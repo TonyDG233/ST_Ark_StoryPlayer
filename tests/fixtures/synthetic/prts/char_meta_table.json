@@ -1,0 +1,11 @@
+{
+  "spCharGroups": {
+    "char_001_alpha": ["char_001_alpha", "char_101_alpha2"],
+    "char_002_beta": ["char_002_beta", "char_102_beta2"],
+    "char_003_gamma": ["char_003_gamma", "char_104_gamma2", "char_104_gamma3"],
+    "char_999_lonely": ["char_999_lonely"]
+  },
+  "spCharMissions": {},
+  "charIdMasterListMap": {},
+  "charMasterDataMap": {}
+}
