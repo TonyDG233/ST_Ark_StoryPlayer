@@ -15,6 +15,9 @@
 # ===== 内部审计记录：不入公开仓库 =====
 /docs/reviews/
 
+# ===== 本地 Agent 配置 =====
+/.kilo/
+
 # ===== Node =====
 node_modules/
 dist/

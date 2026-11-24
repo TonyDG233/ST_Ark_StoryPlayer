@@ -4,7 +4,7 @@
 - ``coreEmotion`` 13 词锁定；``faceOccluded=true`` 时 ``coreEmotion=null``；
 - ``nuanceTags`` 2–4 个，只写情绪/神态/语气微调，拒绝纯五官解剖；
 - ``usageContexts`` 1–2 个，拒绝废话与单次事件，必须抽象为可复用 RP 情景；
-- ``evidenceSource`` 十枚举与置信度分段；``<0.70`` 视为缺证据；
+- ``evidenceSource`` 十一枚举（含无 alias 的 ``visual+ref+script``）与置信度分段；``<0.70`` 视为缺证据；
 - 允许可选 ``inheritedFromGroup``（非负整数），供组继承结果使用；
 - 允许可选 ``reviewStatus``（``auto``/``verified``，默认 ``auto``）；
 - 结果文件只允许 ``pack/groupIndex/items``，禁止 ``cells``。
@@ -292,6 +292,11 @@ def _check_item(item: Mapping[str, Any]) -> list[str]:
     if not isinstance(visual_cue, str) or not visual_cue.strip():
         errors.append("visualCue 不能为空")
     return errors
+
+
+def item_errors(item: Mapping[str, Any]) -> list[str]:
+    """单条表情标注的字段错误；供按页校验复用同一口径。"""
+    return _check_item(item)
 
 
 def validate_face_results(

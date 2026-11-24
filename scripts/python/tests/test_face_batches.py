@@ -767,3 +767,54 @@ def test_validate_pose_results_four_dimension_schema(tmp_path: Path) -> None:
     )
     assert validate_pose_results.validate_pose_results(results_path=cells)["ok"] is False
 
+
+def test_evidence_sources_include_visual_ref_script_without_alias(tmp_path: Path) -> None:
+    assert "visual+ref+script" in face_batches.EVIDENCE_SOURCES
+    assert face_batches.CONFIDENCE_BANDS["visual+ref+script"] == (0.85, 0.95)
+
+    options = _options(tmp_path)
+    face_batches.build_batches(options)
+    results = tmp_path / "results-evidence"
+    for _path, manifest in validate_face_results.discover_manifests(options.out_dir):
+        items = _valid_items(manifest)
+        items[0].update({"evidenceSource": "visual+ref+script", "confidence": 0.90})
+        _write_results(
+            results / f"{manifest['pack']}_g{manifest['groupIndex']}.json",
+            {
+                "pack": manifest["pack"],
+                "groupIndex": manifest["groupIndex"],
+                "items": items,
+            },
+        )
+    report = validate_face_results.validate_face_results(
+        face_dir=options.out_dir, results_dir=results
+    )
+    assert report["ok"] is True
+
+
+def test_evidence_source_visual_ref_script_enforces_multi_signal_band(
+    tmp_path: Path,
+) -> None:
+    options = _options(tmp_path)
+    face_batches.build_batches(options)
+    results = tmp_path / "results-evidence-band"
+    for _path, manifest in validate_face_results.discover_manifests(options.out_dir):
+        items = _valid_items(manifest)
+        items[0].update({"evidenceSource": "visual+ref+script", "confidence": 0.80})
+        _write_results(
+            results / f"{manifest['pack']}_g{manifest['groupIndex']}.json",
+            {
+                "pack": manifest["pack"],
+                "groupIndex": manifest["groupIndex"],
+                "items": items,
+            },
+        )
+    report = validate_face_results.validate_face_results(
+        face_dir=options.out_dir, results_dir=results
+    )
+    assert report["ok"] is False
+    assert any(
+        "visual+ref+script" in error
+        for failure in report["failures"]
+        for error in failure["errors"]
+    )

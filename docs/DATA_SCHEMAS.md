@@ -913,7 +913,7 @@ uv run --project scripts/python python scripts/python/sync_prts_updates.py
 | `eyes` | enum | 是 | `open` / `closed` / `narrowed` / `wide` / `occluded`；`faceOccluded=false` 时不得用 `occluded` |
 | `mouth` | enum | 是 | `closed` / `talking` / `smile` / `frown` / `open_wide` / `occluded`；`faceOccluded=false` 时不得用 `occluded` |
 | `usageContexts` | array\<string\> | 否 | 恰好 **1–2** 个非空、去重标签；必须是抽象后的**可复用 RP 触发情景**（如 `面对沉重真相或棘手妥协时`、`评估局势、审慎追问时`）；每个至少 4 个字符；禁止 `剧情对话`/`常规对话`/`战斗指挥` 等废话，禁止照抄单次事件（如 `审阅申请`） |
-| `evidenceSource` | enum | 否 | `visual` / `script` / `alias` / `ref` / `visual+script` / `visual+alias` / `visual+ref` / `visual+script+alias` / `visual+ref+script+alias` / `human` |
+| `evidenceSource` | enum | 否 | `visual` / `script` / `alias` / `ref` / `visual+script` / `visual+alias` / `visual+ref` / `visual+ref+script` / `visual+script+alias` / `visual+ref+script+alias` / `human` |
 | `confidence` | number | 否 | 见 §13.3 分段；`<0.70` 视为缺证据，禁止提交 |
 | `visualCue` | string | 否 | 非空中文视觉描述，**专职五官物理变化**（如 `眉峰微蹙、嘴角轻抿`）；只描述可复核差异，不得抄写台词 |
 | `reviewStatus` | string | 是 | 可选；`auto` / `verified`，默认 `auto`。`verified` 表示人工已复核，批跑与组继承不得覆盖；`data/overrides/` 补丁始终最后覆盖并默认写 `verified` |
@@ -966,6 +966,7 @@ uv run --project scripts/python python scripts/python/sync_prts_updates.py
 | `visual+script` | 视觉与剧本双信号一致 | `0.85–0.95` |
 | `visual+alias` | 视觉与官方 alias 双信号一致 | `0.85–0.95` |
 | `visual+ref` | 视觉与参考带双信号一致 | `0.85–0.95` |
+| `visual+ref+script` | 视觉 + 参考带 + 剧本三信号一致（无 alias） | `0.85–0.95` |
 | `visual+script+alias` | 视觉 + 剧本 + alias 三信号一致 | `0.85–0.95` |
 | `visual+ref+script+alias` | 视觉 + 参考带 + 剧本 + alias 四信号一致 | `0.85–0.95` |
 | `human` | 人工复核 | `0.70–0.95` |

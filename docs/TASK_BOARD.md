@@ -6,13 +6,13 @@
 
 ## 0. 当前阶段
 
-Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）为当前 UI 主线断点**；数据线进入 B1 打标验证（3 包预览已生成待抽检，B2 30 包批次仅出计划）。
+Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）为当前 UI 主线断点**；数据线 B1 10 页已打标/合并，待人工抽检（B2 30 包批次仅出计划）。
 
 ## 1. 双轨总览
 
 | 轨道 | 当前状态 | 下一步 | 写入边界 |
 | --- | --- | --- | --- |
-| 数据打标旁路 | B1 3 包预览就绪待抽检；B2 30 包计划 0/30 落标；11 格规范小样本已复验 | 抽检 3 包预览 → 生成并执行 `b2_top30` | 只写 `reference/tagging_tasks/`、`data/overrides/`、`data/checks/` |
+| 数据打标旁路 | B1 10 页已打标/合并（29 条，均值 0.8897，needs_review 0）待人工抽检；B2 30 包计划 0/30 落标；11 格规范小样本已复验 | 抽检 B1 10 页 → 生成并执行 `b2_top30` | 只写 `reference/tagging_tasks/`、`data/overrides/`、`data/checks/` |
 | UI / 剧情演出主线 | M5a-1 为 WIP checkpoint，HUD/布局缺陷未修 | 先修 UI 破损 → 接入表情/背景索引 → M5 酒馆装配 | 只读 `data/`；不改打标脚本 |
 
 ## 2. 数据打标旁路
@@ -20,27 +20,28 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 ### 2.1 已完成（可复验）
 
 - [x] 数据落库 checkpoint：`e8223be`（8 张 `data/generated/` 正式表 + PRTS 同步 + `DATA_SCHEMAS`）。
-- [x] 打标 v2 规范/校验器/剧本上下文：`4733994`（`schemaVersion`、`evidenceSource` 10 枚举、组继承、`script_context`）。
+- [x] 打标 v2 规范/校验器/剧本上下文：`4733994`（`schemaVersion`、`evidenceSource` 11 枚举、组继承、`script_context`）。
 - [x] B1 预览 3 包 `b1_verify_3packs`：`char_010_chen_1`（5 差分 / 2 页）、`avg_003_kalts_1`（15 差分 / 5 页）、`char_002_amiya_1`（9 差分 / 3 页），共 10 页 / 10 prompts / 3 refbands；`b1_coverage.json` 记 expected 29 = fullDiff 29，missing 0、duplicate 0、excluded 2（body/shadow），`b1_selfcheck.json` ok。产物在 `reference/tagging_tasks/portrait_face/b1_verify_3packs/`（不入库）。
-- [x] 规范小样本复验（不调用 VLM）：3 个表情组 / 11 格，聚合均值置信度 `0.8455`，门线 `0.80` 通过；2/11 格单信号 `visual` 置信度 `0.74` 进 `data/checks/needs_review.json`（如实报告，不虚报）。
+- [x] B1 10 页打标/合并（2026-11-24，session `ses_df148dee0ffeJediPdWvqvd12A`）：按页校验 10/10 PASS（`validate_face_pages.py`），`merged/` 3 文件共 29 条（陈 5 / 均值 0.898，凯尔希 15 / 0.878，阿米娅 9 / 0.9044）；总体均值 0.8897（0.85–0.94），情绪分布 严肃 5 / 微笑 5 / 惊讶 4 / 生气 4 / 悲伤 3 / 平静 2 / 开心 2 / 担忧 2 / 无奈 1 / 沉思 1；`data/checks/needs_review.json` 0 条（无 <0.78，亦无单信号）。报告：`reports/b1_pages.json`、`reports/b1_report.json`。
+- [x] 规范小样本复验（不调用 VLM）：3 个表情组 / 11 格，聚合均值置信度 `0.8455`，门线 `0.80` 通过；2/11 格单信号 `visual` 置信度 `0.74` 曾入 `data/checks/needs_review.json`（该清单现按 B1 10 页口径重写为 29 scanned / 0 条，历史样本可由本行追溯）。
 - [x] 夜间 30 包计划（即 B2 的 30 包批次计划）：30 包 / 35 组（30 待标 + 5 继承）/ 30 sheets / 30 prompts / 10 refbands；计划文件在 `reference/_deprecated_tagging_work_202611/night/plan.json`，`data/checks/night_b1_report.json` 记 30 包全部 `pending`、0 落标。执行前需用活动脚本重新生成到 `reference/tagging_tasks/`（旧计划内路径仍指向已归档目录）。
 - [x] 历史批次归档：`reference/tagging_work/` → `reference/_deprecated_tagging_work_202611/`（只追溯，不再写入）。
 
 ### 2.2 进行中
 
-- [ ] B1 3 包预览人工抽检（BASE 锚点、全差分分页、refband 不跨组、裁切包含眉眼鼻嘴下巴）。
+- [ ] B1 10 页人工抽检（BASE 锚点、全差分分页、refband 不跨组、裁切包含眉眼鼻嘴下巴；已完成打标/合并）。
 - [ ] B2 30 包批次开跑：按 `pack|group|page` 独立分包、独立 result、独立校验；单页失败重试 2 次后记失败并续跑。
 - [ ] `portrait_face` 结果聚合的 schema 冻结复核（`docs/DATA_SCHEMAS.md` §13）。
 
 ### 2.3 阻塞 / 风险
 
-- **B2 30 包批次未开跑**：目前只有计划与 B1 3 包预览，没有 B2 result；B1 在人工抽检前也未收尾，不能宣称 B1 完成。
+- **B2 30 包批次未开跑**：B1 已完成 10 页打标/合并，B2 目前只有计划、没有 result；B1 仍待人工抽检，不能宣称正式冻结。
 - **NPC 名称与背景语义未完成**：`data/checks/character_unmapped_report.json` 显示 1,808 包中 537 个映射到 PRTS 名、1,271 个未映射（其中 509 个 `name` 为 null、27 个非 NPC 未映射、0 个疑似错名）；地点词 → 背景 id 属 M6 欠账。
 - **表情覆盖率仍低**：`face_emotions.json` 仍为 pending，尚无正式表情表；渲染侧只能先走「官方 expression + 剧本先验」占位。
 
 ### 2.4 下一步勾选清单
 
-- [ ] 用户抽检 `b1_preview.png` 与 3 包页面，确认分页/裁切/refband 口径。
+- [ ] 用户抽检 `b1_preview.png` 与 10 页页面/`merged/` 结果，确认分页/裁切/refband 口径与 29 条标注。
 - [ ] 抽检通过后生成并执行 `b2_top30`（Top30 按 `character_catalog.frequency`，不设每角色差分上限）。
 - [ ] 每批收尾产出 `reports/b2_report.json`（成功页/失败页/继承节省/置信度分布/needs_review）。
 - [ ] 结果只落 `reference/tagging_tasks/` 与 `data/checks/`，**不自动 commit**。
@@ -97,3 +98,4 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 ## 6. 变更记录（追加）
 
 - 2026-11-24：建立本看板；核对提交 `e1cf6f2`→`4733994`、8 张 generated 表、B1 3 包预览（10 页）与 30 包夜批计划（0 落标）。
+- 2026-11-24（session `ses_df148dee0ffeJediPdWvqvd12A`）：B1 10 页打标/合并。补 `visual+ref+script` 枚举（`docs/DATA_SCHEMAS.md` §13.2/§13.3、`docs/specs/portrait_face_tagging_spec.md`、`face_batches.py`、`validate_face_results.py`）；新增 `validate_face_pages.py`（10/10 PASS）与 `merge_b1_pages.py`（3 组 29 条，组校验 == fullGroupDiffCount）；重写凯尔希 14 条为 `visual+ref+script`（`12$1` 保留 `visual+ref`）；生成 `reports/b1_pages.json`、`reports/b1_report.json`、`data/checks/needs_review.json`（0 条）；均值 0.8897，门禁 pytest exit 0、`pnpm guard` assets ok。未 commit、未启动 B2。

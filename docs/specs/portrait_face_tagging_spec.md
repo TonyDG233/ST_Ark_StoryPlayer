@@ -245,7 +245,7 @@ reports/ needs_review.json
 4. `nuanceTags` 2–4 个，非空、去重，**禁止纯五官解剖词**（眉/眼/睑/唇/嘴角/下颌/瞳孔/睫毛/鼻/脸/下巴）；
 5. `usageContexts` 1–2 条，非空、去重，禁止“常规对话/剧情对话/审阅申请”等废话或单次事件；
 6. `eyes` / `mouth` 枚举合法；`faceOccluded=false` 时不得为 `occluded`；
-7. `evidenceSource` ∈ 10 枚举（含 `ref`/`alias` 组合）；`confidence` 落在对应分段；
+7. `evidenceSource` ∈ 11 枚举（含 `ref`/`alias` 组合与无 alias 的 `visual+ref+script`）；`confidence` 落在对应分段；
 8. `visualCue` 非空，只写五官物理变化；
 9. `reviewStatus` ∈ `auto|verified`；
 10. 无 `cells`、无未知字段。
