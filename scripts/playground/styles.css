@@ -281,12 +281,28 @@ kbd {
 }
 
 .pg-stage-frame {
+  --ark-sp-font-story: "Story Hans", "Microsoft YaHei UI", system-ui, sans-serif;
+
   position: relative;
   width: 100%;
   height: 100%;
   min-height: 0;
   overflow: hidden;
   background: #000;
+}
+
+.pg-real-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--pg-border);
+}
+
+#real-stats {
+  flex: 0 0 auto;
+  margin: 8px 12px;
 }
 
 .pg-stage {
@@ -310,267 +326,6 @@ kbd {
   border: 1px solid var(--pg-border);
   border-radius: 999px;
   font-family: var(--pg-mono);
-}
-
-/* ===== 目标卡 f1 舞台：固定 1280×720 设计基准，JS 计算等比缩放 ===== */
-.stage-canvas {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 1280px;
-  height: 720px;
-  overflow: hidden;
-  background: #060606;
-  color: #fff;
-  font-family: "Story Hans", "Microsoft YaHei UI", system-ui, sans-serif;
-  font-synthesis: none;
-  transform: translate(-50%, -50%) scale(1);
-  transform-origin: center center;
-}
-
-.stage-hotzone {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  cursor: pointer;
-}
-
-.vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    #15151ac9,
-    transparent 16%,
-    transparent 66%,
-    #0008 81%,
-    #000 95%
-  );
-}
-
-.stage-top {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 30px 56px 0 31px;
-}
-
-.stage-nav {
-  display: flex;
-  align-items: center;
-  gap: 37px;
-}
-
-.stage-icon {
-  width: 45px;
-  height: 42px;
-  padding: 0;
-  border: 0;
-  background-color: transparent;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  font-size: 0;
-  opacity: 0.78;
-  cursor: pointer;
-}
-
-.stage-icon:hover {
-  opacity: 1;
-}
-
-.stage-icon[data-icon="setting"] {
-  background-image: url("/ui/btn_setting.png");
-}
-
-.stage-icon[data-icon="history"] {
-  background-image: url("/ui/btn_exit_reader.png");
-}
-
-.stage-icon[data-icon="hide"] {
-  background-image: url("/ui/btn_hide.png");
-}
-
-.stage-icon-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-size: 82%;
-}
-
-.stage-icon-status > svg {
-  width: 82%;
-  height: 82%;
-}
-
-.stage-actions {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-
-.stage-prev,
-.stage-auto {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #fff;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.stage-prev {
-  font-size: 19px;
-}
-
-.stage-prev:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.stage-auto {
-  font-size: 25px;
-  text-shadow: 0 1px 2px #292929;
-}
-
-.stage-auto[aria-pressed="true"] {
-  color: #ffcf28;
-}
-
-.stage-skip {
-  width: 81px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  background: url("/ui/btn_skip.png") center / contain no-repeat;
-  font-size: 0;
-  cursor: pointer;
-}
-
-.caption {
-  position: absolute;
-  right: 173px;
-  bottom: 27px;
-  left: 70px;
-  z-index: 30;
-  display: grid;
-  grid-template-columns: 25% 1fr;
-  gap: 5%;
-  align-items: start;
-  width: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.caption .speaker {
-  position: relative;
-  color: #929292;
-  font-family: "Story Hans", "Microsoft YaHei UI", system-ui, sans-serif;
-  font-size: 30px;
-  font-weight: 400;
-  line-height: 1.25;
-  text-align: right;
-}
-
-.caption .speaker::after {
-  position: absolute;
-  top: 0.2em;
-  right: -16px;
-  bottom: 0.2em;
-  width: 2px;
-  background: linear-gradient(transparent, #fff8, transparent);
-  content: "";
-}
-
-.caption .speaker[data-narrator] {
-  visibility: hidden;
-}
-
-.caption .text {
-  min-height: 3em;
-  max-height: 216px;
-  margin: 0;
-  padding-top: 0.12em;
-  overflow: auto;
-  color: #ededed;
-  font-size: 24px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.caption .advance {
-  position: absolute;
-  right: -2%;
-  bottom: -8.6px;
-  font-size: 0;
-}
-
-.caption .advance::after {
-  color: #fff;
-  content: "▸";
-  font-size: 15px;
-}
-
-.caption[data-done] .advance::after {
-  color: #ffcf28;
-  animation: ss-nudge 1s ease-in-out infinite;
-}
-
-@keyframes ss-nudge {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .caption[data-done] .advance::after {
-    animation: none;
-  }
-}
-
-/* 渲染器自带对白框：保留 DOM 与文本供镜像，视觉交给 .caption */
-#stage .ark-sp-stage {
-  background: #060606;
-}
-
-#stage .ark-sp-dialog,
-#stage .ark-sp-comm {
-  border: 0;
-  background: none;
-  box-shadow: none;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* 真实立绘是 1024×1024 且四周留白极大：放大 slot0 宽度并用整身 <img>，不读像素。 */
-#stage[data-real-case] .ark-sp-sprite[data-slot="0"] {
-  width: 60%;
-  height: 100%;
-}
-
-#stage[data-real-case] .ark-sp-sprite[data-slot="0"] .ark-sp-sprite-img {
-  width: 100%;
-  height: auto;
-  max-width: none;
-  max-height: none;
 }
 
 /* ===== 右侧诊断抽屉（默认收起，不占舞台） ===== */

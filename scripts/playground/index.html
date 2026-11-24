@@ -21,9 +21,6 @@
         <span><kbd>Space</kbd> 推进对白</span>
         <span><kbd>R</kbd> 重置</span>
         <span class="pg-muted">零框架 · 不依赖 SillyTavern · 合成资源</span>
-        <button type="button" class="pg-button pg-button-primary" id="real-case-play">
-          真实案例：阿米娅 @ 切城
-        </button>
         <button
           type="button"
           class="pg-drawer-toggle"
@@ -38,6 +35,13 @@
 
     <main class="pg-layout">
       <aside class="pg-console" aria-label="控制台">
+        <div class="pg-real-actions">
+          <button type="button" class="pg-button pg-button-primary" id="real-solo-play">
+            真实单人：阿米娅 / 切城
+          </button>
+          <button type="button" class="pg-button" id="real-multi-play">真实多人同屏</button>
+        </div>
+        <pre class="pg-stats" id="real-stats">真实案例等待加载。</pre>
         <div class="pg-tabs" role="tablist">
           <button
             type="button"
@@ -107,85 +111,6 @@
         <div class="pg-stage-frame" id="stage-frame">
           <div class="stage-canvas" id="stage-canvas">
             <div id="stage" class="pg-stage"></div>
-            <div class="stage-hotzone" id="stage-hotzone" aria-hidden="true"></div>
-            <div class="vignette" aria-hidden="true"></div>
-
-            <header class="stage-top">
-              <nav class="stage-nav" aria-label="播放器功能">
-                <button
-                  type="button"
-                  class="stage-icon"
-                  data-icon="setting"
-                  title="设置"
-                  aria-label="设置"
-                ></button>
-                <button
-                  type="button"
-                  class="stage-icon"
-                  data-icon="history"
-                  title="历史"
-                  aria-label="历史"
-                ></button>
-                <button
-                  type="button"
-                  class="stage-icon"
-                  data-icon="hide"
-                  title="纯画面"
-                  aria-label="纯画面"
-                ></button>
-                <button
-                  type="button"
-                  class="stage-icon stage-icon-status"
-                  title="状态栏"
-                  aria-label="状态栏"
-                >
-                  <svg
-                    viewBox="0 0 48 48"
-                    fill="none"
-                    stroke="#fff"
-                    stroke-width="2.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="6" y="9" width="36" height="30" rx="4" />
-                    <path d="M6 18h36" />
-                    <path d="M13 26h10M13 32h16" />
-                    <path d="M32 24l3 3 6-6" />
-                  </svg>
-                </button>
-              </nav>
-
-              <div class="stage-actions">
-                <button type="button" class="stage-prev" id="stage-prev" disabled>上一句</button>
-                <button
-                  type="button"
-                  class="stage-auto"
-                  id="stage-auto"
-                  aria-pressed="false"
-                >
-                  自动 OFF
-                </button>
-                <button
-                  type="button"
-                  class="stage-skip"
-                  id="stage-skip"
-                  title="跳过"
-                  aria-label="跳过"
-                ></button>
-              </div>
-            </header>
-
-            <button
-              type="button"
-              class="caption"
-              id="stage-caption"
-              aria-label="推进对白"
-            >
-              <span class="speaker" id="stage-speaker" data-narrator=""></span>
-              <span class="text" id="stage-text"></span>
-              <span class="advance" aria-hidden="true"></span>
-            </button>
           </div>
         </div>
         <div class="pg-stage-bar">

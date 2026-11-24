@@ -3,6 +3,7 @@
  * 单条指令失败只沉淀为 warning，继续执行后续指令；不读取画布像素。
  */
 
+import type { GeometryTable } from '../core/data/geometry';
 import type { StageOp, StageScript } from '../core/ir/schema';
 import type { AssetLoader } from './asset-loader';
 import { AudioController } from './audio';
@@ -17,15 +18,27 @@ import {
 } from './sprites';
 import { createTransitions, type TransitionController } from './transitions';
 
+export interface DialogState {
+  readonly speaker: string | null;
+  readonly text: string;
+  readonly visible: boolean;
+  readonly done: boolean;
+}
+
+export type DialogMode = 'internal' | 'external';
+
 export interface StageRendererOptions {
   doc?: Document;
   container: HTMLElement;
   assetLoader: AssetLoader;
   spriteMeta?: SpriteMeta;
+  geometry?: GeometryTable;
   canvasFactory?: CanvasFactory;
   clock?: TimerClock;
   instant?: boolean;
   reducedMotion?: boolean;
+  onDialog?: (state: DialogState) => void;
+  dialogMode?: DialogMode;
 }
 
 export interface StageRenderResult {
@@ -68,6 +81,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     loader: assetLoader,
     ...(options.canvasFactory === undefined ? {} : { canvasFactory: options.canvasFactory }),
     ...(options.spriteMeta === undefined ? {} : { spriteMeta: options.spriteMeta }),
+    ...(options.geometry === undefined ? {} : { geometry: options.geometry }),
   });
 
   const cg = doc.createElement('div');
@@ -115,6 +129,32 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   let blockerListener: (() => void) | null = null;
   let dialogVariant: 'normal' | 'comm' | 'banner' = 'normal';
   let disposed = false;
+  const dialogMode: DialogMode = options.dialogMode ?? 'internal';
+  let dialogSpeaker: string | null = null;
+  let dialogTextValue = '';
+  let dialogVisible = false;
+  let dialogDone = false;
+
+  if (dialogMode === 'external') {
+    dialog.dataset.external = 'true';
+    comm.dataset.external = 'true';
+  }
+
+  function emitDialog(): void {
+    if (options.onDialog === undefined) {
+      return;
+    }
+    try {
+      options.onDialog({
+        speaker: dialogSpeaker,
+        text: dialogTextValue,
+        visible: dialogVisible,
+        done: dialogDone,
+      });
+    } catch {
+      // 外部皮肤异常不得中断演出。
+    }
+  }
 
   function schedule(callback: () => void, ms: number): void {
     const handle = clock.setTimeout(() => {
@@ -144,15 +184,21 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     }
   }
 
-  function setDialogText(speaker: string, text: string): void {
+  function setDialogText(speaker: string | null, text: string): void {
+    dialogSpeaker = speaker;
+    dialogTextValue = text;
+    dialogVisible = true;
+    dialogDone = true;
     const target = dialogVariant === 'comm' ? commText : dialogText;
     target.textContent = text;
     if (dialogVariant === 'comm') {
       comm.classList.add('ark-sp-visible');
+      emitDialog();
       return;
     }
-    dialogName.textContent = speaker;
+    dialogName.textContent = speaker ?? '';
     dialog.classList.add('ark-sp-visible');
+    emitDialog();
   }
 
   async function applyOp(op: StageOp, warnings: string[]): Promise<void> {
@@ -204,17 +250,20 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         return;
       }
       case 'text.narrate': {
-        setDialogText('', op.text);
+        setDialogText(null, op.text);
         return;
       }
       case 'ui.dialog': {
+        dialogVisible = op.visible;
         if (op.variant === 'banner') {
           root.classList.toggle('ark-sp-banner', op.visible);
+          emitDialog();
           return;
         }
         dialogVariant = op.variant;
         const target = op.variant === 'comm' ? comm : dialog;
         target.classList.toggle('ark-sp-visible', op.visible);
+        emitDialog();
         return;
       }
       case 'audio.bgm': {

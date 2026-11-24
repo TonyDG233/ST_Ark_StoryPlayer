@@ -58,12 +58,12 @@ describe('compileFromDsl', () => {
     });
   });
 
-  it('character 缺 slot 按出现顺序补 0、1', () => {
+  it('character 缺 slot 默认居中（slot 1）', () => {
     const result = compileFromDsl(makeCompileDsl());
 
     expect(result.script.ops[2]).toEqual({
       op: 'actor.enter',
-      slot: 0,
+      slot: 1,
       portraitId: 'char-b',
       expr: 'smile',
     });
@@ -265,12 +265,12 @@ describe('DSL_COMMAND_MAP', () => {
     }
   });
 
-  it('quality 分布：exact 15 / approx 4 / unsupported 28', () => {
+  it('quality 分布：exact 17 / approx 4 / unsupported 28', () => {
     const entries = Object.values(DSL_COMMAND_MAP);
     const count = (quality: string): number =>
       entries.filter((entry) => entry.quality === quality).length;
 
-    expect(count('exact')).toBe(15);
+    expect(count('exact')).toBe(17);
     expect(count('approx')).toBe(4);
     expect(count('unsupported')).toBe(28);
   });
@@ -289,5 +289,158 @@ describe('DSL_COMMAND_MAP', () => {
     expect(result.stats.mappedCount).toBe(0);
     expect(result.stats.unmappedCount).toBe(0);
     expect(result.script.ops).toHaveLength(approxEntries.length);
+  });
+});
+
+describe('charslot / focus / 位置参数', () => {
+  it('charslot 按 l/m/r 映射到 0/1/2', () => {
+    const left = compileFromDsl('[charslot(slot=l,name=char-a)]');
+    const middle = compileFromDsl('[charslot(slot=m,name=char-b)]');
+    const right = compileFromDsl('[charslot(slot=r,name=char-c)]');
+
+    expect(left.script.ops).toEqual([{ op: 'actor.enter', slot: 0, portraitId: 'char-a' }]);
+    expect(middle.script.ops).toEqual([{ op: 'actor.enter', slot: 1, portraitId: 'char-b' }]);
+    expect(right.script.ops).toEqual([{ op: 'actor.enter', slot: 2, portraitId: 'char-c' }]);
+    expect(left.stats.mappedCount).toBe(1);
+  });
+
+  it('charslot 数字槽位兼容', () => {
+    const result = compileFromDsl('[charslot(slot=2,name=char-c)]');
+    expect(result.script.ops).toEqual([{ op: 'actor.enter', slot: 2, portraitId: 'char-c' }]);
+  });
+
+  it('charslot 的 name+name2 发 l+r 两条 enter', () => {
+    const result = compileFromDsl('[charslot(name=char-a,name2=char-b)]');
+    expect(result.script.ops).toEqual([
+      { op: 'actor.enter', slot: 0, portraitId: 'char-a' },
+      { op: 'actor.enter', slot: 2, portraitId: 'char-b' },
+    ]);
+    expect(result.stats.mappedCount).toBe(2);
+  });
+
+  it('无 name 的 charslot 对 0..3 发 exit 清场', () => {
+    const result = compileFromDsl('[charslot()]');
+    expect(result.script.ops).toEqual([
+      { op: 'actor.exit', slot: 0 },
+      { op: 'actor.exit', slot: 1 },
+      { op: 'actor.exit', slot: 2 },
+      { op: 'actor.exit', slot: 3 },
+    ]);
+    expect(result.stats.mappedCount).toBe(4);
+  });
+
+  it('Character 的 name+name2 发 l+r 两条 enter', () => {
+    const result = compileFromDsl('[character(name=char-a,name2=char-b,expr=normal)]');
+    expect(result.script.ops).toEqual([
+      { op: 'actor.enter', slot: 0, portraitId: 'char-a', expr: 'normal' },
+      { op: 'actor.enter', slot: 2, portraitId: 'char-b', expr: 'normal' },
+    ]);
+  });
+
+  it('posto 优先于 posfrom，xpos/ypos 覆盖单轴，scale/power 写入缩放', () => {
+    const result = compileFromDsl(
+      '[character(name=char-a,posfrom="1,2",posto="3,4",xpos=5,scale=2)]',
+    );
+    expect(result.script.ops).toEqual([
+      { op: 'actor.enter', slot: 1, portraitId: 'char-a', x: 5, y: 4, scale: 2 },
+    ]);
+
+    const power = compileFromDsl('[character(name=char-a,power=1.5)]');
+    expect(power.script.ops).toEqual([
+      { op: 'actor.enter', slot: 1, portraitId: 'char-a', scale: 1.5 },
+    ]);
+  });
+
+  it('非法位置/缩放参数丢弃该指令并带行号 warning', () => {
+    const result = compileFromDsl(
+      '[character(name=char-a,scale=0)]\n[character(name=char-b,posto="x,y")]',
+    );
+    expect(result.script.ops).toEqual([]);
+    expect(result.warnings).toHaveLength(2);
+    expect(result.warnings[0]).toContain('第1行');
+    expect(result.warnings[1]).toContain('第2行');
+  });
+
+  it('focus 选择单槽并压暗其余；n 取消压暗', () => {
+    const result = compileFromDsl('[focus(focus=l)]\n[focus(focus=n)]');
+    expect(result.script.ops).toEqual([
+      { op: 'actor.focus', slots: [0], dimOthers: true },
+      { op: 'actor.focus', slots: [], dimOthers: false },
+    ]);
+    expect(result.stats.mappedCount).toBe(2);
+  });
+
+  it('focus=m/r 映射到 1/2', () => {
+    const middle = compileFromDsl('[focus(focus=m)]');
+    const right = compileFromDsl('[focus(focus=r)]');
+    expect(middle.script.ops).toEqual([{ op: 'actor.focus', slots: [1], dimOthers: true }]);
+    expect(right.script.ops).toEqual([{ op: 'actor.focus', slots: [2], dimOthers: true }]);
+  });
+
+  it('focus 非法目标丢弃并记 warning', () => {
+    const result = compileFromDsl('[focus(focus=z)]');
+    expect(result.script.ops).toEqual([]);
+    expect(result.warnings.some((warning) => warning.includes('focus'))).toBe(true);
+  });
+
+  it('focusout 仍为全压暗且不受 focus 影响', () => {
+    const result = compileFromDsl('[focusOut]');
+    expect(result.script.ops).toEqual([{ op: 'actor.focus', slots: [], dimOthers: true }]);
+  });
+
+  it('原版 Background(image=...) 也能映射背景', () => {
+    const result = compileFromDsl('[Background(image="bg_cher_1",screenadapt="coverall")]');
+    expect(result.script.ops).toEqual([{ op: 'stage.background', id: 'bg_cher_1' }]);
+    expect(result.stats.mappedCount).toBe(1);
+  });
+
+  it('[name="X"]对白正文 按行号编译为 text.say，且顺序与命令一致', () => {
+    const result = compileFromDsl(
+      '[Background(image="bg-1")]\n[charslot(slot="m",name="char-a")]\n[name="甲"]第一句。\n[name="甲"]第二句。',
+    );
+    expect(result.script.ops).toEqual([
+      { op: 'stage.background', id: 'bg-1' },
+      { op: 'actor.enter', slot: 1, portraitId: 'char-a' },
+      { op: 'text.say', speaker: '甲', text: '第一句。' },
+      { op: 'text.say', speaker: '甲', text: '第二句。' },
+    ]);
+    expect(result.stats.mappedCount).toBe(4);
+  });
+
+  it('无说话人的独立正文行编译为 text.narrate', () => {
+    const result = compileFromDsl('[Background(image="bg-1")]\n旁白一句。');
+    expect(result.script.ops).toEqual([
+      { op: 'stage.background', id: 'bg-1' },
+      { op: 'text.narrate', text: '旁白一句。' },
+    ]);
+  });
+
+  it('Character(name,name2,focus=2) 产出 l/r 两条 enter 后追加右侧 focus', () => {
+    const result = compileFromDsl(
+      '[Character(name="char_002_amiya_1#1",name2="char_010_chen_1#1",focus=2)]',
+    );
+    expect(result.script.ops).toEqual([
+      { op: 'actor.enter', slot: 0, portraitId: 'char_002_amiya_1#1' },
+      { op: 'actor.enter', slot: 2, portraitId: 'char_010_chen_1#1' },
+      { op: 'actor.focus', slots: [2], dimOthers: true },
+    ]);
+    expect(result.stats.mappedCount).toBe(3);
+  });
+
+  it('Character focus=-1 产出全压暗，focus=3 映射到中位 slot1', () => {
+    const all = compileFromDsl('[Character(name="char-a",focus=-1)]');
+    expect(all.script.ops).toEqual([
+      { op: 'actor.enter', slot: 1, portraitId: 'char-a' },
+      { op: 'actor.focus', slots: [], dimOthers: true },
+    ]);
+
+    const middle = compileFromDsl('[Character(name="char-a",focus=3)]');
+    expect(middle.script.ops).toEqual([
+      { op: 'actor.enter', slot: 1, portraitId: 'char-a' },
+      { op: 'actor.focus', slots: [1], dimOthers: true },
+    ]);
+
+    const left = compileFromDsl('[Character(name="char-a",focus=1)]');
+    expect(left.script.ops.at(-1)).toEqual({ op: 'actor.focus', slots: [0], dimOthers: true });
   });
 });

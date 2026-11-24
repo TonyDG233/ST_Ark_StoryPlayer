@@ -10,7 +10,7 @@ import {
   StageOpSchema,
   type StageScript,
 } from '../ir/schema';
-import { type DslCommand, parseAvgDsl } from '../story/parse-story';
+import { type DslCommand, type DslDialogue, parseAvgDsl } from '../story/parse-story';
 
 export interface DslCompileStats {
   mappedCount: number;
@@ -29,13 +29,13 @@ type DslArgs = Record<string, string | number | boolean>;
 
 type MapOutcome =
   | { kind: 'op'; op: StageOp; mapped: 'mapped' | 'approx' }
+  | { kind: 'ops'; ops: StageOp[]; mapped: 'mapped' | 'approx' }
   | { kind: 'none' }
   | { kind: 'unmapped'; name: string }
   | { kind: 'invalid'; reason: string };
 
 interface CompileContext {
   speaker: string | null;
-  autoSlot: number;
 }
 
 export interface DslCommandMapping {
@@ -55,6 +55,7 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   background: { primitive: 'background', ir: 'stage.background', quality: 'exact' },
   character: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   char: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
+  charslot: { primitive: 'character-slot', ir: 'actor.enter', quality: 'exact' },
   characteraction: { primitive: 'character-pose', ir: 'actor.pose', quality: 'exact' },
   characterexit: { primitive: 'character-exit', ir: 'actor.exit', quality: 'exact' },
   exit: { primitive: 'character-exit', ir: 'actor.exit', quality: 'exact' },
@@ -70,6 +71,7 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   blackstart: { primitive: 'screen-fade', ir: 'screen.fade', quality: 'approx' },
   blackend: { primitive: 'screen-fade', ir: 'screen.fade', quality: 'approx' },
   flash: { primitive: 'screen-flash', ir: 'screen.flash', quality: 'approx' },
+  focus: { primitive: 'actor-focus', ir: 'actor.focus', quality: 'exact' },
   focusout: { primitive: 'actor-focus', ir: 'actor.focus', quality: 'approx' },
   name: { primitive: 'speaker-context', ir: null, quality: 'unsupported' },
   image: { primitive: 'cg-image', ir: null, quality: 'unsupported' },
@@ -160,10 +162,111 @@ function toSlot(value: number | undefined): 0 | 1 | 2 | 3 | undefined {
   return undefined;
 }
 
-function nextAutoSlot(context: CompileContext): 0 | 1 | 2 | 3 {
-  const slot = toSlot(context.autoSlot % 4);
-  context.autoSlot += 1;
-  return slot ?? 0;
+const SLOT_LETTERS: Readonly<Record<string, 0 | 1 | 2 | 3>> = {
+  l: 0,
+  m: 1,
+  r: 2,
+  c: 3,
+};
+
+/** 站位标记：l/m/r/c 或 0..3；非法返回 undefined。 */
+function slotFromToken(raw: unknown): 0 | 1 | 2 | 3 | undefined {
+  if (typeof raw === 'string') {
+    const letter = SLOT_LETTERS[raw.trim().toLowerCase()];
+    if (letter !== undefined) {
+      return letter;
+    }
+  }
+  return toSlot(asFiniteNumber(raw));
+}
+
+interface Placement {
+  readonly x?: number;
+  readonly y?: number;
+  readonly scale?: number;
+}
+
+function parsePair(raw: unknown): { x: number; y: number } | undefined {
+  if (typeof raw !== 'string') {
+    return undefined;
+  }
+  const parts = raw.split(',');
+  if (parts.length !== 2) {
+    return undefined;
+  }
+  const x = asFiniteNumber(parts[0]);
+  const y = asFiniteNumber(parts[1]);
+  if (x === undefined || y === undefined) {
+    return undefined;
+  }
+  return { x, y };
+}
+
+/** 位置参数：posto 优先于 posfrom；xpos/ypos 覆盖单轴；scale/power 要求 >0。 */
+function readPlacement(args: DslArgs): Placement | 'invalid' {
+  let x: number | undefined;
+  let y: number | undefined;
+  const posto = pickArg(args, ['posto']);
+  const posfrom = pickArg(args, ['posfrom']);
+  const rawPair = posto !== undefined ? posto : posfrom;
+  if (rawPair !== undefined) {
+    const pair = parsePair(rawPair);
+    if (pair === undefined) {
+      return 'invalid';
+    }
+    x = pair.x;
+    y = pair.y;
+  }
+
+  const rawX = pickArg(args, ['xpos']);
+  if (rawX !== undefined) {
+    const parsed = asFiniteNumber(rawX);
+    if (parsed === undefined) {
+      return 'invalid';
+    }
+    x = parsed;
+  }
+  const rawY = pickArg(args, ['ypos']);
+  if (rawY !== undefined) {
+    const parsed = asFiniteNumber(rawY);
+    if (parsed === undefined) {
+      return 'invalid';
+    }
+    y = parsed;
+  }
+
+  const rawScale = pickArg(args, ['scale', 'power']);
+  let scale: number | undefined;
+  if (rawScale !== undefined) {
+    const parsed = asFiniteNumber(rawScale);
+    if (parsed === undefined || parsed <= 0) {
+      return 'invalid';
+    }
+    scale = parsed;
+  }
+
+  return {
+    ...(x === undefined ? {} : { x }),
+    ...(y === undefined ? {} : { y }),
+    ...(scale === undefined ? {} : { scale }),
+  };
+}
+
+function makeEnter(
+  slot: 0 | 1 | 2 | 3,
+  portraitId: string,
+  expr: string | undefined,
+  placement: Placement,
+): StageOp {
+  return {
+    op: 'actor.enter',
+    slot,
+    portraitId,
+    ...(expr === undefined ? {} : { expr }),
+    ...(placement.x === undefined ? {} : { x: placement.x }),
+    ...(placement.y === undefined ? {} : { y: placement.y }),
+    ...(placement.scale === undefined ? {} : { scale: placement.scale }),
+  };
 }
 
 /** 缺省返回 undefined；出现但非法返回 'invalid'。 */
@@ -184,7 +287,7 @@ function requiredNonNegative(raw: unknown): number | 'invalid' {
 }
 
 function mapBackground(cmd: DslCommand, args: DslArgs): MapOutcome {
-  const id = firstString(args, ['id', 'background', 'name', 'bg']) ?? cmd.positional[0];
+  const id = firstString(args, ['id', 'background', 'name', 'bg', 'image']) ?? cmd.positional[0];
   if (id === undefined) {
     return { kind: 'invalid', reason: 'background 缺少 id' };
   }
@@ -197,33 +300,106 @@ function mapBackground(cmd: DslCommand, args: DslArgs): MapOutcome {
   return { kind: 'op', op, mapped: 'mapped' };
 }
 
-function mapCharacter(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOutcome {
+function mapCharacter(cmd: DslCommand, args: DslArgs): MapOutcome {
   const portraitId =
     firstString(args, ['portraitid', 'portrait', 'name', 'id']) ?? cmd.positional[0];
   if (portraitId === undefined) {
     return { kind: 'invalid', reason: 'character 缺少 portraitId' };
-  }
-  const rawSlot = pickArg(args, ['slot']);
-  let slot: 0 | 1 | 2 | 3;
-  if (rawSlot === undefined) {
-    slot = nextAutoSlot(context);
-  } else {
-    const resolved = toSlot(asFiniteNumber(rawSlot));
-    if (resolved === undefined) {
-      return { kind: 'invalid', reason: 'character.slot 越界（应为 0..3）' };
-    }
-    slot = resolved;
   }
   const rawExpr = pickArg(args, ['expr']);
   if (rawExpr !== undefined && asNonEmptyString(rawExpr) === undefined) {
     return { kind: 'invalid', reason: 'character.expr 非法（应为非空字符串）' };
   }
   const expr = asNonEmptyString(rawExpr);
-  const op: StageOp =
-    expr === undefined
-      ? { op: 'actor.enter', slot, portraitId }
-      : { op: 'actor.enter', slot, portraitId, expr };
-  return { kind: 'op', op, mapped: 'mapped' };
+  const placement = readPlacement(args);
+  if (placement === 'invalid') {
+    return { kind: 'invalid', reason: 'character 位置/缩放参数非法' };
+  }
+
+  const rawFocus = pickArg(args, ['focus']);
+  let focusOp: StageOp | null = null;
+  if (rawFocus !== undefined) {
+    const focusValue = asFiniteNumber(rawFocus);
+    const focusSlot =
+      focusValue === 1 ? 0 : focusValue === 2 ? 2 : focusValue === 3 ? 1 : undefined;
+    if (focusValue === -1) {
+      focusOp = { op: 'actor.focus', slots: [], dimOthers: true };
+    } else if (focusSlot !== undefined) {
+      focusOp = { op: 'actor.focus', slots: [focusSlot], dimOthers: true };
+    } else {
+      return { kind: 'invalid', reason: 'character.focus 非法（应为 1/2/3/-1）' };
+    }
+  }
+
+  const name2 = firstString(args, ['name2']);
+  if (name2 !== undefined) {
+    const ops: StageOp[] = [
+      makeEnter(0, portraitId, expr, placement),
+      makeEnter(2, name2, expr, placement),
+    ];
+    if (focusOp !== null) {
+      ops.push(focusOp);
+    }
+    return { kind: 'ops', ops, mapped: 'mapped' };
+  }
+
+  const rawSlot = pickArg(args, ['slot']);
+  let slot: 0 | 1 | 2 | 3;
+  if (rawSlot === undefined) {
+    slot = 1;
+  } else {
+    const resolved = slotFromToken(rawSlot);
+    if (resolved === undefined) {
+      return { kind: 'invalid', reason: 'character.slot 越界（应为 0..3 或 l/m/r）' };
+    }
+    slot = resolved;
+  }
+  const enter = makeEnter(slot, portraitId, expr, placement);
+  if (focusOp !== null) {
+    return { kind: 'ops', ops: [enter, focusOp], mapped: 'mapped' };
+  }
+  return { kind: 'op', op: enter, mapped: 'mapped' };
+}
+
+function mapCharSlot(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const name = firstString(args, ['name']) ?? cmd.positional[0];
+  const name2 = firstString(args, ['name2']);
+  const placement = readPlacement(args);
+  if (placement === 'invalid') {
+    return { kind: 'invalid', reason: 'charslot 位置/缩放参数非法' };
+  }
+
+  if (name === undefined && name2 === undefined) {
+    return {
+      kind: 'ops',
+      ops: [0, 1, 2, 3].map((slot) => ({ op: 'actor.exit', slot }) as StageOp),
+      mapped: 'mapped',
+    };
+  }
+  if (name !== undefined && name2 !== undefined) {
+    return {
+      kind: 'ops',
+      ops: [makeEnter(0, name, undefined, placement), makeEnter(2, name2, undefined, placement)],
+      mapped: 'mapped',
+    };
+  }
+
+  const rawSlot = pickArg(args, ['slot']);
+  let slot: 0 | 1 | 2 | 3;
+  if (rawSlot === undefined) {
+    slot = name === undefined ? 2 : 1;
+  } else {
+    const resolved = slotFromToken(rawSlot);
+    if (resolved === undefined) {
+      return { kind: 'invalid', reason: 'charslot.slot 越界（应为 0..3 或 l/m/r）' };
+    }
+    slot = resolved;
+  }
+  const portraitId = name ?? name2;
+  if (portraitId === undefined) {
+    return { kind: 'invalid', reason: 'charslot 缺少 name' };
+  }
+  return { kind: 'op', op: makeEnter(slot, portraitId, undefined, placement), mapped: 'mapped' };
 }
 
 function mapCharacterAction(args: DslArgs): MapOutcome {
@@ -411,6 +587,25 @@ function mapBlack(direction: 'in' | 'out'): MapOutcome {
   };
 }
 
+function mapFocus(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const raw = pickArg(args, ['focus', 'slot', 'target']) ?? cmd.positional[0];
+  if (raw === undefined) {
+    return { kind: 'invalid', reason: 'focus 缺少目标（l/m/r/n）' };
+  }
+  if (typeof raw === 'string' && raw.trim().toLowerCase() === 'n') {
+    return { kind: 'op', op: { op: 'actor.focus', slots: [], dimOthers: false }, mapped: 'mapped' };
+  }
+  const slot = slotFromToken(raw);
+  if (slot === undefined) {
+    return { kind: 'invalid', reason: 'focus 目标非法（应为 l/m/r/n 或 0..3）' };
+  }
+  return {
+    kind: 'op',
+    op: { op: 'actor.focus', slots: [slot], dimOthers: true },
+    mapped: 'mapped',
+  };
+}
+
 function mapFocusOut(): MapOutcome {
   return { kind: 'op', op: { op: 'actor.focus', slots: [], dimOthers: true }, mapped: 'mapped' };
 }
@@ -420,10 +615,10 @@ type OpBuilder = (cmd: DslCommand, args: DslArgs, context: CompileContext) => Ma
 /** IR op → 参数构造器；`quality` 由映射表统一决定，这里只负责把参数收窄。 */
 const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'stage.background': (cmd, args) => mapBackground(cmd, args),
-  'actor.enter': (cmd, args, context) => mapCharacter(cmd, args, context),
+  'actor.enter': (cmd, args) => mapCharacter(cmd, args),
   'actor.pose': (_cmd, args) => mapCharacterAction(args),
   'actor.exit': (_cmd, args) => mapExit(args),
-  'actor.focus': () => mapFocusOut(),
+  'actor.focus': (cmd, args) => (cmd.name === 'focus' ? mapFocus(cmd, args) : mapFocusOut()),
   'camera.shake': (_cmd, args) => mapCameraShake(args),
   'camera.zoom': (_cmd, args) => mapCameraZoom(args),
   'screen.fade': (cmd) => mapBlack(cmd.name === 'blackstart' ? 'out' : 'in'),
@@ -446,6 +641,9 @@ function mapCommand(cmd: DslCommand, context: CompileContext): MapOutcome {
     }
     context.speaker = speaker;
     return { kind: 'none' };
+  }
+  if (cmd.name === 'charslot') {
+    return mapCharSlot(cmd, args);
   }
   const mapping = DSL_COMMAND_MAP[cmd.name];
   if (mapping === undefined || mapping.ir === null) {
@@ -484,9 +682,64 @@ export function compileFromDsl(text: string): DslCompileResult {
     unmappedOps: [],
   };
   const seenUnmapped = new Set<string>();
-  const context: CompileContext = { speaker: null, autoSlot: 0 };
+  const context: CompileContext = { speaker: null };
 
-  for (const cmd of parsed.commands) {
+  /**
+   * 原版 `[name="阿米娅"]对白正文` 的正文落在 parsed.dialogue 而不是 commands。
+   * 按行号把命令与对白合并处理，保证「先切背景/立绘、再出对白」的舞台顺序。
+   */
+  type CompileEvent =
+    | { readonly kind: 'command'; readonly line: number; readonly command: DslCommand }
+    | { readonly kind: 'dialogue'; readonly line: number; readonly dialogue: DslDialogue };
+
+  const events: CompileEvent[] = [
+    ...parsed.commands.map<CompileEvent>((command) => ({
+      kind: 'command',
+      line: command.line,
+      command,
+    })),
+    ...parsed.dialogue.map<CompileEvent>((dialogue) => ({
+      kind: 'dialogue',
+      line: dialogue.line,
+      dialogue,
+    })),
+  ];
+  events.sort((left, right) => {
+    if (left.line !== right.line) {
+      return left.line - right.line;
+    }
+    return left.kind === right.kind ? 0 : left.kind === 'command' ? -1 : 1;
+  });
+
+  const textLines = new Set<number>();
+
+  function emitOp(op: StageOp, line: number, quality: 'mapped' | 'approx'): void {
+    if (!validateOp(op, line, warnings)) {
+      return;
+    }
+    ops.push(op);
+    if (quality === 'approx') {
+      stats.approxCount += 1;
+    } else {
+      stats.mappedCount += 1;
+    }
+  }
+
+  for (const event of events) {
+    if (event.kind === 'dialogue') {
+      if (textLines.has(event.line)) {
+        continue;
+      }
+      const speaker = event.dialogue.speaker;
+      const op: StageOp =
+        speaker === null
+          ? { op: 'text.narrate', text: event.dialogue.text }
+          : { op: 'text.say', speaker, text: event.dialogue.text };
+      emitOp(op, event.line, 'mapped');
+      continue;
+    }
+
+    const cmd = event.command;
     const outcome = mapCommand(cmd, context);
     switch (outcome.kind) {
       case 'none':
@@ -502,13 +755,14 @@ export function compileFromDsl(text: string): DslCompileResult {
         warnings.push(`第${cmd.line}行：${outcome.reason}`);
         break;
       case 'op':
-        if (validateOp(outcome.op, cmd.line, warnings)) {
-          ops.push(outcome.op);
-          if (outcome.mapped === 'approx') {
-            stats.approxCount += 1;
-          } else {
-            stats.mappedCount += 1;
-          }
+        if (outcome.op.op === 'text.say' || outcome.op.op === 'text.narrate') {
+          textLines.add(cmd.line);
+        }
+        emitOp(outcome.op, cmd.line, outcome.mapped);
+        break;
+      case 'ops':
+        for (const op of outcome.ops) {
+          emitOp(op, cmd.line, outcome.mapped);
         }
         break;
       default: {

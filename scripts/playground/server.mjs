@@ -17,7 +17,34 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const PLAYGROUND_DIR = path.join(ROOT_DIR, 'scripts', 'playground');
 const ENTRY_FILE = path.join(PLAYGROUND_DIR, 'main.ts');
 const INDEX_FILE = path.join(PLAYGROUND_DIR, 'index.html');
+const DATA_ROOT = path.join(ROOT_DIR, 'data');
 const REF_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
+const STORY_ROOT = path.join(REF_ROOT, '1_stories', 'activities');
+const ASSET_INDEX_FILE = path.join(ROOT_DIR, 'reference', 'tagging_work', 'asset_paths.json');
+const BACKGROUNDS_INDEX_FILE = path.join(
+  ROOT_DIR,
+  'reference',
+  'tagging_work',
+  'index',
+  'backgrounds.json',
+);
+
+/**
+ * 真实案例只读来源：逐字取 reference/game_assets 内的原版剧本行。
+ * solo 非连续（背景 476 + 阿米娅 453/454）；multi 取 179/163/183/173/164 的关键行。
+ */
+const REAL_SCENES = {
+  solo: {
+    file: 'level_act25side_09_end.txt',
+    lines: [476, 453, 454],
+    note: '非连续：背景 476 + 阿米娅 #3 入场 453 + 对白 454，逐字取自原文件',
+  },
+  multi: {
+    file: 'level_act6d5_st03.txt',
+    lines: [179, 163, 183, 173, 164],
+    note: '非连续：背景 179 + 阿米娅/陈 163/173（focus=2）+ 年 183 + 陈对白 164，逐字取自原文件',
+  },
+};
 const UI_ROOT = path.join(
   ROOT_DIR,
   'reference',
@@ -371,6 +398,137 @@ async function serveReal(response, pathname) {
   await serveUnderPrefix(response, pathname, '/real/', REF_ROOT);
 }
 
+/** /data/* 只读映射仓库 data/；路径规范化由 serveUnderPrefix 负责防穿越。 */
+async function serveData(response, pathname) {
+  await serveUnderPrefix(response, pathname, '/data/', DATA_ROOT);
+}
+
+function encodeRealPath(relative) {
+  return `/real/${relative
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/')}`;
+}
+
+async function fileExists(relative) {
+  try {
+    return (await stat(path.join(REF_ROOT, relative))).isFile();
+  } catch {
+    return false;
+  }
+}
+
+let assetIndexCache = null;
+let backgroundsCache = null;
+
+async function readJsonFile(file) {
+  try {
+    return JSON.parse(await readFile(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/** basename 索引缺失时用真实素材案例重建一次（与 /api/real/case 共用缓存）。 */
+async function loadAssetIndex() {
+  if (assetIndexCache !== null) {
+    return assetIndexCache;
+  }
+  let index = await readJsonFile(ASSET_INDEX_FILE);
+  if (index === null || typeof index !== 'object' || Object.keys(index).length === 0) {
+    await resolveRealCase().catch(() => null);
+    index = await readJsonFile(ASSET_INDEX_FILE);
+  }
+  if (index === null || typeof index !== 'object') {
+    return {};
+  }
+  assetIndexCache = index;
+  return index;
+}
+
+async function loadBackgrounds() {
+  if (backgroundsCache !== null) {
+    return backgroundsCache;
+  }
+  const doc = await readJsonFile(BACKGROUNDS_INDEX_FILE);
+  const list = Array.isArray(doc?.backgrounds) ? doc.backgrounds : [];
+  const map = new Map();
+  for (const entry of list) {
+    if (typeof entry?.id === 'string' && typeof entry?.path === 'string') {
+      map.set(entry.id, entry.path);
+    }
+  }
+  backgroundsCache = map;
+  return map;
+}
+
+/** T_xxx / T_xxx[alpha] 走 basename 索引；背景 id 走 backgrounds.json；一律返回 /real/*。 */
+async function resolveRealId(id) {
+  const backgrounds = await loadBackgrounds();
+  const byBackground = backgrounds.get(id);
+  if (typeof byBackground === 'string' && (await fileExists(byBackground))) {
+    return encodeRealPath(byBackground);
+  }
+
+  const index = await loadAssetIndex();
+  const key = id.toLowerCase();
+  const candidates = index[key];
+  if (!Array.isArray(candidates)) {
+    return null;
+  }
+  for (const relative of candidates) {
+    if (typeof relative === 'string' && (await fileExists(relative))) {
+      return encodeRealPath(relative);
+    }
+  }
+  return null;
+}
+
+async function resolveRealIds(ids) {
+  const resolved = {};
+  for (const id of ids) {
+    if (typeof id !== 'string' || id.trim().length === 0) {
+      continue;
+    }
+    resolved[id] = await resolveRealId(id);
+  }
+  return resolved;
+}
+
+async function resolveRealScene(mode) {
+  const spec = REAL_SCENES[mode];
+  if (spec === undefined) {
+    return null;
+  }
+  let text;
+  try {
+    text = await readFile(path.join(STORY_ROOT, spec.file), 'utf8');
+  } catch {
+    return null;
+  }
+  const lines = text.split(/\r?\n/);
+  const selected = [];
+  for (const lineNumber of spec.lines) {
+    const line = lines[lineNumber - 1];
+    if (typeof line !== 'string' || !line.trimStart().startsWith('[')) {
+      return null;
+    }
+    selected.push(line);
+  }
+  const contiguous = spec.lines.every(
+    (lineNumber, index) => index === 0 || lineNumber === spec.lines[index - 1] + 1,
+  );
+  return {
+    dsl: selected.join('\n'),
+    provenance: {
+      file: `reference/game_assets/1_stories/activities/${spec.file}`,
+      lines: [...spec.lines],
+      note: spec.note,
+      nonContiguous: !contiguous,
+    },
+  };
+}
+
 async function serveUi(response, pathname) {
   let relative;
   try {
@@ -437,9 +595,11 @@ function createHandler(getVersion) {
       return;
     }
 
+    let requestUrl;
     let pathname;
     try {
-      pathname = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
+      requestUrl = new URL(request.url ?? '/', 'http://127.0.0.1');
+      pathname = requestUrl.pathname;
     } catch {
       send(response, 400, 'text/plain; charset=utf-8', 'bad request');
       return;
@@ -502,6 +662,47 @@ function createHandler(getVersion) {
 
       if (pathname.startsWith('/ui/')) {
         await serveUi(response, pathname);
+        return;
+      }
+
+      if (pathname.startsWith('/data/')) {
+        await serveData(response, pathname);
+        return;
+      }
+
+      if (pathname === '/api/real/scene') {
+        const mode = requestUrl.searchParams.get('mode') ?? 'solo';
+        if (mode !== 'solo' && mode !== 'multi') {
+          send(
+            response,
+            400,
+            'application/json; charset=utf-8',
+            JSON.stringify({ error: 'mode 必须是 solo 或 multi' }),
+          );
+          return;
+        }
+        const payload = await resolveRealScene(mode);
+        if (payload === null) {
+          send(
+            response,
+            404,
+            'application/json; charset=utf-8',
+            JSON.stringify({ error: `real scene unresolved: ${mode}` }),
+          );
+          return;
+        }
+        send(response, 200, 'application/json; charset=utf-8', JSON.stringify(payload));
+        return;
+      }
+
+      if (pathname === '/api/real/resolve') {
+        const raw = requestUrl.searchParams.get('ids') ?? '';
+        const ids = raw
+          .split(',')
+          .map((id) => id.trim())
+          .filter((id) => id.length > 0);
+        const resolved = await resolveRealIds(ids);
+        send(response, 200, 'application/json; charset=utf-8', JSON.stringify(resolved));
         return;
       }
 

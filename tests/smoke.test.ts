@@ -1,9 +1,9 @@
 import { Window } from 'happy-dom';
 import { describe, expect, it } from 'vitest';
+import { mountStage } from '../src/app/mount';
 import { normalizeCard } from '../src/core/card/normalize-card';
 import { bootstrap, VERSION } from '../src/index';
 import { ARK_PLAYER_ROOT_ID } from '../src/types/domain';
-import { mountStage } from '../src/ui/mount';
 
 describe('smoke', () => {
   it('VERSION 形如 semver', () => {
@@ -34,6 +34,21 @@ describe('mountStage (happy-dom)', () => {
     expect(root.className).toBe('ark-player');
     expect(root.hidden).toBe(true);
     expect(root.dataset.arkVersion).toBe(VERSION);
+
+    const frame = root.querySelector<HTMLElement>('.ark-sp-frame');
+    expect(frame).not.toBeNull();
+    expect(frame?.style.width).toBe('1280px');
+    expect(frame?.style.height).toBe('720px');
+
+    const skin = root.querySelector<HTMLElement>('.ark-sp-skin');
+    expect(skin).not.toBeNull();
+    expect(skin?.hidden).toBe(true);
+    expect(skin?.querySelector('.ark-sp-hud')).not.toBeNull();
+    expect(skin?.querySelector('.ark-sp-caption')).not.toBeNull();
+    expect(skin?.querySelectorAll('.ark-sp-hud-btn')).toHaveLength(3);
+    expect(skin?.querySelector('.ark-sp-prev')?.textContent).toBe('上一句');
+    expect(skin?.querySelector('.ark-sp-auto')?.textContent).toBe('自动');
+    expect(skin?.querySelector('.ark-sp-skip')?.textContent).toBe('跳过');
 
     const again = mountStage(doc);
     expect(again).toBe(root);

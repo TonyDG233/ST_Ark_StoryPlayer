@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GeometryTable } from '../../src/core/data/geometry';
 import { AssetLoader } from '../../src/ui/asset-loader';
 import {
   type CanvasFactory,
@@ -40,10 +41,12 @@ function createLoader(map: Record<string, string | null>): AssetLoader {
 interface DrawRecorder {
   readonly factory: CanvasFactory;
   readonly calls: unknown[][];
+  readonly composite: string[];
 }
 
 function createCanvasRecorder(): DrawRecorder {
   const calls: unknown[][] = [];
+  const composite: string[] = [];
   const factory: CanvasFactory = {
     create(width, height) {
       const canvas = document.createElement('canvas');
@@ -51,6 +54,9 @@ function createCanvasRecorder(): DrawRecorder {
       canvas.height = height;
       const context: SpriteCanvasContext = {
         clearRect: vi.fn(),
+        setCompositeOperation: (value) => {
+          composite.push(value);
+        },
         drawImage: ((...args: unknown[]) => {
           calls.push(args);
         }) as SpriteCanvasContext['drawImage'],
@@ -58,7 +64,7 @@ function createCanvasRecorder(): DrawRecorder {
       return { canvas, context };
     },
   };
-  return { factory, calls };
+  return { factory, calls, composite };
 }
 
 function slotElement(layer: SpriteLayer, slot: number): Element | null {
@@ -294,6 +300,138 @@ describe('SpriteLayer', () => {
     expect(result.level).toBe('full');
     expect(layer.getSlots()[0]?.expr).toBe('smile');
     expect(recorder.calls).toHaveLength(2);
+  });
+
+  it('geometry + alphaTex：加载 T_ 底图与蒙版，canvas 用 destination-in 合成', async () => {
+    const recorder = createCanvasRecorder();
+    const geometry: GeometryTable = {
+      hero: {
+        size: { x: 1090, y: 1090 },
+        pos: { x: 0, y: 203 },
+        sprites: [{ name: 'hero', alpha: 'hero[alpha]' }],
+      },
+    };
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({
+        T_hero: 'https://cdn.test/T_hero.png',
+        'T_hero[alpha]': 'https://cdn.test/T_hero_alpha.png',
+      }),
+      canvasFactory: recorder.factory,
+      geometry,
+    });
+
+    const result = await layer.apply([{ op: 'actor.enter', slot: 0, portraitId: 'hero' }]);
+
+    expect(result.level).toBe('full');
+    expect(recorder.calls).toHaveLength(2);
+    expect(recorder.calls[0]?.slice(1)).toEqual([0, 0, 1090, 1090]);
+    expect(recorder.calls[1]?.slice(1)).toEqual([0, 0, 1090, 1090]);
+    expect(recorder.composite).toContain('destination-in');
+    const canvas = slotElement(layer, 0)?.querySelector<HTMLCanvasElement>('canvas');
+    expect(canvas).not.toBeNull();
+    expect(canvas?.style.getPropertyValue('mask-mode')).toBe('luminance');
+    expect(canvas?.style.getPropertyValue('mask-image')).toContain('T_hero_alpha.png');
+  });
+
+  it('阿米娅 #3 解析为 char_002_amiya_3 并合成对应 alpha', async () => {
+    const recorder = createCanvasRecorder();
+    const geometry: GeometryTable = {
+      char_002_amiya_1: {
+        size: { x: 1090, y: 1090 },
+        pos: { x: 0, y: 203 },
+        sprites: [
+          { name: 'char_002_amiya_1', alpha: 'char_002_amiya_1[alpha]' },
+          { name: 'char_002_amiya_3', alpha: 'char_002_amiya_3[alpha]' },
+        ],
+      },
+    };
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({
+        T_char_002_amiya_3: 'https://cdn.test/T_char_002_amiya_3.png',
+        'T_char_002_amiya_3[alpha]': 'https://cdn.test/T_char_002_amiya_3_alpha.png',
+      }),
+      canvasFactory: recorder.factory,
+      geometry,
+    });
+
+    const result = await layer.apply([
+      { op: 'actor.enter', slot: 1, portraitId: 'char_002_amiya_1#3' },
+    ]);
+
+    expect(result.level).toBe('full');
+    expect(recorder.calls).toHaveLength(2);
+    expect(recorder.composite).toContain('destination-in');
+  });
+
+  it('alpha 蒙版加载失败时回退整身图并记警告', async () => {
+    const recorder = createCanvasRecorder();
+    const geometry: GeometryTable = {
+      hero: {
+        size: { x: 900, y: 900 },
+        pos: { x: 0, y: 180 },
+        sprites: [{ name: 'hero', alpha: 'hero[alpha]' }],
+      },
+    };
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({ T_hero: 'https://cdn.test/T_hero.png' }),
+      canvasFactory: recorder.factory,
+      geometry,
+    });
+
+    const result = await layer.apply([{ op: 'actor.enter', slot: 0, portraitId: 'hero' }]);
+
+    expect(result.level).toBe('partial');
+    expect(result.warnings.some((warning) => warning.includes('alpha 蒙版加载失败'))).toBe(true);
+    expect(recorder.calls).toHaveLength(0);
+    expect(slotElement(layer, 0)?.querySelector('img')).not.toBeNull();
+  });
+
+  it('geometry 驱动内联站位：按原始公式写入四边与 zIndex', async () => {
+    const geometry: GeometryTable = {
+      hero: {
+        size: { x: 1090, y: 1090 },
+        pos: { x: 0, y: 203 },
+        sprites: [{ name: 'hero', alpha: null }],
+      },
+    };
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({ T_hero: 'https://cdn.test/T_hero.png' }),
+      geometry,
+    });
+
+    await layer.apply([{ op: 'actor.enter', slot: 1, portraitId: 'hero', x: 10, y: 20, scale: 1 }]);
+
+    const element = slotElement(layer, 1) as HTMLElement | null;
+    expect(element?.style.left).toBe('105px');
+    expect(element?.style.top).toBe('-8px');
+    expect(element?.style.width).toBe('1090px');
+    expect(element?.style.height).toBe('1090px');
+    expect(element?.style.zIndex).toBe('2');
+    expect(element?.style.transformOrigin).toBe('bottom center');
+  });
+
+  it('焦点置顶并压暗其余槽位', async () => {
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({
+        a: 'https://cdn.test/a.png',
+        b: 'https://cdn.test/b.png',
+      }),
+    });
+
+    await layer.apply([
+      { op: 'actor.enter', slot: 0, portraitId: 'a' },
+      { op: 'actor.enter', slot: 1, portraitId: 'b' },
+      { op: 'actor.focus', slots: [1], dimOthers: true },
+    ]);
+
+    const focused = slotElement(layer, 1) as HTMLElement | null;
+    expect(focused?.style.zIndex).toBe('1001');
+    expect(slotElement(layer, 0)?.classList.contains('ark-sp-dim')).toBe(true);
   });
 
   it('源码扫描：UI 层不包含画布像素读回 API', () => {

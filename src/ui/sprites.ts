@@ -1,10 +1,13 @@
 /**
  * 四槽位立绘层：IR 驱动的进入/换姿/退出/聚焦。
- * 合成只在可见 canvas 上 drawImage，不读取画布像素；任何异常降级为警告。
+ * 立绘可走「RGB 底图 + alphaTex 蒙版」的 canvas 合成；合成只在可见 canvas 上
+ * drawImage，不读取画布像素；任何异常降级为警告。
  */
 
+import type { CharacterGeometry, GeometryTable } from '../core/data/geometry';
 import type { StageOp } from '../core/ir/schema';
 import type { AssetLoader } from './asset-loader';
+import { computeActorBox, findCharacterGeometry, resolveSpriteKey, SLOT_POS } from './stage-layout';
 
 export type SlotIndex = 0 | 1 | 2 | 3;
 
@@ -30,6 +33,7 @@ export type SpriteMeta = Readonly<Record<string, SpriteMetaEntry>>;
 
 export interface SpriteCanvasContext {
   clearRect(x: number, y: number, width: number, height: number): void;
+  setCompositeOperation(value: string): void;
   drawImage(image: CanvasImageSource, dx: number, dy: number, dw: number, dh: number): void;
   drawImage(
     image: CanvasImageSource,
@@ -58,6 +62,7 @@ export interface SpriteLayerOptions {
   loader: AssetLoader;
   canvasFactory?: CanvasFactory;
   spriteMeta?: SpriteMeta;
+  geometry?: GeometryTable;
 }
 
 export interface SpriteApplyResult {
@@ -83,6 +88,10 @@ export interface SpriteLayer {
 }
 
 const SLOT_INDICES: readonly SlotIndex[] = [0, 1, 2, 3];
+const FALLBACK_GEOMETRY: Pick<CharacterGeometry, 'size' | 'pos'> = {
+  size: { x: 1024, y: 1024 },
+  pos: { x: 0, y: 0 },
+};
 const LEVEL_RANK: Readonly<Record<SpriteLevel, number>> = {
   full: 4,
   partial: 3,
@@ -98,6 +107,9 @@ interface SlotState {
   level: SpriteLevel;
   focused: boolean;
   dimmed: boolean;
+  x: number;
+  y: number;
+  scale: number;
   token: number;
 }
 
@@ -114,6 +126,9 @@ function createDefaultCanvasFactory(doc: Document): CanvasFactory {
       const context: SpriteCanvasContext = {
         clearRect: (x, y, w, h) => {
           raw.clearRect(x, y, w, h);
+        },
+        setCompositeOperation: (value) => {
+          raw.globalCompositeOperation = value as GlobalCompositeOperation;
         },
         drawImage: ((...args: unknown[]) => {
           (raw.drawImage as unknown as (...rest: unknown[]) => void)(...args);
@@ -132,6 +147,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   const { doc, loader } = options;
   const canvasFactory = options.canvasFactory ?? createDefaultCanvasFactory(doc);
   const meta: SpriteMeta = options.spriteMeta ?? {};
+  const geometry = options.geometry;
 
   const element = doc.createElement('div');
   element.className = 'ark-sp-sprites';
@@ -149,6 +165,9 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       level: 'none',
       focused: false,
       dimmed: false,
+      x: 0,
+      y: 0,
+      scale: 1,
       token: 0,
     };
     return state;
@@ -164,15 +183,58 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     return state;
   };
 
+  function splitPortraitId(portraitId: string): {
+    packId: string;
+    diffToken: string | undefined;
+  } {
+    const hash = portraitId.indexOf('#');
+    if (hash >= 0) {
+      return { packId: portraitId.slice(0, hash), diffToken: portraitId.slice(hash + 1) };
+    }
+    return { packId: portraitId, diffToken: undefined };
+  }
+
+  function geometryFor(portraitId: string): CharacterGeometry | undefined {
+    if (geometry === undefined) {
+      return undefined;
+    }
+    return findCharacterGeometry(geometry, splitPortraitId(portraitId).packId);
+  }
+
+  function applyLayout(state: SlotState): void {
+    const entry = state.portraitId === null ? undefined : geometryFor(state.portraitId);
+    const source = entry ?? FALLBACK_GEOMETRY;
+    const box = computeActorBox(source, SLOT_POS[state.slot], {
+      scale: state.scale,
+      dx: state.x,
+      dy: state.y,
+    });
+    const style = state.element.style;
+    style.left = `${box.left}px`;
+    style.top = `${box.top}px`;
+    style.width = `${box.width}px`;
+    style.height = `${box.height}px`;
+    style.zIndex = String(state.focused ? 1000 + state.slot : box.z);
+    style.transformOrigin = 'bottom center';
+  }
+
+  for (const state of slots) {
+    applyLayout(state);
+  }
+
   function clearSlot(state: SlotState): void {
     state.token += 1;
     state.portraitId = null;
     state.expr = null;
     state.level = 'none';
+    state.x = 0;
+    state.y = 0;
+    state.scale = 1;
     state.element.replaceChildren();
     state.element.classList.remove('ark-sp-active', 'ark-sp-focus', 'ark-sp-dim');
     state.focused = false;
     state.dimmed = false;
+    applyLayout(state);
   }
 
   function findSlotOf(portraitId: string): SlotIndex | undefined {
@@ -191,6 +253,94 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     state.element.replaceChildren(fallback);
     state.element.classList.add('ark-sp-active');
     state.level = 'static';
+  }
+
+  interface SourceIds {
+    readonly base: string;
+    readonly alpha: string | null;
+    readonly entry: CharacterGeometry | undefined;
+  }
+
+  function resolveSource(portraitId: string): SourceIds {
+    if (geometry === undefined) {
+      return { base: portraitId, alpha: null, entry: undefined };
+    }
+    const { packId, diffToken } = splitPortraitId(portraitId);
+    const entry = findCharacterGeometry(geometry, packId);
+    const resolved = resolveSpriteKey(packId, diffToken, geometry);
+    if (resolved === null) {
+      return { base: portraitId, alpha: null, entry };
+    }
+    return {
+      base: `T_${resolved.sprite}`,
+      alpha: resolved.alpha === null ? null : `T_${resolved.alpha}`,
+      entry,
+    };
+  }
+
+  /**
+   * 方舟 alphaTex 是不透明的灰度图（黑=透明），destination-in 只看 alpha 通道无法抠图。
+   * 因此额外用 CSS luminance 蒙版：canvas 只负责 drawImage，不做像素读写。
+   */
+  function applyLuminanceMask(canvas: HTMLCanvasElement, maskUrl: string): void {
+    if (maskUrl.length === 0) {
+      return;
+    }
+    const url = `url("${maskUrl.replace(/\\/gu, '\\\\').replace(/"/gu, '\\"')}")`;
+    const style = canvas.style;
+    style.setProperty('mask-image', url);
+    style.setProperty('mask-mode', 'luminance');
+    style.setProperty('mask-size', '100% 100%');
+    style.setProperty('mask-position', 'center');
+    style.setProperty('mask-repeat', 'no-repeat');
+    style.setProperty('-webkit-mask-image', url);
+    style.setProperty('-webkit-mask-size', '100% 100%');
+    style.setProperty('-webkit-mask-position', 'center');
+    style.setProperty('-webkit-mask-repeat', 'no-repeat');
+    style.setProperty('-webkit-mask-source-type', 'luminance');
+  }
+
+  function composeAlpha(
+    state: SlotState,
+    base: HTMLImageElement,
+    mask: HTMLImageElement,
+    entry: CharacterGeometry | undefined,
+  ): boolean {
+    const width =
+      entry !== undefined && entry.size.x > 0
+        ? entry.size.x
+        : base.naturalWidth > 0
+          ? base.naturalWidth
+          : 1024;
+    const height =
+      entry !== undefined && entry.size.y > 0
+        ? entry.size.y
+        : base.naturalHeight > 0
+          ? base.naturalHeight
+          : 1024;
+    let canvas: HTMLCanvasElement;
+    let context: SpriteCanvasContext | null;
+    try {
+      const made = canvasFactory.create(width, height);
+      canvas = made.canvas;
+      context = made.context;
+    } catch {
+      return false;
+    }
+    if (context === null) {
+      return false;
+    }
+    context.clearRect(0, 0, width, height);
+    context.setCompositeOperation('source-over');
+    context.drawImage(base, 0, 0, width, height);
+    context.setCompositeOperation('destination-in');
+    context.drawImage(mask, 0, 0, width, height);
+    context.setCompositeOperation('source-over');
+    applyLuminanceMask(canvas, mask.src);
+    canvas.className = 'ark-sp-sprite-canvas';
+    state.element.replaceChildren(canvas);
+    state.element.classList.add('ark-sp-active');
+    return true;
   }
 
   function compose(
@@ -242,10 +392,11 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     }
     const token = state.token;
     const expr = state.expr;
+    const source = resolveSource(portraitId);
 
     let base: HTMLImageElement;
     try {
-      base = await loader.loadImage(portraitId, 'portrait');
+      base = await loader.loadImage(source.base, 'portrait');
     } catch (error) {
       if (token === state.token) {
         applyStatic(state, portraitId);
@@ -255,6 +406,25 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     }
     if (token !== state.token) {
       return;
+    }
+
+    if (source.alpha !== null) {
+      try {
+        const mask = await loader.loadImage(source.alpha, 'portrait');
+        if (token !== state.token) {
+          return;
+        }
+        if (composeAlpha(state, base, mask, source.entry)) {
+          state.level = 'full';
+          return;
+        }
+        warnings.push(`alpha 蒙版合成不可用，降级为整身图：${portraitId}`);
+      } catch (error) {
+        warnings.push(`alpha 蒙版加载失败，降级为整身图：${portraitId}（${describeError(error)}）`);
+      }
+      if (token !== state.token) {
+        return;
+      }
     }
 
     const entry = meta[portraitId];
@@ -312,7 +482,11 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     memory.set(portraitId, target);
     state.portraitId = portraitId;
     state.expr = op.expr ?? null;
+    state.x = op.x ?? 0;
+    state.y = op.y ?? 0;
+    state.scale = op.scale ?? 1;
     state.token += 1;
+    applyLayout(state);
     await renderSlot(state, warnings);
   }
 
@@ -356,6 +530,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       state.portraitId = op.portraitId;
     }
     state.token += 1;
+    applyLayout(state);
     await renderSlot(state, warnings);
   }
 
@@ -391,6 +566,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
         state.dimmed = dimOthers && !state.focused;
         state.element.classList.toggle('ark-sp-focus', state.focused);
         state.element.classList.toggle('ark-sp-dim', state.dimmed);
+        applyLayout(state);
       }
     },
     getSlots() {

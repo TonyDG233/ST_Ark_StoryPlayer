@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GeometryTable } from '../../src/core/data/geometry';
 import type { StageOp } from '../../src/core/ir/schema';
 import { AssetLoader } from '../../src/ui/asset-loader';
 import { createStageRenderer } from '../../src/ui/stage-renderer';
@@ -60,6 +61,38 @@ describe('StageRenderer', () => {
     expect(renderer.root.querySelector('.ark-sp-cg')).not.toBeNull();
     expect(renderer.root.querySelector('.ark-sp-dialog')).not.toBeNull();
     expect(renderer.root.querySelector('.ark-sp-comm')).not.toBeNull();
+    renderer.dispose();
+  });
+
+  it('geometry 注入：立绘槽位使用真实 size/pos 内联定位', async () => {
+    const geometry: GeometryTable = {
+      hero: {
+        size: { x: 1090, y: 1090 },
+        pos: { x: 0, y: 203 },
+        sprites: [{ name: 'hero', alpha: null }],
+      },
+    };
+    const renderer = createStageRenderer({
+      doc: document,
+      container: createContainer(),
+      assetLoader: createLoader({ T_hero: 'https://cdn.test/T_hero.png' }),
+      geometry,
+      instant: true,
+    });
+
+    await renderer.render({
+      irVersion: 1,
+      source: 'annotations',
+      ops: [{ op: 'actor.enter', slot: 2, portraitId: 'hero', scale: 1 }],
+    });
+
+    const slot = renderer.root.querySelector('[data-slot="2"]') as HTMLElement | null;
+    expect(slot?.style.left).toBe('295px');
+    expect(slot?.style.top).toBe('-28px');
+    expect(slot?.style.width).toBe('1090px');
+    expect(slot?.style.height).toBe('1090px');
+    expect(slot?.style.zIndex).toBe('3');
+    expect(slot?.querySelector('img')).not.toBeNull();
     renderer.dispose();
   });
 
@@ -148,6 +181,95 @@ describe('StageRenderer', () => {
     expect(blocker?.classList.contains('ark-sp-visible')).toBe(true);
     blocker?.dispatchEvent(new Event('click'));
     expect(blocker?.classList.contains('ark-sp-visible')).toBe(false);
+    renderer.dispose();
+  });
+
+  it('onDialog 同步 say/narrate/显隐状态，旁白 speaker 为 null', async () => {
+    const states: { speaker: string | null; text: string; visible: boolean; done: boolean }[] = [];
+    const renderer = createStageRenderer({
+      doc: document,
+      container: createContainer(),
+      assetLoader: createLoader({}),
+      instant: true,
+      onDialog: (state) => {
+        states.push({ ...state });
+      },
+    });
+
+    await renderer.render({
+      irVersion: 1,
+      source: 'annotations',
+      ops: [
+        { op: 'text.narrate', text: '旁白一句。' },
+        { op: 'text.say', speaker: '角色A', text: '对白一句。' },
+        { op: 'ui.dialog', variant: 'normal', visible: false },
+      ],
+    });
+
+    expect(states[0]).toEqual({
+      speaker: null,
+      text: '旁白一句。',
+      visible: true,
+      done: true,
+    });
+    expect(states[1]).toEqual({
+      speaker: '角色A',
+      text: '对白一句。',
+      visible: true,
+      done: true,
+    });
+    expect(states[2]).toEqual({
+      speaker: '角色A',
+      text: '对白一句。',
+      visible: false,
+      done: true,
+    });
+    expect(states).toHaveLength(3);
+    renderer.dispose();
+  });
+
+  it('external 模式给内部对白/通讯层加 data-external 且不改点击阻断', async () => {
+    const renderer = createStageRenderer({
+      doc: document,
+      container: createContainer(),
+      assetLoader: createLoader({}),
+      instant: true,
+      dialogMode: 'external',
+    });
+
+    expect(renderer.root.querySelector('.ark-sp-dialog')?.getAttribute('data-external')).toBe(
+      'true',
+    );
+    expect(renderer.root.querySelector('.ark-sp-comm')?.getAttribute('data-external')).toBe('true');
+
+    await renderer.render({
+      irVersion: 1,
+      source: 'annotations',
+      ops: [
+        { op: 'text.say', speaker: '角色A', text: '外部皮肤接管。' },
+        { op: 'ctrl.block', until: 'click' },
+      ],
+    });
+
+    const blocker = renderer.root.querySelector('.ark-sp-blocker');
+    expect(blocker?.classList.contains('ark-sp-visible')).toBe(true);
+    blocker?.dispatchEvent(new Event('click'));
+    expect(blocker?.classList.contains('ark-sp-visible')).toBe(false);
+    renderer.dispose();
+  });
+
+  it('internal 模式不写 data-external', () => {
+    const renderer = createStageRenderer({
+      doc: document,
+      container: createContainer(),
+      assetLoader: createLoader({}),
+      instant: true,
+    });
+
+    expect(renderer.root.querySelector('.ark-sp-dialog')?.hasAttribute('data-external')).toBe(
+      false,
+    );
+    expect(renderer.root.querySelector('.ark-sp-comm')?.hasAttribute('data-external')).toBe(false);
     renderer.dispose();
   });
 

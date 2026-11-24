@@ -1,7 +1,7 @@
 /**
  * 本地演练台入口：零框架，直接驱动「DSL/JSONL → IR → 渲染」。
- * 暴露 window.__ARK_PLAYGROUND__ 供 Playwright 等外部工具调用；
- * 任何异常都沉淀到诊断面板，保证页面不会空白。
+ * 舞台皮肤与缩放全部来自 src/ui/skin；本文件只做本地编排与诊断。
+ * 暴露 window.__ARK_PLAYGROUND__ 供 Playwright 等外部工具调用。
  */
 
 import {
@@ -10,11 +10,19 @@ import {
   compileFromAnnotations,
 } from '../../src/core/compile/from-annotations';
 import { compileFromDsl, type DslCompileResult } from '../../src/core/compile/from-dsl';
+import { type GeometryTable, parseGeometryFile } from '../../src/core/data/geometry';
 import type { StageOp, StageScript } from '../../src/core/ir/schema';
 import { type DslParseResult, parseAvgDsl } from '../../src/core/story/parse-story';
 import { AssetLoader, type AssetResolver, domainOf } from '../../src/ui/asset-loader';
+import { createStageFrame, type StageFrame } from '../../src/ui/skin/frame';
+import { type AvgSkin, createAvgSkin } from '../../src/ui/skin/skin';
 import type { SpriteMeta } from '../../src/ui/sprites';
-import { createStageRenderer, type StageRenderer } from '../../src/ui/stage-renderer';
+import { resolveSpriteKey } from '../../src/ui/stage-layout';
+import {
+  createStageRenderer,
+  type DialogState,
+  type StageRenderer,
+} from '../../src/ui/stage-renderer';
 import '../../src/ui/style.css';
 import {
   ANNOTATION_JSONL_SAMPLE,
@@ -28,12 +36,15 @@ import {
 } from './synthetic';
 import './styles.css';
 
-const TEXT_GATE_MS = 900;
 const MAX_RENDERED_WARNINGS = 200;
+const AUTO_ADVANCE_MS = 700;
+const IDLE_ADVANCE_MS = 3500;
+const GEOMETRY_URL = '/data/generated/character_geometry.json';
 
 type RunStatus = 'idle' | 'running' | 'waiting' | 'done' | 'error';
-type PlayMode = 'idle' | 'dsl' | 'annotations' | 'script';
+type PlayMode = 'idle' | 'dsl' | 'annotations' | 'script' | 'real';
 type CompileMode = 'idle' | 'dsl' | 'annotations';
+type RealSceneMode = 'solo' | 'multi';
 
 export interface PlaybackState {
   readonly status: RunStatus;
@@ -60,6 +71,7 @@ export interface ArkPlaygroundApi {
   play(script: StageScript): Promise<PlaybackState>;
   playDsl(text: string): Promise<PlaybackState>;
   playAnnotations(text: string, jsonl: string): Promise<PlaybackState>;
+  playRealScene(mode: RealSceneMode): Promise<PlaybackState>;
   playRealCase(): Promise<PlaybackState>;
   getDiagnostics(): Promise<DiagnosticsSnapshot>;
   getState(): Promise<PlaybackState>;
@@ -80,6 +92,25 @@ interface CompileDiagnostics {
   degraded: number;
   repairHint: string | null;
   stats: Record<string, unknown>;
+}
+
+interface RealSceneProvenance {
+  readonly file: string;
+  readonly lines: readonly number[];
+  readonly note?: string;
+}
+
+interface RealSceneResponse {
+  readonly dsl: string;
+  readonly provenance: RealSceneProvenance;
+}
+
+interface ResolvedPortrait {
+  readonly portraitId: string;
+  readonly sprite: string;
+  readonly alpha: string | null;
+  readonly baseId: string;
+  readonly alphaId: string | null;
 }
 
 function describeError(error: unknown): string {
@@ -133,61 +164,31 @@ function coerceScript(input: unknown): StageScript {
   return { irVersion: 1, source, ops: record.ops as readonly StageOp[] };
 }
 
-interface RealFaceSize {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-}
-
-interface RealCaseResponse {
-  readonly spriteName: string;
-  readonly backgroundLogicalId: string;
-  readonly portraitUrl: string;
-  readonly backgroundUrl: string;
-  readonly faceSize: RealFaceSize | null;
-  readonly backgroundFallback: boolean;
-  readonly backgroundKey: string;
-  readonly note: string;
-}
-
-function isNumberRecord(value: unknown, keys: readonly string[]): boolean {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const record = value as Record<string, unknown>;
-  return keys.every((key) => typeof record[key] === 'number');
-}
-
-/** /api/real/case 是本地只读接口；这里只做最小收窄，字段缺失直接报错而不是静默降级。 */
-function coerceRealCase(input: unknown): RealCaseResponse {
+/** /api/real/scene 是本地只读接口；字段缺失直接报错，不静默降级。 */
+function coerceRealScene(input: unknown): RealSceneResponse {
   if (typeof input !== 'object' || input === null) {
-    throw new Error('/api/real/case 返回非对象');
+    throw new Error('/api/real/scene 返回非对象');
   }
   const record = input as Record<string, unknown>;
-  const { spriteName, backgroundLogicalId, portraitUrl, backgroundUrl } = record;
-  if (
-    typeof spriteName !== 'string' ||
-    typeof backgroundLogicalId !== 'string' ||
-    typeof portraitUrl !== 'string' ||
-    typeof backgroundUrl !== 'string'
-  ) {
-    throw new Error('/api/real/case 缺少 spriteName / URL 字段');
+  const { dsl, provenance } = record;
+  if (typeof dsl !== 'string' || dsl.trim().length === 0) {
+    throw new Error('/api/real/scene 缺少 dsl');
   }
-  const faceSize =
-    isNumberRecord(record.faceSize, ['x', 'y', 'width', 'height']) &&
-    (record.faceSize as RealFaceSize).width > 0
-      ? (record.faceSize as RealFaceSize)
-      : null;
+  if (typeof provenance !== 'object' || provenance === null) {
+    throw new Error('/api/real/scene 缺少 provenance');
+  }
+  const source = provenance as Record<string, unknown>;
+  if (typeof source.file !== 'string' || !Array.isArray(source.lines)) {
+    throw new Error('/api/real/scene provenance 缺少 file/lines');
+  }
+  const lines = source.lines.filter((line): line is number => typeof line === 'number');
   return {
-    spriteName,
-    backgroundLogicalId,
-    portraitUrl,
-    backgroundUrl,
-    faceSize,
-    backgroundFallback: record.backgroundFallback === true,
-    backgroundKey: typeof record.backgroundKey === 'string' ? record.backgroundKey : '',
-    note: typeof record.note === 'string' ? record.note : '',
+    dsl,
+    provenance: {
+      file: source.file,
+      lines,
+      ...(typeof source.note === 'string' ? { note: source.note } : {}),
+    },
   };
 }
 
@@ -236,6 +237,14 @@ function reportFatal(error: unknown): void {
   document.body.replaceChildren(box);
 }
 
+function splitPortraitId(portraitId: string): { packId: string; diffToken: string | undefined } {
+  const hash = portraitId.indexOf('#');
+  if (hash >= 0) {
+    return { packId: portraitId.slice(0, hash), diffToken: portraitId.slice(hash + 1) };
+  }
+  return { packId: portraitId, diffToken: undefined };
+}
+
 function bootstrap(): void {
   const stageEl = byId<HTMLDivElement>('stage');
   const stageStatusEl = byId<HTMLSpanElement>('stage-status');
@@ -264,20 +273,30 @@ function bootstrap(): void {
   const diagBackdrop = byId<HTMLDivElement>('pg-drawer-backdrop');
   const diagToggle = byId<HTMLButtonElement>('diag-toggle');
   const diagClose = byId<HTMLButtonElement>('diag-close');
-  const stageFrame = byId<HTMLDivElement>('stage-frame');
+  const stageFrameHost = byId<HTMLDivElement>('stage-frame');
   const stageCanvas = byId<HTMLDivElement>('stage-canvas');
-  const stageHotzone = byId<HTMLDivElement>('stage-hotzone');
-  const stageCaption = byId<HTMLDivElement>('stage-caption');
-  const stageSpeaker = byId<HTMLDivElement>('stage-speaker');
-  const stageText = byId<HTMLSpanElement>('stage-text');
-  const stageAuto = byId<HTMLButtonElement>('stage-auto');
-  const stageSkip = byId<HTMLButtonElement>('stage-skip');
-  const realCaseButton = byId<HTMLButtonElement>('real-case-play');
+  const realStatsEl = byId<HTMLPreElement>('real-stats');
+  const realSoloButton = byId<HTMLButtonElement>('real-solo-play');
+  const realMultiButton = byId<HTMLButtonElement>('real-multi-play');
 
   const assetLoader = new AssetLoader({
     resolver: createPlaygroundResolver(),
     probeCors: async () => 'ok',
   });
+
+  const frame: StageFrame = createStageFrame({ doc: document, container: stageFrameHost });
+  if (stageCanvas.parentElement !== frame.element) {
+    frame.element.appendChild(stageCanvas);
+  }
+  const skin: AvgSkin = createAvgSkin({
+    doc: document,
+    onPrev: handlePrev,
+    onAuto: handleAuto,
+    onSkip: handleSkip,
+    onToggle: handleToggle,
+  });
+  skin.setVisible(true);
+  frame.element.appendChild(skin.element);
 
   let state: PlaybackState = {
     status: 'idle',
@@ -298,65 +317,94 @@ function bootstrap(): void {
   let playWarnings: string[] = [];
   let dirtyCursor = 0;
   let autoPlaying = false;
+  let geometry: GeometryTable | null = null;
+  let geometryPromise: Promise<GeometryTable> | null = null;
+  let transcript: { speaker: string | null; text: string }[] = [];
+  let transcriptIndex = -1;
+  let advanceResolve: (() => void) | null = null;
+  let advanceTimer: number | null = null;
 
-  function applySpeaker(name: string | null): void {
-    const value = name ?? '';
-    stageSpeaker.textContent = value;
-    if (value.trim().length === 0) {
-      stageSpeaker.setAttribute('data-narrator', '');
-    } else {
-      stageSpeaker.removeAttribute('data-narrator');
+  function closeAdvance(): void {
+    if (advanceTimer !== null) {
+      window.clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
+    const resolve = advanceResolve;
+    advanceResolve = null;
+    if (resolve !== null) {
+      resolve();
     }
   }
 
-  function applyText(text: string): void {
-    stageText.textContent = text;
-    stageText.scrollTop = 0;
-  }
-
-  function applyAdvance(done: boolean): void {
-    if (done) {
-      stageCaption.setAttribute('data-done', '');
-    } else {
-      stageCaption.removeAttribute('data-done');
+  function waitAdvance(): Promise<void> {
+    if (state.instant || !state.pauseOnText) {
+      return Promise.resolve();
     }
+    closeAdvance();
+    return new Promise<void>((resolve) => {
+      advanceResolve = () => {
+        advanceResolve = null;
+        resolve();
+      };
+      const delay = autoPlaying ? AUTO_ADVANCE_MS : IDLE_ADVANCE_MS;
+      advanceTimer = window.setTimeout(() => {
+        advanceTimer = null;
+        const resume = advanceResolve;
+        advanceResolve = null;
+        if (resume !== null) {
+          resume();
+        }
+      }, delay);
+    });
   }
 
-  /** 渲染器仍写 .ark-sp-dialog / .ark-sp-comm，这里把同一份文本镜像到新舞台。 */
-  function syncCaptionFromStage(): void {
-    const dialog = stageEl.querySelector<HTMLElement>('.ark-sp-dialog.ark-sp-visible');
-    if (dialog !== null) {
-      const name = dialog.querySelector<HTMLElement>('.ark-sp-dialog-name');
-      const text = dialog.querySelector<HTMLElement>('.ark-sp-dialog-text');
-      applySpeaker(name?.textContent ?? '');
-      applyText(text?.textContent ?? '');
-      applyAdvance((text?.textContent ?? '').length > 0);
+  function handleDialog(dialog: DialogState): void {
+    if (!dialog.visible) {
+      skin.setAdvance(false);
       return;
     }
-    const comm = stageEl.querySelector<HTMLElement>('.ark-sp-comm.ark-sp-visible');
-    if (comm !== null) {
-      const text = comm.querySelector<HTMLElement>('.ark-sp-comm-text');
-      applySpeaker('');
-      applyText(text?.textContent ?? '');
-      applyAdvance((text?.textContent ?? '').length > 0);
-      return;
+    skin.setSpeaker(dialog.speaker);
+    skin.setText(dialog.text);
+    skin.setAdvance(dialog.done);
+    const last = transcript[transcript.length - 1];
+    if (last === undefined || last.text !== dialog.text || last.speaker !== dialog.speaker) {
+      transcript.push({ speaker: dialog.speaker, text: dialog.text });
+      transcriptIndex = transcript.length - 1;
     }
-    applyAdvance(false);
   }
 
-  function renderAuto(): void {
-    stageAuto.textContent = autoPlaying ? '自动 ▶▶▶' : '自动 OFF';
-    stageAuto.setAttribute('aria-pressed', String(autoPlaying));
+  function handlePrev(): void {
+    if (transcriptIndex > 0) {
+      transcriptIndex -= 1;
+      const entry = transcript[transcriptIndex];
+      if (entry !== undefined) {
+        skin.setSpeaker(entry.speaker);
+        skin.setText(entry.text);
+        skin.setAdvance(true);
+        stageStatusEl.textContent = `上一句 ${transcriptIndex + 1}/${transcript.length}`;
+        return;
+      }
+    }
+    stageStatusEl.textContent =
+      transcript.length === 0 ? '上一句：尚无对白' : '上一句：已经在最早一句';
   }
 
-  /** 1280×720 设计基准：按舞台容器可用面积取最小缩放比，字号/间距不漂移。 */
-  function fitStage(): void {
-    const rect = stageFrame.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) {
-      return;
+  function handleAuto(): void {
+    autoPlaying = !autoPlaying;
+    skin.setAuto(autoPlaying);
+    stageStatusEl.textContent = autoPlaying ? '自动播放：开' : '自动播放：关';
+    if (autoPlaying && advanceResolve !== null) {
+      closeAdvance();
     }
-    const scale = Math.min(rect.width / 1280, rect.height / 720);
-    stageCanvas.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  function handleSkip(): void {
+    reset();
+    stageStatusEl.textContent = '已跳过并重置';
+  }
+
+  function handleToggle(): void {
+    stageStatusEl.textContent = '设置/退出/隐藏：本地占位，等待宿主面板接入';
   }
 
   function setDrawer(open: boolean): void {
@@ -366,22 +414,9 @@ function bootstrap(): void {
     diagBackdrop.hidden = !open;
   }
 
-  const stageObserver = new MutationObserver(() => {
-    syncCaptionFromStage();
-  });
-  stageObserver.observe(stageEl, {
-    subtree: true,
-    childList: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ['class'],
-  });
-
   let runToken = 0;
   let activeRenderer: StageRenderer | null = null;
   let realCaseLoader: AssetLoader | null = null;
-  let gateResolve: (() => void) | null = null;
-  let gateTimer: number | null = null;
 
   function snapshotState(): PlaybackState {
     return { ...state };
@@ -455,35 +490,6 @@ function bootstrap(): void {
     diagCapabilityEl.textContent = capabilityText();
   }
 
-  function closeGate(): void {
-    if (gateTimer !== null) {
-      window.clearTimeout(gateTimer);
-      gateTimer = null;
-    }
-    const resolve = gateResolve;
-    gateResolve = null;
-    if (resolve !== null) {
-      resolve();
-    }
-  }
-
-  function openGate(): Promise<void> {
-    if (state.instant || !state.pauseOnText) {
-      return Promise.resolve();
-    }
-    closeGate();
-    state = { ...state, status: 'waiting' };
-    renderDiagnostics();
-    return new Promise<void>((resolve) => {
-      gateResolve = resolve;
-      gateTimer = window.setTimeout(() => {
-        if (gateResolve === resolve) {
-          closeGate();
-        }
-      }, TEXT_GATE_MS);
-    });
-  }
-
   function disposeRenderer(): void {
     if (activeRenderer !== null) {
       activeRenderer.dispose();
@@ -494,41 +500,54 @@ function bootstrap(): void {
       realCaseLoader = null;
     }
     stageEl.replaceChildren();
-    delete stageEl.dataset.realCase;
-    applySpeaker('');
-    applyText('');
-    applyAdvance(false);
+    skin.setSpeaker(null);
+    skin.setText('');
+    skin.setAdvance(false);
   }
 
   function advance(): void {
-    if (gateResolve !== null) {
-      closeGate();
+    if (advanceResolve !== null) {
+      closeAdvance();
       return;
     }
     const blocker = stageEl.querySelector<HTMLElement>('.ark-sp-blocker.ark-sp-visible');
     if (blocker !== null) {
       blocker.click();
-      return;
-    }
-    const dialog = stageEl.querySelector<HTMLElement>('.ark-sp-dialog.ark-sp-visible');
-    if (dialog !== null) {
-      dialog.click();
     }
   }
 
   function reset(): void {
-    closeGate();
+    closeAdvance();
     runToken += 1;
     disposeRenderer();
     playWarnings = [];
+    transcript = [];
+    transcriptIndex = -1;
+    autoPlaying = false;
+    skin.setAuto(false);
     state = { ...state, status: 'idle', mode: 'idle', opIndex: 0, total: 0, lastOp: null };
     renderDiagnostics();
   }
 
+  function newRenderer(loader: AssetLoader, options?: { geometry?: GeometryTable }): StageRenderer {
+    return createStageRenderer({
+      container: stageEl,
+      assetLoader: loader,
+      spriteMeta: PLAYGROUND_SPRITE_META as SpriteMeta,
+      instant: state.instant,
+      reducedMotion: state.instant,
+      dialogMode: 'external',
+      onDialog: handleDialog,
+      ...(options?.geometry === undefined ? {} : { geometry: options.geometry }),
+    });
+  }
+
   async function play(script: StageScript, mode: PlayMode): Promise<PlaybackState> {
-    closeGate();
+    closeAdvance();
     const token = ++runToken;
     disposeRenderer();
+    transcript = [];
+    transcriptIndex = -1;
     playWarnings = [];
     const ops = script.ops;
     state = {
@@ -542,13 +561,7 @@ function bootstrap(): void {
     };
     renderDiagnostics();
 
-    const renderer = createStageRenderer({
-      container: stageEl,
-      assetLoader,
-      spriteMeta: PLAYGROUND_SPRITE_META,
-      instant: state.instant,
-      reducedMotion: state.instant,
-    });
+    const renderer = newRenderer(assetLoader);
     activeRenderer = renderer;
     const collected: string[] = [];
     let failure: string | null = null;
@@ -575,7 +588,7 @@ function bootstrap(): void {
         break;
       }
       if (op.op === 'text.say' || op.op === 'text.narrate') {
-        await openGate();
+        await waitAdvance();
         if (token !== runToken) {
           return snapshotState();
         }
@@ -596,33 +609,155 @@ function bootstrap(): void {
     return snapshotState();
   }
 
-  /**
-   * 真实案例：阿米娅立绘 + 切城（缺失时街道）背景，按 f1 固定舞台播放。
-   * 资源全部走 /api/real/case → /real/* 只读路由，不复制素材、不读像素。
-   */
-  async function playRealCase(): Promise<PlaybackState> {
-    closeGate();
+  async function ensureGeometry(): Promise<GeometryTable> {
+    if (geometry !== null) {
+      return geometry;
+    }
+    if (geometryPromise === null) {
+      geometryPromise = (async () => {
+        const response = await fetch(GEOMETRY_URL, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`${GEOMETRY_URL} 返回 ${response.status}`);
+        }
+        return parseGeometryFile(await response.json()).characters;
+      })();
+    }
+    try {
+      geometry = await geometryPromise;
+      return geometry;
+    } catch (error) {
+      geometryPromise = null;
+      throw error;
+    }
+  }
+
+  async function fetchRealScene(mode: RealSceneMode): Promise<RealSceneResponse> {
+    const response = await fetch(`/api/real/scene?mode=${mode}`, { cache: 'no-store' });
+    if (!response.ok) {
+      throw new Error(`/api/real/scene?mode=${mode} 返回 ${response.status}`);
+    }
+    return coerceRealScene(await response.json());
+  }
+
+  async function resolveRealIds(ids: readonly string[]): Promise<Map<string, string | null>> {
+    const resolved = new Map<string, string | null>();
+    if (ids.length === 0) {
+      return resolved;
+    }
+    const response = await fetch(`/api/real/resolve?ids=${encodeURIComponent(ids.join(','))}`, {
+      cache: 'no-store',
+    });
+    if (!response.ok) {
+      throw new Error(`/api/real/resolve 返回 ${response.status}`);
+    }
+    const payload: unknown = await response.json();
+    if (typeof payload !== 'object' || payload === null) {
+      throw new Error('/api/real/resolve 返回非对象');
+    }
+    for (const [id, url] of Object.entries(payload)) {
+      if (typeof url === 'string' || url === null) {
+        resolved.set(id, url);
+      }
+    }
+    return resolved;
+  }
+
+  /** 收集 IR 中的立绘/背景逻辑 id，并用几何表换算出 T_* 与 T_*[alpha]。 */
+  function collectRealAssets(
+    script: StageScript,
+    table: GeometryTable,
+  ): { ids: string[]; portraits: ResolvedPortrait[]; backgrounds: string[] } {
+    const ids = new Set<string>();
+    const portraits: ResolvedPortrait[] = [];
+    const backgrounds = new Set<string>();
+    for (const op of script.ops) {
+      if (op.op === 'stage.background') {
+        backgrounds.add(op.id);
+        ids.add(op.id);
+        continue;
+      }
+      if (op.op !== 'actor.enter') {
+        continue;
+      }
+      const { packId, diffToken } = splitPortraitId(op.portraitId);
+      const resolved = resolveSpriteKey(packId, diffToken, table);
+      if (resolved === null) {
+        continue;
+      }
+      const baseId = `T_${resolved.sprite}`;
+      const alphaId = resolved.alpha === null ? null : `T_${resolved.alpha}`;
+      ids.add(baseId);
+      if (alphaId !== null) {
+        ids.add(alphaId);
+      }
+      portraits.push({
+        portraitId: op.portraitId,
+        sprite: resolved.sprite,
+        alpha: resolved.alpha,
+        baseId,
+        alphaId,
+      });
+    }
+    return { ids: [...ids], portraits, backgrounds: [...backgrounds] };
+  }
+
+  function formatRealStats(
+    mode: RealSceneMode,
+    scene: RealSceneResponse,
+    compiled: DslCompileResult,
+    portraits: readonly ResolvedPortrait[],
+    backgrounds: readonly string[],
+    urlMap: ReadonlyMap<string, string | null>,
+  ): string {
+    const portraitText =
+      portraits.length === 0
+        ? '（无）'
+        : portraits
+            .map(
+              (item) =>
+                `${item.portraitId} → ${item.sprite}${item.alpha === null ? '' : ` + ${item.alpha}`}`,
+            )
+            .join(' · ');
+    const missing = [...urlMap.entries()].filter(([, url]) => url === null).map(([id]) => id);
+    return [
+      `真实案例：${mode === 'solo' ? '单人' : '多人'} · ${scene.provenance.file}`,
+      `来源行：${scene.provenance.lines.join(', ')}${scene.provenance.note === undefined ? '' : `（${scene.provenance.note}）`}`,
+      `IR ops ${compiled.script.ops.length} · mapped ${compiled.stats.mappedCount} / approx ${compiled.stats.approxCount} / unmapped ${compiled.stats.unmappedCount}`,
+      `立绘：${portraitText}`,
+      `背景：${backgrounds.length === 0 ? '（无）' : backgrounds.join(', ')}`,
+      `解析失败：${missing.length === 0 ? '（无）' : missing.join(', ')}`,
+    ].join('\n');
+  }
+
+  async function playRealScene(mode: RealSceneMode): Promise<PlaybackState> {
+    closeAdvance();
     const token = ++runToken;
     disposeRenderer();
+    transcript = [];
+    transcriptIndex = -1;
     playWarnings = [];
     renderDiagnostics();
 
-    const response = await fetch('/api/real/case', { cache: 'no-store' });
-    if (!response.ok) {
-      throw new Error(`/api/real/case 返回 ${response.status}`);
-    }
-    const real = coerceRealCase(await response.json());
+    const scene = await fetchRealScene(mode);
+    const compiled = compileFromDsl(scene.dsl);
+    const table = await ensureGeometry();
+    const { ids, portraits, backgrounds } = collectRealAssets(compiled.script, table);
+    const urlMap = await resolveRealIds(ids);
     if (token !== runToken) {
       return snapshotState();
     }
 
+    for (const portrait of portraits) {
+      const baseUrl = urlMap.get(portrait.baseId) ?? null;
+      if (baseUrl !== null) {
+        urlMap.set(portrait.portraitId, baseUrl);
+      }
+    }
+
     const resolver: AssetResolver = {
       resolve(logicalId, kind) {
-        if (kind === 'portrait' && logicalId === real.spriteName) {
-          return real.portraitUrl;
-        }
-        if (kind === 'background' && logicalId === real.backgroundLogicalId) {
-          return real.backgroundUrl;
+        if (kind === 'portrait' || kind === 'background' || kind === 'cg') {
+          return urlMap.get(logicalId) ?? null;
         }
         return null;
       },
@@ -630,66 +765,65 @@ function bootstrap(): void {
     const loader = new AssetLoader({ resolver, probeCors: async () => 'ok' });
     realCaseLoader = loader;
 
-    const spriteMeta: SpriteMeta =
-      real.faceSize === null
-        ? {}
-        : {
-            [real.spriteName]: {
-              canvasWidth: 1024,
-              canvasHeight: 1024,
-              faceSize: real.faceSize,
-            },
-          };
-
-    const script: StageScript = {
-      irVersion: 1,
-      source: 'dsl',
-      ops: [
-        { op: 'stage.background', id: real.backgroundLogicalId, fadeMs: 0 },
-        { op: 'actor.enter', slot: 0, portraitId: real.spriteName },
-        { op: 'actor.focus', slots: [0] },
-        {
-          op: 'text.say',
-          speaker: '阿米娅',
-          text: '（测试台词）博士，前方就是切尔诺伯格。',
-        },
-      ],
-    };
+    const spriteMeta: SpriteMeta = {};
+    const renderer = createStageRenderer({
+      container: stageEl,
+      assetLoader: loader,
+      spriteMeta,
+      geometry: table,
+      instant: state.instant,
+      reducedMotion: state.instant,
+      dialogMode: 'external',
+      onDialog: handleDialog,
+    });
+    activeRenderer = renderer;
 
     state = {
       status: 'running',
-      mode: 'script',
+      mode: 'real',
       opIndex: 0,
-      total: script.ops.length,
+      total: compiled.script.ops.length,
       lastOp: null,
       pauseOnText: state.pauseOnText,
       instant: state.instant,
     };
     renderDiagnostics();
 
-    const renderer = createStageRenderer({
-      container: stageEl,
-      assetLoader: loader,
-      spriteMeta,
-      instant: state.instant,
-      reducedMotion: state.instant,
-    });
-    activeRenderer = renderer;
-    const result = await renderer.render(script);
+    const result = await renderer.render(compiled.script);
     if (token !== runToken) {
       return snapshotState();
     }
 
-    stageEl.dataset.realCase = real.spriteName;
+    compileDiag = {
+      mode: 'dsl',
+      warnings: [...compiled.warnings],
+      degraded: 0,
+      repairHint: null,
+      stats: {
+        realMode: mode,
+        provenance: `${scene.provenance.file}:${scene.provenance.lines.join(',')}`,
+        irOps: compiled.script.ops.length,
+        mapped: compiled.stats.mappedCount,
+        approx: compiled.stats.approxCount,
+        unmapped: compiled.stats.unmappedCount,
+        portraits: portraits.length,
+        backgrounds: backgrounds.length,
+      },
+    };
     playWarnings = [...result.warnings];
-    applySpeaker('阿米娅');
-    applyText('（测试台词）博士，前方就是切尔诺伯格。');
-    applyAdvance(true);
+    realStatsEl.textContent = formatRealStats(
+      mode,
+      scene,
+      compiled,
+      portraits,
+      backgrounds,
+      urlMap,
+    );
     state = {
       ...state,
       status: 'done',
-      opIndex: script.ops.length - 1,
-      lastOp: 'text.say',
+      opIndex: compiled.script.ops.length - 1,
+      lastOp: compiled.script.ops.at(-1)?.op ?? null,
     };
     renderDiagnostics();
     return snapshotState();
@@ -818,8 +952,11 @@ function bootstrap(): void {
   dslPlayButton.addEventListener('click', () => {
     void runDsl(dslInput.value).catch(reportFailure);
   });
-  realCaseButton.addEventListener('click', () => {
-    void playRealCase().catch(reportFailure);
+  realSoloButton.addEventListener('click', () => {
+    void playRealScene('solo').catch(reportFailure);
+  });
+  realMultiButton.addEventListener('click', () => {
+    void playRealScene('multi').catch(reportFailure);
   });
   annPlayButton.addEventListener('click', () => {
     void runAnnotations(annTextInput.value, annJsonlInput.value).catch(reportFailure);
@@ -842,37 +979,24 @@ function bootstrap(): void {
   pauseOnTextInput.addEventListener('change', () => {
     state = { ...state, pauseOnText: pauseOnTextInput.checked };
     if (!state.pauseOnText) {
-      closeGate();
+      closeAdvance();
     }
     renderDiagnostics();
   });
   instantInput.addEventListener('change', () => {
     state = { ...state, instant: instantInput.checked };
     if (state.instant) {
-      closeGate();
+      closeAdvance();
     }
     renderDiagnostics();
   });
 
-  stageEl.addEventListener('click', () => {
+  frame.element.addEventListener('click', (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('.ark-sp-hud') !== null) {
+      return;
+    }
     advance();
-  });
-
-  stageHotzone.addEventListener('click', () => {
-    advance();
-  });
-
-  stageCaption.addEventListener('click', () => {
-    advance();
-  });
-
-  stageAuto.addEventListener('click', () => {
-    autoPlaying = !autoPlaying;
-    renderAuto();
-  });
-
-  stageSkip.addEventListener('click', () => {
-    reset();
   });
 
   diagToggle.addEventListener('click', () => {
@@ -919,8 +1043,11 @@ function bootstrap(): void {
       selectMode('annotations');
       return runAnnotations(text, jsonl);
     },
+    async playRealScene(mode) {
+      return playRealScene(mode);
+    },
     async playRealCase() {
-      return playRealCase();
+      return playRealScene('solo');
     },
     async getDiagnostics() {
       return snapshotDiagnostics();
@@ -929,34 +1056,24 @@ function bootstrap(): void {
       return snapshotState();
     },
     setSpeaker(name) {
-      applySpeaker(name);
+      skin.setSpeaker(name);
     },
     setText(text) {
-      applyText(text);
+      skin.setText(text);
     },
     setAdvance(done) {
-      applyAdvance(done);
+      skin.setAdvance(done);
     },
   };
 
   window.__ARK_PLAYGROUND__ = api;
   selectMode('dsl');
   renderDiagnostics();
-  applySpeaker('');
-  applyText('');
-  applyAdvance(false);
-  renderAuto();
+  skin.setSpeaker(null);
+  skin.setText('');
+  skin.setAdvance(false);
+  skin.setAuto(false);
   setDrawer(false);
-  fitStage();
-
-  if (typeof ResizeObserver !== 'undefined') {
-    const stageResizeObserver = new ResizeObserver(() => {
-      fitStage();
-    });
-    stageResizeObserver.observe(stageFrame);
-  } else {
-    window.addEventListener('resize', fitStage);
-  }
 }
 
 try {
