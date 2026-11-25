@@ -12,8 +12,11 @@ import type { StageState } from '../core/stage/stage-at';
 import type { AssetLoader } from './asset-loader';
 import { AudioController } from './audio';
 import { type CameraController, createCamera } from './camera';
+import { type CurtainLayer, createCurtainLayer } from './curtain';
 import { createTimerClock, type TimerClock } from './internal/clock';
 import { prefersReducedMotion } from './internal/motion';
+import { createOverlayTextLayer, type OverlayTextLayer } from './overlay-text';
+import { createShowItemLayer, type ShowItemLayer } from './show-item';
 import {
   type CanvasFactory,
   createSpriteLayer,
@@ -120,15 +123,30 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   const cg = doc.createElement('div');
   cg.className = 'ark-sp-cg';
 
-  cameraHost.append(bgA, bgB, spriteLayer.element, cg);
+  const showItemLayer: ShowItemLayer = createShowItemLayer({
+    doc,
+    loader: assetLoader,
+    clock,
+    reducedMotion: reduced,
+  });
 
-  // 相机外覆盖层：Blocker → 全舞台暗角渐变 → 内部回退对白/通讯 → 输入阻断。
+  cameraHost.append(bgA, bgB, spriteLayer.element, cg, showItemLayer.element);
+
+  // 相机外覆盖层：Blocker → 八向幕布 → 全舞台暗角渐变 → 字幕/贴纸/弹窗通讯 → 内部回退对白/通讯 → 输入阻断。
   const overlay = doc.createElement('div');
   overlay.className = 'ark-sp-overlay';
+
+  const curtainLayer: CurtainLayer = createCurtainLayer({
+    doc,
+    clock,
+    reducedMotion: reduced,
+  });
 
   const vignette = doc.createElement('div');
   vignette.className = 'ark-sp-vignette';
   vignette.setAttribute('aria-hidden', 'true');
+
+  const overlayTextLayer: OverlayTextLayer = createOverlayTextLayer(doc);
 
   const dialog = doc.createElement('div');
   dialog.className = 'ark-sp-dialog';
@@ -147,7 +165,16 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   const blocker = doc.createElement('div');
   blocker.className = 'ark-sp-blocker';
 
-  root.append(cameraHost, overlay, vignette, dialog, comm, blocker);
+  root.append(
+    cameraHost,
+    overlay,
+    curtainLayer.element,
+    vignette,
+    overlayTextLayer.element,
+    dialog,
+    comm,
+    blocker,
+  );
   container.appendChild(root);
 
   const camera = createCamera(cameraHost, { doc, reducedMotion: reduced, clock });
@@ -378,6 +405,27 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         await applyCgTween(op, instantMode);
         return;
       }
+      case 'stage.itemShow': {
+        const warn = await showItemLayer.show(
+          {
+            image: op.image,
+            ...(op.fadeStyle === undefined ? {} : { fadeStyle: op.fadeStyle }),
+            fadeMs: instantMode ? 0 : op.fadeMs,
+            ...(op.offsetX === undefined ? {} : { offsetX: op.offsetX }),
+            ...(op.offsetY === undefined ? {} : { offsetY: op.offsetY }),
+            ...(op.width === undefined ? {} : { width: op.width }),
+          },
+          instantMode,
+        );
+        if (warn !== null) {
+          warnings.push(warn);
+        }
+        return;
+      }
+      case 'stage.itemHide': {
+        await showItemLayer.hide(op.fadeMs, instantMode);
+        return;
+      }
       case 'actor.enter':
       case 'actor.pose':
       case 'actor.action':
@@ -453,12 +501,87 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         }
         return;
       }
+      case 'screen.curtain': {
+        const p = curtainLayer.apply(
+          {
+            direction: op.direction,
+            ...(op.fillFrom === undefined ? {} : { fillFrom: op.fillFrom }),
+            ...(op.fillTo === undefined ? {} : { fillTo: op.fillTo }),
+            ...(op.alpha === undefined ? {} : { alpha: op.alpha }),
+            ...(op.alphaFrom === undefined ? {} : { alphaFrom: op.alphaFrom }),
+            fadeMs: op.fadeMs,
+            ...(op.grad === undefined ? {} : { grad: op.grad }),
+            ...(op.delayMs === undefined ? {} : { delayMs: op.delayMs }),
+          },
+          instantMode,
+        );
+        if (instantMode || op.block === true) {
+          await p;
+        }
+        return;
+      }
       case 'text.say': {
+        overlayTextLayer.setPopup(null);
         setDialogText(op.speaker, op.text);
         return;
       }
       case 'text.narrate': {
+        overlayTextLayer.setPopup(null);
         setDialogText(null, op.text);
+        return;
+      }
+      case 'text.multiline': {
+        overlayTextLayer.setPopup(null);
+        setDialogText(op.speaker ?? null, op.text);
+        return;
+      }
+      case 'text.subtitle': {
+        if (op.text === null) {
+          overlayTextLayer.setSubtitle(null);
+        } else {
+          overlayTextLayer.setSubtitle({
+            text: op.text,
+            ...(op.x === undefined ? {} : { x: op.x }),
+            ...(op.y === undefined ? {} : { y: op.y }),
+            ...(op.width === undefined ? {} : { width: op.width }),
+            ...(op.size === undefined ? {} : { size: op.size }),
+            ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
+          });
+        }
+        return;
+      }
+      case 'text.sticker': {
+        if (op.text === null) {
+          overlayTextLayer.setSticker(op.id, null);
+        } else {
+          overlayTextLayer.setSticker(op.id, {
+            id: op.id,
+            text: op.text,
+            ...(op.x === undefined ? {} : { x: op.x }),
+            ...(op.y === undefined ? {} : { y: op.y }),
+            ...(op.width === undefined ? {} : { width: op.width }),
+            ...(op.size === undefined ? {} : { size: op.size }),
+            ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
+            ...(op.multi === undefined ? {} : { multi: op.multi }),
+            ...(op.durationMs === undefined ? {} : { durationMs: op.durationMs }),
+          });
+        }
+        return;
+      }
+      case 'text.stickerClear': {
+        overlayTextLayer.clearStickers();
+        return;
+      }
+      case 'ui.popup': {
+        const avatarUrl = op.head !== undefined ? assetLoader.resolveUrl(op.head, 'avatar') : null;
+        overlayTextLayer.setPopup({
+          ...(op.head === undefined ? {} : { head: op.head }),
+          avatarUrl,
+          text: op.text,
+          ...(op.x === undefined ? {} : { x: op.x }),
+          ...(op.y === undefined ? {} : { y: op.y }),
+          ...(op.style === undefined ? {} : { style: op.style }),
+        });
         return;
       }
       case 'ui.dialog': {
@@ -568,6 +691,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     camera.reset();
     transitions.clearBlocker();
     void transitions.clearBackground(0);
+    curtainLayer.clearAll();
+    showItemLayer.clear();
+    overlayTextLayer.clearAll();
     spriteLayer.clearAll();
     cgToken += 1;
     cg.classList.remove('ark-sp-visible');
@@ -675,6 +801,34 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
             durationMs: 0,
           });
         }
+        if (state.screen.curtains !== undefined) {
+          for (const curtain of Object.values(state.screen.curtains)) {
+            await curtainLayer.apply(
+              {
+                direction: curtain.direction,
+                fillTo: curtain.fill,
+                alpha: curtain.alpha,
+                grad: curtain.grad,
+                fadeMs: 0,
+              },
+              true,
+            );
+          }
+        }
+        if (state.item !== undefined && state.item !== null) {
+          await executeOp({ op: 'stage.itemShow', ...state.item, fadeMs: 0 }, warnings, true);
+        }
+        if (state.subtitle !== undefined && state.subtitle !== null) {
+          overlayTextLayer.setSubtitle(state.subtitle);
+        }
+        if (state.stickers !== undefined) {
+          for (const [id, st] of Object.entries(state.stickers)) {
+            overlayTextLayer.setSticker(id, { id, ...st, multi: true });
+          }
+        }
+        if (state.popup !== undefined && state.popup !== null) {
+          await executeOp({ op: 'ui.popup', ...state.popup }, warnings, true);
+        }
         if (state.camera.zoom !== 1) {
           camera.zoom({ scale: state.camera.zoom, durationMs: 0 });
         }
@@ -759,6 +913,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       audio.dispose();
       camera.dispose();
       transitions.dispose();
+      curtainLayer.dispose();
+      showItemLayer.dispose();
+      overlayTextLayer.dispose();
       spriteLayer.dispose();
       root.remove();
     },

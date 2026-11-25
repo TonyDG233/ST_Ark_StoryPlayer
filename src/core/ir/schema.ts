@@ -11,6 +11,8 @@ export const STAGE_OP_NAMES = [
   'stage.backgroundTween',
   'stage.image',
   'stage.imageTween',
+  'stage.itemShow',
+  'stage.itemHide',
   'actor.enter',
   'actor.pose',
   'actor.action',
@@ -22,9 +24,15 @@ export const STAGE_OP_NAMES = [
   'screen.fade',
   'screen.flash',
   'screen.blocker',
+  'screen.curtain',
   'text.say',
   'text.narrate',
+  'text.multiline',
+  'text.subtitle',
+  'text.sticker',
+  'text.stickerClear',
   'ui.dialog',
+  'ui.popup',
   'audio.bgm',
   'audio.bgmVolume',
   'audio.stopBgm',
@@ -104,6 +112,23 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       durationMs: NonNegativeNumberSchema,
       ease: NonEmptyIdentifierSchema.optional(),
       block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.itemShow'),
+      image: NonEmptyIdentifierSchema,
+      fadeStyle: NonEmptyIdentifierSchema.optional(),
+      fadeMs: NonNegativeNumberSchema,
+      offsetX: z.number().optional(),
+      offsetY: z.number().optional(),
+      width: z.number().positive().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.itemHide'),
+      fadeMs: NonNegativeNumberSchema,
     })
     .strict(),
   z
@@ -230,6 +255,20 @@ export const StageOpSchema = z.discriminatedUnion('op', [
     .strict(),
   z
     .object({
+      op: z.literal('screen.curtain'),
+      direction: z.number().int().min(-1).max(7),
+      fillFrom: UnitIntervalSchema.optional(),
+      fillTo: UnitIntervalSchema.optional(),
+      alpha: UnitIntervalSchema.optional(),
+      alphaFrom: UnitIntervalSchema.optional(),
+      fadeMs: NonNegativeNumberSchema,
+      grad: z.boolean().optional(),
+      delayMs: NonNegativeNumberSchema.optional(),
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
       op: z.literal('text.say'),
       speaker: NonEmptyIdentifierSchema,
       text: NonEmptyStringSchema,
@@ -244,9 +283,63 @@ export const StageOpSchema = z.discriminatedUnion('op', [
     .strict(),
   z
     .object({
+      op: z.literal('text.multiline'),
+      speaker: NonEmptyIdentifierSchema.optional(),
+      text: NonEmptyStringSchema,
+      end: z.boolean(),
+      delayMs: NonNegativeNumberSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('text.subtitle'),
+      text: NonEmptyStringSchema.nullable(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      width: z.number().positive().optional(),
+      size: z.number().positive().optional(),
+      alignment: z.enum(['left', 'center', 'right']).optional(),
+      delayMs: NonNegativeNumberSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('text.sticker'),
+      id: NonEmptyIdentifierSchema,
+      text: NonEmptyStringSchema.nullable(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      width: z.number().positive().optional(),
+      size: z.number().positive().optional(),
+      alignment: z.enum(['left', 'center', 'right']).optional(),
+      delayMs: NonNegativeNumberSchema.optional(),
+      durationMs: NonNegativeNumberSchema.optional(),
+      multi: z.boolean().optional(),
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('text.stickerClear'),
+    })
+    .strict(),
+  z
+    .object({
       op: z.literal('ui.dialog'),
       variant: z.enum(['normal', 'comm', 'banner']),
       visible: z.boolean(),
+      head: NonEmptyIdentifierSchema.optional(),
+      style: NonEmptyIdentifierSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('ui.popup'),
+      head: NonEmptyIdentifierSchema.optional(),
+      text: NonEmptyStringSchema,
+      x: z.number().optional(),
+      y: z.number().optional(),
+      style: NonEmptyIdentifierSchema.optional(),
     })
     .strict(),
   z

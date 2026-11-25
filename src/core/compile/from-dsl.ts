@@ -36,6 +36,8 @@ type MapOutcome =
 
 interface CompileContext {
   speaker: string | null;
+  dialogueByLine: ReadonlyMap<number, DslDialogue>;
+  consumedLines: Set<number>;
 }
 
 export interface DslCommandMapping {
@@ -60,6 +62,8 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   },
   image: { primitive: 'cg-image', ir: 'stage.image', quality: 'exact' },
   imagetween: { primitive: 'image-tween', ir: 'stage.imageTween', quality: 'exact' },
+  showitem: { primitive: 'item-show', ir: 'stage.itemShow', quality: 'exact' },
+  hideitem: { primitive: 'item-hide', ir: 'stage.itemHide', quality: 'exact' },
   character: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   char: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   charslot: { primitive: 'character-slot', ir: 'actor.enter', quality: 'exact' },
@@ -67,10 +71,16 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   characterexit: { primitive: 'character-exit', ir: 'actor.exit', quality: 'exact' },
   exit: { primitive: 'character-exit', ir: 'actor.exit', quality: 'exact' },
   dialog: { primitive: 'dialog-box', ir: 'ui.dialog', quality: 'exact' },
+  popupdialog: { primitive: 'popup-dialog', ir: 'ui.popup', quality: 'exact' },
   text: { primitive: 'dialogue-line', ir: 'text.say', quality: 'exact' },
+  multiline: { primitive: 'multiline-text', ir: 'text.multiline', quality: 'exact' },
+  subtitle: { primitive: 'subtitle', ir: 'text.subtitle', quality: 'exact' },
+  sticker: { primitive: 'sticker', ir: 'text.sticker', quality: 'exact' },
+  stickerclear: { primitive: 'sticker-clear', ir: 'text.stickerClear', quality: 'exact' },
   delay: { primitive: 'delay-timer', ir: 'ctrl.delay', quality: 'exact' },
   block: { primitive: 'block', ir: 'ctrl.block', quality: 'exact' },
   blocker: { primitive: 'screen-blocker', ir: 'screen.blocker', quality: 'exact' },
+  curtain: { primitive: 'curtain', ir: 'screen.curtain', quality: 'exact' },
   camerashake: { primitive: 'camera-shake', ir: 'camera.shake', quality: 'exact' },
   camerazoom: { primitive: 'camera-zoom', ir: 'camera.zoom', quality: 'exact' },
   cameraeffect: { primitive: 'camera-effect', ir: 'camera.effect', quality: 'exact' },
@@ -89,12 +99,8 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   focusout: { primitive: 'actor-focus', ir: 'actor.focus', quality: 'approx' },
   name: { primitive: 'speaker-context', ir: null, quality: 'unsupported' },
   video: { primitive: 'video', ir: null, quality: 'unsupported' },
-  curtain: { primitive: 'curtain', ir: null, quality: 'unsupported' },
   effect: { primitive: 'effect', ir: null, quality: 'unsupported' },
   bgeffect: { primitive: 'background-effect', ir: null, quality: 'unsupported' },
-  subtitle: { primitive: 'subtitle', ir: null, quality: 'unsupported' },
-  sticker: { primitive: 'sticker', ir: null, quality: 'unsupported' },
-  multiline: { primitive: 'multiline-text', ir: null, quality: 'unsupported' },
   theater: { primitive: 'theater-mode', ir: null, quality: 'unsupported' },
   cgitem: { primitive: 'cg-item', ir: null, quality: 'unsupported' },
   cutin: { primitive: 'cutin', ir: null, quality: 'unsupported' },
@@ -1014,9 +1020,12 @@ function mapExit(args: DslArgs): MapOutcome {
   return { kind: 'op', op, mapped: 'mapped' };
 }
 
-function mapDialog(args: DslArgs): MapOutcome {
+function mapDialog(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOutcome {
+  const head = firstString(args, ['head', 'dialoghead']);
+  const style = firstString(args, ['style']);
+  const hasTrailingLine = context.dialogueByLine.has(cmd.line);
   const rawVariant = pickArg(args, ['variant']);
-  let variant: 'normal' | 'comm' | 'banner' = 'normal';
+  let variant: 'normal' | 'comm' | 'banner' = head !== undefined ? 'comm' : 'normal';
   if (rawVariant !== undefined) {
     if (rawVariant === 'normal' || rawVariant === 'comm' || rawVariant === 'banner') {
       variant = rawVariant;
@@ -1033,10 +1042,225 @@ function mapDialog(args: DslArgs): MapOutcome {
     }
     visible = resolved;
   } else {
-    // 原版无参 [Dialog]（66,571 次调用）语义为关闭并隐藏对话框。
-    visible = false;
+    // 原版无参 [Dialog]（66,571 次调用）语义为关闭并隐藏对话框；携带 head 或同行正文则展示通讯栏。
+    visible = head !== undefined || hasTrailingLine;
   }
-  return { kind: 'op', op: { op: 'ui.dialog', variant, visible }, mapped: 'mapped' };
+  return {
+    kind: 'op',
+    op: {
+      op: 'ui.dialog',
+      variant,
+      visible,
+      ...(head === undefined ? {} : { head }),
+      ...(style === undefined ? {} : { style }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapPopupDialog(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOutcome {
+  const head = firstString(args, ['dialoghead', 'head']);
+  const trailing = context.dialogueByLine.get(cmd.line);
+  const text = firstString(args, ['text', 'content']) ?? trailing?.text;
+  if (text === undefined || text.length === 0) {
+    return { kind: 'none' };
+  }
+  if (trailing !== undefined) {
+    context.consumedLines.add(cmd.line);
+  }
+  const x = asFiniteNumber(pickArg(args, ['dialogx', 'x']));
+  const y = asFiniteNumber(pickArg(args, ['dialogy', 'y']));
+  const style = firstString(args, ['animstyle', 'style']);
+  return {
+    kind: 'op',
+    op: {
+      op: 'ui.popup',
+      ...(head === undefined ? {} : { head }),
+      text,
+      ...(x === undefined ? {} : { x }),
+      ...(y === undefined ? {} : { y }),
+      ...(style === undefined ? {} : { style }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapMultiline(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOutcome {
+  const speaker = firstString(args, ['name']) ?? context.speaker ?? undefined;
+  const trailing = context.dialogueByLine.get(cmd.line);
+  const text = firstString(args, ['text']) ?? trailing?.text;
+  if (text === undefined || text.length === 0) {
+    return { kind: 'none' };
+  }
+  if (trailing !== undefined) {
+    context.consumedLines.add(cmd.line);
+  }
+  const end = asBoolean(pickArg(args, ['end'])) ?? false;
+  const delayMs = readTimeMs(args, ['delayms'], ['delay']);
+  if (delayMs === 'invalid') {
+    return { kind: 'invalid', reason: 'multiline.delay 非法（必须为非负数）' };
+  }
+  return {
+    kind: 'op',
+    op: {
+      op: 'text.multiline',
+      ...(speaker === undefined ? {} : { speaker }),
+      text,
+      end,
+      ...(delayMs === undefined ? {} : { delayMs }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function parseAlignment(raw: unknown): 'left' | 'center' | 'right' | undefined {
+  if (typeof raw !== 'string') {
+    return undefined;
+  }
+  const lower = raw.trim().toLowerCase();
+  if (lower === 'left' || lower === 'center' || lower === 'right') {
+    return lower;
+  }
+  return undefined;
+}
+
+function mapSubtitle(args: DslArgs): MapOutcome {
+  const rawText = pickArg(args, ['text']);
+  const text = typeof rawText === 'string' && rawText.length > 0 ? rawText : null;
+  const x = asFiniteNumber(pickArg(args, ['x']));
+  const y = asFiniteNumber(pickArg(args, ['y']));
+  const width = asFiniteNumber(pickArg(args, ['width']));
+  const size = asFiniteNumber(pickArg(args, ['size']));
+  const alignment = parseAlignment(pickArg(args, ['alignment']));
+  const delayMs = readTimeMs(args, ['delayms'], ['delay']);
+  if (delayMs === 'invalid') {
+    return { kind: 'invalid', reason: 'subtitle.delay 非法（必须为非负数）' };
+  }
+  return {
+    kind: 'op',
+    op: {
+      op: 'text.subtitle',
+      text,
+      ...(x === undefined ? {} : { x }),
+      ...(y === undefined ? {} : { y }),
+      ...(width !== undefined && width > 0 ? { width } : {}),
+      ...(size !== undefined && size > 0 ? { size } : {}),
+      ...(alignment === undefined ? {} : { alignment }),
+      ...(delayMs === undefined ? {} : { delayMs }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapSticker(args: DslArgs): MapOutcome {
+  const id = firstString(args, ['id']) ?? 'default';
+  const rawText = pickArg(args, ['text']);
+  const text = typeof rawText === 'string' && rawText.length > 0 ? rawText : null;
+  const x = asFiniteNumber(pickArg(args, ['x']));
+  const y = asFiniteNumber(pickArg(args, ['y']));
+  const width = asFiniteNumber(pickArg(args, ['width']));
+  const size = asFiniteNumber(pickArg(args, ['size']));
+  const alignment = parseAlignment(pickArg(args, ['alignment']));
+  const delayMs = readTimeMs(args, ['delayms'], ['delay']);
+  const durationMs = readTimeMs(args, ['durationms', 'fadems'], ['duration', 'fadetime']);
+  if (delayMs === 'invalid' || durationMs === 'invalid') {
+    return { kind: 'invalid', reason: 'sticker 时间参数非法（必须为非负数）' };
+  }
+  const multi = asBoolean(pickArg(args, ['multi']));
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'text.sticker',
+      id,
+      text,
+      ...(x === undefined ? {} : { x }),
+      ...(y === undefined ? {} : { y }),
+      ...(width !== undefined && width > 0 ? { width } : {}),
+      ...(size !== undefined && size > 0 ? { size } : {}),
+      ...(alignment === undefined ? {} : { alignment }),
+      ...(delayMs === undefined ? {} : { delayMs }),
+      ...(durationMs === undefined ? {} : { durationMs }),
+      ...(multi === undefined ? {} : { multi }),
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapCurtain(args: DslArgs): MapOutcome {
+  const rawDir = asFiniteNumber(pickArg(args, ['direction']));
+  const direction = rawDir === undefined ? -1 : Math.trunc(rawDir);
+  if (direction < -1 || direction > 7) {
+    return { kind: 'invalid', reason: 'curtain.direction 越界（应为 -1..7）' };
+  }
+  const rawFillFrom = asFiniteNumber(pickArg(args, ['fillfrom']));
+  const rawFillTo = asFiniteNumber(pickArg(args, ['fillto']));
+  const rawAlpha = asFiniteNumber(pickArg(args, ['a']));
+  const rawAlphaFrom = asFiniteNumber(pickArg(args, ['afrom']));
+  const fadeMs = readTimeMs(args, ['fadems', 'durationms'], ['fadetime', 'duration']);
+  const delayMs = readTimeMs(args, ['delayms'], ['delay']);
+  if (fadeMs === 'invalid' || delayMs === 'invalid') {
+    return { kind: 'invalid', reason: 'curtain 时间参数非法' };
+  }
+  const grad = asBoolean(pickArg(args, ['grad']));
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'screen.curtain',
+      direction,
+      ...(rawFillFrom === undefined ? {} : { fillFrom: clamp01(rawFillFrom) }),
+      ...(rawFillTo === undefined ? {} : { fillTo: clamp01(rawFillTo) }),
+      ...(rawAlpha === undefined ? {} : { alpha: clamp01(rawAlpha) }),
+      ...(rawAlphaFrom === undefined ? {} : { alphaFrom: clamp01(rawAlphaFrom) }),
+      fadeMs: fadeMs ?? 400,
+      ...(grad === undefined ? {} : { grad }),
+      ...(delayMs === undefined ? {} : { delayMs }),
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapShowItem(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const image = firstString(args, ['image', 'id', 'name']) ?? cmd.positional[0];
+  if (image === undefined) {
+    return { kind: 'invalid', reason: 'showItem 缺少 image' };
+  }
+  const fadeStyle = firstString(args, ['fadestyle']);
+  const fadeMs = readTimeMs(args, ['fadems', 'durationms'], ['fadetime', 'duration']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'showItem.fadetime 非法' };
+  }
+  const offsetX = asFiniteNumber(pickArg(args, ['offsetx', 'x']));
+  const offsetY = asFiniteNumber(pickArg(args, ['offsety', 'y']));
+  const width = asFiniteNumber(pickArg(args, ['width']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.itemShow',
+      image,
+      ...(fadeStyle === undefined ? {} : { fadeStyle }),
+      fadeMs: fadeMs ?? 400,
+      ...(offsetX === undefined ? {} : { offsetX }),
+      ...(offsetY === undefined ? {} : { offsetY }),
+      ...(width !== undefined && width > 0 ? { width } : {}),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapHideItem(args: DslArgs): MapOutcome {
+  const fadeMs = readTimeMs(args, ['fadems', 'durationms'], ['fadetime', 'duration']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'hideItem.fadetime 非法' };
+  }
+  return {
+    kind: 'op',
+    op: { op: 'stage.itemHide', fadeMs: fadeMs ?? 400 },
+    mapped: 'mapped',
+  };
 }
 
 function mapText(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOutcome {
@@ -1368,6 +1592,8 @@ const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'stage.backgroundTween': (_cmd, args) => mapLayerTween('stage.backgroundTween', args),
   'stage.image': (cmd, args) => mapImage(cmd, args),
   'stage.imageTween': (_cmd, args) => mapLayerTween('stage.imageTween', args),
+  'stage.itemShow': (cmd, args) => mapShowItem(cmd, args),
+  'stage.itemHide': (_cmd, args) => mapHideItem(args),
   'actor.enter': (cmd, args) => mapCharacter(cmd, args),
   'actor.pose': (_cmd, args) => mapCharacterAction(args),
   'actor.action': (_cmd, args) => mapCharacterAction(args),
@@ -1379,8 +1605,14 @@ const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'screen.fade': (cmd) => mapBlack(cmd.name === 'blackstart' ? 'out' : 'in'),
   'screen.flash': (_cmd, args) => mapFlash(args),
   'screen.blocker': (_cmd, args) => mapBlocker(args),
+  'screen.curtain': (_cmd, args) => mapCurtain(args),
   'text.say': (cmd, args, context) => mapText(cmd, args, context),
-  'ui.dialog': (_cmd, args) => mapDialog(args),
+  'text.multiline': (cmd, args, context) => mapMultiline(cmd, args, context),
+  'text.subtitle': (_cmd, args) => mapSubtitle(args),
+  'text.sticker': (_cmd, args) => mapSticker(args),
+  'text.stickerClear': () => ({ kind: 'op', op: { op: 'text.stickerClear' }, mapped: 'mapped' }),
+  'ui.dialog': (cmd, args, context) => mapDialog(cmd, args, context),
+  'ui.popup': (cmd, args, context) => mapPopupDialog(cmd, args, context),
   'audio.bgm': (cmd, args) => mapPlayMusic(cmd, args),
   'audio.bgmVolume': (_cmd, args) => mapMusicVolume(args),
   'audio.stopBgm': (_cmd, args) => mapStopMusic(args),
@@ -1446,7 +1678,16 @@ export function compileFromDsl(text: string): DslCompileResult {
     unmappedOps: [],
   };
   const seenUnmapped = new Set<string>();
-  const context: CompileContext = { speaker: null };
+  const dialogueByLine = new Map<number, DslDialogue>();
+  for (const item of parsed.dialogue) {
+    dialogueByLine.set(item.line, item);
+  }
+  const textLines = new Set<number>();
+  const context: CompileContext = {
+    speaker: null,
+    dialogueByLine,
+    consumedLines: textLines,
+  };
 
   /**
    * 原版 `[name="阿米娅"]对白正文` 的正文落在 parsed.dialogue 而不是 commands。
@@ -1474,8 +1715,6 @@ export function compileFromDsl(text: string): DslCompileResult {
     }
     return left.kind === right.kind ? 0 : left.kind === 'command' ? -1 : 1;
   });
-
-  const textLines = new Set<number>();
 
   function emitOp(op: StageOp, line: number, quality: 'mapped' | 'approx'): void {
     if (!validateOp(op, line, warnings)) {

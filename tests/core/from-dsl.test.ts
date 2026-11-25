@@ -4,26 +4,26 @@ import { parseStageScript, STAGE_OP_NAMES, serializeStageScript } from '../../sr
 import { COMPILE_DSL_LINES, makeCompileDsl } from '../fixtures/synthetic/compile-dsl';
 
 describe('compileFromDsl', () => {
-  it('混合夹具统计精确：20 精确 / 4 近似 / 4 未映射', () => {
+  it('混合夹具统计精确：22 精确 / 4 近似 / 2 未映射', () => {
     const result = compileFromDsl(makeCompileDsl());
 
-    expect(result.stats.mappedCount).toBe(20);
+    expect(result.stats.mappedCount).toBe(22);
     expect(result.stats.approxCount).toBe(4);
-    expect(result.stats.unmappedCount).toBe(4);
+    expect(result.stats.unmappedCount).toBe(2);
   });
 
   it('unmappedOps 去重且保持首次出现顺序', () => {
     const result = compileFromDsl(makeCompileDsl());
 
-    expect(result.stats.unmappedOps).toEqual(['video', 'curtain', 'effect', 'subtitle']);
+    expect(result.stats.unmappedOps).toEqual(['video', 'effect']);
   });
 
-  it('产出来源与版本正确，且共 24 条 op', () => {
+  it('产出来源与版本正确，且共 26 条 op', () => {
     const result = compileFromDsl(makeCompileDsl());
 
     expect(result.script.irVersion).toBe(1);
     expect(result.script.source).toBe('dsl');
-    expect(result.script.ops).toHaveLength(24);
+    expect(result.script.ops).toHaveLength(26);
     expect(COMPILE_DSL_LINES.length).toBe(33);
   });
 
@@ -110,7 +110,7 @@ describe('compileFromDsl', () => {
 
     expect(result.script.ops[10]).toEqual({ op: 'ctrl.block', until: 'click' });
     expect(result.script.ops[11]).toEqual({ op: 'ctrl.block', until: 'click' });
-    expect(result.stats.mappedCount).toBe(20);
+    expect(result.stats.mappedCount).toBe(22);
   });
 
   it('cameraShake → camera.shake', () => {
@@ -170,8 +170,8 @@ describe('compileFromDsl', () => {
     const result = compileFromDsl(makeCompileDsl());
 
     expect(result.warnings.some((warning) => warning.includes('第29行'))).toBe(true);
-    expect(result.stats.mappedCount).toBe(20);
-    expect(result.script.ops).toHaveLength(24);
+    expect(result.stats.mappedCount).toBe(22);
+    expect(result.script.ops).toHaveLength(26);
   });
 
   it('slot 越界指令被丢弃并带行号 warning', () => {
@@ -258,14 +258,14 @@ describe('DSL_COMMAND_MAP', () => {
     }
   });
 
-  it('quality 分布：exact 27 / approx 4 / unsupported 24', () => {
+  it('quality 分布：exact 35 / approx 4 / unsupported 20', () => {
     const entries = Object.values(DSL_COMMAND_MAP);
     const count = (quality: string): number =>
       entries.filter((entry) => entry.quality === quality).length;
 
-    expect(count('exact')).toBe(27);
+    expect(count('exact')).toBe(35);
     expect(count('approx')).toBe(4);
-    expect(count('unsupported')).toBe(24);
+    expect(count('unsupported')).toBe(20);
   });
 
   it('approx 条目数与专门夹具的 approxCount 一致', () => {
@@ -587,6 +587,62 @@ describe('charslot / focus / 位置参数', () => {
       { op: 'audio.bgmVolume', volume: 0.35, fadeMs: 500 },
       { op: 'audio.stopSfx', channel: 'rain', fadeMs: 250 },
       { op: 'audio.sfxVolume', channel: 'wind', volume: 0.6, fadeMs: 300 },
+    ]);
+  });
+
+  it('Batch 4.2 字幕、贴字、电影黑边、道具相框、续写与通讯弹窗编译准确', () => {
+    const dsl = [
+      '[Curtain(direction=0, fillfrom=0, fillto=0.15, fadetime=0.4, grad=true)]',
+      '[Subtitle(text="居中字幕", x=300, y=360, width=680, size=24, alignment="center")]',
+      '[subtitle]',
+      '[Sticker(id="st1", text="贴字A", x=300, y=320, width=700, size=24, multi=true, block=false)]',
+      '[StickerClear]',
+      '[ShowItem(image="item_36_eu1", fadestyle="horiz_expand_center", fadetime=0.3)]',
+      '[HideItem(fadetime=0.2)]',
+      '[multiline(name="甲")]前半句，',
+      '[multiline(name="甲", end=true)]后半句。',
+      '[PopupDialog(dialogHead="$avatar_amiya")]通讯正文',
+      '[Dialog(head="npc_01", style="other")]对话正文',
+    ].join('\n');
+
+    const result = compileFromDsl(dsl);
+    expect(result.warnings).toEqual([]);
+    expect(result.script.ops).toEqual([
+      { op: 'screen.curtain', direction: 0, fillFrom: 0, fillTo: 0.15, fadeMs: 400, grad: true },
+      {
+        op: 'text.subtitle',
+        text: '居中字幕',
+        x: 300,
+        y: 360,
+        width: 680,
+        size: 24,
+        alignment: 'center',
+      },
+      { op: 'text.subtitle', text: null },
+      {
+        op: 'text.sticker',
+        id: 'st1',
+        text: '贴字A',
+        x: 300,
+        y: 320,
+        width: 700,
+        size: 24,
+        multi: true,
+        block: false,
+      },
+      { op: 'text.stickerClear' },
+      {
+        op: 'stage.itemShow',
+        image: 'item_36_eu1',
+        fadeStyle: 'horiz_expand_center',
+        fadeMs: 300,
+      },
+      { op: 'stage.itemHide', fadeMs: 200 },
+      { op: 'text.multiline', speaker: '甲', text: '前半句，', end: false },
+      { op: 'text.multiline', speaker: '甲', text: '后半句。', end: true },
+      { op: 'ui.popup', head: '$avatar_amiya', text: '通讯正文' },
+      { op: 'ui.dialog', variant: 'comm', visible: true, head: 'npc_01', style: 'other' },
+      { op: 'text.narrate', text: '对话正文' },
     ]);
   });
 });

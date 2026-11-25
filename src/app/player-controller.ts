@@ -213,6 +213,8 @@ export function createStoryPlayerController(
   let history: HistoryEntry[] = [];
   let currentHistoryIndex = -1;
   let currentSpeaker: string | null = null;
+  let multilineBuffer = '';
+  let multilineOpen = false;
   let currentPages: Page[] = [];
   let pageIndex = 0;
   let typingChars: string[] = [];
@@ -480,6 +482,8 @@ export function createStoryPlayerController(
       executedOps.push(op);
 
       if (op.op === 'text.say' || op.op === 'text.narrate') {
+        multilineBuffer = '';
+        multilineOpen = false;
         const speaker = op.op === 'text.say' ? op.speaker : null;
         if (skipMode) {
           history.push({
@@ -496,6 +500,109 @@ export function createStoryPlayerController(
         return;
       }
 
+      if (op.op === 'text.multiline') {
+        const speaker = op.speaker ?? currentSpeaker;
+        const combined = multilineOpen ? `${multilineBuffer}${op.text}` : op.text;
+        multilineBuffer = op.end ? '' : combined;
+        multilineOpen = !op.end;
+        if (skipMode) {
+          if (history.length > 0 && !op.end && history[history.length - 1]?.speaker === speaker) {
+            const prev = history[history.length - 1];
+            if (prev !== undefined) {
+              history[history.length - 1] = {
+                ...prev,
+                opIndex: cursor,
+                text: combined,
+                executedOps: [...executedOps],
+              };
+            }
+          } else {
+            history.push({
+              opIndex: cursor,
+              speaker,
+              text: combined,
+              decisionValue: activeDecisionValue,
+              executedOps: [...executedOps],
+            });
+            currentHistoryIndex = history.length - 1;
+          }
+          continue;
+        }
+        // 同一 Multiline 链合并为 LOG 中同一逻辑条。
+        if (
+          history.length > 0 &&
+          currentHistoryIndex === history.length - 1 &&
+          history[currentHistoryIndex]?.text !== combined &&
+          combined.startsWith(history[currentHistoryIndex]?.text ?? '\u0000')
+        ) {
+          const prev = history[currentHistoryIndex];
+          if (prev !== undefined) {
+            history[currentHistoryIndex] = {
+              ...prev,
+              opIndex: cursor,
+              text: combined,
+              executedOps: [...executedOps],
+            };
+          }
+          enterDialogue(speaker, combined, cursor, false, false);
+        } else {
+          enterDialogue(speaker, combined, cursor, true, false);
+        }
+        return;
+      }
+
+      if (op.op === 'text.subtitle') {
+        const opWarnings = await renderer.applyOp(op, { instant: skipMode || instantRender });
+        if (opWarnings.length > 0) {
+          warnings.push(...opWarnings);
+        }
+        if (op.text !== null && !skipMode) {
+          skin.setCaptionVisible(false);
+          phase = 'waiting_input';
+          typing = false;
+          currentPages = [{ index: 0, start: 0, end: op.text.length, text: op.text }];
+          pageIndex = 0;
+          syncUi();
+          scheduleAutoAdvance();
+          return;
+        }
+        continue;
+      }
+
+      if (op.op === 'text.sticker') {
+        const opWarnings = await renderer.applyOp(op, { instant: skipMode || instantRender });
+        if (opWarnings.length > 0) {
+          warnings.push(...opWarnings);
+        }
+        if (op.text !== null && op.block === true && !skipMode) {
+          phase = 'waiting_input';
+          typing = false;
+          currentPages = [{ index: 0, start: 0, end: op.text.length, text: op.text }];
+          pageIndex = 0;
+          syncUi();
+          scheduleAutoAdvance();
+          return;
+        }
+        continue;
+      }
+
+      if (op.op === 'ui.popup') {
+        const opWarnings = await renderer.applyOp(op, { instant: skipMode || instantRender });
+        if (opWarnings.length > 0) {
+          warnings.push(...opWarnings);
+        }
+        if (!skipMode) {
+          phase = 'waiting_input';
+          typing = false;
+          currentPages = [{ index: 0, start: 0, end: op.text.length, text: op.text }];
+          pageIndex = 0;
+          syncUi();
+          scheduleAutoAdvance();
+          return;
+        }
+        continue;
+      }
+
       if (skipMode) {
         continue;
       }
@@ -506,6 +613,8 @@ export function createStoryPlayerController(
           skin.setSpeaker(null);
           skin.setText('');
           skin.setAdvance(false);
+        } else if (op.head !== undefined) {
+          skin.setSpeaker(op.head.replace(/^\$?avatar_/iu, ''));
         }
         continue;
       }

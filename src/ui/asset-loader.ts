@@ -7,7 +7,7 @@ import { createTimerClock, type TimerClock } from './internal/clock';
 
 export type Capability = 'ok' | 'blocked' | 'unknown';
 
-export type AssetKind = 'portrait' | 'background' | 'cg' | 'bgm' | 'sfx';
+export type AssetKind = 'portrait' | 'background' | 'cg' | 'item' | 'avatar' | 'bgm' | 'sfx';
 
 export interface AssetResolver {
   resolve(logicalId: string, kind: AssetKind): string | null;
@@ -110,7 +110,7 @@ export class AssetLoader {
    */
   async loadImage(
     logicalId: string,
-    kind: 'portrait' | 'background' | 'cg',
+    kind: 'portrait' | 'background' | 'cg' | 'item' | 'avatar',
   ): Promise<HTMLImageElement> {
     if (this.disposed) {
       throw new AssetLoadError(logicalId, kind, null, 'disposed');

@@ -24,6 +24,10 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, id: 'cg-synthetic-01', fadeMs: 200 };
     case 'stage.imageTween':
       return { op: name, yFrom: 0, yTo: -40, xScaleFrom: 1, xScaleTo: 1.15, durationMs: 400 };
+    case 'stage.itemShow':
+      return { op: name, image: 'item-synthetic-01', fadeMs: 300 };
+    case 'stage.itemHide':
+      return { op: name, fadeMs: 250 };
     case 'actor.enter':
       return {
         op: name,
@@ -54,12 +58,41 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, color: '#ffffff', durationMs: 120 };
     case 'screen.blocker':
       return { op: name, r: 0, g: 0, b: 0, a: 1, durationMs: 400 };
+    case 'screen.curtain':
+      return { op: name, direction: 0, fillFrom: 0, fillTo: 0.15, fadeMs: 400, grad: true };
     case 'text.say':
       return { op: name, speaker: '角色A', text: '占位对白。', expr: 'normal' };
     case 'text.narrate':
       return { op: name, text: '占位旁白。' };
+    case 'text.multiline':
+      return { op: name, speaker: '角色A', text: '续写片段。', end: true };
+    case 'text.subtitle':
+      return {
+        op: name,
+        text: '居中字幕。',
+        x: 300,
+        y: 360,
+        width: 680,
+        size: 24,
+        alignment: 'center',
+      };
+    case 'text.sticker':
+      return {
+        op: name,
+        id: 'st1',
+        text: '屏幕贴字。',
+        x: 300,
+        y: 320,
+        width: 680,
+        size: 24,
+        alignment: 'center',
+      };
+    case 'text.stickerClear':
+      return { op: name };
     case 'ui.dialog':
       return { op: name, variant: 'normal', visible: true };
+    case 'ui.popup':
+      return { op: name, head: 'avatar_amiya', text: '弹窗通讯。' };
     case 'audio.bgm':
       return { op: name, key: 'bgm-synthetic', fadeMs: 500 };
     case 'audio.bgmVolume':

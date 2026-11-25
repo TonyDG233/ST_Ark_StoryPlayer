@@ -20,6 +20,7 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const GENERATED_DIR = path.join(ROOT_DIR, 'data', 'generated');
 const REF_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
 const CHARACTERS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'characters');
+const ITEMS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'items');
 const STORIES_ROOT = path.join(REF_ROOT, '1_stories');
 const STORY_VARIABLES_PATH = path.join(REF_ROOT, '2_mappings', 'story_variables.json');
 const LOCAL_FONT_ROOT = path.join(ROOT_DIR, 'reference', 'fonts');
@@ -601,6 +602,84 @@ async function handleSfxAsset(response, rawKey) {
   send(response, 200, type, await readFile(abs), { 'X-Ark-Audio-Resolved': hit.key });
 }
 
+let itemsIndexCache = null;
+
+async function getItemsIndex() {
+  if (itemsIndexCache !== null) {
+    return itemsIndexCache;
+  }
+  const map = new Map();
+  const walk = async (dir) => {
+    let entries;
+    try {
+      entries = await readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await walk(full);
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.png')) {
+        const stem = entry.name.slice(0, -4).toLowerCase();
+        map.set(stem, full);
+        if (stem.startsWith('t_')) {
+          map.set(stem.slice(2), full);
+        }
+      }
+    }
+  };
+  await walk(ITEMS_ROOT);
+  itemsIndexCache = map;
+  return map;
+}
+
+async function handleItemAsset(response, rawId) {
+  const index = await getItemsIndex();
+  const clean = rawId.trim().toLowerCase();
+  const filePath =
+    index.get(clean) ??
+    index.get(`t_${clean}`) ??
+    index.get(clean.replace(/\$/gu, '_')) ??
+    index.get(`t_${clean.replace(/\$/gu, '_')}`);
+  if (filePath === undefined) {
+    sendJson(response, 404, { error: `本地道具图片未找到：${rawId}` });
+    return;
+  }
+  const alphaPath =
+    index.get(`${clean}[alpha]`) ?? index.get(`t_${clean}[alpha]`) ?? index.get(`${clean}_alpha_`);
+  if (alphaPath !== undefined) {
+    try {
+      const [baseBuf, alphaBuf] = await Promise.all([readFile(filePath), readFile(alphaPath)]);
+      const composited = compositeRgbAndAlphaPng(baseBuf, alphaBuf);
+      send(response, 200, 'image/png', composited, { 'X-Ark-Alpha-Composited': 'true' });
+      return;
+    } catch {
+      // 透明合成失败时回退原图
+    }
+  }
+  send(response, 200, 'image/png', await readFile(filePath));
+}
+
+async function handleAvatarAsset(response, rawHead) {
+  const vars = await readStoryVariables();
+  const cleaned = rawHead.replace(/^\$/u, '');
+  const expanded = lookupVariable(vars, cleaned) ?? cleaned;
+  // 尝试用同名立绘包基体作为头像回退（本地无独立小头像表时不报 500）。
+  const packCandidate = `${expanded}_1`;
+  const layouts = await readGeneratedCatalog('portrait_layouts.json');
+  const hit =
+    lookupCaseInsensitive(layouts.portraits, expanded) ??
+    lookupCaseInsensitive(layouts.portraits, packCandidate) ??
+    lookupCaseInsensitive(layouts.portraits, `char_${expanded}_1`) ??
+    lookupCaseInsensitive(layouts.portraits, `avg_${expanded}`);
+  if (hit !== null && Array.isArray(hit.value?.sprites) && hit.value.sprites[0]?.name) {
+    await handlePortraitAsset(response, hit.key, hit.value.sprites[0].name);
+    return;
+  }
+  sendJson(response, 404, { error: `头像资源未命中：${rawHead}` });
+}
+
 // ===== 本地真实剧本只读枚举与读取（1_stories/**/*.txt） =====
 
 async function getStoriesIndex() {
@@ -774,6 +853,18 @@ function createHandler(getVersion) {
       if (pathname.startsWith('/api/assets/cg/')) {
         const id = decodeURIComponent(pathname.slice('/api/assets/cg/'.length));
         await handleCatalogFileAsset(response, 'cg_catalog.json', 'cgs', id);
+        return;
+      }
+
+      if (pathname.startsWith('/api/assets/item/')) {
+        const id = decodeURIComponent(pathname.slice('/api/assets/item/'.length));
+        await handleItemAsset(response, id);
+        return;
+      }
+
+      if (pathname.startsWith('/api/assets/avatar/')) {
+        const id = decodeURIComponent(pathname.slice('/api/assets/avatar/'.length));
+        await handleAvatarAsset(response, id);
         return;
       }
 

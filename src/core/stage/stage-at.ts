@@ -36,21 +36,63 @@ export interface CameraEffectState {
   chaos: number;
 }
 
+export interface CurtainSlotState {
+  direction: number;
+  fill: number;
+  alpha: number;
+  grad: boolean;
+}
+
+export interface OverlayTextState {
+  text: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  size?: number;
+  alignment?: 'left' | 'center' | 'right';
+}
+
+export interface ItemShowState {
+  image: string;
+  fadeStyle?: string;
+  offsetX?: number;
+  offsetY?: number;
+  width?: number;
+}
+
+export interface PopupState {
+  head?: string;
+  text: string;
+  x?: number;
+  y?: number;
+  style?: string;
+}
+
 export interface StageState {
   background: string | null;
   backgroundTransform?: LayerTransformState;
   image: string | null;
   imageTransform?: LayerTransformState;
+  item?: ItemShowState | null;
   actors: (ActorState | null)[];
   camera: {
     zoom: number;
     shake: { amplitude: number; durationMs: number } | null;
     effect?: CameraEffectState;
   };
-  screen: { fade: 'none' | 'in' | 'out'; flash: number; blocker: BlockerState | null };
+  screen: {
+    fade: 'none' | 'in' | 'out';
+    flash: number;
+    blocker: BlockerState | null;
+    curtains?: Record<number, CurtainSlotState>;
+  };
   audio: { bgm: string | null; bgmIntro?: string | null; bgmVolume?: number; sfx: string[] };
+  subtitle?: OverlayTextState | null;
+  stickers?: Record<string, OverlayTextState>;
+  popup?: PopupState | null;
   lastText: { kind: 'say' | 'narrate'; speaker?: string; text: string } | null;
   dialogVisible: boolean;
+  dialogHead?: string | null;
 }
 
 function createInitialState(): StageState {
@@ -172,6 +214,20 @@ function applyOp(state: StageState, op: StageOp): void {
         xScale: op.xScaleTo ?? op.xScaleFrom ?? prev.xScale,
         yScale: op.yScaleTo ?? op.yScaleFrom ?? prev.yScale,
       };
+      return;
+    }
+    case 'stage.itemShow': {
+      state.item = {
+        image: op.image,
+        ...(op.fadeStyle === undefined ? {} : { fadeStyle: op.fadeStyle }),
+        ...(op.offsetX === undefined ? {} : { offsetX: op.offsetX }),
+        ...(op.offsetY === undefined ? {} : { offsetY: op.offsetY }),
+        ...(op.width === undefined ? {} : { width: op.width }),
+      };
+      return;
+    }
+    case 'stage.itemHide': {
+      delete state.item;
       return;
     }
     case 'actor.enter': {
@@ -298,10 +354,33 @@ function applyOp(state: StageState, op: StageOp): void {
       state.screen.blocker = op.a <= 0 ? null : { r: op.r, g: op.g, b: op.b, a: op.a };
       return;
     }
+    case 'screen.curtain': {
+      if (op.direction < 0) {
+        delete state.screen.curtains;
+        return;
+      }
+      const fill = op.fillTo ?? op.fillFrom ?? 0;
+      const alpha = op.alpha ?? 1;
+      if (fill <= 0.001 || alpha <= 0.001) {
+        if (state.screen.curtains !== undefined) {
+          delete state.screen.curtains[op.direction];
+          if (Object.keys(state.screen.curtains).length === 0) {
+            delete state.screen.curtains;
+          }
+        }
+        return;
+      }
+      state.screen.curtains = {
+        ...(state.screen.curtains ?? {}),
+        [op.direction]: { direction: op.direction, fill, alpha, grad: op.grad === true },
+      };
+      return;
+    }
     case 'text.say': {
       if (isNonEmptyString(op.speaker) && isNonEmptyString(op.text)) {
         state.lastText = { kind: 'say', speaker: op.speaker, text: op.text };
         state.dialogVisible = true;
+        delete state.popup;
       }
       return;
     }
@@ -309,7 +388,69 @@ function applyOp(state: StageState, op: StageOp): void {
       if (isNonEmptyString(op.text)) {
         state.lastText = { kind: 'narrate', text: op.text };
         state.dialogVisible = true;
+        delete state.popup;
       }
+      return;
+    }
+    case 'text.multiline': {
+      const prevText = state.lastText?.text ?? '';
+      const combined = prevText.length > 0 ? `${prevText}${op.text}` : op.text;
+      state.lastText =
+        op.speaker !== undefined
+          ? { kind: 'say', speaker: op.speaker, text: combined }
+          : { kind: 'narrate', text: combined };
+      state.dialogVisible = true;
+      return;
+    }
+    case 'text.subtitle': {
+      if (op.text === null) {
+        delete state.subtitle;
+      } else {
+        state.subtitle = {
+          text: op.text,
+          ...(op.x === undefined ? {} : { x: op.x }),
+          ...(op.y === undefined ? {} : { y: op.y }),
+          ...(op.width === undefined ? {} : { width: op.width }),
+          ...(op.size === undefined ? {} : { size: op.size }),
+          ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
+        };
+      }
+      return;
+    }
+    case 'text.sticker': {
+      if (op.text === null) {
+        if (state.stickers !== undefined) {
+          delete state.stickers[op.id];
+          if (Object.keys(state.stickers).length === 0) {
+            delete state.stickers;
+          }
+        }
+        return;
+      }
+      const nextStickers = op.multi === false ? {} : { ...(state.stickers ?? {}) };
+      nextStickers[op.id] = {
+        text: op.text,
+        ...(op.x === undefined ? {} : { x: op.x }),
+        ...(op.y === undefined ? {} : { y: op.y }),
+        ...(op.width === undefined ? {} : { width: op.width }),
+        ...(op.size === undefined ? {} : { size: op.size }),
+        ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
+      };
+      state.stickers = nextStickers;
+      return;
+    }
+    case 'text.stickerClear': {
+      delete state.stickers;
+      return;
+    }
+    case 'ui.popup': {
+      state.popup = {
+        ...(op.head === undefined ? {} : { head: op.head }),
+        text: op.text,
+        ...(op.x === undefined ? {} : { x: op.x }),
+        ...(op.y === undefined ? {} : { y: op.y }),
+        ...(op.style === undefined ? {} : { style: op.style }),
+      };
       return;
     }
     case 'audio.bgm': {
@@ -342,8 +483,14 @@ function applyOp(state: StageState, op: StageOp): void {
       return;
     case 'ui.dialog': {
       state.dialogVisible = op.visible;
+      if (op.head !== undefined) {
+        state.dialogHead = op.head;
+      } else if (!op.visible) {
+        delete state.dialogHead;
+      }
       if (!op.visible) {
         state.lastText = null;
+        delete state.popup;
       }
       return;
     }
@@ -393,6 +540,7 @@ function cloneStageState(state: StageState): StageState {
       : { backgroundTransform: { ...state.backgroundTransform } }),
     image: state.image,
     ...(state.imageTransform === undefined ? {} : { imageTransform: { ...state.imageTransform } }),
+    ...(state.item === undefined ? {} : { item: state.item === null ? null : { ...state.item } }),
     actors: state.actors.map((actor) => (actor === null ? null : { ...actor })),
     camera: {
       zoom: state.camera.zoom,
@@ -406,6 +554,13 @@ function cloneStageState(state: StageState): StageState {
       fade: state.screen.fade,
       flash: state.screen.flash,
       blocker: state.screen.blocker === null ? null : { ...state.screen.blocker },
+      ...(state.screen.curtains === undefined
+        ? {}
+        : {
+            curtains: Object.fromEntries(
+              Object.entries(state.screen.curtains).map(([k, v]) => [k, { ...v }]),
+            ),
+          }),
     },
     audio: {
       bgm: state.audio.bgm,
@@ -413,8 +568,22 @@ function cloneStageState(state: StageState): StageState {
       ...(state.audio.bgmVolume === undefined ? {} : { bgmVolume: state.audio.bgmVolume }),
       sfx: [...state.audio.sfx],
     },
+    ...(state.subtitle === undefined
+      ? {}
+      : { subtitle: state.subtitle === null ? null : { ...state.subtitle } }),
+    ...(state.stickers === undefined
+      ? {}
+      : {
+          stickers: Object.fromEntries(
+            Object.entries(state.stickers).map(([k, v]) => [k, { ...v }]),
+          ),
+        }),
+    ...(state.popup === undefined
+      ? {}
+      : { popup: state.popup === null ? null : { ...state.popup } }),
     lastText: state.lastText === null ? null : { ...state.lastText },
     dialogVisible: state.dialogVisible,
+    ...(state.dialogHead === undefined ? {} : { dialogHead: state.dialogHead }),
   };
 }
 

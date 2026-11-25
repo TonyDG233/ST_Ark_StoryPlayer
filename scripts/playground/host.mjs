@@ -41,6 +41,12 @@ function createLocalAssetResolver() {
       if (kind === 'cg') {
         return `/api/assets/cg/${encodeURIComponent(logicalId)}`;
       }
+      if (kind === 'item') {
+        return `/api/assets/item/${encodeURIComponent(logicalId)}`;
+      }
+      if (kind === 'avatar') {
+        return `/api/assets/avatar/${encodeURIComponent(logicalId)}`;
+      }
       if (kind === 'bgm') {
         return `/api/assets/bgm/${encodeURIComponent(logicalId)}`;
       }
@@ -274,6 +280,19 @@ function getLayoutMetrics() {
     (el) => Number.parseFloat(getComputedStyle(el).opacity || '0') > 0.5,
   );
   const cgImg = frame.element.querySelector('.ark-sp-cg-img');
+  const curtains = Array.from(frame.element.querySelectorAll('.ark-sp-curtain')).map((el) => ({
+    direction: Number(el.dataset.direction),
+    width: Number.parseFloat(el.style.width || '0'),
+    height: Number.parseFloat(el.style.height || '0'),
+  }));
+  const subtitleEl = frame.element.querySelector('.ark-sp-subtitle');
+  const stickers = Array.from(frame.element.querySelectorAll('.ark-sp-sticker')).map((el) => ({
+    id: el.dataset.stickerId ?? '',
+    text: el.textContent ?? '',
+  }));
+  const itemBox = frame.element.querySelector('.ark-sp-item-photo, .ark-sp-item-cutin');
+  const itemImg = frame.element.querySelector('.ark-sp-item-img');
+  const popupEl = frame.element.querySelector('.ark-sp-popup');
   const hudBtns = Array.from(frame.element.querySelectorAll('.ark-sp-hud-btn')).map((btn) => ({
     icon: btn.dataset.icon,
     hasSvg: btn.querySelector('svg') !== null,
@@ -287,6 +306,23 @@ function getLayoutMetrics() {
     skinFilter: skinEl ? getComputedStyle(skinEl).filter : 'none',
     bgTransform: activeBg ? activeBg.style.transform : '',
     cgTransform: cgImg ? cgImg.style.transform : '',
+    curtains,
+    subtitle: subtitleEl && !subtitleEl.hidden ? (subtitleEl.textContent ?? '') : '',
+    stickers,
+    item:
+      itemBox && itemImg
+        ? {
+            boxWidth: itemBox.offsetWidth,
+            boxHeight: itemBox.offsetHeight,
+            imgWidth: itemImg.offsetWidth,
+            imgHeight: itemImg.offsetHeight,
+            naturalWidth: itemImg.naturalWidth,
+          }
+        : null,
+    popupText:
+      popupEl && !popupEl.hidden
+        ? (popupEl.querySelector('.ark-sp-popup-body')?.textContent ?? '')
+        : '',
     audio: controller ? controller.renderer.getAudio().getDiagnostics() : null,
     hudBtns,
     speaker: frame.element.querySelector('.ark-sp-speaker')?.textContent ?? '',

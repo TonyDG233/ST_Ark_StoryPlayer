@@ -35,6 +35,17 @@ export interface HostMetrics {
   skinFilter: string;
   bgTransform: string;
   cgTransform: string;
+  curtains: Array<{ direction: number; width: number; height: number }>;
+  subtitle: string;
+  stickers: Array<{ id: string; text: string }>;
+  item: {
+    boxWidth: number;
+    boxHeight: number;
+    imgWidth: number;
+    imgHeight: number;
+    naturalWidth: number;
+  } | null;
+  popupText: string;
   audio: HostAudioDiagnostics | null;
   hudBtns: Array<{ icon?: string; hasSvg: boolean; rect: { width: number; height: number } }>;
   speaker: string;
