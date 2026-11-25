@@ -19,6 +19,8 @@ export const STAGE_OP_NAMES = [
   'stage.interlude',
   'stage.itemShow',
   'stage.itemHide',
+  'stage.bgEffect',
+  'stage.effect',
   'actor.enter',
   'actor.pose',
   'actor.action',
@@ -213,6 +215,28 @@ export const StageOpSchema = z.discriminatedUnion('op', [
     .object({
       op: z.literal('stage.itemHide'),
       fadeMs: NonNegativeNumberSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.bgEffect'),
+      name: NonEmptyIdentifierSchema.nullable(),
+      layer: z.number().int().optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      fadeMs: NonNegativeNumberSchema.optional(),
+      flip: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.effect'),
+      name: NonEmptyIdentifierSchema.nullable(),
+      layer: z.number().int().optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      roz: z.number().optional(),
+      delayMs: NonNegativeNumberSchema.optional(),
     })
     .strict(),
   z

@@ -293,6 +293,23 @@
   background-size: cover;
 }
 
+.ark-sp-fx-bg,
+.ark-sp-fx-fg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ark-sp-fx-bg {
+  z-index: 8;
+}
+
+.ark-sp-fx-fg {
+  z-index: 26;
+}
+
 .ark-sp-cgitems {
   position: absolute;
   inset: 0;

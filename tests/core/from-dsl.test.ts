@@ -4,26 +4,26 @@ import { parseStageScript, STAGE_OP_NAMES, serializeStageScript } from '../../sr
 import { COMPILE_DSL_LINES, makeCompileDsl } from '../fixtures/synthetic/compile-dsl';
 
 describe('compileFromDsl', () => {
-  it('混合夹具统计精确：22 精确 / 4 近似 / 2 未映射', () => {
+  it('混合夹具统计精确：23 精确 / 4 近似 / 1 未映射', () => {
     const result = compileFromDsl(makeCompileDsl());
 
-    expect(result.stats.mappedCount).toBe(22);
+    expect(result.stats.mappedCount).toBe(23);
     expect(result.stats.approxCount).toBe(4);
-    expect(result.stats.unmappedCount).toBe(2);
+    expect(result.stats.unmappedCount).toBe(1);
   });
 
   it('unmappedOps 去重且保持首次出现顺序', () => {
     const result = compileFromDsl(makeCompileDsl());
 
-    expect(result.stats.unmappedOps).toEqual(['video', 'effect']);
+    expect(result.stats.unmappedOps).toEqual(['video']);
   });
 
-  it('产出来源与版本正确，且共 26 条 op', () => {
+  it('产出来源与版本正确，且共 27 条 op', () => {
     const result = compileFromDsl(makeCompileDsl());
 
     expect(result.script.irVersion).toBe(1);
     expect(result.script.source).toBe('dsl');
-    expect(result.script.ops).toHaveLength(26);
+    expect(result.script.ops).toHaveLength(27);
     expect(COMPILE_DSL_LINES.length).toBe(33);
   });
 
@@ -110,7 +110,7 @@ describe('compileFromDsl', () => {
 
     expect(result.script.ops[10]).toEqual({ op: 'ctrl.block', until: 'click' });
     expect(result.script.ops[11]).toEqual({ op: 'ctrl.block', until: 'click' });
-    expect(result.stats.mappedCount).toBe(22);
+    expect(result.stats.mappedCount).toBe(23);
   });
 
   it('cameraShake → camera.shake', () => {
@@ -170,8 +170,8 @@ describe('compileFromDsl', () => {
     const result = compileFromDsl(makeCompileDsl());
 
     expect(result.warnings.some((warning) => warning.includes('第29行'))).toBe(true);
-    expect(result.stats.mappedCount).toBe(22);
-    expect(result.script.ops).toHaveLength(26);
+    expect(result.stats.mappedCount).toBe(23);
+    expect(result.script.ops).toHaveLength(27);
   });
 
   it('slot 越界指令被丢弃并带行号 warning', () => {
@@ -258,14 +258,14 @@ describe('DSL_COMMAND_MAP', () => {
     }
   });
 
-  it('quality 分布：exact 49 / approx 4 / unsupported 18', () => {
+  it('quality 分布：exact 51 / approx 4 / unsupported 16', () => {
     const entries = Object.values(DSL_COMMAND_MAP);
     const count = (quality: string): number =>
       entries.filter((entry) => entry.quality === quality).length;
 
-    expect(count('exact')).toBe(49);
+    expect(count('exact')).toBe(51);
     expect(count('approx')).toBe(4);
-    expect(count('unsupported')).toBe(18);
+    expect(count('unsupported')).toBe(16);
   });
 
   it('approx 条目数与专门夹具的 approxCount 一致', () => {
@@ -707,6 +707,24 @@ describe('charslot / focus / 位置参数', () => {
       { op: 'flow.theater', enabled: true },
       { op: 'flow.label', id: 'end_point' },
       { op: 'flow.warp', target: 'end_point' },
+    ]);
+  });
+
+  it('Batch 4.4 bgeffect 与 effect 编译支持具名启用、参数提取与空参清除', () => {
+    const dsl = [
+      '[bgeffect(name="$eb_rain", layer=1, fadetime=0.4)]',
+      '[Effect(name="$e_bladeline_01_large", x=80, y=40, roz=-25, layer=2)]',
+      '[bgeffect(layer=1)]',
+      '[bgeffect]',
+    ].join('\n');
+
+    const result = compileFromDsl(dsl);
+    expect(result.warnings).toEqual([]);
+    expect(result.script.ops).toEqual([
+      { op: 'stage.bgEffect', name: '$eb_rain', layer: 1, fadeMs: 400 },
+      { op: 'stage.effect', name: '$e_bladeline_01_large', x: 80, y: 40, roz: -25, layer: 2 },
+      { op: 'stage.bgEffect', name: null, layer: 1 },
+      { op: 'stage.bgEffect', name: null },
     ]);
   });
 });

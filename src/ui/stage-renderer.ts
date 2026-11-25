@@ -13,6 +13,7 @@ import type { AssetLoader } from './asset-loader';
 import { AudioController } from './audio';
 import { type CameraController, createCamera } from './camera';
 import { type CurtainLayer, createCurtainLayer } from './curtain';
+import { createEffectsLayer, type EffectsLayer } from './effects';
 import { createTimerClock, type TimerClock } from './internal/clock';
 import { prefersReducedMotion } from './internal/motion';
 import { createOverlayTextLayer, type OverlayTextLayer } from './overlay-text';
@@ -66,6 +67,7 @@ export interface StageRenderer {
   getSprites(): SpriteLayer;
   getCamera(): CameraController;
   getAudio(): AudioController;
+  getEffects(): EffectsLayer;
   dispose(): void;
 }
 
@@ -139,11 +141,18 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     ...(options.portraitLayouts === undefined ? {} : { portraitLayouts: options.portraitLayouts }),
   });
 
+  const effects: EffectsLayer = createEffectsLayer({
+    doc,
+    reducedMotion: reduced,
+  });
+
   cameraHost.append(
     bgA,
     bgB,
     extras.largeBgEl,
+    effects.bgCanvas,
     spriteLayer.element,
+    effects.fgCanvas,
     cg,
     showItemLayer.element,
     extras.cgItemsEl,
@@ -495,6 +504,20 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         await showItemLayer.hide(op.fadeMs, instantMode);
         return;
       }
+      case 'stage.bgEffect': {
+        const info = effects.applyBgEffect(op, instantMode);
+        if (info !== null) {
+          warnings.push(info);
+        }
+        return;
+      }
+      case 'stage.effect': {
+        const info = effects.applyEffect(op, instantMode);
+        if (info !== null) {
+          warnings.push(info);
+        }
+        return;
+      }
       case 'actor.enter':
       case 'actor.pose':
       case 'actor.action':
@@ -774,6 +797,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     curtainLayer.clearAll();
     showItemLayer.clear();
     extras.reset(focusoutTargets);
+    effects.clearAll();
     overlayTextLayer.clearAll();
     spriteLayer.clearAll();
     cgToken += 1;
@@ -899,6 +923,11 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         if (state.item !== undefined && state.item !== null) {
           await executeOp({ op: 'stage.itemShow', ...state.item, fadeMs: 0 }, warnings, true);
         }
+        if (state.bgEffects !== undefined) {
+          for (const fx of Object.values(state.bgEffects)) {
+            effects.applyBgEffect(fx, true);
+          }
+        }
         if (state.subtitle !== undefined && state.subtitle !== null) {
           overlayTextLayer.setSubtitle(state.subtitle);
         }
@@ -981,6 +1010,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     getAudio() {
       return audio;
     },
+    getEffects() {
+      return effects;
+    },
     dispose() {
       if (disposed) {
         return;
@@ -997,6 +1029,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       curtainLayer.dispose();
       showItemLayer.dispose();
       extras.dispose();
+      effects.dispose();
       overlayTextLayer.dispose();
       spriteLayer.dispose();
       root.remove();

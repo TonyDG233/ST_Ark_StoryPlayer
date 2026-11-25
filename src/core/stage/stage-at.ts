@@ -68,12 +68,20 @@ export interface PopupState {
   style?: string;
 }
 
+export interface BgEffectState {
+  name: string;
+  layer?: number;
+  x?: number;
+  y?: number;
+}
+
 export interface StageState {
   background: string | null;
   backgroundTransform?: LayerTransformState;
   image: string | null;
   imageTransform?: LayerTransformState;
   item?: ItemShowState | null;
+  bgEffects?: Record<string, BgEffectState>;
   actors: (ActorState | null)[];
   camera: {
     zoom: number;
@@ -228,6 +236,37 @@ function applyOp(state: StageState, op: StageOp): void {
     }
     case 'stage.itemHide': {
       delete state.item;
+      return;
+    }
+    case 'stage.bgEffect': {
+      if (op.name === null) {
+        if (op.layer !== undefined && state.bgEffects !== undefined) {
+          for (const [k, v] of Object.entries(state.bgEffects)) {
+            if ((v.layer ?? 1) === op.layer) {
+              delete state.bgEffects[k];
+            }
+          }
+          if (Object.keys(state.bgEffects).length === 0) {
+            delete state.bgEffects;
+          }
+        } else {
+          delete state.bgEffects;
+        }
+        return;
+      }
+      const key = `${op.layer ?? 1}:${op.name.toLowerCase()}`;
+      state.bgEffects = {
+        ...(state.bgEffects ?? {}),
+        [key]: {
+          name: op.name,
+          ...(op.layer === undefined ? {} : { layer: op.layer }),
+          ...(op.x === undefined ? {} : { x: op.x }),
+          ...(op.y === undefined ? {} : { y: op.y }),
+        },
+      };
+      return;
+    }
+    case 'stage.effect': {
       return;
     }
     case 'actor.enter': {
@@ -552,6 +591,13 @@ function cloneStageState(state: StageState): StageState {
     image: state.image,
     ...(state.imageTransform === undefined ? {} : { imageTransform: { ...state.imageTransform } }),
     ...(state.item === undefined ? {} : { item: state.item === null ? null : { ...state.item } }),
+    ...(state.bgEffects === undefined
+      ? {}
+      : {
+          bgEffects: Object.fromEntries(
+            Object.entries(state.bgEffects).map(([k, v]) => [k, { ...v }]),
+          ),
+        }),
     actors: state.actors.map((actor) => (actor === null ? null : { ...actor })),
     camera: {
       zoom: state.camera.zoom,

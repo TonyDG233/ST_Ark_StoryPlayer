@@ -338,6 +338,7 @@ function getLayoutMetrics() {
       popupEl && !popupEl.hidden
         ? (popupEl.querySelector('.ark-sp-popup-body')?.textContent ?? '')
         : '',
+    effects: controller ? controller.renderer.getEffects().getDiagnostics() : null,
     audio: controller ? controller.renderer.getAudio().getDiagnostics() : null,
     hudBtns,
     speaker: frame.element.querySelector('.ark-sp-speaker')?.textContent ?? '',

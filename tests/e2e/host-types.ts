@@ -53,6 +53,12 @@ export interface HostMetrics {
     naturalWidth: number;
   } | null;
   popupText: string;
+  effects: {
+    activeBgEffects: string[];
+    activeOneshotEffects: string[];
+    bgHasDrawn: boolean;
+    fgHasDrawn: boolean;
+  } | null;
   audio: HostAudioDiagnostics | null;
   hudBtns: Array<{ icon?: string; hasSvg: boolean; rect: { width: number; height: number } }>;
   speaker: string;

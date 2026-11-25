@@ -55,6 +55,10 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, image: 'item-synthetic-01', fadeMs: 300 };
     case 'stage.itemHide':
       return { op: name, fadeMs: 250 };
+    case 'stage.bgEffect':
+      return { op: name, name: '$eb_rain', layer: 1, fadeMs: 300 };
+    case 'stage.effect':
+      return { op: name, name: '$e_spark_01_mid', layer: 2, x: 0, y: 0, roz: 30 };
     case 'actor.enter':
       return {
         op: name,

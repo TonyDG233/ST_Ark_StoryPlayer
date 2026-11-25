@@ -75,11 +75,12 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - [x] `29fee6d` **阶段②+③正式画布、高频指令与交互闭环**：真源 `440/640/840` + `m→l→r` + Y-up `-dy` + 相机内外分层、高频 DSL + `player-controller.ts`、极简顶栏 SVG HUD 与深炭黑/`#ffcf28` 抽屉、双栈字体与真图验收。
 - [x] `ba0e143` **阶段④ Batch 4.1（高频动效 + WebAudio 真实音频引擎）**：立绘 `posfrom/posto`/`afrom/ato`/`action`、`CharacterAction`（`move/jump/shake/zoom/exit`）、`BackgroundTween`/`ImageTween`、`CameraEffect`（`Grayscale`/`Colorinverse`/`Chaos` 仅作用于相机层）、WebAudio 样本级 `intro→loop` 定时衔接 + 跨曲淡入淡出 + 命名声道并发混音（取消 `MAX_SFX=2`）+ 主/脚本音量分离 + `server.mjs` `story_variables.json` `$key` 展开。
 - [x] `6dcfab4` **阶段④ Batch 4.2（高频叙事排版与过场演出）**：`Subtitle`（居中字幕 + 安全富文本 DOM 渲染）、`Sticker`/`StickerClear`（多槽并发贴字）、`Curtain`（八向/四角 45° 电影黑边 + 20px 羽化）、`ShowItem`/`HideItem`（32px 相框与 cutin 裁切窗）、`Multiline`（续写累积合并 LOG）、`Dialog(head)`/`PopupDialog` 通讯头像弹窗与本地 `/api/assets/item/`、`/api/assets/avatar/` 代理。
-- [x] **阶段④ Batch 4.3（长尾演出特效 + 6 章高复杂度真实剧本回归）**：`Focusout` 景深高斯模糊、`CharacterCutin` 特写切入条、`Interlude` 多通道画中画、`CgItem`/`HideCgItem`、`ImageRotate`、`LargeBg`/`LargeBgTween`、`AnimText`/`AnimTextClean`、`Theater`/`Label`/`Warp` 与 84 条战斗宿主/23 条笔误指令静默跳过；6 章跨时期真实高复杂度剧本端到端零报错回归通过。
+- [x] `530edc0` **阶段④ Batch 4.3（长尾演出特效 + 6 章高复杂度真实剧本回归）**：`Focusout` 景深高斯模糊、`CharacterCutin` 特写切入条、`Interlude` 多通道画中画、`CgItem`/`HideCgItem`、`ImageRotate`、`LargeBg`/`LargeBgTween`、`AnimText`/`AnimTextClean`、`Theater`/`Label`/`Warp` 与 84 条战斗宿主/23 条笔误指令静默跳过；6 章跨时期真实高复杂度剧本端到端零报错回归通过。
+- [x] **阶段④ Batch 4.4（`bgeffect`/`effect` 粒子摸底与轻量 Canvas 2D 程序化特效引擎）**：全语料 2,829 次调用摸底归档至 `docs/research/avg_effects_catalog.md`；零依赖 Canvas 2D 双画布程序化引擎（`src/ui/effects.ts`，`.ark-sp-fx-bg` 背景之上/立绘之下 + `.ark-sp-fx-fg` 立绘之上/UI 之下）覆盖雨/雪/暴风雪/余烬/烟雾/风沙/光束/眼睑/干扰/速度线/大气遮罩/火花打击/刀光斩击/雷电魔法/表情符号 14 类原型（高频覆盖 80%+），冷门专属 Prefab 优雅记 `[info]` 诊断。
 
 ### 3.2 进行中
 
-- [ ] **阶段④ Batch 4.4**：`bgeffect`/`effect` 粒子与屏幕特效全量摸底 + 轻量 Canvas 2D 程序化引擎（`src/ui/effects.ts`）。
+- [ ] **阶段⑤ / M5 酒馆装配与 M6 目标卡生态适配**：基于当前独立可运行的正式播放器本体与全量 49 原语演出运行时，推进酒馆消息旁路接入、世界书受控管理与目标卡开箱适配。
 
 ### 3.3 阻塞 / 风险
 
@@ -91,7 +92,8 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - [x] 阶段①：对齐 §12 数据契约 + 13 情绪 + 极薄本地预览服务（直载 `dist/` + `[alpha]` 实时合成）+ Playwright CLI 真机实拍（`c5d7653`）。
 - [x] 阶段②：盘点真实剧本全指令清单，逐条核验现有后端可用度（`docs/research/avg_commands_and_runtime_audit.md`）。
 - [x] 阶段③：Ranana 极简画布 + 0.3.9 核心交互 + 真源坐标/分层 + M5a-1 全量修复与真图验收（待人工 `pnpm preview` 终审）。
-- [ ] 阶段④：剩余剧本指令与解包动效；随后推进 M5 酒馆装配 / M6 目标卡适配 / M7 在线按需。
+- [x] 阶段④：全部 4 批次（4.1 动效+WebAudio / 4.2 叙事排版+过场 / 4.3 长尾特效+6 章回归 / 4.4 Canvas 2D 程序化粒子引擎）全部交付并过全量门禁与真图实拍验收。
+- [ ] 下一步：推进 M5 酒馆装配 / M6 目标卡适配 / M7 在线按需（含上线前统一 UI 审美微调）。
 
 ## 4. 里程碑对照
 
@@ -171,4 +173,8 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - 2026-11-26（UI 主线阶段④ Batch 4.3 Worker，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，严格隔离旁路）：
   - **IR 与编译器升级**：`src/core/ir/schema.ts` 新增 11 原语（`stage.largeBg`/`stage.largeBgTween`/`stage.imageRotate`/`stage.cgItem`/`stage.cutin`/`stage.interlude`/`camera.focusout`/`text.anim`/`flow.theater`/`flow.label`/`flow.warp`，共 47 原语）；`src/core/compile/from-dsl.ts` 实现全部指令映射（保留无参旧 `[focusOut]` 兼容，实参 `Focusout(type=...)` 走真景深模糊）并静默跳过非 AVG 战斗/肉鸽宿主指令与官方笔误标签。
   - **长尾演出模块**：新增 `src/ui/stage-extras.ts` 集中实现多图拼合滚动 `LargeBg`、多槽 `CgItem`、多 `widgetId` `CharacterCutin` 窄条切入、多通道 `Interlude` 画中画、相机外 `AnimText` 铭文与 `Focusout` 分层高斯模糊；`src/app/player-controller.ts` 接入 `Theater` 剧场隐藏顶栏与 `Label`/`Warp` 跳转。
-  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 137 files + tsc + guard ok 282 files）；`pnpm test --run` 37 文件 / 511 用例全绿；`pnpm build` verify ok；`pnpm e2e` 4 passed（25.8s），实拍 3 张真图（`stage4-3-{focusout-cutin,interlude-cgitem,regression-main17}.png`）目视验收通过；6 份高复杂度真实章节（`level_main_17-17_end`、`level_act38side_09_end`、`level_act29side_st03`、`level_act53side_st03`、`level_act33side_08_end`、`story_blemsh_1_1`）端到端零报错回归通过。
+  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 137 files + tsc + guard ok 282 files）；`pnpm test --run` 37 文件 / 511 用例全绿；`pnpm build` verify ok；`pnpm e2e` 4 passed（25.8s），实拍 3 张真图（`stage4-3-{focusout-cutin,interlude-cgitem,regression-main17}.png`）目视验收通过；6 份高复杂度真实章节（`level_main_17-17_end`、`level_act38side_09_end`、`level_act29side_st03`、`level_act53side_st03`、`level_act33side_08_end`、`story_blemsh_1_1`）端到端零报错回归通过；已精确提交为 `530edc0`。
+- 2026-11-26（UI 主线阶段④ Batch 4.4 Worker，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，严格隔离旁路）：
+  - **全语料特效摸底与归档**：扫描 5,614 份 `1_stories` 脚本（`bgeffect` 1,737 次 / 159 具名；`effect` 1,092 次 / 89 具名）并排查 PRTS Widget 与 `4_visual_assets/effects/`，脱敏归档至 `docs/research/avg_effects_catalog.md`。
+  - **IR 与零依赖 Canvas 2D 粒子引擎**：`src/core/ir/schema.ts` 新增 `stage.bgEffect`/`stage.effect`（全系统达 49 原语）；`src/core/compile/from-dsl.ts` 与 `src/core/stage/stage-at.ts` 完整支持具名启用、坐标/旋转/层号提取、空参清除与快照恢复；新增 `src/ui/effects.ts` 实现 14 类程序化原型（`rain`/`snow`/`embers`/`smoke`/`dust`/`glitch`/`eyelid`/`speedline`/`light`/`mask`/`spark`/`slash`/`magic`/`emoji`）、双画布严格分层（`.ark-sp-fx-bg` `z=8` 与 `.ark-sp-fx-fg` `z=26`，均位于 `.ark-sp-camera` 内不遮挡 HUD/对白）、确定性截屏帧与冷门专属 Prefab `[info]` 优雅降级；无任何画布像素读回 API。
+  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 140 files + tsc + guard ok 286 files）；`pnpm test --run` 38 文件 / 516 用例全绿（含新增 `tests/ui/effects.test.ts`）；`pnpm build` verify ok；`pnpm e2e` 全套 5 passed（29.0s），实拍 3 张真图（`stage4-4-effects-{weather,combat,glitch}.png`）均目视确认粒子清晰、图层未遮挡 UI；3 份高频特效真实章节（`level_main_14-10_beg`、`level_act44side_07_end`、`level_act41side_08_beg`）零报错回归。

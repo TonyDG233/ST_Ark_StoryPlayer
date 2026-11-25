@@ -73,6 +73,8 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   interlude: { primitive: 'interlude', ir: 'stage.interlude', quality: 'exact' },
   showitem: { primitive: 'item-show', ir: 'stage.itemShow', quality: 'exact' },
   hideitem: { primitive: 'item-hide', ir: 'stage.itemHide', quality: 'exact' },
+  bgeffect: { primitive: 'background-effect', ir: 'stage.bgEffect', quality: 'exact' },
+  effect: { primitive: 'effect', ir: 'stage.effect', quality: 'exact' },
   character: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   char: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   charslot: { primitive: 'character-slot', ir: 'actor.enter', quality: 'exact' },
@@ -113,8 +115,6 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   focusout: { primitive: 'actor-focus', ir: 'actor.focus', quality: 'approx' },
   name: { primitive: 'speaker-context', ir: null, quality: 'unsupported' },
   video: { primitive: 'video', ir: null, quality: 'unsupported' },
-  effect: { primitive: 'effect', ir: null, quality: 'unsupported' },
-  bgeffect: { primitive: 'background-effect', ir: null, quality: 'unsupported' },
   cutin: { primitive: 'cutin', ir: null, quality: 'unsupported' },
   actorfocus: { primitive: 'actor-focus-select', ir: null, quality: 'unsupported' },
   screenfade: { primitive: 'screen-fade-param', ir: null, quality: 'unsupported' },
@@ -1847,6 +1847,56 @@ function mapWarp(cmd: DslCommand, args: DslArgs): MapOutcome {
   return { kind: 'op', op: { op: 'flow.warp', target }, mapped: 'mapped' };
 }
 
+function mapBgEffect(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const name = firstString(args, ['name', 'id']) ?? cmd.positional[0] ?? null;
+  const layer = asFiniteNumber(pickArg(args, ['layer']));
+  const x = asFiniteNumber(pickArg(args, ['x']));
+  const y = asFiniteNumber(pickArg(args, ['y']));
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime', 'duration']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'bgeffect.fadetime 非法' };
+  }
+  const flip = asBoolean(pickArg(args, ['flip']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.bgEffect',
+      name,
+      ...(layer === undefined ? {} : { layer: Math.trunc(layer) }),
+      ...(x === undefined ? {} : { x }),
+      ...(y === undefined ? {} : { y }),
+      ...(fadeMs === undefined ? {} : { fadeMs }),
+      ...(flip === undefined ? {} : { flip }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapEffect(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const name = firstString(args, ['name', 'id']) ?? cmd.positional[0] ?? null;
+  const layer = asFiniteNumber(pickArg(args, ['layer']));
+  const x = asFiniteNumber(pickArg(args, ['x']));
+  const y = asFiniteNumber(pickArg(args, ['y', 'ypos']));
+  const roz = asFiniteNumber(pickArg(args, ['roz']));
+  const delayMs = readTimeMs(args, ['delayms'], ['delay']);
+  if (delayMs === 'invalid') {
+    return { kind: 'invalid', reason: 'effect.delay 非法' };
+  }
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.effect',
+      name,
+      ...(layer === undefined ? {} : { layer: Math.trunc(layer) }),
+      ...(x === undefined ? {} : { x }),
+      ...(y === undefined ? {} : { y }),
+      ...(roz === undefined ? {} : { roz }),
+      ...(delayMs === undefined ? {} : { delayMs }),
+    },
+    mapped: 'mapped',
+  };
+}
+
 /** 明确静默跳过的非 AVG 战斗/教程/生息演算宿主指令与官方笔误标签。 */
 const SILENT_SKIP_PREFIXES = [
   'battle.',
@@ -1915,6 +1965,8 @@ const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'stage.interlude': (_cmd, args) => mapInterlude(args),
   'stage.itemShow': (cmd, args) => mapShowItem(cmd, args),
   'stage.itemHide': (_cmd, args) => mapHideItem(args),
+  'stage.bgEffect': (cmd, args) => mapBgEffect(cmd, args),
+  'stage.effect': (cmd, args) => mapEffect(cmd, args),
   'actor.enter': (cmd, args) => mapCharacter(cmd, args),
   'actor.pose': (_cmd, args) => mapCharacterAction(args),
   'actor.action': (_cmd, args) => mapCharacterAction(args),
