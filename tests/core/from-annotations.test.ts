@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compileFromAnnotations } from '../../src/core/compile/from-annotations';
 import { parseStageScript, serializeStageScript } from '../../src/core/ir/schema';
 import {
-  ALL_EIGHT_EMOTIONS,
+  ALL_THIRTEEN_EMOTIONS,
   COMPILE_ALLOWED_ASSETS,
   COMPILE_EMOTION_MAP,
   makeAllRejectedJsonl,
@@ -256,15 +256,15 @@ describe('compileFromAnnotations', () => {
     expect(result.warnings).toHaveLength(1);
   });
 
-  it('8 情绪全部命中差分键且顺序固定', () => {
+  it('13 核心情绪全部命中差分键且顺序固定', () => {
     const result = compileFromAnnotations({
       jsonl: makeEmotionCascadeJsonl(),
       allowedAssets: COMPILE_ALLOWED_ASSETS,
       emotionMap: COMPILE_EMOTION_MAP,
     });
 
-    expect(result.script.ops).toHaveLength(8);
-    for (let index = 0; index < ALL_EIGHT_EMOTIONS.length; index += 1) {
+    expect(result.script.ops).toHaveLength(13);
+    for (let index = 0; index < ALL_THIRTEEN_EMOTIONS.length; index += 1) {
       const op = result.script.ops[index];
       expect(op?.op).toBe('actor.enter');
       if (op?.op === 'actor.enter') {
@@ -272,43 +272,65 @@ describe('compileFromAnnotations', () => {
       }
     }
     expect(result.script.ops.map((op) => (op.op === 'actor.enter' ? op.expr : undefined))).toEqual([
-      'calm',
-      'happy',
       'smile',
+      'happy',
+      'shy',
+      'calm',
       'think',
+      'confused',
       'serious',
-      'surprise',
       'angry',
+      'surprise',
       'worry',
+      'helpless',
+      'sad',
+      'pain',
     ]);
     expect(result.stats.degraded).toBe(0);
   });
 
-  it('情绪未命中差分表时静默降级为无 expr', () => {
-    const result = compileSingle({
+  it('情绪未直接命中时按确定性回退链降级并记警告', () => {
+    // p-02 仅含「平静」，请求「开心」→ 确定性回退至「平静」(calm)
+    const fallbackToCalm = compileSingle({
       actors: [{ action: 'enter', slot: 0, portraitId: 'p-02', emotion: '开心' }],
     });
+    expect(fallbackToCalm.script.ops).toEqual([
+      { op: 'actor.enter', slot: 0, portraitId: 'p-02', expr: 'calm' },
+    ]);
+    expect(fallbackToCalm.stats.degraded).toBe(1);
+    expect(fallbackToCalm.warnings[0]?.includes('回退至 "平静"')).toBe(true);
 
-    expect(result.script.ops).toEqual([{ op: 'actor.enter', slot: 0, portraitId: 'p-02' }]);
-    expect(result.stats.degraded).toBe(1);
-    expect(result.warnings).toHaveLength(1);
+    // p-04 仅含「严肃」，请求「痛苦」→ 确定性回退至「严肃」(serious)；请求「微笑」无近邻命中 → 无 expr
+    const fallbackToSerious = compileSingle({
+      actors: [{ action: 'enter', slot: 0, portraitId: 'p-04', emotion: '痛苦' }],
+    });
+    expect(fallbackToSerious.script.ops).toEqual([
+      { op: 'actor.enter', slot: 0, portraitId: 'p-04', expr: 'serious' },
+    ]);
+    expect(fallbackToSerious.stats.degraded).toBe(1);
+
+    const noFallbackHit = compileSingle({
+      actors: [{ action: 'enter', slot: 0, portraitId: 'p-04', emotion: '微笑' }],
+    });
+    expect(noFallbackHit.script.ops).toEqual([{ op: 'actor.enter', slot: 0, portraitId: 'p-04' }]);
+    expect(noFallbackHit.stats.degraded).toBe(1);
   });
 
-  it('无 emotionMap 时 8 情绪全部降级但不抛错', () => {
+  it('无 emotionMap 时 13 情绪全部降级但不抛错', () => {
     const result = compileFromAnnotations({
       jsonl: makeEmotionCascadeJsonl(),
       allowedAssets: COMPILE_ALLOWED_ASSETS,
     });
 
-    expect(result.script.ops).toHaveLength(8);
+    expect(result.script.ops).toHaveLength(13);
     expect(result.script.ops.every((op) => op.op === 'actor.enter' && op.expr === undefined)).toBe(
       true,
     );
-    expect(result.stats.degraded).toBe(8);
-    expect(result.warnings).toHaveLength(8);
+    expect(result.stats.degraded).toBe(13);
+    expect(result.warnings).toHaveLength(13);
   });
 
-  it('非 8 情绪白名单值不查表且降级', () => {
+  it('非 13 核心情绪白名单值不查表且降级', () => {
     const result = compileSingle({
       actors: [{ action: 'enter', slot: 0, portraitId: 'p-01', emotion: '狂喜' }],
     });

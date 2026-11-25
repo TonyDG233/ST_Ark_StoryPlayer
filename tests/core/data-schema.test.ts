@@ -76,9 +76,20 @@ describe('data schema', () => {
     expect(parsed.stories[0]?.title).toBe('占位标题');
   });
 
-  it('sourceVersion 最小样例通过', () => {
+  it('sourceVersion 最小样例通过（兼容 legacy stories 与正式 images + lastError）', () => {
     const parsed = parseSourceVersionFile(validSourceVersion);
     expect(parsed.counts.stories).toBe(1);
+
+    const generatedShape = parseSourceVersionFile({
+      schemaVersion: 1,
+      indexBuiltAt: '2026-11-24T05:57:12Z',
+      prts: { latestId: 368, clientVersion: '2.7.91', resVersion: '26-11-13' },
+      local: { baselineResVersion: '26-11-13', assetsDigest: 'sha256:0' },
+      counts: { characters: 1859, backgrounds: 100, audio: 2824, images: 204 },
+      lastError: 'network timeout',
+    });
+    expect(generatedShape.counts.images).toBe(204);
+    expect(generatedShape.lastError).toBe('network timeout');
   });
 
   const parsers: ReadonlyArray<{

@@ -1,27 +1,138 @@
 import { describe, expect, it } from 'vitest';
-import type { CharacterGeometry, GeometryTable } from '../../src/core/data/geometry';
+import type {
+  PortraitLayoutPack,
+  PortraitLayoutTable,
+  PortraitSprite,
+} from '../../src/core/data/catalogs';
 import {
   computeActorBox,
-  resolveSpriteKey,
+  resolvePortraitRenderPlan,
   SLOT_POS,
   type StagePos,
 } from '../../src/ui/stage-layout';
 
-function character(
+function makeSprite(overrides: Partial<PortraitSprite> & { name: string }): PortraitSprite {
+  return {
+    onlineName: overrides.name.replace(/\$/gu, '%24'),
+    alias: '',
+    availability: 'local+online',
+    alpha: null,
+    ...overrides,
+  };
+}
+
+function makePack(
   width: number,
   posX: number,
   posY: number,
-  sprites: CharacterGeometry['sprites'] = [],
-): CharacterGeometry {
-  return { size: { x: width, y: width }, pos: { x: posX, y: posY }, sprites };
+  sprites: PortraitSprite[] = [],
+  bodySprite?: string,
+): PortraitLayoutPack {
+  return {
+    ...(bodySprite === undefined ? {} : { bodySprite }),
+    geometrySource: 'prts-pos-size',
+    width,
+    height: width,
+    left: posX - width / 2,
+    top: 720 - posY - width / 2,
+    size: { x: width, y: width },
+    pos: { x: posX, y: posY },
+    onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/test/',
+    sprites,
+  };
 }
 
-const AMIYA = character(1090, 0, 203, [
-  { name: 'char_002_amiya_1', alpha: 'char_002_amiya_1[alpha]' },
-  { name: 'char_002_amiya_3', alpha: 'char_002_amiya_3[alpha]' },
-]);
-const KALTSIT = character(890, 0, 180);
-const REED = character(1050, 100, 185);
+const AMIYA = makePack(
+  1090,
+  0,
+  203,
+  [
+    makeSprite({
+      name: 'char_002_amiya_1',
+      alpha: 'char_002_amiya_1[alpha]',
+      isBody: true,
+      isWholeBody: false,
+      geometrySource: 'prts-pos-size',
+      rawWidth: 1024,
+      rawHeight: 1024,
+      groupIndex: 0,
+    }),
+    makeSprite({
+      name: 'char_002_amiya_3',
+      alpha: 'char_002_amiya_3[alpha]',
+      isBody: true,
+      isWholeBody: false,
+      geometrySource: 'prts-pos-size',
+      rawWidth: 1024,
+      rawHeight: 1024,
+      groupIndex: 0,
+    }),
+  ],
+  'char_002_amiya_1',
+);
+
+const KALTSIT = makePack(
+  890,
+  0,
+  180,
+  [
+    makeSprite({
+      name: 'avg_003_kalts_1$1',
+      isBody: true,
+      isWholeBody: false,
+      geometrySource: 'prts-pos-size',
+      face: [551, 62, 687, 243],
+      rawWidth: 1280,
+      rawHeight: 1280,
+      groupIndex: 0,
+    }),
+    makeSprite({
+      name: '2$1',
+      isBody: false,
+      isWholeBody: false,
+      geometrySource: 'face-rect',
+      face: null,
+      rawWidth: 256,
+      rawHeight: 256,
+      groupIndex: 0,
+    }),
+    makeSprite({
+      name: '9$1',
+      isBody: false,
+      isWholeBody: true,
+      geometrySource: 'face-rect',
+      face: null,
+      rawWidth: 1280,
+      rawHeight: 1280,
+      groupIndex: 0,
+    }),
+    makeSprite({
+      name: '10$1',
+      // 模拟无标记但大尺寸（>512px）的整身差分，必须被尺寸防线拦回 whole
+      isBody: false,
+      isWholeBody: false,
+      geometrySource: 'face-rect',
+      face: null,
+      rawWidth: 1024,
+      rawHeight: 1024,
+      groupIndex: 0,
+    }),
+    makeSprite({
+      name: '11$1',
+      // 模拟 <=512 但 >= baseRawWidth*0.75 的情况（此处另测 400 vs base 500）
+      isBody: false,
+      isWholeBody: false,
+      geometrySource: 'face-rect',
+      face: null,
+      rawWidth: 960,
+      rawHeight: 960,
+      groupIndex: 0,
+    }),
+  ],
+  'avg_003_kalts_1$1',
+);
+
+const REED = makePack(1050, 100, 185);
 
 describe('SLOT_POS', () => {
   it('四槽位固定映射到 l/m/r/c', () => {
@@ -51,10 +162,14 @@ describe('computeActorBox', () => {
     expect(box.top).toBe(10);
   });
 
-  it('l/r 使用 440/840 基准，c 居中于 640', () => {
-    expect(computeActorBox(AMIYA, 'l').left).toBe(-105);
-    expect(computeActorBox(AMIYA, 'r').left).toBe(295);
-    expect(computeActorBox(AMIYA, 'c').left).toBe(95);
+  it('l/r 使用 50%±24%（332.8 / 947.2）基准，c 居中于 640', () => {
+    const leftBox = computeActorBox(AMIYA, 'l');
+    const rightBox = computeActorBox(AMIYA, 'r');
+    const centerBox = computeActorBox(AMIYA, 'c');
+
+    expect(leftBox.left + leftBox.width / 2).toBeCloseTo(332.8, 4);
+    expect(rightBox.left + rightBox.width / 2).toBeCloseTo(947.2, 4);
+    expect(centerBox.left + centerBox.width / 2).toBe(640);
   });
 
   it('scale 同时缩放宽高并以中心/底边重算，dx/dy 叠加偏移', () => {
@@ -83,65 +198,96 @@ describe('computeActorBox', () => {
   });
 });
 
-describe('resolveSpriteKey', () => {
-  const geo: GeometryTable = {
+describe('resolvePortraitRenderPlan', () => {
+  const smallBasePack = makePack(
+    500,
+    0,
+    150,
+    [
+      makeSprite({
+        name: 'small_base$1',
+        isBody: true,
+        isWholeBody: false,
+        geometrySource: 'prts-pos-size',
+        face: [100, 50, 220, 170],
+        rawWidth: 500,
+        rawHeight: 500,
+        groupIndex: 0,
+      }),
+      makeSprite({
+        name: '1$1',
+        // rawWidth=400 <= 512，但 >= 500*0.75 (375)，必须被比例防线拦回 whole
+        isBody: false,
+        isWholeBody: false,
+        geometrySource: 'face-rect',
+        rawWidth: 400,
+        rawHeight: 400,
+        groupIndex: 0,
+      }),
+    ],
+    'small_base$1',
+  );
+
+  const layouts: PortraitLayoutTable = {
     char_002_amiya_1: AMIYA,
-    avg_idx_1: character(900, 0, 180, [
-      { name: '1$1', alpha: '1$[alpha]' },
-      { name: '3$1', alpha: '3$[alpha]' },
-      { name: '10$1', alpha: null },
-    ]),
-    avg_prefix_1: character(900, 0, 180, [{ name: 'avg_prefix_1-1$1', alpha: null }]),
+    avg_003_kalts_1: KALTSIT,
+    small_pack: smallBasePack,
   };
 
-  it('阿米娅 #3 → char_002_amiya_3 及其 alpha', () => {
-    expect(resolveSpriteKey('char_002_amiya_1', '3', geo)).toEqual({
+  it('整身立绘（阿米娅 #3）走 whole 模式', () => {
+    expect(resolvePortraitRenderPlan('char_002_amiya_1', '3', layouts)).toEqual({
+      mode: 'whole',
+      packId: 'char_002_amiya_1',
       sprite: 'char_002_amiya_3',
-      alpha: 'char_002_amiya_3[alpha]',
     });
   });
 
-  it('无差异标记时回退首个 sprite', () => {
-    expect(resolveSpriteKey('char_002_amiya_1', undefined, geo)).toEqual({
-      sprite: 'char_002_amiya_1',
-      alpha: 'char_002_amiya_1[alpha]',
+  it('小尺寸 face-rect 贴片（凯尔希 #2$1）走 face-patch 模式并携带基体 face 框', () => {
+    expect(resolvePortraitRenderPlan('avg_003_kalts_1', '2$1', layouts)).toEqual({
+      mode: 'face-patch',
+      packId: 'avg_003_kalts_1',
+      baseSprite: 'avg_003_kalts_1$1',
+      patchSprite: '2$1',
+      faceRect: [551, 62, 687, 243],
+      baseRawWidth: 1280,
+      baseRawHeight: 1280,
     });
   });
 
-  it('portraitId 本身即 sprite 名时直接命中', () => {
-    expect(resolveSpriteKey('avg_prefix_1-1$1', undefined, geo)).toEqual({
-      sprite: 'avg_prefix_1-1$1',
-      alpha: null,
+  it('isWholeBody=true 即使 geometrySource=face-rect 也强制走 whole', () => {
+    expect(resolvePortraitRenderPlan('avg_003_kalts_1', '9$1', layouts)).toEqual({
+      mode: 'whole',
+      packId: 'avg_003_kalts_1',
+      sprite: '9$1',
     });
   });
 
-  it('索引式 sprite 3 → 3$1', () => {
-    expect(resolveSpriteKey('avg_idx_1', '3', geo)).toEqual({
-      sprite: '3$1',
-      alpha: '3$[alpha]',
+  it('尺寸防线：无标记但 rawWidth > 512 强制走 whole，绝不缩进 face 框', () => {
+    expect(resolvePortraitRenderPlan('avg_003_kalts_1', '10$1', layouts)).toEqual({
+      mode: 'whole',
+      packId: 'avg_003_kalts_1',
+      sprite: '10$1',
     });
   });
 
-  it('1$1 直接作为 sprite', () => {
-    expect(resolveSpriteKey('avg_idx_1', '1$1', geo)).toEqual({
+  it('尺寸防线：rawWidth <= 512 但 >= baseRawWidth * 0.75 强制走 whole', () => {
+    expect(resolvePortraitRenderPlan('small_pack', '1$1', layouts)).toEqual({
+      mode: 'whole',
+      packId: 'small_pack',
       sprite: '1$1',
-      alpha: '1$[alpha]',
-    });
-    expect(resolveSpriteKey('avg_prefix_1', '1$1', geo)).toEqual({
-      sprite: '1$1',
-      alpha: null,
     });
   });
 
-  it('无匹配差异时回退首个 sprite', () => {
-    expect(resolveSpriteKey('char_002_amiya_1', '99', geo)).toEqual({
-      sprite: 'char_002_amiya_1',
-      alpha: 'char_002_amiya_1[alpha]',
+  it('无差异标记时回退 bodySprite（整身）', () => {
+    expect(resolvePortraitRenderPlan('avg_003_kalts_1', undefined, layouts)).toEqual({
+      mode: 'whole',
+      packId: 'avg_003_kalts_1',
+      sprite: 'avg_003_kalts_1$1',
     });
   });
 
   it('未知包或空 sprites 返回 null', () => {
-    expect(resolveSpriteKey('missing', '3', geo)).toBeNull();
-    expect(resolveSpriteKey('empty', '3', { empty: character(900, 0, 180) })).toBeNull();
+    expect(resolvePortraitRenderPlan('missing', '1', layouts)).toBeNull();
+    expect(resolvePortraitRenderPlan('empty', '1', { empty: makePack(900, 0, 180) })).toBeNull();
   });
 });

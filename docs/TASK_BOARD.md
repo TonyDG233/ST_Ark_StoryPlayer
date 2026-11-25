@@ -73,22 +73,23 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 
 ### 3.2 进行中
 
-- [ ] M5a-1 收尾：`add2c14` 为 WIP checkpoint，**已知 HUD/布局缺陷待返工**。
-- [ ] 把演练台皮肤回收到 `src/ui/`，演练台只保留装配薄壳。
-- [ ] 表情/背景索引真正驱动渲染（AI 标签 → 渲染链路）。
+- [x] **阶段①底座闭环（未 commit）**：统一 `data/generated/` 全 8 表契约（`src/core/data/catalogs.ts`）、共享情绪契约升级 8→13 核心情绪（`DATA_SCHEMAS.md` §13.1 + 确定性回退）、`src/ui` 迁移至 `portrait_layouts` v2（整身/`face-rect` 局部换脸分流 + 尺寸防线 + 50%±24% 槽位）、原地替换 `scripts/playground/` 为直载 `dist/` + RGB+`[alpha]` 实时透明代理 + 真实剧本只读入口、落地 `@playwright/test@1.60.0`（复用本机 `chromium-1223`）与 `agent-browser` 双真机实拍闭环。
+- [ ] **阶段②**：盘点 `1_stories` 全部真实演出指令清单并逐条核验现有 `src/core` / `src/app` / `src/ui` 后端真实可用度。
+- [ ] **阶段③**：参考 Ranana 画布（`reference/unpacked/target_card/scripts/1-3733b462-11fa-431d-af6f-47aac6b194c3.js`，先出视觉规划）与顺承 0.3.9 UI 功能集，修复 M5a-1 HUD/交互破损并做真机截图与人工验收。
+- [ ] **阶段④**：分批实现剩余剧本指令与本地解包级动效还原。
 
 ### 3.3 阻塞 / 风险
 
-- **UI 破损**：M5a-1 的 HUD 与舞台布局未达验收线，需真实浏览器 + 真实素材实拍确认。
-- **表情数据未冻结**：`face_emotions.json` pending，渲染侧无法验收「表情驱动」。
+- **M5a-1 HUD 与交互破损**：左侧三图标隐形/共用回调、自动 OFF 误推进、跳过重置等留待阶段③随 Ranana/0.3.9 UI 统一返工（三人 50%±24% 槽位与本地 RGB+`[alpha]` 透明合成已在阶段①落地）。
+- **表情数据未冻结**：`face_emotions.json` pending，渲染侧已在 `catalogs.ts` 预留 v3 可选契约与优雅降级。
 - **背景语义缺口**：69 条背景 missing、100 条仅在线；地点词映射留到 M6。
 
 ### 3.4 下一步勾选清单
 
-- [ ] 修 M5a-1 HUD/布局，补真实素材截图。
-- [ ] 接表情/背景索引（先读 `data/generated/character_catalog.json` 与 `background_catalog.json`）。
-- [ ] 进入 M5 酒馆装配（只读消息/世界书，双层持久化 COW）。
-- [ ] M6 目标卡 `story_stage` 适配 + M7 在线按需。
+- [x] 阶段①：对齐 §12 数据契约 + 13 情绪 + 极薄本地预览服务（直载 `dist/` + `[alpha]` 实时合成）+ Playwright CLI 真机实拍。
+- [ ] 阶段②：盘点真实剧本全指令清单，逐条核验现有后端可用度。
+- [ ] 阶段③：Ranana 画布视觉规划 + 0.3.9 基础 UI + M5a-1 HUD/交互修复与人工验收。
+- [ ] 阶段④：剩余剧本指令与解包动效；随后推进 M5 酒馆装配 / M6 目标卡适配 / M7 在线按需。
 
 ## 4. 里程碑对照
 
@@ -144,3 +145,10 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
   - **测试**：新增 `test_non_character_override_is_excluded_from_entities_and_unmapped_pools`、`test_non_character_override_requires_asset_kind`，并更新 unmapped report counts 断言。
   - **下会话起步二选一（不并行）**：① 继续 `b3_s2` 60 包；② 冻结 bg Schema 启动 MVP 背景小批。详见 §5。
   - **门禁**：pytest 380 passed；`pnpm check` exit 0（biome 123 files + tsc + guard ok 264 files）；`pnpm guard` exit 0。未 commit；`.kilo/`、`reference/`、`dist/`、媒体 0 条。
+- 2026-11-26（UI 主线阶段① Worker，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，未 commit、未触碰旁路 §2/`reference/tagging_tasks/`/`data/overrides/`/`scripts/python/tagging/`）：
+  - **共享契约升级登记（8→13 核心情绪）**：`src/core/data/catalogs.ts` 锁定 `DATA_SCHEMAS.md` §13.1 的 13 核心情绪顺序（`微笑/开心/害羞/平静/沉思/疑惑/严肃/生气/惊讶/担忧/无奈/悲伤/痛苦`），同步升级 `src/core/data/schema.ts` 的 `EmotionNameSchema` 与 `src/core/compile/from-annotations.ts` 的 `EMOTION_NAMES` 并新增确定性近邻回退链 `EMOTION_FALLBACK_CHAINS`。
+  - **§12 数据契约统一**：新增 `src/core/data/catalogs.ts` 严格覆盖 `data/generated/` 全 8 张正式表（`portrait_layouts` v2、`character_catalog` v8、`alter_groups` v3、`background_catalog` v1、`bgm_catalog` v1、`sfx_catalog` v1、`cg_catalog` v1、`source-version` v1 含 `counts.images` + `lastError`），统一 `availability`（`local`→`local-only`）并预留 `face_emotions` v3 优雅降级；废弃并移除 `src/core/data/geometry.ts`；`schema.ts` 旧数组契约标 `@deprecated`。
+  - **UI 迁移 `portrait_layouts` v2**：`src/ui/stage-layout.ts` 槽位中心对齐 50%±24%（`332.8 / 640 / 947.2`），`resolvePortraitRenderPlan` 严格分流 `whole` vs `face-patch` 并加 `rawWidth > 512 || rawWidth >= baseRawWidth * 0.75` 整身防线；`src/ui/sprites.ts` 剥离解包期 `T_*`/luminance mask hack、统一 `<img>` 与 `<canvas>` 盒模型样式；`src/ui/asset-loader.ts` 补 `img.decode()`、`src/ui/stage-renderer.ts` 补 `data-no-motion` 修复瞬时态半透明闪屏；`scripts/build.mjs` IIFE 暴露 `ArkStoryPlayer` 全局命名空间。
+  - **极薄本地预览与 `[alpha]` 实时合成代理**：原地替换 `scripts/playground/`（移除 `synthetic.ts`/`real-case.mjs`/`main.ts`/`styles.css` 与 `reference/tagging_tasks/` 依赖），新增 `png-alpha.mjs`（支持 `colorType 0/2/4/6`、拒绝 `colorType=3`）、`server.mjs`（直载 `dist/` + 正式索引映射 + 原名/`$`→`_`/`T_` 大小写不敏感匹配 + `1_stories` 只读列表/读取）、`index.html`/`host.mjs`/`preview.mjs`。
+  - **Playwright CLI 与实拍闭环**：以 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` 安装 `@playwright/test@1.60.0`（精确对齐本机 `chromium-1223` + `chromium_headless_shell-1223`，保留 `1247` 给 `agent-browser`、未新增/删除任何内核）；新增 `playwright.config.ts`、`scripts/e2e/run-playwright.mjs`、`tests/e2e/stage1-smoke.spec.ts`；截图落 `reference/e2e_snapshots/stage1-{solo,multi,face-patch,agent-browser-multi}.png`（gitignored）。
+  - **门禁与验收**：`pnpm check` exit 0（Biome 127 files + tsc + guard ok）；`pnpm test` 36 文件 / 471 用例全绿（含 8 张真实 `data/generated/*.json` 全量回归与 `png-alpha` 单测）；`pnpm build` verify ok；`pnpm e2e` 1 passed；`agent-browser` 交叉实拍通过；未 commit。

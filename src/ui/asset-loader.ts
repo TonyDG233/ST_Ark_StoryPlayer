@@ -129,6 +129,13 @@ export class AssetLoader {
     const settled = this.waitForImage(el, logicalId, kind, url);
     el.src = url;
     await settled;
+    if (typeof el.decode === 'function') {
+      try {
+        await el.decode();
+      } catch {
+        // 部分测试环境或 SVG 场景下 decode 不可用时不影响已完成的 load。
+      }
+    }
     return el;
   }
 

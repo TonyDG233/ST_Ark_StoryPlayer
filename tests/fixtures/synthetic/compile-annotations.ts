@@ -1,48 +1,66 @@
 /**
- * 合成标注编译夹具：合法行、幻觉资源、8 情绪、meta.set、stage.clear 与全非法楼。
+ * 合成标注编译夹具：合法行、幻觉资源、13 核心情绪、meta.set、stage.clear 与全非法楼。
  * 全部为占位内容，不含任何官方剧情或资源。
  */
 
-export const ALL_EIGHT_EMOTIONS = [
-  '平静',
-  '开心',
+export const ALL_THIRTEEN_EMOTIONS = [
   '微笑',
+  '开心',
+  '害羞',
+  '平静',
   '沉思',
+  '疑惑',
   '严肃',
-  '惊讶',
   '生气',
+  '惊讶',
   '担忧',
+  '无奈',
+  '悲伤',
+  '痛苦',
 ] as const;
 
 export const COMPILE_ALLOWED_ASSETS = {
   backgrounds: ['bg-01', 'bg-02', 'bg-03', 'bg-04'],
-  portraits: ['p-01', 'p-02', 'p-03'],
+  portraits: ['p-01', 'p-02', 'p-03', 'p-04'],
   bgms: ['bgm-01', 'bgm-02'],
 } as const;
 
 export const COMPILE_EMOTION_MAP = {
   'p-01': {
-    平静: 'calm',
-    开心: 'happy',
     微笑: 'smile',
+    开心: 'happy',
+    害羞: 'shy',
+    平静: 'calm',
     沉思: 'think',
+    疑惑: 'confused',
     严肃: 'serious',
-    惊讶: 'surprise',
     生气: 'angry',
+    惊讶: 'surprise',
     担忧: 'worry',
+    无奈: 'helpless',
+    悲伤: 'sad',
+    痛苦: 'pain',
   },
   'p-02': {
     平静: 'calm',
   },
   'p-03': {
-    平静: 'calm',
-    开心: 'happy',
     微笑: 'smile',
+    开心: 'happy',
+    害羞: 'shy',
+    平静: 'calm',
     沉思: 'think',
+    疑惑: 'confused',
     严肃: 'serious',
-    惊讶: 'surprise',
     生气: 'angry',
+    惊讶: 'surprise',
     担忧: 'worry',
+    无奈: 'helpless',
+    悲伤: 'sad',
+    痛苦: 'pain',
+  },
+  'p-04': {
+    严肃: 'serious',
   },
 } as const;
 
@@ -118,9 +136,9 @@ export function makeCompileAnnotationsJsonl(): string {
   return lines.map(toJsonlLine).join('\n');
 }
 
-/** 8 行情绪级联：同一立绘 p-01 依次请求 8 种情绪。 */
+/** 13 行情绪级联：同一立绘 p-01 依次请求 13 种核心情绪。 */
 export function makeEmotionCascadeJsonl(): string {
-  return ALL_EIGHT_EMOTIONS.map((emotion, index) =>
+  return ALL_THIRTEEN_EMOTIONS.map((emotion, index) =>
     toJsonlLine({
       slice: index + 1,
       op: 'stage.set',

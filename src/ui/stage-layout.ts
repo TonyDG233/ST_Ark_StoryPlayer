@@ -1,9 +1,14 @@
 /**
- * 真实站位几何：按原版 1280×720 公式把角色包的 size/pos 映射为 CSS 方框。
- * 纯函数，不依赖 DOM；素材名解析只做确定性字符串匹配。
+ * 真实站位几何与立绘渲染分流：按 `portrait_layouts.json` v2（1280×720 基准）
+ * 映射角色方框，并严格区分「整身替换」与「基体 + 脸部贴片叠加」。
+ * 纯函数，不依赖 DOM。
  */
 
-import type { CharacterGeometry, GeometryTable } from '../core/data/geometry';
+import type {
+  PortraitLayoutPack,
+  PortraitLayoutTable,
+  PortraitSprite,
+} from '../core/data/catalogs';
 
 export type StagePos = 'l' | 'm' | 'r' | 'c';
 
@@ -15,10 +20,14 @@ export const SLOT_POS: Readonly<Record<0 | 1 | 2 | 3, StagePos>> = {
   3: 'c',
 };
 
+/**
+ * 原版槽位中心按视口 50%±24% 计算（`DATA_SCHEMAS.md` §3.4）：
+ * 1280 宽下为 332.8 / 640 / 947.2（间距 307.2px），避免三人同屏挤压重叠。
+ */
 const SLOT_BASE_X: Readonly<Record<StagePos, number>> = {
-  l: 440,
+  l: 332.8,
   m: 640,
-  r: 840,
+  r: 947.2,
   c: 640,
 };
 
@@ -28,6 +37,9 @@ const POS_Z: Readonly<Record<StagePos, number>> = {
   r: 3,
   c: 4,
 };
+
+const WHOLE_BODY_RAW_WIDTH_GUARD = 512;
+const WHOLE_BODY_BASE_WIDTH_RATIO = 0.75;
 
 export interface ActorBox {
   readonly left: number;
@@ -45,9 +57,34 @@ export interface ActorBoxOptions {
   dy?: number;
 }
 
-export interface ResolvedSpriteKey {
-  readonly sprite: string;
-  readonly alpha: string | null;
+export interface ActorBoxGeometry {
+  readonly size?: { readonly x: number; readonly y: number } | null;
+  readonly pos?: { readonly x: number; readonly y: number } | null;
+  readonly width?: number | null;
+  readonly height?: number | null;
+  readonly left?: number | null;
+  readonly top?: number | null;
+}
+
+export type PortraitRenderPlan =
+  | {
+      readonly mode: 'whole';
+      readonly packId: string;
+      readonly sprite: string;
+    }
+  | {
+      readonly mode: 'face-patch';
+      readonly packId: string;
+      readonly baseSprite: string;
+      readonly patchSprite: string;
+      readonly faceRect: readonly [number, number, number, number];
+      readonly baseRawWidth: number;
+      readonly baseRawHeight: number;
+    };
+
+export interface MatchedPortraitPack {
+  readonly packId: string;
+  readonly pack: PortraitLayoutPack;
 }
 
 function baseXOf(pos: StagePos, stageW: number): number {
@@ -55,9 +92,18 @@ function baseXOf(pos: StagePos, stageW: number): number {
   return (SLOT_BASE_X[pos] - 640) * ratio + stageW / 2;
 }
 
-/** 原版公式：x = baseX - w/2 + pos.x，y = 720 - h/2 - pos.y；dy 为 CSS 向下偏移。 */
+/** 逻辑立绘资源 ID：统一为 `<packId>/<sprite>`，供本地代理与线上 PRTS 解析器共用。 */
+export function portraitLogicalId(packId: string, sprite: string): string {
+  return `${packId}/${sprite}`;
+}
+
+/**
+ * 原版公式：
+ * - 有 `size/pos`：`width=size.x*scale`、`left=baseX - width/2 + pos.x + dx`、`top=stageH - height/2 - pos.y + dy`；
+ * - 无 `size/pos` 但有 `width/height/left/top` 时按相对槽位中心左上角换算。
+ */
 export function computeActorBox(
-  geo: Pick<CharacterGeometry, 'size' | 'pos'>,
+  geo: ActorBoxGeometry,
   pos: StagePos,
   opts: ActorBoxOptions = {},
 ): ActorBox {
@@ -66,11 +112,31 @@ export function computeActorBox(
   const scale = opts.scale ?? 1;
   const dx = opts.dx ?? 0;
   const dy = opts.dy ?? 0;
-  const width = geo.size.x * scale;
-  const height = geo.size.y * scale;
+  const centerX = baseXOf(pos, stageW);
+
+  if (geo.size !== undefined && geo.size !== null && geo.pos !== undefined && geo.pos !== null) {
+    const width = geo.size.x * scale;
+    const height = geo.size.y * scale;
+    return {
+      left: centerX - width / 2 + geo.pos.x + dx,
+      top: stageH - height / 2 - geo.pos.y + dy,
+      width,
+      height,
+      z: POS_Z[pos],
+    };
+  }
+
+  const baseWidth = geo.width ?? 1024;
+  const baseHeight = geo.height ?? 1024;
+  const width = baseWidth * scale;
+  const height = baseHeight * scale;
+  const relLeft = geo.left ?? -baseWidth / 2;
+  const relTop = geo.top ?? stageH - baseHeight;
+  const baseCenterOffsetX = relLeft + baseWidth / 2;
+  const baseCenterOffsetY = relTop + baseHeight / 2;
   return {
-    left: baseXOf(pos, stageW) - width / 2 + geo.pos.x + dx,
-    top: stageH - height / 2 - geo.pos.y + dy,
+    left: centerX + baseCenterOffsetX - width / 2 + dx,
+    top: baseCenterOffsetY - height / 2 + dy,
     width,
     height,
     z: POS_Z[pos],
@@ -78,84 +144,211 @@ export function computeActorBox(
 }
 
 /**
- * 解析 portraitId 对应的角色包：优先精确键，其次最长前缀键
- * （如 `avgnew_112_siege_1-1$1` 归到 `avgnew_112_siege_1`）。
+ * 解析 portraitId 对应的立绘包：
+ * 1) 精确键；2) 大小写折叠匹配；3) 最长分隔符前缀匹配（`-`/`$`/`_`/`#`）。
  */
-export function findCharacterGeometry(
-  geo: GeometryTable,
+export function findPortraitLayoutPack(
+  layouts: PortraitLayoutTable,
   packId: string,
-): CharacterGeometry | undefined {
-  const direct = geo[packId];
+): MatchedPortraitPack | undefined {
+  const direct = layouts[packId];
   if (direct !== undefined) {
-    return direct;
+    return { packId, pack: direct };
+  }
+  const lowered = packId.toLowerCase();
+  for (const [key, pack] of Object.entries(layouts)) {
+    if (key.toLowerCase() === lowered) {
+      return { packId: key, pack };
+    }
   }
   let bestKey: string | undefined;
-  for (const key of Object.keys(geo)) {
+  for (const key of Object.keys(layouts)) {
     if (bestKey !== undefined && key.length <= bestKey.length) {
       continue;
     }
     if (packId.length <= key.length) {
       continue;
     }
+    const keyLower = key.toLowerCase();
     const separated =
-      packId.startsWith(`${key}-`) ||
-      packId.startsWith(`${key}$`) ||
-      packId.startsWith(`${key}_`) ||
-      packId.startsWith(`${key}#`);
+      lowered.startsWith(`${keyLower}-`) ||
+      lowered.startsWith(`${keyLower}$`) ||
+      lowered.startsWith(`${keyLower}_`) ||
+      lowered.startsWith(`${keyLower}#`);
     if (separated) {
       bestKey = key;
     }
   }
-  return bestKey === undefined ? undefined : geo[bestKey];
+  if (bestKey === undefined) {
+    return undefined;
+  }
+  const matched = layouts[bestKey];
+  return matched === undefined ? undefined : { packId: bestKey, pack: matched };
 }
 
-/** 把 `#差异` / `1$1` 差异标记解析为具体 sprite 与 alphaTex；无法解析时回退首个 sprite。 */
-export function resolveSpriteKey(
-  packId: string,
-  diffToken: string | null | undefined,
-  geo: GeometryTable,
-): ResolvedSpriteKey | null {
-  const entry = findCharacterGeometry(geo, packId);
-  if (entry === undefined || entry.sprites.length === 0) {
-    return null;
+function defaultBodySprite(pack: PortraitLayoutPack, packId: string): PortraitSprite | undefined {
+  if (pack.bodySprite !== undefined && pack.bodySprite !== null) {
+    const byBody = pack.sprites.find((sprite) => sprite.name === pack.bodySprite);
+    if (byBody !== undefined) {
+      return byBody;
+    }
   }
-  const first = entry.sprites[0];
-  if (first === undefined) {
-    return null;
+  const self = pack.sprites.find((sprite) => sprite.name === packId);
+  if (self !== undefined) {
+    return self;
+  }
+  const anyBody = pack.sprites.find((sprite) => sprite.isBody === true);
+  return anyBody ?? pack.sprites[0];
+}
+
+function selectTargetSprite(
+  pack: PortraitLayoutPack,
+  packId: string,
+  requestedPackId: string,
+  diffToken: string | null | undefined,
+): PortraitSprite | undefined {
+  if (pack.sprites.length === 0) {
+    return undefined;
   }
   const token = (diffToken ?? '').trim();
   if (token.length === 0) {
-    const self = entry.sprites.find((sprite) => sprite.name === packId);
-    if (self !== undefined) {
-      return { sprite: self.name, alpha: self.alpha };
+    const exactSelf = pack.sprites.find((sprite) => sprite.name === requestedPackId);
+    if (exactSelf !== undefined) {
+      return exactSelf;
     }
-    return { sprite: first.name, alpha: first.alpha };
+    return defaultBodySprite(pack, packId);
   }
-  const direct = entry.sprites.find((sprite) => sprite.name === token);
+
+  const direct = pack.sprites.find((sprite) => sprite.name === token);
   if (direct !== undefined) {
-    return { sprite: direct.name, alpha: direct.alpha };
+    return direct;
   }
-  if (token.includes('$')) {
-    return { sprite: token, alpha: null };
+  const directFold = pack.sprites.find(
+    (sprite) => sprite.name.toLowerCase() === token.toLowerCase(),
+  );
+  if (directFold !== undefined) {
+    return directFold;
   }
+
   const suffix = `_${token}`;
-  const bySuffix = entry.sprites.find((sprite) => sprite.name.endsWith(suffix));
+  const bySuffix = pack.sprites.find((sprite) => sprite.name.endsWith(suffix));
   if (bySuffix !== undefined) {
-    return { sprite: bySuffix.name, alpha: bySuffix.alpha };
+    return bySuffix;
   }
+
   const prefix = `${token}$`;
-  const byPrefix = entry.sprites.find((sprite) => sprite.name.startsWith(prefix));
+  const byPrefix = pack.sprites.find((sprite) => sprite.name.startsWith(prefix));
   if (byPrefix !== undefined) {
-    return { sprite: byPrefix.name, alpha: byPrefix.alpha };
+    return byPrefix;
   }
+
   if (/^\d+$/u.test(token)) {
     const index = Number(token) - 1;
-    if (index >= 0 && index < entry.sprites.length) {
-      const indexed = entry.sprites[index];
+    if (index >= 0 && index < pack.sprites.length) {
+      const indexed = pack.sprites[index];
       if (indexed !== undefined) {
-        return { sprite: indexed.name, alpha: indexed.alpha };
+        return indexed;
       }
     }
   }
-  return { sprite: first.name, alpha: first.alpha };
+
+  return defaultBodySprite(pack, packId);
+}
+
+function findGroupBaseSprite(
+  pack: PortraitLayoutPack,
+  packId: string,
+  target: PortraitSprite,
+): PortraitSprite | undefined {
+  const groupIndex = target.groupIndex;
+  if (groupIndex !== undefined) {
+    const withFace = pack.sprites.find(
+      (sprite) =>
+        sprite.groupIndex === groupIndex &&
+        sprite.isBody === true &&
+        sprite.face !== undefined &&
+        sprite.face !== null,
+    );
+    if (withFace !== undefined) {
+      return withFace;
+    }
+    const groupBody = pack.sprites.find(
+      (sprite) => sprite.groupIndex === groupIndex && sprite.isBody === true,
+    );
+    if (groupBody !== undefined) {
+      return groupBody;
+    }
+  }
+  return defaultBodySprite(pack, packId);
+}
+
+function isValidFaceRect(
+  rect: readonly [number, number, number, number] | null | undefined,
+): rect is readonly [number, number, number, number] {
+  if (rect === undefined || rect === null) {
+    return false;
+  }
+  const [x0, y0, x1, y1] = rect;
+  return x1 > x0 && y1 > y0 && x0 >= 0 && y0 >= 0;
+}
+
+/**
+ * 将 `(packId, diffToken)` 解析为确定性渲染计划：
+ * - 整身保护：`isWholeBody`、`isBody`、`geometrySource !== 'face-rect'`，
+ *   或 `rawWidth > 512` / `rawWidth >= baseRawWidth * 0.75` 时强制走 `mode: 'whole'`，
+ *   杜绝整身差分被缩进 `face` 框；
+ * - 仅小尺寸 `face-rect` 贴片且同组基体有合法 `face` 框与原始尺寸时，走 `mode: 'face-patch'`。
+ */
+export function resolvePortraitRenderPlan(
+  packId: string,
+  diffToken: string | null | undefined,
+  layouts: PortraitLayoutTable,
+): PortraitRenderPlan | null {
+  const matched = findPortraitLayoutPack(layouts, packId);
+  if (matched === undefined || matched.pack.sprites.length === 0) {
+    return null;
+  }
+  const { packId: resolvedPackId, pack } = matched;
+  const target = selectTargetSprite(pack, resolvedPackId, packId, diffToken);
+  if (target === undefined) {
+    return null;
+  }
+
+  const base = findGroupBaseSprite(pack, resolvedPackId, target);
+  const baseRawWidth = base?.rawWidth ?? 0;
+  const baseRawHeight = base?.rawHeight ?? 0;
+  const faceRect = base?.face;
+
+  const isOversizedForFacePatch =
+    target.rawWidth !== undefined &&
+    (target.rawWidth > WHOLE_BODY_RAW_WIDTH_GUARD ||
+      (baseRawWidth > 0 && target.rawWidth >= baseRawWidth * WHOLE_BODY_BASE_WIDTH_RATIO));
+
+  if (
+    target.isWholeBody === true ||
+    target.isBody === true ||
+    target.geometrySource !== 'face-rect' ||
+    isOversizedForFacePatch ||
+    base === undefined ||
+    base.name === target.name ||
+    !isValidFaceRect(faceRect) ||
+    baseRawWidth <= 0 ||
+    baseRawHeight <= 0
+  ) {
+    return {
+      mode: 'whole',
+      packId: resolvedPackId,
+      sprite: target.name,
+    };
+  }
+
+  return {
+    mode: 'face-patch',
+    packId: resolvedPackId,
+    baseSprite: base.name,
+    patchSprite: target.name,
+    faceRect,
+    baseRawWidth,
+    baseRawHeight,
+  };
 }

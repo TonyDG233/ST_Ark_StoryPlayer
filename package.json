@@ -19,12 +19,15 @@
   "packageManager": "pnpm@10.18.2",
   "scripts": {
     "dev": "node scripts/build.mjs --watch",
+    "preview": "node scripts/playground/preview.mjs",
     "playground": "node scripts/playground/server.mjs",
     "calibrator": "node scripts/calibrator/serve.mjs",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "node scripts/e2e/run-playwright.mjs",
+    "e2e:headed": "node scripts/e2e/run-playwright.mjs --headed",
     "check": "biome check . && tsc -p tsconfig.json --noEmit && node scripts/guard/check-assets.mjs",
     "check:fix": "biome check --write .",
     "guard": "node scripts/guard/check-assets.mjs",
@@ -43,6 +46,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
+    "@playwright/test": "1.60.0",
     "@types/node": "26.6.6",
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.8",

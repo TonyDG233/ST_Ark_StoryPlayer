@@ -3,7 +3,7 @@
  * 单条指令失败只沉淀为 warning，继续执行后续指令；不读取画布像素。
  */
 
-import type { GeometryTable } from '../core/data/geometry';
+import type { PortraitLayoutTable } from '../core/data/catalogs';
 import type { StageOp, StageScript } from '../core/ir/schema';
 import type { AssetLoader } from './asset-loader';
 import { AudioController } from './audio';
@@ -32,7 +32,7 @@ export interface StageRendererOptions {
   container: HTMLElement;
   assetLoader: AssetLoader;
   spriteMeta?: SpriteMeta;
-  geometry?: GeometryTable;
+  portraitLayouts?: PortraitLayoutTable;
   canvasFactory?: CanvasFactory;
   clock?: TimerClock;
   instant?: boolean;
@@ -70,6 +70,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   cameraHost.className = 'ark-sp-camera';
   const root = doc.createElement('div');
   root.className = 'ark-sp-stage';
+  if (instant || reduced) {
+    root.dataset.noMotion = 'true';
+  }
 
   const bgA = doc.createElement('div');
   bgA.className = 'ark-sp-bg-a';
@@ -81,7 +84,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     loader: assetLoader,
     ...(options.canvasFactory === undefined ? {} : { canvasFactory: options.canvasFactory }),
     ...(options.spriteMeta === undefined ? {} : { spriteMeta: options.spriteMeta }),
-    ...(options.geometry === undefined ? {} : { geometry: options.geometry }),
+    ...(options.portraitLayouts === undefined ? {} : { portraitLayouts: options.portraitLayouts }),
   });
 
   const cg = doc.createElement('div');

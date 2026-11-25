@@ -73,12 +73,18 @@
   filter: var(--ark-sp-dim-filter);
 }
 
+.ark-sp-sprite-media,
 .ark-sp-sprite-img,
 .ark-sp-sprite-canvas {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
   object-fit: contain;
+  object-position: bottom center;
   pointer-events: none;
 }
 
@@ -238,6 +244,17 @@
   font-size: 16px;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.ark-sp-stage[data-no-motion="true"],
+.ark-sp-stage[data-no-motion="true"] .ark-sp-bg-a,
+.ark-sp-stage[data-no-motion="true"] .ark-sp-bg-b,
+.ark-sp-stage[data-no-motion="true"] .ark-sp-sprite,
+.ark-sp-stage[data-no-motion="true"] .ark-sp-cg,
+.ark-sp-stage[data-no-motion="true"] .ark-sp-dialog,
+.ark-sp-stage[data-no-motion="true"] .ark-sp-comm,
+.ark-sp-stage[data-no-motion="true"] .ark-sp-overlay {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

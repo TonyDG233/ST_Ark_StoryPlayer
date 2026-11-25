@@ -2,9 +2,14 @@
  * `data/*.json` 机器派生索引契约。
  * 只允许 id、路径、统计与坐标；禁止任何剧情正文（无 text/content 字段）。
  * 本文件不依赖 DOM / ST / Node。
+ *
+ * 注意：`CharactersFileSchema` / `BackgroundsFileSchema` / `AudioFileSchema` / `StoriesFileSchema`
+ * 为 Phase-1 legacy 数组契约（保留以兼容既有单测）；
+ * `data/generated/` 全 8 张正式派生表契约请使用 `src/core/data/catalogs.ts`。
  */
 
 import { z } from 'zod';
+import { CoreEmotionSchema } from './catalogs';
 
 const NonEmptyStringSchema = z.string().min(1);
 const NonNegativeIntSchema = z.number().int().nonnegative();
@@ -24,16 +29,8 @@ export const CharacterPackSchema = z
   })
   .strict();
 
-export const EmotionNameSchema = z.enum([
-  '平静',
-  '开心',
-  '微笑',
-  '沉思',
-  '严肃',
-  '惊讶',
-  '生气',
-  '担忧',
-]);
+/** 13 核心情绪白名单（唯一真源：`DATA_SCHEMAS.md` §13.1 / `catalogs.ts`）。 */
+export const EmotionNameSchema = CoreEmotionSchema;
 
 export const EmotionTagSchema = z
   .object({
@@ -54,6 +51,7 @@ export const CharacterEntrySchema = z
   })
   .strict();
 
+/** @deprecated Phase-1 legacy 数组契约；正式派生表请使用 `CharacterCatalogFileSchema`。 */
 export const CharactersFileSchema = z
   .object({
     schemaVersion: z.literal(1),
@@ -71,6 +69,7 @@ export const BackgroundEntrySchema = z
   })
   .strict();
 
+/** @deprecated Phase-1 legacy 数组契约；正式派生表请使用 `BackgroundCatalogFileSchema`。 */
 export const BackgroundsFileSchema = z
   .object({
     schemaVersion: z.literal(1),
@@ -89,6 +88,7 @@ export const AudioEntrySchema = z
   })
   .strict();
 
+/** @deprecated Phase-1 legacy 数组契约；正式派生表请使用 `BgmCatalogFileSchema` / `SfxCatalogFileSchema`。 */
 export const AudioFileSchema = z
   .object({
     schemaVersion: z.literal(1),
@@ -109,6 +109,7 @@ export const StoryEntrySchema = z
   })
   .strict();
 
+/** @deprecated Phase-1 legacy 数组契约。 */
 export const StoriesFileSchema = z
   .object({
     schemaVersion: z.literal(1),
@@ -138,9 +139,14 @@ export const SourceVersionFileSchema = z
         characters: NonNegativeIntSchema,
         backgrounds: NonNegativeIntSchema,
         audio: NonNegativeIntSchema,
-        stories: NonNegativeIntSchema,
+        images: NonNegativeIntSchema.optional(),
+        stories: NonNegativeIntSchema.optional(),
       })
-      .strict(),
+      .strict()
+      .refine((counts) => counts.images !== undefined || counts.stories !== undefined, {
+        message: 'counts 必须包含 images（正式表）或 stories（legacy）',
+      }),
+    lastError: NonEmptyStringSchema.optional(),
   })
   .strict();
 
@@ -234,8 +240,10 @@ export interface SourceVersionFile {
     readonly characters: number;
     readonly backgrounds: number;
     readonly audio: number;
-    readonly stories: number;
+    readonly images?: number;
+    readonly stories?: number;
   };
+  readonly lastError?: string;
 }
 
 export type DataFileName = 'characters' | 'backgrounds' | 'audio' | 'stories' | 'sourceVersion';

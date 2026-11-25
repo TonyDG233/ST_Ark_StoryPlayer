@@ -1,10 +1,11 @@
 /**
  * 旁路 JSONL 标注 → 演出 IR 的确定性编译器。
- * 动态白名单拦幻觉资源；8 情绪本地查表；单行非法隔离；绝不抛异常。
+ * 动态白名单拦幻觉资源；13 核心情绪本地查表 + 确定性回退；单行非法隔离；绝不抛异常。
  */
 
 import type { SliceAnnotation } from '../../types/domain';
 import { parseAnnotationJsonl } from '../annotation/jsonl';
+import { CORE_EMOTION_NAMES, type CoreEmotion } from '../data/catalogs';
 import { parseStageScript, type StageOp, StageOpSchema, type StageScript } from '../ir/schema';
 
 export interface AllowedAssets {
@@ -37,18 +38,29 @@ export interface CompileAnnotationsResult {
   stats: { lines: number; accepted: number; rejected: number; degraded: number };
 }
 
-export const EMOTION_NAMES = [
-  '平静',
-  '开心',
-  '微笑',
-  '沉思',
-  '严肃',
-  '惊讶',
-  '生气',
-  '担忧',
-] as const;
+export const EMOTION_NAMES = CORE_EMOTION_NAMES;
 
 const EMOTIONS: ReadonlySet<string> = new Set(EMOTION_NAMES);
+
+/**
+ * 13 核心情绪的确定性近邻回退链（命中即停，终态收口至「平静」）。
+ * 用于立绘缺少某细分表情时给出稳定、可复现的近似差分。
+ */
+export const EMOTION_FALLBACK_CHAINS: Readonly<Record<CoreEmotion, readonly CoreEmotion[]>> = {
+  微笑: ['平静'],
+  开心: ['微笑', '平静'],
+  害羞: ['微笑', '平静'],
+  平静: [],
+  沉思: ['严肃', '平静'],
+  疑惑: ['沉思', '平静'],
+  严肃: ['沉思', '平静'],
+  生气: ['严肃', '平静'],
+  惊讶: ['疑惑', '平静'],
+  担忧: ['沉思', '严肃', '平静'],
+  无奈: ['沉思', '担忧', '平静'],
+  悲伤: ['担忧', '无奈', '平静'],
+  痛苦: ['悲伤', '担忧', '严肃', '平静'],
+};
 
 const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'background',
@@ -116,19 +128,32 @@ function resolveEmotion(
   emotion: string,
 ): string | undefined {
   if (!EMOTIONS.has(emotion)) {
-    degrade(context, `slice ${slice}：情绪 "${emotion}" 不在 8 情绪白名单，未设置 expr`);
+    degrade(context, `slice ${slice}：情绪 "${emotion}" 不在 13 核心情绪白名单，未设置 expr`);
     return undefined;
   }
+  const core = emotion as CoreEmotion;
   const table = context.emotionMap?.[portraitId];
-  const expr = table?.[emotion];
-  if (expr === undefined || expr.trim().length === 0) {
-    degrade(
-      context,
-      `slice ${slice}：portraitId "${portraitId}" 的情绪 "${emotion}" 未命中情绪表，未设置 expr`,
-    );
-    return undefined;
+  const direct = table?.[core];
+  if (direct !== undefined && direct.trim().length > 0) {
+    return direct;
   }
-  return expr;
+  if (table !== undefined) {
+    for (const fallback of EMOTION_FALLBACK_CHAINS[core]) {
+      const candidate = table[fallback];
+      if (candidate !== undefined && candidate.trim().length > 0) {
+        degrade(
+          context,
+          `slice ${slice}：portraitId "${portraitId}" 的情绪 "${core}" 未命中，已确定性回退至 "${fallback}"`,
+        );
+        return candidate;
+      }
+    }
+  }
+  degrade(
+    context,
+    `slice ${slice}：portraitId "${portraitId}" 的情绪 "${core}" 未命中情绪表，未设置 expr`,
+  );
+  return undefined;
 }
 
 function resolveActorEmotion(
@@ -142,7 +167,7 @@ function resolveActorEmotion(
     return undefined;
   }
   if (typeof emotion !== 'string') {
-    degrade(context, `slice ${slice}：情绪值非法（应为 8 情绪之一），未设置 expr`);
+    degrade(context, `slice ${slice}：情绪值非法（应为 13 核心情绪之一），未设置 expr`);
     return undefined;
   }
   return resolveEmotion(context, slice, portraitId, emotion);

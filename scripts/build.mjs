@@ -35,6 +35,7 @@ function buildOptions(outfile, format, version) {
     outfile,
     bundle: true,
     format,
+    ...(format === 'iife' ? { globalName: 'ArkStoryPlayer' } : {}),
     platform: 'browser',
     target: 'es2022',
     sourcemap: true,
@@ -86,6 +87,10 @@ async function verifyDist(version) {
   );
 
   const iife = await readFile(path.join(distDir, 'index.js'), 'utf8');
+  assert(
+    iife.includes('ArkStoryPlayer'),
+    'dist/index.js 应暴露全局命名空间 ArkStoryPlayer 供本地与宿主装配',
+  );
   assert(!iife.includes('node:fs'), 'dist/index.js 不应包含浏览器环境不可用的 node:fs');
   assert(!iife.includes('require("fs")'), 'dist/index.js 不应包含浏览器环境不可用的 require("fs")');
 

@@ -1,0 +1,846 @@
+/**
+ * `data/generated/*.json` 正式派生索引契约（8 张正式表 + 预留 `face_emotions.json` v3）。
+ * 纯类型与 Zod 校验；禁止依赖 DOM / SillyTavern / Node API，禁止写入剧情正文。
+ */
+
+import { z } from 'zod';
+
+const NonEmptyStringSchema = z.string().min(1);
+const NonNegativeIntSchema = z.number().int().nonnegative();
+const PositiveIntSchema = z.number().int().positive();
+const FiniteNumberSchema = z.number().finite();
+
+/**
+ * 资产可用性口径：兼容契约态 `local-only` 与当前 Python 生成器实际写出的别名 `local`。
+ * 消费层可用 `normalizeAvailability()` 统一收口为规范三态。
+ */
+export const CatalogAvailabilitySchema = z.enum([
+  'local+online',
+  'online-only',
+  'local-only',
+  'local',
+]);
+
+export type CatalogAvailability = z.infer<typeof CatalogAvailabilitySchema>;
+export type NormalizedAvailability = 'local+online' | 'online-only' | 'local-only';
+
+export function normalizeAvailability(value: CatalogAvailability): NormalizedAvailability {
+  return value === 'local' ? 'local-only' : value;
+}
+
+/**
+ * `DATA_SCHEMAS.md` §13.1 锁定的 13 核心情绪（顺序固定，禁止增删重排）。
+ */
+export const CORE_EMOTION_NAMES = [
+  '微笑',
+  '开心',
+  '害羞',
+  '平静',
+  '沉思',
+  '疑惑',
+  '严肃',
+  '生气',
+  '惊讶',
+  '担忧',
+  '无奈',
+  '悲伤',
+  '痛苦',
+] as const;
+
+export const CoreEmotionSchema = z.enum(CORE_EMOTION_NAMES);
+export type CoreEmotion = z.infer<typeof CoreEmotionSchema>;
+
+const Vector2Schema = z
+  .object({
+    x: FiniteNumberSchema,
+    y: FiniteNumberSchema,
+  })
+  .strict();
+
+const Rect4TupleSchema = z.tuple([
+  FiniteNumberSchema,
+  FiniteNumberSchema,
+  FiniteNumberSchema,
+  FiniteNumberSchema,
+]);
+
+const IntRect4TupleSchema = z.tuple([
+  z.number().int(),
+  z.number().int(),
+  z.number().int(),
+  z.number().int(),
+]);
+
+const PrtsSummarySchema = z
+  .object({
+    latestId: NonNegativeIntSchema,
+    clientVersion: NonEmptyStringSchema.optional(),
+    resVersion: NonEmptyStringSchema,
+  })
+  .strict();
+
+// ===== 1. `portrait_layouts.json` (schemaVersion: 2) =====
+
+export const PortraitSpriteGeometrySourceSchema = z.enum(['face-rect', 'prts-pos-size', 'bbox-k']);
+
+export const PortraitSpriteSchema = z
+  .object({
+    name: NonEmptyStringSchema,
+    onlineName: NonEmptyStringSchema,
+    alias: z.string(),
+    availability: CatalogAvailabilitySchema,
+    alpha: NonEmptyStringSchema.nullable().optional(),
+    bbox: IntRect4TupleSchema.nullable().optional(),
+    bboxNorm: Rect4TupleSchema.nullable().optional(),
+    face: Rect4TupleSchema.nullable().optional(),
+    geometrySource: PortraitSpriteGeometrySourceSchema.optional(),
+    groupIndex: NonNegativeIntSchema.optional(),
+    rawWidth: PositiveIntSchema.optional(),
+    rawHeight: PositiveIntSchema.optional(),
+    width: FiniteNumberSchema.optional(),
+    height: FiniteNumberSchema.optional(),
+    left: FiniteNumberSchema.optional(),
+    top: FiniteNumberSchema.optional(),
+    isBody: z.boolean().optional(),
+    isWholeBody: z.boolean().optional(),
+  })
+  .strict();
+
+export const PortraitOnlineGroupFaceRectSchema = z
+  .object({
+    x: FiniteNumberSchema,
+    y: FiniteNumberSchema,
+    w: FiniteNumberSchema,
+    h: FiniteNumberSchema,
+  })
+  .strict();
+
+export const PortraitOnlineGroupSpriteSchema = z
+  .object({
+    name: NonEmptyStringSchema,
+    alias: z.string(),
+  })
+  .strict();
+
+export const PortraitOnlineGroupSchema = z
+  .object({
+    base: NonEmptyStringSchema.nullable().optional(),
+    mode: NonEmptyStringSchema.optional(),
+    faceRect: PortraitOnlineGroupFaceRectSchema.nullable().optional(),
+    sprites: z.array(PortraitOnlineGroupSpriteSchema),
+  })
+  .strict();
+
+export const PortraitLayoutPackSchema = z
+  .object({
+    bodySprite: NonEmptyStringSchema.nullable().optional(),
+    geometrySource: z.enum(['prts-pos-size', 'bbox-k']),
+    width: FiniteNumberSchema.nullable().optional(),
+    height: FiniteNumberSchema.nullable().optional(),
+    left: FiniteNumberSchema.nullable().optional(),
+    top: FiniteNumberSchema.nullable().optional(),
+    pos: Vector2Schema.nullable().optional(),
+    size: Vector2Schema.nullable().optional(),
+    onlineBase: NonEmptyStringSchema,
+    sprites: z.array(PortraitSpriteSchema),
+    availability: CatalogAvailabilitySchema.optional(),
+    bbox: IntRect4TupleSchema.nullable().optional(),
+    bboxSource: NonEmptyStringSchema.optional(),
+    groups: z.array(PortraitOnlineGroupSchema).optional(),
+    id: NonEmptyStringSchema.optional(),
+    source: NonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+export const PortraitLayoutsFileSchema = z
+  .object({
+    schemaVersion: z.literal(2),
+    layoutScaleK: FiniteNumberSchema,
+    onlineRules: z
+      .object({
+        portraitTemplate: NonEmptyStringSchema,
+        alphaTemplate: NonEmptyStringSchema.nullable(),
+        source: NonEmptyStringSchema,
+      })
+      .strict()
+      .optional(),
+    sourceVersion: z
+      .object({
+        charactersDirCount: NonNegativeIntSchema,
+        hubsSha256: NonEmptyStringSchema,
+        online: z
+          .object({
+            characterJsonKeys: NonNegativeIntSchema,
+            onlineOnlyPacks: NonNegativeIntSchema,
+            latestId: NonNegativeIntSchema,
+            resVersion: NonEmptyStringSchema,
+          })
+          .strict()
+          .optional(),
+      })
+      .strict(),
+    portraits: z.record(NonEmptyStringSchema, PortraitLayoutPackSchema),
+  })
+  .strict();
+
+// ===== 2. `character_catalog.json` (schemaVersion: 8) =====
+
+export const CharacterNameSourceSchema = z.enum([
+  'prts-wiki',
+  'script_solo_focus',
+  'manual_override',
+  'none',
+]);
+
+export const CharacterNameStatusSchema = z.enum(['mapped', 'unmapped', 'generic', 'non_character']);
+
+export const CharacterPackRoleSchema = z.enum([
+  'operator',
+  'story_default',
+  'outfit_or_state',
+  'young_or_past',
+  'battle_damaged',
+  'disguise',
+  'alter',
+  'early_npc',
+]);
+
+export const CharacterFormSchema = z
+  .object({
+    charId: NonEmptyStringSchema,
+    kind: z.enum(['base', 'alter', 'patch']),
+    name: z.string().nullable(),
+    profession: z.string().nullable(),
+    source: NonEmptyStringSchema,
+  })
+  .strict();
+
+export const CharacterCatalogSpriteSchema = z
+  .object({
+    name: NonEmptyStringSchema,
+    alias: z.string(),
+    alpha: NonEmptyStringSchema.nullable(),
+    isWholeBody: z.boolean(),
+  })
+  .strict();
+
+export const CharacterObservedSpeakerSchema = z
+  .object({
+    name: NonEmptyStringSchema,
+    count: NonNegativeIntSchema,
+  })
+  .strict();
+
+export const CharacterCatalogEntrySchema = z
+  .object({
+    name: NonEmptyStringSchema.nullable(),
+    nameSource: CharacterNameSourceSchema,
+    nameStatus: CharacterNameStatusSchema,
+    nonCharacter: z.boolean().optional(),
+    assetKind: NonEmptyStringSchema.optional(),
+    aliases: z.array(NonEmptyStringSchema),
+    extraAliases: z.array(NonEmptyStringSchema),
+    archetypeTags: z.array(NonEmptyStringSchema),
+    observedSpeakers: z.array(CharacterObservedSpeakerSchema),
+    charId: NonEmptyStringSchema.nullable(),
+    baseCharId: NonEmptyStringSchema.nullable(),
+    alterGroupId: NonEmptyStringSchema.nullable(),
+    alterGroup: z.array(NonEmptyStringSchema),
+    form: z.enum(['base', 'alter', 'outfit', 'npc']),
+    isAlter: z.boolean().nullable(),
+    forms: z.array(CharacterFormSchema),
+    defaultPack: NonEmptyStringSchema,
+    packPath: NonEmptyStringSchema,
+    frequency: NonNegativeIntSchema,
+    chapters: z.array(NonEmptyStringSchema),
+    sortIndex: z.number().int().nullable(),
+    mappingReason: NonEmptyStringSchema,
+    sprites: z.array(CharacterCatalogSpriteSchema),
+    entityId: NonEmptyStringSchema.optional(),
+    canonicalName: NonEmptyStringSchema.optional(),
+    isGenericNpc: z.boolean(),
+    packRole: CharacterPackRoleSchema,
+    stateLabel: NonEmptyStringSchema.nullable(),
+    visualDiff: z.string().nullable().optional(),
+  })
+  .strict();
+
+export const CharacterEntitySchema = z
+  .object({
+    canonicalName: NonEmptyStringSchema,
+    packs: z.array(NonEmptyStringSchema),
+    packRoles: z.record(NonEmptyStringSchema, CharacterPackRoleSchema),
+    isGenericNpc: z.boolean().optional(),
+  })
+  .strict();
+
+export const CharacterMissingEntrySchema = z
+  .object({
+    id: NonEmptyStringSchema,
+    packPath: NonEmptyStringSchema,
+    frequency: NonNegativeIntSchema,
+  })
+  .strict();
+
+export const CharacterCatalogFileSchema = z
+  .object({
+    schemaVersion: z.literal(8),
+    characters: z.record(NonEmptyStringSchema, CharacterCatalogEntrySchema),
+    entities: z.record(NonEmptyStringSchema, CharacterEntitySchema),
+    missing: z.array(CharacterMissingEntrySchema),
+    sourceVersion: z
+      .object({
+        counts: z.record(z.string(), z.unknown()),
+        hubs: NonEmptyStringSchema,
+        prts: PrtsSummarySchema.optional(),
+        stories: z
+          .object({
+            fileCount: NonNegativeIntSchema,
+            sha256: NonEmptyStringSchema,
+            totalBytes: NonNegativeIntSchema,
+          })
+          .strict(),
+      })
+      .strict(),
+  })
+  .strict();
+
+// ===== 3. `alter_groups.json` (schemaVersion: 3) =====
+
+export const AlterGroupMemberSchema = z
+  .object({
+    charId: NonEmptyStringSchema,
+    kind: z.enum(['base', 'alter', 'patch']),
+    name: NonEmptyStringSchema.nullable(),
+    profession: NonEmptyStringSchema.nullable(),
+  })
+  .strict();
+
+export const AlterGroupSchema = z
+  .object({
+    baseCharId: NonEmptyStringSchema,
+    groupId: NonEmptyStringSchema,
+    kind: z.enum(['alter', 'patch']),
+    members: z.array(AlterGroupMemberSchema),
+  })
+  .strict();
+
+export const AlterGroupsFileSchema = z
+  .object({
+    schemaVersion: z.literal(3),
+    groups: z.array(AlterGroupSchema),
+    unmatchedPacks: NonNegativeIntSchema,
+    unmatchedPackIds: z.array(NonEmptyStringSchema),
+    sourceVersion: z
+      .object({
+        counts: z.record(z.string(), NonNegativeIntSchema),
+        prts: PrtsSummarySchema,
+      })
+      .strict(),
+  })
+  .strict();
+
+// ===== 4. `background_catalog.json` (schemaVersion: 1) =====
+
+export const BackgroundCatalogEntrySchema = z
+  .object({
+    path: NonEmptyStringSchema.optional(),
+    group: NonEmptyStringSchema.optional(),
+    width: PositiveIntSchema.nullable().optional(),
+    height: PositiveIntSchema.nullable().optional(),
+    kind: z.enum(['scene', 'solid', 'unknown']),
+    frequency: NonNegativeIntSchema.optional(),
+    chapters: z.array(NonEmptyStringSchema).optional(),
+    online: NonEmptyStringSchema.nullable().optional(),
+    availability: CatalogAvailabilitySchema,
+    source: NonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+export const BackgroundCatalogFileSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    backgrounds: z.record(NonEmptyStringSchema, BackgroundCatalogEntrySchema),
+    missing: z.array(
+      z
+        .object({
+          id: NonEmptyStringSchema,
+          frequency: NonNegativeIntSchema,
+        })
+        .strict(),
+    ),
+    onlineRules: z
+      .object({
+        template: NonEmptyStringSchema,
+        source: NonEmptyStringSchema,
+      })
+      .strict()
+      .optional(),
+    sourceVersion: z
+      .object({
+        bgDirCount: NonNegativeIntSchema,
+        prts: PrtsSummarySchema.optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+// ===== 5 & 6. `bgm_catalog.json` / `sfx_catalog.json` (schemaVersion: 1) =====
+
+const AudioFrequencyObjectSchema = z
+  .object({
+    key: NonNegativeIntSchema,
+    intro: NonNegativeIntSchema,
+    loop: NonNegativeIntSchema,
+  })
+  .strict();
+
+const AudioOnlineLinksSchema = z
+  .object({
+    intro: NonEmptyStringSchema.optional(),
+    loop: NonEmptyStringSchema.optional(),
+    single: NonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+export const AudioVariantSchema = z
+  .object({
+    role: z.enum(['intro', 'loop', 'single']),
+    path: NonEmptyStringSchema,
+    container: NonEmptyStringSchema.nullable(),
+    pathId: NonEmptyStringSchema.nullable(),
+    bytes: NonNegativeIntSchema,
+    durationMs: NonNegativeIntSchema,
+    durationSource: NonEmptyStringSchema,
+  })
+  .strict();
+
+const AudioOnlineRulesSchema = z
+  .object({
+    bgm: NonEmptyStringSchema,
+    sfx: NonEmptyStringSchema,
+    source: NonEmptyStringSchema,
+  })
+  .strict();
+
+const AudioSourceVersionSchema = z
+  .object({
+    audioBytes: NonNegativeIntSchema,
+    audioFileCount: NonNegativeIntSchema,
+    avgMaterialsEntries: NonNegativeIntSchema,
+    containerIndexEntries: NonNegativeIntSchema,
+    duplicateStemCount: NonNegativeIntSchema,
+    storyFileCount: NonNegativeIntSchema,
+    audioMeta: z
+      .object({
+        bgmBankCount: NonNegativeIntSchema,
+        musicCount: NonNegativeIntSchema,
+      })
+      .strict()
+      .optional(),
+    commands: z
+      .object({
+        playMusic: NonNegativeIntSchema,
+        playSound: NonNegativeIntSchema,
+        stopMusic: NonNegativeIntSchema,
+        stopSound: NonNegativeIntSchema,
+      })
+      .strict(),
+    online: z.record(z.string(), NonNegativeIntSchema).optional(),
+    prts: PrtsSummarySchema.optional(),
+  })
+  .strict();
+
+export const BgmCatalogEntrySchema = z
+  .object({
+    id: NonEmptyStringSchema.optional(),
+    key: NonEmptyStringSchema.optional(),
+    kind: z.literal('bgm'),
+    availability: CatalogAvailabilitySchema,
+    online: AudioOnlineLinksSchema.nullable().optional(),
+    container: NonEmptyStringSchema.nullable().optional(),
+    pathId: NonEmptyStringSchema.nullable().optional(),
+    bank: NonEmptyStringSchema.optional(),
+    bankVerified: z.boolean().optional(),
+    displayName: NonEmptyStringSchema.optional(),
+    frequency: z.union([NonNegativeIntSchema, AudioFrequencyObjectSchema]),
+    path: NonEmptyStringSchema.optional(),
+    bytes: NonNegativeIntSchema.optional(),
+    durationMs: NonNegativeIntSchema.optional(),
+    durationSource: NonEmptyStringSchema.optional(),
+    intro: NonEmptyStringSchema.nullable().optional(),
+    loop: NonEmptyStringSchema.nullable().optional(),
+    chapters: z.array(NonEmptyStringSchema).optional(),
+    variants: z.array(AudioVariantSchema).optional(),
+    reason: NonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+export const BgmCatalogFileSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    bgm: z.record(NonEmptyStringSchema, BgmCatalogEntrySchema),
+    onlineRules: AudioOnlineRulesSchema.optional(),
+    sourceVersion: AudioSourceVersionSchema,
+  })
+  .strict();
+
+export const SfxCatalogEntrySchema = z
+  .object({
+    key: NonEmptyStringSchema,
+    kind: z.literal('sfx'),
+    availability: CatalogAvailabilitySchema,
+    online: AudioOnlineLinksSchema.nullable(),
+    bytes: NonNegativeIntSchema,
+    path: NonEmptyStringSchema,
+    container: NonEmptyStringSchema.nullable(),
+    pathId: NonEmptyStringSchema.nullable(),
+    durationMs: NonNegativeIntSchema,
+    durationSource: NonEmptyStringSchema,
+    frequency: AudioFrequencyObjectSchema,
+    intro: NonEmptyStringSchema.nullable(),
+    loop: NonEmptyStringSchema.nullable(),
+    variants: z.array(AudioVariantSchema),
+    chapters: z.array(NonEmptyStringSchema),
+    storyKeys: z.array(NonEmptyStringSchema).optional(),
+    reason: NonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+export const SfxMissingEntrySchema = z
+  .object({
+    id: NonEmptyStringSchema,
+    kind: z.literal('sfx'),
+    availability: CatalogAvailabilitySchema,
+    frequency: NonNegativeIntSchema,
+    container: NonEmptyStringSchema.nullable(),
+    pathId: NonEmptyStringSchema.nullable(),
+    online: AudioOnlineLinksSchema.nullable(),
+  })
+  .strict();
+
+export const SfxCatalogFileSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    sfx: z.record(NonEmptyStringSchema, SfxCatalogEntrySchema),
+    missing: z.array(SfxMissingEntrySchema),
+    onlineRules: AudioOnlineRulesSchema.optional(),
+    sourceVersion: AudioSourceVersionSchema,
+  })
+  .strict();
+
+// ===== 7. `cg_catalog.json` (schemaVersion: 1) =====
+
+export const CgChapterRefSchema = z
+  .object({
+    chapter: NonEmptyStringSchema,
+    count: NonNegativeIntSchema,
+  })
+  .strict();
+
+export const CgCatalogEntrySchema = z
+  .object({
+    id: NonEmptyStringSchema.optional(),
+    path: NonEmptyStringSchema.optional(),
+    group: NonEmptyStringSchema.optional(),
+    width: PositiveIntSchema.nullable().optional(),
+    height: PositiveIntSchema.nullable().optional(),
+    frequency: NonNegativeIntSchema.optional(),
+    chapters: z.array(CgChapterRefSchema).optional(),
+    nearbyCharacters: z.array(NonEmptyStringSchema).optional(),
+    nearbyCharactersTruncated: z.boolean().optional(),
+    online: NonEmptyStringSchema.nullable().optional(),
+    availability: CatalogAvailabilitySchema,
+    source: NonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+export const CgCatalogFileSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    cgs: z.record(NonEmptyStringSchema, CgCatalogEntrySchema),
+    missing: z.array(
+      z
+        .object({
+          id: NonEmptyStringSchema,
+          frequency: NonNegativeIntSchema,
+        })
+        .strict(),
+    ),
+    onlineRules: z
+      .object({
+        template: NonEmptyStringSchema,
+        cutinTemplate: NonEmptyStringSchema.optional(),
+        source: NonEmptyStringSchema,
+      })
+      .strict()
+      .optional(),
+    sourceVersion: z
+      .object({
+        imageFileCount: NonNegativeIntSchema,
+        imageBytes: NonNegativeIntSchema,
+        storyFileCount: NonNegativeIntSchema,
+        cgDirs: z.array(NonEmptyStringSchema),
+        commands: z
+          .object({
+            image: NonNegativeIntSchema,
+            character: NonNegativeIntSchema,
+          })
+          .strict(),
+        online: z.record(z.string(), NonNegativeIntSchema).optional(),
+        prts: PrtsSummarySchema.optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+// ===== 8. `source-version.json` (schemaVersion: 1) =====
+
+export const GeneratedSourceVersionFileSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    indexBuiltAt: NonEmptyStringSchema,
+    prts: z
+      .object({
+        latestId: NonNegativeIntSchema,
+        clientVersion: NonEmptyStringSchema,
+        resVersion: NonEmptyStringSchema,
+      })
+      .strict(),
+    local: z
+      .object({
+        baselineResVersion: NonEmptyStringSchema,
+        assetsDigest: NonEmptyStringSchema,
+      })
+      .strict(),
+    counts: z
+      .object({
+        characters: NonNegativeIntSchema,
+        backgrounds: NonNegativeIntSchema,
+        audio: NonNegativeIntSchema,
+        images: NonNegativeIntSchema,
+      })
+      .strict(),
+    lastError: NonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+// ===== 9. 预留 `face_emotions.json`（计划 schemaVersion: 3，DATA_SCHEMAS §6 / §13） =====
+
+export const FaceEvidenceSourceSchema = z.enum([
+  'visual',
+  'script',
+  'alias',
+  'ref',
+  'visual+script',
+  'visual+alias',
+  'visual+ref',
+  'visual+ref+script',
+  'visual+script+alias',
+  'visual+ref+script+alias',
+  'human',
+]);
+
+export const FaceEyesStateSchema = z.enum(['open', 'closed', 'narrowed', 'wide', 'occluded']);
+export const FaceMouthStateSchema = z.enum([
+  'closed',
+  'talking',
+  'smile',
+  'frown',
+  'open_wide',
+  'occluded',
+]);
+
+export const FaceEmotionItemSchema = z
+  .object({
+    id: NonEmptyStringSchema,
+    coreEmotion: CoreEmotionSchema.nullable(),
+    faceOccluded: z.boolean(),
+    nuanceTags: z.array(NonEmptyStringSchema).min(2).max(4),
+    eyes: FaceEyesStateSchema,
+    mouth: FaceMouthStateSchema,
+    usageContexts: z.array(NonEmptyStringSchema).min(1).max(2),
+    evidenceSource: FaceEvidenceSourceSchema,
+    confidence: z.number().min(0.7).max(1),
+    visualCue: NonEmptyStringSchema,
+    reviewStatus: z.enum(['auto', 'verified']).optional(),
+    inheritedFromGroup: NonNegativeIntSchema.optional(),
+  })
+  .strict()
+  .superRefine((item, ctx) => {
+    if (item.faceOccluded && item.coreEmotion !== null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['coreEmotion'],
+        message: 'faceOccluded=true 时 coreEmotion 必须为 null',
+      });
+    }
+    if (!item.faceOccluded && item.coreEmotion === null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['coreEmotion'],
+        message: 'faceOccluded=false 时 coreEmotion 必须为 13 核心情绪之一',
+      });
+    }
+  });
+
+export const FaceGroupStateSchema = z
+  .object({
+    outfit: NonEmptyStringSchema,
+    prop: NonEmptyStringSchema,
+    pose: NonEmptyStringSchema,
+    sceneUsage: NonEmptyStringSchema,
+    shortLabel: NonEmptyStringSchema,
+  })
+  .strict();
+
+export const FaceEmotionGroupSchema = z
+  .object({
+    groupIndex: NonNegativeIntSchema,
+    items: z.array(FaceEmotionItemSchema),
+    state: FaceGroupStateSchema,
+  })
+  .strict();
+
+export const FaceEmotionsFileSchema = z
+  .object({
+    schemaVersion: z.literal(3),
+    sourceVersion: z
+      .object({
+        portraitLayoutsSchema: PositiveIntSchema,
+        hubsSha256: NonEmptyStringSchema,
+        prts: PrtsSummarySchema.optional(),
+      })
+      .strict(),
+    faces: z.record(
+      NonEmptyStringSchema,
+      z
+        .object({
+          groups: z.array(FaceEmotionGroupSchema),
+        })
+        .strict(),
+    ),
+    missing: z.array(
+      z
+        .object({
+          id: NonEmptyStringSchema,
+          reason: NonEmptyStringSchema,
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+// ===== 导出类型 =====
+
+export type PortraitSprite = z.infer<typeof PortraitSpriteSchema>;
+export type PortraitLayoutPack = z.infer<typeof PortraitLayoutPackSchema>;
+export type PortraitLayoutsFile = z.infer<typeof PortraitLayoutsFileSchema>;
+export type PortraitLayoutTable = Readonly<Record<string, PortraitLayoutPack>>;
+
+export type CharacterCatalogEntry = z.infer<typeof CharacterCatalogEntrySchema>;
+export type CharacterCatalogFile = z.infer<typeof CharacterCatalogFileSchema>;
+
+export type AlterGroup = z.infer<typeof AlterGroupSchema>;
+export type AlterGroupsFile = z.infer<typeof AlterGroupsFileSchema>;
+
+export type BackgroundCatalogEntry = z.infer<typeof BackgroundCatalogEntrySchema>;
+export type BackgroundCatalogFile = z.infer<typeof BackgroundCatalogFileSchema>;
+
+export type BgmCatalogEntry = z.infer<typeof BgmCatalogEntrySchema>;
+export type BgmCatalogFile = z.infer<typeof BgmCatalogFileSchema>;
+
+export type SfxCatalogEntry = z.infer<typeof SfxCatalogEntrySchema>;
+export type SfxCatalogFile = z.infer<typeof SfxCatalogFileSchema>;
+
+export type CgCatalogEntry = z.infer<typeof CgCatalogEntrySchema>;
+export type CgCatalogFile = z.infer<typeof CgCatalogFileSchema>;
+
+export type GeneratedSourceVersionFile = z.infer<typeof GeneratedSourceVersionFileSchema>;
+
+export type FaceEmotionItem = z.infer<typeof FaceEmotionItemSchema>;
+export type FaceGroupState = z.infer<typeof FaceGroupStateSchema>;
+export type FaceEmotionsFile = z.infer<typeof FaceEmotionsFileSchema>;
+
+export type CatalogFileName =
+  | 'portraitLayouts'
+  | 'characterCatalog'
+  | 'alterGroups'
+  | 'backgroundCatalog'
+  | 'bgmCatalog'
+  | 'sfxCatalog'
+  | 'cgCatalog'
+  | 'sourceVersion'
+  | 'faceEmotions';
+
+export class CatalogValidationError extends Error {
+  readonly file: CatalogFileName;
+  readonly issues: readonly string[];
+
+  constructor(file: CatalogFileName, issues: readonly string[]) {
+    super(`${file} 正式表校验失败：共 ${issues.length} 处问题`);
+    this.name = 'CatalogValidationError';
+    this.file = file;
+    this.issues = issues;
+  }
+}
+
+function unwrapCatalog<T>(
+  file: CatalogFileName,
+  outcome:
+    | { readonly success: true; readonly data: T }
+    | { readonly success: false; readonly error: z.ZodError },
+): T {
+  if (outcome.success) {
+    return outcome.data;
+  }
+  const issues = outcome.error.issues.map(
+    (issue) => `${issue.path.map(String).join('.') || '<root>'}: ${issue.message}`,
+  );
+  throw new CatalogValidationError(file, issues);
+}
+
+export function parsePortraitLayoutsFile(input: unknown): PortraitLayoutsFile {
+  return unwrapCatalog('portraitLayouts', PortraitLayoutsFileSchema.safeParse(input));
+}
+
+export function parseCharacterCatalogFile(input: unknown): CharacterCatalogFile {
+  return unwrapCatalog('characterCatalog', CharacterCatalogFileSchema.safeParse(input));
+}
+
+export function parseAlterGroupsFile(input: unknown): AlterGroupsFile {
+  return unwrapCatalog('alterGroups', AlterGroupsFileSchema.safeParse(input));
+}
+
+export function parseBackgroundCatalogFile(input: unknown): BackgroundCatalogFile {
+  return unwrapCatalog('backgroundCatalog', BackgroundCatalogFileSchema.safeParse(input));
+}
+
+export function parseBgmCatalogFile(input: unknown): BgmCatalogFile {
+  return unwrapCatalog('bgmCatalog', BgmCatalogFileSchema.safeParse(input));
+}
+
+export function parseSfxCatalogFile(input: unknown): SfxCatalogFile {
+  return unwrapCatalog('sfxCatalog', SfxCatalogFileSchema.safeParse(input));
+}
+
+export function parseCgCatalogFile(input: unknown): CgCatalogFile {
+  return unwrapCatalog('cgCatalog', CgCatalogFileSchema.safeParse(input));
+}
+
+export function parseGeneratedSourceVersionFile(input: unknown): GeneratedSourceVersionFile {
+  return unwrapCatalog('sourceVersion', GeneratedSourceVersionFileSchema.safeParse(input));
+}
+
+export function parseFaceEmotionsFile(input: unknown): FaceEmotionsFile {
+  return unwrapCatalog('faceEmotions', FaceEmotionsFileSchema.safeParse(input));
+}
+
+/** `face_emotions.json` 尚未冻结前的优雅降级解析器：缺失或未通过校验时返回 null，不阻断渲染。 */
+export function tryParseFaceEmotionsFile(input: unknown): FaceEmotionsFile | null {
+  if (input === null || input === undefined) {
+    return null;
+  }
+  const parsed = FaceEmotionsFileSchema.safeParse(input);
+  return parsed.success ? parsed.data : null;
+}

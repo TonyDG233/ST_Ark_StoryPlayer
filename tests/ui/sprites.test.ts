@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { GeometryTable } from '../../src/core/data/geometry';
+import type { PortraitLayoutTable, PortraitSprite } from '../../src/core/data/catalogs';
 import { AssetLoader } from '../../src/ui/asset-loader';
 import {
   type CanvasFactory,
@@ -302,58 +302,58 @@ describe('SpriteLayer', () => {
     expect(recorder.calls).toHaveLength(2);
   });
 
-  it('geometry + alphaTex：加载 T_ 底图与蒙版，canvas 用 destination-in 合成', async () => {
+  it('portraitLayouts whole 整身立绘：直接加载 <pack>/<sprite> 透明图，不走 canvas/luminance mask', async () => {
     const recorder = createCanvasRecorder();
-    const geometry: GeometryTable = {
-      hero: {
-        size: { x: 1090, y: 1090 },
-        pos: { x: 0, y: 203 },
-        sprites: [{ name: 'hero', alpha: 'hero[alpha]' }],
+    const amiyaSprites: PortraitSprite[] = [
+      {
+        name: 'char_002_amiya_1',
+        onlineName: 'char_002_amiya_1',
+        alias: '',
+        availability: 'local+online',
+        alpha: 'char_002_amiya_1[alpha]',
+        isBody: true,
+        isWholeBody: false,
+        geometrySource: 'prts-pos-size',
+        rawWidth: 1024,
+        rawHeight: 1024,
+        groupIndex: 0,
       },
-    };
-    const layer = createSpriteLayer({
-      doc: document,
-      loader: createLoader({
-        T_hero: 'https://cdn.test/T_hero.png',
-        'T_hero[alpha]': 'https://cdn.test/T_hero_alpha.png',
-      }),
-      canvasFactory: recorder.factory,
-      geometry,
-    });
-
-    const result = await layer.apply([{ op: 'actor.enter', slot: 0, portraitId: 'hero' }]);
-
-    expect(result.level).toBe('full');
-    expect(recorder.calls).toHaveLength(2);
-    expect(recorder.calls[0]?.slice(1)).toEqual([0, 0, 1090, 1090]);
-    expect(recorder.calls[1]?.slice(1)).toEqual([0, 0, 1090, 1090]);
-    expect(recorder.composite).toContain('destination-in');
-    const canvas = slotElement(layer, 0)?.querySelector<HTMLCanvasElement>('canvas');
-    expect(canvas).not.toBeNull();
-    expect(canvas?.style.getPropertyValue('mask-mode')).toBe('luminance');
-    expect(canvas?.style.getPropertyValue('mask-image')).toContain('T_hero_alpha.png');
-  });
-
-  it('阿米娅 #3 解析为 char_002_amiya_3 并合成对应 alpha', async () => {
-    const recorder = createCanvasRecorder();
-    const geometry: GeometryTable = {
+      {
+        name: 'char_002_amiya_3',
+        onlineName: 'char_002_amiya_3',
+        alias: '',
+        availability: 'local+online',
+        alpha: 'char_002_amiya_3[alpha]',
+        isBody: true,
+        isWholeBody: false,
+        geometrySource: 'prts-pos-size',
+        rawWidth: 1024,
+        rawHeight: 1024,
+        groupIndex: 0,
+      },
+    ];
+    const portraitLayouts: PortraitLayoutTable = {
       char_002_amiya_1: {
+        bodySprite: 'char_002_amiya_1',
+        geometrySource: 'prts-pos-size',
+        width: 1090,
+        height: 1090,
+        left: -545,
+        top: -28,
         size: { x: 1090, y: 1090 },
         pos: { x: 0, y: 203 },
-        sprites: [
-          { name: 'char_002_amiya_1', alpha: 'char_002_amiya_1[alpha]' },
-          { name: 'char_002_amiya_3', alpha: 'char_002_amiya_3[alpha]' },
-        ],
+        onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/char_002_amiya_1/',
+        sprites: amiyaSprites,
       },
     };
     const layer = createSpriteLayer({
       doc: document,
       loader: createLoader({
-        T_char_002_amiya_3: 'https://cdn.test/T_char_002_amiya_3.png',
-        'T_char_002_amiya_3[alpha]': 'https://cdn.test/T_char_002_amiya_3_alpha.png',
+        'char_002_amiya_1/char_002_amiya_3':
+          '/api/assets/portrait/char_002_amiya_1/char_002_amiya_3',
       }),
       canvasFactory: recorder.factory,
-      geometry,
+      portraitLayouts,
     });
 
     const result = await layer.apply([
@@ -361,46 +361,184 @@ describe('SpriteLayer', () => {
     ]);
 
     expect(result.level).toBe('full');
-    expect(recorder.calls).toHaveLength(2);
-    expect(recorder.composite).toContain('destination-in');
+    expect(recorder.calls).toHaveLength(0);
+    const img = slotElement(layer, 1)?.querySelector('img');
+    expect(img).not.toBeNull();
+    expect(img?.classList.contains('ark-sp-sprite-media')).toBe(true);
   });
 
-  it('alpha 蒙版加载失败时回退整身图并记警告', async () => {
+  it('portraitLayouts face-patch：按基体原始尺寸与 face 框合成，且切回整身共享同一盒模型类', async () => {
     const recorder = createCanvasRecorder();
-    const geometry: GeometryTable = {
-      hero: {
-        size: { x: 900, y: 900 },
+    const portraitLayouts: PortraitLayoutTable = {
+      avg_003_kalts_1: {
+        bodySprite: 'avg_003_kalts_1$1',
+        geometrySource: 'prts-pos-size',
+        width: 890,
+        height: 890,
+        left: -445,
+        top: 95,
+        size: { x: 890, y: 890 },
         pos: { x: 0, y: 180 },
-        sprites: [{ name: 'hero', alpha: 'hero[alpha]' }],
+        onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/avg_003_kalts_1/',
+        sprites: [
+          {
+            name: 'avg_003_kalts_1$1',
+            onlineName: 'avg_003_kalts_1%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: [551, 62, 687, 243],
+            isBody: true,
+            isWholeBody: false,
+            geometrySource: 'prts-pos-size',
+            rawWidth: 1280,
+            rawHeight: 1280,
+            groupIndex: 0,
+          },
+          {
+            name: '2$1',
+            onlineName: '2%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: null,
+            isBody: false,
+            isWholeBody: false,
+            geometrySource: 'face-rect',
+            rawWidth: 256,
+            rawHeight: 256,
+            groupIndex: 0,
+          },
+        ],
       },
     };
     const layer = createSpriteLayer({
       doc: document,
-      loader: createLoader({ T_hero: 'https://cdn.test/T_hero.png' }),
+      loader: createLoader({
+        'avg_003_kalts_1/avg_003_kalts_1$1':
+          '/api/assets/portrait/avg_003_kalts_1/avg_003_kalts_1%241',
+        'avg_003_kalts_1/2$1': '/api/assets/portrait/avg_003_kalts_1/2%241',
+      }),
       canvasFactory: recorder.factory,
-      geometry,
+      portraitLayouts,
     });
 
-    const result = await layer.apply([{ op: 'actor.enter', slot: 0, portraitId: 'hero' }]);
+    const patchResult = await layer.apply([
+      { op: 'actor.enter', slot: 1, portraitId: 'avg_003_kalts_1#2$1' },
+    ]);
+    expect(patchResult.level).toBe('full');
+    expect(recorder.calls).toHaveLength(2);
+    expect(recorder.calls[0]?.slice(1)).toEqual([0, 0, 1280, 1280]);
+    expect(recorder.calls[1]?.slice(5)).toEqual([551, 62, 136, 181]);
+    const canvas = slotElement(layer, 1)?.querySelector('canvas');
+    expect(canvas?.classList.contains('ark-sp-sprite-media')).toBe(true);
+
+    const wholeResult = await layer.apply([
+      { op: 'actor.enter', slot: 1, portraitId: 'avg_003_kalts_1' },
+    ]);
+    expect(wholeResult.level).toBe('full');
+    const img = slotElement(layer, 1)?.querySelector('img');
+    expect(img?.classList.contains('ark-sp-sprite-media')).toBe(true);
+  });
+
+  it('portraitLayouts face-patch 贴片加载失败时回退基体整图（partial）并记警告', async () => {
+    const recorder = createCanvasRecorder();
+    const portraitLayouts: PortraitLayoutTable = {
+      avg_003_kalts_1: {
+        bodySprite: 'avg_003_kalts_1$1',
+        geometrySource: 'prts-pos-size',
+        width: 890,
+        height: 890,
+        left: -445,
+        top: 95,
+        size: { x: 890, y: 890 },
+        pos: { x: 0, y: 180 },
+        onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/avg_003_kalts_1/',
+        sprites: [
+          {
+            name: 'avg_003_kalts_1$1',
+            onlineName: 'avg_003_kalts_1%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: [551, 62, 687, 243],
+            isBody: true,
+            isWholeBody: false,
+            geometrySource: 'prts-pos-size',
+            rawWidth: 1280,
+            rawHeight: 1280,
+            groupIndex: 0,
+          },
+          {
+            name: '2$1',
+            onlineName: '2%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: null,
+            isBody: false,
+            isWholeBody: false,
+            geometrySource: 'face-rect',
+            rawWidth: 256,
+            rawHeight: 256,
+            groupIndex: 0,
+          },
+        ],
+      },
+    };
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({
+        'avg_003_kalts_1/avg_003_kalts_1$1':
+          '/api/assets/portrait/avg_003_kalts_1/avg_003_kalts_1%241',
+      }),
+      canvasFactory: recorder.factory,
+      portraitLayouts,
+    });
+
+    const result = await layer.apply([
+      { op: 'actor.enter', slot: 0, portraitId: 'avg_003_kalts_1#2$1' },
+    ]);
 
     expect(result.level).toBe('partial');
-    expect(result.warnings.some((warning) => warning.includes('alpha 蒙版加载失败'))).toBe(true);
+    expect(result.warnings.some((warning) => warning.includes('表情贴片加载失败'))).toBe(true);
     expect(recorder.calls).toHaveLength(0);
     expect(slotElement(layer, 0)?.querySelector('img')).not.toBeNull();
   });
 
-  it('geometry 驱动内联站位：按原始公式写入四边与 zIndex', async () => {
-    const geometry: GeometryTable = {
+  it('portraitLayouts 驱动内联站位：按原始公式写入四边与 zIndex', async () => {
+    const portraitLayouts: PortraitLayoutTable = {
       hero: {
+        bodySprite: 'hero',
+        geometrySource: 'prts-pos-size',
+        width: 1090,
+        height: 1090,
+        left: -545,
+        top: -28,
         size: { x: 1090, y: 1090 },
         pos: { x: 0, y: 203 },
-        sprites: [{ name: 'hero', alpha: null }],
+        onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/hero/',
+        sprites: [
+          {
+            name: 'hero',
+            onlineName: 'hero',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            isBody: true,
+            isWholeBody: false,
+            geometrySource: 'prts-pos-size',
+            rawWidth: 1024,
+            rawHeight: 1024,
+            groupIndex: 0,
+          },
+        ],
       },
     };
     const layer = createSpriteLayer({
       doc: document,
-      loader: createLoader({ T_hero: 'https://cdn.test/T_hero.png' }),
-      geometry,
+      loader: createLoader({ 'hero/hero': 'https://cdn.test/hero.png' }),
+      portraitLayouts,
     });
 
     await layer.apply([{ op: 'actor.enter', slot: 1, portraitId: 'hero', x: 10, y: 20, scale: 1 }]);

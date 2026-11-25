@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { GeometryTable } from '../../src/core/data/geometry';
+import type { PortraitLayoutTable } from '../../src/core/data/catalogs';
 import type { StageOp } from '../../src/core/ir/schema';
 import { AssetLoader } from '../../src/ui/asset-loader';
 import { createStageRenderer } from '../../src/ui/stage-renderer';
@@ -64,19 +64,40 @@ describe('StageRenderer', () => {
     renderer.dispose();
   });
 
-  it('geometry 注入：立绘槽位使用真实 size/pos 内联定位', async () => {
-    const geometry: GeometryTable = {
+  it('portraitLayouts 注入：立绘槽位使用 50%±24% 真实 size/pos 内联定位', async () => {
+    const portraitLayouts: PortraitLayoutTable = {
       hero: {
+        bodySprite: 'hero',
+        geometrySource: 'prts-pos-size',
+        width: 1090,
+        height: 1090,
+        left: -545,
+        top: -28,
         size: { x: 1090, y: 1090 },
         pos: { x: 0, y: 203 },
-        sprites: [{ name: 'hero', alpha: null }],
+        onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/hero/',
+        sprites: [
+          {
+            name: 'hero',
+            onlineName: 'hero',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            isBody: true,
+            isWholeBody: false,
+            geometrySource: 'prts-pos-size',
+            rawWidth: 1024,
+            rawHeight: 1024,
+            groupIndex: 0,
+          },
+        ],
       },
     };
     const renderer = createStageRenderer({
       doc: document,
       container: createContainer(),
-      assetLoader: createLoader({ T_hero: 'https://cdn.test/T_hero.png' }),
-      geometry,
+      assetLoader: createLoader({ 'hero/hero': 'https://cdn.test/hero.png' }),
+      portraitLayouts,
       instant: true,
     });
 
@@ -87,7 +108,8 @@ describe('StageRenderer', () => {
     });
 
     const slot = renderer.root.querySelector('[data-slot="2"]') as HTMLElement | null;
-    expect(slot?.style.left).toBe('295px');
+    // r 槽中心 947.2，宽 1090 -> left = 947.2 - 545 = 402.2
+    expect(Number.parseFloat(slot?.style.left ?? '0')).toBeCloseTo(402.2, 4);
     expect(slot?.style.top).toBe('-28px');
     expect(slot?.style.width).toBe('1090px');
     expect(slot?.style.height).toBe('1090px');
