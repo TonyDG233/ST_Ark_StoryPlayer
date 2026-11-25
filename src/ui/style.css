@@ -263,6 +263,133 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.ark-sp-large-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ark-sp-large-bg[hidden] {
+  display: none;
+}
+
+.ark-sp-large-bg-strip {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+
+.ark-sp-large-bg-tile {
+  flex: none;
+  width: 1280px;
+  height: 720px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.ark-sp-cgitems {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+}
+
+.ark-sp-cgitem-entry {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ark-sp-cgitem-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.ark-sp-interludes {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.ark-sp-interlude {
+  position: absolute;
+  overflow: hidden;
+  background: rgba(16, 18, 24, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ark-sp-interlude-img {
+  width: 560px;
+  height: 560px;
+  max-width: none;
+  object-fit: contain;
+}
+
+.ark-sp-cutins {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  pointer-events: none;
+}
+
+.ark-sp-cutin {
+  position: absolute;
+  height: 720px;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 18, 22, 0.85),
+    rgba(42, 44, 50, 0.92) 50%,
+    rgba(16, 18, 22, 0.85)
+  );
+  border-left: 2px solid rgba(255, 255, 255, 0.45);
+  border-right: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ark-sp-cutin-img {
+  width: 680px;
+  height: 680px;
+  max-width: none;
+  object-fit: contain;
+}
+
+.ark-sp-animtexts {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  pointer-events: none;
+  font-family: var(--ark-sp-font-story);
+}
+
+.ark-sp-animtext {
+  position: absolute;
+  padding: 8px 16px;
+  border-left: 3px solid var(--ark-sp-accent);
+  background: rgba(14, 14, 18, 0.78);
+  color: #f4f4f6;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  white-space: pre-wrap;
 }
 
 .ark-sp-popup-avatar-badge {
@@ -861,12 +988,14 @@
   font-weight: 700;
 }
 
-/* 纯画面模式隐藏 UI */
+/* 纯画面模式与 Theater 模式隐藏 UI */
 .ark-sp-skin[data-ui-hidden] .ark-sp-hud,
 .ark-sp-skin[data-ui-hidden] .ark-sp-caption,
 .ark-sp-skin[data-ui-hidden] .ark-sp-branch,
 .ark-sp-skin[data-ui-hidden] .ark-sp-end,
-.ark-sp-skin[data-ui-hidden] .ark-sp-progress {
+.ark-sp-skin[data-ui-hidden] .ark-sp-progress,
+.ark-sp-skin[data-theater] .ark-sp-hud,
+.ark-sp-skin[data-theater] .ark-sp-progress {
   visibility: hidden;
   pointer-events: none;
 }

@@ -258,14 +258,14 @@ describe('DSL_COMMAND_MAP', () => {
     }
   });
 
-  it('quality 分布：exact 35 / approx 4 / unsupported 20', () => {
+  it('quality 分布：exact 49 / approx 4 / unsupported 18', () => {
     const entries = Object.values(DSL_COMMAND_MAP);
     const count = (quality: string): number =>
       entries.filter((entry) => entry.quality === quality).length;
 
-    expect(count('exact')).toBe(35);
+    expect(count('exact')).toBe(49);
     expect(count('approx')).toBe(4);
-    expect(count('unsupported')).toBe(20);
+    expect(count('unsupported')).toBe(18);
   });
 
   it('approx 条目数与专门夹具的 approxCount 一致', () => {
@@ -643,6 +643,70 @@ describe('charslot / focus / 位置参数', () => {
       { op: 'ui.popup', head: '$avatar_amiya', text: '通讯正文' },
       { op: 'ui.dialog', variant: 'comm', visible: true, head: 'npc_01', style: 'other' },
       { op: 'text.narrate', text: '对话正文' },
+    ]);
+  });
+
+  it('Batch 4.3 长尾演出特效与静默跳过战斗/笔误指令编译准确', () => {
+    const dsl = [
+      '[focusout(type="bg", from=0, to=0.8, duration=1.5, block=true)]',
+      '[CharacterCutin(widgetID="1", name="char_a", width=200, offsetx=-300, fadetime=0.5)]',
+      '[interlude(channel=3, size="290,760", offset="0,0", name="char_b", duration=0.2)]',
+      '[cgitem(image="cgitem_01", layer=2, pfrom="0,-95", pto="0,-95", aduration=1)]',
+      '[hidecgitem(fadetime=0.5)]',
+      '[ImageRotate(angle=15, fadetime=0.4)]',
+      '[LargeBg(imagegroup="bg1/bg2", x=0, y=0, fadetime=0.5)]',
+      '[LargeBgTween(duration=2, xFrom=0, xTo=-640)]',
+      '[animtext(id="at1", pos="-400,-200")]罗德岛舰桥',
+      '[animtextclean]',
+      '[Theater(mode=true)]',
+      '[label(id="end_point")]',
+      '[warp(target="end_point")]',
+      '[battle.pause]',
+      '[delat(time=1)]',
+    ].join('\n');
+
+    const result = compileFromDsl(dsl);
+    expect(result.warnings).toEqual([]);
+    expect(result.stats.unmappedCount).toBe(0);
+    expect(result.script.ops).toEqual([
+      { op: 'camera.focusout', target: 'bg', from: 0, to: 0.8, durationMs: 1500, block: true },
+      {
+        op: 'stage.cutin',
+        widgetId: '1',
+        portraitId: 'char_a',
+        width: 200,
+        offsetX: -300,
+        fadeMs: 500,
+      },
+      {
+        op: 'stage.interlude',
+        channel: 3,
+        sizeW: 290,
+        sizeH: 760,
+        offsetX: 0,
+        offsetY: 0,
+        portraitId: 'char_b',
+        fadeMs: 200,
+      },
+      {
+        op: 'stage.cgItem',
+        image: 'cgitem_01',
+        layer: 2,
+        x: 0,
+        y: -95,
+        fromX: 0,
+        fromY: -95,
+        fadeMs: 1000,
+      },
+      { op: 'stage.cgItem', image: null, fadeMs: 500 },
+      { op: 'stage.imageRotate', angle: 15, fadeMs: 400 },
+      { op: 'stage.largeBg', images: ['bg1', 'bg2'], x: 0, y: 0, fadeMs: 500 },
+      { op: 'stage.largeBgTween', xFrom: 0, xTo: -640, durationMs: 2000 },
+      { op: 'text.anim', id: 'at1', text: '罗德岛舰桥', x: -400, y: -200 },
+      { op: 'text.anim', text: null },
+      { op: 'flow.theater', enabled: true },
+      { op: 'flow.label', id: 'end_point' },
+      { op: 'flow.warp', target: 'end_point' },
     ]);
   });
 });

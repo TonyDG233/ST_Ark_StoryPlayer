@@ -9,8 +9,14 @@ import { z } from 'zod';
 export const STAGE_OP_NAMES = [
   'stage.background',
   'stage.backgroundTween',
+  'stage.largeBg',
+  'stage.largeBgTween',
   'stage.image',
   'stage.imageTween',
+  'stage.imageRotate',
+  'stage.cgItem',
+  'stage.cutin',
+  'stage.interlude',
   'stage.itemShow',
   'stage.itemHide',
   'actor.enter',
@@ -21,6 +27,7 @@ export const STAGE_OP_NAMES = [
   'camera.shake',
   'camera.zoom',
   'camera.effect',
+  'camera.focusout',
   'screen.fade',
   'screen.flash',
   'screen.blocker',
@@ -31,6 +38,7 @@ export const STAGE_OP_NAMES = [
   'text.subtitle',
   'text.sticker',
   'text.stickerClear',
+  'text.anim',
   'ui.dialog',
   'ui.popup',
   'audio.bgm',
@@ -43,6 +51,9 @@ export const STAGE_OP_NAMES = [
   'ctrl.block',
   'flow.decision',
   'flow.predicate',
+  'flow.theater',
+  'flow.label',
+  'flow.warp',
 ] as const;
 
 export type StageOpName = (typeof STAGE_OP_NAMES)[number];
@@ -88,6 +99,27 @@ export const StageOpSchema = z.discriminatedUnion('op', [
     .strict(),
   z
     .object({
+      op: z.literal('stage.largeBg'),
+      images: z.array(NonEmptyIdentifierSchema),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      fadeMs: NonNegativeNumberSchema,
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.largeBgTween'),
+      xFrom: z.number().optional(),
+      xTo: z.number().optional(),
+      yFrom: z.number().optional(),
+      yTo: z.number().optional(),
+      durationMs: NonNegativeNumberSchema,
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
       op: z.literal('stage.image'),
       id: NonEmptyIdentifierSchema.nullable(),
       fadeMs: NonNegativeNumberSchema.optional(),
@@ -112,6 +144,58 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       durationMs: NonNegativeNumberSchema,
       ease: NonEmptyIdentifierSchema.optional(),
       block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.imageRotate'),
+      angle: z.number(),
+      fadeMs: NonNegativeNumberSchema,
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.cgItem'),
+      image: NonEmptyIdentifierSchema.nullable(),
+      layer: z.number().int().optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      fromX: z.number().optional(),
+      fromY: z.number().optional(),
+      alphaFrom: UnitIntervalSchema.optional(),
+      alphaTo: UnitIntervalSchema.optional(),
+      fadeMs: NonNegativeNumberSchema,
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.cutin'),
+      widgetId: NonEmptyIdentifierSchema,
+      portraitId: NonEmptyIdentifierSchema.nullable(),
+      width: z.number().positive().optional(),
+      offsetX: z.number().optional(),
+      offsetY: z.number().optional(),
+      fadeStyle: NonEmptyIdentifierSchema.optional(),
+      fadeMs: NonNegativeNumberSchema,
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.interlude'),
+      channel: z.number().int(),
+      clear: z.boolean().optional(),
+      sizeW: z.number().positive().optional(),
+      sizeH: z.number().positive().optional(),
+      offsetX: z.number().optional(),
+      offsetY: z.number().optional(),
+      portraitId: NonEmptyIdentifierSchema.optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      alpha: UnitIntervalSchema.optional(),
+      fadeMs: NonNegativeNumberSchema.optional(),
     })
     .strict(),
   z
@@ -225,6 +309,17 @@ export const StageOpSchema = z.discriminatedUnion('op', [
     .strict(),
   z
     .object({
+      op: z.literal('camera.focusout'),
+      target: z.enum(['bg', 'char', 'cg', 'cgitem']),
+      id: NonEmptyIdentifierSchema.optional(),
+      from: UnitIntervalSchema.optional(),
+      to: UnitIntervalSchema,
+      durationMs: NonNegativeNumberSchema,
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
       op: z.literal('screen.fade'),
       direction: z.enum(['in', 'out']),
       color: NonEmptyIdentifierSchema.optional(),
@@ -325,6 +420,16 @@ export const StageOpSchema = z.discriminatedUnion('op', [
     .strict(),
   z
     .object({
+      op: z.literal('text.anim'),
+      id: NonEmptyIdentifierSchema.optional(),
+      text: NonEmptyStringSchema.nullable(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      style: NonEmptyIdentifierSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
       op: z.literal('ui.dialog'),
       variant: z.enum(['normal', 'comm', 'banner']),
       visible: z.boolean(),
@@ -414,6 +519,24 @@ export const StageOpSchema = z.discriminatedUnion('op', [
     .object({
       op: z.literal('flow.predicate'),
       references: z.array(NonEmptyStringSchema).nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('flow.theater'),
+      enabled: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('flow.label'),
+      id: NonEmptyIdentifierSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('flow.warp'),
+      target: NonEmptyIdentifierSchema,
     })
     .strict(),
 ]);

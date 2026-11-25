@@ -279,7 +279,15 @@ function getLayoutMetrics() {
   const activeBg = Array.from(frame.element.querySelectorAll('.ark-sp-bg-a, .ark-sp-bg-b')).find(
     (el) => Number.parseFloat(getComputedStyle(el).opacity || '0') > 0.5,
   );
+  const spritesHost = frame.element.querySelector('.ark-sp-sprites');
   const cgImg = frame.element.querySelector('.ark-sp-cg-img');
+  const cutinCount = frame.element.querySelectorAll('.ark-sp-cutin').length;
+  const interludeCount = frame.element.querySelectorAll('.ark-sp-interlude').length;
+  const cgItemCount = frame.element.querySelectorAll('.ark-sp-cgitem-entry').length;
+  const animTexts = Array.from(frame.element.querySelectorAll('.ark-sp-animtext')).map(
+    (el) => el.textContent ?? '',
+  );
+  const theaterMode = Boolean(skinEl?.hasAttribute('data-theater'));
   const curtains = Array.from(frame.element.querySelectorAll('.ark-sp-curtain')).map((el) => ({
     direction: Number(el.dataset.direction),
     width: Number.parseFloat(el.style.width || '0'),
@@ -305,7 +313,14 @@ function getLayoutMetrics() {
     cameraFilter: cameraEl ? getComputedStyle(cameraEl).filter : 'none',
     skinFilter: skinEl ? getComputedStyle(skinEl).filter : 'none',
     bgTransform: activeBg ? activeBg.style.transform : '',
+    bgFilter: activeBg ? getComputedStyle(activeBg).filter : 'none',
+    spriteFilter: spritesHost ? getComputedStyle(spritesHost).filter : 'none',
     cgTransform: cgImg ? cgImg.style.transform : '',
+    cutinCount,
+    interludeCount,
+    cgItemCount,
+    animTexts,
+    theaterMode,
     curtains,
     subtitle: subtitleEl && !subtitleEl.hidden ? (subtitleEl.textContent ?? '') : '',
     stickers,

@@ -60,8 +60,17 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
     ir: 'stage.backgroundTween',
     quality: 'exact',
   },
+  largebg: { primitive: 'large-bg', ir: 'stage.largeBg', quality: 'exact' },
+  gridbg: { primitive: 'large-bg', ir: 'stage.largeBg', quality: 'exact' },
+  verticalbg: { primitive: 'large-bg', ir: 'stage.largeBg', quality: 'exact' },
+  largebgtween: { primitive: 'large-bg-tween', ir: 'stage.largeBgTween', quality: 'exact' },
   image: { primitive: 'cg-image', ir: 'stage.image', quality: 'exact' },
   imagetween: { primitive: 'image-tween', ir: 'stage.imageTween', quality: 'exact' },
+  imagerotate: { primitive: 'image-rotate', ir: 'stage.imageRotate', quality: 'exact' },
+  cgitem: { primitive: 'cg-item', ir: 'stage.cgItem', quality: 'exact' },
+  hidecgitem: { primitive: 'cg-item', ir: 'stage.cgItem', quality: 'exact' },
+  charactercutin: { primitive: 'character-cutin', ir: 'stage.cutin', quality: 'exact' },
+  interlude: { primitive: 'interlude', ir: 'stage.interlude', quality: 'exact' },
   showitem: { primitive: 'item-show', ir: 'stage.itemShow', quality: 'exact' },
   hideitem: { primitive: 'item-hide', ir: 'stage.itemHide', quality: 'exact' },
   character: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
@@ -77,6 +86,8 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   subtitle: { primitive: 'subtitle', ir: 'text.subtitle', quality: 'exact' },
   sticker: { primitive: 'sticker', ir: 'text.sticker', quality: 'exact' },
   stickerclear: { primitive: 'sticker-clear', ir: 'text.stickerClear', quality: 'exact' },
+  animtext: { primitive: 'anim-text', ir: 'text.anim', quality: 'exact' },
+  animtextclean: { primitive: 'anim-text', ir: 'text.anim', quality: 'exact' },
   delay: { primitive: 'delay-timer', ir: 'ctrl.delay', quality: 'exact' },
   block: { primitive: 'block', ir: 'ctrl.block', quality: 'exact' },
   blocker: { primitive: 'screen-blocker', ir: 'screen.blocker', quality: 'exact' },
@@ -92,6 +103,9 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   soundvolume: { primitive: 'sfx-volume', ir: 'audio.sfxVolume', quality: 'exact' },
   decision: { primitive: 'decision', ir: 'flow.decision', quality: 'exact' },
   predicate: { primitive: 'predicate', ir: 'flow.predicate', quality: 'exact' },
+  theater: { primitive: 'theater-mode', ir: 'flow.theater', quality: 'exact' },
+  label: { primitive: 'flow-label', ir: 'flow.label', quality: 'exact' },
+  warp: { primitive: 'flow-warp', ir: 'flow.warp', quality: 'exact' },
   blackstart: { primitive: 'screen-fade', ir: 'screen.fade', quality: 'approx' },
   blackend: { primitive: 'screen-fade', ir: 'screen.fade', quality: 'approx' },
   flash: { primitive: 'screen-flash', ir: 'screen.flash', quality: 'approx' },
@@ -101,8 +115,6 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   video: { primitive: 'video', ir: null, quality: 'unsupported' },
   effect: { primitive: 'effect', ir: null, quality: 'unsupported' },
   bgeffect: { primitive: 'background-effect', ir: null, quality: 'unsupported' },
-  theater: { primitive: 'theater-mode', ir: null, quality: 'unsupported' },
-  cgitem: { primitive: 'cg-item', ir: null, quality: 'unsupported' },
   cutin: { primitive: 'cutin', ir: null, quality: 'unsupported' },
   actorfocus: { primitive: 'actor-focus-select', ir: null, quality: 'unsupported' },
   screenfade: { primitive: 'screen-fade-param', ir: null, quality: 'unsupported' },
@@ -1580,9 +1592,312 @@ function mapFocus(cmd: DslCommand, args: DslArgs): MapOutcome {
   };
 }
 
-function mapFocusOut(): MapOutcome {
-  return { kind: 'op', op: { op: 'actor.focus', slots: [], dimOthers: true }, mapped: 'mapped' };
+function mapFocusOut(args: DslArgs): MapOutcome {
+  const rawType = firstString(args, ['type'])?.trim().toLowerCase();
+  const hasDepthArgs =
+    rawType !== undefined || Object.hasOwn(args, 'from') || Object.hasOwn(args, 'to');
+  if (!hasDepthArgs) {
+    // 兼容旧合成无参 `[focusOut]` 近似语义。
+    return { kind: 'op', op: { op: 'actor.focus', slots: [], dimOthers: true }, mapped: 'approx' };
+  }
+  const target: 'bg' | 'char' | 'cg' | 'cgitem' =
+    rawType === 'char' || rawType === 'cg' || rawType === 'cgitem' ? rawType : 'bg';
+  const id = firstString(args, ['id']);
+  const rawFrom = asFiniteNumber(pickArg(args, ['from']));
+  const rawTo = asFiniteNumber(pickArg(args, ['to']));
+  const durationMs = readTimeMs(args, ['durationms', 'fadems'], ['duration', 'fadetime']);
+  if (durationMs === 'invalid') {
+    return { kind: 'invalid', reason: 'focusout.duration 非法' };
+  }
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'camera.focusout',
+      target,
+      ...(id === undefined ? {} : { id }),
+      ...(rawFrom === undefined ? {} : { from: clamp01(rawFrom) }),
+      to: clamp01(rawTo ?? 0),
+      durationMs: durationMs ?? 400,
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
 }
+
+function mapLargeBg(args: DslArgs): MapOutcome {
+  const rawGroup = firstString(args, ['imagegroup', 'image', 'images']);
+  const images =
+    rawGroup === undefined
+      ? []
+      : rawGroup
+          .split(/[/;,\s]+/u)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+  const x = asFiniteNumber(pickArg(args, ['x']));
+  const y = asFiniteNumber(pickArg(args, ['y']));
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime', 'duration']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'largeBg.fadetime 非法' };
+  }
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.largeBg',
+      images,
+      ...(x === undefined ? {} : { x }),
+      ...(y === undefined ? {} : { y }),
+      fadeMs: fadeMs ?? 0,
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapLargeBgTween(args: DslArgs): MapOutcome {
+  const durationMs = readTimeMs(args, ['durationms', 'fadems'], ['duration', 'fadetime']);
+  if (durationMs === 'invalid') {
+    return { kind: 'invalid', reason: 'largeBgTween.duration 非法' };
+  }
+  const xFrom = asFiniteNumber(pickArg(args, ['xfrom']));
+  const xTo = asFiniteNumber(pickArg(args, ['xto']));
+  const yFrom = asFiniteNumber(pickArg(args, ['yfrom']));
+  const yTo = asFiniteNumber(pickArg(args, ['yto']));
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.largeBgTween',
+      ...(xFrom === undefined ? {} : { xFrom }),
+      ...(xTo === undefined ? {} : { xTo }),
+      ...(yFrom === undefined ? {} : { yFrom }),
+      ...(yTo === undefined ? {} : { yTo }),
+      durationMs: durationMs ?? 0,
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapImageRotate(args: DslArgs): MapOutcome {
+  const angle = asFiniteNumber(pickArg(args, ['angle'])) ?? 0;
+  const fadeMs = readTimeMs(args, ['fadems', 'durationms'], ['fadetime', 'duration']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'imageRotate.fadetime 非法' };
+  }
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.imageRotate',
+      angle,
+      fadeMs: fadeMs ?? 0,
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapCgItem(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const fadeMs = readTimeMs(args, ['fadems', 'durationms'], ['aduration', 'fadetime', 'duration']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'cgItem.fadetime 非法' };
+  }
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  if (cmd.name === 'hidecgitem') {
+    return {
+      kind: 'op',
+      op: {
+        op: 'stage.cgItem',
+        image: null,
+        fadeMs: fadeMs ?? 0,
+        ...(block === undefined ? {} : { block }),
+      },
+      mapped: 'mapped',
+    };
+  }
+  const image = firstString(args, ['image', 'id', 'name']) ?? null;
+  const layer = asFiniteNumber(pickArg(args, ['layer']));
+  const pfrom = parsePair(pickArg(args, ['pfrom']));
+  const pto = parsePair(pickArg(args, ['pto']));
+  const x = pto?.x ?? pfrom?.x ?? asFiniteNumber(pickArg(args, ['x']));
+  const y = pto?.y ?? pfrom?.y ?? asFiniteNumber(pickArg(args, ['y']));
+  const rawAFrom = asFiniteNumber(pickArg(args, ['afrom']));
+  const rawATo = asFiniteNumber(pickArg(args, ['ato']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.cgItem',
+      image,
+      ...(layer === undefined ? {} : { layer: Math.trunc(layer) }),
+      ...(x === undefined ? {} : { x }),
+      ...(y === undefined ? {} : { y }),
+      ...(pfrom !== undefined && pto !== undefined ? { fromX: pfrom.x, fromY: pfrom.y } : {}),
+      ...(rawAFrom === undefined ? {} : { alphaFrom: clamp01(rawAFrom) }),
+      ...(rawATo === undefined ? {} : { alphaTo: clamp01(rawATo) }),
+      fadeMs: fadeMs ?? 0,
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapCharacterCutin(args: DslArgs): MapOutcome {
+  const widgetId = firstString(args, ['widgetid', 'id']) ?? '1';
+  const portraitId = firstString(args, ['name', 'portrait']) ?? null;
+  const width = asFiniteNumber(pickArg(args, ['width']));
+  const offsetX = asFiniteNumber(pickArg(args, ['offsetx', 'x']));
+  const offsetY = asFiniteNumber(pickArg(args, ['offsety', 'y']));
+  const fadeStyle = firstString(args, ['fadestyle']);
+  const fadeMs = readTimeMs(args, ['fadems', 'durationms'], ['fadetime', 'duration']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'characterCutin.fadetime 非法' };
+  }
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.cutin',
+      widgetId,
+      portraitId,
+      ...(width !== undefined && width > 0 ? { width } : {}),
+      ...(offsetX === undefined ? {} : { offsetX }),
+      ...(offsetY === undefined ? {} : { offsetY }),
+      ...(fadeStyle === undefined ? {} : { fadeStyle }),
+      fadeMs: fadeMs ?? 400,
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapInterlude(args: DslArgs): MapOutcome {
+  const channel = Math.trunc(asFiniteNumber(pickArg(args, ['channel'])) ?? 1);
+  const clear = asBoolean(pickArg(args, ['clear']));
+  const size = parsePair(pickArg(args, ['size']));
+  const offset = parsePair(pickArg(args, ['offset']));
+  const pto = parsePair(pickArg(args, ['pto'])) ?? parsePair(pickArg(args, ['pfrom']));
+  const portraitId = firstString(args, ['name']);
+  const rawAlpha = asFiniteNumber(pickArg(args, ['a', 'ato']));
+  const fadeMs = readTimeMs(args, ['fadems', 'durationms'], ['duration', 'tsduration', 'fadetime']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'interlude.duration 非法' };
+  }
+  return {
+    kind: 'op',
+    op: {
+      op: 'stage.interlude',
+      channel,
+      ...(clear === undefined ? {} : { clear }),
+      ...(size !== undefined && size.x > 0 && size.y > 0 ? { sizeW: size.x, sizeH: size.y } : {}),
+      ...(offset === undefined ? {} : { offsetX: offset.x, offsetY: offset.y }),
+      ...(portraitId === undefined ? {} : { portraitId }),
+      ...(pto === undefined ? {} : { x: pto.x, y: pto.y }),
+      ...(rawAlpha === undefined ? {} : { alpha: clamp01(rawAlpha) }),
+      ...(fadeMs === undefined ? {} : { fadeMs }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapAnimText(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOutcome {
+  if (cmd.name === 'animtextclean') {
+    return { kind: 'op', op: { op: 'text.anim', text: null }, mapped: 'mapped' };
+  }
+  const trailing = context.dialogueByLine.get(cmd.line);
+  const text = firstString(args, ['text']) ?? trailing?.text ?? null;
+  if (trailing !== undefined) {
+    context.consumedLines.add(cmd.line);
+  }
+  const id = firstString(args, ['id']);
+  const pos = parsePair(pickArg(args, ['pos']));
+  const style = firstString(args, ['style', 'name']);
+  return {
+    kind: 'op',
+    op: {
+      op: 'text.anim',
+      ...(id === undefined ? {} : { id }),
+      text,
+      ...(pos === undefined ? {} : { x: pos.x, y: pos.y }),
+      ...(style === undefined ? {} : { style }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapTheater(args: DslArgs): MapOutcome {
+  const enabled = asBoolean(pickArg(args, ['mode', 'enable', 'enabled'])) ?? false;
+  return { kind: 'op', op: { op: 'flow.theater', enabled }, mapped: 'mapped' };
+}
+
+function mapLabel(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const id = firstString(args, ['id', 'name', 'label']) ?? cmd.positional[0];
+  if (id === undefined) {
+    return { kind: 'none' };
+  }
+  return { kind: 'op', op: { op: 'flow.label', id }, mapped: 'mapped' };
+}
+
+function mapWarp(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const target = firstString(args, ['target', 'name', 'id', 'label']) ?? cmd.positional[0];
+  if (target === undefined) {
+    return { kind: 'none' };
+  }
+  return { kind: 'op', op: { op: 'flow.warp', target }, mapped: 'mapped' };
+}
+
+/** 明确静默跳过的非 AVG 战斗/教程/生息演算宿主指令与官方笔误标签。 */
+const SILENT_SKIP_PREFIXES = [
+  'battle.',
+  'sandboxv2.',
+  'sandboxv3.',
+  'crisisv2.',
+  'autochess.',
+  'building.',
+  'carving.',
+] as const;
+
+const SILENT_SKIP_COMMANDS = new Set<string>([
+  'focusparam',
+  'skipnode',
+  'skiptothis',
+  'skiptoend',
+  'avgdisplay',
+  'cgitemshake',
+  'stickertween',
+  'timersticker',
+  'timerclear',
+  'spellsticker',
+  'spellstickerclear',
+  'tutorial',
+  'inputblocker',
+  'narration',
+  'playanim',
+  'withdraw',
+  'camerafocusto',
+  'resetcamera',
+  'summonenemy',
+  'summontrap',
+  'div',
+  'delat',
+  'palysound',
+  'dealy',
+  'delau',
+  'daley',
+  'delya',
+  'stopmucis',
+  'musicvolune',
+  'dialo',
+  'delayt',
+  'chaa',
+  'charslsot',
+  'dialogs',
+  'dalay',
+  'delay9ti',
+  'duration',
+  'fadetime',
+]);
 
 type OpBuilder = (cmd: DslCommand, args: DslArgs, context: CompileContext) => MapOutcome;
 
@@ -1590,18 +1905,25 @@ type OpBuilder = (cmd: DslCommand, args: DslArgs, context: CompileContext) => Ma
 const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'stage.background': (cmd, args) => mapBackground(cmd, args),
   'stage.backgroundTween': (_cmd, args) => mapLayerTween('stage.backgroundTween', args),
+  'stage.largeBg': (_cmd, args) => mapLargeBg(args),
+  'stage.largeBgTween': (_cmd, args) => mapLargeBgTween(args),
   'stage.image': (cmd, args) => mapImage(cmd, args),
   'stage.imageTween': (_cmd, args) => mapLayerTween('stage.imageTween', args),
+  'stage.imageRotate': (_cmd, args) => mapImageRotate(args),
+  'stage.cgItem': (cmd, args) => mapCgItem(cmd, args),
+  'stage.cutin': (_cmd, args) => mapCharacterCutin(args),
+  'stage.interlude': (_cmd, args) => mapInterlude(args),
   'stage.itemShow': (cmd, args) => mapShowItem(cmd, args),
   'stage.itemHide': (_cmd, args) => mapHideItem(args),
   'actor.enter': (cmd, args) => mapCharacter(cmd, args),
   'actor.pose': (_cmd, args) => mapCharacterAction(args),
   'actor.action': (_cmd, args) => mapCharacterAction(args),
   'actor.exit': (_cmd, args) => mapExit(args),
-  'actor.focus': (cmd, args) => (cmd.name === 'focus' ? mapFocus(cmd, args) : mapFocusOut()),
+  'actor.focus': (cmd, args) => (cmd.name === 'focus' ? mapFocus(cmd, args) : mapFocusOut(args)),
   'camera.shake': (_cmd, args) => mapCameraShake(args),
   'camera.zoom': (_cmd, args) => mapCameraZoom(args),
   'camera.effect': (_cmd, args) => mapCameraEffect(args),
+  'camera.focusout': (_cmd, args) => mapFocusOut(args),
   'screen.fade': (cmd) => mapBlack(cmd.name === 'blackstart' ? 'out' : 'in'),
   'screen.flash': (_cmd, args) => mapFlash(args),
   'screen.blocker': (_cmd, args) => mapBlocker(args),
@@ -1611,6 +1933,7 @@ const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'text.subtitle': (_cmd, args) => mapSubtitle(args),
   'text.sticker': (_cmd, args) => mapSticker(args),
   'text.stickerClear': () => ({ kind: 'op', op: { op: 'text.stickerClear' }, mapped: 'mapped' }),
+  'text.anim': (cmd, args, context) => mapAnimText(cmd, args, context),
   'ui.dialog': (cmd, args, context) => mapDialog(cmd, args, context),
   'ui.popup': (cmd, args, context) => mapPopupDialog(cmd, args, context),
   'audio.bgm': (cmd, args) => mapPlayMusic(cmd, args),
@@ -1623,6 +1946,9 @@ const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'ctrl.block': (_cmd, args) => mapBlock(args),
   'flow.decision': (_cmd, args) => mapDecision(args),
   'flow.predicate': (_cmd, args) => mapPredicate(args),
+  'flow.theater': (_cmd, args) => mapTheater(args),
+  'flow.label': (cmd, args) => mapLabel(cmd, args),
+  'flow.warp': (cmd, args) => mapWarp(cmd, args),
 };
 
 function mapCommand(cmd: DslCommand, context: CompileContext): MapOutcome {
@@ -1638,6 +1964,12 @@ function mapCommand(cmd: DslCommand, context: CompileContext): MapOutcome {
   if (cmd.name === 'header') {
     return { kind: 'none' };
   }
+  if (
+    SILENT_SKIP_COMMANDS.has(cmd.name) ||
+    SILENT_SKIP_PREFIXES.some((prefix) => cmd.name.startsWith(prefix))
+  ) {
+    return { kind: 'none' };
+  }
   if (cmd.name === 'charslot') {
     return mapCharSlot(cmd, args);
   }
@@ -1650,7 +1982,11 @@ function mapCommand(cmd: DslCommand, context: CompileContext): MapOutcome {
     return { kind: 'unmapped', name: cmd.name };
   }
   const outcome = builder(cmd, args, context);
-  if (outcome.kind === 'op' && mapping.quality === 'approx') {
+  if (
+    outcome.kind === 'op' &&
+    mapping.quality === 'approx' &&
+    outcome.op.op !== 'camera.focusout'
+  ) {
     return { ...outcome, mapped: 'approx' };
   }
   return outcome;

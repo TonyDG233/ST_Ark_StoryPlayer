@@ -222,6 +222,9 @@ export function createStoryPlayerController(
   let typing = false;
   let auto = false;
   let hiddenUi = false;
+  let theaterMode = false;
+  let labelMap = new Map<string, number>();
+  let warpCount = 0;
   let disposed = false;
   let runToken = 0;
   const warnings: string[] = [];
@@ -448,6 +451,32 @@ export function createStoryPlayerController(
         continue;
       }
 
+      if (op.op === 'flow.label') {
+        continue;
+      }
+
+      if (op.op === 'flow.warp') {
+        if (predicateActive && warpCount < 16) {
+          const targetIdx = labelMap.get(op.target);
+          if (targetIdx !== undefined) {
+            warpCount += 1;
+            cursor = targetIdx;
+            continue;
+          }
+        }
+        continue;
+      }
+
+      if (op.op === 'flow.theater') {
+        theaterMode = op.enabled;
+        skin.element.toggleAttribute('data-theater', theaterMode);
+        if (theaterMode) {
+          auto = true;
+        }
+        syncUi();
+        continue;
+      }
+
       if (!predicateActive) {
         continue;
       }
@@ -628,6 +657,10 @@ export function createStoryPlayerController(
 
   async function advanceInternal(fromAuto: boolean): Promise<void> {
     if (disposed || phase === 'idle' || phase === 'playing' || phase === 'waiting_decision') {
+      return;
+    }
+    if (!fromAuto && theaterMode) {
+      // 原版 Theater 模式吞掉手动点击。
       return;
     }
     if (!fromAuto) {
@@ -838,10 +871,25 @@ export function createStoryPlayerController(
       clearTypeTimer();
       clearAutoTimer();
       script = nextScript;
+      labelMap = new Map<string, number>();
+      for (let i = 0; i < nextScript.ops.length; i += 1) {
+        const item = nextScript.ops[i];
+        if (item?.op === 'flow.label') {
+          labelMap.set(item.id, i);
+        }
+      }
+      warpCount = 0;
+      theaterMode = false;
+      skin.element.removeAttribute('data-theater');
+      multilineBuffer = '';
+      multilineOpen = false;
       phase = 'idle';
       cursor = -1;
       totalDialogues = nextScript.ops.filter(
-        (op) => op.op === 'text.say' || op.op === 'text.narrate',
+        (op) =>
+          op.op === 'text.say' ||
+          op.op === 'text.narrate' ||
+          (op.op === 'text.multiline' && op.end),
       ).length;
       activeDecisionValue = null;
       predicateActive = true;

@@ -20,10 +20,37 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, id: 'bg-synthetic-01', fadeMs: 200 };
     case 'stage.backgroundTween':
       return { op: name, xFrom: 0, xTo: 60, xScaleFrom: 1, xScaleTo: 1.1, durationMs: 400 };
+    case 'stage.largeBg':
+      return { op: name, images: ['bg-a', 'bg-b'], x: 0, y: 0, fadeMs: 300 };
+    case 'stage.largeBgTween':
+      return { op: name, xFrom: 0, xTo: -320, durationMs: 600 };
     case 'stage.image':
       return { op: name, id: 'cg-synthetic-01', fadeMs: 200 };
     case 'stage.imageTween':
       return { op: name, yFrom: 0, yTo: -40, xScaleFrom: 1, xScaleTo: 1.15, durationMs: 400 };
+    case 'stage.imageRotate':
+      return { op: name, angle: 12, fadeMs: 300 };
+    case 'stage.cgItem':
+      return { op: name, image: 'cgitem-synthetic-01', layer: 1, fadeMs: 300 };
+    case 'stage.cutin':
+      return {
+        op: name,
+        widgetId: '1',
+        portraitId: 'char-a',
+        width: 220,
+        offsetX: -260,
+        fadeMs: 300,
+      };
+    case 'stage.interlude':
+      return {
+        op: name,
+        channel: 1,
+        portraitId: 'char-a',
+        sizeW: 290,
+        sizeH: 520,
+        offsetX: 0,
+        offsetY: 0,
+      };
     case 'stage.itemShow':
       return { op: name, image: 'item-synthetic-01', fadeMs: 300 };
     case 'stage.itemHide':
@@ -52,6 +79,8 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, scale: 1.5, durationMs: 400 };
     case 'camera.effect':
       return { op: name, effect: 'grayscale', amount: 1, durationMs: 400, keep: true };
+    case 'camera.focusout':
+      return { op: name, target: 'bg', from: 0, to: 1, durationMs: 400 };
     case 'screen.fade':
       return { op: name, direction: 'out', color: '#000000', durationMs: 250 };
     case 'screen.flash':
@@ -89,6 +118,8 @@ export function makeStageOp(name: StageOpName): StageOp {
       };
     case 'text.stickerClear':
       return { op: name };
+    case 'text.anim':
+      return { op: name, id: 'at1', text: '罗德岛舰桥', x: -320, y: -180 };
     case 'ui.dialog':
       return { op: name, variant: 'normal', visible: true };
     case 'ui.popup':
@@ -113,6 +144,12 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, options: ['选项一', '选项二'], values: ['1', '2'] };
     case 'flow.predicate':
       return { op: name, references: ['1'] };
+    case 'flow.theater':
+      return { op: name, enabled: true };
+    case 'flow.label':
+      return { op: name, id: 'branch_end' };
+    case 'flow.warp':
+      return { op: name, target: 'branch_end' };
     default: {
       const exhaustive: never = name;
       throw new Error(`未覆盖的 op: ${String(exhaustive)}`);

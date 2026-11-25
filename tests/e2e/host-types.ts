@@ -34,7 +34,14 @@ export interface HostMetrics {
   cameraFilter: string;
   skinFilter: string;
   bgTransform: string;
+  bgFilter: string;
+  spriteFilter: string;
   cgTransform: string;
+  cutinCount: number;
+  interludeCount: number;
+  cgItemCount: number;
+  animTexts: string[];
+  theaterMode: boolean;
   curtains: Array<{ direction: number; width: number; height: number }>;
   subtitle: string;
   stickers: Array<{ id: string; text: string }>;

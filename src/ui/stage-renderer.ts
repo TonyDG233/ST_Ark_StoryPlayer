@@ -24,6 +24,7 @@ import {
   type SpriteLayer,
   type SpriteMeta,
 } from './sprites';
+import { createStageExtrasLayer, type StageExtrasLayer } from './stage-extras';
 import { createTransitions, type TransitionController } from './transitions';
 
 export interface DialogState {
@@ -130,9 +131,27 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     reducedMotion: reduced,
   });
 
-  cameraHost.append(bgA, bgB, spriteLayer.element, cg, showItemLayer.element);
+  const extras: StageExtrasLayer = createStageExtrasLayer({
+    doc,
+    loader: assetLoader,
+    clock,
+    reducedMotion: reduced,
+    ...(options.portraitLayouts === undefined ? {} : { portraitLayouts: options.portraitLayouts }),
+  });
 
-  // 相机外覆盖层：Blocker → 八向幕布 → 全舞台暗角渐变 → 字幕/贴纸/弹窗通讯 → 内部回退对白/通讯 → 输入阻断。
+  cameraHost.append(
+    bgA,
+    bgB,
+    extras.largeBgEl,
+    spriteLayer.element,
+    cg,
+    showItemLayer.element,
+    extras.cgItemsEl,
+    extras.interludesEl,
+    extras.cutinsEl,
+  );
+
+  // 相机外覆盖层：Blocker → 动态铭文 → 八向幕布 → 全舞台暗角渐变 → 字幕/贴纸/弹窗通讯 → 内部回退对白/通讯 → 输入阻断。
   const overlay = doc.createElement('div');
   overlay.className = 'ark-sp-overlay';
 
@@ -168,6 +187,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   root.append(
     cameraHost,
     overlay,
+    extras.animTextEl,
     curtainLayer.element,
     vignette,
     overlayTextLayer.element,
@@ -201,7 +221,20 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   let dialogVisible = false;
   let dialogDone = false;
   let cgToken = 0;
-  let cgTransform = { x: 0, y: 0, xScale: 1, yScale: 1 };
+  let cgTransform = { x: 0, y: 0, xScale: 1, yScale: 1, rotate: 0 };
+
+  function formatCgTransform(t: typeof cgTransform): string {
+    const base = formatImageTransform(t);
+    const rot = t.rotate !== 0 ? `rotate(${t.rotate}deg)` : '';
+    return [base, rot].filter((part) => part.length > 0).join(' ');
+  }
+
+  const focusoutTargets = {
+    bg: [bgA, bgB, extras.largeBgEl] as readonly HTMLElement[],
+    char: spriteLayer.element,
+    cg,
+    cgitem: extras.cgItemsEl,
+  };
 
   if (dialogMode === 'external') {
     dialog.dataset.external = 'true';
@@ -305,8 +338,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       y: op.y ?? 0,
       xScale: op.xScale ?? 1,
       yScale: op.yScale ?? 1,
+      rotate: 0,
     };
-    img.style.transform = formatImageTransform(cgTransform);
+    img.style.transform = formatCgTransform(cgTransform);
     cg.style.transition = fadeMs === 0 ? 'none' : `opacity ${fadeMs}ms linear`;
     cg.replaceChildren(img);
     cg.classList.add('ark-sp-visible');
@@ -325,12 +359,14 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       y: op.yFrom ?? cgTransform.y,
       xScale: op.xScaleFrom ?? cgTransform.xScale,
       yScale: op.yScaleFrom ?? cgTransform.yScale,
+      rotate: cgTransform.rotate,
     };
     const to = {
       x: op.xTo ?? from.x,
       y: op.yTo ?? from.y,
       xScale: op.xScaleTo ?? from.xScale,
       yScale: op.yScaleTo ?? from.yScale,
+      rotate: cgTransform.rotate,
     };
     cgTransform = to;
     if (img === null) {
@@ -339,16 +375,16 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     const ms = instantMode || reduced ? 0 : Math.max(0, op.durationMs);
     if (ms > 0) {
       img.style.transition = 'none';
-      img.style.transform = formatImageTransform(from);
+      img.style.transform = formatCgTransform(from);
       void img.offsetWidth;
       img.style.transition = `transform ${ms}ms linear`;
-      img.style.transform = formatImageTransform(to);
+      img.style.transform = formatCgTransform(to);
       if (op.block === true) {
         await wait(ms, instantMode);
       }
     } else {
       img.style.transition = 'none';
-      img.style.transform = formatImageTransform(to);
+      img.style.transform = formatCgTransform(to);
     }
   }
 
@@ -397,12 +433,45 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         }
         return;
       }
+      case 'stage.largeBg': {
+        await extras.applyLargeBg(op, instantMode);
+        return;
+      }
+      case 'stage.largeBgTween': {
+        await extras.applyLargeBgTween(op, instantMode);
+        return;
+      }
       case 'stage.image': {
         await applyCgImage(op, warnings, instantMode);
         return;
       }
       case 'stage.imageTween': {
         await applyCgTween(op, instantMode);
+        return;
+      }
+      case 'stage.imageRotate': {
+        const img = cg.querySelector<HTMLElement>('.ark-sp-cg-img');
+        cgTransform = { ...cgTransform, rotate: op.angle };
+        if (img !== null) {
+          const ms = instantMode || reduced ? 0 : Math.max(0, op.fadeMs);
+          img.style.transition = ms > 0 ? `transform ${ms}ms ease-out` : 'none';
+          img.style.transform = formatCgTransform(cgTransform);
+          if (ms > 0 && op.block === true) {
+            await wait(ms, instantMode);
+          }
+        }
+        return;
+      }
+      case 'stage.cgItem': {
+        await extras.applyCgItem(op, warnings, instantMode);
+        return;
+      }
+      case 'stage.cutin': {
+        await extras.applyCutin(op, warnings, instantMode);
+        return;
+      }
+      case 'stage.interlude': {
+        await extras.applyInterlude(op, warnings, instantMode);
         return;
       }
       case 'stage.itemShow': {
@@ -469,6 +538,10 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         if (instantMode || op.block === true) {
           await p;
         }
+        return;
+      }
+      case 'camera.focusout': {
+        await extras.applyFocusout(op, focusoutTargets, instantMode);
         return;
       }
       case 'screen.fade': {
@@ -572,6 +645,10 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         overlayTextLayer.clearStickers();
         return;
       }
+      case 'text.anim': {
+        extras.applyAnimText(op);
+        return;
+      }
       case 'ui.popup': {
         const avatarUrl = op.head !== undefined ? assetLoader.resolveUrl(op.head, 'avatar') : null;
         overlayTextLayer.setPopup({
@@ -670,8 +747,11 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         return;
       }
       case 'flow.decision':
-      case 'flow.predicate': {
-        // 分支交互由上层播放状态机控制，纯渲染器安全跳过。
+      case 'flow.predicate':
+      case 'flow.theater':
+      case 'flow.label':
+      case 'flow.warp': {
+        // 流程与剧场控制由上层播放状态机控制，纯渲染器安全跳过。
         return;
       }
       default: {
@@ -693,6 +773,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     void transitions.clearBackground(0);
     curtainLayer.clearAll();
     showItemLayer.clear();
+    extras.reset(focusoutTargets);
     overlayTextLayer.clearAll();
     spriteLayer.clearAll();
     cgToken += 1;
@@ -915,6 +996,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       transitions.dispose();
       curtainLayer.dispose();
       showItemLayer.dispose();
+      extras.dispose();
       overlayTextLayer.dispose();
       spriteLayer.dispose();
       root.remove();

@@ -494,6 +494,17 @@ function applyOp(state: StageState, op: StageOp): void {
       }
       return;
     }
+    case 'stage.imageRotate':
+    case 'stage.largeBg':
+    case 'stage.largeBgTween':
+    case 'stage.cgItem':
+    case 'stage.cutin':
+    case 'stage.interlude':
+    case 'camera.focusout':
+    case 'text.anim':
+    case 'flow.theater':
+    case 'flow.label':
+    case 'flow.warp':
     case 'ctrl.delay':
     case 'ctrl.block':
     case 'flow.decision':

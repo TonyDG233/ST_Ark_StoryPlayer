@@ -74,11 +74,11 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 
 - [x] `29fee6d` **阶段②+③正式画布、高频指令与交互闭环**：真源 `440/640/840` + `m→l→r` + Y-up `-dy` + 相机内外分层、高频 DSL + `player-controller.ts`、极简顶栏 SVG HUD 与深炭黑/`#ffcf28` 抽屉、双栈字体与真图验收。
 - [x] `ba0e143` **阶段④ Batch 4.1（高频动效 + WebAudio 真实音频引擎）**：立绘 `posfrom/posto`/`afrom/ato`/`action`、`CharacterAction`（`move/jump/shake/zoom/exit`）、`BackgroundTween`/`ImageTween`、`CameraEffect`（`Grayscale`/`Colorinverse`/`Chaos` 仅作用于相机层）、WebAudio 样本级 `intro→loop` 定时衔接 + 跨曲淡入淡出 + 命名声道并发混音（取消 `MAX_SFX=2`）+ 主/脚本音量分离 + `server.mjs` `story_variables.json` `$key` 展开。
-- [x] **阶段④ Batch 4.2（高频叙事排版与过场演出）**：`Subtitle`（居中字幕 + 安全富文本 DOM 渲染）、`Sticker`/`StickerClear`（多槽并发贴字）、`Curtain`（八向/四角 45° 电影黑边 + 20px 羽化）、`ShowItem`/`HideItem`（32px 相框与 cutin 裁切窗）、`Multiline`（续写累积合并 LOG）、`Dialog(head)`/`PopupDialog` 通讯头像弹窗与本地 `/api/assets/item/`、`/api/assets/avatar/` 代理。
+- [x] `6dcfab4` **阶段④ Batch 4.2（高频叙事排版与过场演出）**：`Subtitle`（居中字幕 + 安全富文本 DOM 渲染）、`Sticker`/`StickerClear`（多槽并发贴字）、`Curtain`（八向/四角 45° 电影黑边 + 20px 羽化）、`ShowItem`/`HideItem`（32px 相框与 cutin 裁切窗）、`Multiline`（续写累积合并 LOG）、`Dialog(head)`/`PopupDialog` 通讯头像弹窗与本地 `/api/assets/item/`、`/api/assets/avatar/` 代理。
+- [x] **阶段④ Batch 4.3（长尾演出特效 + 6 章高复杂度真实剧本回归）**：`Focusout` 景深高斯模糊、`CharacterCutin` 特写切入条、`Interlude` 多通道画中画、`CgItem`/`HideCgItem`、`ImageRotate`、`LargeBg`/`LargeBgTween`、`AnimText`/`AnimTextClean`、`Theater`/`Label`/`Warp` 与 84 条战斗宿主/23 条笔误指令静默跳过；6 章跨时期真实高复杂度剧本端到端零报错回归通过。
 
 ### 3.2 进行中
 
-- [ ] **阶段④ Batch 4.3**：长尾演出特效（`Focusout` / `CharacterCutin` / `Interlude` / `CgItem` / `ImageRotate` / `LargeBg` / `AnimText` / `Theater`）与多章真实剧本回归。
 - [ ] **阶段④ Batch 4.4**：`bgeffect`/`effect` 粒子与屏幕特效全量摸底 + 轻量 Canvas 2D 程序化引擎（`src/ui/effects.ts`）。
 
 ### 3.3 阻塞 / 风险
@@ -167,4 +167,8 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - 2026-11-26（UI 主线阶段④ Batch 4.2 Worker，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，严格隔离旁路）：
   - **IR 与编译器升级**：`src/core/ir/schema.ts` 新增 8 原语（`stage.itemShow`/`stage.itemHide`/`screen.curtain`/`text.multiline`/`text.subtitle`/`text.sticker`/`text.stickerClear`/`ui.popup`，共 36 原语）并扩展 `ui.dialog` 支持 `head`/`style`；`src/core/compile/from-dsl.ts` 支持同行正文消费（`Multiline`/`PopupDialog`/`Dialog(head)`）与 8 指令编译；`src/core/stage/stage-at.ts` 同步折叠幕布、字幕、贴字、道具与弹窗状态。
   - **UI 渲染模块与本地代理**：新增 `src/ui/curtain.ts`（八向/四角 45° 幕布 + 20px 羽化 + `Ease.OutQuad`）、`src/ui/overlay-text.ts`（无 `innerHTML` 安全富文本渲染 `Subtitle`/`Sticker`/`PopupDialog`）、`src/ui/show-item.ts`（PC 2.7.91 32px 相框与 cutin 窗口）；`scripts/playground/server.mjs` 新增 `/api/assets/item/`（递归扫描 `4_visual_assets/items/` + `[alpha]` 合成）与 `/api/assets/avatar/` 代理。
-  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 135 files + tsc + guard ok 280 files）；`pnpm test --run` 37 文件 / 499 用例全绿；`pnpm build` verify ok；`pnpm e2e` 3 passed（19.9s），实拍 3 张真图（`stage4-2-{subtitle-curtain,sticker-multiline,showitem-comm}.png`）目视验收通过；4 份真实章节（`level_act39side_01_beg`、`level_act33side_08_end`、`text_Agenir_2_1_1_1`、`training_act1dp_tr01_a`）零报错回归。
+  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 135 files + tsc + guard ok 280 files）；`pnpm test --run` 37 文件 / 499 用例全绿；`pnpm build` verify ok；`pnpm e2e` 3 passed（19.9s），实拍 3 张真图（`stage4-2-{subtitle-curtain,sticker-multiline,showitem-comm}.png`）目视验收通过；4 份真实章节（`level_act39side_01_beg`、`level_act33side_08_end`、`text_Agenir_2_1_1_1`、`training_act1dp_tr01_a`）零报错回归；已精确提交为 `6dcfab4`。
+- 2026-11-26（UI 主线阶段④ Batch 4.3 Worker，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，严格隔离旁路）：
+  - **IR 与编译器升级**：`src/core/ir/schema.ts` 新增 11 原语（`stage.largeBg`/`stage.largeBgTween`/`stage.imageRotate`/`stage.cgItem`/`stage.cutin`/`stage.interlude`/`camera.focusout`/`text.anim`/`flow.theater`/`flow.label`/`flow.warp`，共 47 原语）；`src/core/compile/from-dsl.ts` 实现全部指令映射（保留无参旧 `[focusOut]` 兼容，实参 `Focusout(type=...)` 走真景深模糊）并静默跳过非 AVG 战斗/肉鸽宿主指令与官方笔误标签。
+  - **长尾演出模块**：新增 `src/ui/stage-extras.ts` 集中实现多图拼合滚动 `LargeBg`、多槽 `CgItem`、多 `widgetId` `CharacterCutin` 窄条切入、多通道 `Interlude` 画中画、相机外 `AnimText` 铭文与 `Focusout` 分层高斯模糊；`src/app/player-controller.ts` 接入 `Theater` 剧场隐藏顶栏与 `Label`/`Warp` 跳转。
+  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 137 files + tsc + guard ok 282 files）；`pnpm test --run` 37 文件 / 511 用例全绿；`pnpm build` verify ok；`pnpm e2e` 4 passed（25.8s），实拍 3 张真图（`stage4-3-{focusout-cutin,interlude-cgitem,regression-main17}.png`）目视验收通过；6 份高复杂度真实章节（`level_main_17-17_end`、`level_act38side_09_end`、`level_act29side_st03`、`level_act53side_st03`、`level_act33side_08_end`、`story_blemsh_1_1`）端到端零报错回归通过。
