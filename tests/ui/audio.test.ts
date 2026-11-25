@@ -198,42 +198,79 @@ describe('AudioController', () => {
     vi.restoreAllMocks();
   });
 
-  it('SFX 并发上限 2：超限淘汰最旧并记警告', () => {
+  it('命名声道并发混音：不同 channel 互不淘汰，同名 channel 替换旧源并支持 stopSfx', () => {
     const native = createAudioFactory();
     const controller = new AudioController({
       doc: document,
       audioElementFactory: native.factory,
     });
 
-    controller.playSfx('s1', 'https://cdn.test/1.mp3');
-    controller.playSfx('s2', 'https://cdn.test/2.mp3');
-    controller.playSfx('s3', 'https://cdn.test/3.mp3');
+    controller.playSfx('s1', 'https://cdn.test/1.mp3', { channel: 'ch1' });
+    controller.playSfx('s2', 'https://cdn.test/2.mp3', { channel: 'ch2' });
+    controller.playSfx('s3', 'https://cdn.test/3.mp3', { channel: 'ch3' });
 
-    expect(controller.getState().sfx).toEqual(['s2', 's3']);
-    expect(native.records[0]?.pauses).toBe(1);
-    expect(controller.getWarnings().some((warning) => warning.includes('淘汰'))).toBe(true);
+    expect(controller.getState().sfx).toEqual(['s1', 's2', 's3']);
+    expect(controller.getDiagnostics().sfxChannels).toEqual(['ch1', 'ch2', 'ch3']);
+
+    // 同名声道重播仅停止旧声道
+    controller.playSfx('s2_new', 'https://cdn.test/2b.mp3', { channel: 'ch2' });
+    expect(native.records[1]?.pauses).toBe(1);
+    expect(controller.getState().sfx).toContain('s2_new');
+
+    controller.stopSfx('ch1', 0);
+    expect(controller.getDiagnostics().sfxChannels).toEqual(['ch3', 'ch2']);
     controller.dispose();
   });
 
-  it('BGM + SFX 总并发上限 3：后到 SFX 只淘汰旧 SFX，不挤掉 BGM', () => {
+  it('BGM 与多声道 SFX 并发独立，主音量与脚本音量分离乘算', () => {
     const native = createAudioFactory();
     const controller = new AudioController({
       doc: document,
       audioElementFactory: native.factory,
     });
 
-    controller.playBgm('bgm-keep', 'https://cdn.test/bgm.mp3');
+    controller.setVolume('bgm', 0.5);
+    controller.playBgm('bgm-keep', 'https://cdn.test/bgm.mp3', { volume: 0.8 });
     controller.playSfx('s1', 'https://cdn.test/s1.mp3');
     controller.playSfx('s2', 'https://cdn.test/s2.mp3');
     controller.playSfx('s3', 'https://cdn.test/s3.mp3');
 
     expect(controller.getState()).toEqual({
       bgm: 'bgm-keep',
-      sfx: ['s2', 's3'],
+      sfx: ['s1', 's2', 's3'],
       muted: false,
     });
-    expect(controller.getState().sfx).toHaveLength(2);
-    expect(controller.getWarnings().some((warning) => warning.includes('淘汰最旧：s1'))).toBe(true);
+    expect(native.records[0]?.el.volume).toBeCloseTo(0.4, 5);
+    controller.setScriptBgmVolume(0.5, 0);
+    expect(native.records[0]?.el.volume).toBeCloseTo(0.25, 5);
+    controller.setMuted(true);
+    expect(native.records[0]?.el.volume).toBe(0);
+    expect(controller.getState().muted).toBe(true);
+    controller.dispose();
+  });
+
+  it('Web Audio 前奏+循环使用精确时间偏移实现样本级无缝衔接', async () => {
+    const web = createWebAudio();
+    stubFetch();
+    const controller = new AudioController({
+      doc: document,
+      capability: () => 'ok',
+      audioContextFactory: () => web.context,
+    });
+
+    controller.playBgm('darkness01', 'https://cdn.test/loop.wav', {
+      introUrl: 'https://cdn.test/intro.wav',
+      loopUrl: 'https://cdn.test/loop.wav',
+      volume: 0.7,
+    });
+    await flush();
+
+    expect(web.sources).toHaveLength(2);
+    expect(web.sources[0]?.loop).toBe(false);
+    expect(web.sources[1]?.loop).toBe(true);
+    expect(web.sources[0]?.start).toHaveBeenCalledWith(0);
+    expect(web.sources[1]?.start).toHaveBeenCalledWith(1);
+    expect(controller.getDiagnostics().backend).toBe('webaudio');
     controller.dispose();
   });
 

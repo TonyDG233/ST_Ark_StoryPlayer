@@ -110,6 +110,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   const spriteLayer = createSpriteLayer({
     doc,
     loader: assetLoader,
+    clock,
     instant: defaultInstant || reduced,
     ...(options.canvasFactory === undefined ? {} : { canvasFactory: options.canvasFactory }),
     ...(options.spriteMeta === undefined ? {} : { spriteMeta: options.spriteMeta }),
@@ -173,6 +174,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   let dialogVisible = false;
   let dialogDone = false;
   let cgToken = 0;
+  let cgTransform = { x: 0, y: 0, xScale: 1, yScale: 1 };
 
   if (dialogMode === 'external') {
     dialog.dataset.external = 'true';
@@ -271,12 +273,55 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       return;
     }
     img.className = 'ark-sp-cg-img';
-    img.style.transform = formatImageTransform(op);
+    cgTransform = {
+      x: op.x ?? 0,
+      y: op.y ?? 0,
+      xScale: op.xScale ?? 1,
+      yScale: op.yScale ?? 1,
+    };
+    img.style.transform = formatImageTransform(cgTransform);
     cg.style.transition = fadeMs === 0 ? 'none' : `opacity ${fadeMs}ms linear`;
     cg.replaceChildren(img);
     cg.classList.add('ark-sp-visible');
     if (fadeMs > 0 && op.block === true) {
       await wait(fadeMs, instantMode);
+    }
+  }
+
+  async function applyCgTween(
+    op: Extract<StageOp, { op: 'stage.imageTween' }>,
+    instantMode: boolean,
+  ): Promise<void> {
+    const img = cg.querySelector<HTMLElement>('.ark-sp-cg-img');
+    const from = {
+      x: op.xFrom ?? cgTransform.x,
+      y: op.yFrom ?? cgTransform.y,
+      xScale: op.xScaleFrom ?? cgTransform.xScale,
+      yScale: op.yScaleFrom ?? cgTransform.yScale,
+    };
+    const to = {
+      x: op.xTo ?? from.x,
+      y: op.yTo ?? from.y,
+      xScale: op.xScaleTo ?? from.xScale,
+      yScale: op.yScaleTo ?? from.yScale,
+    };
+    cgTransform = to;
+    if (img === null) {
+      return;
+    }
+    const ms = instantMode || reduced ? 0 : Math.max(0, op.durationMs);
+    if (ms > 0) {
+      img.style.transition = 'none';
+      img.style.transform = formatImageTransform(from);
+      void img.offsetWidth;
+      img.style.transition = `transform ${ms}ms linear`;
+      img.style.transform = formatImageTransform(to);
+      if (op.block === true) {
+        await wait(ms, instantMode);
+      }
+    } else {
+      img.style.transition = 'none';
+      img.style.transform = formatImageTransform(to);
     }
   }
 
@@ -307,15 +352,38 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         }
         return;
       }
+      case 'stage.backgroundTween': {
+        const p = transitions.tweenBackground({
+          ...(op.xFrom === undefined ? {} : { xFrom: op.xFrom }),
+          ...(op.xTo === undefined ? {} : { xTo: op.xTo }),
+          ...(op.yFrom === undefined ? {} : { yFrom: op.yFrom }),
+          ...(op.yTo === undefined ? {} : { yTo: op.yTo }),
+          ...(op.xScaleFrom === undefined ? {} : { xScaleFrom: op.xScaleFrom }),
+          ...(op.xScaleTo === undefined ? {} : { xScaleTo: op.xScaleTo }),
+          ...(op.yScaleFrom === undefined ? {} : { yScaleFrom: op.yScaleFrom }),
+          ...(op.yScaleTo === undefined ? {} : { yScaleTo: op.yScaleTo }),
+          durationMs: instantMode ? 0 : op.durationMs,
+          ...(op.ease === undefined ? {} : { ease: op.ease }),
+        });
+        if (instantMode || op.block === true) {
+          await p;
+        }
+        return;
+      }
       case 'stage.image': {
         await applyCgImage(op, warnings, instantMode);
         return;
       }
+      case 'stage.imageTween': {
+        await applyCgTween(op, instantMode);
+        return;
+      }
       case 'actor.enter':
       case 'actor.pose':
+      case 'actor.action':
       case 'actor.exit':
       case 'actor.focus': {
-        const result = await spriteLayer.apply([op]);
+        const result = await spriteLayer.apply([op], { instant: instantMode });
         warnings.push(...result.warnings);
         return;
       }
@@ -340,6 +408,19 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       }
       case 'camera.zoom': {
         camera.zoom({ scale: op.scale, durationMs: instantMode ? 0 : op.durationMs });
+        return;
+      }
+      case 'camera.effect': {
+        const p = camera.setEffect({
+          effect: op.effect,
+          amount: op.amount,
+          ...(op.initAmount === undefined ? {} : { initAmount: op.initAmount }),
+          durationMs: instantMode ? 0 : op.durationMs,
+          ...(op.keep === undefined ? {} : { keep: op.keep }),
+        });
+        if (instantMode || op.block === true) {
+          await p;
+        }
         return;
       }
       case 'screen.fade': {
@@ -394,18 +475,29 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         return;
       }
       case 'audio.bgm': {
-        const url = assetLoader.resolveUrl(op.key, 'bgm');
-        if (url === null) {
+        const loopUrl = assetLoader.resolveUrl(op.key, 'bgm');
+        const introUrl =
+          op.intro !== undefined
+            ? (assetLoader.resolveUrl(op.intro, 'bgm') ?? undefined)
+            : undefined;
+        if (loopUrl === null && introUrl === undefined) {
           warnings.push(`BGM 不可用：${op.key}`);
         }
-        if (op.volume !== undefined) {
-          audio.setVolume('bgm', op.volume);
-        }
-        audio.playBgm(op.key, url, { fadeMs: op.fadeMs ?? 0 });
+        audio.playBgm(op.key, loopUrl, {
+          ...(introUrl === undefined ? {} : { introUrl }),
+          ...(loopUrl === null ? {} : { loopUrl }),
+          fadeMs: instantMode ? 0 : (op.fadeMs ?? 0),
+          ...(op.volume === undefined ? {} : { volume: op.volume }),
+          ...(op.delayMs === undefined ? {} : { delayMs: instantMode ? 0 : op.delayMs }),
+        });
+        return;
+      }
+      case 'audio.bgmVolume': {
+        audio.setScriptBgmVolume(op.volume, instantMode ? 0 : op.fadeMs);
         return;
       }
       case 'audio.stopBgm': {
-        audio.stopBgm(op.fadeMs ?? 0);
+        audio.stopBgm(instantMode ? 0 : (op.fadeMs ?? 0));
         return;
       }
       case 'audio.sfx': {
@@ -413,10 +505,20 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         if (url === null) {
           warnings.push(`音效不可用：${op.key}`);
         }
-        if (op.volume !== undefined) {
-          audio.setVolume('sfx', op.volume);
-        }
-        audio.playSfx(op.key, url);
+        audio.playSfx(op.key, url, {
+          ...(op.channel === undefined ? {} : { channel: op.channel }),
+          ...(op.volume === undefined ? {} : { volume: op.volume }),
+          ...(op.loop === undefined ? {} : { loop: op.loop }),
+          ...(op.delayMs === undefined ? {} : { delayMs: instantMode ? 0 : op.delayMs }),
+        });
+        return;
+      }
+      case 'audio.stopSfx': {
+        audio.stopSfx(op.channel, instantMode ? 0 : (op.fadeMs ?? 0));
+        return;
+      }
+      case 'audio.sfxVolume': {
+        audio.setSfxChannelVolume(op.channel, op.volume, instantMode ? 0 : op.fadeMs);
         return;
       }
       case 'ctrl.delay': {
@@ -514,13 +616,27 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         resetStage();
         if (state.background !== null) {
           await executeOp(
-            { op: 'stage.background', id: state.background, fadeMs: 0 },
+            {
+              op: 'stage.background',
+              id: state.background,
+              fadeMs: 0,
+              ...(state.backgroundTransform ?? {}),
+            },
             warnings,
             true,
           );
         }
         if (state.image !== null) {
-          await executeOp({ op: 'stage.image', id: state.image, fadeMs: 0 }, warnings, true);
+          await executeOp(
+            {
+              op: 'stage.image',
+              id: state.image,
+              fadeMs: 0,
+              ...(state.imageTransform ?? {}),
+            },
+            warnings,
+            true,
+          );
         }
         const focusedSlots: SlotIndex[] = [];
         let hasDimmed = false;
@@ -561,6 +677,48 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         }
         if (state.camera.zoom !== 1) {
           camera.zoom({ scale: state.camera.zoom, durationMs: 0 });
+        }
+        if (state.camera.effect !== undefined) {
+          if (state.camera.effect.grayscale > 0) {
+            await camera.setEffect({
+              effect: 'grayscale',
+              amount: state.camera.effect.grayscale,
+              durationMs: 0,
+              keep: true,
+            });
+          }
+          if (state.camera.effect.inverse > 0) {
+            await camera.setEffect({
+              effect: 'colorinverse',
+              amount: state.camera.effect.inverse,
+              durationMs: 0,
+              keep: true,
+            });
+          }
+          if (state.camera.effect.chaos > 0) {
+            await camera.setEffect({
+              effect: 'chaos',
+              amount: state.camera.effect.chaos,
+              durationMs: 0,
+              keep: true,
+            });
+          }
+        }
+        audio.stopSfx(undefined, 0);
+        if (state.audio.bgm !== null) {
+          await executeOp(
+            {
+              op: 'audio.bgm',
+              key: state.audio.bgm,
+              ...(state.audio.bgmIntro ? { intro: state.audio.bgmIntro } : {}),
+              ...(state.audio.bgmVolume !== undefined ? { volume: state.audio.bgmVolume } : {}),
+              fadeMs: 0,
+            },
+            warnings,
+            true,
+          );
+        } else {
+          audio.stopBgm(0);
         }
       } finally {
         if (prevNoMotion === undefined) {

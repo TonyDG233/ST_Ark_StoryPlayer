@@ -242,8 +242,9 @@ export function createStoryPlayerController(
 
   function applyAudioPreferences(): void {
     const audio = renderer.getAudio();
-    audio.setVolume('bgm', prefs.muted ? 0 : prefs.bgmVolume);
-    audio.setVolume('sfx', prefs.muted ? 0 : prefs.sfxVolume);
+    audio.setMuted(prefs.muted);
+    audio.setVolume('bgm', prefs.bgmVolume);
+    audio.setVolume('sfx', prefs.sfxVolume);
   }
 
   function persistPreferences(): void {
@@ -519,6 +520,9 @@ export function createStoryPlayerController(
   async function advanceInternal(fromAuto: boolean): Promise<void> {
     if (disposed || phase === 'idle' || phase === 'playing' || phase === 'waiting_decision') {
       return;
+    }
+    if (!fromAuto) {
+      renderer.getAudio().unlock();
     }
     if (!fromAuto && auto) {
       // 原版 OnClickPress：手动点击立即退回手动模式。

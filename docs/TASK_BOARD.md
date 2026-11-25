@@ -72,11 +72,14 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - [x] 正式皮肤/挂载壳已落 `src/ui/` 与 `src/app/mount.ts`（`ccdd30b` 文档对齐）。
 - [x] `c5d7653` **阶段①底座闭环**：8 表契约（`catalogs.ts`）、13 核心情绪、v2 `portrait_layouts`、极薄本地预览与 RGB+`[alpha]` 代理、Playwright + `agent-browser` 闭环。
 
+- [x] `29fee6d` **阶段②+③正式画布、高频指令与交互闭环**：真源 `440/640/840` + `m→l→r` + Y-up `-dy` + 相机内外分层、高频 DSL + `player-controller.ts`、极简顶栏 SVG HUD 与深炭黑/`#ffcf28` 抽屉、双栈字体与真图验收。
+- [x] **阶段④ Batch 4.1（高频动效 + WebAudio 真实音频引擎）**：立绘 `posfrom/posto`/`afrom/ato`/`action`、`CharacterAction`（`move/jump/shake/zoom/exit`）、`BackgroundTween`/`ImageTween`、`CameraEffect`（`Grayscale`/`Colorinverse`/`Chaos` 仅作用于相机层）、WebAudio 样本级 `intro→loop` 定时衔接 + 跨曲淡入淡出 + 命名声道并发混音（取消 `MAX_SFX=2`）+ 主/脚本音量分离 + `server.mjs` `story_variables.json` `$key` 展开。
+
 ### 3.2 进行中
 
-- [x] **阶段②全指令盘点与客户端真源审计（已落仓、待随阶段③提交）**：5,614 份真实剧本 60 条 AVG 指令频次分层、PC 2.7.91 客户端二进制坐标/叠放/曲线实测与现有 `src/` 核验已脱敏归档至 `docs/research/avg_commands_and_runtime_audit.md`；跨会话知识落仓与真源优先级已写入 `AGENTS.md`。
-- [x] **阶段③正式画布、高频指令与交互闭环（待人工预览验收与提交）**：对齐真源 `440/640/840`（`640±200`）+ `m→l→r` 固定叠放 + Unity Y-up `-dy` + 相机内外分层；补齐 `Image`/`Blocker`/`Decision`/`Predicate`/时间秒转毫秒/无 `name` 不清场；新增交互播放控制器 `src/app/player-controller.ts`（自动 OFF 铁律、自动 3 档、跳过遇未选 Decision 停靠/终态收尾、上一句 & LOG 回跳、纯画面隐藏、本地偏好）；重构极简顶栏 SVG HUD、全画布暗角渐变、深炭黑 + `#ffcf28` 抽屉、在线 `Noto Sans SC` + 本地 `SourceHanSansCN-Medium.otf` 字体方案；规范落盘 `docs/specs/ui_canvas_and_hud_spec.md`。
-- [ ] **阶段④**：分批实现剩余剧本指令（`BackgroundTween` / `ImageTween` / `Sticker` / `Subtitle` / `CameraEffect` / `Curtain` / `Vertical` 等）与本地解包级动效还原。
+- [ ] **阶段④ Batch 4.2**：高频叙事排版与过场演出（`Subtitle` / `Sticker` / `Curtain` / `ShowItem` / `Multiline` / 通讯头像与 `PopupDialog`）。
+- [ ] **阶段④ Batch 4.3**：长尾演出特效（`Focusout` / `CharacterCutin` / `Interlude` / `CgItem` / `ImageRotate` / `LargeBg` / `AnimText` / `Theater`）与多章真实剧本回归。
+- [ ] **阶段④ Batch 4.4**：`bgeffect`/`effect` 粒子与屏幕特效全量摸底 + 轻量 Canvas 2D 程序化引擎（`src/ui/effects.ts`）。
 
 ### 3.3 阻塞 / 风险
 
@@ -156,4 +159,8 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
   - **Step 3.2 真源坐标与相机内外分层**：`src/ui/stage-layout.ts` 参数化 `stageCenterX ± slotDelta`（`440/640/840`，400px 间距）与 Unity Y-up `-dy`；`src/ui/sprites.ts` 锁定 `m(1)<l(2)<r(3)<c(4)` 叠放序与 `brightness(0.5)` 聚焦压暗；`src/ui/stage-renderer.ts` / `camera.ts` / `transitions.ts` 拆分 `.ark-sp-camera`（仅包背景/立绘/CG）与相机外层（Blocker/全画布暗角渐变/对白/皮肤）。
   - **Step 3.3 高频核心指令与交互控制器**：`src/core/story/parse-story.ts` 修 `//` 注释与扩展指令表；`src/core/ir/schema.ts` 新增 `stage.image`/`screen.blocker`/`flow.decision`/`flow.predicate`（21 原语）；`src/core/compile/from-dsl.ts` 修时间秒转毫秒、`left/right/middle`、无 `name` `charslot` 不清场、空 `[Character]`/`[Dialog]`/`[Background]`、`Blocker`/`Image`/`Decision`/`Predicate`/`CameraShake`；`src/core/stage/stage-at.ts` 同步状态投影；新增 `src/app/player-controller.ts`（打字机+分页、自动 OFF 零误推进、自动 3 档公式、跳过遇未选 Decision 停靠/终态收尾、上一句与 LOG 快照还原、纯画面隐藏、偏好持久化）。
   - **Step 3.4 正式 AVG 皮肤与本地预览装配**：重写 `src/ui/skin/skin.ts` 与 `src/ui/style.css`（原版 inline SVG 顶栏图标、全画布暗角渐变、居中高对比 Decision 卡、全屏半透明 LOG、紧凑单屏深炭黑 + `#ffcf28` 设置抽屉、`:where(.ark-sp-skin button)` 零特异度重置）；升级 `scripts/playground/{server.mjs, index.html, host.mjs}` 挂载本地 `reference/fonts/SourceHanSansCN-Medium.otf`（gitignored）与真实 `createStoryPlayerController` 本体（`solo`/`dual`/`multi`/`interactive` + 真实剧本）。
-  - **门禁与真图验收**：`pnpm check` exit 0（Biome 129 files + tsc + guard ok 274 files）；`pnpm test --run` 37 文件 / 481 用例全绿；`pnpm build` verify ok；`pnpm e2e` 1 passed（7.1s），实拍 7 张真图（`stage3-{solo,dual-400px,multi-posto,decision,log,settings,ended}.png`）均已目视核验通过；待用户运行 `pnpm preview` 人工验收后决定是否提交。
+  - **门禁与真图验收**：`pnpm check` exit 0（Biome 129 files + tsc + guard ok 274 files）；`pnpm test --run` 37 文件 / 481 用例全绿；`pnpm build` verify ok；`pnpm e2e` 1 passed（7.1s），实拍 7 张真图（`stage3-{solo,dual-400px,multi-posto,decision,log,settings,ended}.png`）均已目视核验通过；已精确提交为 `29fee6d`。
+- 2026-11-26（UI 主线阶段④ Batch 4.1 Worker，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，严格隔离旁路）：
+  - **IR 与编译器升级**：`src/core/ir/schema.ts` 新增 7 原语（`stage.backgroundTween`/`stage.imageTween`/`actor.action`/`camera.effect`/`audio.bgmVolume`/`audio.stopSfx`/`audio.sfxVolume`，共 28 原语）+ `actor.enter.alphaFrom`；`src/core/compile/from-dsl.ts` 支持 `BackgroundTween`/`ImageTween`/`CharacterAction`（`move/jump/shake/zoom/exit`）/`charslot` 槽内位移/动作/`afrom`、`CameraEffect`、`MusicVolume`/`StopSound`/`SoundVolume`（修复 `action="shake"` 时 `power` 误判为 `scale`）；`src/core/stage/stage-at.ts` 同步折叠变换、滤镜与 BGM 卷态。
+  - **动效与真实 WebAudio 引擎**：`src/ui/sprites.ts` 实现 `actor.action`（`OutCubic` 位移/缩放/离场 + 单槽 `jump`/`shake`）；`src/ui/transitions.ts` 新增 `tweenBackground`；`src/ui/camera.ts` 新增 `setEffect`（`Ease.OutQuad` 灰度/反色/干扰，仅作用于 `.ark-sp-camera`）；`src/ui/audio.ts` 升级为真实 WebAudio 引擎（样本级 `intro→loop` 定时无缝衔接、跨曲淡变、同曲防重播、命名 `channel` 无限并发混音、主音量/静音与脚本音量分离乘算、手势 `unlock()`）；`scripts/playground/server.mjs` 接入 `story_variables.json` 展开 `$key` 音频变量；`playwright.config.ts` 新增 `globalTimeout: 120_000`。
+  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 131 files + tsc + guard ok 276 files）；`pnpm test --run` 37 文件 / 490 用例全绿；`pnpm build` verify ok；`pnpm e2e`（`stage1-smoke` + `stage4-batch1`）2 passed，实拍 3 张真图（`stage4-1-{motion-tween,camera-effect,audio-active}.png`）目视验收通过；3 份真实章节（`story_blemsh_1_1`、`level_act38side_09_end`、`level_act14side_st03`）零报错回归。

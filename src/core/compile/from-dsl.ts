@@ -53,11 +53,17 @@ export interface DslCommandMapping {
  */
 export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   background: { primitive: 'background', ir: 'stage.background', quality: 'exact' },
+  backgroundtween: {
+    primitive: 'background-tween',
+    ir: 'stage.backgroundTween',
+    quality: 'exact',
+  },
   image: { primitive: 'cg-image', ir: 'stage.image', quality: 'exact' },
+  imagetween: { primitive: 'image-tween', ir: 'stage.imageTween', quality: 'exact' },
   character: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   char: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   charslot: { primitive: 'character-slot', ir: 'actor.enter', quality: 'exact' },
-  characteraction: { primitive: 'character-pose', ir: 'actor.pose', quality: 'exact' },
+  characteraction: { primitive: 'character-action', ir: 'actor.action', quality: 'exact' },
   characterexit: { primitive: 'character-exit', ir: 'actor.exit', quality: 'exact' },
   exit: { primitive: 'character-exit', ir: 'actor.exit', quality: 'exact' },
   dialog: { primitive: 'dialog-box', ir: 'ui.dialog', quality: 'exact' },
@@ -67,9 +73,13 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   blocker: { primitive: 'screen-blocker', ir: 'screen.blocker', quality: 'exact' },
   camerashake: { primitive: 'camera-shake', ir: 'camera.shake', quality: 'exact' },
   camerazoom: { primitive: 'camera-zoom', ir: 'camera.zoom', quality: 'exact' },
+  cameraeffect: { primitive: 'camera-effect', ir: 'camera.effect', quality: 'exact' },
   playmusic: { primitive: 'bgm-play', ir: 'audio.bgm', quality: 'exact' },
+  musicvolume: { primitive: 'bgm-volume', ir: 'audio.bgmVolume', quality: 'exact' },
   stopmusic: { primitive: 'bgm-stop', ir: 'audio.stopBgm', quality: 'exact' },
   playsound: { primitive: 'sfx-play', ir: 'audio.sfx', quality: 'exact' },
+  stopsound: { primitive: 'sfx-stop', ir: 'audio.stopSfx', quality: 'exact' },
+  soundvolume: { primitive: 'sfx-volume', ir: 'audio.sfxVolume', quality: 'exact' },
   decision: { primitive: 'decision', ir: 'flow.decision', quality: 'exact' },
   predicate: { primitive: 'predicate', ir: 'flow.predicate', quality: 'exact' },
   blackstart: { primitive: 'screen-fade', ir: 'screen.fade', quality: 'approx' },
@@ -92,8 +102,6 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   screenfade: { primitive: 'screen-fade-param', ir: null, quality: 'unsupported' },
   screenflash: { primitive: 'screen-flash-param', ir: null, quality: 'unsupported' },
   uidialog: { primitive: 'ui-dialog-advanced', ir: null, quality: 'unsupported' },
-  musicvolume: { primitive: 'bgm-volume', ir: null, quality: 'unsupported' },
-  soundvolume: { primitive: 'sfx-volume', ir: null, quality: 'unsupported' },
   bgm: { primitive: 'bgm-legacy', ir: null, quality: 'unsupported' },
   sfx: { primitive: 'sfx-legacy', ir: null, quality: 'unsupported' },
   wait: { primitive: 'wait-timer', ir: null, quality: 'unsupported' },
@@ -318,7 +326,8 @@ function readPlacement(args: DslArgs): Placement | 'invalid' {
     y = parsed;
   }
 
-  const rawScale = pickArg(args, ['scale', 'power']);
+  const hasAction = Object.hasOwn(args, 'action');
+  const rawScale = pickArg(args, hasAction ? ['scale'] : ['scale', 'power']);
   let scale: number | undefined;
   if (rawScale !== undefined) {
     const parsed = asFiniteNumber(rawScale);
@@ -379,7 +388,7 @@ function makeEnter(
   portraitId: string,
   expr: string | undefined,
   placement: Placement,
-  extra?: { fadeMs?: number; alpha?: number; block?: boolean },
+  extra?: { fadeMs?: number; alphaFrom?: number; alpha?: number; block?: boolean },
 ): StageOp {
   return {
     op: 'actor.enter',
@@ -391,6 +400,7 @@ function makeEnter(
     ...(placement.fromX === undefined ? {} : { fromX: placement.fromX }),
     ...(placement.fromY === undefined ? {} : { fromY: placement.fromY }),
     ...(placement.scale === undefined ? {} : { scale: placement.scale }),
+    ...(extra?.alphaFrom === undefined ? {} : { alphaFrom: extra.alphaFrom }),
     ...(extra?.alpha === undefined ? {} : { alpha: extra.alpha }),
     ...(extra?.fadeMs === undefined ? {} : { fadeMs: extra.fadeMs }),
     ...(extra?.block === undefined ? {} : { block: extra.block }),
@@ -658,17 +668,81 @@ function mapCharSlot(cmd: DslCommand, args: DslArgs): MapOutcome {
   const rawAlphaTo = asFiniteNumber(pickArg(args, ['ato']));
   const rawAlphaFrom = asFiniteNumber(pickArg(args, ['afrom']));
   const block = asBoolean(pickArg(args, ['isblock', 'block']));
+  const rawAction = firstString(args, ['action'])?.trim().toLowerCase();
+  const actionKind: 'shake' | 'jump' | 'zoom' | undefined =
+    rawAction === 'shake' || rawAction === 'jump' || rawAction === 'zoom' ? rawAction : undefined;
+  const actionPower = optionalNonNegative(pickArg(args, ['power']));
+  const actionTimes = optionalNonNegative(pickArg(args, ['times']));
+  const actionRandom = optionalNonNegative(pickArg(args, ['random']));
   const portraitId = rawName ?? rawName2;
 
-  // 4) 有 slot 但无 name（10,758 次真实调用）：只改该槽淡出或切换焦点，严禁清全槽！
+  const resolvedPlacement: Placement = placement;
+  const resolvedFadeMs: number | undefined = fadeMs;
+
+  function buildSlotAction(
+    kind: 'move' | 'jump' | 'shake' | 'zoom' | 'exit',
+    extraAlpha?: { alphaFrom?: number; alphaTo?: number },
+  ): Extract<StageOp, { op: 'actor.action' }> {
+    const defaultDuration = kind === 'zoom' || kind === 'exit' ? 1000 : 500;
+    return {
+      op: 'actor.action',
+      slot,
+      action: kind,
+      ...(resolvedPlacement.x === undefined ? {} : { x: resolvedPlacement.x }),
+      ...(resolvedPlacement.y === undefined ? {} : { y: resolvedPlacement.y }),
+      ...(resolvedPlacement.fromX === undefined ? {} : { fromX: resolvedPlacement.fromX }),
+      ...(resolvedPlacement.fromY === undefined ? {} : { fromY: resolvedPlacement.fromY }),
+      ...(resolvedPlacement.scale === undefined ? {} : { scale: resolvedPlacement.scale }),
+      ...(extraAlpha?.alphaFrom === undefined ? {} : { alphaFrom: extraAlpha.alphaFrom }),
+      ...(extraAlpha?.alphaTo === undefined ? {} : { alphaTo: extraAlpha.alphaTo }),
+      ...(typeof actionTimes === 'number' ? { times: actionTimes } : {}),
+      ...(typeof actionPower === 'number' ? { power: actionPower } : {}),
+      ...(typeof actionRandom === 'number' ? { random: actionRandom } : {}),
+      durationMs: resolvedFadeMs ?? defaultDuration,
+      ...(block === undefined ? {} : { block }),
+    };
+  }
+
+  // 4) 有 slot 但无 name（10,758 次真实调用）：只改该槽位移/淡出/动作或切换焦点，严禁清全槽！
   if (portraitId === undefined) {
     const ops: StageOp[] = [];
-    // `afrom=1` 缺 `ato` 或 `ato <= 0` 在原版中表示该槽位淡出退场。
-    if (
+    const isFadeOutExit =
       (rawAlphaTo !== undefined && rawAlphaTo <= 0) ||
-      (rawAlphaFrom !== undefined && rawAlphaFrom > 0 && rawAlphaTo === undefined)
-    ) {
-      ops.push({ op: 'actor.exit', slot, ...(fadeMs === undefined ? {} : { fadeMs }) });
+      (rawAlphaFrom !== undefined && rawAlphaFrom > 0 && rawAlphaTo === undefined);
+    const hasMoveOrAlpha =
+      placement.x !== undefined ||
+      placement.y !== undefined ||
+      placement.fromX !== undefined ||
+      placement.fromY !== undefined ||
+      placement.scale !== undefined ||
+      rawAlphaFrom !== undefined ||
+      rawAlphaTo !== undefined;
+
+    if (isFadeOutExit) {
+      if (placement.x !== undefined || placement.y !== undefined) {
+        ops.push(
+          buildSlotAction('exit', {
+            ...(rawAlphaFrom === undefined ? {} : { alphaFrom: clamp01(rawAlphaFrom) }),
+            alphaTo: 0,
+          }),
+        );
+      } else {
+        ops.push({ op: 'actor.exit', slot, ...(fadeMs === undefined ? {} : { fadeMs }) });
+      }
+    } else if (actionKind !== undefined) {
+      ops.push(
+        buildSlotAction(actionKind, {
+          ...(rawAlphaFrom === undefined ? {} : { alphaFrom: clamp01(rawAlphaFrom) }),
+          ...(rawAlphaTo === undefined ? {} : { alphaTo: clamp01(rawAlphaTo) }),
+        }),
+      );
+    } else if (hasMoveOrAlpha) {
+      ops.push(
+        buildSlotAction('move', {
+          ...(rawAlphaFrom === undefined ? {} : { alphaFrom: clamp01(rawAlphaFrom) }),
+          ...(rawAlphaTo === undefined ? {} : { alphaTo: clamp01(rawAlphaTo) }),
+        }),
+      );
     }
     if (hasFocus) {
       ops.push(parseCharslotFocus(pickArg(args, ['focus'])));
@@ -687,13 +761,19 @@ function mapCharSlot(cmd: DslCommand, args: DslArgs): MapOutcome {
     ops.push({ op: 'actor.exit', slot, ...(fadeMs === undefined ? {} : { fadeMs }) });
   } else {
     const alpha = rawAlphaTo !== undefined && rawAlphaTo >= 0 ? clamp01(rawAlphaTo) : undefined;
+    const alphaFrom =
+      rawAlphaFrom !== undefined && rawAlphaFrom >= 0 ? clamp01(rawAlphaFrom) : undefined;
     ops.push(
       makeEnter(slot, portraitId, undefined, placement, {
         ...(fadeMs === undefined ? {} : { fadeMs }),
+        ...(alphaFrom === undefined ? {} : { alphaFrom }),
         ...(alpha === undefined ? {} : { alpha }),
         ...(block === undefined ? {} : { block }),
       }),
     );
+    if (actionKind !== undefined) {
+      ops.push(buildSlotAction(actionKind));
+    }
   }
   if (hasFocus) {
     ops.push(parseCharslotFocus(pickArg(args, ['focus'])));
@@ -704,6 +784,65 @@ function mapCharSlot(cmd: DslCommand, args: DslArgs): MapOutcome {
 }
 
 function mapCharacterAction(args: DslArgs): MapOutcome {
+  const rawType = firstString(args, ['type'])?.trim().toLowerCase();
+  if (rawType !== undefined) {
+    if (
+      rawType !== 'move' &&
+      rawType !== 'jump' &&
+      rawType !== 'shake' &&
+      rawType !== 'zoom' &&
+      rawType !== 'exit'
+    ) {
+      return { kind: 'invalid', reason: `characterAction.type 不支持：${rawType}` };
+    }
+    const slot = slotFromToken(pickArg(args, ['name', 'slot']));
+    if (slot === undefined) {
+      return { kind: 'invalid', reason: 'characterAction 缺少有效 name/slot' };
+    }
+    const durationMs = readTimeMs(args, ['fadems', 'durationms'], ['fadetime', 'duration']);
+    if (durationMs === 'invalid') {
+      return { kind: 'invalid', reason: 'characterAction.fadetime 非法（必须为非负数）' };
+    }
+    const x = asFiniteNumber(pickArg(args, ['xpos']));
+    const y = asFiniteNumber(pickArg(args, ['ypos']));
+    const scale = readOptionalScale(pickArg(args, ['scale']));
+    if (scale === 'invalid') {
+      return { kind: 'invalid', reason: 'characterAction.scale 非法' };
+    }
+    const times = optionalNonNegative(pickArg(args, ['times']));
+    const power = optionalNonNegative(pickArg(args, ['power']));
+    const random = optionalNonNegative(pickArg(args, ['random']));
+    if (times === 'invalid' || power === 'invalid' || random === 'invalid') {
+      return { kind: 'invalid', reason: 'characterAction 数值参数非法' };
+    }
+    const rawDir = firstString(args, ['direction'])?.trim().toLowerCase();
+    const direction: 'left' | 'right' | 'up' | 'down' | undefined =
+      rawDir === 'left' || rawDir === 'right' || rawDir === 'up' || rawDir === 'down'
+        ? rawDir
+        : undefined;
+    const block = asBoolean(pickArg(args, ['isblock', 'block']));
+    const defaultDuration = rawType === 'exit' || rawType === 'zoom' ? 1000 : 500;
+    return {
+      kind: 'op',
+      op: {
+        op: 'actor.action',
+        slot,
+        action: rawType,
+        ...(x === undefined ? {} : { x }),
+        ...(y === undefined ? {} : { y }),
+        ...(scale === undefined ? {} : { scale }),
+        ...(times === undefined ? {} : { times }),
+        ...(power === undefined ? {} : { power }),
+        ...(random === undefined ? {} : { random }),
+        ...(direction === undefined ? {} : { direction }),
+        durationMs: durationMs ?? defaultDuration,
+        ...(block === undefined ? {} : { block }),
+      },
+      mapped: 'mapped',
+    };
+  }
+
+  // 兼容合成扩展写法 `[characterAction(slot=0, portraitId="...", expr="smile")]`。
   const slot = toSlot(asFiniteNumber(pickArg(args, ['slot'])));
   if (slot === undefined) {
     return { kind: 'invalid', reason: 'characterAction.slot 缺失或越界（应为 0..3）' };
@@ -725,6 +864,140 @@ function mapCharacterAction(args: DslArgs): MapOutcome {
     ...(expr === undefined ? {} : { expr }),
   };
   return { kind: 'op', op, mapped: 'mapped' };
+}
+
+function mapLayerTween(
+  opName: 'stage.backgroundTween' | 'stage.imageTween',
+  args: DslArgs,
+): MapOutcome {
+  const durationMs = readTimeMs(args, ['durationms', 'fadems'], ['duration', 'fadetime']);
+  if (durationMs === 'invalid') {
+    return { kind: 'invalid', reason: `${opName}.duration 非法（必须为非负数）` };
+  }
+  const xFrom = asFiniteNumber(pickArg(args, ['xfrom']));
+  const xTo = asFiniteNumber(pickArg(args, ['xto']));
+  const yFrom = asFiniteNumber(pickArg(args, ['yfrom']));
+  const yTo = asFiniteNumber(pickArg(args, ['yto']));
+  const xScaleFrom = readOptionalScale(pickArg(args, ['xscalefrom']));
+  const xScaleTo = readOptionalScale(pickArg(args, ['xscaleto']));
+  const yScaleFrom = readOptionalScale(pickArg(args, ['yscalefrom']));
+  const yScaleTo = readOptionalScale(pickArg(args, ['yscaleto']));
+  if (
+    xScaleFrom === 'invalid' ||
+    xScaleTo === 'invalid' ||
+    yScaleFrom === 'invalid' ||
+    yScaleTo === 'invalid'
+  ) {
+    return { kind: 'invalid', reason: `${opName} 缩放参数非法` };
+  }
+  const ease = firstString(args, ['ease']);
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: opName,
+      ...(xFrom === undefined ? {} : { xFrom }),
+      ...(xTo === undefined ? {} : { xTo }),
+      ...(yFrom === undefined ? {} : { yFrom }),
+      ...(yTo === undefined ? {} : { yTo }),
+      ...(xScaleFrom === undefined ? {} : { xScaleFrom }),
+      ...(xScaleTo === undefined ? {} : { xScaleTo }),
+      ...(yScaleFrom === undefined ? {} : { yScaleFrom }),
+      ...(yScaleTo === undefined ? {} : { yScaleTo }),
+      durationMs: durationMs ?? 0,
+      ...(ease === undefined ? {} : { ease }),
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapCameraEffect(args: DslArgs): MapOutcome {
+  const rawEffect = firstString(args, ['effect'])?.trim().toLowerCase();
+  const effect: 'grayscale' | 'colorinverse' | 'chaos' | undefined =
+    rawEffect === 'grayscale' || rawEffect === 'colorinverse' || rawEffect === 'chaos'
+      ? rawEffect
+      : undefined;
+  if (effect === undefined) {
+    return { kind: 'invalid', reason: 'cameraEffect.effect 缺失或不受支持' };
+  }
+  const rawAmount = asFiniteNumber(pickArg(args, ['amount']));
+  const amount = rawAmount === undefined ? 0 : clamp01(rawAmount);
+  const initAmount = asFiniteNumber(pickArg(args, ['initamount']));
+  const durationMs = readTimeMs(args, ['fadems', 'durationms'], ['fadetime', 'duration']);
+  if (durationMs === 'invalid') {
+    return { kind: 'invalid', reason: 'cameraEffect.fadetime 非法（必须为非负数）' };
+  }
+  const keep = asBoolean(pickArg(args, ['keep']));
+  const block = asBoolean(pickArg(args, ['block', 'isblock']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'camera.effect',
+      effect,
+      amount,
+      ...(initAmount === undefined ? {} : { initAmount }),
+      durationMs: durationMs ?? 400,
+      ...(keep === undefined ? {} : { keep }),
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapMusicVolume(args: DslArgs): MapOutcome {
+  const rawVol = asFiniteNumber(pickArg(args, ['volume']));
+  if (rawVol === undefined) {
+    return { kind: 'invalid', reason: 'musicVolume 缺少 volume' };
+  }
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime', 'duration', 'time']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'musicVolume.fadetime 非法（必须为非负数）' };
+  }
+  return {
+    kind: 'op',
+    op: { op: 'audio.bgmVolume', volume: clamp01(rawVol), fadeMs: fadeMs ?? 0 },
+    mapped: 'mapped',
+  };
+}
+
+function mapStopSound(args: DslArgs): MapOutcome {
+  const channel = firstString(args, ['channel', 'key']);
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime', 'duration', 'time']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'stopSound.fadetime 非法（必须为非负数）' };
+  }
+  return {
+    kind: 'op',
+    op: {
+      op: 'audio.stopSfx',
+      ...(channel === undefined ? {} : { channel }),
+      ...(fadeMs === undefined ? {} : { fadeMs }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapSoundVolume(args: DslArgs): MapOutcome {
+  const rawVol = asFiniteNumber(pickArg(args, ['volume']));
+  if (rawVol === undefined) {
+    return { kind: 'invalid', reason: 'soundVolume 缺少 volume' };
+  }
+  const channel = firstString(args, ['channel', 'key']);
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime', 'duration', 'time']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'soundVolume.fadetime 非法（必须为非负数）' };
+  }
+  return {
+    kind: 'op',
+    op: {
+      op: 'audio.sfxVolume',
+      ...(channel === undefined ? {} : { channel }),
+      volume: clamp01(rawVol),
+      fadeMs: fadeMs ?? 0,
+    },
+    mapped: 'mapped',
+  };
 }
 
 function mapExit(args: DslArgs): MapOutcome {
@@ -1092,21 +1365,28 @@ type OpBuilder = (cmd: DslCommand, args: DslArgs, context: CompileContext) => Ma
 /** IR op → 参数构造器；`quality` 由映射表统一决定，这里只负责把参数收窄。 */
 const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'stage.background': (cmd, args) => mapBackground(cmd, args),
+  'stage.backgroundTween': (_cmd, args) => mapLayerTween('stage.backgroundTween', args),
   'stage.image': (cmd, args) => mapImage(cmd, args),
+  'stage.imageTween': (_cmd, args) => mapLayerTween('stage.imageTween', args),
   'actor.enter': (cmd, args) => mapCharacter(cmd, args),
   'actor.pose': (_cmd, args) => mapCharacterAction(args),
+  'actor.action': (_cmd, args) => mapCharacterAction(args),
   'actor.exit': (_cmd, args) => mapExit(args),
   'actor.focus': (cmd, args) => (cmd.name === 'focus' ? mapFocus(cmd, args) : mapFocusOut()),
   'camera.shake': (_cmd, args) => mapCameraShake(args),
   'camera.zoom': (_cmd, args) => mapCameraZoom(args),
+  'camera.effect': (_cmd, args) => mapCameraEffect(args),
   'screen.fade': (cmd) => mapBlack(cmd.name === 'blackstart' ? 'out' : 'in'),
   'screen.flash': (_cmd, args) => mapFlash(args),
   'screen.blocker': (_cmd, args) => mapBlocker(args),
   'text.say': (cmd, args, context) => mapText(cmd, args, context),
   'ui.dialog': (_cmd, args) => mapDialog(args),
   'audio.bgm': (cmd, args) => mapPlayMusic(cmd, args),
+  'audio.bgmVolume': (_cmd, args) => mapMusicVolume(args),
   'audio.stopBgm': (_cmd, args) => mapStopMusic(args),
   'audio.sfx': (cmd, args) => mapPlaySound(cmd, args),
+  'audio.stopSfx': (_cmd, args) => mapStopSound(args),
+  'audio.sfxVolume': (_cmd, args) => mapSoundVolume(args),
   'ctrl.delay': (_cmd, args) => mapDelay(args),
   'ctrl.block': (_cmd, args) => mapBlock(args),
   'flow.decision': (_cmd, args) => mapDecision(args),

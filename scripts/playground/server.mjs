@@ -21,6 +21,7 @@ const GENERATED_DIR = path.join(ROOT_DIR, 'data', 'generated');
 const REF_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
 const CHARACTERS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'characters');
 const STORIES_ROOT = path.join(REF_ROOT, '1_stories');
+const STORY_VARIABLES_PATH = path.join(REF_ROOT, '2_mappings', 'story_variables.json');
 const LOCAL_FONT_ROOT = path.join(ROOT_DIR, 'reference', 'fonts');
 const UI_FONT_ROOT = path.join(REF_ROOT, '3_ui_and_specs', 'fonts');
 
@@ -463,10 +464,24 @@ async function handleCatalogFileAsset(response, catalogFile, rootField, id) {
 
 async function handleBgmAsset(response, rawKey) {
   const doc = await readGeneratedCatalog('bgm_catalog.json');
+  const vars = await readStoryVariables();
   const cleaned = rawKey.replace(/^\$/u, '');
-  const baseKey = cleaned.replace(/_(intro|loop)$/iu, '');
-  const roleHint = /_intro$/iu.test(cleaned) ? 'intro' : /_loop$/iu.test(cleaned) ? 'loop' : null;
-  const hit = lookupCaseInsensitive(doc.bgm, cleaned) ?? lookupCaseInsensitive(doc.bgm, baseKey);
+  const expanded = lookupVariable(vars, cleaned);
+  const candidates = collectAudioCandidates(cleaned, expanded);
+  const roleHint =
+    /_intro$/iu.test(cleaned) || (expanded !== null && /_intro$/iu.test(expanded))
+      ? 'intro'
+      : /_loop$/iu.test(cleaned) || (expanded !== null && /_loop$/iu.test(expanded))
+        ? 'loop'
+        : null;
+
+  let hit = null;
+  for (const cand of candidates) {
+    hit = lookupCaseInsensitive(doc.bgm, cand);
+    if (hit !== null) {
+      break;
+    }
+  }
   if (hit === null) {
     sendJson(response, 404, { error: `bgm_catalog 未命中：${rawKey}` });
     return;
@@ -495,19 +510,73 @@ async function handleBgmAsset(response, rawKey) {
     return;
   }
   const type = CONTENT_TYPES.get(path.extname(abs).toLowerCase()) ?? 'audio/wav';
-  send(response, 200, type, await readFile(abs));
+  send(response, 200, type, await readFile(abs), { 'X-Ark-Audio-Resolved': hit.key });
+}
+
+let storyVariablesCache = null;
+
+async function readStoryVariables() {
+  if (storyVariablesCache !== null) {
+    return storyVariablesCache;
+  }
+  try {
+    const raw = JSON.parse(await readFile(STORY_VARIABLES_PATH, 'utf8'));
+    const lowerMap = new Map();
+    for (const [k, v] of Object.entries(raw)) {
+      if (typeof v === 'string') {
+        lowerMap.set(k.toLowerCase(), v);
+      }
+    }
+    storyVariablesCache = lowerMap;
+  } catch {
+    storyVariablesCache = new Map();
+  }
+  return storyVariablesCache;
+}
+
+function lookupVariable(vars, key) {
+  return vars.get(key.toLowerCase()) ?? null;
+}
+
+function collectAudioCandidates(cleaned, expanded) {
+  const set = new Set();
+  const addVariants = (raw) => {
+    if (!raw) {
+      return;
+    }
+    const base = path.posix.basename(raw.replace(/\\/gu, '/'));
+    set.add(base);
+    const noRole = base.replace(/_(intro|loop)$/iu, '');
+    set.add(noRole);
+    const stripped = noRole.replace(/^m_(?:dia|avg|bat|sys)_/iu, '');
+    set.add(stripped);
+  };
+  addVariants(cleaned);
+  addVariants(expanded);
+  return [...set];
 }
 
 async function handleSfxAsset(response, rawKey) {
   const doc = await readGeneratedCatalog('sfx_catalog.json');
+  const vars = await readStoryVariables();
   const cleaned = rawKey.replace(/^\$/u, '');
-  let hit = lookupCaseInsensitive(doc.sfx, cleaned);
+  const expanded = lookupVariable(vars, cleaned);
+  const candidates = collectAudioCandidates(cleaned, expanded);
+  let hit = null;
+  for (const cand of candidates) {
+    hit = lookupCaseInsensitive(doc.sfx, cand);
+    if (hit !== null) {
+      break;
+    }
+  }
   if (hit === null) {
-    const lower = cleaned.toLowerCase();
+    const loweredCandidates = new Set(candidates.map((c) => c.toLowerCase()));
     for (const [key, entry] of Object.entries(doc.sfx)) {
       if (
         Array.isArray(entry?.storyKeys) &&
-        entry.storyKeys.some((alias) => typeof alias === 'string' && alias.toLowerCase() === lower)
+        entry.storyKeys.some(
+          (alias) => typeof alias === 'string' && loweredCandidates.has(alias.toLowerCase()),
+        )
       ) {
         hit = { key, value: entry };
         break;
@@ -529,7 +598,7 @@ async function handleSfxAsset(response, rawKey) {
     return;
   }
   const type = CONTENT_TYPES.get(path.extname(abs).toLowerCase()) ?? 'audio/wav';
-  send(response, 200, type, await readFile(abs));
+  send(response, 200, type, await readFile(abs), { 'X-Ark-Audio-Resolved': hit.key });
 }
 
 // ===== 本地真实剧本只读枚举与读取（1_stories/**/*.txt） =====

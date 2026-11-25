@@ -48,6 +48,19 @@ export interface BackgroundTransform {
   readonly yScale?: number;
 }
 
+export interface BackgroundTweenOptions {
+  readonly xFrom?: number;
+  readonly xTo?: number;
+  readonly yFrom?: number;
+  readonly yTo?: number;
+  readonly xScaleFrom?: number;
+  readonly xScaleTo?: number;
+  readonly yScaleFrom?: number;
+  readonly yScaleTo?: number;
+  readonly durationMs: number;
+  readonly ease?: string;
+}
+
 export interface TransitionController {
   fade(options: FadeOptions): Promise<void>;
   flash(options: FlashOptions): Promise<void>;
@@ -57,6 +70,7 @@ export interface TransitionController {
     url: string,
     options?: { durationMs?: number; transform?: BackgroundTransform },
   ): Promise<void>;
+  tweenBackground(options: BackgroundTweenOptions): Promise<void>;
   clearBackground(durationMs?: number): Promise<void>;
   getBackgroundSide(): BackgroundSide;
   dispose(): void;
@@ -75,6 +89,7 @@ export function createTransitions(options: TransitionOptions): TransitionControl
   const clock = options.clock ?? createTimerClock(doc);
   const timers = new Set<unknown>();
   let side: BackgroundSide | null = null;
+  let currentBgTransform = { x: 0, y: 0, xScale: 1, yScale: 1 };
   let disposed = false;
 
   if (backgrounds !== undefined) {
@@ -135,6 +150,24 @@ export function createTransitions(options: TransitionOptions): TransitionControl
     return `translate3d(${x}px, ${-y}px, 0) scale(${xs}, ${ys})`;
   }
 
+  function resolveCssEase(ease?: string): string {
+    const token = ease?.trim().toLowerCase();
+    switch (token) {
+      case 'outquad':
+        return 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+      case 'inquad':
+        return 'cubic-bezier(0.55, 0.085, 0.68, 0.53)';
+      case 'inoutquad':
+        return 'cubic-bezier(0.455, 0.03, 0.515, 0.955)';
+      case 'outcubic':
+        return 'cubic-bezier(0.215, 0.61, 0.355, 1)';
+      case 'inoutcubic':
+        return 'cubic-bezier(0.645, 0.045, 0.355, 1)';
+      default:
+        return 'linear';
+    }
+  }
+
   const controller: TransitionController = {
     async fade({ direction, color, durationMs }) {
       if (disposed) {
@@ -192,9 +225,15 @@ export function createTransitions(options: TransitionOptions): TransitionControl
       const ms = effective(crossfadeOptions?.durationMs ?? DEFAULT_BACKGROUND_MS);
       const incoming = side === 'a' ? backgrounds.b : backgrounds.a;
       const outgoing = side === null ? null : side === 'a' ? backgrounds.a : backgrounds.b;
+      currentBgTransform = {
+        x: crossfadeOptions?.transform?.x ?? 0,
+        y: crossfadeOptions?.transform?.y ?? 0,
+        xScale: crossfadeOptions?.transform?.xScale ?? 1,
+        yScale: crossfadeOptions?.transform?.yScale ?? 1,
+      };
       incoming.style.display = 'block';
       incoming.style.backgroundImage = quoteCssUrl(url);
-      incoming.style.transform = formatBgTransform(crossfadeOptions?.transform);
+      incoming.style.transform = formatBgTransform(currentBgTransform);
       incoming.style.transition = ms === 0 ? 'none' : `opacity ${ms}ms linear`;
       incoming.style.opacity = '1';
       if (outgoing !== null) {
@@ -204,14 +243,47 @@ export function createTransitions(options: TransitionOptions): TransitionControl
       side = side === 'a' ? 'b' : 'a';
       await delay(ms);
     },
+    async tweenBackground(tweenOptions) {
+      if (disposed || backgrounds === undefined) {
+        return;
+      }
+      const activeLayer = side === 'b' ? backgrounds.b : backgrounds.a;
+      const ms = effective(tweenOptions.durationMs);
+      const from = {
+        x: tweenOptions.xFrom ?? currentBgTransform.x,
+        y: tweenOptions.yFrom ?? currentBgTransform.y,
+        xScale: tweenOptions.xScaleFrom ?? currentBgTransform.xScale,
+        yScale: tweenOptions.yScaleFrom ?? currentBgTransform.yScale,
+      };
+      const to = {
+        x: tweenOptions.xTo ?? from.x,
+        y: tweenOptions.yTo ?? from.y,
+        xScale: tweenOptions.xScaleTo ?? from.xScale,
+        yScale: tweenOptions.yScaleTo ?? from.yScale,
+      };
+      currentBgTransform = to;
+      if (ms > 0) {
+        activeLayer.style.transition = 'none';
+        activeLayer.style.transform = formatBgTransform(from);
+        void activeLayer.offsetWidth;
+        activeLayer.style.transition = `transform ${ms}ms ${resolveCssEase(tweenOptions.ease)}`;
+        activeLayer.style.transform = formatBgTransform(to);
+        await delay(ms);
+      } else {
+        activeLayer.style.transition = 'none';
+        activeLayer.style.transform = formatBgTransform(to);
+      }
+    },
     async clearBackground(durationMs = 0) {
       if (disposed || backgrounds === undefined) {
         return;
       }
       const ms = effective(durationMs);
+      currentBgTransform = { x: 0, y: 0, xScale: 1, yScale: 1 };
       for (const layer of [backgrounds.a, backgrounds.b]) {
         layer.style.transition = ms === 0 ? 'none' : `opacity ${ms}ms linear`;
         layer.style.opacity = '0';
+        layer.style.removeProperty('transform');
       }
       await delay(ms);
     },

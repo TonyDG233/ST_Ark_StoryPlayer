@@ -23,13 +23,32 @@ export interface BlockerState {
   a: number;
 }
 
+export interface LayerTransformState {
+  x: number;
+  y: number;
+  xScale: number;
+  yScale: number;
+}
+
+export interface CameraEffectState {
+  grayscale: number;
+  inverse: number;
+  chaos: number;
+}
+
 export interface StageState {
   background: string | null;
+  backgroundTransform?: LayerTransformState;
   image: string | null;
+  imageTransform?: LayerTransformState;
   actors: (ActorState | null)[];
-  camera: { zoom: number; shake: { amplitude: number; durationMs: number } | null };
+  camera: {
+    zoom: number;
+    shake: { amplitude: number; durationMs: number } | null;
+    effect?: CameraEffectState;
+  };
   screen: { fade: 'none' | 'in' | 'out'; flash: number; blocker: BlockerState | null };
-  audio: { bgm: string | null; sfx: string[] };
+  audio: { bgm: string | null; bgmIntro?: string | null; bgmVolume?: number; sfx: string[] };
   lastText: { kind: 'say' | 'narrate'; speaker?: string; text: string } | null;
   dialogVisible: boolean;
 }
@@ -90,17 +109,69 @@ function applyOp(state: StageState, op: StageOp): void {
     case 'stage.background': {
       if (op.id === null) {
         state.background = null;
+        delete state.backgroundTransform;
       } else if (isNonEmptyString(op.id)) {
         state.background = op.id;
+        if (
+          op.x !== undefined ||
+          op.y !== undefined ||
+          op.xScale !== undefined ||
+          op.yScale !== undefined
+        ) {
+          state.backgroundTransform = {
+            x: op.x ?? 0,
+            y: op.y ?? 0,
+            xScale: op.xScale ?? 1,
+            yScale: op.yScale ?? 1,
+          };
+        } else {
+          delete state.backgroundTransform;
+        }
       }
+      return;
+    }
+    case 'stage.backgroundTween': {
+      const prev = state.backgroundTransform ?? { x: 0, y: 0, xScale: 1, yScale: 1 };
+      state.backgroundTransform = {
+        x: op.xTo ?? op.xFrom ?? prev.x,
+        y: op.yTo ?? op.yFrom ?? prev.y,
+        xScale: op.xScaleTo ?? op.xScaleFrom ?? prev.xScale,
+        yScale: op.yScaleTo ?? op.yScaleFrom ?? prev.yScale,
+      };
       return;
     }
     case 'stage.image': {
       if (op.id === null) {
         state.image = null;
+        delete state.imageTransform;
       } else if (isNonEmptyString(op.id)) {
         state.image = op.id;
+        if (
+          op.x !== undefined ||
+          op.y !== undefined ||
+          op.xScale !== undefined ||
+          op.yScale !== undefined
+        ) {
+          state.imageTransform = {
+            x: op.x ?? 0,
+            y: op.y ?? 0,
+            xScale: op.xScale ?? 1,
+            yScale: op.yScale ?? 1,
+          };
+        } else {
+          delete state.imageTransform;
+        }
       }
+      return;
+    }
+    case 'stage.imageTween': {
+      const prev = state.imageTransform ?? { x: 0, y: 0, xScale: 1, yScale: 1 };
+      state.imageTransform = {
+        x: op.xTo ?? op.xFrom ?? prev.x,
+        y: op.yTo ?? op.yFrom ?? prev.y,
+        xScale: op.xScaleTo ?? op.xScaleFrom ?? prev.xScale,
+        yScale: op.yScaleTo ?? op.yScaleFrom ?? prev.yScale,
+      };
       return;
     }
     case 'actor.enter': {
@@ -124,6 +195,33 @@ function applyOp(state: StageState, op: StageOp): void {
       }
       if (isNonEmptyString(op.expr)) {
         next.expr = op.expr;
+      }
+      state.actors[op.slot] = next;
+      return;
+    }
+    case 'actor.action': {
+      if (!isValidSlot(op.slot)) {
+        return;
+      }
+      if (op.action === 'exit') {
+        state.actors[op.slot] = null;
+        return;
+      }
+      const current = state.actors[op.slot];
+      if (current === null || current === undefined) {
+        return;
+      }
+      const next: ActorState = { ...current };
+      if (op.action === 'move') {
+        if (op.x !== undefined) {
+          next.x = op.x;
+        }
+        if (op.y !== undefined) {
+          next.y = op.y;
+        }
+      }
+      if (op.scale !== undefined) {
+        next.scale = op.scale;
       }
       state.actors[op.slot] = next;
       return;
@@ -167,6 +265,23 @@ function applyOp(state: StageState, op: StageOp): void {
       }
       return;
     }
+    case 'camera.effect': {
+      const prev = state.camera.effect ?? { grayscale: 0, inverse: 0, chaos: 0 };
+      const next: CameraEffectState = { ...prev };
+      if (op.effect === 'colorinverse') {
+        next.inverse = op.amount;
+      } else if (op.effect === 'grayscale') {
+        next.grayscale = op.keep === true ? op.amount : 0;
+      } else if (op.effect === 'chaos') {
+        next.chaos = op.keep === true ? op.amount : 0;
+      }
+      if (next.grayscale === 0 && next.inverse === 0 && next.chaos === 0) {
+        delete state.camera.effect;
+      } else {
+        state.camera.effect = next;
+      }
+      return;
+    }
     case 'screen.fade': {
       if (op.direction === 'in' || op.direction === 'out') {
         state.screen.fade = op.direction;
@@ -200,11 +315,20 @@ function applyOp(state: StageState, op: StageOp): void {
     case 'audio.bgm': {
       if (isNonEmptyString(op.key)) {
         state.audio.bgm = op.key;
+        state.audio.bgmIntro = op.intro ?? null;
+        if (op.volume !== undefined) {
+          state.audio.bgmVolume = op.volume;
+        }
       }
+      return;
+    }
+    case 'audio.bgmVolume': {
+      state.audio.bgmVolume = op.volume;
       return;
     }
     case 'audio.stopBgm': {
       state.audio.bgm = null;
+      delete state.audio.bgmIntro;
       return;
     }
     case 'audio.sfx': {
@@ -213,6 +337,9 @@ function applyOp(state: StageState, op: StageOp): void {
       }
       return;
     }
+    case 'audio.stopSfx':
+    case 'audio.sfxVolume':
+      return;
     case 'ui.dialog': {
       state.dialogVisible = op.visible;
       if (!op.visible) {
@@ -261,7 +388,11 @@ export type StageCorrectionPatch = {
 function cloneStageState(state: StageState): StageState {
   return {
     background: state.background,
+    ...(state.backgroundTransform === undefined
+      ? {}
+      : { backgroundTransform: { ...state.backgroundTransform } }),
     image: state.image,
+    ...(state.imageTransform === undefined ? {} : { imageTransform: { ...state.imageTransform } }),
     actors: state.actors.map((actor) => (actor === null ? null : { ...actor })),
     camera: {
       zoom: state.camera.zoom,
@@ -269,13 +400,19 @@ function cloneStageState(state: StageState): StageState {
         state.camera.shake === null
           ? null
           : { amplitude: state.camera.shake.amplitude, durationMs: state.camera.shake.durationMs },
+      ...(state.camera.effect === undefined ? {} : { effect: { ...state.camera.effect } }),
     },
     screen: {
       fade: state.screen.fade,
       flash: state.screen.flash,
       blocker: state.screen.blocker === null ? null : { ...state.screen.blocker },
     },
-    audio: { bgm: state.audio.bgm, sfx: [...state.audio.sfx] },
+    audio: {
+      bgm: state.audio.bgm,
+      ...(state.audio.bgmIntro === undefined ? {} : { bgmIntro: state.audio.bgmIntro }),
+      ...(state.audio.bgmVolume === undefined ? {} : { bgmVolume: state.audio.bgmVolume }),
+      sfx: [...state.audio.sfx],
+    },
     lastText: state.lastText === null ? null : { ...state.lastText },
     dialogVisible: state.dialogVisible,
   };

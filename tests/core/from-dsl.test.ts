@@ -258,14 +258,14 @@ describe('DSL_COMMAND_MAP', () => {
     }
   });
 
-  it('quality 分布：exact 21 / approx 4 / unsupported 26', () => {
+  it('quality 分布：exact 27 / approx 4 / unsupported 24', () => {
     const entries = Object.values(DSL_COMMAND_MAP);
     const count = (quality: string): number =>
       entries.filter((entry) => entry.quality === quality).length;
 
-    expect(count('exact')).toBe(21);
+    expect(count('exact')).toBe(27);
     expect(count('approx')).toBe(4);
-    expect(count('unsupported')).toBe(26);
+    expect(count('unsupported')).toBe(24);
   });
 
   it('approx 条目数与专门夹具的 approxCount 一致', () => {
@@ -504,6 +504,89 @@ describe('charslot / focus / 位置参数', () => {
       { op: 'flow.decision', options: ['甲', '乙'], values: ['1', '2'] },
       { op: 'flow.predicate', references: ['1', '2'] },
       { op: 'flow.predicate', references: null },
+    ]);
+  });
+
+  it('Batch 4.1 补间、动作、相机滤镜与音频音量/停声指令编译准确', () => {
+    const dsl = [
+      '[BackgroundTween(xFrom=0, xTo=40, xScaleFrom=1, xScaleTo=1.2, duration=0.5, ease="OutQuad", block=true)]',
+      '[ImageTween(yFrom=0, yTo=-20, yScaleFrom=1, yScaleTo=1.1, duration=0.4)]',
+      '[charslot(slot="l", name="char_a", afrom=0, ato=1, duration=0.3, action="shake", power=12)]',
+      '[charslot(slot="l", posfrom="0,0", posto="-80,10", duration=0.5)]',
+      '[CharacterAction(name="right", type="jump", power=20, times=2, fadetime=0.6, isblock=true)]',
+      '[CameraEffect(effect="Grayscale", amount=0.8, initamount=0, fadetime=0.4, keep=true, block=true)]',
+      '[MusicVolume(volume=0.35, fadetime=0.5)]',
+      '[StopSound(channel="rain", fadetime=0.25)]',
+      '[SoundVolume(channel="wind", volume=0.6, fadetime=0.3)]',
+    ].join('\n');
+
+    const result = compileFromDsl(dsl);
+    expect(result.warnings).toEqual([]);
+    expect(result.script.ops).toEqual([
+      {
+        op: 'stage.backgroundTween',
+        xFrom: 0,
+        xTo: 40,
+        xScaleFrom: 1,
+        xScaleTo: 1.2,
+        durationMs: 500,
+        ease: 'OutQuad',
+        block: true,
+      },
+      {
+        op: 'stage.imageTween',
+        yFrom: 0,
+        yTo: -20,
+        yScaleFrom: 1,
+        yScaleTo: 1.1,
+        durationMs: 400,
+      },
+      {
+        op: 'actor.enter',
+        slot: 0,
+        portraitId: 'char_a',
+        alphaFrom: 0,
+        alpha: 1,
+        fadeMs: 300,
+      },
+      {
+        op: 'actor.action',
+        slot: 0,
+        action: 'shake',
+        power: 12,
+        durationMs: 300,
+      },
+      {
+        op: 'actor.action',
+        slot: 0,
+        action: 'move',
+        fromX: 0,
+        fromY: 0,
+        x: -80,
+        y: 10,
+        durationMs: 500,
+      },
+      {
+        op: 'actor.action',
+        slot: 2,
+        action: 'jump',
+        power: 20,
+        times: 2,
+        durationMs: 600,
+        block: true,
+      },
+      {
+        op: 'camera.effect',
+        effect: 'grayscale',
+        amount: 0.8,
+        initAmount: 0,
+        durationMs: 400,
+        keep: true,
+        block: true,
+      },
+      { op: 'audio.bgmVolume', volume: 0.35, fadeMs: 500 },
+      { op: 'audio.stopSfx', channel: 'rain', fadeMs: 250 },
+      { op: 'audio.sfxVolume', channel: 'wind', volume: 0.6, fadeMs: 300 },
     ]);
   });
 });

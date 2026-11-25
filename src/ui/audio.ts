@@ -1,6 +1,11 @@
 /**
- * 音频控制：BGM 1 路 + SFX 2 路；跨域能力允许且注入 Web Audio 时走样本级播放，
- * 否则退回原生元素。自动播放被拒只记警告并静音，绝不向 UI 抛出异常。
+ * 真实 WebAudio 音频引擎（含原生 `<audio>` 降级）：
+ * - 对齐 PC 2.7.91 `AudioManager` / `AudioChannel` / `m_allSoundChannels` 语义：
+ *   1. BGM 支持 `intro → loop` 样本级定时无缝衔接（`introSource.start(t0)` 接 `loopSource.start(t0 + intro.duration)`）；
+ *   2. 跨曲目切换按 `crossfade`/`fadeMs` 线性交叉淡出旧曲、淡入新曲；同曲（`intro`+`loop` URL 一致）仅平滑调音量；
+ *   3. SFX 按命名 `channel` Map 并发混音（取消旧 `MAX_SFX=2` 硬限），支持 `loop` / `delayMs` / `stopSfx` / `setSfxChannelVolume`；
+ *   4. 用户设置主音量（`masterBgm` / `masterSfx` / `muted`）与脚本音量（`PlayMusic(volume)` / `MusicVolume`）独立乘算，互不覆写；
+ *   5. 自动播放受限时静默降级并记警告，用户首次手势调用 `unlock()` 自动恢复 `AudioContext`。
  */
 
 import type { Capability } from './asset-loader';
@@ -18,6 +23,15 @@ export interface PlayBgmOptions {
   introUrl?: string;
   loopUrl?: string;
   fadeMs?: number;
+  volume?: number;
+  delayMs?: number;
+}
+
+export interface PlaySfxOptions {
+  channel?: string;
+  volume?: number;
+  loop?: boolean;
+  delayMs?: number;
 }
 
 export interface AudioState {
@@ -26,10 +40,24 @@ export interface AudioState {
   muted: boolean;
 }
 
+export interface AudioDiagnostics {
+  readonly bgm: string | null;
+  readonly introUrl: string | null;
+  readonly loopUrl: string | null;
+  readonly scriptBgmVolume: number;
+  readonly masterBgm: number;
+  readonly masterSfx: number;
+  readonly muted: boolean;
+  readonly autoplayBlocked: boolean;
+  readonly sfxChannels: readonly string[];
+  readonly backend: 'webaudio' | 'native' | 'idle';
+}
+
 interface AudioParamLike {
   value: number;
   setValueAtTime(value: number, time: number): void;
   linearRampToValueAtTime(value: number, time: number): void;
+  cancelScheduledValues?(time: number): void;
 }
 
 interface GainNodeLike {
@@ -53,6 +81,8 @@ interface BufferSourceLike {
 interface WebAudioLike {
   readonly currentTime: number;
   readonly destination: unknown;
+  readonly state?: string;
+  resume?(): Promise<void>;
   decodeAudioData(data: ArrayBuffer): Promise<AudioBuffer>;
   createBufferSource(): BufferSourceLike;
   createGain(): GainNodeLike;
@@ -61,22 +91,28 @@ interface WebAudioLike {
 
 interface Playback {
   stop(fadeMs?: number): void;
-  setVolume(value: number): void;
+  setVolume(value: number, fadeMs?: number): void;
   onEnded(callback: () => void): void;
 }
 
 interface BgmEntry {
+  readonly introUrl: string | null;
+  readonly loopUrl: string;
   stop(fadeMs?: number): void;
-  setVolume(value: number): void;
+  setScriptVolume(value: number, fadeMs?: number): void;
+  syncMaster(): void;
 }
 
-interface SfxEntry {
+interface SfxChannelEntry {
+  readonly channel: string;
   readonly logicalId: string;
-  stop(): void;
-  setVolume(value: number): void;
+  scriptVolume: number;
+  stop(fadeMs?: number): void;
+  setScriptVolume(value: number, fadeMs?: number): void;
+  syncMaster(): void;
 }
 
-const MAX_SFX = 2;
+const INSTANT_THRESHOLD_MS = 10;
 const CROSSFADE_TAIL_MS = 200;
 
 function clamp01(value: number): number {
@@ -106,15 +142,21 @@ export class AudioController {
   private readonly elementFactory: () => HTMLAudioElement;
   private readonly timers = new Set<unknown>();
   private readonly warnings: string[] = [];
-  private readonly sfx: SfxEntry[] = [];
+  private readonly sfxChannels = new Map<string, SfxChannelEntry>();
+  private readonly bufferCache = new Map<string, Promise<AudioBuffer>>();
   private bgm: BgmEntry | null = null;
   private bgmLogicalId: string | null = null;
-  private bgmVolume = 1;
-  private sfxVolume = 1;
-  private muted = false;
+  private scriptBgmVolume = 1;
+  private masterBgmVolume = 1;
+  private masterSfxVolume = 1;
+  private userMuted = false;
+  private autoplayBlocked = false;
+  private backend: 'webaudio' | 'native' | 'idle' = 'idle';
   private disposed = false;
   private token = 0;
   private context: WebAudioLike | null | undefined = undefined;
+  private masterBgmGain: GainNodeLike | null = null;
+  private masterSfxGain: GainNodeLike | null = null;
 
   constructor(options: AudioControllerOptions = {}) {
     this.doc = options.doc ?? document;
@@ -124,32 +166,108 @@ export class AudioController {
     this.elementFactory = options.audioElementFactory ?? (() => this.doc.createElement('audio'));
   }
 
+  private effectiveMasterBgm(): number {
+    return this.userMuted ? 0 : this.masterBgmVolume;
+  }
+
+  private effectiveMasterSfx(): number {
+    return this.userMuted ? 0 : this.masterSfxVolume;
+  }
+
+  private syncAllMasterGains(): void {
+    if (this.masterBgmGain !== null) {
+      this.masterBgmGain.gain.value = this.effectiveMasterBgm();
+    }
+    if (this.masterSfxGain !== null) {
+      this.masterSfxGain.gain.value = this.effectiveMasterSfx();
+    }
+    this.bgm?.syncMaster();
+    for (const entry of this.sfxChannels.values()) {
+      entry.syncMaster();
+    }
+  }
+
+  unlock(): void {
+    if (this.disposed) {
+      return;
+    }
+    const ctx = this.ensureContext();
+    if (ctx !== null && ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      void ctx.resume().then(
+        () => {
+          this.autoplayBlocked = false;
+        },
+        () => undefined,
+      );
+    }
+  }
+
   playBgm(logicalId: string, url: string | null, options: PlayBgmOptions = {}): void {
     if (this.disposed) {
       return;
     }
-    this.token += 1;
-    const token = this.token;
-    this.detachBgm(0);
-    this.bgmLogicalId = logicalId;
-
-    const primary = options.loopUrl ?? options.introUrl ?? url;
+    const loopUrl = options.loopUrl ?? url;
+    const introUrl = options.introUrl ?? null;
+    const primary = loopUrl ?? introUrl;
     if (primary === null) {
+      this.token += 1;
+      this.detachBgm(0);
+      this.bgmLogicalId = logicalId;
       this.warn(`BGM 资源不可用，保持静音：${logicalId}`);
       return;
     }
 
-    if (this.capabilityFor(primary) === 'ok' && this.contextFactory !== undefined) {
-      void this.startWebBgm(primary, options, token).catch((error) => {
-        if (this.disposed || token !== this.token) {
-          return;
-        }
-        this.warn(`Web Audio BGM 失败，改用原生元素：${describeError(error)}`);
-        this.startNativeBgm(primary, options, token);
-      });
+    const nextScriptVol = options.volume !== undefined ? clamp01(options.volume) : 1;
+    const fadeMs = Math.max(0, options.fadeMs ?? 0);
+    const delayMs =
+      options.delayMs !== undefined && options.delayMs >= INSTANT_THRESHOLD_MS
+        ? options.delayMs
+        : 0;
+
+    // 原版 AssetMusicInfo.IsSameAudio：intro 与 loop URL 均一致时不重播，仅平滑调音量。
+    if (this.bgm !== null && this.bgm.introUrl === introUrl && this.bgm.loopUrl === primary) {
+      this.bgmLogicalId = logicalId;
+      this.scriptBgmVolume = nextScriptVol;
+      this.bgm.setScriptVolume(nextScriptVol, fadeMs);
       return;
     }
-    this.startNativeBgm(primary, options, token);
+
+    this.token += 1;
+    const token = this.token;
+    this.scriptBgmVolume = nextScriptVol;
+    this.detachBgm(fadeMs);
+    this.bgmLogicalId = logicalId;
+
+    const launch = (): void => {
+      if (this.disposed || token !== this.token) {
+        return;
+      }
+      if (this.canUseWebAudio(primary)) {
+        void this.startWebBgm(primary, introUrl, fadeMs, nextScriptVol, token).catch((error) => {
+          if (this.disposed || token !== this.token) {
+            return;
+          }
+          this.warn(`Web Audio BGM 失败，改用原生元素：${describeError(error)}`);
+          this.startNativeBgm(primary, introUrl, fadeMs, nextScriptVol, token);
+        });
+        return;
+      }
+      this.startNativeBgm(primary, introUrl, fadeMs, nextScriptVol, token);
+    };
+
+    if (delayMs > 0) {
+      this.schedule(launch, delayMs);
+    } else {
+      launch();
+    }
+  }
+
+  setScriptBgmVolume(volume: number, fadeMs = 0): void {
+    if (this.disposed) {
+      return;
+    }
+    this.scriptBgmVolume = clamp01(volume);
+    this.bgm?.setScriptVolume(this.scriptBgmVolume, fadeMs >= INSTANT_THRESHOLD_MS ? fadeMs : 0);
   }
 
   stopBgm(fadeMs = 0): void {
@@ -157,11 +275,11 @@ export class AudioController {
       return;
     }
     this.token += 1;
-    this.detachBgm(fadeMs);
+    this.detachBgm(fadeMs >= INSTANT_THRESHOLD_MS ? fadeMs : 0);
     this.bgmLogicalId = null;
   }
 
-  playSfx(logicalId: string, url: string | null): void {
+  playSfx(logicalId: string, url: string | null, options: PlaySfxOptions = {}): void {
     if (this.disposed) {
       return;
     }
@@ -169,44 +287,138 @@ export class AudioController {
       this.warn(`音效资源不可用，跳过：${logicalId}`);
       return;
     }
-    if (this.capabilityFor(url) === 'ok' && this.contextFactory !== undefined) {
-      void this.startWebSfx(url)
-        .then((playback) => {
-          if (this.disposed) {
-            playback.stop();
-            return;
-          }
-          this.adoptSfx(logicalId, playback);
-        })
-        .catch((error) => {
-          this.warn(`Web Audio 音效失败，改用原生元素：${describeError(error)}`);
-          if (!this.disposed) {
-            this.adoptSfx(logicalId, this.createNativeSfxPlayback(url));
-          }
-        });
+    const channel = options.channel ?? logicalId;
+    const scriptVol = options.volume !== undefined ? clamp01(options.volume) : 1;
+    const loop = options.loop === true;
+    const delayMs =
+      options.delayMs !== undefined && options.delayMs >= INSTANT_THRESHOLD_MS
+        ? options.delayMs
+        : 0;
+
+    // 同名声道重新播放先停旧声道，不同声道并发混音（m_allSoundChannels）。
+    const existing = this.sfxChannels.get(channel);
+    if (existing !== undefined) {
+      this.sfxChannels.delete(channel);
+      existing.stop(0);
+    }
+
+    const launch = (): void => {
+      if (this.disposed) {
+        return;
+      }
+      if (this.canUseWebAudio(url)) {
+        void this.startWebSfx(url, loop, scriptVol)
+          .then((playback) => {
+            if (this.disposed) {
+              playback.stop(0);
+              return;
+            }
+            this.adoptSfx(channel, logicalId, scriptVol, playback, true);
+          })
+          .catch((error) => {
+            this.warn(`Web Audio 音效失败，改用原生元素：${describeError(error)}`);
+            if (!this.disposed) {
+              this.adoptSfx(
+                channel,
+                logicalId,
+                scriptVol,
+                this.createNativeSfxPlayback(url, loop, scriptVol),
+                false,
+              );
+            }
+          });
+        return;
+      }
+      this.adoptSfx(
+        channel,
+        logicalId,
+        scriptVol,
+        this.createNativeSfxPlayback(url, loop, scriptVol),
+        false,
+      );
+    };
+
+    if (delayMs > 0) {
+      this.schedule(launch, delayMs);
+    } else {
+      launch();
+    }
+  }
+
+  stopSfx(channel?: string, fadeMs = 0): void {
+    if (this.disposed) {
       return;
     }
-    this.adoptSfx(logicalId, this.createNativeSfxPlayback(url));
+    const effectiveFade = fadeMs >= INSTANT_THRESHOLD_MS ? fadeMs : 0;
+    if (channel !== undefined) {
+      const entry = this.sfxChannels.get(channel);
+      if (entry !== undefined) {
+        this.sfxChannels.delete(channel);
+        entry.stop(effectiveFade);
+      }
+      return;
+    }
+    for (const [key, entry] of [...this.sfxChannels]) {
+      this.sfxChannels.delete(key);
+      entry.stop(effectiveFade);
+    }
+  }
+
+  setSfxChannelVolume(channel: string | undefined, volume: number, fadeMs = 0): void {
+    if (this.disposed) {
+      return;
+    }
+    const clamped = clamp01(volume);
+    const effectiveFade = fadeMs >= INSTANT_THRESHOLD_MS ? fadeMs : 0;
+    if (channel !== undefined) {
+      const entry = this.sfxChannels.get(channel);
+      if (entry !== undefined) {
+        entry.scriptVolume = clamped;
+        entry.setScriptVolume(clamped, effectiveFade);
+      }
+      return;
+    }
+    for (const entry of this.sfxChannels.values()) {
+      entry.scriptVolume = clamped;
+      entry.setScriptVolume(clamped, effectiveFade);
+    }
   }
 
   setVolume(kind: 'bgm' | 'sfx', volume: number): void {
     const value = clamp01(volume);
     if (kind === 'bgm') {
-      this.bgmVolume = value;
-      this.bgm?.setVolume(value);
-      return;
+      this.masterBgmVolume = value;
+    } else {
+      this.masterSfxVolume = value;
     }
-    this.sfxVolume = value;
-    for (const entry of this.sfx) {
-      entry.setVolume(value);
-    }
+    this.syncAllMasterGains();
+  }
+
+  setMuted(muted: boolean): void {
+    this.userMuted = muted;
+    this.syncAllMasterGains();
   }
 
   getState(): AudioState {
     return {
       bgm: this.bgmLogicalId,
-      sfx: this.sfx.map((entry) => entry.logicalId),
-      muted: this.muted,
+      sfx: Array.from(this.sfxChannels.values(), (entry) => entry.logicalId),
+      muted: this.userMuted || this.autoplayBlocked,
+    };
+  }
+
+  getDiagnostics(): AudioDiagnostics {
+    return {
+      bgm: this.bgmLogicalId,
+      introUrl: this.bgm?.introUrl ?? null,
+      loopUrl: this.bgm?.loopUrl ?? null,
+      scriptBgmVolume: this.scriptBgmVolume,
+      masterBgm: this.effectiveMasterBgm(),
+      masterSfx: this.effectiveMasterSfx(),
+      muted: this.userMuted || this.autoplayBlocked,
+      autoplayBlocked: this.autoplayBlocked,
+      sfxChannels: Array.from(this.sfxChannels.keys()),
+      backend: this.backend,
     };
   }
 
@@ -220,16 +432,19 @@ export class AudioController {
     }
     this.token += 1;
     this.detachBgm(0);
-    for (const entry of this.sfx) {
-      entry.stop();
+    for (const entry of this.sfxChannels.values()) {
+      entry.stop(0);
     }
-    this.sfx.length = 0;
+    this.sfxChannels.clear();
+    this.bufferCache.clear();
     for (const handle of this.timers) {
       this.clock.clearTimeout(handle);
     }
     this.timers.clear();
     const context = this.context;
     this.context = null;
+    this.masterBgmGain = null;
+    this.masterSfxGain = null;
     if (context !== null && context !== undefined && typeof context.close === 'function') {
       void context.close().catch(() => undefined);
     }
@@ -250,6 +465,24 @@ export class AudioController {
     } catch {
       return 'unknown';
     }
+  }
+
+  private canUseWebAudio(url: string): boolean {
+    if (this.capabilityFor(url) !== 'ok') {
+      return false;
+    }
+    if (this.contextFactory !== undefined) {
+      return true;
+    }
+    const view = this.doc.defaultView as
+      | (Window & {
+          AudioContext?: typeof AudioContext;
+          webkitAudioContext?: typeof AudioContext;
+        })
+      | null;
+    return (
+      typeof view?.AudioContext === 'function' || typeof view?.webkitAudioContext === 'function'
+    );
   }
 
   private schedule(callback: () => void, ms: number): void {
@@ -289,16 +522,16 @@ export class AudioController {
       if (isThenable(result)) {
         result.then(
           () => {
-            this.muted = false;
+            this.autoplayBlocked = false;
           },
           (error: unknown) => {
-            this.muted = true;
+            this.autoplayBlocked = true;
             this.warn(`自动播放受限，保持静音：${describeError(error)}`);
           },
         );
       }
     } catch (error) {
-      this.muted = true;
+      this.autoplayBlocked = true;
       this.warn(`自动播放受限，保持静音：${describeError(error)}`);
     }
   }
@@ -317,34 +550,44 @@ export class AudioController {
     this.bgm = entry;
   }
 
-  private startNativeBgm(primary: string, options: PlayBgmOptions, token: number): void {
-    const fadeMs = options.fadeMs ?? 0;
+  private startNativeBgm(
+    loopUrl: string,
+    introUrl: string | null,
+    fadeMs: number,
+    scriptVol: number,
+    token: number,
+  ): void {
+    this.backend = 'native';
     try {
-      if (options.introUrl !== undefined && options.loopUrl !== undefined) {
-        this.adoptBgm(token, this.createIntroPlayback(options.introUrl, options.loopUrl, fadeMs));
+      if (introUrl !== null) {
+        this.adoptBgm(token, this.createNativeIntroPlayback(introUrl, loopUrl, fadeMs, scriptVol));
         return;
       }
-      if (options.introUrl !== undefined && options.loopUrl === undefined) {
-        this.adoptBgm(token, this.createIntroPlayback(options.introUrl, primary, fadeMs));
-        return;
-      }
-      this.adoptBgm(token, this.createLoopPlayback(primary, fadeMs));
+      this.adoptBgm(token, this.createNativeLoopPlayback(loopUrl, fadeMs, scriptVol));
     } catch (error) {
       this.warn(`BGM 播放初始化失败：${describeError(error)}`);
     }
   }
 
-  private createLoopPlayback(url: string, fadeMs = 0): BgmEntry {
+  private createNativeLoopPlayback(
+    url: string,
+    fadeMs: number,
+    initialScriptVol: number,
+  ): BgmEntry {
     const element = this.elementFactory();
     element.preload = 'auto';
     element.loop = true;
     element.src = url;
-    element.volume = fadeMs > 0 ? 0 : this.bgmVolume;
+    let scriptVol = clamp01(initialScriptVol);
+    const targetVol = () => clamp01(scriptVol * this.effectiveMasterBgm());
+    element.volume = fadeMs > 0 ? 0 : targetVol();
     this.safePlay(element);
     if (fadeMs > 0) {
-      this.ramp(element, this.bgmVolume, fadeMs);
+      this.ramp(element, targetVol(), fadeMs);
     }
     return {
+      introUrl: null,
+      loopUrl: url,
       stop: (stopFadeMs = 0) => {
         if (stopFadeMs <= 0) {
           element.pause();
@@ -354,17 +597,28 @@ export class AudioController {
           element.pause();
         });
       },
-      setVolume: (value) => {
-        element.volume = clamp01(value);
+      setScriptVolume: (value, ms = 0) => {
+        scriptVol = clamp01(value);
+        this.ramp(element, targetVol(), ms);
+      },
+      syncMaster: () => {
+        element.volume = targetVol();
       },
     };
   }
 
-  private createIntroPlayback(introUrl: string, loopUrl: string, fadeMs = 0): BgmEntry {
+  private createNativeIntroPlayback(
+    introUrl: string,
+    loopUrl: string,
+    fadeMs: number,
+    initialScriptVol: number,
+  ): BgmEntry {
     const intro = this.elementFactory();
     intro.preload = 'auto';
     intro.src = introUrl;
-    intro.volume = fadeMs > 0 ? 0 : this.bgmVolume;
+    let scriptVol = clamp01(initialScriptVol);
+    const targetVol = () => clamp01(scriptVol * this.effectiveMasterBgm());
+    intro.volume = fadeMs > 0 ? 0 : targetVol();
 
     const loop = this.elementFactory();
     loop.preload = 'auto';
@@ -388,7 +642,7 @@ export class AudioController {
       }
       switched = true;
       this.safePlay(loop);
-      this.ramp(loop, this.bgmVolume, CROSSFADE_TAIL_MS);
+      this.ramp(loop, targetVol(), CROSSFADE_TAIL_MS);
       this.ramp(intro, 0, CROSSFADE_TAIL_MS, () => {
         intro.pause();
       });
@@ -397,10 +651,12 @@ export class AudioController {
     intro.addEventListener('timeupdate', onTimeUpdate);
     this.safePlay(intro);
     if (fadeMs > 0) {
-      this.ramp(intro, this.bgmVolume, fadeMs);
+      this.ramp(intro, targetVol(), fadeMs);
     }
 
     return {
+      introUrl,
+      loopUrl,
       stop: (stopFadeMs = 0) => {
         if (stopped) {
           return;
@@ -418,42 +674,51 @@ export class AudioController {
         this.ramp(intro, 0, stopFadeMs, finish);
         this.ramp(loop, 0, stopFadeMs);
       },
-      setVolume: (value) => {
-        const clamped = clamp01(value);
+      setScriptVolume: (value, ms = 0) => {
+        scriptVol = clamp01(value);
+        this.ramp(switched ? loop : intro, targetVol(), ms);
+      },
+      syncMaster: () => {
         if (!switched) {
-          intro.volume = clamped;
+          intro.volume = targetVol();
         } else {
-          loop.volume = clamped;
+          loop.volume = targetVol();
         }
       },
     };
   }
 
-  private createNativeSfxPlayback(url: string): Playback {
+  private createNativeSfxPlayback(url: string, loop: boolean, scriptVol: number): Playback {
     const element = this.elementFactory();
     element.preload = 'auto';
+    element.loop = loop;
     element.src = url;
-    element.volume = this.sfxVolume;
+    element.volume = clamp01(scriptVol * this.effectiveMasterSfx());
 
-    const stop = (): void => {
-      element.removeEventListener('ended', handleEnded);
-      element.pause();
-    };
+    const listeners: Array<() => void> = [];
     const handleEnded = (): void => {
       element.removeEventListener('ended', handleEnded);
-      listeners.forEach((callback) => {
+      for (const callback of listeners) {
         callback();
-      });
+      }
       listeners.length = 0;
     };
-    const listeners: Array<() => void> = [];
 
     this.safePlay(element);
 
     return {
-      stop,
-      setVolume: (value) => {
-        element.volume = clamp01(value);
+      stop: (fadeMs = 0) => {
+        element.removeEventListener('ended', handleEnded);
+        if (fadeMs <= 0) {
+          element.pause();
+          return;
+        }
+        this.ramp(element, 0, fadeMs, () => {
+          element.pause();
+        });
+      },
+      setVolume: (value, fadeMs = 0) => {
+        this.ramp(element, clamp01(value), fadeMs);
       },
       onEnded: (callback) => {
         listeners.push(callback);
@@ -462,72 +727,272 @@ export class AudioController {
     };
   }
 
-  private createWebPlayback(
-    context: WebAudioLike,
-    buffer: AudioBuffer,
-    loop: boolean,
-    volume: number,
-  ): Playback & { start(): void; fadeTo(value: number, ms: number): void } {
+  private ensureContext(): WebAudioLike | null {
+    if (this.context !== undefined) {
+      return this.context;
+    }
+    try {
+      let raw: AudioContext | null = null;
+      if (this.contextFactory !== undefined) {
+        raw = this.contextFactory();
+      } else {
+        const view = this.doc.defaultView as
+          | (Window & {
+              AudioContext?: typeof AudioContext;
+              webkitAudioContext?: typeof AudioContext;
+            })
+          | null;
+        const Ctor = view?.AudioContext ?? view?.webkitAudioContext;
+        if (typeof Ctor === 'function') {
+          raw = new Ctor();
+        }
+      }
+      if (raw === null) {
+        this.context = null;
+        return null;
+      }
+      const ctx = raw as unknown as WebAudioLike;
+      const bgmMaster = ctx.createGain();
+      bgmMaster.gain.value = this.effectiveMasterBgm();
+      bgmMaster.connect(ctx.destination);
+      const sfxMaster = ctx.createGain();
+      sfxMaster.gain.value = this.effectiveMasterSfx();
+      sfxMaster.connect(ctx.destination);
+      this.masterBgmGain = bgmMaster;
+      this.masterSfxGain = sfxMaster;
+      this.context = ctx;
+      return ctx;
+    } catch {
+      this.context = null;
+      return null;
+    }
+  }
+
+  private loadBuffer(url: string): Promise<AudioBuffer> {
+    const cached = this.bufferCache.get(url);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const promise = (async () => {
+      const context = this.ensureContext();
+      if (context === null) {
+        throw new Error('音频上下文不可用');
+      }
+      if (typeof fetch !== 'function') {
+        throw new Error('fetch 不可用');
+      }
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.arrayBuffer();
+      return await context.decodeAudioData(data);
+    })();
+    promise.catch(() => {
+      this.bufferCache.delete(url);
+    });
+    this.bufferCache.set(url, promise);
+    return promise;
+  }
+
+  private rampGain(context: WebAudioLike, gain: GainNodeLike, to: number, fadeMs: number): void {
+    const target = clamp01(to);
+    const now = context.currentTime;
+    gain.gain.cancelScheduledValues?.(now);
+    if (fadeMs <= 0) {
+      gain.gain.setValueAtTime(target, now);
+      gain.gain.value = target;
+      return;
+    }
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(target, now + fadeMs / 1000);
+  }
+
+  private async startWebBgm(
+    loopUrl: string,
+    introUrl: string | null,
+    fadeMs: number,
+    scriptVol: number,
+    token: number,
+  ): Promise<void> {
+    const context = this.ensureContext();
+    const masterOut = this.masterBgmGain;
+    if (context === null || masterOut === null) {
+      throw new Error('音频上下文不可用');
+    }
+    if (context.state === 'suspended' && typeof context.resume === 'function') {
+      void context.resume().catch(() => {
+        this.autoplayBlocked = true;
+      });
+    }
+
+    const [loopBuffer, introBuffer] = await Promise.all([
+      this.loadBuffer(loopUrl),
+      introUrl !== null ? this.loadBuffer(introUrl) : Promise.resolve(null),
+    ]);
+    if (this.disposed || token !== this.token) {
+      return;
+    }
+
+    this.backend = 'webaudio';
+    const trackGain = context.createGain();
+    const initialGain = fadeMs > 0 ? 0 : clamp01(scriptVol);
+    trackGain.gain.value = initialGain;
+    trackGain.connect(masterOut);
+
+    const startTime = context.currentTime;
+    const sources: BufferSourceLike[] = [];
+
+    if (introBuffer !== null) {
+      const introSource = context.createBufferSource();
+      introSource.buffer = introBuffer;
+      introSource.loop = false;
+      introSource.connect(trackGain);
+
+      const loopSource = context.createBufferSource();
+      loopSource.buffer = loopBuffer;
+      loopSource.loop = true;
+      loopSource.connect(trackGain);
+
+      // 样本级无缝衔接：loop 在 intro 精确结束时刻启动，零停顿间隙。
+      const introDuration = Number.isFinite(introBuffer.duration)
+        ? Math.max(0, introBuffer.duration)
+        : 0;
+      introSource.start(startTime);
+      loopSource.start(startTime + introDuration);
+      sources.push(introSource, loopSource);
+    } else {
+      const loopSource = context.createBufferSource();
+      loopSource.buffer = loopBuffer;
+      loopSource.loop = true;
+      loopSource.connect(trackGain);
+      loopSource.start(startTime);
+      sources.push(loopSource);
+    }
+
+    if (fadeMs > 0) {
+      this.rampGain(context, trackGain, scriptVol, fadeMs);
+    }
+
+    let stopped = false;
+    this.adoptBgm(token, {
+      introUrl,
+      loopUrl,
+      stop: (stopFadeMs = 0) => {
+        if (stopped) {
+          return;
+        }
+        stopped = true;
+        const now = context.currentTime;
+        const stopAt = stopFadeMs > 0 ? now + stopFadeMs / 1000 : now;
+        if (stopFadeMs > 0) {
+          this.rampGain(context, trackGain, 0, stopFadeMs);
+        }
+        for (const source of sources) {
+          try {
+            if (stopFadeMs > 0) {
+              source.stop(stopAt);
+            } else {
+              source.stop();
+            }
+          } catch {
+            // 源可能尚未启动或已结束，忽略。
+          }
+        }
+        const cleanup = (): void => {
+          for (const source of sources) {
+            try {
+              source.disconnect();
+            } catch {
+              // 忽略。
+            }
+          }
+          try {
+            trackGain.disconnect();
+          } catch {
+            // 忽略。
+          }
+        };
+        if (stopFadeMs > 0) {
+          this.schedule(cleanup, stopFadeMs + 50);
+        } else {
+          cleanup();
+        }
+      },
+      setScriptVolume: (value, ms = 0) => {
+        this.rampGain(context, trackGain, value, ms);
+      },
+      syncMaster: () => {
+        if (this.masterBgmGain !== null) {
+          this.masterBgmGain.gain.value = this.effectiveMasterBgm();
+        }
+      },
+    });
+  }
+
+  private async startWebSfx(url: string, loop: boolean, scriptVol: number): Promise<Playback> {
+    const context = this.ensureContext();
+    const masterOut = this.masterSfxGain;
+    if (context === null || masterOut === null) {
+      throw new Error('音频上下文不可用');
+    }
+    const buffer = await this.loadBuffer(url);
+    if (this.disposed) {
+      throw new Error('控制器已销毁');
+    }
+    this.backend = 'webaudio';
     const source = context.createBufferSource();
     source.buffer = buffer;
     source.loop = loop;
-    const gain = context.createGain();
-    gain.gain.value = clamp01(volume);
-    source.connect(gain);
-    gain.connect(context.destination);
+    const channelGain = context.createGain();
+    channelGain.gain.value = clamp01(scriptVol);
+    source.connect(channelGain);
+    channelGain.connect(masterOut);
 
-    let started = false;
     let stopped = false;
     let endedCallback: (() => void) | null = null;
     source.onended = () => {
-      endedCallback?.();
-    };
-
-    const stop = (fadeMs = 0): void => {
-      if (stopped) {
-        return;
-      }
-      stopped = true;
-      try {
-        if (fadeMs > 0) {
-          const now = context.currentTime;
-          gain.gain.setValueAtTime(gain.gain.value, now);
-          gain.gain.linearRampToValueAtTime(0, now + fadeMs / 1000);
-          source.stop(now + fadeMs / 1000);
-        } else {
-          source.stop();
-        }
-      } catch {
-        // 已停止或上下文关闭，忽略。
-      }
-      try {
-        source.disconnect();
-        gain.disconnect();
-      } catch {
-        // 节点可能已断开，忽略。
+      if (!stopped) {
+        endedCallback?.();
       }
     };
+    source.start(context.currentTime);
 
     return {
-      start() {
-        if (started || stopped) {
+      stop: (fadeMs = 0) => {
+        if (stopped) {
           return;
         }
-        started = true;
-        source.start();
-      },
-      stop,
-      setVolume: (value) => {
-        gain.gain.value = clamp01(value);
-      },
-      fadeTo: (value, ms) => {
-        if (ms <= 0) {
-          gain.gain.value = clamp01(value);
-          return;
-        }
+        stopped = true;
         const now = context.currentTime;
-        gain.gain.setValueAtTime(gain.gain.value, now);
-        gain.gain.linearRampToValueAtTime(clamp01(value), now + ms / 1000);
+        if (fadeMs > 0) {
+          this.rampGain(context, channelGain, 0, fadeMs);
+        }
+        try {
+          if (fadeMs > 0) {
+            source.stop(now + fadeMs / 1000);
+          } else {
+            source.stop();
+          }
+        } catch {
+          // 忽略。
+        }
+        const cleanup = (): void => {
+          try {
+            source.disconnect();
+            channelGain.disconnect();
+          } catch {
+            // 忽略。
+          }
+        };
+        if (fadeMs > 0) {
+          this.schedule(cleanup, fadeMs + 50);
+        } else {
+          cleanup();
+        }
+      },
+      setVolume: (value, fadeMs = 0) => {
+        this.rampGain(context, channelGain, value, fadeMs);
       },
       onEnded: (callback) => {
         endedCallback = callback;
@@ -535,150 +1000,46 @@ export class AudioController {
     };
   }
 
-  private ensureContext(): WebAudioLike | null {
-    if (this.context !== undefined) {
-      return this.context;
-    }
-    if (this.contextFactory === undefined) {
-      this.context = null;
-      return null;
-    }
-    try {
-      const context = this.contextFactory();
-      this.context = context === null ? null : (context as unknown as WebAudioLike);
-    } catch {
-      this.context = null;
-    }
-    return this.context;
-  }
-
-  private async loadBuffer(url: string): Promise<AudioBuffer> {
-    const context = this.ensureContext();
-    if (context === null) {
-      throw new Error('音频上下文不可用');
-    }
-    if (typeof fetch !== 'function') {
-      throw new Error('fetch 不可用');
-    }
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const data = await response.arrayBuffer();
-    return context.decodeAudioData(data);
-  }
-
-  private async startWebBgm(
-    primary: string,
-    options: PlayBgmOptions,
-    token: number,
-  ): Promise<void> {
-    const context = this.ensureContext();
-    if (context === null) {
-      throw new Error('音频上下文不可用');
-    }
-    const loopBuffer = await this.loadBuffer(primary);
-    const introBuffer =
-      options.introUrl !== undefined && options.loopUrl !== undefined
-        ? await this.loadBuffer(options.introUrl)
-        : null;
-    if (this.disposed || token !== this.token) {
-      return;
-    }
-
-    if (introBuffer !== null) {
-      const fadeMs = options.fadeMs ?? 0;
-      const loopPlayback = this.createWebPlayback(context, loopBuffer, true, 0);
-      const introPlayback = this.createWebPlayback(
-        context,
-        introBuffer,
-        false,
-        fadeMs > 0 ? 0 : this.bgmVolume,
-      );
-      introPlayback.onEnded(() => {
-        if (!this.disposed && token === this.token) {
-          loopPlayback.start();
-          loopPlayback.fadeTo(this.bgmVolume, CROSSFADE_TAIL_MS);
-        }
-      });
-      introPlayback.start();
-      if (fadeMs > 0) {
-        introPlayback.fadeTo(this.bgmVolume, fadeMs);
-      }
-      this.adoptBgm(token, {
-        stop: (stopFadeMs = 0) => {
-          introPlayback.stop(stopFadeMs);
-          loopPlayback.stop(stopFadeMs);
-        },
-        setVolume: (value) => {
-          loopPlayback.setVolume(value);
-        },
-      });
-      return;
-    }
-
-    const fadeMs = options.fadeMs ?? 0;
-    const playback = this.createWebPlayback(
-      context,
-      loopBuffer,
-      true,
-      fadeMs > 0 ? 0 : this.bgmVolume,
-    );
-    playback.start();
-    if (fadeMs > 0) {
-      playback.fadeTo(this.bgmVolume, fadeMs);
-    }
-    this.adoptBgm(token, {
-      stop: (stopFadeMs = 0) => {
-        playback.stop(stopFadeMs);
-      },
-      setVolume: (value) => {
-        playback.setVolume(value);
-      },
-    });
-  }
-
-  private async startWebSfx(url: string): Promise<Playback> {
-    const context = this.ensureContext();
-    if (context === null) {
-      throw new Error('音频上下文不可用');
-    }
-    const buffer = await this.loadBuffer(url);
+  private adoptSfx(
+    channel: string,
+    logicalId: string,
+    scriptVolume: number,
+    playback: Playback,
+    isWebAudio: boolean,
+  ): void {
     if (this.disposed) {
-      throw new Error('控制器已销毁');
-    }
-    const playback = this.createWebPlayback(context, buffer, false, this.sfxVolume);
-    playback.start();
-    return playback;
-  }
-
-  private adoptSfx(logicalId: string, playback: Playback): void {
-    if (this.disposed) {
-      playback.stop();
+      playback.stop(0);
       return;
     }
-    while (this.sfx.length >= MAX_SFX) {
-      const oldest = this.sfx.shift();
-      if (oldest !== undefined) {
-        oldest.stop();
-        this.warn(`音效并发超限，淘汰最旧：${oldest.logicalId}`);
-      }
+    const existing = this.sfxChannels.get(channel);
+    if (existing !== undefined) {
+      existing.stop(0);
     }
-    const entry: SfxEntry = {
+    const entry: SfxChannelEntry = {
+      channel,
       logicalId,
-      stop: () => {
-        playback.stop();
+      scriptVolume,
+      stop: (fadeMs = 0) => {
+        playback.stop(fadeMs);
       },
-      setVolume: (value) => {
-        playback.setVolume(value);
+      setScriptVolume: (value, fadeMs = 0) => {
+        entry.scriptVolume = clamp01(value);
+        playback.setVolume(
+          isWebAudio ? entry.scriptVolume : entry.scriptVolume * this.effectiveMasterSfx(),
+          fadeMs,
+        );
+      },
+      syncMaster: () => {
+        if (!isWebAudio) {
+          playback.setVolume(entry.scriptVolume * this.effectiveMasterSfx(), 0);
+        }
       },
     };
     playback.onEnded(() => {
-      const index = this.sfx.indexOf(entry);
-      if (index >= 0) {
-        this.sfx.splice(index, 1);
+      if (this.sfxChannels.get(channel) === entry) {
+        this.sfxChannels.delete(channel);
       }
     });
-    this.sfx.push(entry);
+    this.sfxChannels.set(channel, entry);
   }
 }

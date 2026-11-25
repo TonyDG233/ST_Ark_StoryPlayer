@@ -22,6 +22,20 @@ export interface ZoomOptions {
   durationMs: number;
 }
 
+export interface CameraEffectOptions {
+  effect: 'grayscale' | 'colorinverse' | 'chaos';
+  amount: number;
+  initAmount?: number;
+  durationMs: number;
+  keep?: boolean;
+}
+
+export interface CameraEffectSnapshot {
+  readonly grayscale: number;
+  readonly inverse: number;
+  readonly chaos: number;
+}
+
 export interface CameraOptions {
   doc?: Document;
   reducedMotion?: boolean;
@@ -31,6 +45,8 @@ export interface CameraOptions {
 export interface CameraController {
   shake(options: ShakeOptions): void;
   zoom(options: ZoomOptions): void;
+  setEffect(options: CameraEffectOptions): Promise<void>;
+  getEffect(): CameraEffectSnapshot;
   reset(): void;
   getTransform(): string;
   dispose(): void;
@@ -57,6 +73,11 @@ export function createCamera(host: HTMLElement, options: CameraOptions = {}): Ca
   let scale = 1;
   let offsetX = 0;
   let offsetY = 0;
+  let grayscale = 0;
+  let inverse = 0;
+  let chaos = 0;
+  let effectToken = 0;
+  let effectTimer: unknown = null;
   let disposed = false;
   let shakeStart = 0;
   let shakeDuration = 0;
@@ -68,6 +89,43 @@ export function createCamera(host: HTMLElement, options: CameraOptions = {}): Ca
   let frameHandle: unknown = null;
   let frameKind: 'none' | 'raf' | 'timer' = 'none';
   let zoomTimer: unknown = null;
+
+  function clamp01(value: number): number {
+    if (!Number.isFinite(value)) {
+      return 0;
+    }
+    return Math.min(1, Math.max(0, value));
+  }
+
+  function paintFilter(): void {
+    const parts: string[] = [];
+    if (grayscale > 0.001) {
+      parts.push(`grayscale(${grayscale.toFixed(3)})`);
+    }
+    if (inverse > 0.001) {
+      parts.push(`invert(${inverse.toFixed(3)})`);
+    }
+    if (chaos > 0.001) {
+      const contrast = 1 + 0.35 * chaos;
+      const saturate = 1 + 0.5 * chaos;
+      const hue = 25 * chaos;
+      parts.push(
+        `contrast(${contrast.toFixed(3)}) saturate(${saturate.toFixed(3)}) hue-rotate(${hue.toFixed(1)}deg)`,
+      );
+    }
+    if (parts.length === 0) {
+      host.style.removeProperty('filter');
+    } else {
+      host.style.filter = parts.join(' ');
+    }
+  }
+
+  function cancelEffectTimer(): void {
+    if (effectTimer !== null) {
+      clock.clearTimeout(effectTimer);
+      effectTimer = null;
+    }
+  }
 
   function transformValue(): string {
     return `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
@@ -183,15 +241,85 @@ export function createCamera(host: HTMLElement, options: CameraOptions = {}): Ca
       }
       paint();
     },
+    async setEffect(effectOptions) {
+      if (disposed) {
+        return;
+      }
+      const targetAmount = clamp01(effectOptions.amount);
+      if (effectOptions.effect === 'colorinverse') {
+        inverse = targetAmount;
+        paintFilter();
+        return;
+      }
+      effectToken += 1;
+      const token = effectToken;
+      cancelEffectTimer();
+
+      const currentValue = effectOptions.effect === 'grayscale' ? grayscale : chaos;
+      const from =
+        effectOptions.initAmount !== undefined && effectOptions.initAmount >= -1e-5
+          ? clamp01(effectOptions.initAmount)
+          : currentValue;
+      const ms = reduced ? 0 : Math.max(0, effectOptions.durationMs);
+      const writeValue = (val: number): void => {
+        if (effectOptions.effect === 'grayscale') {
+          grayscale = val;
+        } else {
+          chaos = val;
+        }
+        paintFilter();
+      };
+
+      if (ms <= 0) {
+        writeValue(effectOptions.keep === false ? 0 : targetAmount);
+        return;
+      }
+
+      writeValue(from);
+      const steps = Math.max(1, Math.ceil(ms / FRAME_MS));
+      await new Promise<void>((resolve) => {
+        let step = 0;
+        const tickEffect = (): void => {
+          effectTimer = null;
+          if (disposed || token !== effectToken) {
+            resolve();
+            return;
+          }
+          step += 1;
+          const t = Math.min(1, step / steps);
+          // 原版 AVGCameraEffect 使用 DOTween Ease.OutQuad。
+          const eased = 1 - (1 - t) * (1 - t);
+          writeValue(from + (targetAmount - from) * eased);
+          if (step < steps) {
+            effectTimer = clock.setTimeout(tickEffect, FRAME_MS);
+            return;
+          }
+          if (effectOptions.keep === false) {
+            writeValue(0);
+          }
+          resolve();
+        };
+        effectTimer = clock.setTimeout(tickEffect, FRAME_MS);
+      });
+    },
+    getEffect() {
+      return { grayscale, inverse, chaos };
+    },
     reset() {
       stopShake();
       scale = 1;
+      grayscale = 0;
+      inverse = 0;
+      chaos = 0;
+      effectToken += 1;
+      cancelEffectTimer();
       if (zoomTimer !== null) {
         clock.clearTimeout(zoomTimer);
         zoomTimer = null;
       }
       host.style.transition = 'none';
       host.style.removeProperty('transform');
+      host.style.removeProperty('filter');
     },
     getTransform() {
       return host.style.transform;
@@ -201,6 +329,8 @@ export function createCamera(host: HTMLElement, options: CameraOptions = {}): Ca
         return;
       }
       disposed = true;
+      effectToken += 1;
+      cancelEffectTimer();
       cancelFrame();
       if (zoomTimer !== null) {
         clock.clearTimeout(zoomTimer);
@@ -208,7 +338,11 @@ export function createCamera(host: HTMLElement, options: CameraOptions = {}): Ca
       }
       host.style.transition = 'none';
       host.style.removeProperty('transform');
+      host.style.removeProperty('filter');
       scale = 1;
+      grayscale = 0;
+      inverse = 0;
+      chaos = 0;
       offsetX = 0;
       offsetY = 0;
     },

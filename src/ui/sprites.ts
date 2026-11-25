@@ -9,6 +9,7 @@
 import type { PortraitLayoutPack, PortraitLayoutTable } from '../core/data/catalogs';
 import type { StageOp } from '../core/ir/schema';
 import type { AssetLoader } from './asset-loader';
+import { createTimerClock, type TimerClock } from './internal/clock';
 import {
   type ActorBoxGeometry,
   computeActorBox,
@@ -76,6 +77,7 @@ export interface SpriteLayerOptions {
   slotMemory?: boolean;
   /** 瞬时模式：跳过立绘滑入与淡入过渡。 */
   instant?: boolean;
+  clock?: TimerClock;
 }
 
 export interface SpriteApplyResult {
@@ -94,7 +96,7 @@ export interface SpriteSlotSnapshot {
 
 export interface SpriteLayer {
   readonly element: HTMLElement;
-  apply(ops: readonly StageOp[]): Promise<SpriteApplyResult>;
+  apply(ops: readonly StageOp[], options?: { instant?: boolean }): Promise<SpriteApplyResult>;
   focus(slots: readonly SlotIndex[], dimOthers?: boolean): void;
   clearAll(): void;
   getSlots(): readonly SpriteSlotSnapshot[];
@@ -181,7 +183,22 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   const meta: SpriteMeta = options.spriteMeta ?? {};
   const portraitLayouts = options.portraitLayouts;
   const slotMemory = options.slotMemory ?? false;
-  const instant = options.instant ?? false;
+  const defaultInstant = options.instant ?? false;
+  const clock = options.clock ?? createTimerClock(doc);
+  const activeTimers = new Set<unknown>();
+
+  function waitMs(ms: number): Promise<void> {
+    if (ms <= 0) {
+      return Promise.resolve();
+    }
+    return new Promise<void>((resolve) => {
+      const handle = clock.setTimeout(() => {
+        activeTimers.delete(handle);
+        resolve();
+      }, ms);
+      activeTimers.add(handle);
+    });
+  }
 
   const element = doc.createElement('div');
   element.className = 'ark-sp-sprites';
@@ -257,6 +274,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     state.element.replaceChildren();
     state.element.style.removeProperty('opacity');
     state.element.style.removeProperty('transition');
+    state.element.style.removeProperty('transform');
     state.element.classList.remove('ark-sp-active', 'ark-sp-focus', 'ark-sp-dim');
     state.focused = false;
     state.dimmed = false;
@@ -484,6 +502,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   async function enter(
     op: Extract<StageOp, { op: 'actor.enter' }>,
     warnings: string[],
+    instantMode: boolean,
   ): Promise<void> {
     const portraitId = op.portraitId;
     const idKey = portraitIdentity(portraitId);
@@ -539,13 +558,20 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     }
     state.token += 1;
 
-    const fadeMs = instant ? 0 : (op.fadeMs ?? 150);
-    if (!instant && (op.fromX !== undefined || op.fromY !== undefined) && fadeMs > 0) {
+    const fadeMs = instantMode ? 0 : (op.fadeMs ?? 150);
+    const hasPosTween = !instantMode && (op.fromX !== undefined || op.fromY !== undefined);
+    const hasAlphaFrom = !instantMode && op.alphaFrom !== undefined && fadeMs > 0;
+    if ((hasPosTween || hasAlphaFrom) && fadeMs > 0) {
       const endX = state.x;
       const endY = state.y;
-      state.x = op.fromX ?? endX;
-      state.y = op.fromY ?? endY;
+      if (hasPosTween) {
+        state.x = op.fromX ?? endX;
+        state.y = op.fromY ?? endY;
+      }
       state.element.style.transition = 'none';
+      if (hasAlphaFrom) {
+        state.element.style.opacity = String(op.alphaFrom);
+      }
       applyLayout(state);
       void state.element.offsetWidth;
       state.x = endX;
@@ -561,6 +587,145 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       state.element.style.opacity = String(op.alpha);
     } else {
       state.element.style.removeProperty('opacity');
+    }
+    if (!instantMode && op.block === true && fadeMs > 0) {
+      await waitMs(fadeMs);
+    }
+  }
+
+  async function runAction(
+    op: Extract<StageOp, { op: 'actor.action' }>,
+    warnings: string[],
+    instantMode: boolean,
+  ): Promise<void> {
+    const state = stateOf(op.slot);
+    if (state.portraitId === null) {
+      warnings.push(`角色动作跳过：槽位 ${op.slot} 当前无立绘`);
+      return;
+    }
+    const ms = instantMode ? 0 : Math.max(0, op.durationMs);
+    const token = state.token;
+
+    if (op.action === 'move' || op.action === 'zoom') {
+      const endX = op.x ?? state.x;
+      const endY = op.y ?? state.y;
+      const endScale = op.scale ?? state.scale;
+      if (ms > 0) {
+        if (op.fromX !== undefined) {
+          state.x = op.fromX;
+        }
+        if (op.fromY !== undefined) {
+          state.y = op.fromY;
+        }
+        state.element.style.transition = 'none';
+        if (op.alphaFrom !== undefined) {
+          state.element.style.opacity = String(op.alphaFrom);
+        }
+        applyLayout(state);
+        void state.element.offsetWidth;
+        state.x = endX;
+        state.y = endY;
+        state.scale = endScale;
+        state.element.style.transition = `left ${ms}ms cubic-bezier(0.215, 0.61, 0.355, 1), top ${ms}ms cubic-bezier(0.215, 0.61, 0.355, 1), width ${ms}ms cubic-bezier(0.215, 0.61, 0.355, 1), height ${ms}ms cubic-bezier(0.215, 0.61, 0.355, 1), opacity ${ms}ms linear, filter 180ms linear`;
+        applyLayout(state);
+        if (op.alphaTo !== undefined) {
+          state.element.style.opacity = String(op.alphaTo);
+        }
+        if (op.block === true) {
+          await waitMs(ms);
+        }
+      } else {
+        state.x = endX;
+        state.y = endY;
+        state.scale = endScale;
+        state.element.style.transition = 'none';
+        applyLayout(state);
+        if (op.alphaTo !== undefined) {
+          state.element.style.opacity = String(op.alphaTo);
+        }
+      }
+      return;
+    }
+
+    if (op.action === 'exit') {
+      if (ms <= 0) {
+        memory.delete(portraitIdentity(state.portraitId));
+        clearSlot(state);
+        return;
+      }
+      const deltaX =
+        op.x !== undefined
+          ? op.x - state.x
+          : op.direction === 'left'
+            ? -220
+            : op.direction === 'right'
+              ? 220
+              : 0;
+      const deltaY =
+        op.y !== undefined
+          ? op.y - state.y
+          : op.direction === 'down'
+            ? -180
+            : op.direction === 'up'
+              ? 180
+              : 0;
+      state.x += deltaX;
+      state.y += deltaY;
+      state.element.style.transition = `left ${ms}ms cubic-bezier(0.215, 0.61, 0.355, 1), top ${ms}ms cubic-bezier(0.215, 0.61, 0.355, 1), opacity ${ms}ms linear`;
+      applyLayout(state);
+      state.element.style.opacity = '0';
+      const finishExit = (): void => {
+        if (token === state.token && state.portraitId !== null) {
+          memory.delete(portraitIdentity(state.portraitId));
+          clearSlot(state);
+        }
+      };
+      if (op.block === true) {
+        await waitMs(ms);
+        finishExit();
+      } else {
+        void waitMs(ms).then(finishExit);
+      }
+      return;
+    }
+
+    if (ms <= 0) {
+      return;
+    }
+
+    // jump / shake：独立于 left/top，直接驱动单槽 transform 实现原版 _shakeContainer 动画。
+    const stepMs = 16;
+    const totalSteps = Math.max(1, Math.ceil(ms / stepMs));
+    const power = op.power ?? (op.action === 'jump' ? 28 : 16);
+    const times = Math.max(1, Math.round(op.times ?? (op.action === 'jump' ? 2 : 6)));
+    const animate = async (): Promise<void> => {
+      for (let step = 1; step <= totalSteps; step += 1) {
+        if (token !== state.token) {
+          return;
+        }
+        const progress = step / totalSteps;
+        if (op.action === 'jump') {
+          const cycle = (progress * times) % 1;
+          const arc = 4 * cycle * (1 - cycle);
+          const offsetX = (op.x ?? 0) * progress;
+          const offsetY = -(power * arc) - (op.y ?? 0) * progress;
+          state.element.style.transform = `translate3d(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0)`;
+        } else {
+          const decay = 1 - progress;
+          const angle = step * 2.399963229728653;
+          const dx = Math.cos(angle) * power * decay;
+          const dy = Math.sin(angle) * power * 0.5 * decay;
+          state.element.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        }
+        await waitMs(stepMs);
+      }
+      if (token === state.token) {
+        state.element.style.removeProperty('transform');
+      }
+    };
+    const running = animate();
+    if (op.block === true) {
+      await running;
     }
   }
 
@@ -588,6 +753,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
             ...(op.expr === undefined ? {} : { expr: op.expr }),
           },
           warnings,
+          defaultInstant,
         );
       }
     }
@@ -613,14 +779,17 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
 
   const layer: SpriteLayer = {
     element,
-    async apply(ops) {
+    async apply(ops, applyOptions) {
       const warnings: string[] = [];
+      const instantMode = applyOptions?.instant ?? defaultInstant;
       for (const op of ops) {
         try {
           if (op.op === 'actor.enter') {
-            await enter(op, warnings);
+            await enter(op, warnings, instantMode);
           } else if (op.op === 'actor.pose') {
             await pose(op, warnings);
+          } else if (op.op === 'actor.action') {
+            await runAction(op, warnings, instantMode);
           } else if (op.op === 'actor.exit') {
             const state = stateOf(op.slot);
             if (state.portraitId !== null) {
@@ -663,6 +832,10 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       }));
     },
     dispose() {
+      for (const handle of activeTimers) {
+        clock.clearTimeout(handle);
+      }
+      activeTimers.clear();
       for (const state of slots) {
         clearSlot(state);
       }

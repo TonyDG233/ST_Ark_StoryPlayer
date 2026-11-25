@@ -268,7 +268,12 @@ function getLayoutMetrics() {
     };
   });
   const cameraEl = frame.element.querySelector('.ark-sp-camera');
+  const skinEl = frame.element.querySelector('.ark-sp-skin');
   const captionEl = frame.element.querySelector('.ark-sp-caption');
+  const activeBg = Array.from(frame.element.querySelectorAll('.ark-sp-bg-a, .ark-sp-bg-b')).find(
+    (el) => Number.parseFloat(getComputedStyle(el).opacity || '0') > 0.5,
+  );
+  const cgImg = frame.element.querySelector('.ark-sp-cg-img');
   const hudBtns = Array.from(frame.element.querySelectorAll('.ark-sp-hud-btn')).map((btn) => ({
     icon: btn.dataset.icon,
     hasSvg: btn.querySelector('svg') !== null,
@@ -278,6 +283,11 @@ function getLayoutMetrics() {
     frame: { width: frameRect.width, height: frameRect.height },
     slots,
     cameraContainsCaption: Boolean(cameraEl && captionEl && cameraEl.contains(captionEl)),
+    cameraFilter: cameraEl ? getComputedStyle(cameraEl).filter : 'none',
+    skinFilter: skinEl ? getComputedStyle(skinEl).filter : 'none',
+    bgTransform: activeBg ? activeBg.style.transform : '',
+    cgTransform: cgImg ? cgImg.style.transform : '',
+    audio: controller ? controller.renderer.getAudio().getDiagnostics() : null,
     hudBtns,
     speaker: frame.element.querySelector('.ark-sp-speaker')?.textContent ?? '',
     text: frame.element.querySelector('.ark-sp-text')?.textContent ?? '',

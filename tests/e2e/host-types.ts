@@ -1,0 +1,76 @@
+export interface HostAudioDiagnostics {
+  bgm: string | null;
+  introUrl: string | null;
+  loopUrl: string | null;
+  scriptBgmVolume: number;
+  masterBgm: number;
+  masterSfx: number;
+  muted: boolean;
+  autoplayBlocked?: boolean;
+  sfxChannels: string[];
+  backend: string;
+}
+
+export interface HostMetrics {
+  frame: { width: number; height: number };
+  slots: Array<{
+    slot: number;
+    active: boolean;
+    focused: boolean;
+    dimmed: boolean;
+    zIndex: number;
+    filter: string;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    centerX: number;
+    mediaTag: string | null;
+    mediaClass: string | null;
+    mediaSrc: string | null;
+    canvasSize: { width: number; height: number } | null;
+  }>;
+  cameraContainsCaption: boolean;
+  cameraFilter: string;
+  skinFilter: string;
+  bgTransform: string;
+  cgTransform: string;
+  audio: HostAudioDiagnostics | null;
+  hudBtns: Array<{ icon?: string; hasSvg: boolean; rect: { width: number; height: number } }>;
+  speaker: string;
+  text: string;
+  progress: string;
+  snapshot: {
+    phase: string;
+    dialogueIndex: number;
+    totalDialogues: number;
+    auto: boolean;
+    hiddenUi: boolean;
+    overlay: string;
+    decisionOptions: string[] | null;
+  } | null;
+}
+
+export interface HostApi {
+  ready: Promise<void>;
+  loadPreset(
+    name: string,
+    options?: { instant?: boolean },
+  ): Promise<{ warnings: string[]; applied: number }>;
+  playDsl(
+    dsl: string,
+    label?: string,
+    options?: { instant?: boolean; maxOps?: number },
+  ): Promise<{ warnings: string[]; applied: number }>;
+  loadStory(
+    relPath: string,
+    options?: { instant?: boolean; maxOps?: number },
+  ): Promise<{ warnings: string[]; applied: number }>;
+  getLayoutMetrics(): HostMetrics;
+}
+
+declare global {
+  interface Window {
+    __ARK_LOCAL_HOST__?: HostApi;
+  }
+}

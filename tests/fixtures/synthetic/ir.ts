@@ -18,8 +18,12 @@ export function makeStageOp(name: StageOpName): StageOp {
   switch (name) {
     case 'stage.background':
       return { op: name, id: 'bg-synthetic-01', fadeMs: 200 };
+    case 'stage.backgroundTween':
+      return { op: name, xFrom: 0, xTo: 60, xScaleFrom: 1, xScaleTo: 1.1, durationMs: 400 };
     case 'stage.image':
       return { op: name, id: 'cg-synthetic-01', fadeMs: 200 };
+    case 'stage.imageTween':
+      return { op: name, yFrom: 0, yTo: -40, xScaleFrom: 1, xScaleTo: 1.15, durationMs: 400 };
     case 'actor.enter':
       return {
         op: name,
@@ -32,6 +36,8 @@ export function makeStageOp(name: StageOpName): StageOp {
       };
     case 'actor.pose':
       return { op: name, slot: 0, portraitId: 'char-a', expr: 'smile' };
+    case 'actor.action':
+      return { op: name, slot: 0, action: 'jump', power: 10, times: 2, durationMs: 500 };
     case 'actor.exit':
       return { op: name, slot: 1, fadeMs: 200 };
     case 'actor.focus':
@@ -40,6 +46,8 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, amplitude: 25, durationMs: 300 };
     case 'camera.zoom':
       return { op: name, scale: 1.5, durationMs: 400 };
+    case 'camera.effect':
+      return { op: name, effect: 'grayscale', amount: 1, durationMs: 400, keep: true };
     case 'screen.fade':
       return { op: name, direction: 'out', color: '#000000', durationMs: 250 };
     case 'screen.flash':
@@ -54,10 +62,16 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, variant: 'normal', visible: true };
     case 'audio.bgm':
       return { op: name, key: 'bgm-synthetic', fadeMs: 500 };
+    case 'audio.bgmVolume':
+      return { op: name, volume: 0.5, fadeMs: 300 };
     case 'audio.stopBgm':
       return { op: name, fadeMs: 300 };
     case 'audio.sfx':
       return { op: name, key: 'sfx-synthetic' };
+    case 'audio.stopSfx':
+      return { op: name, channel: 'sfx-synthetic', fadeMs: 200 };
+    case 'audio.sfxVolume':
+      return { op: name, channel: 'sfx-synthetic', volume: 0.6, fadeMs: 200 };
     case 'ctrl.delay':
       return { op: name, ms: 100 };
     case 'ctrl.block':
