@@ -5,9 +5,10 @@
 
 import { z } from 'zod';
 
-/** 17 条 IR 原语的 op 名，作为 schema 与夹具的单一来源。 */
+/** 演出 IR 原语 op 名，作为 schema 与夹具的单一来源。 */
 export const STAGE_OP_NAMES = [
   'stage.background',
+  'stage.image',
   'actor.enter',
   'actor.pose',
   'actor.exit',
@@ -16,6 +17,7 @@ export const STAGE_OP_NAMES = [
   'camera.zoom',
   'screen.fade',
   'screen.flash',
+  'screen.blocker',
   'text.say',
   'text.narrate',
   'ui.dialog',
@@ -24,6 +26,8 @@ export const STAGE_OP_NAMES = [
   'audio.sfx',
   'ctrl.delay',
   'ctrl.block',
+  'flow.decision',
+  'flow.predicate',
 ] as const;
 
 export type StageOpName = (typeof STAGE_OP_NAMES)[number];
@@ -35,14 +39,32 @@ const NonEmptyIdentifierSchema = z
   .string()
   .refine((value) => value.trim().length > 0, { message: '标识类字段不能为纯空白' });
 const NonNegativeNumberSchema = z.number().nonnegative();
+const UnitIntervalSchema = z.number().min(0).max(1);
 const SlotSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
 
 export const StageOpSchema = z.discriminatedUnion('op', [
   z
     .object({
       op: z.literal('stage.background'),
-      id: NonEmptyIdentifierSchema,
+      id: NonEmptyIdentifierSchema.nullable(),
       fadeMs: NonNegativeNumberSchema.optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      xScale: z.number().gt(0).lte(10).optional(),
+      yScale: z.number().gt(0).lte(10).optional(),
+      block: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('stage.image'),
+      id: NonEmptyIdentifierSchema.nullable(),
+      fadeMs: NonNegativeNumberSchema.optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      xScale: z.number().gt(0).lte(10).optional(),
+      yScale: z.number().gt(0).lte(10).optional(),
+      block: z.boolean().optional(),
     })
     .strict(),
   z
@@ -53,7 +75,12 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       expr: NonEmptyIdentifierSchema.optional(),
       x: z.number().optional(),
       y: z.number().optional(),
+      fromX: z.number().optional(),
+      fromY: z.number().optional(),
       scale: z.number().gt(0).lte(10).optional(),
+      alpha: UnitIntervalSchema.optional(),
+      fadeMs: NonNegativeNumberSchema.optional(),
+      block: z.boolean().optional(),
     })
     .strict(),
   z
@@ -76,6 +103,7 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       op: z.literal('actor.focus'),
       slots: z.array(SlotSchema),
       dimOthers: z.boolean().optional(),
+      durationMs: NonNegativeNumberSchema.optional(),
     })
     .strict(),
   z
@@ -83,6 +111,13 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       op: z.literal('camera.shake'),
       amplitude: z.number().min(0).max(100),
       durationMs: NonNegativeNumberSchema,
+      xStrength: z.number().optional(),
+      yStrength: z.number().optional(),
+      vibrato: NonNegativeNumberSchema.optional(),
+      randomness: NonNegativeNumberSchema.optional(),
+      fadeOut: z.boolean().optional(),
+      block: z.boolean().optional(),
+      stop: z.boolean().optional(),
     })
     .strict(),
   z
@@ -105,6 +140,21 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       op: z.literal('screen.flash'),
       color: NonEmptyIdentifierSchema,
       durationMs: NonNegativeNumberSchema,
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('screen.blocker'),
+      r: UnitIntervalSchema,
+      g: UnitIntervalSchema,
+      b: UnitIntervalSchema,
+      a: UnitIntervalSchema,
+      rFrom: UnitIntervalSchema.optional(),
+      gFrom: UnitIntervalSchema.optional(),
+      bFrom: UnitIntervalSchema.optional(),
+      aFrom: UnitIntervalSchema.optional(),
+      durationMs: NonNegativeNumberSchema,
+      block: z.boolean().optional(),
     })
     .strict(),
   z
@@ -133,6 +183,9 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       op: z.literal('audio.bgm'),
       key: NonEmptyIdentifierSchema,
       fadeMs: NonNegativeNumberSchema.optional(),
+      intro: NonEmptyIdentifierSchema.optional(),
+      volume: UnitIntervalSchema.optional(),
+      delayMs: NonNegativeNumberSchema.optional(),
     })
     .strict(),
   z
@@ -145,6 +198,10 @@ export const StageOpSchema = z.discriminatedUnion('op', [
     .object({
       op: z.literal('audio.sfx'),
       key: NonEmptyIdentifierSchema,
+      channel: NonEmptyIdentifierSchema.optional(),
+      volume: UnitIntervalSchema.optional(),
+      loop: z.boolean().optional(),
+      delayMs: NonNegativeNumberSchema.optional(),
     })
     .strict(),
   z
@@ -158,6 +215,19 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       op: z.literal('ctrl.block'),
       until: z.enum(['click', 'timer']),
       ms: NonNegativeNumberSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('flow.decision'),
+      options: z.array(NonEmptyStringSchema).min(1),
+      values: z.array(NonEmptyStringSchema).min(1),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('flow.predicate'),
+      references: z.array(NonEmptyStringSchema).nullable(),
     })
     .strict(),
 ]);

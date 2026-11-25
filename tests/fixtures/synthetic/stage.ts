@@ -29,6 +29,7 @@ export function makeActorState(overrides: Partial<ActorState> = {}): ActorState 
 export function makeStageState(): StageState {
   return {
     background: 'bg-a',
+    image: null,
     actors: [
       makeActorState({ slot: 0 }),
       null,
@@ -36,9 +37,10 @@ export function makeStageState(): StageState {
       null,
     ],
     camera: { zoom: 1.25, shake: { amplitude: 10, durationMs: 100 } },
-    screen: { fade: 'out', flash: 0 },
+    screen: { fade: 'out', flash: 0, blocker: null },
     audio: { bgm: 'bgm-a', sfx: ['sfx-a'] },
     lastText: { kind: 'say', speaker: '角色A', text: '占位对白。' },
+    dialogVisible: true,
   };
 }
 

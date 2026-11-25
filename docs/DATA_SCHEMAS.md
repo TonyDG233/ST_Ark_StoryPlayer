@@ -144,8 +144,8 @@
 
 ### 3.4 几何与换脸口径
 
-- 舞台坐标使用 720 单位：`width=size.x`、`height=size.y`、`left=pos.x-size.x/2`、`top=720-pos.y-size.y/2`。
-- `left` 是**相对槽位中心**的偏移；槽位中心按视口 50%±24% 计算（1280 → 332.8 / 640 / 947.2，间距 307.2），不是每个角色写死同一缩放。
+- 舞台坐标使用 720 单位：`width=size.x`、`height=size.y`、`left=pos.x-size.x/2`、`top=720-pos.y-size.y/2`；脚本位移偏移 `dy` 与 Unity 一致采用 **Y 向上**（`top = stageH - height/2 - pos.y - dy`）。
+- `left` 是**相对槽位中心**的偏移；按客户端 `global-metadata.dat`（`CharacterPanel.LEFT_CHAR_HORIZONAL_DELTA = 200.0`）与 PC 2.7.91 `AVGCharacterSlot` 二进制实测，槽位中心采用参数化 **`stageCenterX ± slotDelta`**（1280 基准下 `640 ± 200` → **`440 / 640 / 840`**，即 `50%±15.625%`，左右间距 400px），单人/双人/三人共用同一基准，三人场景由剧本 `posfrom`/`posto` 显式外扩；默认固定叠放序自底向上为 **`m → l → r`**（`focus` 仅改亮度至 `0.5`，不改叠放序）。
 - `face` 是**基体贴图自身像素坐标**，左上原点、y 向下，1:1 写入，不做 1024 容器换算；格式 `[x0,y0,x1,y1]`，`x1=x0+w`、`y1=y0+h`。
 - `face` 只挂在每个 group 的基体上；`1$1` 等表情贴片一律 `face:null`。
 - `bbox`/`bboxNorm` **仅作诊断**，不参与渲染定位；缺 `pos/size` 时才用 `bbox×layoutScaleK` 兜底。

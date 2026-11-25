@@ -36,10 +36,12 @@ describe('createAvgSkin', () => {
     for (const button of icons) {
       expect(button.type).toBe('button');
       expect(button.getAttribute('aria-label')?.length).toBeGreaterThan(0);
+      expect(button.querySelector('svg')).not.toBeNull();
     }
     expect(skin.element.querySelector('.ark-sp-prev')?.textContent).toBe('上一句');
-    expect(skin.element.querySelector('.ark-sp-auto')?.textContent).toBe('自动');
-    expect(skin.element.querySelector('.ark-sp-skip')?.textContent).toBe('跳过');
+    expect(skin.element.querySelector('.ark-sp-auto')?.textContent).toBe('自动 OFF');
+    expect(skin.element.querySelector('.ark-sp-skip')?.textContent).toContain('跳过');
+    expect(skin.element.querySelector('.ark-sp-skip svg')).not.toBeNull();
     expect(skin.element.querySelector('.ark-sp-advance')).not.toBeNull();
   });
 

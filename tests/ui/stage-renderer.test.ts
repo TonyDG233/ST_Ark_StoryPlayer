@@ -64,7 +64,7 @@ describe('StageRenderer', () => {
     renderer.dispose();
   });
 
-  it('portraitLayouts 注入：立绘槽位使用 50%±24% 真实 size/pos 内联定位', async () => {
+  it('portraitLayouts 注入：立绘槽位使用二进制真源 640±200（440/640/840）定位，且相机层不包裹对白与遮罩', async () => {
     const portraitLayouts: PortraitLayoutTable = {
       hero: {
         bodySprite: 'hero',
@@ -108,13 +108,22 @@ describe('StageRenderer', () => {
     });
 
     const slot = renderer.root.querySelector('[data-slot="2"]') as HTMLElement | null;
-    // r 槽中心 947.2，宽 1090 -> left = 947.2 - 545 = 402.2
-    expect(Number.parseFloat(slot?.style.left ?? '0')).toBeCloseTo(402.2, 4);
+    // r 槽中心 840（640+200），宽 1090 -> left = 840 - 545 = 295
+    expect(Number.parseFloat(slot?.style.left ?? '0')).toBeCloseTo(295, 4);
     expect(slot?.style.top).toBe('-28px');
     expect(slot?.style.width).toBe('1090px');
     expect(slot?.style.height).toBe('1090px');
     expect(slot?.style.zIndex).toBe('3');
     expect(slot?.querySelector('img')).not.toBeNull();
+
+    const cameraEl = renderer.root.querySelector('.ark-sp-camera');
+    const dialogEl = renderer.root.querySelector('.ark-sp-dialog');
+    const overlayEl = renderer.root.querySelector('.ark-sp-overlay');
+    const vignetteEl = renderer.root.querySelector('.ark-sp-vignette');
+    expect(cameraEl?.contains(slot)).toBe(true);
+    expect(cameraEl?.contains(dialogEl)).toBe(false);
+    expect(cameraEl?.contains(overlayEl)).toBe(false);
+    expect(cameraEl?.contains(vignetteEl)).toBe(false);
     renderer.dispose();
   });
 

@@ -29,11 +29,13 @@ describe('INITIAL_STAGE_STATE', () => {
   it('四个空槽位与零值初始态', () => {
     expect(INITIAL_STAGE_STATE).toEqual({
       background: null,
+      image: null,
       actors: [null, null, null, null],
       camera: { zoom: 1, shake: null },
-      screen: { fade: 'none', flash: 0 },
+      screen: { fade: 'none', flash: 0, blocker: null },
       audio: { bgm: null, sfx: [] },
       lastText: null,
+      dialogVisible: false,
     });
   });
 });

@@ -47,7 +47,7 @@ describe('mountStage (happy-dom)', () => {
     expect(skin?.querySelector('.ark-sp-caption')).not.toBeNull();
     expect(skin?.querySelectorAll('.ark-sp-hud-btn')).toHaveLength(3);
     expect(skin?.querySelector('.ark-sp-prev')?.textContent).toBe('上一句');
-    expect(skin?.querySelector('.ark-sp-auto')?.textContent).toBe('自动');
+    expect(skin?.querySelector('.ark-sp-auto')?.textContent).toBe('自动 OFF');
     expect(skin?.querySelector('.ark-sp-skip')?.textContent).toBe('跳过');
 
     const again = mountStage(doc);

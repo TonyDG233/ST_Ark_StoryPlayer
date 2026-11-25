@@ -70,25 +70,24 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - [x] `2929d5f` M4 离线索引、校对台、真实素材演练台（阿米娅/切尔诺伯格案例）。
 - [x] `e8223be` 数据 checkpoint：8 张正式表供 UI 只读消费。
 - [x] 正式皮肤/挂载壳已落 `src/ui/` 与 `src/app/mount.ts`（`ccdd30b` 文档对齐）。
+- [x] `c5d7653` **阶段①底座闭环**：8 表契约（`catalogs.ts`）、13 核心情绪、v2 `portrait_layouts`、极薄本地预览与 RGB+`[alpha]` 代理、Playwright + `agent-browser` 闭环。
 
 ### 3.2 进行中
 
-- [x] **阶段①底座闭环（未 commit）**：统一 `data/generated/` 全 8 表契约（`src/core/data/catalogs.ts`）、共享情绪契约升级 8→13 核心情绪（`DATA_SCHEMAS.md` §13.1 + 确定性回退）、`src/ui` 迁移至 `portrait_layouts` v2（整身/`face-rect` 局部换脸分流 + 尺寸防线 + 50%±24% 槽位）、原地替换 `scripts/playground/` 为直载 `dist/` + RGB+`[alpha]` 实时透明代理 + 真实剧本只读入口、落地 `@playwright/test@1.60.0`（复用本机 `chromium-1223`）与 `agent-browser` 双真机实拍闭环。
-- [ ] **阶段②**：盘点 `1_stories` 全部真实演出指令清单并逐条核验现有 `src/core` / `src/app` / `src/ui` 后端真实可用度。
-- [ ] **阶段③**：参考 Ranana 画布（`reference/unpacked/target_card/scripts/1-3733b462-11fa-431d-af6f-47aac6b194c3.js`，先出视觉规划）与顺承 0.3.9 UI 功能集，修复 M5a-1 HUD/交互破损并做真机截图与人工验收。
-- [ ] **阶段④**：分批实现剩余剧本指令与本地解包级动效还原。
+- [x] **阶段②全指令盘点与客户端真源审计（已落仓、待随阶段③提交）**：5,614 份真实剧本 60 条 AVG 指令频次分层、PC 2.7.91 客户端二进制坐标/叠放/曲线实测与现有 `src/` 核验已脱敏归档至 `docs/research/avg_commands_and_runtime_audit.md`；跨会话知识落仓与真源优先级已写入 `AGENTS.md`。
+- [x] **阶段③正式画布、高频指令与交互闭环（待人工预览验收与提交）**：对齐真源 `440/640/840`（`640±200`）+ `m→l→r` 固定叠放 + Unity Y-up `-dy` + 相机内外分层；补齐 `Image`/`Blocker`/`Decision`/`Predicate`/时间秒转毫秒/无 `name` 不清场；新增交互播放控制器 `src/app/player-controller.ts`（自动 OFF 铁律、自动 3 档、跳过遇未选 Decision 停靠/终态收尾、上一句 & LOG 回跳、纯画面隐藏、本地偏好）；重构极简顶栏 SVG HUD、全画布暗角渐变、深炭黑 + `#ffcf28` 抽屉、在线 `Noto Sans SC` + 本地 `SourceHanSansCN-Medium.otf` 字体方案；规范落盘 `docs/specs/ui_canvas_and_hud_spec.md`。
+- [ ] **阶段④**：分批实现剩余剧本指令（`BackgroundTween` / `ImageTween` / `Sticker` / `Subtitle` / `CameraEffect` / `Curtain` / `Vertical` 等）与本地解包级动效还原。
 
 ### 3.3 阻塞 / 风险
 
-- **M5a-1 HUD 与交互破损**：左侧三图标隐形/共用回调、自动 OFF 误推进、跳过重置等留待阶段③随 Ranana/0.3.9 UI 统一返工（三人 50%±24% 槽位与本地 RGB+`[alpha]` 透明合成已在阶段①落地）。
 - **表情数据未冻结**：`face_emotions.json` pending，渲染侧已在 `catalogs.ts` 预留 v3 可选契约与优雅降级。
 - **背景语义缺口**：69 条背景 missing、100 条仅在线；地点词映射留到 M6。
 
 ### 3.4 下一步勾选清单
 
-- [x] 阶段①：对齐 §12 数据契约 + 13 情绪 + 极薄本地预览服务（直载 `dist/` + `[alpha]` 实时合成）+ Playwright CLI 真机实拍。
-- [ ] 阶段②：盘点真实剧本全指令清单，逐条核验现有后端可用度。
-- [ ] 阶段③：Ranana 画布视觉规划 + 0.3.9 基础 UI + M5a-1 HUD/交互修复与人工验收。
+- [x] 阶段①：对齐 §12 数据契约 + 13 情绪 + 极薄本地预览服务（直载 `dist/` + `[alpha]` 实时合成）+ Playwright CLI 真机实拍（`c5d7653`）。
+- [x] 阶段②：盘点真实剧本全指令清单，逐条核验现有后端可用度（`docs/research/avg_commands_and_runtime_audit.md`）。
+- [x] 阶段③：Ranana 极简画布 + 0.3.9 核心交互 + 真源坐标/分层 + M5a-1 全量修复与真图验收（待人工 `pnpm preview` 终审）。
 - [ ] 阶段④：剩余剧本指令与解包动效；随后推进 M5 酒馆装配 / M6 目标卡适配 / M7 在线按需。
 
 ## 4. 里程碑对照
@@ -151,4 +150,10 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
   - **UI 迁移 `portrait_layouts` v2**：`src/ui/stage-layout.ts` 槽位中心对齐 50%±24%（`332.8 / 640 / 947.2`），`resolvePortraitRenderPlan` 严格分流 `whole` vs `face-patch` 并加 `rawWidth > 512 || rawWidth >= baseRawWidth * 0.75` 整身防线；`src/ui/sprites.ts` 剥离解包期 `T_*`/luminance mask hack、统一 `<img>` 与 `<canvas>` 盒模型样式；`src/ui/asset-loader.ts` 补 `img.decode()`、`src/ui/stage-renderer.ts` 补 `data-no-motion` 修复瞬时态半透明闪屏；`scripts/build.mjs` IIFE 暴露 `ArkStoryPlayer` 全局命名空间。
   - **极薄本地预览与 `[alpha]` 实时合成代理**：原地替换 `scripts/playground/`（移除 `synthetic.ts`/`real-case.mjs`/`main.ts`/`styles.css` 与 `reference/tagging_tasks/` 依赖），新增 `png-alpha.mjs`（支持 `colorType 0/2/4/6`、拒绝 `colorType=3`）、`server.mjs`（直载 `dist/` + 正式索引映射 + 原名/`$`→`_`/`T_` 大小写不敏感匹配 + `1_stories` 只读列表/读取）、`index.html`/`host.mjs`/`preview.mjs`。
   - **Playwright CLI 与实拍闭环**：以 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` 安装 `@playwright/test@1.60.0`（精确对齐本机 `chromium-1223` + `chromium_headless_shell-1223`，保留 `1247` 给 `agent-browser`、未新增/删除任何内核）；新增 `playwright.config.ts`、`scripts/e2e/run-playwright.mjs`、`tests/e2e/stage1-smoke.spec.ts`；截图落 `reference/e2e_snapshots/stage1-{solo,multi,face-patch,agent-browser-multi}.png`（gitignored）。
-  - **门禁与验收**：`pnpm check` exit 0（Biome 127 files + tsc + guard ok）；`pnpm test` 36 文件 / 471 用例全绿（含 8 张真实 `data/generated/*.json` 全量回归与 `png-alpha` 单测）；`pnpm build` verify ok；`pnpm e2e` 1 passed；`agent-browser` 交叉实拍通过；未 commit。
+  - **门禁与验收**：`pnpm check` exit 0（Biome 127 files + tsc + guard ok）；`pnpm test` 36 文件 / 471 用例全绿（含 8 张真实 `data/generated/*.json` 全量回归与 `png-alpha` 单测）；`pnpm build` verify ok；`pnpm e2e` 1 passed；`agent-browser` 交叉实拍通过；已精确提交为 `c5d7653`。
+- 2026-11-26（UI 主线阶段②+③ Worker，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，未 commit、未触碰旁路 §2/`reference/tagging_tasks/`/`data/overrides/`/`scripts/python/tagging/`）：
+  - **知识持久化与规范定稿**：新增 `docs/research/avg_commands_and_runtime_audit.md`（5,614 份真实剧本 60 条 AVG 指令频次分层 + 客户端二进制 2.7.91 真源坐标/叠放/曲线实测 + `src/` 核验）与 `docs/specs/ui_canvas_and_hud_spec.md`（极简单顶栏、跳过遇 Decision 停靠、深炭黑 + `#ffcf28` 抽屉、在线 `Noto Sans SC` + 本地 `SourceHanSansCN-Medium.otf` 字体方案、非侵入准确边界）；同步更新 `AGENTS.md` 与 `docs/DATA_SCHEMAS.md` §3.4（修正为 `640±200` → `440/640/840` + `m→l→r` + Y-up `-dy`）。
+  - **Step 3.2 真源坐标与相机内外分层**：`src/ui/stage-layout.ts` 参数化 `stageCenterX ± slotDelta`（`440/640/840`，400px 间距）与 Unity Y-up `-dy`；`src/ui/sprites.ts` 锁定 `m(1)<l(2)<r(3)<c(4)` 叠放序与 `brightness(0.5)` 聚焦压暗；`src/ui/stage-renderer.ts` / `camera.ts` / `transitions.ts` 拆分 `.ark-sp-camera`（仅包背景/立绘/CG）与相机外层（Blocker/全画布暗角渐变/对白/皮肤）。
+  - **Step 3.3 高频核心指令与交互控制器**：`src/core/story/parse-story.ts` 修 `//` 注释与扩展指令表；`src/core/ir/schema.ts` 新增 `stage.image`/`screen.blocker`/`flow.decision`/`flow.predicate`（21 原语）；`src/core/compile/from-dsl.ts` 修时间秒转毫秒、`left/right/middle`、无 `name` `charslot` 不清场、空 `[Character]`/`[Dialog]`/`[Background]`、`Blocker`/`Image`/`Decision`/`Predicate`/`CameraShake`；`src/core/stage/stage-at.ts` 同步状态投影；新增 `src/app/player-controller.ts`（打字机+分页、自动 OFF 零误推进、自动 3 档公式、跳过遇未选 Decision 停靠/终态收尾、上一句与 LOG 快照还原、纯画面隐藏、偏好持久化）。
+  - **Step 3.4 正式 AVG 皮肤与本地预览装配**：重写 `src/ui/skin/skin.ts` 与 `src/ui/style.css`（原版 inline SVG 顶栏图标、全画布暗角渐变、居中高对比 Decision 卡、全屏半透明 LOG、紧凑单屏深炭黑 + `#ffcf28` 设置抽屉、`:where(.ark-sp-skin button)` 零特异度重置）；升级 `scripts/playground/{server.mjs, index.html, host.mjs}` 挂载本地 `reference/fonts/SourceHanSansCN-Medium.otf`（gitignored）与真实 `createStoryPlayerController` 本体（`solo`/`dual`/`multi`/`interactive` + 真实剧本）。
+  - **门禁与真图验收**：`pnpm check` exit 0（Biome 129 files + tsc + guard ok 274 files）；`pnpm test --run` 37 文件 / 481 用例全绿；`pnpm build` verify ok；`pnpm e2e` 1 passed（7.1s），实拍 7 张真图（`stage3-{solo,dual-400px,multi-posto,decision,log,settings,ended}.png`）均已目视核验通过；待用户运行 `pnpm preview` 人工验收后决定是否提交。

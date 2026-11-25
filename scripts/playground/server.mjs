@@ -21,6 +21,7 @@ const GENERATED_DIR = path.join(ROOT_DIR, 'data', 'generated');
 const REF_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
 const CHARACTERS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'characters');
 const STORIES_ROOT = path.join(REF_ROOT, '1_stories');
+const LOCAL_FONT_ROOT = path.join(ROOT_DIR, 'reference', 'fonts');
 const UI_FONT_ROOT = path.join(REF_ROOT, '3_ui_and_specs', 'fonts');
 
 const DEFAULT_PORT = 4173;
@@ -57,22 +58,61 @@ const PRESET_SPECS = {
     lines: [476, 453, 454],
     note: '逐行取自原剧本：背景 476 + 阿米娅 #3 入场 453 + 对白 454',
   },
-  multi: {
-    title: '三人同屏：阿米娅 + 年 + 陈（50%±24% 构图与焦点压暗）',
-    file: 'activities/level_act6d5_st03.txt',
-    lines: [179, 163, 183, 173, 164],
-    note: '逐行取自原剧本：背景 179 + 阿米娅/陈 163/173 + 年 183 + 陈对白 164',
+  dual: {
+    title: '双人：凯尔希 440/840（400px 间距 + 局部换脸 vs 整身对照）',
+    dsl: [
+      '[Background(image="bg_rhodesroom",screenadapt="coverall")]',
+      '[charslot(slot="l",name="avg_003_kalts_1#2$1")]',
+      '[charslot(slot="r",name="avg_003_kalts_1",focus="l")]',
+      '[name="凯尔希"]左侧位于 440px（face-rect 贴片合成），右侧位于 840px（整身基体原图），间距对齐原版 400px。',
+    ].join('\n'),
+    note: '验证二进制真源 640±200（440/840）双人构图与 face-patch/whole 对照',
   },
   'face-patch': {
     title: '局部换脸：凯尔希 face-rect 贴片合成 vs 整身对比',
     dsl: [
       '[Background(image="bg_rhodesroom",screenadapt="coverall")]',
       '[charslot(slot="l",name="avg_003_kalts_1#2$1")]',
-      '[charslot(slot="r",name="avg_003_kalts_1")]',
-      '[Focus(target="l")]',
+      '[charslot(slot="r",name="avg_003_kalts_1",focus="l")]',
       '[name="凯尔希"]左侧为 face-rect 局部贴片合成（avg_003_kalts_1#2$1），右侧为整身基体原图对照。',
     ].join('\n'),
     note: '验证 portrait_layouts v2 的 face-patch 与 whole 同屏对照',
+  },
+  multi: {
+    title: '三人同屏：阿米娅 + 凯尔希 + 陈（440/640/840 + posfrom/posto 外扩）',
+    dsl: [
+      '[Background(image="bg_rhodesroom",screenadapt="coverall")]',
+      '[charslot(slot="l",name="char_002_amiya_1#3",posfrom="-100,0",posto="-100,0")]',
+      '[charslot(slot="m",name="avg_003_kalts_1#2$1")]',
+      '[charslot(slot="r",name="char_010_chen_1#1",posfrom="100,0",posto="100,0",focus="m")]',
+      '[name="凯尔希"]三人基准遵循 440/640/840 与 m→l→r 叠放序，左右角色按剧本 posto 外扩 ±100px，非焦点仅降亮度至 0.5。',
+    ].join('\n'),
+    note: '验证三人构图 + posfrom/posto 外扩 + m→l→r 固定叠放序',
+  },
+  interactive: {
+    title: '综合交互：Blocker 转场 + 换脸 + 多句推进 + Decision 分支',
+    dsl: [
+      '[Blocker(a=1, r=0, g=0, b=0, fadetime=0.1, block=true)]',
+      '[Background(image="bg_rhodesroom",screenadapt="coverall")]',
+      '[Blocker(a=0, r=0, g=0, b=0, fadetime=0.4, block=true)]',
+      '[charslot(slot="m",name="avg_003_kalts_1",focus="m")]',
+      '[name="凯尔希"]第一句：用于验证打字机、自动 OFF 静置不推进、上一句与 LOG 回跳。',
+      '[charslot]',
+      '[charslot(slot="l",name="char_002_amiya_1#3")]',
+      '[charslot(slot="r",name="avg_003_kalts_1#2$1",focus="l")]',
+      '[name="阿米娅"]第二句：双人 440/840 站位与右侧凯尔希局部换脸，同时验证跳过将在下方分支前停靠。',
+      '[Decision(options="继续听取作战汇报;转入档案复核", values="1;2")]',
+      '[Predicate(references="1")]',
+      '[charslot(slot="r",focus="r")]',
+      '[name="凯尔希"]分支一已命中：Predicate(references="1") 生效，且本句无 name 的 charslot 仅切换焦点而不清场。',
+      '[Predicate(references="2")]',
+      '[charslot(slot="l",focus="l")]',
+      '[name="阿米娅"]分支二已命中：Predicate(references="2") 生效。',
+      '[Predicate]',
+      '[charslot(slot="l",focus="all")]',
+      '[name="凯尔希"]汇合终句：确认分支汇合、跳过直达终态与「本段已读完」收尾条。',
+    ].join('\n'),
+    note: '覆盖 Blocker、440/840、face-patch、charslot 焦点、Decision/Predicate 与终态收尾全链路',
   },
 };
 
@@ -622,7 +662,24 @@ function createHandler(getVersion) {
       }
 
       if (pathname.startsWith('/api/ui/')) {
-        await serveUnderPrefix(response, pathname, '/api/ui/', UI_FONT_ROOT);
+        let relative;
+        try {
+          relative = decodeURIComponent(pathname.slice('/api/ui/'.length));
+        } catch {
+          send(response, 400, 'text/plain; charset=utf-8', 'bad path');
+          return;
+        }
+        const candidates = [LOCAL_FONT_ROOT, UI_FONT_ROOT];
+        for (const root of candidates) {
+          const resolved = path.resolve(root, relative);
+          if (isInside(resolved, root) && (await isFile(resolved))) {
+            const type =
+              CONTENT_TYPES.get(path.extname(resolved).toLowerCase()) ?? 'application/octet-stream';
+            send(response, 200, type, await readFile(resolved));
+            return;
+          }
+        }
+        send(response, 404, 'text/plain; charset=utf-8', 'not found');
         return;
       }
 

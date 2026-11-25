@@ -1,0 +1,894 @@
+/**
+ * 正式交互式播放状态机（ADR-001 组合根层）：
+ * 装配 StageRenderer + AvgSkin + 只读分页打字机 + Predicate 分支过滤 +
+ * 历史快照回溯（上一句 / LOG 回跳）+ 自动播放（OFF 绝不误推进）+ 跳过（遇未选 Decision 停靠）。
+ * 完全不依赖 SillyTavern 宿主，本地独立预览与酒馆浮层共用同一套本体。
+ */
+
+import type { PortraitLayoutTable } from '../core/data/catalogs';
+import type { StageOp, StageScript } from '../core/ir/schema';
+import { stageAt } from '../core/stage/stage-at';
+import { type Page, paginate } from '../core/text/paginate';
+import type { AssetLoader } from '../ui/asset-loader';
+import { createTimerClock, type TimerClock } from '../ui/internal/clock';
+import { prefersReducedMotion } from '../ui/internal/motion';
+import {
+  type AvgSkin,
+  createAvgSkin,
+  DEFAULT_SKIN_PREFERENCES,
+  type SkinHistoryItem,
+  type SkinOverlayMode,
+  type SkinPreferences,
+} from '../ui/skin/skin';
+import { createStageRenderer, type StageRenderer } from '../ui/stage-renderer';
+
+export interface StoryPlayerControllerOptions {
+  readonly doc?: Document;
+  readonly container: HTMLElement;
+  readonly assetLoader: AssetLoader;
+  readonly portraitLayouts?: PortraitLayoutTable;
+  readonly clock?: TimerClock;
+  readonly instant?: boolean;
+  readonly reducedMotion?: boolean;
+  readonly preferences?: Partial<SkinPreferences>;
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
+  readonly storageKey?: string;
+  readonly onExit?: () => void;
+  readonly onStateChange?: (snapshot: StoryPlayerSnapshot) => void;
+}
+
+export interface StoryPlayerSnapshot {
+  readonly phase: 'idle' | 'playing' | 'waiting_input' | 'waiting_decision' | 'ended';
+  readonly opIndex: number;
+  readonly totalOps: number;
+  readonly dialogueIndex: number;
+  readonly totalDialogues: number;
+  readonly pageIndex: number;
+  readonly totalPages: number;
+  readonly speaker: string | null;
+  readonly text: string;
+  readonly typing: boolean;
+  readonly auto: boolean;
+  readonly hiddenUi: boolean;
+  readonly overlay: SkinOverlayMode;
+  readonly decisionOptions: readonly string[] | null;
+  readonly warnings: readonly string[];
+}
+
+export interface StoryPlayerController {
+  readonly renderer: StageRenderer;
+  readonly skin: AvgSkin;
+  load(script: StageScript, options?: { startImmediately?: boolean }): Promise<void>;
+  advance(): Promise<void>;
+  prev(): Promise<void>;
+  skip(): Promise<void>;
+  replay(): Promise<void>;
+  setAuto(on: boolean): void;
+  toggleAuto(): void;
+  choose(index: number): Promise<void>;
+  jumpToHistory(historyIndex: number): Promise<void>;
+  setHiddenUi(hidden: boolean): void;
+  setOverlay(mode: SkinOverlayMode): void;
+  setPreferences(prefs: Partial<SkinPreferences>): void;
+  getPreferences(): SkinPreferences;
+  getSnapshot(): StoryPlayerSnapshot;
+  dispose(): void;
+}
+
+interface HistoryEntry {
+  readonly opIndex: number;
+  readonly speaker: string | null;
+  readonly text: string;
+  readonly decisionValue: string | null;
+  readonly executedOps: readonly StageOp[];
+}
+
+/** 原版 PC 2.7.91 自动播放三档等待公式：`baseMs + perCharMs * length`。 */
+const AUTO_SPEED_GEARS: readonly { readonly baseMs: number; readonly perCharMs: number }[] = [
+  { baseMs: 1500, perCharMs: 30 },
+  { baseMs: 500, perCharMs: 15 },
+  { baseMs: 250, perCharMs: 10 },
+];
+
+const DEFAULT_STORAGE_KEY = 'ark_story_player_prefs_v1';
+const MAX_CHARS_PER_PAGE = 120;
+
+function readStoredPreferences(
+  storage: Pick<Storage, 'getItem' | 'setItem'> | null | undefined,
+  key: string,
+): Partial<SkinPreferences> {
+  if (storage === null || storage === undefined) {
+    return {};
+  }
+  try {
+    const raw = storage.getItem(key);
+    if (raw === null) {
+      return {};
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) {
+      return {};
+    }
+    const rec = parsed as Record<string, unknown>;
+    const out: Partial<SkinPreferences> = {};
+    if (rec.fontSize === 20 || rec.fontSize === 24 || rec.fontSize === 28) {
+      (out as { fontSize: 20 | 24 | 28 }).fontSize = rec.fontSize;
+    }
+    if (rec.lineSpace === 8 || rec.lineSpace === 10 || rec.lineSpace === 15) {
+      (out as { lineSpace: 8 | 10 | 15 }).lineSpace = rec.lineSpace;
+    }
+    if (
+      rec.dialogAlpha === 25 ||
+      rec.dialogAlpha === 50 ||
+      rec.dialogAlpha === 75 ||
+      rec.dialogAlpha === 100
+    ) {
+      (out as { dialogAlpha: 25 | 50 | 75 | 100 }).dialogAlpha = rec.dialogAlpha;
+    }
+    if (
+      rec.typeDelayMs === 60 ||
+      rec.typeDelayMs === 40 ||
+      rec.typeDelayMs === 16 ||
+      rec.typeDelayMs === 0
+    ) {
+      (out as { typeDelayMs: 60 | 40 | 16 | 0 }).typeDelayMs = rec.typeDelayMs;
+    }
+    if (rec.autoSpeedLevel === 0 || rec.autoSpeedLevel === 1 || rec.autoSpeedLevel === 2) {
+      (out as { autoSpeedLevel: 0 | 1 | 2 }).autoSpeedLevel = rec.autoSpeedLevel;
+    }
+    if (typeof rec.muted === 'boolean') {
+      (out as { muted: boolean }).muted = rec.muted;
+    }
+    if (typeof rec.bgmVolume === 'number' && Number.isFinite(rec.bgmVolume)) {
+      (out as { bgmVolume: number }).bgmVolume = Math.max(0, Math.min(1, rec.bgmVolume));
+    }
+    if (typeof rec.sfxVolume === 'number' && Number.isFinite(rec.sfxVolume)) {
+      (out as { sfxVolume: number }).sfxVolume = Math.max(0, Math.min(1, rec.sfxVolume));
+    }
+    if (typeof rec.showProgress === 'boolean') {
+      (out as { showProgress: boolean }).showProgress = rec.showProgress;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function segmentGraphemes(text: string): string[] {
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const seg = new Intl.Segmenter('zh-CN', { granularity: 'grapheme' });
+    return Array.from(seg.segment(text), (part) => part.segment);
+  }
+  return Array.from(text);
+}
+
+export function createStoryPlayerController(
+  options: StoryPlayerControllerOptions,
+): StoryPlayerController {
+  const { container, assetLoader } = options;
+  const doc = options.doc ?? container.ownerDocument;
+  const clock = options.clock ?? createTimerClock(doc);
+  const reduced = options.reducedMotion ?? prefersReducedMotion(doc);
+  const instantRender = options.instant ?? false;
+  const storageKey = options.storageKey ?? DEFAULT_STORAGE_KEY;
+  const storage =
+    options.storage !== undefined
+      ? options.storage
+      : (() => {
+          try {
+            return doc.defaultView?.localStorage ?? null;
+          } catch {
+            return null;
+          }
+        })();
+
+  let prefs: SkinPreferences = {
+    ...DEFAULT_SKIN_PREFERENCES,
+    ...readStoredPreferences(storage, storageKey),
+    ...(options.preferences ?? {}),
+  };
+
+  const stageWrap = doc.createElement('div');
+  stageWrap.className = 'ark-sp-player-stage';
+  container.appendChild(stageWrap);
+
+  const renderer = createStageRenderer({
+    doc,
+    container: stageWrap,
+    assetLoader,
+    instant: instantRender,
+    reducedMotion: reduced,
+    dialogMode: 'external',
+    ...(options.portraitLayouts === undefined ? {} : { portraitLayouts: options.portraitLayouts }),
+  });
+
+  let script: StageScript = { irVersion: 1, source: 'dsl', ops: [] };
+  let phase: StoryPlayerSnapshot['phase'] = 'idle';
+  let cursor = -1;
+  let totalDialogues = 0;
+  let activeDecisionValue: string | null = null;
+  let predicateActive = true;
+  let pendingDecision: Extract<StageOp, { op: 'flow.decision' }> | null = null;
+  let executedOps: StageOp[] = [];
+  let history: HistoryEntry[] = [];
+  let currentHistoryIndex = -1;
+  let currentSpeaker: string | null = null;
+  let currentPages: Page[] = [];
+  let pageIndex = 0;
+  let typingChars: string[] = [];
+  let revealedCount = 0;
+  let typing = false;
+  let auto = false;
+  let hiddenUi = false;
+  let disposed = false;
+  let runToken = 0;
+  const warnings: string[] = [];
+  let typeTimer: unknown = null;
+  let autoTimer: unknown = null;
+
+  function clearTypeTimer(): void {
+    if (typeTimer !== null) {
+      clock.clearTimeout(typeTimer);
+      typeTimer = null;
+    }
+  }
+
+  function clearAutoTimer(): void {
+    if (autoTimer !== null) {
+      clock.clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  function applyAudioPreferences(): void {
+    const audio = renderer.getAudio();
+    audio.setVolume('bgm', prefs.muted ? 0 : prefs.bgmVolume);
+    audio.setVolume('sfx', prefs.muted ? 0 : prefs.sfxVolume);
+  }
+
+  function persistPreferences(): void {
+    if (storage === null) {
+      return;
+    }
+    try {
+      storage.setItem(storageKey, JSON.stringify(prefs));
+    } catch {
+      // 存储受限时降级为本页内存态。
+    }
+  }
+
+  function currentPageText(): string {
+    return currentPages[pageIndex]?.text ?? '';
+  }
+
+  function buildHistoryItems(): SkinHistoryItem[] {
+    return history.map((entry, idx) => ({
+      index: idx,
+      speaker: entry.speaker,
+      text: entry.text,
+      current: idx === currentHistoryIndex,
+    }));
+  }
+
+  function updateProgressLabel(): void {
+    if (totalDialogues === 0) {
+      skin.setProgress('');
+      return;
+    }
+    const lineNum = Math.max(0, currentHistoryIndex + 1);
+    const pageSuffix =
+      currentPages.length > 1 ? ` · 页 ${pageIndex + 1}/${currentPages.length}` : '';
+    skin.setProgress(`${lineNum} / ${totalDialogues}${pageSuffix}`);
+  }
+
+  function syncUi(): void {
+    skin.setAuto(auto);
+    skin.setPrevDisabled(currentHistoryIndex <= 0 && pageIndex <= 0);
+    skin.setSkipDisabled(phase === 'ended' || phase === 'idle' || phase === 'waiting_decision');
+    skin.setEnded(phase === 'ended');
+    updateProgressLabel();
+    options.onStateChange?.(getSnapshot());
+  }
+
+  function scheduleAutoAdvance(): void {
+    clearAutoTimer();
+    // 铁律：auto === false 时绝不允许调度任何自动推进定时器！
+    if (
+      disposed ||
+      !auto ||
+      typing ||
+      phase !== 'waiting_input' ||
+      skin.getOverlay() !== 'none' ||
+      hiddenUi
+    ) {
+      return;
+    }
+    const gear = AUTO_SPEED_GEARS[prefs.autoSpeedLevel] ?? AUTO_SPEED_GEARS[0];
+    const textLen = currentPageText().length;
+    const waitMs = (gear?.baseMs ?? 1500) + (gear?.perCharMs ?? 30) * textLen;
+    autoTimer = clock.setTimeout(() => {
+      autoTimer = null;
+      if (!disposed && auto && phase === 'waiting_input' && skin.getOverlay() === 'none') {
+        void advanceInternal(true);
+      }
+    }, waitMs);
+  }
+
+  function finishTyping(): void {
+    clearTypeTimer();
+    typing = false;
+    revealedCount = typingChars.length;
+    skin.setText(currentPageText());
+    skin.setAdvance(true);
+    syncUi();
+    scheduleAutoAdvance();
+  }
+
+  function startPageDisplay(showInstant: boolean): void {
+    clearTypeTimer();
+    clearAutoTimer();
+    const pageText = currentPageText();
+    typingChars = segmentGraphemes(pageText);
+    skin.setSpeaker(currentSpeaker);
+    skin.setCaptionVisible(true);
+
+    const delayMs = showInstant || instantRender || reduced ? 0 : prefs.typeDelayMs;
+    if (delayMs <= 0 || typingChars.length === 0) {
+      revealedCount = typingChars.length;
+      typing = false;
+      skin.setText(pageText);
+      skin.setAdvance(true);
+      syncUi();
+      scheduleAutoAdvance();
+      return;
+    }
+
+    revealedCount = 0;
+    typing = true;
+    skin.setText('');
+    skin.setAdvance(false);
+    syncUi();
+
+    const step = (): void => {
+      if (disposed || !typing) {
+        return;
+      }
+      revealedCount = Math.min(typingChars.length, revealedCount + 1);
+      skin.setText(typingChars.slice(0, revealedCount).join(''));
+      if (revealedCount >= typingChars.length) {
+        finishTyping();
+        return;
+      }
+      typeTimer = clock.setTimeout(step, delayMs);
+    };
+    typeTimer = clock.setTimeout(step, delayMs);
+  }
+
+  function enterDialogue(
+    speaker: string | null,
+    text: string,
+    opIdx: number,
+    recordHistory: boolean,
+    showInstant: boolean,
+  ): void {
+    currentSpeaker = speaker;
+    currentPages = paginate(text, { maxChars: MAX_CHARS_PER_PAGE });
+    if (currentPages.length === 0) {
+      currentPages = [{ index: 0, start: 0, end: text.length, text }];
+    }
+    pageIndex = 0;
+    phase = 'waiting_input';
+    if (recordHistory) {
+      const existingIdx = history.findIndex((item) => item.opIndex === opIdx);
+      if (existingIdx >= 0) {
+        currentHistoryIndex = existingIdx;
+      } else {
+        history.push({
+          opIndex: opIdx,
+          speaker,
+          text,
+          decisionValue: activeDecisionValue,
+          executedOps: [...executedOps],
+        });
+        currentHistoryIndex = history.length - 1;
+      }
+    }
+    startPageDisplay(showInstant);
+  }
+
+  function shouldRunPredicate(references: readonly string[] | null): boolean {
+    if (references === null || references.length === 0) {
+      return true;
+    }
+    if (activeDecisionValue === null) {
+      return false;
+    }
+    return references.includes(activeDecisionValue);
+  }
+
+  async function stepUntilStop(token: number, skipMode: boolean): Promise<void> {
+    phase = 'playing';
+    syncUi();
+
+    while (!disposed && token === runToken) {
+      cursor += 1;
+      if (cursor >= script.ops.length) {
+        phase = 'ended';
+        auto = false;
+        clearAutoTimer();
+        clearTypeTimer();
+        if (skipMode && history.length > 0) {
+          // 跳过直达终态时，完整回放最终舞台快照并展示最后一句。
+          const finalState = stageAt(executedOps, executedOps.length - 1);
+          await renderer.applySnapshot(finalState);
+          const last = history[history.length - 1];
+          if (last !== undefined) {
+            currentHistoryIndex = history.length - 1;
+            enterDialogue(last.speaker, last.text, last.opIndex, false, true);
+            phase = 'ended';
+          }
+        } else if (skipMode) {
+          const finalState = stageAt(executedOps, executedOps.length - 1);
+          await renderer.applySnapshot(finalState);
+        }
+        syncUi();
+        return;
+      }
+
+      const op = script.ops[cursor];
+      if (op === undefined) {
+        continue;
+      }
+
+      if (op.op === 'flow.predicate') {
+        predicateActive = shouldRunPredicate(op.references);
+        continue;
+      }
+
+      if (!predicateActive) {
+        continue;
+      }
+
+      if (op.op === 'flow.decision') {
+        predicateActive = true;
+        auto = false;
+        clearAutoTimer();
+        clearTypeTimer();
+        if (skipMode) {
+          // 跳过遇到未选 Decision 停靠，先把截止到此处的舞台状态渲染到位。
+          const snapState = stageAt(executedOps, executedOps.length - 1);
+          await renderer.applySnapshot(snapState);
+          const last = history[history.length - 1];
+          if (last !== undefined) {
+            currentSpeaker = last.speaker;
+            currentPages = paginate(last.text, { maxChars: MAX_CHARS_PER_PAGE });
+            pageIndex = Math.max(0, currentPages.length - 1);
+            skin.setSpeaker(currentSpeaker);
+            skin.setText(currentPageText());
+            skin.setCaptionVisible(true);
+            skin.setAdvance(true);
+          }
+        }
+        pendingDecision = op;
+        phase = 'waiting_decision';
+        skin.setDecision({ options: op.options, values: op.values });
+        syncUi();
+        return;
+      }
+
+      executedOps.push(op);
+
+      if (op.op === 'text.say' || op.op === 'text.narrate') {
+        const speaker = op.op === 'text.say' ? op.speaker : null;
+        if (skipMode) {
+          history.push({
+            opIndex: cursor,
+            speaker,
+            text: op.text,
+            decisionValue: activeDecisionValue,
+            executedOps: [...executedOps],
+          });
+          currentHistoryIndex = history.length - 1;
+          continue;
+        }
+        enterDialogue(speaker, op.text, cursor, true, false);
+        return;
+      }
+
+      if (skipMode) {
+        continue;
+      }
+
+      if (op.op === 'ui.dialog') {
+        skin.setCaptionVisible(op.visible);
+        if (!op.visible) {
+          skin.setSpeaker(null);
+          skin.setText('');
+          skin.setAdvance(false);
+        }
+        continue;
+      }
+
+      const opWarnings = await renderer.applyOp(op, { instant: instantRender });
+      if (opWarnings.length > 0) {
+        warnings.push(...opWarnings);
+      }
+    }
+  }
+
+  async function advanceInternal(fromAuto: boolean): Promise<void> {
+    if (disposed || phase === 'idle' || phase === 'playing' || phase === 'waiting_decision') {
+      return;
+    }
+    if (!fromAuto && auto) {
+      // 原版 OnClickPress：手动点击立即退回手动模式。
+      auto = false;
+      clearAutoTimer();
+    }
+    if (phase === 'ended') {
+      syncUi();
+      return;
+    }
+    if (typing) {
+      finishTyping();
+      return;
+    }
+    if (pageIndex + 1 < currentPages.length) {
+      pageIndex += 1;
+      startPageDisplay(false);
+      return;
+    }
+    runToken += 1;
+    await stepUntilStop(runToken, false);
+  }
+
+  async function restoreHistoryEntry(entryIndex: number, jumpToLastPage: boolean): Promise<void> {
+    const entry = history[entryIndex];
+    if (entry === undefined) {
+      return;
+    }
+    runToken += 1;
+    auto = false;
+    clearAutoTimer();
+    clearTypeTimer();
+    pendingDecision = null;
+    skin.setDecision(null);
+
+    currentHistoryIndex = entryIndex;
+    cursor = entry.opIndex;
+    activeDecisionValue = entry.decisionValue;
+    predicateActive = true;
+    executedOps = [...entry.executedOps];
+
+    const state = stageAt(executedOps, executedOps.length - 1);
+    const snapWarnings = await renderer.applySnapshot(state);
+    if (snapWarnings.length > 0) {
+      warnings.push(...snapWarnings);
+    }
+
+    currentSpeaker = entry.speaker;
+    currentPages = paginate(entry.text, { maxChars: MAX_CHARS_PER_PAGE });
+    if (currentPages.length === 0) {
+      currentPages = [{ index: 0, start: 0, end: entry.text.length, text: entry.text }];
+    }
+    pageIndex = jumpToLastPage ? currentPages.length - 1 : 0;
+    phase = 'waiting_input';
+    startPageDisplay(true);
+  }
+
+  const skin = createAvgSkin({
+    doc,
+    onPrev: () => {
+      void controller.prev();
+    },
+    onAuto: () => {
+      controller.toggleAuto();
+    },
+    onSkip: () => {
+      void controller.skip();
+    },
+    onToggle: () => {
+      controller.setHiddenUi(!hiddenUi);
+    },
+    onSettings: () => {
+      controller.setOverlay(skin.getOverlay() === 'settings' ? 'none' : 'settings');
+    },
+    onHistory: () => {
+      if (skin.getOverlay() === 'history') {
+        controller.setOverlay('none');
+      } else {
+        skin.setHistory(buildHistoryItems());
+        controller.setOverlay('history');
+      }
+    },
+    onHide: () => {
+      controller.setHiddenUi(true);
+    },
+    onRestore: () => {
+      controller.setHiddenUi(false);
+    },
+    onAdvance: () => {
+      void controller.advance();
+    },
+    onChoose: (index) => {
+      void controller.choose(index);
+    },
+    onHistoryJump: (index) => {
+      void controller.jumpToHistory(index);
+    },
+    onReplay: () => {
+      void controller.replay();
+    },
+    ...(options.onExit === undefined ? {} : { onExit: options.onExit }),
+    onPreferencesChange: (next) => {
+      prefs = { ...next };
+      renderer.setVignetteAlpha(prefs.dialogAlpha);
+      applyAudioPreferences();
+      persistPreferences();
+      if (phase === 'waiting_input' && !typing) {
+        scheduleAutoAdvance();
+      }
+      syncUi();
+    },
+  });
+
+  skin.setVisible(true);
+  skin.setPreferences(prefs);
+  renderer.setVignetteAlpha(prefs.dialogAlpha);
+  applyAudioPreferences();
+  container.appendChild(skin.element);
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (disposed) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (target?.closest?.('input, textarea, select')) {
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      if (skin.getOverlay() !== 'none') {
+        event.preventDefault();
+        controller.setOverlay('none');
+      } else if (hiddenUi) {
+        event.preventDefault();
+        controller.setHiddenUi(false);
+      } else if (options.onExit !== undefined) {
+        event.preventDefault();
+        options.onExit();
+      }
+      return;
+    }
+    if (skin.getOverlay() !== 'none') {
+      return;
+    }
+    if (hiddenUi) {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        controller.setHiddenUi(false);
+      }
+      return;
+    }
+    if (phase === 'waiting_decision' && pendingDecision !== null && /^[1-9]$/u.test(event.key)) {
+      const idx = Number(event.key) - 1;
+      if (idx < pendingDecision.options.length) {
+        event.preventDefault();
+        void controller.choose(idx);
+      }
+      return;
+    }
+    if (event.key === ' ' || event.key === 'Enter' || event.key === 'ArrowRight') {
+      if (target?.closest?.('button') && !target.classList.contains('ark-sp-hit')) {
+        return;
+      }
+      event.preventDefault();
+      void controller.advance();
+      return;
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      void controller.prev();
+    }
+  }
+
+  doc.addEventListener('keydown', onKeyDown);
+
+  function getSnapshot(): StoryPlayerSnapshot {
+    return {
+      phase,
+      opIndex: cursor,
+      totalOps: script.ops.length,
+      dialogueIndex: currentHistoryIndex,
+      totalDialogues,
+      pageIndex,
+      totalPages: currentPages.length,
+      speaker: currentSpeaker,
+      text: currentPageText(),
+      typing,
+      auto,
+      hiddenUi,
+      overlay: skin.getOverlay(),
+      decisionOptions: pendingDecision?.options ?? null,
+      warnings: [...warnings],
+    };
+  }
+
+  const controller: StoryPlayerController = {
+    renderer,
+    skin,
+    async load(nextScript, loadOptions) {
+      runToken += 1;
+      const token = runToken;
+      clearTypeTimer();
+      clearAutoTimer();
+      script = nextScript;
+      phase = 'idle';
+      cursor = -1;
+      totalDialogues = nextScript.ops.filter(
+        (op) => op.op === 'text.say' || op.op === 'text.narrate',
+      ).length;
+      activeDecisionValue = null;
+      predicateActive = true;
+      pendingDecision = null;
+      executedOps = [];
+      history = [];
+      currentHistoryIndex = -1;
+      currentSpeaker = null;
+      currentPages = [];
+      pageIndex = 0;
+      typingChars = [];
+      revealedCount = 0;
+      typing = false;
+      auto = false;
+      warnings.length = 0;
+
+      renderer.reset();
+      skin.setDecision(null);
+      skin.setOverlay('none');
+      skin.setHiddenUi(false);
+      hiddenUi = false;
+      renderer.setVignetteVisible(true);
+      skin.setCaptionVisible(false);
+      skin.setSpeaker(null);
+      skin.setText('');
+      skin.setAdvance(false);
+      skin.setEnded(false);
+      syncUi();
+
+      if (loadOptions?.startImmediately !== false) {
+        await stepUntilStop(token, false);
+      }
+    },
+    async advance() {
+      await advanceInternal(false);
+    },
+    async prev() {
+      if (disposed || phase === 'idle' || phase === 'playing') {
+        return;
+      }
+      auto = false;
+      clearAutoTimer();
+      clearTypeTimer();
+      if (pageIndex > 0) {
+        pageIndex -= 1;
+        phase = 'waiting_input';
+        startPageDisplay(true);
+        return;
+      }
+      if (currentHistoryIndex > 0) {
+        await restoreHistoryEntry(currentHistoryIndex - 1, true);
+      }
+    },
+    async skip() {
+      if (disposed || phase === 'idle' || phase === 'ended' || phase === 'waiting_decision') {
+        return;
+      }
+      runToken += 1;
+      const token = runToken;
+      auto = false;
+      clearAutoTimer();
+      clearTypeTimer();
+      typing = false;
+      skin.setOverlay('none');
+      await stepUntilStop(token, true);
+    },
+    async replay() {
+      await controller.load(script, { startImmediately: true });
+    },
+    setAuto(on) {
+      if (disposed) {
+        return;
+      }
+      auto = on;
+      if (!auto) {
+        clearAutoTimer();
+      } else if (phase === 'waiting_input' && !typing) {
+        scheduleAutoAdvance();
+      }
+      syncUi();
+    },
+    toggleAuto() {
+      controller.setAuto(!auto);
+    },
+    async choose(index) {
+      if (disposed || phase !== 'waiting_decision' || pendingDecision === null) {
+        return;
+      }
+      const value = pendingDecision.values[index];
+      if (value === undefined) {
+        return;
+      }
+      activeDecisionValue = value;
+      pendingDecision = null;
+      skin.setDecision(null);
+      runToken += 1;
+      await stepUntilStop(runToken, false);
+    },
+    async jumpToHistory(historyIndex) {
+      if (disposed) {
+        return;
+      }
+      skin.setOverlay('none');
+      await restoreHistoryEntry(historyIndex, false);
+    },
+    setHiddenUi(hidden) {
+      if (disposed) {
+        return;
+      }
+      hiddenUi = hidden;
+      skin.setHiddenUi(hidden);
+      renderer.setVignetteVisible(!hidden);
+      if (hidden) {
+        clearAutoTimer();
+      } else if (auto && phase === 'waiting_input' && !typing) {
+        scheduleAutoAdvance();
+      }
+      syncUi();
+    },
+    setOverlay(mode) {
+      if (disposed) {
+        return;
+      }
+      if (mode === 'history') {
+        skin.setHistory(buildHistoryItems());
+      }
+      skin.setOverlay(mode);
+      if (mode !== 'none') {
+        clearAutoTimer();
+      } else if (auto && phase === 'waiting_input' && !typing) {
+        scheduleAutoAdvance();
+      }
+      syncUi();
+    },
+    setPreferences(patch) {
+      prefs = { ...prefs, ...patch };
+      skin.setPreferences(prefs);
+      renderer.setVignetteAlpha(prefs.dialogAlpha);
+      applyAudioPreferences();
+      persistPreferences();
+      syncUi();
+    },
+    getPreferences() {
+      return { ...prefs };
+    },
+    getSnapshot,
+    dispose() {
+      if (disposed) {
+        return;
+      }
+      disposed = true;
+      runToken += 1;
+      clearTypeTimer();
+      clearAutoTimer();
+      doc.removeEventListener('keydown', onKeyDown);
+      skin.dispose();
+      renderer.dispose();
+      stageWrap.remove();
+    },
+  };
+
+  return controller;
+}

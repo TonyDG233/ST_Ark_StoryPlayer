@@ -16,23 +16,34 @@ export interface ActorState {
   dimmed: boolean;
 }
 
+export interface BlockerState {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}
+
 export interface StageState {
   background: string | null;
+  image: string | null;
   actors: (ActorState | null)[];
   camera: { zoom: number; shake: { amplitude: number; durationMs: number } | null };
-  screen: { fade: 'none' | 'in' | 'out'; flash: number };
+  screen: { fade: 'none' | 'in' | 'out'; flash: number; blocker: BlockerState | null };
   audio: { bgm: string | null; sfx: string[] };
   lastText: { kind: 'say' | 'narrate'; speaker?: string; text: string } | null;
+  dialogVisible: boolean;
 }
 
 function createInitialState(): StageState {
   return {
     background: null,
+    image: null,
     actors: [null, null, null, null],
     camera: { zoom: 1, shake: null },
-    screen: { fade: 'none', flash: 0 },
+    screen: { fade: 'none', flash: 0, blocker: null },
     audio: { bgm: null, sfx: [] },
     lastText: null,
+    dialogVisible: false,
   };
 }
 
@@ -77,8 +88,18 @@ function makeActor(op: Extract<StageOp, { op: 'actor.enter' }>): ActorState {
 function applyOp(state: StageState, op: StageOp): void {
   switch (op.op) {
     case 'stage.background': {
-      if (isNonEmptyString(op.id)) {
+      if (op.id === null) {
+        state.background = null;
+      } else if (isNonEmptyString(op.id)) {
         state.background = op.id;
+      }
+      return;
+    }
+    case 'stage.image': {
+      if (op.id === null) {
+        state.image = null;
+      } else if (isNonEmptyString(op.id)) {
+        state.image = op.id;
       }
       return;
     }
@@ -158,15 +179,21 @@ function applyOp(state: StageState, op: StageOp): void {
       }
       return;
     }
+    case 'screen.blocker': {
+      state.screen.blocker = op.a <= 0 ? null : { r: op.r, g: op.g, b: op.b, a: op.a };
+      return;
+    }
     case 'text.say': {
       if (isNonEmptyString(op.speaker) && isNonEmptyString(op.text)) {
         state.lastText = { kind: 'say', speaker: op.speaker, text: op.text };
+        state.dialogVisible = true;
       }
       return;
     }
     case 'text.narrate': {
       if (isNonEmptyString(op.text)) {
         state.lastText = { kind: 'narrate', text: op.text };
+        state.dialogVisible = true;
       }
       return;
     }
@@ -186,9 +213,17 @@ function applyOp(state: StageState, op: StageOp): void {
       }
       return;
     }
-    case 'ui.dialog':
+    case 'ui.dialog': {
+      state.dialogVisible = op.visible;
+      if (!op.visible) {
+        state.lastText = null;
+      }
+      return;
+    }
     case 'ctrl.delay':
     case 'ctrl.block':
+    case 'flow.decision':
+    case 'flow.predicate':
       return;
     default:
       return;
@@ -226,6 +261,7 @@ export type StageCorrectionPatch = {
 function cloneStageState(state: StageState): StageState {
   return {
     background: state.background,
+    image: state.image,
     actors: state.actors.map((actor) => (actor === null ? null : { ...actor })),
     camera: {
       zoom: state.camera.zoom,
@@ -234,9 +270,14 @@ function cloneStageState(state: StageState): StageState {
           ? null
           : { amplitude: state.camera.shake.amplitude, durationMs: state.camera.shake.durationMs },
     },
-    screen: { fade: state.screen.fade, flash: state.screen.flash },
+    screen: {
+      fade: state.screen.fade,
+      flash: state.screen.flash,
+      blocker: state.screen.blocker === null ? null : { ...state.screen.blocker },
+    },
     audio: { bgm: state.audio.bgm, sfx: [...state.audio.sfx] },
     lastText: state.lastText === null ? null : { ...state.lastText },
+    dialogVisible: state.dialogVisible,
   };
 }
 

@@ -9,6 +9,12 @@ import { prefersReducedMotion } from './internal/motion';
 export interface ShakeOptions {
   amplitude: number;
   durationMs: number;
+  xStrength?: number;
+  yStrength?: number;
+  vibrato?: number;
+  randomness?: number;
+  fadeOut?: boolean;
+  stop?: boolean;
 }
 
 export interface ZoomOptions {
@@ -54,7 +60,11 @@ export function createCamera(host: HTMLElement, options: CameraOptions = {}): Ca
   let disposed = false;
   let shakeStart = 0;
   let shakeDuration = 0;
-  let shakeAmplitude = 0;
+  let shakeX = 0;
+  let shakeY = 0;
+  let shakeVibrato = 10;
+  let shakeFadeOut = true;
+  let shakeStep = -1;
   let frameHandle: unknown = null;
   let frameKind: 'none' | 'raf' | 'timer' = 'none';
   let zoomTimer: unknown = null;
@@ -92,7 +102,9 @@ export function createCamera(host: HTMLElement, options: CameraOptions = {}): Ca
 
   function stopShake(): void {
     cancelFrame();
-    shakeAmplitude = 0;
+    shakeX = 0;
+    shakeY = 0;
+    shakeStep = -1;
     offsetX = 0;
     offsetY = 0;
   }
@@ -107,24 +119,43 @@ export function createCamera(host: HTMLElement, options: CameraOptions = {}): Ca
       return;
     }
     const progress = elapsed / shakeDuration;
-    const decay = 1 - progress;
-    offsetX = shakeAmplitude * decay * Math.sin(progress * Math.PI * 8);
-    offsetY = shakeAmplitude * 0.5 * decay * Math.cos(progress * Math.PI * 10);
+    const decay = shakeFadeOut ? 1 - progress : 1;
+    const stepMs = 1000 / Math.max(1, shakeVibrato);
+    const step = Math.floor(elapsed / stepMs);
+    if (step !== shakeStep) {
+      shakeStep = step;
+      const angle = (step * 2.399963229728653) % (Math.PI * 2);
+      offsetX = shakeX * decay * Math.cos(angle);
+      offsetY = shakeY * decay * Math.sin(angle);
+    }
     paint();
     scheduleFrame();
   }
 
   return {
-    shake({ amplitude, durationMs }) {
-      if (disposed || reduced || amplitude <= 0 || durationMs <= 0) {
+    shake(options) {
+      if (disposed) {
+        return;
+      }
+      if (options.stop === true) {
+        stopShake();
+        paint();
+        return;
+      }
+      const x = options.xStrength ?? options.amplitude;
+      const y = options.yStrength ?? options.amplitude * 0.5;
+      if (reduced || (Math.abs(x) <= 0 && Math.abs(y) <= 0) || options.durationMs <= 0) {
         return;
       }
       stopShake();
-      shakeAmplitude = amplitude;
-      shakeDuration = durationMs;
+      shakeX = x;
+      shakeY = y;
+      shakeVibrato = Math.max(1, Math.trunc(options.vibrato ?? 10));
+      shakeFadeOut = options.fadeOut ?? true;
+      shakeDuration = options.durationMs;
       shakeStart = Date.now();
-      offsetX = amplitude * 0.5;
-      offsetY = amplitude * 0.25;
+      offsetX = x * 0.5;
+      offsetY = y * 0.5;
       host.style.transition = 'none';
       paint();
       scheduleFrame();

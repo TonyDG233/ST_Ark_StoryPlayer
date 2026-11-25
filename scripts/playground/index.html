@@ -6,8 +6,18 @@
     <title>ARK 剧情播放器 · 本地独立预览</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2358a6ff'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffcf28'/%3E%3C/svg%3E"
     />
+    <style>
+      /* 本地预览显式挂载开源思源黑体 Medium（位于 gitignored 的 reference/fonts/），避免离线波动回退系统字体 */
+      @font-face {
+        font-family: "ArkStorySans";
+        src: url("/api/ui/SourceHanSansCN-Medium.otf") format("opentype");
+        font-weight: 400 600;
+        font-style: normal;
+        font-display: swap;
+      }
+    </style>
     <link rel="stylesheet" href="/dist/style.css" />
     <style>
       * {
@@ -31,24 +41,25 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
-        padding: 8px 12px;
-        border-bottom: 1px solid #1e2a38;
-        background: #0d131c;
-        z-index: 50;
+        gap: 7px;
+        padding: 7px 12px;
+        border-bottom: 1px solid #22262e;
+        background: #0e1014;
+        z-index: 80;
       }
       .host-brand {
         font-weight: 700;
-        color: #58a6ff;
+        color: #ffcf28;
         margin-right: 4px;
+        letter-spacing: 0.04em;
       }
       .host-btn,
       .host-input,
       .host-select {
         padding: 4px 9px;
-        border: 1px solid #253447;
-        border-radius: 5px;
-        background: #131b26;
+        border: 1px solid #2c313b;
+        border-radius: 3px;
+        background: #171a20;
         color: #e4ebf5;
         font: inherit;
       }
@@ -56,15 +67,16 @@
         cursor: pointer;
       }
       .host-btn:hover {
-        border-color: #58a6ff;
+        border-color: #ffcf28;
       }
       .host-btn-primary {
-        border-color: #58a6ff;
-        background: rgba(88, 166, 255, 0.16);
+        border-color: #ffcf28;
+        background: rgba(255, 207, 40, 0.14);
+        color: #ffdf6b;
       }
       .host-status {
         margin-left: auto;
-        color: #8b99ab;
+        color: #8f96a3;
         font-family: ui-monospace, Consolas, monospace;
         font-size: 12px;
       }
@@ -89,8 +101,8 @@
         flex-direction: column;
         gap: 8px;
         padding: 10px;
-        border-left: 1px solid #1e2a38;
-        background: #0d131c;
+        border-left: 1px solid #22262e;
+        background: #0e1014;
         overflow: auto;
       }
       .host-main.panel-open .host-panel {
@@ -100,9 +112,9 @@
         width: 100%;
         min-height: 140px;
         padding: 6px;
-        border: 1px solid #253447;
-        border-radius: 5px;
-        background: #090e14;
+        border: 1px solid #2c313b;
+        border-radius: 3px;
+        background: #090a0d;
         color: #dbe4ef;
         font-family: ui-monospace, Consolas, monospace;
         font-size: 12px;
@@ -110,9 +122,9 @@
       .host-pre {
         margin: 0;
         padding: 6px 8px;
-        border: 1px dashed #253447;
-        border-radius: 5px;
-        background: #090e14;
+        border: 1px dashed #2c313b;
+        border-radius: 3px;
+        background: #090a0d;
         color: #9cb0c8;
         font-family: ui-monospace, Consolas, monospace;
         font-size: 11px;
@@ -124,9 +136,10 @@
   <body>
     <header class="host-bar">
       <span class="host-brand">ARK 播放器本体 __PLAYER_VERSION__</span>
-      <button type="button" class="host-btn host-btn-primary" data-preset="solo">单人：阿米娅</button>
-      <button type="button" class="host-btn" data-preset="multi">三人同屏</button>
-      <button type="button" class="host-btn" data-preset="face-patch">局部换脸：凯尔希</button>
+      <button type="button" class="host-btn host-btn-primary" data-preset="interactive">综合交互</button>
+      <button type="button" class="host-btn" data-preset="solo">单人：阿米娅</button>
+      <button type="button" class="host-btn" data-preset="dual">双人：凯尔希(400px)</button>
+      <button type="button" class="host-btn" data-preset="multi">三人：外扩站位</button>
       <input
         id="story-filter"
         class="host-input"
@@ -147,7 +160,7 @@
         <textarea id="dsl-input" spellcheck="false"></textarea>
         <div>
           <button type="button" class="host-btn host-btn-primary" id="dsl-run">运行 DSL</button>
-          <button type="button" class="host-btn" id="dsl-step">下一条对白</button>
+          <button type="button" class="host-btn" id="dsl-step">下一句</button>
         </div>
         <label for="jsonl-input">旁路 JSONL 输入</label>
         <textarea id="jsonl-input" spellcheck="false"></textarea>

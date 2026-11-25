@@ -116,18 +116,25 @@ describe('SpriteLayer', () => {
     }
   });
 
-  it('槽位记忆防瞬移：同一立绘请求新槽位仍留在原槽位并记警告', async () => {
-    const layer = createSpriteLayer({
+  it('显式开启 slotMemory 时同一立绘留在原槽位；默认模式遵从剧本显式 slot 且聚焦不改 zIndex', async () => {
+    const withMem = createSpriteLayer({
+      doc: document,
+      loader: createLoader({ hero: 'https://cdn.test/hero.png' }),
+      slotMemory: true,
+    });
+    await withMem.apply([{ op: 'actor.enter', slot: 0, portraitId: 'hero' }]);
+    const second = await withMem.apply([{ op: 'actor.enter', slot: 3, portraitId: 'hero' }]);
+    expect(second.warnings.some((warning) => warning.includes('槽位记忆生效'))).toBe(true);
+    expect(withMem.getSlots()[0]?.portraitId).toBe('hero');
+    expect(withMem.getSlots()[3]?.portraitId).toBeNull();
+
+    const defaultLayer = createSpriteLayer({
       doc: document,
       loader: createLoader({ hero: 'https://cdn.test/hero.png' }),
     });
-
-    await layer.apply([{ op: 'actor.enter', slot: 0, portraitId: 'hero' }]);
-    const second = await layer.apply([{ op: 'actor.enter', slot: 3, portraitId: 'hero' }]);
-
-    expect(second.warnings.some((warning) => warning.includes('槽位记忆生效'))).toBe(true);
-    expect(layer.getSlots()[0]?.portraitId).toBe('hero');
-    expect(layer.getSlots()[3]?.portraitId).toBeNull();
+    await defaultLayer.apply([{ op: 'actor.enter', slot: 0, portraitId: 'hero' }]);
+    defaultLayer.focus([0], true);
+    expect((slotElement(defaultLayer, 0) as HTMLElement | null)?.style.zIndex).toBe('2');
   });
 
   it('槽位被其他立绘占用时先退出原占用者', async () => {
@@ -545,14 +552,14 @@ describe('SpriteLayer', () => {
 
     const element = slotElement(layer, 1) as HTMLElement | null;
     expect(element?.style.left).toBe('105px');
-    expect(element?.style.top).toBe('-8px');
+    expect(element?.style.top).toBe('-48px');
     expect(element?.style.width).toBe('1090px');
     expect(element?.style.height).toBe('1090px');
-    expect(element?.style.zIndex).toBe('2');
+    expect(element?.style.zIndex).toBe('1');
     expect(element?.style.transformOrigin).toBe('bottom center');
   });
 
-  it('焦点置顶并压暗其余槽位', async () => {
+  it('焦点仅压暗其余槽位，不篡改固定叠放层级', async () => {
     const layer = createSpriteLayer({
       doc: document,
       loader: createLoader({
@@ -568,8 +575,11 @@ describe('SpriteLayer', () => {
     ]);
 
     const focused = slotElement(layer, 1) as HTMLElement | null;
-    expect(focused?.style.zIndex).toBe('1001');
-    expect(slotElement(layer, 0)?.classList.contains('ark-sp-dim')).toBe(true);
+    const other = slotElement(layer, 0) as HTMLElement | null;
+    expect(focused?.style.zIndex).toBe('1');
+    expect(focused?.classList.contains('ark-sp-focus')).toBe(true);
+    expect(other?.style.zIndex).toBe('2');
+    expect(other?.classList.contains('ark-sp-dim')).toBe(true);
   });
 
   it('源码扫描：UI 层不包含画布像素读回 API', () => {

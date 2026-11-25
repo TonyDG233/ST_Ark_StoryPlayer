@@ -48,11 +48,12 @@ export interface DslCommandMapping {
 
 /**
  * 原版 DSL 命令 → 舞台原语的显式映射表，键为解析器折叠后的小写名称。
- * `ir` 只引用 IR 中真实存在的 17 个 op，不臆造新原语；
- * `name` 是上下文指令（不产 op），在查表前先消费。
+ * `ir` 只引用 IR 中真实存在的 op，不臆造未注册原语；
+ * `name` / `header` 是上下文/元数据指令，在查表前先消费。
  */
 export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   background: { primitive: 'background', ir: 'stage.background', quality: 'exact' },
+  image: { primitive: 'cg-image', ir: 'stage.image', quality: 'exact' },
   character: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   char: { primitive: 'character-enter', ir: 'actor.enter', quality: 'exact' },
   charslot: { primitive: 'character-slot', ir: 'actor.enter', quality: 'exact' },
@@ -63,18 +64,20 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   text: { primitive: 'dialogue-line', ir: 'text.say', quality: 'exact' },
   delay: { primitive: 'delay-timer', ir: 'ctrl.delay', quality: 'exact' },
   block: { primitive: 'block', ir: 'ctrl.block', quality: 'exact' },
+  blocker: { primitive: 'screen-blocker', ir: 'screen.blocker', quality: 'exact' },
   camerashake: { primitive: 'camera-shake', ir: 'camera.shake', quality: 'exact' },
   camerazoom: { primitive: 'camera-zoom', ir: 'camera.zoom', quality: 'exact' },
   playmusic: { primitive: 'bgm-play', ir: 'audio.bgm', quality: 'exact' },
   stopmusic: { primitive: 'bgm-stop', ir: 'audio.stopBgm', quality: 'exact' },
   playsound: { primitive: 'sfx-play', ir: 'audio.sfx', quality: 'exact' },
+  decision: { primitive: 'decision', ir: 'flow.decision', quality: 'exact' },
+  predicate: { primitive: 'predicate', ir: 'flow.predicate', quality: 'exact' },
   blackstart: { primitive: 'screen-fade', ir: 'screen.fade', quality: 'approx' },
   blackend: { primitive: 'screen-fade', ir: 'screen.fade', quality: 'approx' },
   flash: { primitive: 'screen-flash', ir: 'screen.flash', quality: 'approx' },
   focus: { primitive: 'actor-focus', ir: 'actor.focus', quality: 'exact' },
   focusout: { primitive: 'actor-focus', ir: 'actor.focus', quality: 'approx' },
   name: { primitive: 'speaker-context', ir: null, quality: 'unsupported' },
-  image: { primitive: 'cg-image', ir: null, quality: 'unsupported' },
   video: { primitive: 'video', ir: null, quality: 'unsupported' },
   curtain: { primitive: 'curtain', ir: null, quality: 'unsupported' },
   effect: { primitive: 'effect', ir: null, quality: 'unsupported' },
@@ -85,7 +88,6 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   theater: { primitive: 'theater-mode', ir: null, quality: 'unsupported' },
   cgitem: { primitive: 'cg-item', ir: null, quality: 'unsupported' },
   cutin: { primitive: 'cutin', ir: null, quality: 'unsupported' },
-  decision: { primitive: 'decision', ir: null, quality: 'unsupported' },
   actorfocus: { primitive: 'actor-focus-select', ir: null, quality: 'unsupported' },
   screenfade: { primitive: 'screen-fade-param', ir: null, quality: 'unsupported' },
   screenflash: { primitive: 'screen-flash-param', ir: null, quality: 'unsupported' },
@@ -102,6 +104,8 @@ export const DSL_COMMAND_MAP: Record<string, DslCommandMapping> = {
   goto: { primitive: 'branch-goto', ir: null, quality: 'unsupported' },
   end: { primitive: 'story-end', ir: null, quality: 'unsupported' },
 };
+
+const EMPTY_CHARACTER = 'char_empty';
 
 function lowerArgs(args: DslArgs): DslArgs {
   const lowered: DslArgs = {};
@@ -146,13 +150,23 @@ function asBoolean(value: unknown): boolean | undefined {
   if (typeof value === 'boolean') {
     return value;
   }
-  if (value === 'true') {
-    return true;
+  if (typeof value === 'number') {
+    return value !== 0;
   }
-  if (value === 'false') {
-    return false;
+  if (typeof value === 'string') {
+    const lower = value.trim().toLowerCase();
+    if (lower === 'true') {
+      return true;
+    }
+    if (lower === 'false') {
+      return false;
+    }
   }
   return undefined;
+}
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
 }
 
 function toSlot(value: number | undefined): 0 | 1 | 2 | 3 | undefined {
@@ -162,35 +176,83 @@ function toSlot(value: number | undefined): 0 | 1 | 2 | 3 | undefined {
   return undefined;
 }
 
-const SLOT_LETTERS: Readonly<Record<string, 0 | 1 | 2 | 3>> = {
+const SLOT_TOKENS: Readonly<Record<string, 0 | 1 | 2 | 3>> = {
   l: 0,
+  left: 0,
+  char_left: 0,
   m: 1,
+  middle: 1,
+  center: 1,
+  char_middle: 1,
   r: 2,
+  right: 2,
+  char_right: 2,
   c: 3,
 };
 
-/** 站位标记：l/m/r/c 或 0..3；非法返回 undefined。 */
+/** 站位标记：l/left/char_left、m/middle/center/char_middle、r/right/char_right、c 或 0..3。 */
 function slotFromToken(raw: unknown): 0 | 1 | 2 | 3 | undefined {
   if (typeof raw === 'string') {
-    const letter = SLOT_LETTERS[raw.trim().toLowerCase()];
-    if (letter !== undefined) {
-      return letter;
+    const token = SLOT_TOKENS[raw.trim().toLowerCase()];
+    if (token !== undefined) {
+      return token;
     }
   }
   return toSlot(asFiniteNumber(raw));
 }
 
+const FOCUS_SLOT_TOKENS: Readonly<Record<string, 0 | 1 | 2>> = {
+  l: 0,
+  left: 0,
+  m: 1,
+  middle: 1,
+  r: 2,
+  right: 2,
+};
+
+/**
+ * 原版 `AVGCharacterslotPanel._ProcessFocusArray` 焦点语义：
+ * - 缺省或 `all`：全亮（`dimOthers: false`）；
+ * - 逗号分隔槽位名（`l/left`、`m/middle`、`r/right`）：仅命中槽位亮，其余压暗；
+ * - 未识别值（如 `n` / `none`）：全部槽位压暗（`slots: [], dimOthers: true`）。
+ */
+function parseCharslotFocus(raw: unknown): Extract<StageOp, { op: 'actor.focus' }> {
+  const token = String(raw ?? '')
+    .trim()
+    .toLowerCase();
+  if (token.length === 0 || token === 'all') {
+    return { op: 'actor.focus', slots: [0, 1, 2], dimOthers: false };
+  }
+  const slots: (0 | 1 | 2)[] = [];
+  for (const part of token.split(',')) {
+    const mapped = FOCUS_SLOT_TOKENS[part.trim()];
+    if (mapped !== undefined && !slots.includes(mapped)) {
+      slots.push(mapped);
+    }
+  }
+  return { op: 'actor.focus', slots, dimOthers: true };
+}
+
 interface Placement {
   readonly x?: number;
   readonly y?: number;
+  readonly fromX?: number;
+  readonly fromY?: number;
   readonly scale?: number;
 }
 
 function parsePair(raw: unknown): { x: number; y: number } | undefined {
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw === 0) {
+    return { x: 0, y: 0 };
+  }
   if (typeof raw !== 'string') {
     return undefined;
   }
-  const parts = raw.split(',');
+  const trimmed = raw.trim();
+  if (trimmed === '0') {
+    return { x: 0, y: 0 };
+  }
+  const parts = trimmed.split(',');
   if (parts.length !== 2) {
     return undefined;
   }
@@ -202,20 +264,41 @@ function parsePair(raw: unknown): { x: number; y: number } | undefined {
   return { x, y };
 }
 
-/** 位置参数：posto 优先于 posfrom；xpos/ypos 覆盖单轴；scale/power 要求 >0。 */
+/** 位置参数：同时保留 posfrom/posto 轨迹，posto 优先作为终态，xpos/ypos 覆盖单轴；scale/power 要求 >0。 */
 function readPlacement(args: DslArgs): Placement | 'invalid' {
   let x: number | undefined;
   let y: number | undefined;
-  const posto = pickArg(args, ['posto']);
-  const posfrom = pickArg(args, ['posfrom']);
-  const rawPair = posto !== undefined ? posto : posfrom;
-  if (rawPair !== undefined) {
-    const pair = parsePair(rawPair);
-    if (pair === undefined) {
+  let fromX: number | undefined;
+  let fromY: number | undefined;
+
+  const rawFrom = pickArg(args, ['posfrom']);
+  const rawTo = pickArg(args, ['posto']);
+  let fromPair: { x: number; y: number } | undefined;
+  let toPair: { x: number; y: number } | undefined;
+
+  if (rawFrom !== undefined) {
+    fromPair = parsePair(rawFrom);
+    if (fromPair === undefined) {
       return 'invalid';
     }
-    x = pair.x;
-    y = pair.y;
+  }
+  if (rawTo !== undefined) {
+    toPair = parsePair(rawTo);
+    if (toPair === undefined) {
+      return 'invalid';
+    }
+  }
+
+  if (toPair !== undefined) {
+    x = toPair.x;
+    y = toPair.y;
+    if (fromPair !== undefined && (fromPair.x !== toPair.x || fromPair.y !== toPair.y)) {
+      fromX = fromPair.x;
+      fromY = fromPair.y;
+    }
+  } else if (fromPair !== undefined) {
+    x = fromPair.x;
+    y = fromPair.y;
   }
 
   const rawX = pickArg(args, ['xpos']);
@@ -248,24 +331,9 @@ function readPlacement(args: DslArgs): Placement | 'invalid' {
   return {
     ...(x === undefined ? {} : { x }),
     ...(y === undefined ? {} : { y }),
+    ...(fromX === undefined ? {} : { fromX }),
+    ...(fromY === undefined ? {} : { fromY }),
     ...(scale === undefined ? {} : { scale }),
-  };
-}
-
-function makeEnter(
-  slot: 0 | 1 | 2 | 3,
-  portraitId: string,
-  expr: string | undefined,
-  placement: Placement,
-): StageOp {
-  return {
-    op: 'actor.enter',
-    slot,
-    portraitId,
-    ...(expr === undefined ? {} : { expr }),
-    ...(placement.x === undefined ? {} : { x: placement.x }),
-    ...(placement.y === undefined ? {} : { y: placement.y }),
-    ...(placement.scale === undefined ? {} : { scale: placement.scale }),
   };
 }
 
@@ -281,31 +349,170 @@ function optionalNonNegative(raw: unknown): number | 'invalid' | undefined {
   return value;
 }
 
-function requiredNonNegative(raw: unknown): number | 'invalid' {
-  const value = optionalNonNegative(raw);
-  return value === undefined ? 0 : value;
+/**
+ * 统一读取时间参数为毫秒：
+ * - `msKeys`（如 `ms`/`fadems`/`durationms`）直接按毫秒读取；
+ * - `secKeys`（原版 DSL 的 `time`/`fadetime`/`duration`/`crossfade`/`delay`）按秒 × 1000 转换。
+ */
+function readTimeMs(
+  args: DslArgs,
+  msKeys: readonly string[],
+  secKeys: readonly string[],
+): number | 'invalid' | undefined {
+  const rawMs = pickArg(args, msKeys);
+  if (rawMs !== undefined) {
+    return optionalNonNegative(rawMs);
+  }
+  const rawSec = pickArg(args, secKeys);
+  if (rawSec !== undefined) {
+    const sec = optionalNonNegative(rawSec);
+    if (sec === 'invalid' || sec === undefined) {
+      return sec;
+    }
+    return Math.round(sec * 1000);
+  }
+  return undefined;
+}
+
+function makeEnter(
+  slot: 0 | 1 | 2 | 3,
+  portraitId: string,
+  expr: string | undefined,
+  placement: Placement,
+  extra?: { fadeMs?: number; alpha?: number; block?: boolean },
+): StageOp {
+  return {
+    op: 'actor.enter',
+    slot,
+    portraitId,
+    ...(expr === undefined ? {} : { expr }),
+    ...(placement.x === undefined ? {} : { x: placement.x }),
+    ...(placement.y === undefined ? {} : { y: placement.y }),
+    ...(placement.fromX === undefined ? {} : { fromX: placement.fromX }),
+    ...(placement.fromY === undefined ? {} : { fromY: placement.fromY }),
+    ...(placement.scale === undefined ? {} : { scale: placement.scale }),
+    ...(extra?.alpha === undefined ? {} : { alpha: extra.alpha }),
+    ...(extra?.fadeMs === undefined ? {} : { fadeMs: extra.fadeMs }),
+    ...(extra?.block === undefined ? {} : { block: extra.block }),
+  };
+}
+
+function readOptionalScale(raw: unknown): number | 'invalid' | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  const value = asFiniteNumber(raw);
+  if (value === undefined || value <= 0 || value > 10) {
+    return 'invalid';
+  }
+  return value;
 }
 
 function mapBackground(cmd: DslCommand, args: DslArgs): MapOutcome {
   const id = firstString(args, ['id', 'background', 'name', 'bg', 'image']) ?? cmd.positional[0];
-  if (id === undefined) {
-    return { kind: 'invalid', reason: 'background 缺少 id' };
-  }
-  const fadeMs = optionalNonNegative(pickArg(args, ['fadems']));
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime']);
   if (fadeMs === 'invalid') {
     return { kind: 'invalid', reason: 'background.fadeMs 非法（必须为非负数）' };
   }
-  const op: StageOp =
-    fadeMs === undefined ? { op: 'stage.background', id } : { op: 'stage.background', id, fadeMs };
+  const x = asFiniteNumber(pickArg(args, ['x']));
+  const y = asFiniteNumber(pickArg(args, ['y']));
+  const xScale = readOptionalScale(pickArg(args, ['xscale']));
+  const yScale = readOptionalScale(pickArg(args, ['yscale']));
+  if (xScale === 'invalid' || yScale === 'invalid') {
+    return { kind: 'invalid', reason: 'background 缩放参数非法' };
+  }
+  const block = asBoolean(pickArg(args, ['block']));
+  const op: StageOp = {
+    op: 'stage.background',
+    id: id ?? null,
+    ...(fadeMs === undefined ? {} : { fadeMs }),
+    ...(x === undefined ? {} : { x }),
+    ...(y === undefined ? {} : { y }),
+    ...(xScale === undefined ? {} : { xScale }),
+    ...(yScale === undefined ? {} : { yScale }),
+    ...(block === undefined ? {} : { block }),
+  };
   return { kind: 'op', op, mapped: 'mapped' };
 }
 
-function mapCharacter(cmd: DslCommand, args: DslArgs): MapOutcome {
-  const portraitId =
-    firstString(args, ['portraitid', 'portrait', 'name', 'id']) ?? cmd.positional[0];
-  if (portraitId === undefined) {
-    return { kind: 'invalid', reason: 'character 缺少 portraitId' };
+function mapImage(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const id = firstString(args, ['image', 'id', 'name']) ?? cmd.positional[0];
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'image.fadeMs 非法（必须为非负数）' };
   }
+  const x = asFiniteNumber(pickArg(args, ['x']));
+  const y = asFiniteNumber(pickArg(args, ['y']));
+  const xScale = readOptionalScale(pickArg(args, ['xscale']));
+  const yScale = readOptionalScale(pickArg(args, ['yscale']));
+  if (xScale === 'invalid' || yScale === 'invalid') {
+    return { kind: 'invalid', reason: 'image 缩放参数非法' };
+  }
+  const block = asBoolean(pickArg(args, ['block']));
+  const op: StageOp = {
+    op: 'stage.image',
+    id: id ?? null,
+    ...(fadeMs === undefined ? {} : { fadeMs }),
+    ...(x === undefined ? {} : { x }),
+    ...(y === undefined ? {} : { y }),
+    ...(xScale === undefined ? {} : { xScale }),
+    ...(yScale === undefined ? {} : { yScale }),
+    ...(block === undefined ? {} : { block }),
+  };
+  return { kind: 'op', op, mapped: 'mapped' };
+}
+
+function normalizeCharName(raw: string | undefined): string | undefined {
+  if (raw === undefined || raw.trim().toLowerCase() === EMPTY_CHARACTER) {
+    return undefined;
+  }
+  return raw;
+}
+
+function mapCharacterFocus(rawFocus: unknown): Extract<StageOp, { op: 'actor.focus' }> | 'invalid' {
+  const focusValue = asFiniteNumber(rawFocus);
+  if (focusValue === undefined) {
+    return 'invalid';
+  }
+  if (focusValue === 0) {
+    return { op: 'actor.focus', slots: [0, 1, 2], dimOthers: false };
+  }
+  if (focusValue === -1) {
+    return { op: 'actor.focus', slots: [], dimOthers: true };
+  }
+  if (focusValue === 1) {
+    return { op: 'actor.focus', slots: [0, 1], dimOthers: true };
+  }
+  if (focusValue === 2) {
+    return { op: 'actor.focus', slots: [2], dimOthers: true };
+  }
+  if (focusValue === 3) {
+    return { op: 'actor.focus', slots: [1], dimOthers: true };
+  }
+  return 'invalid';
+}
+
+function mapCharacter(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const rawName = firstString(args, ['portraitid', 'portrait', 'name', 'id']) ?? cmd.positional[0];
+  const rawName2 = firstString(args, ['name2']);
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'character.fadeMs 非法（必须为非负数）' };
+  }
+
+  // 原版空 [Character]（无 name/name2/slot）表示清空所有内置槽位（16,336 次真实调用）。
+  const hasExplicitSlot = Object.hasOwn(args, 'slot');
+  const name = normalizeCharName(rawName);
+  const name2 = normalizeCharName(rawName2);
+  if (name === undefined && name2 === undefined && !hasExplicitSlot) {
+    const exitOps: StageOp[] = ([0, 1, 2] as const).map((slot) => ({
+      op: 'actor.exit',
+      slot,
+      ...(fadeMs === undefined ? {} : { fadeMs }),
+    }));
+    return { kind: 'ops', ops: exitOps, mapped: 'mapped' };
+  }
+
   const rawExpr = pickArg(args, ['expr']);
   if (rawExpr !== undefined && asNonEmptyString(rawExpr) === undefined) {
     return { kind: 'invalid', reason: 'character.expr 非法（应为非空字符串）' };
@@ -319,87 +526,181 @@ function mapCharacter(cmd: DslCommand, args: DslArgs): MapOutcome {
   const rawFocus = pickArg(args, ['focus']);
   let focusOp: StageOp | null = null;
   if (rawFocus !== undefined) {
-    const focusValue = asFiniteNumber(rawFocus);
-    const focusSlot =
-      focusValue === 1 ? 0 : focusValue === 2 ? 2 : focusValue === 3 ? 1 : undefined;
-    if (focusValue === -1) {
-      focusOp = { op: 'actor.focus', slots: [], dimOthers: true };
-    } else if (focusSlot !== undefined) {
-      focusOp = { op: 'actor.focus', slots: [focusSlot], dimOthers: true };
-    } else {
-      return { kind: 'invalid', reason: 'character.focus 非法（应为 1/2/3/-1）' };
+    const resolvedFocus = mapCharacterFocus(rawFocus);
+    if (resolvedFocus === 'invalid') {
+      return { kind: 'invalid', reason: 'character.focus 非法（应为 0/1/2/3/-1）' };
     }
+    focusOp = resolvedFocus;
   }
 
-  const name2 = firstString(args, ['name2']);
-  if (name2 !== undefined) {
-    const ops: StageOp[] = [
-      makeEnter(0, portraitId, expr, placement),
-      makeEnter(2, name2, expr, placement),
-    ];
-    if (focusOp !== null) {
-      ops.push(focusOp);
-    }
-    return { kind: 'ops', ops, mapped: 'mapped' };
-  }
+  const block = asBoolean(pickArg(args, ['block']));
+  const extra = {
+    ...(fadeMs === undefined ? {} : { fadeMs }),
+    ...(block === undefined ? {} : { block }),
+  };
 
-  const rawSlot = pickArg(args, ['slot']);
-  let slot: 0 | 1 | 2 | 3;
-  if (rawSlot === undefined) {
-    slot = 1;
-  } else {
-    const resolved = slotFromToken(rawSlot);
+  // 合成扩展语法：显式带 slot 时仅操作目标槽，不影响其他槽。
+  if (hasExplicitSlot) {
+    const resolved = slotFromToken(pickArg(args, ['slot']));
     if (resolved === undefined) {
       return { kind: 'invalid', reason: 'character.slot 越界（应为 0..3 或 l/m/r）' };
     }
-    slot = resolved;
+    if (name === undefined) {
+      return {
+        kind: 'op',
+        op: { op: 'actor.exit', slot: resolved, ...(fadeMs === undefined ? {} : { fadeMs }) },
+        mapped: 'mapped',
+      };
+    }
+    const enter = makeEnter(resolved, name, expr, placement, extra);
+    return focusOp !== null
+      ? { kind: 'ops', ops: [enter, focusOp], mapped: 'mapped' }
+      : { kind: 'op', op: enter, mapped: 'mapped' };
   }
-  const enter = makeEnter(slot, portraitId, expr, placement);
+
+  // 原版 CharacterPanel 语义：双人占 l(0)+r(2) 并清 m(1)；单人占 m(1) 并清 l/r。
+  const ops: StageOp[] = [];
+  if (name !== undefined && name2 !== undefined) {
+    ops.push({ op: 'actor.exit', slot: 1, ...(fadeMs === undefined ? {} : { fadeMs }) });
+    ops.push(makeEnter(0, name, expr, placement, extra));
+    ops.push(makeEnter(2, name2, expr, placement, extra));
+  } else if (name !== undefined) {
+    // 保留 `[char(portraitId=...)]` 合成用法不误清；仅在真源 Character 且非显式单槽时清左右。
+    if (cmd.name === 'character' && Object.hasOwn(args, 'name')) {
+      ops.push({ op: 'actor.exit', slot: 0, ...(fadeMs === undefined ? {} : { fadeMs }) });
+      ops.push({ op: 'actor.exit', slot: 2, ...(fadeMs === undefined ? {} : { fadeMs }) });
+    }
+    ops.push(makeEnter(1, name, expr, placement, extra));
+  } else if (name2 !== undefined) {
+    ops.push({ op: 'actor.exit', slot: 0, ...(fadeMs === undefined ? {} : { fadeMs }) });
+    ops.push({ op: 'actor.exit', slot: 1, ...(fadeMs === undefined ? {} : { fadeMs }) });
+    ops.push(makeEnter(2, name2, expr, placement, extra));
+  }
   if (focusOp !== null) {
-    return { kind: 'ops', ops: [enter, focusOp], mapped: 'mapped' };
+    ops.push(focusOp);
   }
-  return { kind: 'op', op: enter, mapped: 'mapped' };
+  if (ops.length === 0) {
+    return { kind: 'invalid', reason: 'character 缺少 portraitId' };
+  }
+  if (ops.length === 1 && ops[0] !== undefined) {
+    return { kind: 'op', op: ops[0], mapped: 'mapped' };
+  }
+  return { kind: 'ops', ops, mapped: 'mapped' };
 }
 
 function mapCharSlot(cmd: DslCommand, args: DslArgs): MapOutcome {
-  const name = firstString(args, ['name']) ?? cmd.positional[0];
-  const name2 = firstString(args, ['name2']);
+  const rawSlot = pickArg(args, ['slot']);
+  const rawName = firstString(args, ['name']) ?? cmd.positional[0];
+  const rawName2 = firstString(args, ['name2']);
+  const hasFocus = Object.hasOwn(args, 'focus');
+  const fadeMs = readTimeMs(args, ['fadems', 'durationms'], ['duration', 'fadetime']);
+  if (fadeMs === 'invalid') {
+    return { kind: 'invalid', reason: 'charslot.duration 非法（必须为非负数）' };
+  }
   const placement = readPlacement(args);
   if (placement === 'invalid') {
     return { kind: 'invalid', reason: 'charslot 位置/缩放参数非法' };
   }
 
-  if (name === undefined && name2 === undefined) {
+  // 1) 无 slot 且无 name/name2/focus → 原版清空全部槽位（29,044 次）。
+  if (rawSlot === undefined && rawName === undefined && rawName2 === undefined && !hasFocus) {
     return {
       kind: 'ops',
-      ops: [0, 1, 2, 3].map((slot) => ({ op: 'actor.exit', slot }) as StageOp),
-      mapped: 'mapped',
-    };
-  }
-  if (name !== undefined && name2 !== undefined) {
-    return {
-      kind: 'ops',
-      ops: [makeEnter(0, name, undefined, placement), makeEnter(2, name2, undefined, placement)],
+      ops: ([0, 1, 2, 3] as const).map((slot) => ({
+        op: 'actor.exit',
+        slot,
+        ...(fadeMs === undefined ? {} : { fadeMs }),
+      })),
       mapped: 'mapped',
     };
   }
 
-  const rawSlot = pickArg(args, ['slot']);
+  // 2) 仅切焦点无 slot/name（如 [charslot(focus="m")]）→ 绝不清场！
+  if (rawSlot === undefined && rawName === undefined && rawName2 === undefined && hasFocus) {
+    return { kind: 'op', op: parseCharslotFocus(pickArg(args, ['focus'])), mapped: 'mapped' };
+  }
+
+  // 3) 兼容合成双人写法 [charslot(name=a,name2=b)]。
+  if (rawName !== undefined && rawName2 !== undefined) {
+    const ops: StageOp[] = [];
+    const n1 = normalizeCharName(rawName);
+    const n2 = normalizeCharName(rawName2);
+    if (n1 !== undefined) {
+      ops.push(
+        makeEnter(0, n1, undefined, placement, fadeMs === undefined ? undefined : { fadeMs }),
+      );
+    }
+    if (n2 !== undefined) {
+      ops.push(
+        makeEnter(2, n2, undefined, placement, fadeMs === undefined ? undefined : { fadeMs }),
+      );
+    }
+    if (hasFocus) {
+      ops.push(parseCharslotFocus(pickArg(args, ['focus'])));
+    }
+    return ops.length > 0 ? { kind: 'ops', ops, mapped: 'mapped' } : { kind: 'none' };
+  }
+
   let slot: 0 | 1 | 2 | 3;
   if (rawSlot === undefined) {
-    slot = name === undefined ? 2 : 1;
+    slot = rawName === undefined ? 2 : 1;
   } else {
     const resolved = slotFromToken(rawSlot);
     if (resolved === undefined) {
-      return { kind: 'invalid', reason: 'charslot.slot 越界（应为 0..3 或 l/m/r）' };
+      return {
+        kind: 'invalid',
+        reason: 'charslot.slot 越界（应为 0..3 或 l/m/r/left/middle/right）',
+      };
     }
     slot = resolved;
   }
-  const portraitId = name ?? name2;
+
+  const rawAlphaTo = asFiniteNumber(pickArg(args, ['ato']));
+  const rawAlphaFrom = asFiniteNumber(pickArg(args, ['afrom']));
+  const block = asBoolean(pickArg(args, ['isblock', 'block']));
+  const portraitId = rawName ?? rawName2;
+
+  // 4) 有 slot 但无 name（10,758 次真实调用）：只改该槽淡出或切换焦点，严禁清全槽！
   if (portraitId === undefined) {
-    return { kind: 'invalid', reason: 'charslot 缺少 name' };
+    const ops: StageOp[] = [];
+    // `afrom=1` 缺 `ato` 或 `ato <= 0` 在原版中表示该槽位淡出退场。
+    if (
+      (rawAlphaTo !== undefined && rawAlphaTo <= 0) ||
+      (rawAlphaFrom !== undefined && rawAlphaFrom > 0 && rawAlphaTo === undefined)
+    ) {
+      ops.push({ op: 'actor.exit', slot, ...(fadeMs === undefined ? {} : { fadeMs }) });
+    }
+    if (hasFocus) {
+      ops.push(parseCharslotFocus(pickArg(args, ['focus'])));
+    }
+    if (ops.length === 0) {
+      return { kind: 'none' };
+    }
+    return ops.length === 1 && ops[0] !== undefined
+      ? { kind: 'op', op: ops[0], mapped: 'mapped' }
+      : { kind: 'ops', ops, mapped: 'mapped' };
   }
-  return { kind: 'op', op: makeEnter(slot, portraitId, undefined, placement), mapped: 'mapped' };
+
+  // 5) 有 slot 且有 name（char_empty 视为清空该单槽）。
+  const ops: StageOp[] = [];
+  if (portraitId.trim().toLowerCase() === EMPTY_CHARACTER) {
+    ops.push({ op: 'actor.exit', slot, ...(fadeMs === undefined ? {} : { fadeMs }) });
+  } else {
+    const alpha = rawAlphaTo !== undefined && rawAlphaTo >= 0 ? clamp01(rawAlphaTo) : undefined;
+    ops.push(
+      makeEnter(slot, portraitId, undefined, placement, {
+        ...(fadeMs === undefined ? {} : { fadeMs }),
+        ...(alpha === undefined ? {} : { alpha }),
+        ...(block === undefined ? {} : { block }),
+      }),
+    );
+  }
+  if (hasFocus) {
+    ops.push(parseCharslotFocus(pickArg(args, ['focus'])));
+  }
+  return ops.length === 1 && ops[0] !== undefined
+    ? { kind: 'op', op: ops[0], mapped: 'mapped' }
+    : { kind: 'ops', ops, mapped: 'mapped' };
 }
 
 function mapCharacterAction(args: DslArgs): MapOutcome {
@@ -427,11 +728,11 @@ function mapCharacterAction(args: DslArgs): MapOutcome {
 }
 
 function mapExit(args: DslArgs): MapOutcome {
-  const slot = toSlot(asFiniteNumber(pickArg(args, ['slot'])));
+  const slot = slotFromToken(pickArg(args, ['slot']));
   if (slot === undefined) {
     return { kind: 'invalid', reason: 'exit.slot 缺失或越界（应为 0..3）' };
   }
-  const fadeMs = optionalNonNegative(pickArg(args, ['fadems']));
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime', 'duration']);
   if (fadeMs === 'invalid') {
     return { kind: 'invalid', reason: 'exit.fadeMs 非法（必须为非负数）' };
   }
@@ -451,13 +752,16 @@ function mapDialog(args: DslArgs): MapOutcome {
     }
   }
   const rawVisible = pickArg(args, ['visible']);
-  let visible = true;
+  let visible: boolean;
   if (rawVisible !== undefined) {
     const resolved = asBoolean(rawVisible);
     if (resolved === undefined) {
       return { kind: 'invalid', reason: 'dialog.visible 非法（应为布尔值）' };
     }
     visible = resolved;
+  } else {
+    // 原版无参 [Dialog]（66,571 次调用）语义为关闭并隐藏对话框。
+    visible = false;
   }
   return { kind: 'op', op: { op: 'ui.dialog', variant, visible }, mapped: 'mapped' };
 }
@@ -479,11 +783,11 @@ function mapText(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOu
 }
 
 function mapDelay(args: DslArgs): MapOutcome {
-  const ms = requiredNonNegative(pickArg(args, ['ms', 'duration', 'durationms', 'time']));
+  const ms = readTimeMs(args, ['ms', 'durationms'], ['time', 'duration']);
   if (ms === 'invalid') {
     return { kind: 'invalid', reason: 'delay.ms 非法（必须为非负数）' };
   }
-  return { kind: 'op', op: { op: 'ctrl.delay', ms }, mapped: 'mapped' };
+  return { kind: 'op', op: { op: 'ctrl.delay', ms: ms ?? 0 }, mapped: 'mapped' };
 }
 
 function mapBlock(args: DslArgs): MapOutcome {
@@ -496,7 +800,7 @@ function mapBlock(args: DslArgs): MapOutcome {
       return { kind: 'invalid', reason: 'block.until 非法（应为 click/timer）' };
     }
   }
-  const ms = optionalNonNegative(pickArg(args, ['ms', 'duration']));
+  const ms = readTimeMs(args, ['ms', 'durationms'], ['duration']);
   if (ms === 'invalid') {
     return { kind: 'invalid', reason: 'block.ms 非法（必须为非负数）' };
   }
@@ -505,18 +809,100 @@ function mapBlock(args: DslArgs): MapOutcome {
   return { kind: 'op', op, mapped: 'mapped' };
 }
 
+function mapBlocker(args: DslArgs): MapOutcome {
+  const r = clamp01(asFiniteNumber(pickArg(args, ['r'])) ?? 0);
+  const g = clamp01(asFiniteNumber(pickArg(args, ['g'])) ?? 0);
+  const b = clamp01(asFiniteNumber(pickArg(args, ['b'])) ?? 0);
+  const a = clamp01(asFiniteNumber(pickArg(args, ['a'])) ?? 1);
+  const rFrom = asFiniteNumber(pickArg(args, ['rfrom']));
+  const gFrom = asFiniteNumber(pickArg(args, ['gfrom']));
+  const bFrom = asFiniteNumber(pickArg(args, ['bfrom']));
+  const aFrom = asFiniteNumber(pickArg(args, ['afrom']));
+  const durationMs = readTimeMs(args, ['fadems', 'durationms'], ['fadetime', 'duration']);
+  if (durationMs === 'invalid') {
+    return { kind: 'invalid', reason: 'blocker.fadetime 非法（必须为非负数）' };
+  }
+  const block = asBoolean(pickArg(args, ['block']));
+  return {
+    kind: 'op',
+    op: {
+      op: 'screen.blocker',
+      r,
+      g,
+      b,
+      a,
+      ...(rFrom === undefined ? {} : { rFrom: clamp01(rFrom) }),
+      ...(gFrom === undefined ? {} : { gFrom: clamp01(gFrom) }),
+      ...(bFrom === undefined ? {} : { bFrom: clamp01(bFrom) }),
+      ...(aFrom === undefined ? {} : { aFrom: clamp01(aFrom) }),
+      durationMs: durationMs ?? 400,
+      ...(block === undefined ? {} : { block }),
+    },
+    mapped: 'mapped',
+  };
+}
+
 function mapCameraShake(args: DslArgs): MapOutcome {
-  const amplitude = requiredNonNegative(pickArg(args, ['amplitude', 'amount']));
-  const durationMs = requiredNonNegative(pickArg(args, ['durationms', 'duration']));
+  const rawAmplitude = pickArg(args, ['amplitude', 'amount']);
+  const xStrength = asFiniteNumber(pickArg(args, ['xstrength']));
+  const yStrength = asFiniteNumber(pickArg(args, ['ystrength']));
+  const vibrato = optionalNonNegative(pickArg(args, ['vibrato']));
+  const randomness = optionalNonNegative(pickArg(args, ['randomness']));
+  const fadeOut = asBoolean(pickArg(args, ['fadeout']));
+  const block = asBoolean(pickArg(args, ['block']));
+  const stop = asBoolean(pickArg(args, ['stop']));
+
+  const rawDur = pickArg(args, ['durationms', 'duration']);
+  let durationMs: number | 'invalid' = 0;
+  if (Object.hasOwn(args, 'durationms')) {
+    const parsed = optionalNonNegative(args.durationms);
+    durationMs = parsed === undefined ? 0 : parsed;
+  } else if (rawDur !== undefined) {
+    const sec = asFiniteNumber(rawDur);
+    if (sec === undefined) {
+      durationMs = 'invalid';
+    } else if (sec < 0) {
+      // 原版 duration < 0 表示持续震动（单周期 10s）。
+      durationMs = 10_000;
+    } else {
+      durationMs = Math.round(sec * 1000);
+    }
+  }
+
+  let amplitude: number | 'invalid';
+  if (rawAmplitude !== undefined) {
+    const parsed = optionalNonNegative(rawAmplitude);
+    amplitude = parsed === undefined ? 0 : parsed;
+  } else if (xStrength !== undefined || yStrength !== undefined) {
+    amplitude = Math.min(100, Math.max(Math.abs(xStrength ?? 0), Math.abs(yStrength ?? 0)));
+  } else {
+    amplitude = 0;
+  }
+
   if (amplitude === 'invalid' || amplitude > 100) {
     return { kind: 'invalid', reason: 'cameraShake.amplitude 非法（应为 0..100）' };
   }
   if (durationMs === 'invalid') {
     return { kind: 'invalid', reason: 'cameraShake.durationMs 非法（必须为非负数）' };
   }
+  if (vibrato === 'invalid' || randomness === 'invalid') {
+    return { kind: 'invalid', reason: 'cameraShake 参数非法' };
+  }
+
   return {
     kind: 'op',
-    op: { op: 'camera.shake', amplitude, durationMs },
+    op: {
+      op: 'camera.shake',
+      amplitude,
+      durationMs,
+      ...(xStrength === undefined ? {} : { xStrength }),
+      ...(yStrength === undefined ? {} : { yStrength }),
+      ...(vibrato === undefined ? {} : { vibrato }),
+      ...(randomness === undefined ? {} : { randomness }),
+      ...(fadeOut === undefined ? {} : { fadeOut }),
+      ...(block === undefined ? {} : { block }),
+      ...(stop === undefined ? {} : { stop }),
+    },
     mapped: 'mapped',
   };
 }
@@ -527,11 +913,15 @@ function mapCameraZoom(args: DslArgs): MapOutcome {
   if (scale === undefined || scale <= 0 || scale > 10) {
     return { kind: 'invalid', reason: 'cameraZoom.scale 非法（应为 (0,10]）' };
   }
-  const durationMs = requiredNonNegative(pickArg(args, ['durationms', 'duration']));
+  const durationMs = readTimeMs(args, ['durationms'], ['duration']);
   if (durationMs === 'invalid') {
     return { kind: 'invalid', reason: 'cameraZoom.durationMs 非法（必须为非负数）' };
   }
-  return { kind: 'op', op: { op: 'camera.zoom', scale, durationMs }, mapped: 'mapped' };
+  return {
+    kind: 'op',
+    op: { op: 'camera.zoom', scale, durationMs: durationMs ?? 0 },
+    mapped: 'mapped',
+  };
 }
 
 function mapPlayMusic(cmd: DslCommand, args: DslArgs): MapOutcome {
@@ -539,17 +929,29 @@ function mapPlayMusic(cmd: DslCommand, args: DslArgs): MapOutcome {
   if (key === undefined) {
     return { kind: 'invalid', reason: 'playMusic 缺少 key' };
   }
-  const fadeMs = optionalNonNegative(pickArg(args, ['fadems']));
+  const fadeMs = readTimeMs(args, ['fadems'], ['crossfade', 'fadetime']);
   if (fadeMs === 'invalid') {
     return { kind: 'invalid', reason: 'playMusic.fadeMs 非法（必须为非负数）' };
   }
-  const op: StageOp =
-    fadeMs === undefined ? { op: 'audio.bgm', key } : { op: 'audio.bgm', key, fadeMs };
+  const delayMs = readTimeMs(args, ['delayms'], ['delay']);
+  if (delayMs === 'invalid') {
+    return { kind: 'invalid', reason: 'playMusic.delay 非法（必须为非负数）' };
+  }
+  const intro = firstString(args, ['intro']);
+  const rawVol = asFiniteNumber(pickArg(args, ['volume']));
+  const op: StageOp = {
+    op: 'audio.bgm',
+    key,
+    ...(fadeMs === undefined ? {} : { fadeMs }),
+    ...(intro === undefined ? {} : { intro }),
+    ...(rawVol === undefined ? {} : { volume: clamp01(rawVol) }),
+    ...(delayMs === undefined ? {} : { delayMs }),
+  };
   return { kind: 'op', op, mapped: 'mapped' };
 }
 
 function mapStopMusic(args: DslArgs): MapOutcome {
-  const fadeMs = optionalNonNegative(pickArg(args, ['fadems']));
+  const fadeMs = readTimeMs(args, ['fadems'], ['fadetime', 'time']);
   if (fadeMs === 'invalid') {
     return { kind: 'invalid', reason: 'stopMusic.fadeMs 非法（必须为非负数）' };
   }
@@ -563,7 +965,78 @@ function mapPlaySound(cmd: DslCommand, args: DslArgs): MapOutcome {
   if (key === undefined) {
     return { kind: 'invalid', reason: 'playSound 缺少 key' };
   }
-  return { kind: 'op', op: { op: 'audio.sfx', key }, mapped: 'mapped' };
+  const channel = firstString(args, ['channel']);
+  const rawVol = asFiniteNumber(pickArg(args, ['volume']));
+  const loop = asBoolean(pickArg(args, ['loop']));
+  const delayMs = readTimeMs(args, ['delayms'], ['delay']);
+  if (delayMs === 'invalid') {
+    return { kind: 'invalid', reason: 'playSound.delay 非法（必须为非负数）' };
+  }
+  return {
+    kind: 'op',
+    op: {
+      op: 'audio.sfx',
+      key,
+      ...(channel === undefined ? {} : { channel }),
+      ...(rawVol === undefined ? {} : { volume: clamp01(rawVol) }),
+      ...(loop === undefined ? {} : { loop }),
+      ...(delayMs === undefined ? {} : { delayMs }),
+    },
+    mapped: 'mapped',
+  };
+}
+
+function mapDecision(args: DslArgs): MapOutcome {
+  const options: string[] = [];
+  const values: string[] = [];
+
+  const rawOptions = firstString(args, ['options']);
+  const rawValues = firstString(args, ['values']);
+  if (rawOptions !== undefined) {
+    const splitOpts = rawOptions
+      .split(';')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+    const splitVals = (rawValues ?? '')
+      .split(';')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+    splitOpts.forEach((opt, idx) => {
+      options.push(opt);
+      values.push(splitVals[idx] ?? String(idx + 1));
+    });
+  } else {
+    for (let index = 1; index <= 6; index += 1) {
+      const opt = firstString(args, [`option${index}`]);
+      if (opt === undefined) {
+        continue;
+      }
+      const val = firstString(args, [`value${index}`]) ?? String(index);
+      options.push(opt);
+      values.push(val);
+    }
+  }
+
+  if (options.length === 0) {
+    return { kind: 'invalid', reason: 'decision 缺少有效 options' };
+  }
+  return { kind: 'op', op: { op: 'flow.decision', options, values }, mapped: 'mapped' };
+}
+
+function mapPredicate(args: DslArgs): MapOutcome {
+  const rawRefs = pickArg(args, ['references']);
+  if (rawRefs === undefined) {
+    return { kind: 'op', op: { op: 'flow.predicate', references: null }, mapped: 'mapped' };
+  }
+  const refs = String(rawRefs)
+    .split(';')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+  return {
+    kind: 'op',
+    op: { op: 'flow.predicate', references: refs.length > 0 ? refs : null },
+    mapped: 'mapped',
+  };
 }
 
 function mapFlash(args: DslArgs): MapOutcome {
@@ -572,11 +1045,15 @@ function mapFlash(args: DslArgs): MapOutcome {
     return { kind: 'invalid', reason: 'flash.color 非法' };
   }
   const color = asNonEmptyString(rawColor) ?? '#ffffff';
-  const durationMs = requiredNonNegative(pickArg(args, ['durationms', 'duration']));
+  const durationMs = readTimeMs(args, ['durationms'], ['duration']);
   if (durationMs === 'invalid') {
     return { kind: 'invalid', reason: 'flash.durationMs 非法（必须为非负数）' };
   }
-  return { kind: 'op', op: { op: 'screen.flash', color, durationMs }, mapped: 'mapped' };
+  return {
+    kind: 'op',
+    op: { op: 'screen.flash', color, durationMs: durationMs ?? 0 },
+    mapped: 'mapped',
+  };
 }
 
 function mapBlack(direction: 'in' | 'out'): MapOutcome {
@@ -615,6 +1092,7 @@ type OpBuilder = (cmd: DslCommand, args: DslArgs, context: CompileContext) => Ma
 /** IR op → 参数构造器；`quality` 由映射表统一决定，这里只负责把参数收窄。 */
 const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'stage.background': (cmd, args) => mapBackground(cmd, args),
+  'stage.image': (cmd, args) => mapImage(cmd, args),
   'actor.enter': (cmd, args) => mapCharacter(cmd, args),
   'actor.pose': (_cmd, args) => mapCharacterAction(args),
   'actor.exit': (_cmd, args) => mapExit(args),
@@ -623,6 +1101,7 @@ const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'camera.zoom': (_cmd, args) => mapCameraZoom(args),
   'screen.fade': (cmd) => mapBlack(cmd.name === 'blackstart' ? 'out' : 'in'),
   'screen.flash': (_cmd, args) => mapFlash(args),
+  'screen.blocker': (_cmd, args) => mapBlocker(args),
   'text.say': (cmd, args, context) => mapText(cmd, args, context),
   'ui.dialog': (_cmd, args) => mapDialog(args),
   'audio.bgm': (cmd, args) => mapPlayMusic(cmd, args),
@@ -630,6 +1109,8 @@ const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'audio.sfx': (cmd, args) => mapPlaySound(cmd, args),
   'ctrl.delay': (_cmd, args) => mapDelay(args),
   'ctrl.block': (_cmd, args) => mapBlock(args),
+  'flow.decision': (_cmd, args) => mapDecision(args),
+  'flow.predicate': (_cmd, args) => mapPredicate(args),
 };
 
 function mapCommand(cmd: DslCommand, context: CompileContext): MapOutcome {
@@ -640,6 +1121,9 @@ function mapCommand(cmd: DslCommand, context: CompileContext): MapOutcome {
       return { kind: 'invalid', reason: 'name 缺少说话人' };
     }
     context.speaker = speaker;
+    return { kind: 'none' };
+  }
+  if (cmd.name === 'header') {
     return { kind: 'none' };
   }
   if (cmd.name === 'charslot') {

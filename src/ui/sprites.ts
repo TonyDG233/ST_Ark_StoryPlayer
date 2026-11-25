@@ -72,6 +72,10 @@ export interface SpriteLayerOptions {
   canvasFactory?: CanvasFactory;
   spriteMeta?: SpriteMeta;
   portraitLayouts?: PortraitLayoutTable;
+  /** 是否开启旧式槽位记忆（默认关闭，严格遵从剧本显式 slot 迁移）。 */
+  slotMemory?: boolean;
+  /** 瞬时模式：跳过立绘滑入与淡入过渡。 */
+  instant?: boolean;
 }
 
 export interface SpriteApplyResult {
@@ -92,6 +96,7 @@ export interface SpriteLayer {
   readonly element: HTMLElement;
   apply(ops: readonly StageOp[]): Promise<SpriteApplyResult>;
   focus(slots: readonly SlotIndex[], dimOthers?: boolean): void;
+  clearAll(): void;
   getSlots(): readonly SpriteSlotSnapshot[];
   dispose(): void;
 }
@@ -163,11 +168,20 @@ function splitPortraitId(portraitId: string): {
   return { packId: portraitId, diffToken: undefined };
 }
 
+/** 角色淡变身份：忽略 `#表情` 与 `$形态` 后缀，用于识别同槽换表情与跨槽迁移。 */
+function portraitIdentity(portraitId: string): string {
+  const { packId } = splitPortraitId(portraitId);
+  const dollar = packId.indexOf('$');
+  return (dollar >= 0 ? packId.slice(0, dollar) : packId).toLowerCase();
+}
+
 export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   const { doc, loader } = options;
   const canvasFactory = options.canvasFactory ?? createDefaultCanvasFactory(doc);
   const meta: SpriteMeta = options.spriteMeta ?? {};
   const portraitLayouts = options.portraitLayouts;
+  const slotMemory = options.slotMemory ?? false;
+  const instant = options.instant ?? false;
 
   const element = doc.createElement('div');
   element.className = 'ark-sp-sprites';
@@ -193,7 +207,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     return state;
   });
 
-  /** portraitId → 槽位记忆，用于跨帧防瞬移。 */
+  /** portraitId → 槽位记忆，仅在显式开启 `slotMemory` 时生效。 */
   const memory = new Map<string, SlotIndex>();
   const stateOf = (slot: SlotIndex): SlotState => {
     const state = slots[slot];
@@ -223,7 +237,8 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     style.top = `${box.top}px`;
     style.width = `${box.width}px`;
     style.height = `${box.height}px`;
-    style.zIndex = String(state.focused ? 1000 + state.slot : box.z);
+    // 严格遵守客户端固定兄弟叠放序 m(1) < l(2) < r(3) < c(4)，聚焦只改亮度不改 zIndex。
+    style.zIndex = String(box.z);
     style.transformOrigin = 'bottom center';
   }
 
@@ -240,6 +255,8 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     state.y = 0;
     state.scale = 1;
     state.element.replaceChildren();
+    state.element.style.removeProperty('opacity');
+    state.element.style.removeProperty('transition');
     state.element.classList.remove('ark-sp-active', 'ark-sp-focus', 'ark-sp-dim');
     state.focused = false;
     state.dimmed = false;
@@ -247,8 +264,9 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   }
 
   function findSlotOf(portraitId: string): SlotIndex | undefined {
+    const idKey = portraitIdentity(portraitId);
     for (const state of slots) {
-      if (state.portraitId === portraitId) {
+      if (state.portraitId !== null && portraitIdentity(state.portraitId) === idKey) {
         return state.slot;
       }
     }
@@ -468,29 +486,82 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     warnings: string[],
   ): Promise<void> {
     const portraitId = op.portraitId;
-    const existing = memory.get(portraitId) ?? findSlotOf(portraitId);
+    const idKey = portraitIdentity(portraitId);
     let target = op.slot;
-    if (existing !== undefined && existing !== op.slot) {
-      target = existing;
-      warnings.push(`立绘槽位记忆生效：${portraitId} 请求槽位 ${op.slot}，沿用槽位 ${existing}`);
+    if (slotMemory) {
+      const existing = memory.get(idKey) ?? findSlotOf(portraitId);
+      if (existing !== undefined && existing !== op.slot) {
+        target = existing;
+        warnings.push(`立绘槽位记忆生效：${portraitId} 请求槽位 ${op.slot}，沿用槽位 ${existing}`);
+      }
+    } else {
+      // 允许同一角色被剧本显式从其他槽位迁移至新槽位（如单人 m → 双人 l/r），不锁死旧槽。
+      const previousSlot = findSlotOf(portraitId);
+      if (previousSlot !== undefined && previousSlot !== op.slot) {
+        const oldState = stateOf(previousSlot);
+        // 仅当新槽位不是同一角色重复登场时清理原槽；允许双人对照同角色（如双凯尔希）。
+        const targetState = stateOf(op.slot);
+        if (targetState.portraitId === null && op.slot === 1) {
+          clearSlot(oldState);
+        }
+      }
     }
 
     const state = stateOf(target);
-    if (state.portraitId !== null && state.portraitId !== portraitId) {
+    const sameCharacterInSlot =
+      state.portraitId !== null && portraitIdentity(state.portraitId) === idKey;
+
+    if (state.portraitId !== null && !sameCharacterInSlot) {
       warnings.push(`槽位 ${target} 原占用者 ${state.portraitId} 被退出`);
-      memory.delete(state.portraitId);
+      memory.delete(portraitIdentity(state.portraitId));
       clearSlot(state);
     }
 
-    memory.set(portraitId, target);
+    if (slotMemory) {
+      memory.set(idKey, target);
+    }
     state.portraitId = portraitId;
     state.expr = op.expr ?? null;
-    state.x = op.x ?? 0;
-    state.y = op.y ?? 0;
-    state.scale = op.scale ?? 1;
+    if (sameCharacterInSlot) {
+      if (op.x !== undefined) {
+        state.x = op.x;
+      }
+      if (op.y !== undefined) {
+        state.y = op.y;
+      }
+      if (op.scale !== undefined) {
+        state.scale = op.scale;
+      }
+    } else {
+      state.x = op.x ?? 0;
+      state.y = op.y ?? 0;
+      state.scale = op.scale ?? 1;
+    }
     state.token += 1;
+
+    const fadeMs = instant ? 0 : (op.fadeMs ?? 150);
+    if (!instant && (op.fromX !== undefined || op.fromY !== undefined) && fadeMs > 0) {
+      const endX = state.x;
+      const endY = state.y;
+      state.x = op.fromX ?? endX;
+      state.y = op.fromY ?? endY;
+      state.element.style.transition = 'none';
+      applyLayout(state);
+      void state.element.offsetWidth;
+      state.x = endX;
+      state.y = endY;
+      state.element.style.transition = `left ${fadeMs}ms cubic-bezier(0.215, 0.61, 0.355, 1), top ${fadeMs}ms cubic-bezier(0.215, 0.61, 0.355, 1), opacity ${fadeMs}ms linear, filter 180ms linear`;
+    } else {
+      state.element.style.transition =
+        fadeMs <= 0 ? 'none' : `opacity ${fadeMs}ms linear, filter 180ms linear`;
+    }
     applyLayout(state);
     await renderSlot(state, warnings);
+    if (op.alpha !== undefined) {
+      state.element.style.opacity = String(op.alpha);
+    } else {
+      state.element.style.removeProperty('opacity');
+    }
   }
 
   async function pose(
@@ -499,7 +570,8 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   ): Promise<void> {
     let target = op.slot;
     if (op.portraitId !== undefined) {
-      const existing = memory.get(op.portraitId) ?? findSlotOf(op.portraitId);
+      const idKey = portraitIdentity(op.portraitId);
+      const existing = slotMemory ? (memory.get(idKey) ?? findSlotOf(op.portraitId)) : undefined;
       if (existing !== undefined) {
         if (existing !== op.slot) {
           warnings.push(
@@ -507,7 +579,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
           );
         }
         target = existing;
-      } else {
+      } else if (stateOf(op.slot).portraitId === null) {
         return enter(
           {
             op: 'actor.enter',
@@ -529,7 +601,9 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       state.expr = op.expr;
     }
     if (op.portraitId !== undefined) {
-      memory.set(op.portraitId, target);
+      if (slotMemory) {
+        memory.set(portraitIdentity(op.portraitId), target);
+      }
       state.portraitId = op.portraitId;
     }
     state.token += 1;
@@ -550,7 +624,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
           } else if (op.op === 'actor.exit') {
             const state = stateOf(op.slot);
             if (state.portraitId !== null) {
-              memory.delete(state.portraitId);
+              memory.delete(portraitIdentity(state.portraitId));
             }
             clearSlot(state);
           } else if (op.op === 'actor.focus') {
@@ -571,6 +645,12 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
         state.element.classList.toggle('ark-sp-dim', state.dimmed);
         applyLayout(state);
       }
+    },
+    clearAll() {
+      for (const state of slots) {
+        clearSlot(state);
+      }
+      memory.clear();
     },
     getSlots() {
       return slots.map<SpriteSlotSnapshot>((state) => ({

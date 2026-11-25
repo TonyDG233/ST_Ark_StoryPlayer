@@ -409,8 +409,11 @@ export function parseTavernText(input: string): TavernParseResult {
 
 const KNOWN_COMMANDS: ReadonlySet<string> = new Set([
   'background',
+  'backgroundtween',
   'character',
+  'charslot',
   'characteraction',
+  'charactercutin',
   'actorfocus',
   'camerashake',
   'camerazoom',
@@ -433,19 +436,46 @@ const KNOWN_COMMANDS: ReadonlySet<string> = new Set([
   'label',
   'warp',
   'skipnode',
+  'skiptothis',
   'skiptoend',
   'decision',
   'image',
+  'imagetween',
+  'imagerotate',
+  'largebg',
+  'largebgtween',
+  'gridbg',
+  'verticalbg',
   'dialog',
+  'aside',
+  'endtip',
+  'popupdialog',
   'curtain',
   'cameraeffect',
   'focusout',
+  'focusparam',
   'subtitle',
   'sticker',
+  'stickerclear',
+  'stickertween',
+  'timersticker',
+  'timerclear',
+  'spellsticker',
+  'spellstickerclear',
   'multiline',
   'theater',
   'video',
   'cgitem',
+  'hidecgitem',
+  'cgitemshake',
+  'showitem',
+  'hideitem',
+  'interlude',
+  'animtext',
+  'animtextclean',
+  'avgdisplay',
+  'bgeffect',
+  'effect',
   'cutin',
 ]);
 
@@ -696,7 +726,8 @@ export function parseAvgDsl(input: string): DslParseResult {
     const rawLine = rawLines[index] ?? '';
     const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
     const lineNo = index + 1;
-    if (line.trim().length === 0) {
+    const trimmedLine = line.trim();
+    if (trimmedLine.length === 0 || trimmedLine.startsWith('//')) {
       continue;
     }
 

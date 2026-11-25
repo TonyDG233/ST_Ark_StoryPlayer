@@ -76,9 +76,9 @@ describe('StageOpSchema', () => {
 });
 
 describe('StageScriptSchema / parseStageScript', () => {
-  it('接受 17 种 op 组成的脚本', () => {
+  it('接受全部已注册 op 组成的脚本', () => {
     const script = makeStageScript();
-    expect(script.ops).toHaveLength(17);
+    expect(script.ops).toHaveLength(STAGE_OP_NAMES.length);
 
     const result = StageScriptSchema.safeParse(script);
     expect(result.success).toBe(true);

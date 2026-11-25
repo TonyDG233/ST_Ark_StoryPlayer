@@ -3,6 +3,12 @@ import { ARK_PLAYER_ROOT_ID } from './types/domain';
 import { VERSION } from './version';
 
 export { mountStage } from './app/mount';
+export {
+  createStoryPlayerController,
+  type StoryPlayerController,
+  type StoryPlayerControllerOptions,
+  type StoryPlayerSnapshot,
+} from './app/player-controller';
 export { compileFromAnnotations, EMOTION_NAMES } from './core/compile/from-annotations';
 export { compileFromDsl } from './core/compile/from-dsl';
 export {
@@ -22,9 +28,13 @@ export {
 export { parseSourceVersionFile } from './core/data/schema';
 export { AssetLoader, domainOf } from './ui/asset-loader';
 export { createStageFrame } from './ui/skin/frame';
-export { createAvgSkin } from './ui/skin/skin';
+export { createAvgSkin, DEFAULT_SKIN_PREFERENCES } from './ui/skin/skin';
 export {
   computeActorBox,
+  computeSlotCenterX,
+  DEFAULT_SLOT_DELTA,
+  DEFAULT_STAGE_HEIGHT,
+  DEFAULT_STAGE_WIDTH,
   findPortraitLayoutPack,
   portraitLogicalId,
   resolvePortraitRenderPlan,

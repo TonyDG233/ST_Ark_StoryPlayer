@@ -11,15 +11,19 @@
 | 5 | `docs/DATA_SCHEMAS.md` | `data/generated/` 唯一数据真源与打标字段 |
 | 6 | `docs/ASSET_PIPELINE_SPEC.md` | 资产管线规格（只读勘探结论） |
 | 7 | `docs/specs/portrait_face_tagging_spec.md` | 表情打标施工与校验规范 |
-| 8 | `docs/research/*.md` | PRTS / 目标卡 / 生态适配 / 模板调研 |
+| 8 | `docs/specs/ui_canvas_and_hud_spec.md` | 舞台画布视觉与 UI 交互对齐规范（Ranana + 0.3.9 + 真源） |
+| 9 | `docs/research/avg_commands_and_runtime_audit.md` | AVG 全指令盘点、客户端二进制真源参数与现有运行时核验 |
+| 10 | `docs/research/*.md` | PRTS / 目标卡 / 生态适配 / 模板调研 |
 | — | `docs/archive/` | 历史与归档；`docs/reviews/` 为内部审计（已 gitignore） |
 
 ## 标准开工指南
 
-1. **阅读顺序**：本文件 → `docs/TASK_BOARD.md` → `docs/BLUEPRINT.md` → 所属领域文档（第 3–7 项）→ 对应代码目录。不要只凭文件名猜结构。
+1. **阅读顺序**：本文件 → `docs/TASK_BOARD.md` → `docs/BLUEPRINT.md` → 所属领域文档（第 3–9 项）→ 对应代码目录。不要只凭文件名猜结构。
 2. **认领任务**：先在 `docs/TASK_BOARD.md` 的「下一步勾选清单」勾选并写明会话标识；一个 Worker 只认一条轨道，跨轨需求先提问题或走 `data/overrides/`，不直接改对方文件。
-3. **交接**：完成后更新 `docs/TASK_BOARD.md` §6「变更记录」，附提交哈希/文件路径/门禁结果；不写无证据的「已完成」。
-4. **不擅自提交**：未明确要求不执行 `git add` / `git commit` / `git push`；提交前五条门禁全绿。
+3. **跨会话知识持久化（硬规矩）**：凡跨会话有复用价值的逆向调研、客户端真源参数核实、架构/代码审计结论与设计定稿，**必须脱敏后落盘到仓库 `docs/research/` 或对应 `docs/specs/` 目录**（严守资产零泄露红线：不含官方剧情正文、媒体本体、绝对本机路径或 Agent 私有记忆区路径），**不得仅保留在 Agent 私有记忆区**，确保后续任意会话或新接手 Agent 都能直接复用。
+4. **参考真源优先级**：游戏解包实现（`reference/game_assets/0_demo_player/`、`1_stories/`、`3_ui_and_specs/`） > PRTS Widget（`reference/prts-widgets/`） > 目标卡解包与 `reference/baseline_0.3.9/`；发现旧文档与客户端实测口径冲突时，必须同步修正旧文档，禁止继续沿用过时假设。
+5. **交接**：完成后更新 `docs/TASK_BOARD.md` §6「变更记录」，附提交哈希/文件路径/门禁结果；不写无证据的「已完成」。
+6. **不擅自提交**：未明确要求不执行 `git add` / `git commit` / `git push`；提交前五条门禁全绿。
 
 ## 双线并行与写入隔离（硬规则）
 
@@ -32,11 +36,11 @@
 
 SillyTavern 零侵入《明日方舟》视觉小说剧情播放器：剧情以「旁路标注」潜藏在普通聊天消息里，播放器只读取、不改写酒馆状态，卸载即复原。
 
-## 零侵入铁律
+## 非侵入与无损共处原则
 
-- **绝不修改**角色卡的开场白、正文、世界书、正则脚本或主模型预设。
-- **绝不劫持**酒馆原生生成链路：不替换 `Generate` 行为，不拦截消息事件，不伪造事件。
-- 播放器只消费消息文本里的确定性标注；对宿主状态 **100% 只读**。
+- **核心定义**：反对在默认/初始阶段对原版角色卡造成**不可逆的大量破坏**（从而导致或迫使必须单独分发魔改版角色卡来取代原版）；播放器必须保证对原版角色卡的**开箱兼容、无损共处与卸载即复原**。
+- **默认静默期只读**：未获用户显式操作前，**绝不静默修改**角色卡的开场白、正文、世界书、正则脚本或主模型预设，**绝不劫持**酒馆原生生成链路（不替换 `Generate`、不伪造/拦截消息事件）。
+- **保留可控扩展空间**：非侵入不等于“永久只读锁死”；后续将并入的**世界书管理**等独立管理能力，只要满足**用户显式触发、可控可逆、不破坏原版卡通用性**，架构上保留清晰的扩展接口。
 - 存储分层：`extension_settings` 只存轻量配置（< 8 KB）与 `TavernFileBackend` 的文件指针（`chatHash → filename`）；按聊天/楼层的标注缓存、草稿、人工舞台修正存 IndexedDB（`chatIdentity + storyHash`，热缓存），硬盘真源由 `TavernFileBackend` 通过酒馆原生 `/api/files` 以 COW 落盘（详见 ADR-004 R1），支持导出/导入与一键清除。
 - `feature-detect` 优先：宿主接口缺失时降级为只读或静态展示，不允许抛错卡死扩展。
 

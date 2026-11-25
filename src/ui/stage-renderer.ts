@@ -1,10 +1,14 @@
 /**
  * 舞台渲染器：把 IR 顺序映射到 DOM/音频状态。
+ * 严格遵循客户端 `LayerGraph` 相机内外分层：
+ * - 相机内（`.ark-sp-camera`）：双层背景 → 立绘四槽（m→l→r）→ 前景 CG；
+ * - 相机外（`.ark-sp-stage` 顶层）：遮罩（Blocker/fade/flash）→ 全舞台暗角渐变 → 对白/通讯/输入阻断。
  * 单条指令失败只沉淀为 warning，继续执行后续指令；不读取画布像素。
  */
 
 import type { PortraitLayoutTable } from '../core/data/catalogs';
 import type { StageOp, StageScript } from '../core/ir/schema';
+import type { StageState } from '../core/stage/stage-at';
 import type { AssetLoader } from './asset-loader';
 import { AudioController } from './audio';
 import { type CameraController, createCamera } from './camera';
@@ -13,6 +17,7 @@ import { prefersReducedMotion } from './internal/motion';
 import {
   type CanvasFactory,
   createSpriteLayer,
+  type SlotIndex,
   type SpriteLayer,
   type SpriteMeta,
 } from './sprites';
@@ -49,6 +54,11 @@ export interface StageRenderResult {
 export interface StageRenderer {
   readonly root: HTMLElement;
   render(script: StageScript, options?: { slice?: number }): Promise<StageRenderResult>;
+  applyOp(op: StageOp, options?: { instant?: boolean }): Promise<readonly string[]>;
+  applySnapshot(state: StageState): Promise<readonly string[]>;
+  setVignetteVisible(visible: boolean): void;
+  setVignetteAlpha(alphaPercent: number): void;
+  reset(): void;
   getSprites(): SpriteLayer;
   getCamera(): CameraController;
   getAudio(): AudioController;
@@ -59,20 +69,38 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function formatImageTransform(op: {
+  x?: number;
+  y?: number;
+  xScale?: number;
+  yScale?: number;
+}): string {
+  const x = op.x ?? 0;
+  const y = op.y ?? 0;
+  const xs = op.xScale ?? 1;
+  const ys = op.yScale ?? 1;
+  if (x === 0 && y === 0 && xs === 1 && ys === 1) {
+    return '';
+  }
+  return `translate3d(${x}px, ${-y}px, 0) scale(${xs}, ${ys})`;
+}
+
 export function createStageRenderer(options: StageRendererOptions): StageRenderer {
   const { container, assetLoader } = options;
   const doc = options.doc ?? container.ownerDocument;
   const clock = options.clock ?? createTimerClock(doc);
-  const instant = options.instant ?? false;
+  const defaultInstant = options.instant ?? false;
   const reduced = options.reducedMotion ?? prefersReducedMotion(doc);
 
-  const cameraHost = doc.createElement('div');
-  cameraHost.className = 'ark-sp-camera';
   const root = doc.createElement('div');
   root.className = 'ark-sp-stage';
-  if (instant || reduced) {
+  if (defaultInstant || reduced) {
     root.dataset.noMotion = 'true';
   }
+
+  // 相机内场景层：震屏与镜头缩放仅作用于背景、立绘与前景 CG，绝不晃动对话框与 HUD。
+  const cameraHost = doc.createElement('div');
+  cameraHost.className = 'ark-sp-camera';
 
   const bgA = doc.createElement('div');
   bgA.className = 'ark-sp-bg-a';
@@ -82,6 +110,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   const spriteLayer = createSpriteLayer({
     doc,
     loader: assetLoader,
+    instant: defaultInstant || reduced,
     ...(options.canvasFactory === undefined ? {} : { canvasFactory: options.canvasFactory }),
     ...(options.spriteMeta === undefined ? {} : { spriteMeta: options.spriteMeta }),
     ...(options.portraitLayouts === undefined ? {} : { portraitLayouts: options.portraitLayouts }),
@@ -89,6 +118,16 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
 
   const cg = doc.createElement('div');
   cg.className = 'ark-sp-cg';
+
+  cameraHost.append(bgA, bgB, spriteLayer.element, cg);
+
+  // 相机外覆盖层：Blocker → 全舞台暗角渐变 → 内部回退对白/通讯 → 输入阻断。
+  const overlay = doc.createElement('div');
+  overlay.className = 'ark-sp-overlay';
+
+  const vignette = doc.createElement('div');
+  vignette.className = 'ark-sp-vignette';
+  vignette.setAttribute('aria-hidden', 'true');
 
   const dialog = doc.createElement('div');
   dialog.className = 'ark-sp-dialog';
@@ -104,15 +143,11 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   commText.className = 'ark-sp-comm-text';
   comm.appendChild(commText);
 
-  const overlay = doc.createElement('div');
-  overlay.className = 'ark-sp-overlay';
-
   const blocker = doc.createElement('div');
   blocker.className = 'ark-sp-blocker';
 
-  root.append(...[bgA, bgB, spriteLayer.element, cg, dialog, comm, overlay, blocker]);
-  cameraHost.appendChild(root);
-  container.appendChild(cameraHost);
+  root.append(cameraHost, overlay, vignette, dialog, comm, blocker);
+  container.appendChild(root);
 
   const camera = createCamera(cameraHost, { doc, reducedMotion: reduced, clock });
   const transitions: TransitionController = createTransitions({
@@ -137,6 +172,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   let dialogTextValue = '';
   let dialogVisible = false;
   let dialogDone = false;
+  let cgToken = 0;
 
   if (dialogMode === 'external') {
     dialog.dataset.external = 'true';
@@ -167,8 +203,8 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     timers.add(handle);
   }
 
-  function wait(ms: number): Promise<void> {
-    if (instant || ms <= 0) {
+  function wait(ms: number, instantMode: boolean): Promise<void> {
+    if (instantMode || ms <= 0) {
       return Promise.resolve();
     }
     return new Promise<void>((resolve) => {
@@ -204,17 +240,75 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     emitDialog();
   }
 
-  async function applyOp(op: StageOp, warnings: string[]): Promise<void> {
+  async function applyCgImage(
+    op: Extract<StageOp, { op: 'stage.image' }>,
+    warnings: string[],
+    instantMode: boolean,
+  ): Promise<void> {
+    cgToken += 1;
+    const token = cgToken;
+    const fadeMs = instantMode || reduced ? 0 : (op.fadeMs ?? 0);
+    if (op.id === null) {
+      cg.style.transition = fadeMs === 0 ? 'none' : `opacity ${fadeMs}ms linear`;
+      cg.classList.remove('ark-sp-visible');
+      if (fadeMs > 0 && op.block === true) {
+        await wait(fadeMs, instantMode);
+      }
+      if (token === cgToken) {
+        cg.replaceChildren();
+      }
+      return;
+    }
+
+    let img: HTMLImageElement;
+    try {
+      img = await assetLoader.loadImage(op.id, 'cg');
+    } catch (error) {
+      warnings.push(`前景 CG 不可用：${op.id}（${describeError(error)}）`);
+      return;
+    }
+    if (disposed || token !== cgToken) {
+      return;
+    }
+    img.className = 'ark-sp-cg-img';
+    img.style.transform = formatImageTransform(op);
+    cg.style.transition = fadeMs === 0 ? 'none' : `opacity ${fadeMs}ms linear`;
+    cg.replaceChildren(img);
+    cg.classList.add('ark-sp-visible');
+    if (fadeMs > 0 && op.block === true) {
+      await wait(fadeMs, instantMode);
+    }
+  }
+
+  async function executeOp(op: StageOp, warnings: string[], instantMode: boolean): Promise<void> {
     switch (op.op) {
       case 'stage.background': {
+        if (op.id === null || op.id === 'bg_black') {
+          await transitions.clearBackground(instantMode ? 0 : (op.fadeMs ?? 0));
+          return;
+        }
         const url = assetLoader.resolveUrl(op.id, 'background');
         if (url === null) {
           warnings.push(`背景不可用：${op.id}`);
           return;
         }
-        await transitions.crossfadeBackground(url, {
-          durationMs: instant ? 0 : (op.fadeMs ?? 300),
+        const transform = {
+          ...(op.x === undefined ? {} : { x: op.x }),
+          ...(op.y === undefined ? {} : { y: op.y }),
+          ...(op.xScale === undefined ? {} : { xScale: op.xScale }),
+          ...(op.yScale === undefined ? {} : { yScale: op.yScale }),
+        };
+        const p = transitions.crossfadeBackground(url, {
+          durationMs: instantMode ? 0 : (op.fadeMs ?? 0),
+          transform,
         });
+        if (instantMode || op.block !== false) {
+          await p;
+        }
+        return;
+      }
+      case 'stage.image': {
+        await applyCgImage(op, warnings, instantMode);
         return;
       }
       case 'actor.enter':
@@ -226,26 +320,56 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         return;
       }
       case 'camera.shake': {
-        camera.shake({ amplitude: op.amplitude, durationMs: instant ? 0 : op.durationMs });
+        if (instantMode) {
+          return;
+        }
+        camera.shake({
+          amplitude: op.amplitude,
+          durationMs: op.durationMs,
+          ...(op.xStrength === undefined ? {} : { xStrength: op.xStrength }),
+          ...(op.yStrength === undefined ? {} : { yStrength: op.yStrength }),
+          ...(op.vibrato === undefined ? {} : { vibrato: op.vibrato }),
+          ...(op.randomness === undefined ? {} : { randomness: op.randomness }),
+          ...(op.fadeOut === undefined ? {} : { fadeOut: op.fadeOut }),
+          ...(op.stop === undefined ? {} : { stop: op.stop }),
+        });
+        if (op.block === true && op.stop !== true && op.durationMs > 0) {
+          await wait(op.durationMs, instantMode);
+        }
         return;
       }
       case 'camera.zoom': {
-        camera.zoom({ scale: op.scale, durationMs: instant ? 0 : op.durationMs });
+        camera.zoom({ scale: op.scale, durationMs: instantMode ? 0 : op.durationMs });
         return;
       }
       case 'screen.fade': {
         await transitions.fade({
           direction: op.direction,
           ...(op.color === undefined ? {} : { color: op.color }),
-          durationMs: instant ? 0 : op.durationMs,
+          durationMs: instantMode ? 0 : op.durationMs,
         });
         return;
       }
       case 'screen.flash': {
         await transitions.flash({
           color: op.color,
-          durationMs: instant ? 0 : op.durationMs,
+          durationMs: instantMode ? 0 : op.durationMs,
         });
+        return;
+      }
+      case 'screen.blocker': {
+        const durationMs = instantMode ? 0 : op.durationMs;
+        const p = transitions.setBlocker({
+          r: op.r,
+          g: op.g,
+          b: op.b,
+          a: op.a,
+          ...(op.aFrom === undefined ? {} : { aFrom: op.aFrom }),
+          durationMs,
+        });
+        if (instantMode || op.block === true) {
+          await p;
+        }
         return;
       }
       case 'text.say': {
@@ -274,6 +398,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         if (url === null) {
           warnings.push(`BGM 不可用：${op.key}`);
         }
+        if (op.volume !== undefined) {
+          audio.setVolume('bgm', op.volume);
+        }
         audio.playBgm(op.key, url, { fadeMs: op.fadeMs ?? 0 });
         return;
       }
@@ -286,18 +413,21 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         if (url === null) {
           warnings.push(`音效不可用：${op.key}`);
         }
+        if (op.volume !== undefined) {
+          audio.setVolume('sfx', op.volume);
+        }
         audio.playSfx(op.key, url);
         return;
       }
       case 'ctrl.delay': {
-        await wait(op.ms);
+        await wait(op.ms, instantMode);
         return;
       }
       case 'ctrl.block': {
         showBlocker(true);
         removeBlockerListener();
         if (op.until === 'timer') {
-          const ms = instant ? 0 : (op.ms ?? 0);
+          const ms = instantMode ? 0 : (op.ms ?? 0);
           if (ms === 0) {
             showBlocker(false);
           } else {
@@ -314,11 +444,38 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         blocker.addEventListener('click', blockerListener);
         return;
       }
+      case 'flow.decision':
+      case 'flow.predicate': {
+        // 分支交互由上层播放状态机控制，纯渲染器安全跳过。
+        return;
+      }
       default: {
         const exhaustive: never = op;
         warnings.push(`未支持的指令：${String(exhaustive)}`);
       }
     }
+  }
+
+  function resetStage(): void {
+    removeBlockerListener();
+    showBlocker(false);
+    for (const handle of timers) {
+      clock.clearTimeout(handle);
+    }
+    timers.clear();
+    camera.reset();
+    transitions.clearBlocker();
+    void transitions.clearBackground(0);
+    spriteLayer.clearAll();
+    cgToken += 1;
+    cg.classList.remove('ark-sp-visible');
+    cg.replaceChildren();
+    dialogSpeaker = null;
+    dialogTextValue = '';
+    dialogVisible = false;
+    dialogDone = false;
+    dialog.classList.remove('ark-sp-visible');
+    comm.classList.remove('ark-sp-visible');
   }
 
   const renderer: StageRenderer = {
@@ -331,7 +488,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       }
       for (const op of script.ops) {
         try {
-          await applyOp(op, warnings);
+          await executeOp(op, warnings, defaultInstant);
           applied += 1;
         } catch (error) {
           warnings.push(`指令 ${op.op} 执行失败：${describeError(error)}`);
@@ -339,6 +496,89 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       }
       return { warnings, applied };
     },
+    async applyOp(op, applyOptions) {
+      const warnings: string[] = [];
+      const instantMode = applyOptions?.instant ?? defaultInstant;
+      try {
+        await executeOp(op, warnings, instantMode);
+      } catch (error) {
+        warnings.push(`指令 ${op.op} 执行失败：${describeError(error)}`);
+      }
+      return warnings;
+    },
+    async applySnapshot(state) {
+      const warnings: string[] = [];
+      const prevNoMotion = root.dataset.noMotion;
+      root.dataset.noMotion = 'true';
+      try {
+        resetStage();
+        if (state.background !== null) {
+          await executeOp(
+            { op: 'stage.background', id: state.background, fadeMs: 0 },
+            warnings,
+            true,
+          );
+        }
+        if (state.image !== null) {
+          await executeOp({ op: 'stage.image', id: state.image, fadeMs: 0 }, warnings, true);
+        }
+        const focusedSlots: SlotIndex[] = [];
+        let hasDimmed = false;
+        for (const actor of state.actors) {
+          if (actor === null) {
+            continue;
+          }
+          const slot = actor.slot as SlotIndex;
+          await executeOp(
+            {
+              op: 'actor.enter',
+              slot,
+              portraitId: actor.portraitId,
+              ...(actor.expr === undefined ? {} : { expr: actor.expr }),
+              ...(actor.x === undefined ? {} : { x: actor.x }),
+              ...(actor.y === undefined ? {} : { y: actor.y }),
+              ...(actor.scale === undefined ? {} : { scale: actor.scale }),
+              fadeMs: 0,
+            },
+            warnings,
+            true,
+          );
+          if (actor.focused) {
+            focusedSlots.push(slot);
+          }
+          if (actor.dimmed) {
+            hasDimmed = true;
+          }
+        }
+        if (focusedSlots.length > 0 || hasDimmed) {
+          spriteLayer.focus(focusedSlots, hasDimmed);
+        }
+        if (state.screen.blocker !== null) {
+          await transitions.setBlocker({
+            ...state.screen.blocker,
+            durationMs: 0,
+          });
+        }
+        if (state.camera.zoom !== 1) {
+          camera.zoom({ scale: state.camera.zoom, durationMs: 0 });
+        }
+      } finally {
+        if (prevNoMotion === undefined) {
+          delete root.dataset.noMotion;
+        } else {
+          root.dataset.noMotion = prevNoMotion;
+        }
+      }
+      return warnings;
+    },
+    setVignetteVisible(visible) {
+      vignette.hidden = !visible;
+    },
+    setVignetteAlpha(alphaPercent) {
+      const clamped = Math.max(0, Math.min(100, alphaPercent)) / 100;
+      root.style.setProperty('--ark-sp-vignette-alpha', clamped.toFixed(2));
+    },
+    reset: resetStage,
     getSprites() {
       return spriteLayer;
     },
@@ -362,7 +602,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       camera.dispose();
       transitions.dispose();
       spriteLayer.dispose();
-      cameraHost.remove();
+      root.remove();
     },
   };
 

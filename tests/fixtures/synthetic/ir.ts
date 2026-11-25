@@ -18,6 +18,8 @@ export function makeStageOp(name: StageOpName): StageOp {
   switch (name) {
     case 'stage.background':
       return { op: name, id: 'bg-synthetic-01', fadeMs: 200 };
+    case 'stage.image':
+      return { op: name, id: 'cg-synthetic-01', fadeMs: 200 };
     case 'actor.enter':
       return {
         op: name,
@@ -42,6 +44,8 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, direction: 'out', color: '#000000', durationMs: 250 };
     case 'screen.flash':
       return { op: name, color: '#ffffff', durationMs: 120 };
+    case 'screen.blocker':
+      return { op: name, r: 0, g: 0, b: 0, a: 1, durationMs: 400 };
     case 'text.say':
       return { op: name, speaker: '角色A', text: '占位对白。', expr: 'normal' };
     case 'text.narrate':
@@ -58,6 +62,10 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, ms: 100 };
     case 'ctrl.block':
       return { op: name, until: 'click' };
+    case 'flow.decision':
+      return { op: name, options: ['选项一', '选项二'], values: ['1', '2'] };
+    case 'flow.predicate':
+      return { op: name, references: ['1'] };
     default: {
       const exhaustive: never = name;
       throw new Error(`未覆盖的 op: ${String(exhaustive)}`);

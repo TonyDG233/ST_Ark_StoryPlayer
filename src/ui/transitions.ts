@@ -32,10 +32,32 @@ export interface TransitionOptions {
 
 export type BackgroundSide = 'a' | 'b';
 
+export interface BlockerOptions {
+  readonly r: number;
+  readonly g: number;
+  readonly b: number;
+  readonly a: number;
+  readonly aFrom?: number;
+  readonly durationMs: number;
+}
+
+export interface BackgroundTransform {
+  readonly x?: number;
+  readonly y?: number;
+  readonly xScale?: number;
+  readonly yScale?: number;
+}
+
 export interface TransitionController {
   fade(options: FadeOptions): Promise<void>;
   flash(options: FlashOptions): Promise<void>;
-  crossfadeBackground(url: string, options?: { durationMs?: number }): Promise<void>;
+  setBlocker(options: BlockerOptions): Promise<void>;
+  clearBlocker(): void;
+  crossfadeBackground(
+    url: string,
+    options?: { durationMs?: number; transform?: BackgroundTransform },
+  ): Promise<void>;
+  clearBackground(durationMs?: number): Promise<void>;
   getBackgroundSide(): BackgroundSide;
   dispose(): void;
 }
@@ -84,6 +106,35 @@ export function createTransitions(options: TransitionOptions): TransitionControl
     layer.style.opacity = value;
   }
 
+  function clampChannel(value: number): number {
+    if (!Number.isFinite(value)) {
+      return 0;
+    }
+    const scaled = value <= 1 ? value * 255 : value;
+    return Math.max(0, Math.min(255, Math.round(scaled)));
+  }
+
+  function clampAlpha(value: number): number {
+    if (!Number.isFinite(value)) {
+      return 0;
+    }
+    return Math.max(0, Math.min(1, value));
+  }
+
+  function formatBgTransform(transform?: BackgroundTransform): string {
+    if (transform === undefined) {
+      return '';
+    }
+    const x = transform.x ?? 0;
+    const y = transform.y ?? 0;
+    const xs = transform.xScale ?? 1;
+    const ys = transform.yScale ?? 1;
+    if (x === 0 && y === 0 && xs === 1 && ys === 1) {
+      return '';
+    }
+    return `translate3d(${x}px, ${-y}px, 0) scale(${xs}, ${ys})`;
+  }
+
   const controller: TransitionController = {
     async fade({ direction, color, durationMs }) {
       if (disposed) {
@@ -111,6 +162,29 @@ export function createTransitions(options: TransitionOptions): TransitionControl
         overlay.style.opacity = '0';
       }
     },
+    async setBlocker({ r, g, b, a, aFrom, durationMs }) {
+      if (disposed) {
+        return;
+      }
+      const ms = effective(durationMs);
+      overlay.style.background = `rgb(${clampChannel(r)}, ${clampChannel(g)}, ${clampChannel(b)})`;
+      if (aFrom !== undefined && ms > 0) {
+        overlay.style.transition = 'none';
+        overlay.style.opacity = String(clampAlpha(aFrom));
+        void overlay.offsetWidth;
+      }
+      overlay.style.transition =
+        ms === 0 ? 'none' : `opacity ${ms}ms cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
+      overlay.style.opacity = String(clampAlpha(a));
+      await delay(ms);
+    },
+    clearBlocker() {
+      if (disposed) {
+        return;
+      }
+      overlay.style.transition = 'none';
+      overlay.style.opacity = '0';
+    },
     async crossfadeBackground(url, crossfadeOptions) {
       if (disposed || backgrounds === undefined) {
         return;
@@ -120,13 +194,25 @@ export function createTransitions(options: TransitionOptions): TransitionControl
       const outgoing = side === null ? null : side === 'a' ? backgrounds.a : backgrounds.b;
       incoming.style.display = 'block';
       incoming.style.backgroundImage = quoteCssUrl(url);
-      incoming.style.transition = ms === 0 ? 'none' : `opacity ${ms}ms ease`;
+      incoming.style.transform = formatBgTransform(crossfadeOptions?.transform);
+      incoming.style.transition = ms === 0 ? 'none' : `opacity ${ms}ms linear`;
       incoming.style.opacity = '1';
       if (outgoing !== null) {
-        outgoing.style.transition = ms === 0 ? 'none' : `opacity ${ms}ms ease`;
+        outgoing.style.transition = ms === 0 ? 'none' : `opacity ${ms}ms linear`;
         outgoing.style.opacity = '0';
       }
       side = side === 'a' ? 'b' : 'a';
+      await delay(ms);
+    },
+    async clearBackground(durationMs = 0) {
+      if (disposed || backgrounds === undefined) {
+        return;
+      }
+      const ms = effective(durationMs);
+      for (const layer of [backgrounds.a, backgrounds.b]) {
+        layer.style.transition = ms === 0 ? 'none' : `opacity ${ms}ms linear`;
+        layer.style.opacity = '0';
+      }
       await delay(ms);
     },
     getBackgroundSide() {

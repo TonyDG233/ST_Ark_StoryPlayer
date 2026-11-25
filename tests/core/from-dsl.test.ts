@@ -4,33 +4,26 @@ import { parseStageScript, STAGE_OP_NAMES, serializeStageScript } from '../../sr
 import { COMPILE_DSL_LINES, makeCompileDsl } from '../fixtures/synthetic/compile-dsl';
 
 describe('compileFromDsl', () => {
-  it('混合夹具统计精确：17 精确 / 4 近似 / 6 未映射', () => {
+  it('混合夹具统计精确：20 精确 / 4 近似 / 4 未映射', () => {
     const result = compileFromDsl(makeCompileDsl());
 
-    expect(result.stats.mappedCount).toBe(17);
+    expect(result.stats.mappedCount).toBe(20);
     expect(result.stats.approxCount).toBe(4);
-    expect(result.stats.unmappedCount).toBe(6);
+    expect(result.stats.unmappedCount).toBe(4);
   });
 
   it('unmappedOps 去重且保持首次出现顺序', () => {
     const result = compileFromDsl(makeCompileDsl());
 
-    expect(result.stats.unmappedOps).toEqual([
-      'video',
-      'curtain',
-      'effect',
-      'subtitle',
-      'decision',
-      'image',
-    ]);
+    expect(result.stats.unmappedOps).toEqual(['video', 'curtain', 'effect', 'subtitle']);
   });
 
-  it('产出来源与版本正确，且共 21 条 op', () => {
+  it('产出来源与版本正确，且共 24 条 op', () => {
     const result = compileFromDsl(makeCompileDsl());
 
     expect(result.script.irVersion).toBe(1);
     expect(result.script.source).toBe('dsl');
-    expect(result.script.ops).toHaveLength(21);
+    expect(result.script.ops).toHaveLength(24);
     expect(COMPILE_DSL_LINES.length).toBe(33);
   });
 
@@ -117,7 +110,7 @@ describe('compileFromDsl', () => {
 
     expect(result.script.ops[10]).toEqual({ op: 'ctrl.block', until: 'click' });
     expect(result.script.ops[11]).toEqual({ op: 'ctrl.block', until: 'click' });
-    expect(result.stats.mappedCount).toBe(17);
+    expect(result.stats.mappedCount).toBe(20);
   });
 
   it('cameraShake → camera.shake', () => {
@@ -177,8 +170,8 @@ describe('compileFromDsl', () => {
     const result = compileFromDsl(makeCompileDsl());
 
     expect(result.warnings.some((warning) => warning.includes('第29行'))).toBe(true);
-    expect(result.stats.mappedCount).toBe(17);
-    expect(result.script.ops).toHaveLength(21);
+    expect(result.stats.mappedCount).toBe(20);
+    expect(result.script.ops).toHaveLength(24);
   });
 
   it('slot 越界指令被丢弃并带行号 warning', () => {
@@ -193,18 +186,18 @@ describe('compileFromDsl', () => {
     expect(result.warnings.some((warning) => warning.includes('第31行'))).toBe(true);
   });
 
-  it('缺少必填 id / key 的指令被丢弃并带行号 warning', () => {
+  it('缺少必填 key 的 playMusic 被丢弃并带行号 warning；空 Background 清空背景', () => {
     const result = compileFromDsl(makeCompileDsl());
 
     expect(result.warnings.some((warning) => warning.includes('第32行'))).toBe(true);
-    expect(result.warnings.some((warning) => warning.includes('第33行'))).toBe(true);
+    expect(result.script.ops.at(-1)).toEqual({ op: 'stage.background', id: null });
   });
 
-  it('非法参数共产生 5 条 warning，且每条都带行号', () => {
+  it('非法参数共产生 4 条 warning，且每条都带行号', () => {
     const result = compileFromDsl(makeCompileDsl());
 
-    expect(result.warnings).toHaveLength(5);
-    for (const line of [29, 30, 31, 32, 33]) {
+    expect(result.warnings).toHaveLength(4);
+    for (const line of [29, 30, 31, 32]) {
       expect(result.warnings.some((warning) => warning.includes(`第${line}行`))).toBe(true);
     }
   });
@@ -265,14 +258,14 @@ describe('DSL_COMMAND_MAP', () => {
     }
   });
 
-  it('quality 分布：exact 17 / approx 4 / unsupported 28', () => {
+  it('quality 分布：exact 21 / approx 4 / unsupported 26', () => {
     const entries = Object.values(DSL_COMMAND_MAP);
     const count = (quality: string): number =>
       entries.filter((entry) => entry.quality === quality).length;
 
-    expect(count('exact')).toBe(17);
+    expect(count('exact')).toBe(21);
     expect(count('approx')).toBe(4);
-    expect(count('unsupported')).toBe(28);
+    expect(count('unsupported')).toBe(26);
   });
 
   it('approx 条目数与专门夹具的 approxCount 一致', () => {
@@ -329,23 +322,33 @@ describe('charslot / focus / 位置参数', () => {
     expect(result.stats.mappedCount).toBe(4);
   });
 
-  it('Character 的 name+name2 发 l+r 两条 enter', () => {
+  it('Character 的 name+name2 清 m 并发 l+r 两条 enter', () => {
     const result = compileFromDsl('[character(name=char-a,name2=char-b,expr=normal)]');
     expect(result.script.ops).toEqual([
+      { op: 'actor.exit', slot: 1 },
       { op: 'actor.enter', slot: 0, portraitId: 'char-a', expr: 'normal' },
       { op: 'actor.enter', slot: 2, portraitId: 'char-b', expr: 'normal' },
     ]);
   });
 
-  it('posto 优先于 posfrom，xpos/ypos 覆盖单轴，scale/power 写入缩放', () => {
+  it('posto 优先于 posfrom 并保留轨迹起点 fromX/fromY，xpos/ypos 覆盖单轴，scale/power 写入缩放', () => {
     const result = compileFromDsl(
-      '[character(name=char-a,posfrom="1,2",posto="3,4",xpos=5,scale=2)]',
+      '[character(slot=1,name=char-a,posfrom="1,2",posto="3,4",xpos=5,scale=2)]',
     );
     expect(result.script.ops).toEqual([
-      { op: 'actor.enter', slot: 1, portraitId: 'char-a', x: 5, y: 4, scale: 2 },
+      {
+        op: 'actor.enter',
+        slot: 1,
+        portraitId: 'char-a',
+        x: 5,
+        y: 4,
+        fromX: 1,
+        fromY: 2,
+        scale: 2,
+      },
     ]);
 
-    const power = compileFromDsl('[character(name=char-a,power=1.5)]');
+    const power = compileFromDsl('[character(slot=1,name=char-a,power=1.5)]');
     expect(power.script.ops).toEqual([
       { op: 'actor.enter', slot: 1, portraitId: 'char-a', scale: 1.5 },
     ]);
@@ -415,32 +418,92 @@ describe('charslot / focus / 位置参数', () => {
     ]);
   });
 
-  it('Character(name,name2,focus=2) 产出 l/r 两条 enter 后追加右侧 focus', () => {
+  it('Character(name,name2,focus=2) 清 m、产出 l/r 两条 enter 后追加右侧 focus', () => {
     const result = compileFromDsl(
       '[Character(name="char_002_amiya_1#1",name2="char_010_chen_1#1",focus=2)]',
     );
     expect(result.script.ops).toEqual([
+      { op: 'actor.exit', slot: 1 },
       { op: 'actor.enter', slot: 0, portraitId: 'char_002_amiya_1#1' },
       { op: 'actor.enter', slot: 2, portraitId: 'char_010_chen_1#1' },
       { op: 'actor.focus', slots: [2], dimOthers: true },
     ]);
-    expect(result.stats.mappedCount).toBe(3);
+    expect(result.stats.mappedCount).toBe(4);
   });
 
-  it('Character focus=-1 产出全压暗，focus=3 映射到中位 slot1', () => {
+  it('Character focus=-1 全压暗、focus=0 全亮、focus=3 映射到中位、空 [Character] 清三槽', () => {
     const all = compileFromDsl('[Character(name="char-a",focus=-1)]');
-    expect(all.script.ops).toEqual([
-      { op: 'actor.enter', slot: 1, portraitId: 'char-a' },
-      { op: 'actor.focus', slots: [], dimOthers: true },
-    ]);
+    expect(all.script.ops.at(-1)).toEqual({ op: 'actor.focus', slots: [], dimOthers: true });
+
+    const lit = compileFromDsl('[Character(name="char-a",focus=0)]');
+    expect(lit.script.ops.at(-1)).toEqual({
+      op: 'actor.focus',
+      slots: [0, 1, 2],
+      dimOthers: false,
+    });
 
     const middle = compileFromDsl('[Character(name="char-a",focus=3)]');
-    expect(middle.script.ops).toEqual([
-      { op: 'actor.enter', slot: 1, portraitId: 'char-a' },
-      { op: 'actor.focus', slots: [1], dimOthers: true },
-    ]);
+    expect(middle.script.ops.at(-1)).toEqual({ op: 'actor.focus', slots: [1], dimOthers: true });
 
     const left = compileFromDsl('[Character(name="char-a",focus=1)]');
-    expect(left.script.ops.at(-1)).toEqual({ op: 'actor.focus', slots: [0], dimOthers: true });
+    expect(left.script.ops.at(-1)).toEqual({ op: 'actor.focus', slots: [0, 1], dimOthers: true });
+
+    const clear = compileFromDsl('[Character(fadetime=0.5)]');
+    expect(clear.script.ops).toEqual([
+      { op: 'actor.exit', slot: 0, fadeMs: 500 },
+      { op: 'actor.exit', slot: 1, fadeMs: 500 },
+      { op: 'actor.exit', slot: 2, fadeMs: 500 },
+    ]);
+  });
+
+  it('真实高频 DSL 修正：left/right/middle、无 name 不误清场、秒转毫秒、空 Dialog、Blocker/Image/Decision/Predicate', () => {
+    const dsl = [
+      '// 注释行必须忽略',
+      '[HEADER(key="test", is_skippable=true)]',
+      '[Blocker(a=1, r=0, g=0, b=0, fadetime=0.5, block=true)]',
+      '[Background(image="bg_room", fadetime=1.2)]',
+      '[Image(image="cg_01", fadetime=0.8)]',
+      '[Image(fadetime=0.4)]',
+      '[charslot(slot="left", name="char_a", duration=0.3)]',
+      '[charslot(slot="right", name="char_b", focus="left,right")]',
+      '[charslot(slot="right", focus="right")]',
+      '[charslot(slot="middle", focus="n")]',
+      '[Delay(time=1.5)]',
+      '[CameraShake(duration=0.6, xstrength=20, ystrength=15, vibrato=30, randomness=90, fadeout=true, block=true)]',
+      '[Dialog]',
+      '[Decision(options="甲;乙", values="1;2")]',
+      '[Predicate(references="1;2")]',
+      '[Predicate]',
+    ].join('\n');
+
+    const result = compileFromDsl(dsl);
+    expect(result.warnings).toEqual([]);
+    expect(result.script.ops).toEqual([
+      { op: 'screen.blocker', r: 0, g: 0, b: 0, a: 1, durationMs: 500, block: true },
+      { op: 'stage.background', id: 'bg_room', fadeMs: 1200 },
+      { op: 'stage.image', id: 'cg_01', fadeMs: 800 },
+      { op: 'stage.image', id: null, fadeMs: 400 },
+      { op: 'actor.enter', slot: 0, portraitId: 'char_a', fadeMs: 300 },
+      { op: 'actor.enter', slot: 2, portraitId: 'char_b' },
+      { op: 'actor.focus', slots: [0, 2], dimOthers: true },
+      { op: 'actor.focus', slots: [2], dimOthers: true },
+      { op: 'actor.focus', slots: [], dimOthers: true },
+      { op: 'ctrl.delay', ms: 1500 },
+      {
+        op: 'camera.shake',
+        amplitude: 20,
+        durationMs: 600,
+        xStrength: 20,
+        yStrength: 15,
+        vibrato: 30,
+        randomness: 90,
+        fadeOut: true,
+        block: true,
+      },
+      { op: 'ui.dialog', variant: 'normal', visible: false },
+      { op: 'flow.decision', options: ['甲', '乙'], values: ['1', '2'] },
+      { op: 'flow.predicate', references: ['1', '2'] },
+      { op: 'flow.predicate', references: null },
+    ]);
   });
 });

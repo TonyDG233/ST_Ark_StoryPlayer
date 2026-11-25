@@ -6,6 +6,7 @@ import type {
 } from '../../src/core/data/catalogs';
 import {
   computeActorBox,
+  computeSlotCenterX,
   resolvePortraitRenderPlan,
   SLOT_POS,
   type StagePos,
@@ -141,10 +142,10 @@ describe('SLOT_POS', () => {
 });
 
 describe('computeActorBox', () => {
-  it('阿米娅 1090 / (0,203) 居中：left 95、top -28、中心 640', () => {
+  it('阿米娅 1090 / (0,203) 居中：left 95、top -28、中心 640、固定叠放序 m=1', () => {
     const box = computeActorBox(AMIYA, 'm');
 
-    expect(box).toEqual({ left: 95, top: -28, width: 1090, height: 1090, z: 2 });
+    expect(box).toEqual({ left: 95, top: -28, width: 1090, height: 1090, z: 1 });
     expect(box.left + box.width / 2).toBe(640);
   });
 
@@ -162,17 +163,21 @@ describe('computeActorBox', () => {
     expect(box.top).toBe(10);
   });
 
-  it('l/r 使用 50%±24%（332.8 / 947.2）基准，c 居中于 640', () => {
+  it('l/r 参数化遵循二进制真源 640±200（440 / 840，间距 400px），并支持自定义 slotDelta', () => {
     const leftBox = computeActorBox(AMIYA, 'l');
     const rightBox = computeActorBox(AMIYA, 'r');
     const centerBox = computeActorBox(AMIYA, 'c');
 
-    expect(leftBox.left + leftBox.width / 2).toBeCloseTo(332.8, 4);
-    expect(rightBox.left + rightBox.width / 2).toBeCloseTo(947.2, 4);
+    expect(leftBox.left + leftBox.width / 2).toBe(440);
+    expect(rightBox.left + rightBox.width / 2).toBe(840);
+    expect(rightBox.left - leftBox.left).toBe(400);
     expect(centerBox.left + centerBox.width / 2).toBe(640);
+
+    expect(computeSlotCenterX('l', 1600, 260)).toBe(540);
+    expect(computeSlotCenterX('r', 1600, 260)).toBe(1060);
   });
 
-  it('scale 同时缩放宽高并以中心/底边重算，dx/dy 叠加偏移', () => {
+  it('scale 同时缩放宽高并以中心/底边重算，dx 向右为正、dy 向上为正（DOM top 取负）', () => {
     const scaled = computeActorBox(AMIYA, 'm', { scale: 2 });
     expect(scaled.width).toBe(2180);
     expect(scaled.height).toBe(2180);
@@ -182,7 +187,7 @@ describe('computeActorBox', () => {
     const base = computeActorBox(AMIYA, 'm');
     const shifted = computeActorBox(AMIYA, 'm', { dx: 25, dy: 40 });
     expect(shifted.left).toBe(base.left + 25);
-    expect(shifted.top).toBe(base.top + 40);
+    expect(shifted.top).toBe(base.top - 40);
   });
 
   it('stageW/stageH 缩放站位与基线', () => {
@@ -191,8 +196,8 @@ describe('computeActorBox', () => {
     expect(box.top).toBe(360 - 545 - 203);
   });
 
-  it('z 顺序 l < m < r < c', () => {
-    const order: StagePos[] = ['l', 'm', 'r', 'c'];
+  it('固定叠放序对齐客户端 panel_character：m(1) < l(2) < r(3) < c(4)', () => {
+    const order: StagePos[] = ['m', 'l', 'r', 'c'];
     const z = order.map((pos) => computeActorBox(AMIYA, pos).z);
     expect(z).toEqual([1, 2, 3, 4]);
   });

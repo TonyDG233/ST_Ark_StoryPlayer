@@ -12,6 +12,17 @@ import type {
 
 export type StagePos = 'l' | 'm' | 'r' | 'c';
 
+/** 逻辑画布基准尺寸（与游戏客户端外框 1280×720 一致）。 */
+export const DEFAULT_STAGE_WIDTH = 1280;
+export const DEFAULT_STAGE_HEIGHT = 720;
+
+/**
+ * 客户端二进制实测左右槽位相对中心偏移量（`global-metadata.dat`:
+ * `Torappu.AVG.CharacterPanel.LEFT_CHAR_HORIZONAL_DELTA = 200.0`）。
+ * 1280 基准下为 `640 ± 200` → `440 / 640 / 840`（L–R 间距 400px）。
+ */
+export const DEFAULT_SLOT_DELTA = 200;
+
 /** 四个 IR 槽位到原版站位的固定映射；c 为居中特写。 */
 export const SLOT_POS: Readonly<Record<0 | 1 | 2 | 3, StagePos>> = {
   0: 'l',
@@ -21,19 +32,12 @@ export const SLOT_POS: Readonly<Record<0 | 1 | 2 | 3, StagePos>> = {
 };
 
 /**
- * 原版槽位中心按视口 50%±24% 计算（`DATA_SCHEMAS.md` §3.4）：
- * 1280 宽下为 332.8 / 640 / 947.2（间距 307.2px），避免三人同屏挤压重叠。
+ * 客户端 PC 2.7.91 `panel_character` 固定兄弟叠放序自底向上为 `m → l → r`，`c` 居中特写置顶。
+ * `focus` 只改亮度，不改 z-index。
  */
-const SLOT_BASE_X: Readonly<Record<StagePos, number>> = {
-  l: 332.8,
-  m: 640,
-  r: 947.2,
-  c: 640,
-};
-
 const POS_Z: Readonly<Record<StagePos, number>> = {
-  l: 1,
-  m: 2,
+  m: 1,
+  l: 2,
   r: 3,
   c: 4,
 };
@@ -52,8 +56,12 @@ export interface ActorBox {
 export interface ActorBoxOptions {
   stageW?: number;
   stageH?: number;
+  /** 可覆写左右槽相对中心偏移量（默认按 `stageW / 1280 * 200`，即 640 ± 200）。 */
+  slotDelta?: number;
   scale?: number;
+  /** 水平偏移（Unity 坐标系：向右为正）。 */
   dx?: number;
+  /** 垂直偏移（Unity 坐标系：向上为正，映射到 DOM top 时取负）。 */
   dy?: number;
 }
 
@@ -87,9 +95,27 @@ export interface MatchedPortraitPack {
   readonly pack: PortraitLayoutPack;
 }
 
-function baseXOf(pos: StagePos, stageW: number): number {
-  const ratio = stageW / 1280;
-  return (SLOT_BASE_X[pos] - 640) * ratio + stageW / 2;
+/**
+ * 参数化槽位横坐标：`stageCenterX ± slotDelta`，便于后续适配非 16:9 全屏与站位浮动；
+ * 1280×720 基准下为 `640 - 200 = 440`、`640`、`640 + 200 = 840`。
+ */
+export function computeSlotCenterX(
+  pos: StagePos,
+  stageW: number = DEFAULT_STAGE_WIDTH,
+  slotDelta?: number,
+): number {
+  const centerX = stageW / 2;
+  const delta =
+    slotDelta !== undefined && Number.isFinite(slotDelta)
+      ? slotDelta
+      : (DEFAULT_SLOT_DELTA * stageW) / DEFAULT_STAGE_WIDTH;
+  if (pos === 'l') {
+    return centerX - delta;
+  }
+  if (pos === 'r') {
+    return centerX + delta;
+  }
+  return centerX;
 }
 
 /** 逻辑立绘资源 ID：统一为 `<packId>/<sprite>`，供本地代理与线上 PRTS 解析器共用。 */
@@ -98,28 +124,28 @@ export function portraitLogicalId(packId: string, sprite: string): string {
 }
 
 /**
- * 原版公式：
- * - 有 `size/pos`：`width=size.x*scale`、`left=baseX - width/2 + pos.x + dx`、`top=stageH - height/2 - pos.y + dy`；
- * - 无 `size/pos` 但有 `width/height/left/top` 时按相对槽位中心左上角换算。
+ * 原版公式（Unity Y 向上坐标系 → DOM top 向下坐标系）：
+ * - 有 `size/pos`：`width=size.x*scale`、`left=centerX - width/2 + pos.x + dx`、`top=stageH - height/2 - pos.y - dy`；
+ * - 无 `size/pos` 但有 `width/height/left/top` 时按相对槽位中心左上角换算，同样保持 `dy` 向上为正。
  */
 export function computeActorBox(
   geo: ActorBoxGeometry,
   pos: StagePos,
   opts: ActorBoxOptions = {},
 ): ActorBox {
-  const stageW = opts.stageW ?? 1280;
-  const stageH = opts.stageH ?? 720;
+  const stageW = opts.stageW ?? DEFAULT_STAGE_WIDTH;
+  const stageH = opts.stageH ?? DEFAULT_STAGE_HEIGHT;
   const scale = opts.scale ?? 1;
   const dx = opts.dx ?? 0;
   const dy = opts.dy ?? 0;
-  const centerX = baseXOf(pos, stageW);
+  const centerX = computeSlotCenterX(pos, stageW, opts.slotDelta);
 
   if (geo.size !== undefined && geo.size !== null && geo.pos !== undefined && geo.pos !== null) {
     const width = geo.size.x * scale;
     const height = geo.size.y * scale;
     return {
       left: centerX - width / 2 + geo.pos.x + dx,
-      top: stageH - height / 2 - geo.pos.y + dy,
+      top: stageH - height / 2 - geo.pos.y - dy,
       width,
       height,
       z: POS_Z[pos],
@@ -136,7 +162,7 @@ export function computeActorBox(
   const baseCenterOffsetY = relTop + baseHeight / 2;
   return {
     left: centerX + baseCenterOffsetX - width / 2 + dx,
-    top: baseCenterOffsetY - height / 2 + dy,
+    top: baseCenterOffsetY - height / 2 - dy,
     width,
     height,
     z: POS_Z[pos],

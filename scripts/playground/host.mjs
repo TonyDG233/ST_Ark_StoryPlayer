@@ -1,6 +1,6 @@
 /**
- * 极薄本地宿主壳：直接消费 `dist/index.js` 暴露的 `window.ArkStoryPlayer` 生产本体，
- * 通过本地只读资产代理 `/api/assets/*` 与 `/data/generated/*` 驱动真实渲染。
+ * 极薄本地宿主壳：舞台内部 100% 运行正式产物 `dist/index.js` 的 `createStoryPlayerController` 本体，
+ * 舞台外开发顶条仅负责切换预设/真实剧本与查看诊断快照。
  * 暴露 `window.__ARK_LOCAL_HOST__` 供 Playwright 与 agent-browser 精准断言。
  */
 
@@ -54,7 +54,13 @@ function createLocalAssetResolver() {
 
 let portraitLayouts = null;
 let sourceVersion = null;
-let activeRenderer = null;
+let controller = null;
+let lastMeta = {
+  source: null,
+  label: '',
+  compileWarnings: [],
+  stats: {},
+};
 let lastDiagnostics = {
   ready: false,
   source: null,
@@ -64,21 +70,6 @@ let lastDiagnostics = {
 };
 
 const frame = player.createStageFrame({ doc: document, container: stageHost });
-const stageCanvas = document.createElement('div');
-stageCanvas.style.position = 'absolute';
-stageCanvas.style.inset = '0';
-frame.element.appendChild(stageCanvas);
-
-const skin = player.createAvgSkin({
-  doc: document,
-  onPrev() {},
-  onAuto() {},
-  onSkip() {},
-  onToggle() {},
-});
-skin.setVisible(true);
-frame.element.appendChild(skin.element);
-
 const assetLoader = new player.AssetLoader({
   doc: document,
   resolver: createLocalAssetResolver(),
@@ -93,15 +84,40 @@ function renderDiag() {
   diagEl.textContent = JSON.stringify(lastDiagnostics, null, 2);
 }
 
-function resetRenderer() {
-  if (activeRenderer !== null) {
-    activeRenderer.dispose();
-    activeRenderer = null;
+function updateDiagnosticsFromSnapshot(snapshot) {
+  lastDiagnostics = {
+    ready: true,
+    source: lastMeta.source,
+    warnings: [...(lastMeta.compileWarnings ?? []), ...(snapshot.warnings ?? [])],
+    applied: snapshot.opIndex + 1,
+    stats: lastMeta.stats ?? {},
+    snapshot,
+    slots: controller ? controller.renderer.getSprites().getSlots() : [],
+  };
+  renderDiag();
+  setStatus(
+    `${lastMeta.label} · ${snapshot.phase} · ${Math.max(0, snapshot.dialogueIndex + 1)}/${snapshot.totalDialogues} · warnings=${lastDiagnostics.warnings.length}`,
+  );
+}
+
+function ensureController(instant = false) {
+  if (controller !== null) {
+    controller.dispose();
+    controller = null;
   }
-  stageCanvas.replaceChildren();
-  skin.setSpeaker(null);
-  skin.setText('');
-  skin.setAdvance(false);
+  frame.element.replaceChildren();
+  controller = player.createStoryPlayerController({
+    doc: document,
+    container: frame.element,
+    assetLoader,
+    portraitLayouts,
+    instant,
+    reducedMotion: instant,
+    onStateChange(snapshot) {
+      updateDiagnosticsFromSnapshot(snapshot);
+    },
+  });
+  return controller;
 }
 
 async function initCatalogs() {
@@ -134,52 +150,27 @@ async function initCatalogs() {
   setStatus(`就绪 · 立绘包 ${Object.keys(portraitLayouts).length}`);
 }
 
-async function renderScript(script, meta) {
+async function loadScriptIntoPlayer(script, meta, options = {}) {
   if (portraitLayouts === null) {
     await initCatalogs();
   }
-  resetRenderer();
-  const renderer = player.createStageRenderer({
-    doc: document,
-    container: stageCanvas,
-    assetLoader,
-    portraitLayouts,
-    instant: true,
-    reducedMotion: true,
-    dialogMode: 'external',
-    onDialog(state) {
-      if (!state.visible) {
-        skin.setAdvance(false);
-        return;
-      }
-      skin.setSpeaker(state.speaker);
-      skin.setText(state.text);
-      skin.setAdvance(state.done);
-    },
-  });
-  activeRenderer = renderer;
-  const result = await renderer.render(script);
-  lastDiagnostics = {
-    ready: true,
-    source: meta.source,
-    warnings: [...(meta.compileWarnings ?? []), ...result.warnings],
-    applied: result.applied,
-    stats: meta.stats ?? {},
-    slots: renderer.getSprites().getSlots(),
-  };
-  renderDiag();
-  setStatus(`${meta.label} · ops=${result.applied} · warnings=${lastDiagnostics.warnings.length}`);
+  lastMeta = meta;
+  const ctrl = ensureController(Boolean(options.instant));
+  await ctrl.load(script, { startImmediately: true });
   return lastDiagnostics;
 }
 
-async function playDsl(dslText, label = 'DSL', maxOps = undefined) {
+async function playDsl(dslText, label = 'DSL', options = {}) {
   dslInput.value = dslText;
   const compiled = player.compileFromDsl(dslText);
+  const maxOps = typeof options === 'number' ? options : options.maxOps;
+  const instant =
+    typeof options === 'object' && options !== null ? Boolean(options.instant) : false;
   const ops =
     typeof maxOps === 'number' && maxOps > 0
       ? compiled.script.ops.slice(0, maxOps)
       : compiled.script.ops;
-  return renderScript(
+  return loadScriptIntoPlayer(
     { irVersion: 1, source: 'dsl', ops },
     {
       source: 'dsl',
@@ -187,32 +178,37 @@ async function playDsl(dslText, label = 'DSL', maxOps = undefined) {
       compileWarnings: compiled.warnings,
       stats: { ...compiled.stats, totalOps: compiled.script.ops.length, renderedOps: ops.length },
     },
+    { instant },
   );
 }
 
-async function playAnnotations(jsonlText, allowedAssets, emotionMap) {
+async function playAnnotations(jsonlText, allowedAssets, emotionMap, options = {}) {
   jsonlInput.value = jsonlText;
   const compiled = player.compileFromAnnotations({
     jsonl: jsonlText,
     allowedAssets: allowedAssets ?? { backgrounds: [], portraits: [], bgms: [] },
     ...(emotionMap ? { emotionMap } : {}),
   });
-  return renderScript(compiled.script, {
-    source: 'annotations',
-    label: 'JSONL',
-    compileWarnings: compiled.warnings,
-    stats: compiled.stats,
-  });
+  return loadScriptIntoPlayer(
+    compiled.script,
+    {
+      source: 'annotations',
+      label: 'JSONL',
+      compileWarnings: compiled.warnings,
+      stats: compiled.stats,
+    },
+    options,
+  );
 }
 
-async function loadPreset(name) {
+async function loadPreset(name, options = {}) {
   setStatus(`加载预设 ${name}…`);
   const resp = await fetch(`/api/presets/${encodeURIComponent(name)}`, { cache: 'no-store' });
   if (!resp.ok) {
     throw new Error(`预设 ${name} 加载失败：HTTP ${resp.status}`);
   }
   const preset = await resp.json();
-  return playDsl(preset.dsl, preset.title);
+  return playDsl(preset.dsl, preset.title, options);
 }
 
 async function refreshStories(query = '') {
@@ -232,7 +228,7 @@ async function refreshStories(query = '') {
   }
 }
 
-async function loadStory(relPath, maxOps = 40) {
+async function loadStory(relPath, options = {}) {
   setStatus(`读取真实剧本 ${relPath}…`);
   const resp = await fetch(`/api/stories/read?path=${encodeURIComponent(relPath)}`, {
     cache: 'no-store',
@@ -241,19 +237,22 @@ async function loadStory(relPath, maxOps = 40) {
     throw new Error(`读取剧本失败：${relPath} (HTTP ${resp.status})`);
   }
   const data = await resp.json();
-  return playDsl(data.dsl, relPath, maxOps);
+  return playDsl(data.dsl, relPath, options);
 }
 
 function getLayoutMetrics() {
   const frameRect = frame.element.getBoundingClientRect();
-  const slots = Array.from(stageCanvas.querySelectorAll('.ark-sp-sprite')).map((el) => {
+  const slots = Array.from(frame.element.querySelectorAll('.ark-sp-sprite')).map((el) => {
     const media = el.querySelector('img, canvas');
     const style = el.style;
+    const computed = getComputedStyle(el);
     return {
       slot: Number(el.dataset.slot),
       active: el.classList.contains('ark-sp-active'),
       focused: el.classList.contains('ark-sp-focus'),
       dimmed: el.classList.contains('ark-sp-dim'),
+      zIndex: Number.parseInt(style.zIndex || '0', 10),
+      filter: computed.filter,
       left: Number.parseFloat(style.left || '0'),
       top: Number.parseFloat(style.top || '0'),
       width: Number.parseFloat(style.width || '0'),
@@ -268,11 +267,22 @@ function getLayoutMetrics() {
           : null,
     };
   });
+  const cameraEl = frame.element.querySelector('.ark-sp-camera');
+  const captionEl = frame.element.querySelector('.ark-sp-caption');
+  const hudBtns = Array.from(frame.element.querySelectorAll('.ark-sp-hud-btn')).map((btn) => ({
+    icon: btn.dataset.icon,
+    hasSvg: btn.querySelector('svg') !== null,
+    rect: btn.getBoundingClientRect(),
+  }));
   return {
     frame: { width: frameRect.width, height: frameRect.height },
     slots,
-    speaker: document.querySelector('.ark-sp-speaker')?.textContent ?? '',
-    text: document.querySelector('.ark-sp-text')?.textContent ?? '',
+    cameraContainsCaption: Boolean(cameraEl && captionEl && cameraEl.contains(captionEl)),
+    hudBtns,
+    speaker: frame.element.querySelector('.ark-sp-speaker')?.textContent ?? '',
+    text: frame.element.querySelector('.ark-sp-text')?.textContent ?? '',
+    progress: frame.element.querySelector('.ark-sp-progress')?.textContent ?? '',
+    snapshot: controller ? controller.getSnapshot() : null,
   };
 }
 
@@ -311,11 +321,9 @@ dslRunBtn.addEventListener('click', () => {
 });
 
 dslStepBtn.addEventListener('click', () => {
-  const lines = dslInput.value.split(/\r?\n/);
-  const nextCount = Math.min(lines.length, (lastDiagnostics.stats?.renderedOps ?? 0) + 5);
-  void playDsl(dslInput.value, '步进 DSL', nextCount).catch((error) => {
-    setStatus(`错误：${error.message}`);
-  });
+  if (controller !== null) {
+    void controller.advance();
+  }
 });
 
 jsonlRunBtn.addEventListener('click', () => {
@@ -324,18 +332,43 @@ jsonlRunBtn.addEventListener('click', () => {
   });
 });
 
-const readyPromise = Promise.all([initCatalogs(), refreshStories()]).catch((error) => {
-  setStatus(`初始化失败：${error instanceof Error ? error.message : String(error)}`);
-  throw error;
+let resolveReady;
+const readyPromise = new Promise((resolve) => {
+  resolveReady = resolve;
 });
 
 window.__ARK_LOCAL_HOST__ = {
   ready: readyPromise,
+  initCatalogs,
   loadPreset,
   loadStory,
   playDsl,
   playAnnotations,
+  getController: () => controller,
+  getSnapshot: () => (controller ? controller.getSnapshot() : null),
   getDiagnostics: () => lastDiagnostics,
   getLayoutMetrics,
-  getSourceVersion: () => sourceVersion,
+  version: player.VERSION,
 };
+
+async function boot() {
+  try {
+    await initCatalogs();
+    await refreshStories();
+    const params = new URLSearchParams(window.location.search);
+    const preset = params.get('preset') ?? 'interactive';
+    const story = params.get('story');
+    const instant = params.get('instant') === '1';
+    if (story) {
+      await loadStory(story, { instant });
+    } else {
+      await loadPreset(preset, { instant });
+    }
+  } catch (error) {
+    setStatus(`初始化失败：${error instanceof Error ? error.message : String(error)}`);
+  } finally {
+    resolveReady();
+  }
+}
+
+void boot();
