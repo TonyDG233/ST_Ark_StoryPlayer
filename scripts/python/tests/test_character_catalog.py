@@ -14,9 +14,14 @@ from build_character_catalog import (
     ENTITY_ID_PACK_PREFIX,
     NAME_SOURCE_LEGACY,
     NAME_SOURCE_NONE,
+    NAME_SOURCE_OVERRIDE,
     NAME_SOURCE_PRTS,
     NAME_SOURCE_SCRIPT,
     NAME_SOURCE_STORY_INDEX,
+    NAME_STATUS_GENERIC,
+    NAME_STATUS_MAPPED,
+    NAME_STATUS_NON_CHARACTER,
+    NAME_STATUS_UNMAPPED,
     PACK_ROLE_ALTER,
     PACK_ROLE_BATTLE_DAMAGED,
     PACK_ROLE_DISGUISE,
@@ -32,8 +37,10 @@ from build_character_catalog import (
     CatalogAccumulator,
     _merge_script_named_npcs,
     _ordered_characters,
+    _load_name_overrides,
     build_amiya_compare,
     build_catalog,
+    build_name_candidates,
     build_unmapped_report,
     classify_pack,
     ensure_entity_overrides_template,
@@ -41,6 +48,7 @@ from build_character_catalog import (
     form_of,
     group_root,
     is_generic_npc_name,
+    name_status_of,
     pack_id_from_ref,
     pack_role_of,
     serialize_catalog,
@@ -195,6 +203,8 @@ def test_observed_speakers_use_tight_window_and_script_solo_name(tmp_path: Path)
 
     assert entry["name"] == "阿米娅"
     assert entry["nameSource"] == NAME_SOURCE_SCRIPT
+    assert entry["nameStatus"] == NAME_STATUS_MAPPED
+    assert entry["isGenericNpc"] is False
     assert entry["aliases"] == []
     assert entry["observedSpeakers"] == [
         {"name": "阿米娅", "count": 4},
@@ -360,6 +370,8 @@ def test_no_cooccurrence_keeps_name_null(tmp_path: Path) -> None:
 
     assert entry["name"] is None
     assert entry["nameSource"] == NAME_SOURCE_NONE
+    assert entry["nameStatus"] == NAME_STATUS_UNMAPPED
+    assert entry["isGenericNpc"] is False
     assert entry["aliases"] == []
     assert entry["observedSpeakers"] == []
     assert entry["frequency"] == 1
@@ -532,6 +544,7 @@ def test_unmapped_report_sections() -> None:
         "characters": 5,
         "mapped": 2,
         "unmapped": 3,
+        "nonCharacter": 0,
         "unmappedNonNpc": 1,
         "nameNull": 2,
         "suspectedWrongNames": 2,
@@ -542,6 +555,7 @@ def test_unmapped_report_sections() -> None:
         NAME_SOURCE_STORY_INDEX: 0,
         NAME_SOURCE_SCRIPT: 1,
         NAME_SOURCE_LEGACY: 1,
+        NAME_SOURCE_OVERRIDE: 0,
         NAME_SOURCE_NONE: 2,
     }
     assert [item["id"] for item in report["unmappedNonNpc"]] == ["avg_900_npc_1"]
@@ -557,6 +571,110 @@ def test_unmapped_report_sections() -> None:
     assert [item["id"] for item in report["scriptNamesMatchingPrts"]] == [
         "avg_888_npc_1"
     ]
+
+
+def test_legacy_character_slot_and_numeric_focus() -> None:
+    accumulator = CatalogAccumulator()
+    first = "avg_050_slot_1"
+    second = "avg_051_left_1"
+    third = "avg_052_right_1"
+    lines: list[str] = []
+    for _ in range(2):
+        lines.extend(
+            [
+                f'[Character(slot="m",name="{first}#1$1")]',
+                '[name="甲"]台词',
+            ]
+        )
+    for _ in range(2):
+        lines.extend(
+            [
+                f'[Character(name="{second}",name2="{third}",focus=2)]',
+                '[name="乙"]台词',
+            ]
+        )
+    lines.append("[charslot]")
+    for _ in range(2):
+        lines.extend(
+            [
+                f'[Character(name="{second}",name2="{third}",focus=1)]',
+                '[name="丙"]台词',
+            ]
+        )
+    accumulator.absorb("\n".join(lines) + "\n", "activities/legacy")
+
+    assert accumulator.script_names[first] == {"甲": 2}
+    assert accumulator.script_names[second] == {"丙": 2}
+    assert accumulator.script_names[third] == {"乙": 2}
+    assert accumulator.script_name(first) == "甲"
+    assert accumulator.script_name(second) == "丙"
+    assert accumulator.script_name(third) == "乙"
+
+
+def test_name_status_splits_unmapped_from_generic() -> None:
+    assert name_status_of({"name": "阿米娅", "isGenericNpc": False}) == NAME_STATUS_MAPPED
+    assert name_status_of({"name": None, "isGenericNpc": False}) == NAME_STATUS_UNMAPPED
+    assert (
+        name_status_of({"name": "罗德岛干员", "isGenericNpc": True})
+        == NAME_STATUS_GENERIC
+    )
+
+
+def test_name_candidates_report_does_not_write_names(tmp_path: Path) -> None:
+    root = _assets(tmp_path)
+    non_npc = "avg_486_espumo_1"
+    npc = "avg_npc_034"
+    generic = "avg_npc_777"
+    packs = [non_npc, npc, generic]
+    _write_hubs(root, {pack: [_sprite("1$1")] for pack in packs})
+    _make_packs(root, packs)
+    lines: list[str] = []
+    for speaker in ("埃内斯托", "埃内斯托", "龙舌兰", "龙舌兰"):
+        lines.extend(_solo_block(non_npc, speaker))
+    for speaker in ("鼠王", "鼠王", "林", "林"):
+        lines.extend(_solo_block(npc, speaker))
+    for speaker in ("罗德岛干员", "罗德岛干员", "罗德岛干员", "苦根"):
+        lines.extend(_solo_block(generic, speaker))
+    _story(root, "activities/candidates.txt", "\n".join(lines) + "\n")
+
+    accumulator = CatalogAccumulator()
+    accumulator.absorb("\n".join(lines) + "\n", "activities/candidates")
+    catalog = build_catalog(
+        root,
+        prts_index=_prts_index(),
+        stories=(
+            accumulator,
+            {"fileCount": 1, "totalBytes": 0, "sha256": "sha256:test"},
+        ),
+    )
+    characters = catalog["characters"]
+
+    assert characters[non_npc]["name"] is None
+    assert characters[non_npc]["nameStatus"] == NAME_STATUS_UNMAPPED
+    assert characters[npc]["name"] is None
+    assert characters[npc]["nameStatus"] == NAME_STATUS_UNMAPPED
+    assert characters[generic]["name"] == "罗德岛干员"
+    assert characters[generic]["nameStatus"] == NAME_STATUS_GENERIC
+
+    report = build_name_candidates(catalog, _prts_index(), accumulator)
+
+    assert report["counts"]["nonNpcUnmapped"] == 1
+    assert report["counts"]["highFrequencyNpcs"] == 1
+    non_npc_row = report["nonNpcUnmapped"][0]
+    assert non_npc_row["packId"] == non_npc
+    assert non_npc_row["currentName"] is None
+    assert non_npc_row["nameStatus"] == NAME_STATUS_UNMAPPED
+    assert [item["name"] for item in non_npc_row["candidates"]] == [
+        "埃内斯托",
+        "龙舌兰",
+    ]
+    npc_rows = {item["packId"]: item for item in report["highFrequencyNpcs"]}
+    assert list(npc_rows) == [npc]
+    assert {item["name"] for item in npc_rows[npc]["candidates"]} == {"鼠王", "林"}
+    assert all(
+        not is_generic_npc_name(str(item["name"]))
+        for item in npc_rows[npc]["candidates"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -819,6 +937,7 @@ def test_source_version_counts_and_hub_hash(tmp_path: Path) -> None:
     assert source["counts"]["nameSources"] == {
         NAME_SOURCE_PRTS: 0,
         NAME_SOURCE_SCRIPT: 1,
+        NAME_SOURCE_OVERRIDE: 0,
         NAME_SOURCE_NONE: 0,
     }
 
@@ -947,16 +1066,18 @@ def test_entities_group_mapped_and_npc_names(tmp_path: Path) -> None:
     assert characters["avg_777_npc_1"]["entityId"] == f"{ENTITY_ID_PACK_PREFIX}avg_777_npc_1"
     assert characters["avg_777_npc_1"]["canonicalName"] == "avg_777_npc_1"
     assert characters["avg_777_npc_1"]["isGenericNpc"] is True
+    assert characters["avg_777_npc_1"]["nameStatus"] == NAME_STATUS_GENERIC
     assert entities[f"{ENTITY_ID_PACK_PREFIX}avg_777_npc_1"]["isGenericNpc"] is True
 
     assert characters["avg_666_npc_1"]["entityId"] == f"{ENTITY_ID_PACK_PREFIX}avg_666_npc_1"
-    assert characters["avg_666_npc_1"]["isGenericNpc"] is True
+    assert characters["avg_666_npc_1"]["isGenericNpc"] is False
+    assert characters["avg_666_npc_1"]["nameStatus"] == NAME_STATUS_UNMAPPED
 
     stats = catalog["sourceVersion"]["counts"]["entityStats"]
     assert stats == {
         "total": 3,
         "crossFamily": 1,
-        "generic": 2,
+        "generic": 1,
         "maxPacks": 3,
         "maxEntityId": AMIYA_ENTITY_ID,
     }
@@ -1154,6 +1275,242 @@ def test_amiya_compare_writes_labeled_grid(tmp_path: Path) -> None:
     with Image.open(out) as image:
         assert (result["width"], result["height"]) == image.size
     assert result["width"] > 0 and result["height"] > 0
+
+
+def test_name_overrides_win_and_passthrough(tmp_path: Path) -> None:
+    root = _assets(tmp_path)
+    named = "avg_486_espumo_1"
+    generic = "char_016_medic"
+    packs = [named, generic]
+    _write_hubs(root, {pack: [_sprite("1$1")] for pack in packs})
+    _make_packs(root, packs)
+    _story(
+        root,
+        "activities/names.txt",
+        f'[Character(name="{named}")]\n旁白\n'
+        f'[Character(name="{generic}")]\n旁白\n',
+    )
+    override_path = tmp_path / "overrides" / "character_names.json"
+    override_path.parent.mkdir(parents=True)
+    override_path.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "names": {
+                    named: {
+                        "name": "龙舌兰",
+                        "extraAliases": ["埃内斯托", "Tequila"],
+                        "archetypeTags": [],
+                        "source": "prts-wiki+script_solo_focus",
+                        "confidence": "high",
+                    },
+                    generic: {
+                        "extraAliases": [],
+                        "archetypeTags": ["Medic", "医疗干员"],
+                        "generic": True,
+                        "source": "script-observed-archetype",
+                        "confidence": "high",
+                    },
+                },
+                "uncertain": [],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    name_overrides = _load_name_overrides(override_path)
+
+    catalog = build_catalog(root, name_overrides=name_overrides)
+    characters = catalog["characters"]
+
+    named_entry = characters[named]
+    assert named_entry["name"] == "龙舌兰"
+    assert named_entry["nameSource"] == NAME_SOURCE_OVERRIDE
+    assert named_entry["nameStatus"] == NAME_STATUS_MAPPED
+    assert named_entry["extraAliases"] == ["Tequila", "埃内斯托"]
+    assert named_entry["archetypeTags"] == []
+
+    generic_entry = characters[generic]
+    assert generic_entry["name"] is None
+    assert generic_entry["nameSource"] == NAME_SOURCE_OVERRIDE
+    assert generic_entry["isGenericNpc"] is True
+    assert generic_entry["nameStatus"] == NAME_STATUS_GENERIC
+    assert generic_entry["archetypeTags"] == ["Medic", "医疗干员"]
+    assert catalog["sourceVersion"]["counts"]["nameOverrides"] == 2
+    validate_catalog(catalog, root)
+
+
+def test_non_character_override_is_excluded_from_entities_and_unmapped_pools(
+    tmp_path: Path,
+) -> None:
+    root = _assets(tmp_path)
+    non_character = "avg_6d5_1"
+    normal = "avg_100_story_1"
+    _write_hubs(root, {pack: [_sprite("1$1")] for pack in (non_character, normal)})
+    _make_packs(root, [non_character, normal])
+    _story(
+        root,
+        "activities/level_act6d5_st01.txt",
+        f'[Character(name="{non_character}")]\n旁白\n',
+    )
+    _story(root, "activities/other.txt", f'[Character(name="{normal}")]\n旁白\n')
+    override_path = tmp_path / "overrides" / "character_names.json"
+    override_path.parent.mkdir(parents=True)
+    override_path.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "names": {
+                    non_character: {
+                        "nonCharacter": True,
+                        "assetKind": "cg_or_bg",
+                        "extraAliases": [],
+                        "archetypeTags": [],
+                        "note": "误放进立绘目录的 CG/背景。",
+                        "source": "manual-visual-audit",
+                        "confidence": "high",
+                    }
+                },
+                "uncertain": [],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    catalog = build_catalog(root, name_overrides=_load_name_overrides(override_path))
+    entry = catalog["characters"][non_character]
+
+    assert entry["name"] is None
+    assert entry["nameStatus"] == NAME_STATUS_NON_CHARACTER
+    assert entry["nonCharacter"] is True
+    assert entry["assetKind"] == "cg_or_bg"
+    assert entry["isGenericNpc"] is False
+    assert "entityId" not in entry
+    assert "canonicalName" not in entry
+    entity_packs = {
+        pack
+        for entity in catalog["entities"].values()
+        for pack in entity["packs"]
+    }
+    assert non_character not in entity_packs
+
+    counts = catalog["sourceVersion"]["counts"]
+    assert counts["nonCharacter"] == 1
+    assert counts["unmapped"] == 1
+    assert counts["nameStatus"] == {
+        "mapped": 0,
+        "unmapped": 1,
+        "generic": 0,
+        "non_character": 1,
+    }
+
+    report = build_unmapped_report(catalog, None)
+    assert report["counts"]["nonCharacter"] == 1
+    assert non_character not in {
+        item["id"] for item in report["unmappedNonNpc"]
+    }
+    assert non_character not in {item["id"] for item in report["nameNull"]}
+    assert report["nameStatusCounts"][NAME_STATUS_NON_CHARACTER] == 1
+
+    candidates = build_name_candidates(catalog, None, CatalogAccumulator())
+    candidate_ids = {
+        item["packId"] for item in candidates["nonNpcUnmapped"]
+    } | {item["packId"] for item in candidates["highFrequencyNpcs"]}
+    assert non_character not in candidate_ids
+    validate_catalog(catalog, root)
+
+
+def test_non_character_override_requires_asset_kind(tmp_path: Path) -> None:
+    override_path = tmp_path / "character_names.json"
+    override_path.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "names": {
+                    "avg_6d5_1": {
+                        "nonCharacter": True,
+                        "source": "manual",
+                        "confidence": "high",
+                    }
+                },
+                "uncertain": [],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError):
+        _load_name_overrides(override_path)
+
+
+def test_name_overrides_merge_named_pack_into_unique_entity(tmp_path: Path) -> None:
+    root, _packs = _entity_assets(tmp_path)
+
+    catalog = build_catalog(
+        root,
+        prts_index=_prts_index(),
+        name_overrides={
+            "avg_666_npc_1": {
+                "name": "阿米娅",
+                "extraAliases": [],
+                "archetypeTags": [],
+                "generic": False,
+                "source": "manual",
+                "confidence": "high",
+                "url": None,
+            }
+        },
+    )
+
+    entry = catalog["characters"]["avg_666_npc_1"]
+    assert entry["name"] == "阿米娅"
+    assert entry["nameSource"] == NAME_SOURCE_OVERRIDE
+    assert entry["entityId"] == AMIYA_ENTITY_ID
+    validate_catalog(catalog, root)
+
+
+def test_name_overrides_reject_unknown_pack_and_bad_schema(tmp_path: Path) -> None:
+    override_path = tmp_path / "character_names.json"
+    override_path.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "names": {
+                    "avg_npc_999": {
+                        "name": "甲",
+                        "source": "manual",
+                        "confidence": "high",
+                    }
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    bad_path = tmp_path / "bad.json"
+    bad_path.write_text(
+        json.dumps({"schemaVersion": 2, "names": {}}), encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError):
+        _load_name_overrides(bad_path)
+    with pytest.raises(ValueError):
+        build_catalog(
+            _assets(tmp_path),
+            name_overrides={
+                "avg_npc_missing": {
+                    "name": "甲",
+                    "extraAliases": [],
+                    "archetypeTags": [],
+                    "generic": False,
+                    "source": "manual",
+                    "confidence": "high",
+                    "url": None,
+                }
+            },
+        )
 
 
 def test_serialize_keeps_entities_pretty_printed(tmp_path: Path) -> None:

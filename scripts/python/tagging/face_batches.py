@@ -19,13 +19,14 @@ import os
 import re
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 if str(_PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_PACKAGE_ROOT))
 
 from build_portrait_layouts import (  # noqa: E402
+    DIFF_PAD_RATIO,
     _clamp_square_box,
     _font,
     _portrait_lookup,
@@ -91,6 +92,17 @@ CONFIDENCE_BANDS = {
 NUANCE_TAG_RANGE = (2, 4)
 USAGE_CONTEXT_RANGE = (1, 2)
 STATE_DIMENSIONS = ("outfit", "prop", "pose", "sceneUsage", "shortLabel")
+# 单页结果可选 imageIssues 的问题类型；无异常必须写空数组。
+IMAGE_ISSUE_TYPES = (
+    "crop_truncated",
+    "black_or_blank",
+    "corrupted",
+    "refband_misaligned",
+    "cross_group_ref",
+    "non_face",
+    "diff_mismatch",
+    "other",
+)
 
 # nuanceTags 只写情绪/神态/语气微调；这些解剖词只属于 visualCue。
 ANATOMY_TERMS = (
@@ -233,6 +245,16 @@ GREY = (128, 128, 128)
 FACE_CROP_FACTOR = 1.5
 MIN_FACE_CROP_SIDE = 200.0
 HEAD_LOWER_RATIO = 0.2
+# diffUnion 防炸框：单边上限、头部 ROI、阈值分层、最小连通域与开运算。
+MAX_CROP_SIDE = 360
+SUBJECT_HEAD_RATIO = 0.45
+DIFF_COARSE_THRESHOLD = 28
+DIFF_FINE_THRESHOLD = 11
+MIN_DIFF_COMPONENT_PX = 40
+MIN_DIFF_CROP_SIDE = 160.0
+COARSE_OPEN_SIZE = 5
+FINE_OPEN_SIZE = 3
+MIN_CELL_FACE_SIDE = 48
 
 
 class FaceBatchError(ValueError):
@@ -264,6 +286,8 @@ class SpriteInfo:
     bbox: tuple[int, int, int, int] | None
     raw_width: int | None
     raw_height: int | None
+    alpha: str | None = None
+    is_whole_body: bool = False
 
     @property
     def id(self) -> str:
@@ -275,6 +299,45 @@ class CropFace:
     center_x: float
     center_y: float
     side: float
+    source: str = "faceRect"
+    face_short: float | None = None
+
+
+@dataclass(frozen=True)
+class CropDecision:
+    """一次人脸裁切决策：来源、框、阈值、连通域与硬阻断原因。"""
+
+    source: str
+    box: tuple[int, int, int, int]
+    threshold: Mapping[str, int]
+    cc: int
+    blocked: bool
+    issues: tuple[Mapping[str, Any], ...] = ()
+    limit: int = MAX_CROP_SIDE
+    subject_box: tuple[int, int, int, int] | None = None
+    face_short: float | None = None
+    face_short_in_cell: float | None = None
+    fallback_from: str | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "source": self.source,
+            "box": [int(value) for value in self.box],
+            "threshold": dict(self.threshold),
+            "cc": int(self.cc),
+            "blocked": bool(self.blocked),
+            "limit": int(self.limit),
+            "issues": [dict(item) for item in self.issues],
+        }
+        if self.subject_box is not None:
+            payload["subjectBox"] = [int(value) for value in self.subject_box]
+        if self.face_short is not None:
+            payload["faceShort"] = round(float(self.face_short), 3)
+        if self.face_short_in_cell is not None:
+            payload["faceShortInCell"] = round(float(self.face_short_in_cell), 3)
+        if self.fallback_from is not None:
+            payload["fallbackFrom"] = self.fallback_from
+        return payload
 
 
 @dataclass
@@ -288,6 +351,7 @@ class GroupPlan:
     face: tuple[float, float, float, float] | None
     prior_words: list[str]
     crop_face: CropFace | None = None
+    crop_decision: CropDecision | None = None
 
 
 @dataclass
@@ -316,8 +380,24 @@ class PackAssets:
         texture = self.texture_name(sprite)
         if texture is None:
             raise FaceBatchError(f"缺少贴图：{self.directory.name}/{sprite.name}")
-        mask_name = resolve(mask_candidates(sprite.name, None), self.index)
+        mask_name = resolve(mask_candidates(sprite.name, sprite.alpha), self.index)
+        if sprite.alpha and mask_name is None:
+            raise FaceBatchError(
+                f"缺少 alpha 遮罩：{self.directory.name}/{sprite.name}"
+                f"（hub alphaTex={sprite.alpha!r}）"
+            )
         mask = self.directory / mask_name if mask_name else None
+        if mask is not None:
+            with Image.open(self.directory / texture) as texture_image:
+                texture_size = texture_image.size
+            with Image.open(mask) as mask_image:
+                mask_size = mask_image.size
+            if mask_size != texture_size:
+                raise FaceBatchError(
+                    f"alpha 遮罩尺寸不符：{self.directory.name}/{mask_name} "
+                    f"{mask_size[0]}×{mask_size[1]} != 贴图 "
+                    f"{texture_size[0]}×{texture_size[1]}"
+                )
         image, _scaled = compose_rgba(self.directory / texture, mask)
         self.cache[sprite.name] = image
         return image
@@ -402,6 +482,8 @@ def _sprite_info(
         bbox = tuple(int(value) for value in bbox_raw)  # type: ignore[assignment]
     raw_width = sprite.get("rawWidth")
     raw_height = sprite.get("rawHeight")
+    alpha_raw = sprite.get("alpha")
+    alpha = alpha_raw if isinstance(alpha_raw, str) and alpha_raw else None
     return SpriteInfo(
         pack=pack,
         group_index=group_index,
@@ -412,6 +494,8 @@ def _sprite_info(
         bbox=bbox,
         raw_width=int(raw_width) if isinstance(raw_width, (int, float)) else None,
         raw_height=int(raw_height) if isinstance(raw_height, (int, float)) else None,
+        alpha=alpha,
+        is_whole_body=bool(sprite.get("isWholeBody")),
     )
 
 
@@ -448,7 +532,13 @@ def _crop_face_from_face(face: Sequence[float]) -> CropFace:
         (y1 - y0) * FACE_CROP_FACTOR,
         MIN_FACE_CROP_SIDE,
     )
-    return CropFace((x0 + x1) / 2, (y0 + y1) / 2, side)
+    return CropFace(
+        (x0 + x1) / 2,
+        (y0 + y1) / 2,
+        side,
+        source="faceRect",
+        face_short=min(x1 - x0, y1 - y0),
+    )
 
 
 def _companion_face_entry(
@@ -496,7 +586,13 @@ def _companion_crop_face(
         (y1 - y0) * FACE_CROP_FACTOR,
         MIN_FACE_CROP_SIDE,
     )
-    return CropFace((x0 + x1) / 2 * scale, (y0 + y1) / 2 * scale, side)
+    return CropFace(
+        (x0 + x1) / 2 * scale,
+        (y0 + y1) / 2 * scale,
+        side,
+        source="companionFaceRect",
+        face_short=min(x1 - x0, y1 - y0) * scale,
+    )
 
 
 def plan_groups(
@@ -606,36 +702,352 @@ def shared_crop(
     base_image: Image.Image,
     diff_images: Sequence[Image.Image],
 ) -> tuple[tuple[int, int, int, int], str]:
-    """同组共用裁切框：faceRect 居中成正方形，否则差分并集外扩 50%。"""
-    if group.crop_face is not None:
-        face = group.crop_face
-        return (
-            _clamp_square_box(face.center_x, face.center_y, face.side, base_image.size),
-            "faceRect",
-        )
-    boxes: list[tuple[int, int, int, int] | None] = []
-    for image in diff_images:
-        if image.size != base_image.size:
-            boxes.append(None)
+    """同组共用裁切框：经 diffUnion 防炸框守卫后固定为单一方框。"""
+    decision = plan_head_crop(group, base_image, diff_images)
+    group.crop_decision = decision
+    return decision.box, decision.source
+
+
+def _open_mask(mask: Image.Image, kernel: int) -> Image.Image:
+    """形态学开运算（先腐蚀后膨胀），去掉 1–2px 噪点。"""
+    size = max(3, int(kernel) | 1)
+    return mask.filter(ImageFilter.MinFilter(size)).filter(ImageFilter.MaxFilter(size))
+
+
+def _row_runs(row: bytes) -> list[tuple[int, int]]:
+    runs: list[tuple[int, int]] = []
+    start: int | None = None
+    for x, value in enumerate(row):
+        if value:
+            if start is None:
+                start = x
+        elif start is not None:
+            runs.append((start, x))
+            start = None
+    if start is not None:
+        runs.append((start, len(row)))
+    return runs
+
+
+def _component_union(
+    mask: Image.Image,
+    roi: tuple[int, int, int, int],
+    *,
+    min_area: int = MIN_DIFF_COMPONENT_PX,
+) -> tuple[int, tuple[int, int, int, int] | None]:
+    """行程并查集：返回（达标且落在 ROI 内的连通域数, 其并集 bbox）。"""
+    width, height = mask.size
+    parent: list[int] = []
+    area: list[int] = []
+    boxes: list[list[int]] = []
+    previous: list[tuple[int, int, int]] = []
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def union(left: int, right: int) -> None:
+        left_root, right_root = find(left), find(right)
+        if left_root != right_root:
+            parent[right_root] = left_root
+
+    for y in range(height):
+        current: list[tuple[int, int, int]] = []
+        for x0, x1 in _row_runs(mask.crop((0, y, width, y + 1)).tobytes()):
+            index = len(parent)
+            parent.append(index)
+            area.append(x1 - x0)
+            boxes.append([x0, y, x1, y + 1])
+            current.append((x0, x1, index))
+        left = right = 0
+        while left < len(previous) and right < len(current):
+            prev_run, cur_run = previous[left], current[right]
+            if prev_run[1] <= cur_run[0]:
+                left += 1
+            elif cur_run[1] <= prev_run[0]:
+                right += 1
+            else:
+                union(prev_run[2], cur_run[2])
+                if prev_run[1] < cur_run[1]:
+                    left += 1
+                elif cur_run[1] < prev_run[1]:
+                    right += 1
+                else:
+                    left += 1
+                    right += 1
+        previous = current
+
+    roots: dict[int, list[int]] = {}
+    for index in range(len(parent)):
+        root = find(index)
+        aggregate = roots.get(root)
+        if aggregate is None:
+            roots[root] = [area[index], *boxes[index]]
+        else:
+            aggregate[0] += area[index]
+            aggregate[1] = min(aggregate[1], boxes[index][0])
+            aggregate[2] = min(aggregate[2], boxes[index][1])
+            aggregate[3] = max(aggregate[3], boxes[index][2])
+            aggregate[4] = max(aggregate[4], boxes[index][3])
+
+    rx0, ry0, rx1, ry1 = roi
+    kept = 0
+    union_box: list[int] | None = None
+    for total_area, x0, y0, x1, y1 in roots.values():
+        if total_area < min_area:
             continue
-        boxes.append(visible_diff_bbox(base_image, image))
-    union = _union_box(boxes)
-    bbox = alpha_bbox(base_image)
+        cx0, cy0 = max(x0, rx0), max(y0, ry0)
+        cx1, cy1 = min(x1, rx1), min(y1, ry1)
+        if cx0 >= cx1 or cy0 >= cy1:
+            continue
+        kept += 1
+        if union_box is None:
+            union_box = [cx0, cy0, cx1, cy1]
+        else:
+            union_box[0] = min(union_box[0], cx0)
+            union_box[1] = min(union_box[1], cy0)
+            union_box[2] = max(union_box[2], cx1)
+            union_box[3] = max(union_box[3], cy1)
+    if union_box is None:
+        return kept, None
+    return kept, (union_box[0], union_box[1], union_box[2], union_box[3])
+
+
+def _diff_mask(
+    base_image: Image.Image,
+    diff_image: Image.Image,
+    roi: tuple[int, int, int, int],
+) -> Image.Image | None:
+    """阈值分层差分掩膜：ROI 内细阈值 + 3×3 开运算，ROI 外粗阈值 + 5×5。"""
+    if base_image.size != diff_image.size:
+        return None
+    diff = ImageChops.difference(
+        base_image.convert("RGB"), diff_image.convert("RGB")
+    )
+    red, green, blue = diff.split()
+    max_diff = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    coarse = _open_mask(
+        max_diff.point(lambda value: 255 if value > DIFF_COARSE_THRESHOLD else 0),
+        COARSE_OPEN_SIZE,
+    )
+    fine = _open_mask(
+        max_diff.point(lambda value: 255 if value > DIFF_FINE_THRESHOLD else 0),
+        FINE_OPEN_SIZE,
+    )
+    mask = coarse.copy()
+    mask.paste(fine.crop(roi), roi)
+    visible = ImageChops.multiply(
+        base_image.convert("RGBA").getchannel("A"),
+        diff_image.convert("RGBA").getchannel("A"),
+    ).point(lambda value: 255 if value > 8 else 0)
+    return ImageChops.multiply(mask, visible)
+
+
+def _head_roi_box(subject: Sequence[int]) -> tuple[int, int, int, int]:
+    x0, y0, x1, y1 = [int(value) for value in subject]
+    height = max(1, y1 - y0)
+    lower = y0 + max(1, int(round(height * SUBJECT_HEAD_RATIO)))
+    return x0, y0, x1, lower
+
+
+def max_crop_side(subject: Sequence[int] | None) -> int:
+    if not subject:
+        return MAX_CROP_SIDE
+    height = max(1, int(subject[3]) - int(subject[1]))
+    return max(1, min(MAX_CROP_SIDE, int(height * SUBJECT_HEAD_RATIO)))
+
+
+def crop_guard_issues(
+    box: Sequence[int],
+    *,
+    subject_box: Sequence[int] | None,
+    face_short: float | None,
+    cell_size: int = CELL_WIDTH,
+    min_cell_face_side: int = MIN_CELL_FACE_SIDE,
+) -> tuple[list[dict[str, Any]], float | None]:
+    """硬阻断口径：超 360 / >0.45×主体高 / 格内脸短边 <48px。"""
+    x0, y0, x1, y1 = [int(value) for value in box]
+    width, height = x1 - x0, y1 - y0
+    side = max(width, height)
+    issues: list[dict[str, Any]] = []
+    if side > MAX_CROP_SIDE:
+        issues.append(
+            {
+                "type": "crop_side_over_360",
+                "detail": f"裁切单边 {side}px 超过 {MAX_CROP_SIDE}px 上限",
+            }
+        )
+    if subject_box:
+        subject_height = max(1, int(subject_box[3]) - int(subject_box[1]))
+        ratio_limit = subject_height * SUBJECT_HEAD_RATIO
+        if side > ratio_limit:
+            issues.append(
+                {
+                    "type": "crop_side_over_subject_ratio",
+                    "detail": (
+                        f"裁切单边 {side}px 超过主体高 {subject_height}px 的 45%"
+                        f"（{ratio_limit:.1f}px）"
+                    ),
+                }
+            )
+    in_cell: float | None = None
+    if face_short is not None and side > 0:
+        in_cell = float(face_short) * float(cell_size) / float(side)
+        if in_cell < min_cell_face_side:
+            issues.append(
+                {
+                    "type": "face_too_small_in_cell",
+                    "detail": (
+                        f"格内脸短边 {in_cell:.1f}px 小于 {min_cell_face_side}px"
+                        f"（源脸短边 {float(face_short):.1f}px / 裁切 {side}px）"
+                    ),
+                }
+            )
+    return issues, in_cell
+
+
+def plan_head_crop(
+    group: GroupPlan,
+    base_image: Image.Image,
+    diff_images: Sequence[Image.Image],
+) -> CropDecision:
+    """diffUnion 防炸框 + 超限回退链：diffUnion → faceRect → 伴生 AVG → 头部 ROI。"""
+    subject_raw = alpha_bbox(base_image)
+    subject: tuple[int, int, int, int] = (
+        tuple(int(value) for value in subject_raw)
+        if subject_raw
+        else (0, 0, base_image.width, base_image.height)
+    )
+    roi = _head_roi_box(subject)
+    limit = max_crop_side(subject)
+    threshold = {"coarse": DIFF_COARSE_THRESHOLD, "fine": DIFF_FINE_THRESHOLD}
+    mask: Image.Image | None = None
+    for image in diff_images:
+        current = _diff_mask(base_image, image, roi)
+        if current is None:
+            continue
+        mask = current if mask is None else ImageChops.lighter(mask, current)
+    cc = 0
+    union: tuple[int, int, int, int] | None = None
+    if mask is not None:
+        cc, union = _component_union(mask, roi)
+
+    face_short = group.crop_face.face_short if group.crop_face is not None else None
+    source = "headRoi"
+    fallback_from: str | None = None
+    box: tuple[int, int, int, int] | None = None
     if union is not None:
-        box = diff_square_crop_box(union, base_image.size, pad_ratio=0.25)
-        return _cover_head_lower_edge(box, bbox, base_image.size), "diffUnion"
-    fallback = head_fallback_box(bbox) if bbox else (0, 0, base_image.width, base_image.height)
-    return diff_square_crop_box(fallback, base_image.size, pad_ratio=0.25), "fallback"
+        side = max(union[2] - union[0], union[3] - union[1]) * (1 + 2 * DIFF_PAD_RATIO)
+        if side <= limit:
+            side = min(max(side, min(MIN_DIFF_CROP_SIDE, limit)), limit)
+            candidate = _clamp_square_box(
+                (union[0] + union[2]) / 2, (union[1] + union[3]) / 2, side, base_image.size
+            )
+            candidate = _cover_head_lower_edge(candidate, subject, base_image.size)
+            if max(candidate[2] - candidate[0], candidate[3] - candidate[1]) <= limit:
+                box = candidate
+                source = "diffUnion"
+        if box is None:
+            fallback_from = "diffUnion"
+
+    if box is None and group.crop_face is not None:
+        face = group.crop_face
+        side = min(float(face.side), float(limit))
+        box = _clamp_square_box(face.center_x, face.center_y, side, base_image.size)
+        source = face.source or "faceRect"
+    elif box is None:
+        head = head_fallback_box(subject)
+        side = min(float(max(1, roi[3] - roi[1])), float(limit))
+        box = _clamp_square_box(
+            (head[0] + head[2]) / 2, (head[1] + head[3]) / 2, side, base_image.size
+        )
+        source = "headRoi"
+        if face_short is None:
+            face_short = float(min(subject[2] - subject[0], roi[3] - roi[1]))
+
+    assert box is not None
+    issues, in_cell = crop_guard_issues(box, subject_box=subject, face_short=face_short)
+    return CropDecision(
+        source=source,
+        box=box,
+        threshold=threshold,
+        cc=cc,
+        blocked=bool(issues),
+        issues=tuple(issues),
+        limit=limit,
+        subject_box=subject,
+        face_short=face_short,
+        face_short_in_cell=in_cell,
+        fallback_from=fallback_from,
+    )
+
+
+WHOLE_BODY_MIN_SIDE = 512
+_WHOLE_BODY_SIZE_TOLERANCE = 2
+
+
+def _raw_size(
+    info: SpriteInfo, image: Image.Image | None = None
+) -> tuple[int, int] | None:
+    if info.raw_width and info.raw_height:
+        return int(info.raw_width), int(info.raw_height)
+    if image is not None:
+        return image.size
+    return None
+
+
+def is_whole_body_diff(
+    base: SpriteInfo,
+    sprite: SpriteInfo,
+    image: Image.Image,
+    base_image: Image.Image | None = None,
+) -> bool:
+    """整身差分判定：hub 显式 ``isWholeBody``，或原始尺寸≈BASE 且 >512。
+
+    整身差分必须直接按同组 crop 裁脸，不能整图 resize 到 faceRect，否则会出现
+    「缩小全身叠在脸上」的错位。
+    """
+    if sprite.is_whole_body:
+        return True
+    target = _raw_size(sprite, image)
+    origin = _raw_size(base, base_image)
+    if target is None or origin is None:
+        return False
+    if max(target) <= WHOLE_BODY_MIN_SIDE:
+        return False
+    return (
+        abs(target[0] - origin[0]) <= _WHOLE_BODY_SIZE_TOLERANCE
+        and abs(target[1] - origin[1]) <= _WHOLE_BODY_SIZE_TOLERANCE
+    )
+
+
+def cell_render(
+    group: GroupPlan, assets: PackAssets, sprite: SpriteInfo
+) -> tuple[Image.Image, dict[str, Any]]:
+    """返回单元格图像与其合成模式；整身差分只裁脸、绝不 resize 贴进 faceRect。"""
+    image = assets.load(sprite)
+    mode: dict[str, Any] = {
+        "sprite": sprite.name,
+        "alphaTex": bool(sprite.alpha),
+        "alphaVerified": True,
+    }
+    if group.face is None or group.base.name == sprite.name:
+        mode.update({"mode": "raw", "wholeBody": False, "composited": False})
+        return image, mode
+    base_image = assets.load(group.base)
+    if is_whole_body_diff(group.base, sprite, image, base_image):
+        mode.update({"mode": "wholeBodyCrop", "wholeBody": True, "composited": False})
+        return image, mode
+    mode.update({"mode": "faceRectComposite", "wholeBody": False, "composited": True})
+    return composite_face(base_image, image, group.face), mode
 
 
 def _cell_image(
     group: GroupPlan, assets: PackAssets, sprite: SpriteInfo
 ) -> Image.Image:
-    image = assets.load(sprite)
-    if group.face is None or group.base.name == sprite.name:
-        return image
-    base_image = assets.load(group.base)
-    return composite_face(base_image, image, group.face)
+    return cell_render(group, assets, sprite)[0]
 
 
 def _diff_area_ratio(
@@ -960,7 +1372,11 @@ def render_reference_band(
 
     for position, sprite in enumerate(selected):
         image = assets.load(sprite)
-        if base.face is not None and sprite.name != base.name:
+        if (
+            base.face is not None
+            and sprite.name != base.name
+            and not is_whole_body_diff(base, sprite, image, base_image)
+        ):
             image = composite_face(base_image, image, base.face)
         cropped = image.convert("RGBA").crop(crop)
         thumb = cropped.copy()
@@ -1076,6 +1492,12 @@ def build_batches(options: BuildOptions) -> dict[str, Any]:
             cells, crop, crop_source = plan_cells(
                 group, assets, max_diffs=options.max_diffs
             )
+            decision = group.crop_decision
+            if decision is not None and decision.blocked:
+                raise FaceBatchError(
+                    f"{group.pack} g{group.group_index} 裁切被硬阻断："
+                    + "; ".join(str(issue.get("detail")) for issue in decision.issues)
+                )
             group_id = f"{group.pack}:g{group.group_index}"
             image_name = image_path.name
             manifest = {
@@ -1085,6 +1507,7 @@ def build_batches(options: BuildOptions) -> dict[str, Any]:
                 "groupId": group_id,
                 "image": image_name,
                 "crop": _crop_dict(crop, crop_source),
+                "cropDecision": decision.as_dict() if decision is not None else None,
                 "items": _manifest_items(group, cells),
                 "singleSprite": False,
                 **_manifest_trace_fields(group.pack, group.group_index, options.prompts_dir),

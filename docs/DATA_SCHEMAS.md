@@ -8,9 +8,9 @@
 | 文件 | 状态 | 条目数 | 当前字节 | 当前行数 | schemaVersion |
 | --- | --- | ---: | ---: | ---: | ---: |
 | `portrait_layouts.json` | 已生成 | 1,865 个立绘包 / 14,500 个 sprite | 10,787,785 | 468,038 | 2 |
-| `character_catalog.json` | 已生成 | 1,808 个角色包 + `missing[]` 6 | 4,376,296 | 182,179 | 3 |
-| `alter_groups.json` | 已生成 | 38 组（37 alter + 1 patch） | 44,588 | 2,029 | 3 |
-| `face_emotions.json` | **pending，尚未生成** | 0 | 不存在 | — | 计划 2 |
+| `character_catalog.json` | 已生成 | 1,808 个角色包 + `missing[]` 6 | 5,136,280 | 210,938 | 8 |
+| `alter_groups.json` | 已生成 | 38 组（37 alter + 1 patch） | 44,571 | 2,028 | 3 |
+| `face_emotions.json` | **pending，尚未生成** | 0 | 不存在 | — | 计划 3 |
 | `background_catalog.json` | 已生成 | 1,085 条 + `missing[]` 69 | 810,222 | 21,971 | 1 |
 | `bgm_catalog.json` | 已生成 | 295 个基名 | 180,769 | 5,201 | 1 |
 | `sfx_catalog.json` | 已生成 | 1,338 条 + `missing[]` 248 | 1,628,011 | 59,050 | 1 |
@@ -40,8 +40,10 @@
 - **人工校对补丁，永远最高优先级。**
 - 三层合并顺序是：`自动基准 < AI 初标 < data/overrides`（`scripts/python/arkpipe/index_build.py:3`）。
 - 合并按 `kind + identity` 进行；对象深合并，数组只在补丁数组非空时整体替换；补丁缺省的键保留基准值（`scripts/python/arkpipe/index_build.py:187-202`）。
-- 只有进入合并流程时才生效，provenance 记为 `human`；`data/generated/` 的 builder 不会读取或改写 `data/overrides/`，也不会把补丁回写进生成表。
+- 只有进入合并流程时才生效，provenance 记为 `human`；`data/generated/` 的 builder 默认不读取或改写 `data/overrides/`，也不会把补丁回写进生成表。唯一例外是 `character_names.json`：`build_character_catalog.py` 在生成阶段显式读取它，并在所有确定性底座（PRTS 映射、剧本命名、实体归并）算完之后最后应用，把 `manual_override` 结果写进 `character_catalog.json`（见 §4.6）；补丁不参与也不反向修改底座推导。
 - 因此：`generated` 是基准层，`checks` 是证据层，`overrides` 是最高优先级的补丁层。
+- `data/overrides/character_names.json` 与三层合并产物支持**可选** `extraAliases: string[]` 与 `archetypeTags: string[]`：前者补充 PRTS 之外的已核验别称，后者写角色/ NPC 的语义原型标签；两者都是增量补充，缺省时保留 `character_catalog.json` 底座值。`manual_override` 作为显式最高层会覆盖 `name`，并可写 `nonCharacter:true` + `assetKind` 把误放进立绘目录的 CG/背景标为 `nameStatus:"non_character"`；但底座（PRTS `aliases`、`entityId`、`isGenericNpc` 等）仍每次从确定性输入重建，补丁文件不反向修改管线，重复构建字节一致，不破坏确定性底座。
+- BG/CG/BGM/SFX 的 AI 语义表与物理目录表**物理分表**：语义字段只进入 `background_semantics.json` / `cg_semantics.json` / `bgm_semantics.json` / `sfx_semantics.json`，由同一三层合并流程生成；不得把语义字段混入 `background_catalog.json` / `cg_catalog.json` / `bgm_catalog.json` / `sfx_catalog.json` 的物理条目。
 
 ## 2. 公共字段与在线规则
 
@@ -225,7 +227,7 @@ uv run --project scripts/python python scripts/python/build_portrait_layouts.py 
 
 | 字段 | 类型 | 可空 | 说明 |
 | --- | --- | --- | --- |
-| `schemaVersion` | int | 否 | 当前为 `6` |
+| `schemaVersion` | int | 否 | 当前为 `8` |
 | `characters` | object | 否 | 键为立绘包 id；值为角色条目 |
 | `entities` | object | 否 | 实体归并结果：`entityId → {canonicalName, packs, packRoles}`；未映射具名 NPC 与唯一同名已映射实体自动合并 |
 | `missing` | array | 否 | 目录缺失包：`{id, packPath, frequency}` |
@@ -235,9 +237,14 @@ uv run --project scripts/python python scripts/python/build_portrait_layouts.py 
 
 | 字段 | 类型 | 可空 | 说明 |
 | --- | --- | --- | --- |
-| `name` | string \| null | 是 | 中文名；未映射且共现不足 3 次时为 `null` |
-| `nameSource` | enum | 否 | `prts-wiki` / `story-cooccurrence` / `none` |
+| `name` | string \| null | 是 | 中文名；未映射且无严格同屏独白/焦点证据时为 `null` |
+| `nameSource` | enum | 否 | `prts-wiki` / `script_solo_focus` / `manual_override` / `none` |
+| `nameStatus` | enum | 否 | `mapped`（PRTS、严格单人聚焦或人工核名）/ `unmapped`（`name:null`）/ `generic`（泛称/通用立绘，配 `isGenericNpc:true`）/ `non_character`（人工标记的非立绘素材，配 `nonCharacter:true`） |
+| `nonCharacter` | bool | 是 | **仅**人工补丁标记的非立绘素材（CG/背景误放进立绘目录）为 `true`；普通角色条目不带该字段 |
+| `assetKind` | string | 是 | 仅 `nonCharacter:true` 时出现；当前取值 `cg_or_bg` |
 | `aliases` | array\<string\> | 否 | **只来自 PRTS `forms` 其他形态的名字**；无别名时 `[]` |
+| `extraAliases` | array\<string\> | 否 | 人工核名补丁追加的真名/代号/常用别称（排序去重）；无补丁时 `[]` |
+| `archetypeTags` | array\<string\> | 否 | 通用立绘的原型标签（如 `罗德岛医疗干员` / `萨卡兹佣兵`）；具名角色为 `[]` |
 | `observedSpeakers` | array | 否 | 剧本文本旁证，`[{name, count}]`，top 8；可为 `[]` |
 | `charId` | string \| null | 是 | PRTS 唯一命中时写入 |
 | `baseCharId` | string \| null | 是 | 异格组基体 charId |
@@ -253,19 +260,27 @@ uv run --project scripts/python python scripts/python/build_portrait_layouts.py 
 | `sortIndex` | int \| null | 是 | PRTS 干员排序；NPC/未映射为 `null` |
 | `mappingReason` | enum | 否 | 见 §4.3 |
 | `sprites` | array | 否 | `[{name, alias, alpha, isWholeBody}]` |
-| `entityId` | string | 否 | 实体 id：已映射优先 `baseCharId`，未映射真名 NPC 为 `npc:<名字>`，泛称/无名为 `pack:<packId>` |
+| `entityId` | string | 否 | 实体 id：已映射优先 `baseCharId`，未映射真名 NPC 为 `npc:<名字>`，泛称/无名回退 `pack:<packId>` |
 | `canonicalName` | string | 否 | 实体中文名（PRTS 真名或 `npc:<名字>` 的裸名） |
-| `isGenericNpc` | bool | 否 | 泛称/无名包为 `true`；泛称永不按名字合并 |
+| `isGenericNpc` | bool | 否 | **仅泛称名**为 `true`；`name:null` 的未映射包为 `false`，不得显示为「通用NPC」；泛称永不按名字合并 |
 | `packRole` | enum | 否 | `operator` / `story_default` / `outfit_or_state` / `young_or_past` / `battle_damaged` / `disguise` / `alter` / `early_npc` |
 | `stateLabel` | string \| null | 是 | 中文短状态标签（`常规`/`夏装`/`升变（医疗）`/`早期NPC立绘`…）；无法由 form/包名/PRTS 职业推出时为 `null` |
 
 `forms[].kind`：`base` / `alter` / `patch`；`forms[].source` 当前为 `prts-wiki`。
 
-### 4.3 `nameSource`、`aliases`、`observedSpeakers`
+**可选增量字段**：`data/overrides/character_names.json` 与三层合并产物支持在角色条目上增加 `extraAliases: string[]` 与 `archetypeTags: string[]`。未应用补丁时底座可写空数组；应用补丁或三层合并后只做增量补充（数组非空才整体替换），不得删除或改写底座已有的 `name` / `aliases` / `entityId` / `isGenericNpc` / `packRole` 等字段，也不得改变角色归并结果。`nonCharacter:true` 条目例外：它们保留在 `characters` 中供追溯，但没有 `entityId` / `canonicalName`，不进入 `entities`、未映射池或后续立绘打标队列。
+
+### 4.3 `nameSource`、`nameStatus`、`aliases`、`observedSpeakers`
 
 - `nameSource:"prts-wiki"`：537 个包，PRTS `character_table`/`patchChars` 唯一命中，名字以 PRTS 为真源。
-- `nameSource:"story-cooccurrence"`：1,177 个包，未映射，但紧凑窗口内最高频称呼出现 ≥3 次，保留该称呼。
-- `nameSource:"none"`：94 个包，未映射且共现不足，`name:null`。
+- `nameSource:"script_solo_focus"`：765 个包，未映射，但满足严格同屏独白/焦点规则后写入剧本称呼。
+- `nameSource:"manual_override"`：当前 20 个包，来自 `data/overrides/character_names.json`（6 具名 + 13 `generic:true` + 1 `nonCharacter:true`）；人工核名永远最后覆盖 PRTS 与剧本推断。
+- `nameSource:"none"`：486 个包，未映射且无严格命名证据，`name:null`。
+- `nameStatus` 是独立于 PRTS `charId` 的四态口径：`mapped` 1215（537 PRTS + 672 严格剧本名 + 6 人工核名）、`unmapped` 486、`generic` 106（93 剧本泛称 + 13 人工 `generic:true`）、`non_character` 1（人工标记的非立绘素材）。`name:null` 一律 `unmapped`，绝不因缺名而标成「通用NPC」；只有命中泛称词表或人工 `generic:true` 的通用立绘才是 `generic`。
+- `nonCharacter:true` + `assetKind` 的条目保留在 `characters` 与 `nameStatus` 计数中，但不计入 `mapped` / `unmapped` / `unmappedNonNpc` / `nameNull`，不进入 `entities`、未映射候选或后续立绘打标队列；当前仅 `avg_6d5_1`（`assetKind:"cg_or_bg"`，误放进立绘目录）。
+- `extraAliases` 只由人工核名补丁写入，承接真名/代号/常用别称（如 `埃内斯托`、`主播U`、`林舸瑞`）；`archetypeTags` 只用于 `generic:true` 的高频复用立绘，不塞龙套名。
+- 人工补丁可把未映射包明确标成通用立绘（`generic:true` + `archetypeTags`），此时 `name:null`、`isGenericNpc:true`、`nameStatus:"generic"`，不会并入任何具名实体。
+- 老剧本 `[Character]` 兼容写法参与同一套严格规则：支持 `name=` / `name2=` / `slot=` / `focus=`（`focus="l/r/m"` 指向舞台槽，`focus=1/2` 指向浮层第一/第二位）与 `#N$k` 引用；仍要求同屏仅该包 1 人，或 `focus` 明确指向该包。
 - `aliases` **不是**剧本说话人列表；它只保留同组 `forms` 中除自身外的其他名字（例如异格/升变名）。
 - `observedSpeakers` 是剧本 `[Character]`/`[charslot]` 行及其后 ≤2 行内出现的 `[name="..."]` 统计，top 8；它只作旁证，不进入 `aliases`。
 - 未映射包不会借用 PRTS 干员名；`charId`、`isAlter`、`sortIndex` 等保持 `null`。
@@ -277,38 +292,47 @@ uv run --project scripts/python python scripts/python/build_portrait_layouts.py 
 ```text
 counts: {
   packs, characters, named, idOnly, npc, missing,
-  mapped, unmapped, ambiguous, alters, sortIndexed,
-  nameSources: { "prts-wiki", "story-cooccurrence", "none" }
+  mapped, unmapped, ambiguous, nonCharacter, alters, sortIndexed,
+  nameSources: { "prts-wiki", "script_solo_focus", "manual_override", "none" },
+  nameStatus: { "mapped", "unmapped", "generic", "non_character" },
+  nameOverrides
 }
 hubs: "sha256:..."
 prts: { latestId, clientVersion, resVersion }
 stories: { fileCount, sha256, totalBytes }
 ```
 
-`counts.characters` 是角色条目数，不是剧本角色数；`counts.mapped` 是 PRTS 唯一命中包数。`counts.packs=1814` = 1,808 个 `characters` 条目 + 6 个 `missing[]` 包。
+`counts.characters` 是角色条目数，不是剧本角色数；`counts.mapped` 是 PRTS 唯一命中包数；`counts.nonCharacter` 是人工标记的非立绘素材数，不计入 `mapped` / `unmapped`，因此 `mapped + unmapped + nonCharacter = characters`。`counts.packs=1814` = 1,808 个 `characters` 条目 + 6 个 `missing[]` 包。
 
-### 4.5 真实样例（`character_catalog.json:180255-180283`）
+### 4.5 真实样例（`character_catalog.json` 的 `avg_npc_2326_1`）
 
 ```json
     "avg_npc_2326_1": {
       "aliases": [],
       "alterGroup": [],
       "alterGroupId": null,
+      "archetypeTags": [],
       "baseCharId": null,
+      "canonicalName": "avg_npc_2326_1",
       "chapters": [
         "activities/level_act21mini_st06"
       ],
       "charId": null,
       "defaultPack": "avg_npc_2326_1",
+      "entityId": "pack:avg_npc_2326_1",
+      "extraAliases": [],
       "form": "npc",
       "forms": [],
       "frequency": 14,
       "isAlter": null,
+      "isGenericNpc": false,
       "mappingReason": "npc-pack",
       "name": null,
       "nameSource": "none",
+      "nameStatus": "unmapped",
       "observedSpeakers": [],
       "packPath": "4_visual_assets/characters/avg_npc_2326_1",
+      "packRole": "early_npc",
       "sortIndex": null,
       "sprites": [
         {
@@ -317,7 +341,8 @@ stories: { fileCount, sha256, totalBytes }
           "isWholeBody": false,
           "name": "avg_npc_2326_1$1"
         }
-      ]
+      ],
+      "stateLabel": "早期NPC立绘"
     },
 ```
 
@@ -330,11 +355,13 @@ uv run --project scripts/python python scripts/python/fetch_prts_character_meta.
 uv run --project scripts/python python scripts/python/build_character_catalog.py
 ```
 
-- 输出：`data/generated/character_catalog.json` + `data/generated/alter_groups.json`；`--audit-only` 只写 `data/checks/character_unmapped_report.json`。
+- 输出：`data/generated/character_catalog.json` + `data/generated/alter_groups.json` + `data/checks/character_unmapped_report.json` + `data/checks/unmapped_names_candidates.json`；`--audit-only` 只写 `data/checks/character_unmapped_report.json`。
 - `characters` 按“干员 `sortIndex` → 名字 → id；NPC/未映射在后按名字 → id”固定排序；其余键递归排序。
 - 序列化 `indent=2`、末尾换行、无时间戳；同一输入与同一 PRTS 缓存下重复运行字节一致。
 - 每次运行覆盖 `--out` 与 `--alter-out`；缺 PRTS 缓存时必须显式 `--skip-prts`，否则直接报错，不会静默降级。
-- 实体归并：未映射且 `nameSource:"script_solo_focus"` 的非泛称 NPC，若与唯一已映射具名实体同名则自动并入；人工补丁写在 `data/overrides/character_entities.json`，`merges` 支持 `{"entityId":"...","fromEntityId":"npc:阿米娅"}` 整实体并入，已有文件不会被模板覆盖。
+- 实体归并：未映射且 `nameSource:"script_solo_focus"` / `"manual_override"` 的非泛称 NPC，若与唯一已映射具名实体同名则自动并入；人工实体补丁写在 `data/overrides/character_entities.json`，`merges` 支持 `{"entityId":"...","fromEntityId":"npc:阿米娅"}` 整实体并入，已有文件不会被模板覆盖。
+- 人工核名补丁写在 `data/overrides/character_names.json`（`schemaVersion:1`、`names[pack]`、`uncertain[]`），可给 `name`/`extraAliases`/`archetypeTags`/`generic`/`nonCharacter`/`assetKind`/`note`/`source`/`confidence`/`url`；生成时通过 `--name-overrides` 读取并最后覆盖，`generic:true` 必须带非空 `archetypeTags`，`nonCharacter:true` 必须带非空 `assetKind` 且不得同时给 `name`/`generic`。无法确认的包只进 `uncertain[]`，不写 `name`。
+- 非立绘标记（当前 `avg_6d5_1`）：`nonCharacter:true` + `assetKind:"cg_or_bg"` 的包仍保留在 `characters` 供追溯，`nameStatus:"non_character"`，但不进 `entities`、`character_unmapped_report.json` 的未映射/`nameNull`/错名统计、`unmapped_names_candidates.json`、`alter_groups.json` 的未匹配列表，也不再进入后续立绘打标队列。
 
 ## 5. `alter_groups.json`
 
@@ -418,21 +445,20 @@ prts: { latestId, clientVersion, resVersion }
 ## 6. `face_emotions.json`（pending，计划 schema）
 
 > **打标字段与枚举以 §13「最终打标规范」为唯一真源。** 本节只描述
-> `face_emotions.json` 的计划容器结构；§13 的 13 核心情绪、`faceOccluded` 互斥、
-> `nuanceTags`/`usageContexts`/`evidenceSource` 与置信度分段优先于本节旧描述。
-> 旧 17 情绪（含「遮面不可辨」）已废弃。
+> `face_emotions.json` 的计划容器结构，不再保留旧的 alias/expression 占位骨架。
+> 条目字段直接复用 §13.2，组级四维状态直接复用 §13.4。
 
 **当前状态：文件不存在，条目数 0，字节数不适用。本节是计划契约，不是已生成数据；禁止伪造样例。**
 
 计划生成脚本：`scripts/python/build_face_emotions.py`（尚未创建）。
-计划输入：`data/generated/portrait_layouts.json`、`reference/game_assets/3_ui_and_specs/char_sprite_hubs.json`、`reference/prts_cache/avg_character.json`。
+计划输入：`data/generated/portrait_layouts.json`、`reference/game_assets/3_ui_and_specs/char_sprite_hubs.json`、`reference/prts_cache/avg_character.json`、三层合并后的 `data/overrides/`。
 计划输出：`data/generated/face_emotions.json`。
 
 ### 6.1 计划 schema
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "sourceVersion": {
     "portraitLayoutsSchema": 2,
     "hubsSha256": "sha256:<hex>",
@@ -440,53 +466,61 @@ prts: { latestId, clientVersion, resVersion }
   },
   "faces": {
     "<portraitId>": {
-      "baseSprite": "<sprite name>",
       "groups": [
         {
           "groupIndex": 0,
-          "faceRect": [0, 0, 0, 0],
-          "expressions": [
+          "items": [
             {
-              "key": "<official alias or expression token>",
-              "sprite": "<sprite name>",
-              "source": "prts-alias",
-              "provisional": true
+              "id": "<portraitId>|0|<sprite>",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": ["克制无奈", "礼貌疏离"],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": ["面对沉重真相或棘手妥协时", "评估局势、审慎追问时"],
+              "evidenceSource": "visual+ref+script",
+              "confidence": 0.88,
+              "visualCue": "眉峰微蹙、嘴角轻抿，上眼睑略压低。",
+              "reviewStatus": "auto"
             }
-          ]
+          ],
+          "state": {
+            "outfit": "常规制服",
+            "prop": "法杖",
+            "pose": "持杖侧身站立",
+            "sceneUsage": "战斗施术",
+            "shortLabel": "常规持杖"
+          }
         }
       ]
     }
   },
   "missing": [
-    { "id": "<portraitId>", "reason": "no-alias" }
+    { "id": "<portraitId>", "reason": "no-labelable-diff" }
   ]
 }
 ```
 
-字段约定（计划，未定稿）：
+字段约定：
 
 | 字段 | 类型 | 可空 | 说明 |
 | --- | --- | --- | --- |
-| `schemaVersion` | int | 否 | 计划 `2` |
+| `schemaVersion` | int | 否 | 计划 `3` |
 | `sourceVersion` | object | 否 | 输入快照；不写时间戳 |
 | `faces` | object | 否 | 键为立绘包 id |
-| `faces[].baseSprite` | string | 是 | 与 `portrait_layouts.bodySprite` 对齐 |
 | `faces[].groups` | array | 否 | 与 `portrait_layouts.groups[]` 对齐 |
 | `groups[].groupIndex` | int | 否 | group 下标 |
-| `groups[].faceRect` | `[number,number,number,number]` | 是 | 与 `portrait_layouts.groups[].faceRect` 同口径 |
-| `groups[].expressions` | array | 否 | 表情 token → sprite 的确定性映射 |
-| `expressions[].key` | string | 否 | **原始 alias/expression token**，不猜中文情绪 |
-| `expressions[].sprite` | string | 否 | 对应 sprite 名 |
-| `expressions[].source` | enum | 否 | 计划 `prts-alias` / `hub-alias` / `story-prior` |
-| `expressions[].provisional` | bool | 否 | 非官方确认的映射必须为 `true` |
+| `groups[].items` | array | 否 | 每条严格符合 §13.2 的 10 个标注字段 + 可选 `reviewStatus` / `inheritedFromGroup` |
+| `groups[].state` | object | 否 | 严格符合 §13.4：`outfit` / `prop` / `pose` / `sceneUsage` / `shortLabel`，`outfit` 首位 |
 | `missing` | array | 否 | `{id, reason}`，不写假数据 |
 
 ### 6.2 计划规则
 
-- 只使用可复核的官方/半官方标识：PRTS `array[].alias`、hub `sprites[].alias`；不把没有来源的语义猜测写成正式值。
-- 中文核心情绪枚举以 §13 的 13 词为准（旧 8 项枚举仅存在于早期 TS 契约，不得用于本表打标）；必须另建显式映射并保留 `provisional`/`source`，不能直接假设 `1$1` 等编号对应某个情绪。
-- 没有任何 alias/expression 的包写入 `missing[]`，不伪造 `expressions`。
-- 生成后应与 `portrait_layouts.groups[]` 做一致性校验：`portraitId/groupIndex/sprite` 必须存在，`faceRect` 必须与布局表同值。
+- `items[]` 的字段、枚举、置信度分段、`faceOccluded` 互斥与证据下限全部以 §13.2 / §13.3 / §13.7 为准；不得另立字段。
+- 证据下限按**当前 sprite 单条目**判定（§13.7）：仅该 sprite 有 alias 才要求 `alias`，仅该 sprite `scriptHitCount>0` 才要求 `script`，仅该 sprite 有 `imageIssues` 才允许 `faceOccluded:true` 豁免；`refband` 仍为组/页级共享。
+- `state` 与 `items` 物理分离：服装/道具/姿态不得写入 `nuanceTags`，情绪字段也不得写进 `state`。
+- 组结构同号对齐并已由 `group 0` 继承时，`items[]` 写 `inheritedFromGroup: 0`；`state` 仍按本组独立标注。
+- 没有任何可标差分或无法判读的包写入 `missing[]`，不伪造 `items`。
 
 ### 6.3 幂等与覆盖
 
@@ -886,6 +920,11 @@ uv run --project scripts/python python scripts/python/sync_prts_updates.py
 
 ## 13. 最终打标规范（锁定）
 
+> 规范版本：**v5（2026-11-25）**。v4 → v5：证据下限与 `imageIssues` 豁免改为
+> **按当前 sprite 单条目**判定，仅 `refband` 保持页级共享；v3 → v4 曾收紧半遮面判定、
+> 禁止 eyes/mouth 为 null、增加证据下限与 diffUnion 裁切防护（§13.7）。规则真源仍是本节，
+> 校验器与任务包必须同步。
+
 本节是表情与状态打标的**唯一真源**。`scripts/python/tagging/validate_face_results.py`、
 `validate_pose_results.py`、批次清单与后续 `face_emotions.json` 落库都必须按本节校验；
 与其他章节冲突时以本节为准。
@@ -898,7 +937,7 @@ uv run --project scripts/python python scripts/python/sync_prts_updates.py
 
 - 顺序固定，供确定性输出与回归比对；新增/删除/改名一律视为破坏性变更。
 - 旧 17 情绪（`得意/冷酷/慌张/遮面不可辨` 等）全部废弃；`遮面不可辨` 不再作为情绪值。
-- 面部被遮挡时只写 `faceOccluded: true` 与 `coreEmotion: null`，不得用情绪词兜底。
+- 面部完全被遮挡（双眼与嘴同时 `occluded`，或**当前 sprite**有 `imageIssues`）时只写 `faceOccluded: true` 与 `coreEmotion: null`，不得用情绪词兜底；仅遮眼/仅遮嘴按 §13.7 判 `false` 并正常给出情绪。
 
 ### 13.2 `face_emotions` 条目字段
 
@@ -908,10 +947,10 @@ uv run --project scripts/python python scripts/python/sync_prts_updates.py
 | --- | --- | --- | --- |
 | `id` | string | 否 | 批次内唯一；必须命中 manifest 的 `items[].id` |
 | `coreEmotion` | string \| null | 是 | `faceOccluded=false` 时必须是 13 词之一；`true` 时必须为 `null` |
-| `faceOccluded` | boolean | 否 | 面部是否被面具/手/头发/画框等遮挡到无法判读核心情绪 |
+| `faceOccluded` | boolean | 否 | 面部是否被面具/手/头发/画框等遮挡到无法判读核心情绪；`true` 仅当 `eyes` 与 `mouth` **同时**为 `occluded`，或**当前 sprite**有 `imageIssues`；仅遮眼/仅遮嘴必须为 `false` 并给出 13 词之一 |
 | `nuanceTags` | array\<string\> | 否 | 恰好 **2–4** 个非空、去重标签；不得与 `coreEmotion` 重复；只写**情绪/神态/语气微调词**（如 `神色复杂`、`克制无奈`、`挑眉审视`、`礼貌疏离`、`闭目沉吟`、`浅淡自嘲`）；**禁止纯五官解剖**（眉/眼/睑/唇/嘴角/下颌/瞳孔/睫毛/鼻/脸等），五官物理变化只进 `visualCue` |
-| `eyes` | enum | 是 | `open` / `closed` / `narrowed` / `wide` / `occluded`；`faceOccluded=false` 时不得用 `occluded` |
-| `mouth` | enum | 是 | `closed` / `talking` / `smile` / `frown` / `open_wide` / `occluded`；`faceOccluded=false` 时不得用 `occluded` |
+| `eyes` | enum | 否 | `open` / `closed` / `narrowed` / `wide` / `occluded`；**禁止 null**；`faceOccluded=false` 时允许单侧 `occluded`（半遮面），但不得与 `mouth` 同时为 `occluded` |
+| `mouth` | enum | 否 | `closed` / `talking` / `smile` / `frown` / `open_wide` / `occluded`；**禁止 null**；规则同 `eyes` |
 | `usageContexts` | array\<string\> | 否 | 恰好 **1–2** 个非空、去重标签；必须是抽象后的**可复用 RP 触发情景**（如 `面对沉重真相或棘手妥协时`、`评估局势、审慎追问时`）；每个至少 4 个字符；禁止 `剧情对话`/`常规对话`/`战斗指挥` 等废话，禁止照抄单次事件（如 `审阅申请`） |
 | `evidenceSource` | enum | 否 | `visual` / `script` / `alias` / `ref` / `visual+script` / `visual+alias` / `visual+ref` / `visual+ref+script` / `visual+script+alias` / `visual+ref+script+alias` / `human` |
 | `confidence` | number | 否 | 见 §13.3 分段；`<0.70` 视为缺证据，禁止提交 |
@@ -1057,6 +1096,35 @@ $env:PYTHONNOUSERSITE='1'; python scripts/python/tagging/build_needs_review.py
 `build_needs_review.py` 只读表情结果，输出 `data/checks/needs_review.json`：
 `confidence < 0.78` 或 `evidenceSource` 为单信号（visual / script / alias / ref）
 的条目入列，`reviewStatus=verified` 与 `evidenceSource=human` 的人工条目除外。
+
+### 13.7 半遮面、证据下限与裁切防护（v5：per-sprite 判定）
+
+**半遮面判定（`validate_face_pages.py` / `validate_face_results.py` 硬校验）：**
+
+- `faceOccluded=true` 仅允许两种情形，且 `coreEmotion=null`：
+  1. `eyes=occluded` 且 `mouth=occluded`；
+  2. **当前 sprite 单条目**确有 `imageIssues`（确实无法判读的异常格）。
+- 仅遮眼（眼罩/墨镜/刘海）或仅遮嘴（口罩/围巾/手）：`faceOccluded=false`，必须结合可见半脸给出 13 词之一，并把被遮部位如实记为 `occluded`。
+- `eyes` / `mouth` 一律不得为 `null`；`faceOccluded=false` 时禁止两者同时为 `occluded`。
+- 校验器同时核对 `coreEmotion` 与 `faceOccluded` 的互斥关系，禁止用情绪词兜底全遮面。
+- **禁止整页连坐/整页豁免**：同一页内 A 格有 `imageIssues` 只豁免 A 格，B 格仍按自身 eyes/mouth 与可见性判定。
+
+**证据下限（按当前 sprite 单条目判定）：**
+
+- `faceOccluded=false` 且**当前 sprite**无 `imageIssues` 时，`evidenceSource` 必须覆盖该 sprite 的可用信号：
+  - manifest 有有效 `refband` → 必含 `ref`（`refband` 是页/组级共享信号，仍按整页提供）；
+  - **当前 sprite** 的 `scriptHitCount > 0` → 必含 `script`；
+  - **当前 sprite** 的 `alias` 非空 → 必含 `alias`。
+- 同页 A 有 alias/script 而 B 无时，只对 A 施加对应证据要求，B 不因 A 的信号被连坐。
+- 存在上述信号却降级成 `visual` 会被校验器拒绝；`imageIssues` 仅豁免**上报该问题的 sprite**，不豁免同页其它条目。
+
+**diffUnion 裁切防护：**
+
+- 差分掩膜：最小连通域 ≥40px；ROI 外用粗阈值 `t=24–32` + 5×5 开运算，头部 ROI（主体顶部 0–45%）内用细阈值 `t=10–12` + 3×3 开运算；只保留与头部 ROI 相交的连通域。
+- 单边上限 `min(360, 0.45×主体高)`；超限按 `diffUnion → faceRect → 伴生 AVG faceRect → 头部 ROI` 回退，禁止把裁切 clamp 成全图。
+- 页面硬阻断：单边 >360、>0.45×主体高、或格内脸短边 <48px 时写 `cropIssues`、页面 `blocked`，不生成页、不送 VLM、批次 FAIL。
+- 清单必须记录 `cropDecision`：`source` / `box` / `threshold` / `cc` / `blocked`（可选 `limit`、`subjectBox`、`faceShort`、`faceShortInCell`、`fallbackFrom`）。
+- 合成器静态断言：整身差分（`isWholeBody` 或 `raw≈base>512`）只允许整身裁脸，绝不 resize 贴进 `faceRect`；hub `alphaTex` 必须传入，alpha 文件缺失或尺寸不符直接报错，不得静默无掩膜。
 
 ## 14. 复验清单
 

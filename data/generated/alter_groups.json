@@ -744,7 +744,7 @@
       "patchGroups": 1,
       "spCharGroups": 37,
       "totalGroups": 38,
-      "unmatchedPacks": 1271
+      "unmatchedPacks": 1270
     },
     "prts": {
       "clientVersion": "2.7.91",
@@ -760,7 +760,6 @@
     "avg_421_laplum_1",
     "avg_486_espumo_1",
     "avg_496_wdmane_1",
-    "avg_6d5_1",
     "avg_lolxh_4067_1",
     "avg_npc_001",
     "avg_npc_002",
@@ -2025,5 +2024,5 @@
     "npc_2004_alty",
     "npc_2004_alty_rock"
   ],
-  "unmatchedPacks": 1271
+  "unmatchedPacks": 1270
 }

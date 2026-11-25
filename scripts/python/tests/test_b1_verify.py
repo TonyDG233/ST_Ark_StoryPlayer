@@ -56,7 +56,10 @@ def _base_image(path: Path, size: tuple[int, int], body: tuple[int, int, int, in
 def _expression_variant(base: Image.Image, path: Path, offset: int) -> None:
     image = base.copy()
     draw = ImageDraw.Draw(image)
-    draw.rectangle([160 + offset * 3, 100, 162 + offset * 3, 102], fill=(20, 20, 20, 255))
+    draw.rectangle(
+        [150 + offset * 4, 90, 174 + offset * 4, 114], fill=(20, 20, 20, 255)
+    )
+
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path)
 
@@ -198,6 +201,15 @@ def test_build_pagination_base_anchor_and_coverage(tmp_path: Path) -> None:
         assert (root / page["image"]).is_file()
         assert (root / page["manifest"]).is_file()
         assert (root / page["prompt"]).is_file()
+        page_manifest = _load(root / page["manifest"])
+        assert page_manifest["imageIssues"] == []
+        assert all(
+            isinstance(record["alias"], str)
+            and isinstance(record["scriptHitCount"], int)
+            and record["scriptHitCount"] >= 0
+            for record in page_manifest["diffs"]
+        )
+
     assert len(union) == len(set(union)) == 7
     assert set(union) == set(entry["allDiffIds"])
 
@@ -221,11 +233,20 @@ def test_shared_crop_min_side_and_diffunion(tmp_path: Path) -> None:
     crop = entry["crop"]
     assert crop["source"] == "diffUnion"
     box = crop["box"]
-    assert box[2] - box[0] >= b1.MIN_CROP_SIDE
-    assert box[3] - box[1] >= b1.MIN_CROP_SIDE
+    assert box[2] - box[0] == box[3] - box[1]
+    decision = entry["cropDecision"]
+    limit = min(360, round((decision["subjectBox"][3] - decision["subjectBox"][1]) * 0.45))
+    side = box[2] - box[0]
+    assert side <= limit
+    assert side >= min(b1.MIN_CROP_SIDE, limit)
+    assert decision["cc"] >= 1
+    assert decision["threshold"] == {"coarse": 28, "fine": 11}
+    assert decision["blocked"] is False
     assert all(page["crop"]["box"] == box for page in entry["pages"])
+    assert all(page["cropDecision"]["source"] == "diffUnion" for page in entry["pages"])
     report = b1.selfcheck_batch(options.out_dir)
     assert report["ok"]
+
 
 
 def test_refband_is_same_pack_group0_dollar1(tmp_path: Path) -> None:
@@ -312,4 +333,99 @@ def test_validate_refband_sprites_rejects_non_group_sprites() -> None:
         except b1.B1Error:
             continue
         raise AssertionError(f"应拒绝参考带 sprite：{bad}")
+
+
+def _tamper_page(root: Path, mutate) -> dict:
+    manifest = _load(root / "batch_manifest.json")
+    page = manifest["packs"][0]["pages"][0]
+    mutate(page)
+    (root / "batch_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
+    )
+    return manifest
+
+
+def test_selfcheck_blocks_oversized_crop_and_subject_ratio(tmp_path: Path) -> None:
+    options = _options(tmp_path, ("char_q_test_1",))
+    b1.build_b1(options)
+    root = options.out_dir
+
+    def over_360(page):
+        page["crop"]["box"] = [0, 0, 400, 400]
+
+    _tamper_page(root, over_360)
+    report = b1.selfcheck_batch(root)
+    assert not report["ok"]
+    assert any("crop_side_over_360" in message for message in report["errors"])
+
+    def over_ratio(page):
+        page["crop"]["box"] = [0, 0, 200, 200]
+        page["cropDecision"]["subjectBox"] = [0, 0, 280, 300]
+
+    _tamper_page(root, over_ratio)
+    report = b1.selfcheck_batch(root)
+    assert not report["ok"]
+    assert any("crop_side_over_subject_ratio" in message for message in report["errors"])
+
+
+def test_selfcheck_blocks_when_page_or_group_flagged(tmp_path: Path) -> None:
+    options = _options(tmp_path, ("char_q_test_1",))
+    b1.build_b1(options)
+    root = options.out_dir
+
+    def block_page(page):
+        page["blocked"] = True
+        page["cropDecision"]["blocked"] = True
+
+    _tamper_page(root, block_page)
+    report = b1.selfcheck_batch(root)
+    assert not report["ok"]
+    assert any("裁切硬阻断" in message for message in report["errors"])
+
+    manifest = _load(root / "batch_manifest.json")
+    entry = manifest["packs"][0]
+    entry["blocked"] = True
+    entry["cropIssues"] = [
+        {"type": "face_too_small_in_cell", "detail": "格内脸短边 32px"}
+    ]
+    (root / "batch_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
+    )
+    report = b1.selfcheck_batch(root)
+    assert not report["ok"]
+    assert any("face_too_small_in_cell" in message for message in report["errors"])
+
+
+def test_selfcheck_blocks_whole_body_resize_and_missing_alpha(tmp_path: Path) -> None:
+    options = _options(tmp_path, ("char_q_test_1",))
+    b1.build_b1(options)
+    root = options.out_dir
+
+    def bad_compositor(page):
+        page["diffs"][0]["cellMode"] = {
+            "mode": "faceRectComposite",
+            "wholeBody": True,
+            "composited": True,
+        }
+
+    _tamper_page(root, bad_compositor)
+    report = b1.selfcheck_batch(root)
+    assert not report["ok"]
+    assert any("合成进 faceRect" in message for message in report["errors"])
+
+    manifest = _load(root / "batch_manifest.json")
+    manifest["packs"][0]["compositor"] = {
+        "cells": 1,
+        "wholeBodyDiffs": 0,
+        "wholeBodyResizedIntoFaceRect": 0,
+        "alphaTexRequired": 2,
+        "alphaTexVerified": 1,
+    }
+    (root / "batch_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
+    )
+    report = b1.selfcheck_batch(root)
+    assert not report["ok"]
+    assert any("alphaTex" in message for message in report["errors"])
+
 

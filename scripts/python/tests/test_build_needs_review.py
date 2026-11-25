@@ -97,3 +97,34 @@ def test_needs_review_cli_writes_report(tmp_path: Path) -> None:
     )
     report = json.loads(out.read_text(encoding="utf-8"))
     assert report["count"] == 2
+
+
+def test_needs_review_skips_discarded_and_dedupes(tmp_path: Path) -> None:
+    results = _results(tmp_path)
+    discarded = results / "_discarded"
+    discarded.mkdir()
+    (discarded / "pack_g0.json").write_text(
+        json.dumps(
+            {
+                "pack": "pack",
+                "groupIndex": 0,
+                "items": [_item("p|0|low-visual", confidence=0.74, evidence="visual")],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    out = tmp_path / "checks" / "needs_review.json"
+    report = build_needs_review.build_needs_review(
+        results_dir=results,
+        out_path=out,
+        fixed_time="2026-11-24T00:00:00Z",
+    )
+
+    assert report["scannedItems"] == 5
+    assert report["count"] == 2
+    assert [item["id"] for item in report["items"]] == [
+        "p|0|low-visual",
+        "p|0|single-script",
+    ]
+

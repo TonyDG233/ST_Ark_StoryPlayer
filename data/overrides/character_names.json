@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "names": {
+    "avg_486_espumo_1": {
+      "name": "龙舌兰",
+      "extraAliases": [
+        "Tequila",
+        "埃内斯托",
+        "埃内斯托·萨拉斯"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki+script_solo_focus",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/龙舌兰"
+    },
+    "avg_4091_ulika2_1": {
+      "name": "尤里卡",
+      "extraAliases": [
+        "Eureka",
+        "U-Official",
+        "主播U"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki+script_solo_focus",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/泰拉大典:U-Official"
+    },
+    "char_249_muesys_8": {
+      "name": "缪尔赛思",
+      "extraAliases": [
+        "Muelsyse"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/缪尔赛思"
+    },
+    "avg_npc_034": {
+      "name": "鼠王",
+      "extraAliases": [
+        "Rat King",
+        "林舸瑞"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki+script_solo_focus",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/泰拉大典:角色/其他"
+    },
+    "avg_npc_296_1": {
+      "name": "杜遥夜",
+      "extraAliases": [
+        "杜小姐"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki+script_solo_focus",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/泰拉大典:角色/其他"
+    },
+    "avg_npc_211_1": {
+      "name": "马克维茨",
+      "extraAliases": [
+        "发言人马克维茨"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki+script_solo_focus",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/剧情角色一览"
+    },
+    "char_016_medic": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "Medic",
+        "医疗干员",
+        "罗德岛医疗干员"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "char_015_lmg": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "近卫局成员",
+        "龙门近卫局成员",
+        "龙门近卫局警官"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "char_013_riop": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "罗德岛干员",
+        "罗德岛近卫干员",
+        "近卫干员"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "char_1002_nsabr_1": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "整合运动士兵",
+        "整合运动感染者",
+        "整合运动成员"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "char_1002_nsabr_2": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "整合运动士兵",
+        "整合运动感染者",
+        "整合运动成员"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "char_1011_wizard_1": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "乌萨斯术师",
+        "整合运动术师"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "avg_npc_012": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "外勤干员",
+        "罗德岛干员"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "avg_npc_053": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "萨卡兹佣兵",
+        "萨卡兹战士",
+        "萨卡兹雇佣兵"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "avg_npc_242": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "塔拉流民",
+        "天灾信使"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_npc_001": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "猎人",
+        "镇民"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_npc_007": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "赏金猎人",
+        "雇佣兵"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_npc_033": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "市民",
+        "面馆老板"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_npc_177": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "市民",
+        "管家"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_6d5_1": {
+      "nonCharacter": true,
+      "assetKind": "cg_or_bg",
+      "extraAliases": [],
+      "archetypeTags": [],
+      "note": "非立绘素材：错放在 4_visual_assets/characters 下；剧本仅 activities/level_act6d5_st01、st03 引用，且无同屏独白/焦点说话人，不按角色命名，也不进入实体归并与立绘打标队列。",
+      "source": "manual-visual-audit",
+      "confidence": "high"
+    }
+  },
+  "uncertain": []
+}

@@ -14,12 +14,20 @@
 
 未映射包的 ``name`` 只来自严格的「同屏独白/焦点」证据（``script_solo_focus``）：
 逐行模拟 ``[charslot]`` / ``[Character]`` 的出场状态（空 ``[charslot]`` / ``[Character]``
-清场，``name=`` 增换槽位），仅当同屏只剩该包 1 人或 ``focus="l/r/m"`` 明确指向该包
-所在槽位时，才把紧随 ≤1 行内的 ``[name="..."]`` 计入候选；候选众数占比 ≥70% 且出现
-≥2 次才写 ``name``，否则为 ``null``。``observedSpeakers`` 仍保留紧凑窗口 top 8 作为
-旁证，但绝不参与命名。PRTS story-resources explore 只暴露 id/base/category/
-type/scriptCount，没有 name/cnName，也没有 NPC 名称表，因此不实现
+清场，``name=`` 增换槽位）。老剧本的 ``Character`` 兼容写法同时支持 ``name=`` /
+``name2=`` / ``slot=`` / ``focus=``（``focus=1/2`` 指向浮层第一/第二位）与 ``#N$k``
+引用；仅当同屏只剩该包 1 人，或 ``focus="l/r/m"`` / ``focus=1/2`` 明确指向该包
+所在槽位/浮层位时，才把紧随 ≤1 行内的 ``[name="..."]`` 计入候选；候选众数占比
+≥70% 且出现 ≥2 次才写 ``name``，否则为 ``null``。``observedSpeakers`` 仍保留紧凑
+窗口 top 8 作为旁证，但绝不参与命名。PRTS story-resources explore 只暴露
+id/base/category/type/scriptCount，没有 name/cnName，也没有 NPC 名称表，因此不实现
 ``prts_story_index`` 回填，也绝不臆造名字。
+
+每个角色条目的 ``nameStatus`` 明确区分四态：有 PRTS 或严格单人聚焦真名为
+``mapped``；``name:null`` 为 ``unmapped``（不得当作「通用NPC」）；命中泛称词表的
+名字为 ``generic`` 并写 ``isGenericNpc:true``；人工补丁标记为非立绘素材
+（``nonCharacter:true``，如误放进立绘目录的 CG/背景）为 ``non_character``，
+不进实体归并、未映射池与后续立绘打标队列。
 
 输出无时间戳、``characters`` 按干员 ``sortIndex``/NPC 名字固定排序、多行缩进，重复运行
 字节一致；不写任何正文与绝对路径。
@@ -44,15 +52,20 @@ from arkpipe.paths import ensure_dir, repo_root
 from arkpipe.story_scan import iter_commands, iter_story_files, parse_args
 from fetch_prts_character_meta import load_prts_index, map_pack
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 8
 # alter_groups 的结构未变，保持 3 以免无关产物字节漂移。
 ALTER_SCHEMA_VERSION = 3
 
 ENTITY_OVERRIDES_SCHEMA_VERSION = 1
+NAME_OVERRIDES_SCHEMA_VERSION = 1
+NAME_OVERRIDE_CONFIDENCE = ("high", "medium", "low")
 # 人工视觉校准可在 packOverrides 里补的状态字段；不改 merges/splits。
 PACK_OVERRIDE_FIELDS = ("packRole", "stateLabel", "visualDiff")
 DEFAULT_ENTITY_OVERRIDES = (
     Path("data") / "overrides" / "character_entities.json"
+)
+DEFAULT_NAME_OVERRIDES = (
+    Path("data") / "overrides" / "character_names.json"
 )
 DEFAULT_ENTITY_WORK_DIR = (
     Path("reference") / "tagging_tasks" / "portrait_face" / "entities"
@@ -175,7 +188,21 @@ NAME_SOURCE_PRTS = "prts-wiki"
 NAME_SOURCE_STORY_INDEX = "prts_story_index"
 NAME_SOURCE_SCRIPT = "script_solo_focus"
 NAME_SOURCE_LEGACY = "story-cooccurrence"
+NAME_SOURCE_OVERRIDE = "manual_override"
 NAME_SOURCE_NONE = "none"
+# 只有剧本/人工补丁验证过的名字能与唯一已映射实体自动合并。
+NAME_SOURCE_MERGEABLE = frozenset({NAME_SOURCE_SCRIPT, NAME_SOURCE_OVERRIDE})
+NAME_STATUS_MAPPED = "mapped"
+NAME_STATUS_UNMAPPED = "unmapped"
+NAME_STATUS_GENERIC = "generic"
+# 非立绘（CG/背景误放进立绘目录）单独一态：保留目录条目，但不进实体/未映射池/打标队列。
+NAME_STATUS_NON_CHARACTER = "non_character"
+NAME_STATUSES = (
+    NAME_STATUS_MAPPED,
+    NAME_STATUS_UNMAPPED,
+    NAME_STATUS_GENERIC,
+    NAME_STATUS_NON_CHARACTER,
+)
 # 只有这三个舞台槽位能被 focus 明确指向；其他 focus（all/none/n/数字）不参与命名。
 _SOLO_FOCUS_SLOTS = frozenset({"l", "r", "m"})
 
@@ -183,6 +210,9 @@ DEFAULT_ASSETS_ROOT = Path("reference") / "game_assets"
 DEFAULT_OUT = Path("data") / "generated" / "character_catalog.json"
 DEFAULT_ALTER_OUT = Path("data") / "generated" / "alter_groups.json"
 DEFAULT_UNMAPPED_REPORT = Path("data") / "checks" / "character_unmapped_report.json"
+DEFAULT_NAME_CANDIDATES = (
+    Path("data") / "checks" / "unmapped_names_candidates.json"
+)
 PRTS_CACHE_REL = Path("reference") / "prts_cache"
 STORIES_REL = Path("1_stories")
 HUB_REL = Path("3_ui_and_specs") / "char_sprite_hubs.json"
@@ -414,6 +444,28 @@ def is_generic_npc_name(name: str | None) -> bool:
     return False
 
 
+def is_non_character(entry: Mapping[str, object]) -> bool:
+    """人工补丁标记的非立绘素材（CG/背景误放进立绘目录）。"""
+    return entry.get("nonCharacter") is True
+
+
+def name_status_of(entry: Mapping[str, object]) -> str:
+    """名字四态：非立绘 → non_character；泛称 → generic；有真名 → mapped；空名 → unmapped。"""
+    if is_non_character(entry):
+        return NAME_STATUS_NON_CHARACTER
+    if entry.get("isGenericNpc") is True:
+        return NAME_STATUS_GENERIC
+    name = entry.get("name")
+    if isinstance(name, str) and name.strip():
+        return NAME_STATUS_MAPPED
+    return NAME_STATUS_UNMAPPED
+
+
+def _apply_name_status(characters: Mapping[str, dict[str, object]]) -> None:
+    for entry in characters.values():
+        entry["nameStatus"] = name_status_of(entry)
+
+
 def pack_family(pack: str) -> str:
     """包文件名族：char_* / avg_* / avgnew_* / avg_npc_* / npc_*。"""
     if pack.startswith("avg_npc_"):
@@ -455,7 +507,10 @@ def _default_entity_assignment(
     pack: str,
     entry: Mapping[str, object],
     prts_index: Mapping[str, object] | None,
+    name_override: Mapping[str, object] | None = None,
 ) -> tuple[str, str, bool]:
+    if isinstance(name_override, Mapping) and name_override.get("generic") is True:
+        return (f"{ENTITY_ID_PACK_PREFIX}{pack}", pack, True)
     base_char_id = entry.get("baseCharId") or entry.get("charId")
     if isinstance(base_char_id, str) and base_char_id:
         return (
@@ -466,9 +521,12 @@ def _default_entity_assignment(
     name = entry.get("name")
     if isinstance(name, str):
         normalized = normalize_entity_name(name)
-        if normalized and not is_generic_npc_name(normalized):
+        if normalized:
+            if is_generic_npc_name(normalized):
+                return (f"{ENTITY_ID_PACK_PREFIX}{pack}", pack, True)
             return (f"{ENTITY_ID_NPC_PREFIX}{normalized}", normalized, False)
-    return (f"{ENTITY_ID_PACK_PREFIX}{pack}", pack, True)
+    # 空名只是「未映射」，不等同于泛称 NPC，不得再标 isGenericNpc。
+    return (f"{ENTITY_ID_PACK_PREFIX}{pack}", pack, False)
 
 
 def _load_entity_overrides(
@@ -497,6 +555,163 @@ def _load_entity_overrides(
         "splits": splits,
         "packOverrides": pack_overrides,
     }
+
+
+def _name_override_string_list(
+    value: object, pack: str, field: str
+) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError(f"名字 overrides[{pack}].{field} 必须是数组")
+    items: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            raise ValueError(f"名字 overrides[{pack}].{field} 含非法值")
+        items.append(normalize_entity_name(item))
+    return sorted(set(items))
+
+
+def _load_name_overrides(
+    path: str | Path | None,
+) -> dict[str, dict[str, object]]:
+    """读取人工核名补丁：``names[pack]`` 始终覆盖 PRTS/剧本推断。"""
+    if path is None:
+        return {}
+    overrides_path = Path(path)
+    if not overrides_path.is_file():
+        return {}
+    raw = json.loads(overrides_path.read_bytes().decode("utf-8"))
+    if not isinstance(raw, Mapping):
+        raise ValueError(f"名字 overrides 必须是 JSON 对象：{overrides_path}")
+    schema_version = raw.get("schemaVersion")
+    if schema_version != NAME_OVERRIDES_SCHEMA_VERSION:
+        raise ValueError(f"名字 overrides schemaVersion 非法：{schema_version!r}")
+    raw_names = raw.get("names", {})
+    if not isinstance(raw_names, Mapping):
+        raise ValueError("名字 overrides names 必须是对象")
+    uncertain = raw.get("uncertain", [])
+    if not isinstance(uncertain, list):
+        raise ValueError("名字 overrides uncertain 必须是数组")
+
+    resolved: dict[str, dict[str, object]] = {}
+    allowed = {
+        "name",
+        "extraAliases",
+        "archetypeTags",
+        "generic",
+        "nonCharacter",
+        "assetKind",
+        "note",
+        "source",
+        "confidence",
+        "url",
+    }
+    for pack, override in raw_names.items():
+        if not isinstance(pack, str) or not pack:
+            raise ValueError("名字 overrides names 键必须是包 id")
+        if not isinstance(override, Mapping):
+            raise ValueError(f"名字 overrides[{pack}] 必须是对象")
+        unknown = set(override) - allowed
+        if unknown:
+            raise ValueError(
+                f"名字 overrides[{pack}] 含未知字段：{sorted(unknown)}"
+            )
+        name = override.get("name")
+        if name is not None:
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError(f"名字 overrides[{pack}].name 必须是非空字符串")
+            name = normalize_entity_name(name)
+        extra_aliases = _name_override_string_list(
+            override.get("extraAliases"), pack, "extraAliases"
+        )
+        archetype_tags = _name_override_string_list(
+            override.get("archetypeTags"), pack, "archetypeTags"
+        )
+        generic = override.get("generic", False)
+        if not isinstance(generic, bool):
+            raise ValueError(f"名字 overrides[{pack}].generic 必须是布尔值")
+        non_character = override.get("nonCharacter", False)
+        if not isinstance(non_character, bool):
+            raise ValueError(
+                f"名字 overrides[{pack}].nonCharacter 必须是布尔值"
+            )
+        asset_kind = override.get("assetKind")
+        if non_character:
+            if name is not None or generic:
+                raise ValueError(
+                    f"名字 overrides[{pack}] nonCharacter:true 时不得同时给 name/generic"
+                )
+            if not isinstance(asset_kind, str) or not asset_kind.strip():
+                raise ValueError(
+                    f"名字 overrides[{pack}] nonCharacter:true 时必须给 assetKind"
+                )
+            asset_kind = asset_kind.strip()
+        elif asset_kind is not None:
+            raise ValueError(
+                f"名字 overrides[{pack}] assetKind 只能与 nonCharacter:true 同时使用"
+            )
+        note = override.get("note")
+        if note is not None and (not isinstance(note, str) or not note.strip()):
+            raise ValueError(f"名字 overrides[{pack}].note 必须是非空字符串")
+        if name is None and not generic and not non_character:
+            raise ValueError(
+                f"名字 overrides[{pack}] 必须给 name，或显式 generic:true / nonCharacter:true"
+            )
+        if generic and not archetype_tags:
+            raise ValueError(
+                f"名字 overrides[{pack}] generic:true 时必须提供 archetypeTags"
+            )
+        if name is not None and name in extra_aliases:
+            raise ValueError(f"名字 overrides[{pack}].extraAliases 不得包含自身名字")
+        source = override.get("source")
+        if not isinstance(source, str) or not source.strip():
+            raise ValueError(f"名字 overrides[{pack}].source 必须是非空字符串")
+        confidence = override.get("confidence")
+        if confidence not in NAME_OVERRIDE_CONFIDENCE:
+            raise ValueError(
+                f"名字 overrides[{pack}].confidence 非法：{confidence!r}"
+            )
+        url = override.get("url")
+        if url is not None and (not isinstance(url, str) or not url.strip()):
+            raise ValueError(f"名字 overrides[{pack}].url 必须是非空字符串")
+        resolved[pack] = {
+            "name": name,
+            "extraAliases": extra_aliases,
+            "archetypeTags": archetype_tags,
+            "generic": generic,
+            "nonCharacter": non_character,
+            "assetKind": asset_kind,
+            "note": note.strip() if isinstance(note, str) else None,
+            "source": source.strip(),
+            "confidence": confidence,
+            "url": url.strip() if isinstance(url, str) else None,
+        }
+
+    for entry in uncertain:
+        if not isinstance(entry, Mapping) or not isinstance(entry.get("pack"), str):
+            raise ValueError("名字 overrides uncertain 条目必须含 pack")
+    return resolved
+
+
+def _apply_name_overrides(
+    characters: Mapping[str, dict[str, object]],
+    name_overrides: Mapping[str, Mapping[str, object]],
+) -> None:
+    """人工核名最高优先级：名字/别名标签透传，并标记 nameSource。"""
+    for pack, override in name_overrides.items():
+        entry = characters.get(pack)
+        if entry is None:
+            raise ValueError(f"名字 overrides 指向不存在的包：{pack}")
+        name = override.get("name")
+        entry["name"] = name if isinstance(name, str) and name else None
+        entry["nameSource"] = NAME_SOURCE_OVERRIDE
+        entry["extraAliases"] = list(override.get("extraAliases", []))
+        entry["archetypeTags"] = list(override.get("archetypeTags", []))
+        if override.get("nonCharacter") is True:
+            entry["nonCharacter"] = True
+            entry["assetKind"] = override.get("assetKind")
+            entry["isGenericNpc"] = False
 
 
 def _override_rule(
@@ -556,11 +771,12 @@ def _apply_entity_overrides(
             if isinstance(canonical_name, str) and normalize_entity_name(canonical_name)
             else _canonical_name_for_entity(entity_id, prts_index, fallback)
         )
-        resolved_generic = (
-            is_generic
-            if isinstance(is_generic, bool)
-            else entity_id.startswith(ENTITY_ID_PACK_PREFIX)
-        )
+        if isinstance(is_generic, bool):
+            resolved_generic = is_generic
+        elif entity_id.startswith(ENTITY_ID_PACK_PREFIX):
+            resolved_generic = bool(current[2])
+        else:
+            resolved_generic = False
         assignments[pack] = [entity_id, resolved_name, resolved_generic]
         if isinstance(canonical_name, str) and normalize_entity_name(canonical_name):
             entity_names[entity_id] = resolved_name
@@ -635,6 +851,10 @@ def _merge_script_named_npcs(
     """未映射 NPC 若与唯一已映射具名实体同名且非泛称，则并入该实体。"""
     named_entities: dict[str, set[str]] = defaultdict(set)
     for pack, entry in characters.items():
+        if not isinstance(entry, Mapping):
+            continue
+        if is_non_character(entry):
+            continue
         char_id = entry.get("charId")
         if not (isinstance(char_id, str) and char_id):
             continue
@@ -644,10 +864,12 @@ def _merge_script_named_npcs(
         named_entities[canonical].add(str(entity_id))
 
     for pack, entry in characters.items():
+        if is_non_character(entry) or pack not in assignments:
+            continue
         char_id = entry.get("charId")
         if isinstance(char_id, str) and char_id:
             continue
-        if entry.get("nameSource") != NAME_SOURCE_SCRIPT:
+        if entry.get("nameSource") not in NAME_SOURCE_MERGEABLE:
             continue
         name = entry.get("name")
         if not isinstance(name, str):
@@ -665,10 +887,17 @@ def _apply_entities(
     characters: Mapping[str, dict[str, object]],
     prts_index: Mapping[str, object] | None,
     overrides: Mapping[str, object] | None = None,
+    name_overrides: Mapping[str, Mapping[str, object]] | None = None,
 ) -> dict[str, dict[str, object]]:
+    name_overrides = name_overrides or {}
     default_assignments: dict[str, list[object]] = {
-        pack: list(_default_entity_assignment(pack, entry, prts_index))
+        pack: list(
+            _default_entity_assignment(
+                pack, entry, prts_index, name_overrides.get(pack)
+            )
+        )
         for pack, entry in characters.items()
+        if not is_non_character(entry)
     }
     assignments: dict[str, list[object]] = {
         pack: list(assignment) for pack, assignment in default_assignments.items()
@@ -700,8 +929,6 @@ def _apply_entities(
         else:
             canonical_name = entity_id
         is_generic = all(bool(assignments[pack][2]) for pack in packs)
-        if entity_id.startswith(ENTITY_ID_PACK_PREFIX):
-            is_generic = True
         entity: dict[str, object] = {
             "canonicalName": canonical_name,
             "packs": packs,
@@ -718,6 +945,35 @@ def _apply_entities(
             entry["canonicalName"] = canonical_name
             entry["isGenericNpc"] = is_generic
     return entities
+
+
+def _mapping_counts(
+    characters: Mapping[str, Mapping[str, object]],
+) -> dict[str, int]:
+    """PRTS 映射计数；非立绘素材单列，不计入 mapped/unmapped/ambiguous。"""
+    mapped = 0
+    unmapped = 0
+    ambiguous = 0
+    non_character = 0
+    for entry in characters.values():
+        if is_non_character(entry):
+            non_character += 1
+            continue
+        char_id = entry.get("charId")
+        if isinstance(char_id, str) and char_id:
+            mapped += 1
+            continue
+        unmapped += 1
+        reason = entry.get("mappingReason")
+        if isinstance(reason, str) and reason.startswith("ambiguous"):
+            ambiguous += 1
+    return {
+        "mapped": mapped,
+        "unmapped": unmapped,
+        "ambiguous": ambiguous,
+        "nonCharacter": non_character,
+        "total": len(characters),
+    }
 
 
 def entity_stats(entities: Mapping[str, Mapping[str, object]]) -> dict[str, object]:
@@ -867,28 +1123,36 @@ def _apply_cast_ops(
     """
     focused: set[str] = set()
     for name, args in ops:
-        if name == "charslot":
-            slot = args.get("slot", "").strip().lower()
-            pack = pack_id_from_ref(args.get("name", ""))
+        slot = args.get("slot", "").strip().lower()
+        focus = args.get("focus", "").strip().lower()
+        first = pack_id_from_ref(args.get("name", ""))
+        second = pack_id_from_ref(args.get("name2", ""))
+        if name == "charslot" or slot:
+            # 老剧本兼容：Character(slot="m", name="...") 与 charslot 同义。
+            pack = first if first is not None else second
             if pack is not None:
                 stage[slot or "stage"] = pack
             elif not args:
                 stage.clear()
-            focus = args.get("focus", "").strip().lower()
             if focus in _SOLO_FOCUS_SLOTS and focus in stage:
                 focused.add(stage[focus])
-        else:
-            first = pack_id_from_ref(args.get("name", ""))
-            second = pack_id_from_ref(args.get("name2", ""))
-            if first is None and second is None:
-                if not args:
-                    overlay.clear()
-            else:
+            continue
+        if first is None and second is None:
+            if not args:
                 overlay.clear()
-                if first is not None:
-                    overlay["c1"] = first
-                if second is not None:
-                    overlay["c2"] = second
+        else:
+            overlay.clear()
+            if first is not None:
+                overlay["c1"] = first
+            if second is not None:
+                overlay["c2"] = second
+        if focus in _SOLO_FOCUS_SLOTS and focus in stage:
+            focused.add(stage[focus])
+        elif focus.isdigit():
+            # 老剧本 Character 的 focus=1/2 指向浮层第一/第二位。
+            target = overlay.get(f"c{int(focus)}")
+            if target is not None:
+                focused.add(target)
     on_screen = set(stage.values()) | set(overlay.values())
     eligible = set(focused)
     if len(on_screen) == 1:
@@ -1199,9 +1463,15 @@ def build_catalog(
     assets_root: str | Path,
     prts_index: Mapping[str, object] | None = None,
     entity_overrides: Mapping[str, object] | None = None,
+    *,
+    stories: tuple[CatalogAccumulator, Mapping[str, object]] | None = None,
+    name_overrides: Mapping[str, Mapping[str, object]] | None = None,
 ) -> dict[str, object]:
     root = Path(assets_root)
-    accumulator, stories_source = scan_stories(root / STORIES_REL)
+    if stories is None:
+        accumulator, stories_source = scan_stories(root / STORIES_REL)
+    else:
+        accumulator, stories_source = stories
 
     hubs_path = root / HUB_REL
     hubs_bytes = hubs_path.read_bytes() if hubs_path.is_file() else b""
@@ -1224,6 +1494,8 @@ def build_catalog(
             "name": observed[0]["name"] if observed else None,
             "nameSource": NAME_SOURCE_NONE,
             "aliases": [],
+            "extraAliases": [],
+            "archetypeTags": [],
             "observedSpeakers": observed,
             "sortIndex": None,
             "form": form_of(pack),
@@ -1241,16 +1513,23 @@ def build_catalog(
     for pack, entry in characters.items():
         entry["defaultPack"] = group_winner.get(group_root(pack), pack)
 
-    mapping_counts = _attach_prts_metadata(characters, prts_index)
+    _attach_prts_metadata(characters, prts_index)
     _apply_character_names(characters, prts_index, accumulator)
+    if name_overrides:
+        _apply_name_overrides(characters, name_overrides)
     _apply_pack_roles(characters)
-    entities = _apply_entities(characters, prts_index, entity_overrides)
+    entities = _apply_entities(
+        characters, prts_index, entity_overrides, name_overrides
+    )
+    _apply_name_status(characters)
+    mapping_counts = _mapping_counts(characters)
 
     ordered = _ordered_characters(characters)
     named = sum(1 for entry in ordered.values() if entry["name"] is not None)
     npc = sum(1 for entry in ordered.values() if entry["form"] == "npc")
     alters = sum(1 for entry in ordered.values() if entry["isAlter"] is True)
     name_sources = Counter(entry["nameSource"] for entry in ordered.values())
+    name_statuses = Counter(entry["nameStatus"] for entry in ordered.values())
     pack_roles = Counter(entry["packRole"] for entry in ordered.values())
     stats = entity_stats(entities)
     sort_indexed = sum(
@@ -1282,14 +1561,21 @@ def build_catalog(
                 "mapped": mapping_counts["mapped"],
                 "unmapped": mapping_counts["unmapped"],
                 "ambiguous": mapping_counts["ambiguous"],
+                "nonCharacter": mapping_counts["nonCharacter"],
                 "sortIndexed": sort_indexed,
+                "nameOverrides": len(name_overrides or {}),
                 "nameSources": {
                     name: name_sources.get(name, 0)
                     for name in (
                         NAME_SOURCE_PRTS,
                         NAME_SOURCE_SCRIPT,
+                        NAME_SOURCE_OVERRIDE,
                         NAME_SOURCE_NONE,
                     )
+                },
+                "nameStatus": {
+                    status: name_statuses.get(status, 0)
+                    for status in NAME_STATUSES
                 },
                 "packRoles": {
                     role: pack_roles.get(role, 0) for role in PACK_ROLES
@@ -1322,9 +1608,13 @@ def validate_catalog(
                 pack for pack in raw_overrides if isinstance(pack, str) and pack
             }
     forms = {"base", "alter", "child", "npc", "outfit", "unknown"}
+    non_character_packs = {
+        pack for pack, entry in characters.items() if is_non_character(entry)
+    }
     for pack, entry in characters.items():
         if not isinstance(entry, Mapping):
             raise ValueError(f"{pack} 条目不是对象")
+        non_character = is_non_character(entry)
         relative = entry.get("packPath")
         if not isinstance(relative, str) or not relative:
             raise ValueError(f"{pack} 缺少 packPath")
@@ -1348,6 +1638,7 @@ def validate_catalog(
         if name_source not in {
             NAME_SOURCE_PRTS,
             NAME_SOURCE_SCRIPT,
+            NAME_SOURCE_OVERRIDE,
             NAME_SOURCE_NONE,
         }:
             raise ValueError(f"{pack} nameSource 非法：{name_source!r}")
@@ -1360,6 +1651,26 @@ def validate_catalog(
             raise ValueError(f"{pack} aliases 未排序或重复")
         if isinstance(name, str) and name in aliases:
             raise ValueError(f"{pack} aliases 不得包含自身名字")
+        extra_aliases = entry.get("extraAliases")
+        if (
+            not isinstance(extra_aliases, list)
+            or extra_aliases != sorted(extra_aliases)
+            or len(extra_aliases) != len(set(extra_aliases))
+            or not all(isinstance(alias, str) and alias for alias in extra_aliases)
+        ):
+            raise ValueError(f"{pack} extraAliases 未排序、重复或含空值")
+        if isinstance(name, str) and name in extra_aliases:
+            raise ValueError(f"{pack} extraAliases 不得包含自身名字")
+        archetype_tags = entry.get("archetypeTags")
+        if (
+            not isinstance(archetype_tags, list)
+            or archetype_tags != sorted(archetype_tags)
+            or len(archetype_tags) != len(set(archetype_tags))
+            or not all(
+                isinstance(tag, str) and tag for tag in archetype_tags
+            )
+        ):
+            raise ValueError(f"{pack} archetypeTags 未排序、重复或含空值")
         observed = entry.get("observedSpeakers")
         if not isinstance(observed, list) or len(observed) > SPEAKER_LIMIT:
             raise ValueError(f"{pack} observedSpeakers 必须是 ≤{SPEAKER_LIMIT} 的数组")
@@ -1411,8 +1722,10 @@ def validate_catalog(
         if isinstance(char_id, str) and char_id:
             if not isinstance(name, str) or not name:
                 raise ValueError(f"{pack} 已映射但 name 为空")
-            if name_source != NAME_SOURCE_PRTS:
-                raise ValueError(f"{pack} 已映射但 nameSource 不是 prts-wiki")
+            if name_source not in {NAME_SOURCE_PRTS, NAME_SOURCE_OVERRIDE}:
+                raise ValueError(
+                    f"{pack} 已映射但 nameSource 不是 prts-wiki/manual_override"
+                )
             if not isinstance(sort_index, int) or isinstance(sort_index, bool):
                 raise ValueError(f"{pack} 已映射但缺少整数 sortIndex")
         else:
@@ -1421,10 +1734,14 @@ def validate_catalog(
             if sort_index is not None:
                 raise ValueError(f"{pack} 未映射包 sortIndex 必须为 null")
             if name is None:
-                if name_source != NAME_SOURCE_NONE:
-                    raise ValueError(f"{pack} 未映射无名字但 nameSource 不是 none")
-            elif name_source != NAME_SOURCE_SCRIPT:
-                raise ValueError(f"{pack} 未映射包 nameSource 必须是 script_solo_focus")
+                if name_source not in {NAME_SOURCE_NONE, NAME_SOURCE_OVERRIDE}:
+                    raise ValueError(
+                        f"{pack} 未映射无名字但 nameSource 不是 none/manual_override"
+                    )
+            elif name_source not in {NAME_SOURCE_SCRIPT, NAME_SOURCE_OVERRIDE}:
+                raise ValueError(
+                    f"{pack} 未映射包 nameSource 必须是 script_solo_focus/manual_override"
+                )
         is_alter = entry.get("isAlter")
         if is_alter is not None and not isinstance(is_alter, bool):
             raise ValueError(f"{pack} isAlter 非法：{is_alter!r}")
@@ -1454,13 +1771,38 @@ def validate_catalog(
         if char_id is not None and base_char_id is None:
             raise ValueError(f"{pack} 已映射但缺少 baseCharId")
         entity_id = entry.get("entityId")
-        if not isinstance(entity_id, str) or not entity_id:
-            raise ValueError(f"{pack} entityId 非法：{entity_id!r}")
         canonical_name = entry.get("canonicalName")
-        if not isinstance(canonical_name, str) or not canonical_name:
-            raise ValueError(f"{pack} canonicalName 非法：{canonical_name!r}")
+        if not non_character:
+            if not isinstance(entity_id, str) or not entity_id:
+                raise ValueError(f"{pack} entityId 非法：{entity_id!r}")
+            if not isinstance(canonical_name, str) or not canonical_name:
+                raise ValueError(f"{pack} canonicalName 非法：{canonical_name!r}")
         if not isinstance(entry.get("isGenericNpc"), bool):
             raise ValueError(f"{pack} isGenericNpc 必须是布尔值")
+        name_status = entry.get("nameStatus")
+        if name_status not in NAME_STATUSES:
+            raise ValueError(f"{pack} nameStatus 非法：{name_status!r}")
+        if name_status != name_status_of(entry):
+            raise ValueError(f"{pack} nameStatus 与 name/isGenericNpc 不一致")
+        is_generic_entry = entry.get("isGenericNpc") is True
+        if name_status == NAME_STATUS_NON_CHARACTER:
+            if entry.get("nonCharacter") is not True:
+                raise ValueError(f"{pack} nameStatus=non_character 但缺少 nonCharacter:true")
+            if name is not None or is_generic_entry:
+                raise ValueError(
+                    f"{pack} nameStatus=non_character 时 name 必须为 null 且非 generic"
+                )
+            asset_kind = entry.get("assetKind")
+            if not isinstance(asset_kind, str) or not asset_kind:
+                raise ValueError(f"{pack} nameStatus=non_character 但 assetKind 为空")
+        elif entry.get("nonCharacter") is not None:
+            raise ValueError(f"{pack} 非 non_character 条目不得带 nonCharacter 字段")
+        if name_status == NAME_STATUS_MAPPED and (
+            not isinstance(name, str) or not name.strip()
+        ):
+            raise ValueError(f"{pack} nameStatus=mapped 但 name 为空")
+        if name_status == NAME_STATUS_UNMAPPED and name is not None:
+            raise ValueError(f"{pack} nameStatus=unmapped 但 name 非空")
 
     entities = catalog.get("entities")
     if not isinstance(entities, Mapping):
@@ -1492,6 +1834,8 @@ def validate_catalog(
         for pack in packs:
             if pack not in characters:
                 raise ValueError(f"entities[{entity_id}] 含不存在包：{pack}")
+            if pack in non_character_packs:
+                raise ValueError(f"entities[{entity_id}] 含非立绘素材：{pack}")
             if pack in owner:
                 raise ValueError(f"{pack} 同时属于 {owner[pack]} 与 {entity_id}")
             owner[pack] = entity_id
@@ -1504,7 +1848,7 @@ def validate_catalog(
                 raise ValueError(f"{pack} isGenericNpc 与 entities 不一致")
             if entry.get("packRole") != pack_roles[pack]:
                 raise ValueError(f"{pack} packRole 与 entities 不一致")
-    if set(owner) != set(characters):
+    if set(owner) != set(characters) - non_character_packs:
         raise ValueError("characters 中存在未归入 entities 的包")
     missing = catalog.get("missing")
     if not isinstance(missing, list):
@@ -1605,6 +1949,8 @@ def build_alter_groups(
     for pack, entry in characters.items():
         if not isinstance(entry, Mapping):
             continue
+        if is_non_character(entry):
+            continue
         char_id = entry.get("charId")
         if isinstance(char_id, str) and char_id:
             mapped += 1
@@ -1654,9 +2000,15 @@ def write_catalog(
     out: str | Path,
     prts_index: Mapping[str, object] | None = None,
     entity_overrides: Mapping[str, object] | None = None,
+    stories: tuple[CatalogAccumulator, Mapping[str, object]] | None = None,
+    name_overrides: Mapping[str, Mapping[str, object]] | None = None,
 ) -> tuple[dict[str, object], int]:
     catalog = build_catalog(
-        assets_root, prts_index=prts_index, entity_overrides=entity_overrides
+        assets_root,
+        prts_index=prts_index,
+        entity_overrides=entity_overrides,
+        stories=stories,
+        name_overrides=name_overrides,
     )
     validate_catalog(catalog, assets_root, entity_overrides=entity_overrides)
     data = serialize_catalog(catalog)
@@ -1707,11 +2059,13 @@ def build_unmapped_report(
 
     mapped = 0
     unmapped = 0
+    non_character = 0
     unmapped_non_npc: list[dict[str, object]] = []
     name_null: list[dict[str, object]] = []
     wrong_names: list[dict[str, object]] = []
     script_matches: list[dict[str, object]] = []
     name_sources: Counter[str] = Counter()
+    name_statuses: Counter[str] = Counter()
 
     for pack, entry in characters.items():
         if not isinstance(entry, Mapping):
@@ -1721,6 +2075,11 @@ def build_unmapped_report(
         form = entry.get("form")
         name_source = entry.get("nameSource")
         name_sources[str(name_source)] += 1
+        name_statuses[str(entry.get("nameStatus", name_status_of(entry)))] += 1
+        if is_non_character(entry):
+            # 非立绘素材保留在目录与 nameStatus 计数中，但不进未映射/NPC/错名统计。
+            non_character += 1
+            continue
         if isinstance(char_id, str) and char_id:
             mapped += 1
         else:
@@ -1774,8 +2133,8 @@ def build_unmapped_report(
                 )
         elif isinstance(name, str) and name in prts_name_map:
             matched = prts_name_map[name]
-            if name_source == NAME_SOURCE_SCRIPT:
-                # 同屏独白/焦点验证过的 NPC 与干员同名属于预期（NPC 近似立绘），不算错名。
+            if name_source in {NAME_SOURCE_SCRIPT, NAME_SOURCE_OVERRIDE}:
+                # 剧本/人工补丁验证过的 NPC 与干员同名属于预期（NPC 近似立绘），不算错名。
                 script_matches.append(
                     {
                         "id": pack,
@@ -1813,6 +2172,7 @@ def build_unmapped_report(
             "characters": len(characters),
             "mapped": mapped,
             "unmapped": unmapped,
+            "nonCharacter": non_character,
             "unmappedNonNpc": len(unmapped_non_npc),
             "nameNull": len(name_null),
             "suspectedWrongNames": len(wrong_names),
@@ -1825,8 +2185,12 @@ def build_unmapped_report(
                 NAME_SOURCE_STORY_INDEX,
                 NAME_SOURCE_SCRIPT,
                 NAME_SOURCE_LEGACY,
+                NAME_SOURCE_OVERRIDE,
                 NAME_SOURCE_NONE,
             )
+        },
+        "nameStatusCounts": {
+            status: name_statuses.get(status, 0) for status in NAME_STATUSES
         },
         "unmappedNonNpc": unmapped_non_npc,
         "nameNull": name_null,
@@ -1847,6 +2211,216 @@ def write_unmapped_report(
     )
     text = json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2)
     data = (text + "\n").encode("utf-8")
+    out_path = Path(out)
+    ensure_dir(out_path.parent)
+    out_path.write_bytes(data)
+    return payload, len(data)
+
+
+def _prts_names_by_name(
+    prts_index: Mapping[str, object] | None,
+) -> dict[str, list[str]]:
+    characters = (
+        prts_index.get("characters") if isinstance(prts_index, Mapping) else None
+    )
+    characters = characters if isinstance(characters, Mapping) else {}
+    index: dict[str, list[str]] = defaultdict(list)
+    for char_id, record in characters.items():
+        if not isinstance(char_id, str) or not isinstance(record, Mapping):
+            continue
+        name = record.get("name")
+        if isinstance(name, str) and name:
+            index[normalize_entity_name(name)].append(char_id)
+    for values in index.values():
+        values.sort()
+    return dict(index)
+
+
+def _candidate_confidence(
+    count: int, total: int, *, script: bool, prts_match: bool
+) -> str:
+    ratio = count / total if total else 0.0
+    if script:
+        if prts_match and count >= 2:
+            return "high"
+        if count >= 2 and ratio >= (NPC_NAME_MIN_RATIO_NUM / NPC_NAME_MIN_RATIO_DEN):
+            return "high"
+        if count >= 2 and ratio >= 0.4:
+            return "medium"
+        return "low"
+    if prts_match and count >= 2:
+        return "medium"
+    return "low"
+
+
+def _name_candidates_for_pack(
+    pack: str,
+    accumulator: CatalogAccumulator,
+    prts_name_map: Mapping[str, list[str]],
+) -> list[dict[str, object]]:
+    script_counter = accumulator.script_names.get(pack)
+    script_counter = script_counter if script_counter else Counter()
+    script_total = sum(script_counter.values())
+    candidates: list[dict[str, object]] = []
+    seen: set[str] = set()
+
+    ranked_script = sorted(
+        script_counter.items(), key=lambda item: (-item[1], item[0])
+    )
+    for raw_name, count in ranked_script:
+        name = normalize_entity_name(raw_name)
+        if not name or name in seen or is_generic_npc_name(name):
+            continue
+        seen.add(name)
+        prts_ids = prts_name_map.get(name, [])
+        evidence = ["script_solo_focus"]
+        if script_total:
+            evidence.append(f"ratio={count / script_total:.2f}")
+        evidence.extend(f"prts_name_match:{char_id}" for char_id in prts_ids)
+        candidates.append(
+            {
+                "name": name,
+                "count": count,
+                "evidence": evidence,
+                "confidence": _candidate_confidence(
+                    count, script_total, script=True, prts_match=bool(prts_ids)
+                ),
+            }
+        )
+
+    for speaker in accumulator.observed_speakers(pack):
+        raw_name = speaker.get("name")
+        count = speaker.get("count")
+        if not isinstance(raw_name, str) or not isinstance(count, int):
+            continue
+        name = normalize_entity_name(raw_name)
+        if not name or name in seen or is_generic_npc_name(name):
+            continue
+        seen.add(name)
+        prts_ids = prts_name_map.get(name, [])
+        evidence = ["observed_speakers", *(
+            f"prts_name_match:{char_id}" for char_id in prts_ids
+        )]
+        candidates.append(
+            {
+                "name": name,
+                "count": count,
+                "evidence": evidence,
+                "confidence": _candidate_confidence(
+                    count, 0, script=False, prts_match=bool(prts_ids)
+                ),
+            }
+        )
+
+    candidates.sort(
+        key=lambda item: (
+            0 if "script_solo_focus" in item["evidence"] else 1,
+            -int(item["count"]),
+            str(item["name"]),
+        )
+    )
+    return candidates[:SPEAKER_LIMIT]
+
+
+def build_name_candidates(
+    catalog: Mapping[str, object],
+    prts_index: Mapping[str, object] | None,
+    accumulator: CatalogAccumulator,
+    *,
+    source_label: str = DEFAULT_OUT.as_posix(),
+) -> dict[str, object]:
+    """输出未映射包的人工复核候选名；本函数只读统计、不写回 name。"""
+    characters = catalog.get("characters")
+    characters = characters if isinstance(characters, Mapping) else {}
+    prts_name_map = _prts_names_by_name(prts_index)
+
+    def row(pack: str, entry: Mapping[str, object]) -> dict[str, object]:
+        return {
+            "packId": pack,
+            "currentName": entry.get("name"),
+            "nameStatus": entry.get("nameStatus", name_status_of(entry)),
+            "form": entry.get("form"),
+            "frequency": entry.get("frequency"),
+            "candidates": _name_candidates_for_pack(
+                pack, accumulator, prts_name_map
+            ),
+        }
+
+    non_npc: list[tuple[str, Mapping[str, object]]] = []
+    npc_pending: list[tuple[str, Mapping[str, object]]] = []
+    name_status_counts: Counter[str] = Counter()
+    for pack, entry in characters.items():
+        if not isinstance(entry, Mapping):
+            continue
+        name_status = entry.get("nameStatus", name_status_of(entry))
+        name_status_counts[str(name_status)] += 1
+        if is_non_character(entry):
+            continue
+        char_id = entry.get("charId")
+        if isinstance(char_id, str) and char_id:
+            continue
+        if entry.get("form") == "npc":
+            if name_status == NAME_STATUS_UNMAPPED:
+                npc_pending.append((pack, entry))
+        else:
+            non_npc.append((pack, entry))
+
+    non_npc.sort(
+        key=lambda item: (-int(item[1].get("frequency") or 0), item[0])
+    )
+    npc_pending.sort(
+        key=lambda item: (-int(item[1].get("frequency") or 0), item[0])
+    )
+    top_npcs = npc_pending[:20]
+
+    non_npc_rows = [row(pack, entry) for pack, entry in non_npc]
+    npc_rows = [row(pack, entry) for pack, entry in top_npcs]
+    return {
+        "schemaVersion": 1,
+        "scope": "unmapped-name-candidates",
+        "sourceCatalog": source_label,
+        "catalogSchemaVersion": catalog.get("schemaVersion"),
+        "selection": {
+            "nonNpcUnmapped": "charId:null 且 form!=npc，全部列出",
+            "highFrequencyNpcs": (
+                "charId:null、form=npc 且 nameStatus=unmapped，按 frequency 取前 20"
+            ),
+            "namePolicy": "本轮只给候选，不强行写入 name",
+            "strictRule": (
+                "仅同屏 1 人或 focus 指向该槽/浮层位；候选需 ≥2 次且众数 ≥70% 才会自动命名"
+            ),
+        },
+        "counts": {
+            "nonNpcUnmapped": len(non_npc_rows),
+            "highFrequencyNpcs": len(npc_rows),
+            "nameStatus": {
+                status: name_status_counts.get(status, 0)
+                for status in NAME_STATUSES
+            },
+        },
+        "nonNpcUnmapped": non_npc_rows,
+        "highFrequencyNpcs": npc_rows,
+    }
+
+
+def write_name_candidates(
+    *,
+    catalog: Mapping[str, object],
+    prts_index: Mapping[str, object] | None,
+    accumulator: CatalogAccumulator,
+    out: str | Path,
+    source_label: str = DEFAULT_OUT.as_posix(),
+) -> tuple[dict[str, object], int]:
+    payload = build_name_candidates(
+        catalog,
+        prts_index,
+        accumulator,
+        source_label=source_label,
+    )
+    text = json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2)
+    data = (text + "\n").encode("utf-8")
+    if len(data) > MAX_BYTES:
+        raise ValueError(f"unmapped_names_candidates 过大：{len(data)} 字节")
     out_path = Path(out)
     ensure_dir(out_path.parent)
     out_path.write_bytes(data)
@@ -2146,12 +2720,20 @@ def _default_unmapped_report() -> Path:
     return repo_root() / DEFAULT_UNMAPPED_REPORT
 
 
+def _default_name_candidates() -> Path:
+    return repo_root() / DEFAULT_NAME_CANDIDATES
+
+
 def _default_prts_cache() -> Path:
     return repo_root() / PRTS_CACHE_REL
 
 
 def _default_entity_overrides() -> Path:
     return repo_root() / DEFAULT_ENTITY_OVERRIDES
+
+
+def _default_name_overrides() -> Path:
+    return repo_root() / DEFAULT_NAME_OVERRIDES
 
 
 def _default_amiya_compare() -> Path:
@@ -2168,6 +2750,9 @@ def main(argv: Iterable[str] | None = None) -> int:
         "--entity-overrides", default=str(_default_entity_overrides())
     )
     parser.add_argument(
+        "--name-overrides", default=str(_default_name_overrides())
+    )
+    parser.add_argument(
         "--amiya-compare", default=str(_default_amiya_compare())
     )
     parser.add_argument(
@@ -2177,6 +2762,9 @@ def main(argv: Iterable[str] | None = None) -> int:
     )
     parser.add_argument(
         "--unmapped-report", default=str(_default_unmapped_report())
+    )
+    parser.add_argument(
+        "--name-candidates", default=str(_default_name_candidates())
     )
     parser.add_argument(
         "--audit-only",
@@ -2233,11 +2821,16 @@ def main(argv: Iterable[str] | None = None) -> int:
         return 0
 
     ensure_entity_overrides_template(args.entity_overrides)
+    assets_root = Path(args.assets_root)
+    name_overrides = _load_name_overrides(args.name_overrides)
+    accumulator, stories_source = scan_stories(assets_root / STORIES_REL)
     catalog, size = write_catalog(
-        assets_root=args.assets_root,
+        assets_root=assets_root,
         out=args.out,
         prts_index=prts_index,
         entity_overrides=_load_entity_overrides(args.entity_overrides),
+        stories=(accumulator, stories_source),
+        name_overrides=name_overrides,
     )
     payload, alter_size = write_alter_groups(
         catalog=catalog,
@@ -2249,6 +2842,12 @@ def main(argv: Iterable[str] | None = None) -> int:
         prts_index=prts_index,
         out=args.unmapped_report,
     )
+    candidates, candidates_size = write_name_candidates(
+        catalog=catalog,
+        prts_index=prts_index,
+        accumulator=accumulator,
+        out=args.name_candidates,
+    )
     source = catalog["sourceVersion"]
     assert isinstance(source, Mapping)
     counts = source["counts"]
@@ -2257,9 +2856,17 @@ def main(argv: Iterable[str] | None = None) -> int:
     assert isinstance(alter_counts, Mapping)
     report_counts = report["counts"]
     assert isinstance(report_counts, Mapping)
+    candidate_counts = candidates["counts"]
+    assert isinstance(candidate_counts, Mapping)
     print(f"character_catalog: {args.out} ({size} B)")
+    print(f"name_overrides: {args.name_overrides} ({len(name_overrides)} packs)")
     print(f"alter_groups: {args.alter_out} ({alter_size} B)")
     print(f"unmapped_report: {args.unmapped_report} ({report_size} B)")
+    print(
+        f"name_candidates: {args.name_candidates} ({candidates_size} B) "
+        f"nonNpcUnmapped={candidate_counts['nonNpcUnmapped']} "
+        f"highFrequencyNpcs={candidate_counts['highFrequencyNpcs']}"
+    )
     print(
         "packs: "
         f"{counts['packs']} characters: {counts['characters']} "

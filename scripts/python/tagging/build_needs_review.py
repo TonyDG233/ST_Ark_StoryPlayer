@@ -52,16 +52,15 @@ def _result_files(results_path: Path) -> list[Path]:
         return [results_path]
     if not results_path.is_dir():
         return []
-    return sorted(
-        (
-            path
-            for path in results_path.rglob("*.json")
-            if "manifest" not in path.name
-            and path.name != "alias_anchors.json"
-            and "pose" not in path.relative_to(results_path).parts[:-1]
-        ),
-        key=lambda item: item.as_posix(),
-    )
+    files: list[Path] = []
+    for path in results_path.rglob("*.json"):
+        if "manifest" in path.name or path.name == "alias_anchors.json":
+            continue
+        parts = path.relative_to(results_path).parts[:-1]
+        if "pose" in parts or any(part.startswith("_") for part in parts):
+            continue
+        files.append(path)
+    return sorted(files, key=lambda item: item.as_posix())
 
 
 def _item_reasons(
@@ -138,6 +137,17 @@ def build_needs_review(
                 }
             )
     entries.sort(key=lambda item: (item["pack"], item["groupIndex"], item["id"]))
+    deduped: dict[tuple[str, int, str], dict[str, Any]] = {}
+    for entry in entries:
+        key = (entry["pack"], entry["groupIndex"], entry["id"])
+        existing = deduped.get(key)
+        if existing is None:
+            deduped[key] = entry
+            continue
+        for reason in entry["reasons"]:
+            if reason not in existing["reasons"]:
+                existing["reasons"].append(reason)
+    entries = list(deduped.values())
     generated_at = fixed_time or datetime.now(timezone.utc).replace(
         microsecond=0
     ).isoformat().replace("+00:00", "Z")

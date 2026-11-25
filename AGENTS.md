@@ -90,6 +90,7 @@ pnpm build        # esbuild 双产物，应出现 [ark] verify ok
 - 入库夹具仅允许 `tests/fixtures/synthetic/` 下的**代码生成**数据；真实剧本/真实卡只能用于**本地一次性回归**（不落仓库、不进 CI、产物写临时目录）。对应 `docs/ASSET_PIPELINE_SPEC.md` §4.5 的「本地 runner 双轨」：`synthetic`（入库/CI）与 `local-only`（不提交）。
 - 角色卡解包输出必须落在 `reference/unpacked/` 或系统临时目录，且在用完后清理。
 - 资源默认**在线按需**（浏览器缓存 → PRTS → 逐级占位）；本地 WebP 包/镜像源是可选覆盖层；绝不批量镜像官方素材。
+- 名称、别称、NPC 身份、BGM 曲名等**元数据**允许并鼓励联网搜索（PRTS Wiki / 公开资料）核验；只允许把核验后的结构化元数据写入 `data/overrides/` 或经 builder 落表，**严禁**抓取媒体本体或剧情原文进 `data/`。
 - 提交前用 `git status --porcelain -uall` 自检：`reference/`、`dist/`、媒体文件必须为 0 条。
 
 ## 许可

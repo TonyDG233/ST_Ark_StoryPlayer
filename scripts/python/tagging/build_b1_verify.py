@@ -107,13 +107,41 @@ def _base_record(base: fb.SpriteInfo) -> dict[str, Any]:
 
 
 def _diff_record(
-    pack: str, group_index: int, sprite: fb.SpriteInfo, diff_index: int
+    pack: str,
+    group_index: int,
+    sprite: fb.SpriteInfo,
+    diff_index: int,
+    *,
+    cell_mode: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    return {
+    record: dict[str, Any] = {
         "id": diff_id(pack, group_index, sprite),
         "sprite": sprite.name,
         "diffIndex": diff_index,
         "alias": sprite.alias,
+        "scriptHitCount": 0,
+    }
+    if cell_mode is not None:
+        record["cellMode"] = dict(cell_mode)
+    return record
+
+
+def _compositor_summary(modes: Mapping[str, Mapping[str, Any]]) -> dict[str, int]:
+    """合成器静态断言计数，供 selfcheck 复核。"""
+    return {
+        "cells": len(modes),
+        "wholeBodyDiffs": sum(1 for mode in modes.values() if mode.get("wholeBody")),
+        "wholeBodyResizedIntoFaceRect": sum(
+            1
+            for mode in modes.values()
+            if mode.get("wholeBody") and mode.get("composited")
+        ),
+        "alphaTexRequired": sum(1 for mode in modes.values() if mode.get("alphaTex")),
+        "alphaTexVerified": sum(
+            1
+            for mode in modes.values()
+            if mode.get("alphaTex") and mode.get("alphaVerified")
+        ),
     }
 
 
@@ -136,34 +164,10 @@ def shared_crop_box(
     base_image: Image.Image,
     diff_images: Sequence[Image.Image],
 ) -> tuple[tuple[int, int, int, int], str]:
-    """同组唯一裁切：faceRect 四周扩 25%；否则全差分并集扩 50% 且 ≥160。"""
-    if group.crop_face is not None:
-        face = group.crop_face
-        box = fb._clamp_square_box(face.center_x, face.center_y, face.side, base_image.size)
-        return box, "faceRect"
-    boxes = [fb.visible_diff_bbox(base_image, image) for image in diff_images]
-    union = fb._union_box(boxes)
-    if union is not None:
-        side = max(union[2] - union[0], union[3] - union[1]) * (1 + 2 * DIFF_PAD_RATIO)
-        side = max(side, float(MIN_CROP_SIDE))
-        box = fb._clamp_square_box(
-            (union[0] + union[2]) / 2, (union[1] + union[3]) / 2, side, base_image.size
-        )
-        box = fb._cover_head_lower_edge(box, fb.alpha_bbox(base_image), base_image.size)
-        if box[2] - box[0] < MIN_CROP_SIDE or box[3] - box[1] < MIN_CROP_SIDE:
-            box = fb._clamp_square_box(
-                (box[0] + box[2]) / 2,
-                (box[1] + box[3]) / 2,
-                max(MIN_CROP_SIDE, box[2] - box[0], box[3] - box[1]),
-                base_image.size,
-            )
-        return box, "diffUnion"
-    bbox = fb.alpha_bbox(base_image) or [0, 0, base_image.width, base_image.height]
-    head = fb.head_fallback_box(bbox)
-    box = fb.diff_square_crop_box(
-        head, base_image.size, pad_ratio=DIFF_PAD_RATIO, minimum=MIN_CROP_SIDE
-    )
-    return box, "head"
+    """同组唯一裁切：经 diffUnion 防炸框守卫后固定，决策记入 ``group.crop_decision``。"""
+    decision = fb.plan_head_crop(group, base_image, diff_images)
+    group.crop_decision = decision
+    return decision.box, decision.source
 
 
 def classify_diffs(
@@ -173,16 +177,23 @@ def classify_diffs(
 ) -> tuple[list[fb.SpriteInfo], list[dict[str, Any]]]:
     """把贴图分成表情差分与非表情变体（整身镜像/剪影），后者不进 face 队列。
 
-    「有效差分」= 相对 BASE 的可见变化面积 ≤ 主体 bbox 35%；超限的变体虽然仍在
-    素材包里，但不是可标注的表情，单独记录原因，避免被误解为抽样截断。
+    差异面积一律用**原始差分图**计算，不能用贴脸合成后的图：
+    - 整身差分（``isWholeBody`` 或与 BASE 原始同尺寸且 >512）按整图比较，
+      姿态/换装级大改（>35%）排除，只变脸的小改保留；
+    - 128×128 脸贴片原始尺寸 ≠ BASE，只能贴到 faceRect，天然是局部表情，保留；
+    - 其它与 BASE 同尺寸的非整身图仍按原始可见差异面积判定。
     """
     bbox = fb.alpha_bbox(base_image)
     subject = tuple(bbox) if bbox else None  # type: ignore[assignment]
     valid: list[fb.SpriteInfo] = []
     excluded: list[dict[str, Any]] = []
     for sprite in group.diffs:
-        image = fb._cell_image(group, assets, sprite)
-        ratio = fb._diff_area_ratio(base_image, image, subject)
+        image = assets.load(sprite)
+        if image.size != base_image.size:
+            whole_body = fb.is_whole_body_diff(group.base, sprite, image, base_image)
+            ratio = 1.0 if whole_body else 0.0
+        else:
+            ratio = fb._diff_area_ratio(base_image, image, subject)
         record = {
             "sprite": sprite.name,
             "alias": sprite.alias,
@@ -597,14 +608,18 @@ def _page_prompt_markdown(
             "## 锁定规范",
             "",
             f"- `coreEmotion` 13 词：{'/'.join(fb.EMOTIONS)}；不得增删。",
-            "- `faceOccluded: boolean`；true 时 `coreEmotion=null`，false 时必须为 13 词之一。",
+            "- `faceOccluded: true` 仅当 `eyes` 与 `mouth` 同时为 `occluded`，或当前 sprite 有 `imageIssues`；此时 `coreEmotion=null`。",
+            "- 仅遮眼或仅遮嘴（眼罩/墨镜/刘海/口罩/围巾）：`faceOccluded=false`，必须结合可见半脸给出 13 词之一。",
+            "- `eyes` / `mouth` 不得为 null；`faceOccluded=false` 时禁止两者同时为 `occluded`。",
             "- `nuanceTags` 2–4 个：只写情绪/神态/语气微调；禁止眉/眼/睑/唇/嘴角/下颌/瞳孔/睫毛/鼻/脸等纯五官解剖。",
             "- `visualCue` 只写五官物理变化，不得抄台词。",
             "- `usageContexts` 1–2 个：抽象为可复用 RP 情景，禁止「剧情对话/常规对话/战斗指挥」等废话与单次事件。",
             f"- `evidenceSource`：{'/'.join(fb.EVIDENCE_SOURCES)}。",
+            "- 证据下限（`faceOccluded=false` 且当前 sprite 无 `imageIssues` 时硬校验，按当前 sprite 单条目判定）：页级有有效 refband 必须含 `ref`；当前 sprite `scriptHitCount>0` 必须含 `script`；当前 sprite 有有效 alias 必须含 `alias`；禁止无故降级为 `visual`，禁止整页连坐。",
             "- `confidence`：双/多信号 0.85–0.95；单信号 0.70–0.84；<0.70 缺证据禁止提交。",
             f"- `eyes`：{'/'.join(fb.EYE_STATES)}；`mouth`：{'/'.join(fb.MOUTH_STATES)}。",
             "- 结果文件只写 `items`，禁止 `cells`；`items[].id` 必须恰好覆盖本页 `expectedIds`。",
+            "- `imageIssues` 可选数组（页级容器）：五官裁切不全/黑图/花屏/空白/参考带错位/非人脸/差分不对应时必须上报，无异常写 `[]`；豁免只作用于上报的 sprite，不豁免同页其它条目。",
             "",
             "## 通用 usage / nuance 反例（校验器会拒绝）",
             "",
@@ -663,7 +678,8 @@ def _page_prompt_markdown(
             '      "visualCue": "眉峰微蹙、嘴角轻抿，上眼睑略压低。",',
             '      "reviewStatus": "auto"',
             "    }",
-            "  ]",
+            "  ],",
+            '  "imageIssues": []',
             "}",
             "```",
             "",
@@ -698,15 +714,61 @@ def _pack_entry(
     group_index = group.group_index
     base_image = assets.load(group.base)
     diffs, excluded = classify_diffs(group, assets, base_image)
+    cell_modes: dict[str, dict[str, Any]] = {}
+    diff_images: list[Image.Image] = []
+    for sprite in diffs:
+        image, mode = fb.cell_render(group, assets, sprite)
+        diff_images.append(image)
+        cell_modes[sprite.name] = mode
     diff_records = [
-        _diff_record(pack, group_index, sprite, index)
+        _diff_record(
+            pack, group_index, sprite, index, cell_mode=cell_modes.get(sprite.name)
+        )
         for index, sprite in enumerate(diffs, start=1)
     ]
     pages = paginate(diffs)
     if not pages:
         raise B1Error(f"{pack} 无有效表情差分，单 sprite/纯变体组不应进入 b1")
-    diff_images = [fb._cell_image(group, assets, sprite) for sprite in diffs]
     crop, crop_source = shared_crop_box(group, base_image, diff_images)
+    decision = group.crop_decision
+    crop_decision = decision.as_dict() if decision is not None else None
+    candidate_ids = [
+        diff_id(pack, group_index, sprite)
+        for sprite in sorted(group.diffs, key=_natural_key)
+    ]
+    if decision is not None and decision.blocked:
+        return {
+            "pack": pack,
+            "displayName": display_name,
+            "entityId": None,
+            "groupIndex": group_index,
+            "base": _base_record(group.base),
+            "sourceSpriteCount": len(group.sprites),
+            "candidateDiffCount": len(candidate_ids),
+            "candidateDiffIds": candidate_ids,
+            "excludedDiffs": excluded,
+            "excludedDiffIds": [
+                f"{pack}|{group_index}|{item['sprite']}" for item in excluded
+            ],
+            "fullGroupDiffCount": len(diffs),
+            "pageCount": 0,
+            "expectedTotal": 0,
+            "duplicate": 0,
+            "missing": len(diffs),
+            "allDiffIds": [record["id"] for record in diff_records],
+            "allDiffs": diff_records,
+            "pageSlices": [],
+            "refband": None,
+            "pages": [],
+            "pageImages": [],
+            "baseImage": base_image,
+            "crop": _crop_payload(crop, crop_source),
+            "cropDecision": crop_decision,
+            "cropIssues": list(decision.issues),
+            "blocked": True,
+            "status": "blocked",
+            "compositor": _compositor_summary(cell_modes),
+        }
     total_pages = len(pages)
     refband_rel = f"refbands/{pack}__g{group_index}__refband.png"
     provenance_rel = f"refbands/{pack}__g{group_index}__refband.ref.json"
@@ -716,6 +778,12 @@ def _pack_entry(
     contexts: dict[str, Mapping[str, Any]] = {}
     if extractor is not None:
         contexts = _contexts_for(extractor, pack, [group.base, *diffs])
+    for record in diff_records:
+        context = contexts.get(record["sprite"], {}) if contexts else {}
+        hits = context.get("scriptHitCount", 0)
+        record["scriptHitCount"] = (
+            hits if isinstance(hits, int) and not isinstance(hits, bool) else 0
+        )
     for page_no, slice_sprites in enumerate(pages, start=1):
         records = [diff_records[sprite_index] for sprite_index in range(
             (page_no - 1) * PER_PAGE_DIFFS, (page_no - 1) * PER_PAGE_DIFFS + len(slice_sprites)
@@ -739,6 +807,7 @@ def _pack_entry(
             "prompt": f"prompts/{pack}__g{group_index}__p{page_no}.prompt.md",
             "refband": refband_rel,
             "crop": _crop_payload(crop, crop_source),
+            "cropDecision": crop_decision,
             "base": _base_record(group.base),
             "diffs": records,
             "expectedIds": [record["id"] for record in records],
@@ -759,6 +828,7 @@ def _pack_entry(
                 "promptPath": f"prompts/{pack}__g{group_index}__p{page_no}.prompt.md",
             },
             "groupState": dict(STATE_FIELDS),
+            "imageIssues": [],
             "status": "pending",
         }
         page_entries.append(page_entry)
@@ -855,6 +925,10 @@ def _pack_entry(
         "pageImages": page_images,
         "baseImage": base_image,
         "crop": _crop_payload(crop, crop_source),
+        "cropDecision": crop_decision,
+        "cropIssues": [],
+        "blocked": False,
+        "compositor": _compositor_summary(cell_modes),
     }
     return entry
 
@@ -924,6 +998,23 @@ def selfcheck_batch(batch_dir: str | Path) -> dict[str, Any]:
         union: set[str] = set()
         total = 0
         base_id = entry["base"]["id"]
+        if entry.get("blocked"):
+            errors.append(
+                f"{pack}: 裁切硬阻断："
+                + "; ".join(
+                    f"{item.get('type')}: {item.get('detail')}"
+                    for item in entry.get("cropIssues") or []
+                )
+            )
+            continue
+        compositor = entry.get("compositor") or {}
+        if compositor.get("wholeBodyResizedIntoFaceRect"):
+            errors.append(
+                f"{pack}: 整身差分被 resize 贴进 faceRect"
+                f"（{compositor['wholeBodyResizedIntoFaceRect']} 格）"
+            )
+        if compositor.get("alphaTexRequired") != compositor.get("alphaTexVerified"):
+            errors.append(f"{pack}: hub alphaTex 未全部通过遮罩校验")
         if len(full_ids) != entry["fullGroupDiffCount"]:
             errors.append(f"{pack}: allDiffIds 与 fullGroupDiffCount 不一致")
         if entry.get("sourceSpriteCount") is not None:
@@ -949,13 +1040,33 @@ def selfcheck_batch(batch_dir: str | Path) -> dict[str, Any]:
             if page["totalPages"] != entry["pageCount"]:
                 errors.append(f"{pack}: totalPages 不一致")
             crop = page.get("crop") or {}
+            decision = page.get("cropDecision") or {}
+            box = crop.get("box") or [0, 0, 0, 0]
+            guard_issues, _in_cell = fb.crop_guard_issues(
+                box,
+                subject_box=decision.get("subjectBox"),
+                face_short=decision.get("faceShort"),
+            )
+            if page.get("blocked") or decision.get("blocked"):
+                errors.append(f"{pack}: 页 {page['page']} 裁切硬阻断")
+            for issue in guard_issues:
+                errors.append(
+                    f"{pack}: 页 {page['page']} {issue['type']}：{issue['detail']}"
+                )
             if crop.get("source") == "diffUnion":
-                box = crop.get("box") or [0, 0, 0, 0]
-                if box[2] - box[0] < MIN_CROP_SIDE or box[3] - box[1] < MIN_CROP_SIDE:
-                    errors.append(f"{pack}: diffUnion 裁切小于 {MIN_CROP_SIDE}px")
+                min_side = min(MIN_CROP_SIDE, int(decision.get("limit") or MIN_CROP_SIDE))
+                if box[2] - box[0] < min_side or box[3] - box[1] < min_side:
+                    errors.append(
+                        f"{pack}: diffUnion 裁切小于 {min_side}px（有效上限 {decision.get('limit')}）"
+                    )
             for record in page.get("diffs") or []:
                 if record["id"] not in expected:
                     errors.append(f"{pack}: diffs 与 expectedIds 不一致")
+                mode = record.get("cellMode") or {}
+                if mode.get("wholeBody") and mode.get("composited"):
+                    errors.append(
+                        f"{pack}: 整身差分 {record['sprite']} 被合成进 faceRect"
+                    )
             union |= set(expected)
         if union != full_ids:
             errors.append(f"{pack}: 分页并集 != 差分全集")
@@ -1070,6 +1181,8 @@ def build_b1(options: B1Options | None = None) -> dict[str, Any]:
         all_page_previews: list[Image.Image] = []
         all_entries: list[Mapping[str, Any]] = []
         for entry in entries:
+            if entry.get("blocked"):
+                continue
             preview = render_pack_preview(
                 entry=entry,
                 base_image=entry["baseImage"],

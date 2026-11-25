@@ -59,7 +59,7 @@ def _char_like(pack: str, root: Path) -> dict:
     for index in range(2, 9):
         image = base.copy()
         draw = ImageDraw.Draw(image)
-        draw.rectangle([160 + index * 3, 100, 162 + index * 3, 102], fill=(20, 20, 20, 255))
+        draw.rectangle([150 + index * 4, 90, 176 + index * 4, 116], fill=(20, 20, 20, 255))
         image.save(directory / f"T_{pack}_{index}.png")
     body_variant = base.copy()
     ImageDraw.Draw(body_variant).rectangle([40, 20, 360, 380], fill=(20, 40, 200, 255))

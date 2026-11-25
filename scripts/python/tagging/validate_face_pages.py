@@ -25,11 +25,17 @@ _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 if str(_PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_PACKAGE_ROOT))
 
-from tagging.validate_face_results import item_errors  # noqa: E402
+from tagging.face_batches import IMAGE_ISSUE_TYPES  # noqa: E402
+from tagging.validate_face_results import (  # noqa: E402
+    evidence_lower_bound_errors,
+    item_errors,
+    manifest_has_refband,
+    occlusion_errors,
+)
 
 DEFAULT_BATCH_DIR = Path("reference/tagging_tasks/portrait_face/b1_verify_3packs")
 ALLOWED_RESULT_KEYS = frozenset(
-    {"schemaVersion", "pageKey", "pack", "groupIndex", "page", "items"}
+    {"schemaVersion", "pageKey", "pack", "groupIndex", "page", "items", "imageIssues"}
 )
 
 
@@ -98,6 +104,104 @@ def _check_manifest(manifest: Mapping[str, Any]) -> list[str]:
         ]
         if diff_ids != expected:
             errors.append("manifest diffs 与 expectedIds 不一致")
+        for diff in diffs:
+            if not isinstance(diff, Mapping):
+                continue
+            alias = diff.get("alias")
+            if alias is not None and not isinstance(alias, str):
+                errors.append(f"manifest diff alias 必须是字符串：{alias!r}")
+            hits = diff.get("scriptHitCount")
+            if hits is not None and (
+                isinstance(hits, bool) or not isinstance(hits, int) or hits < 0
+            ):
+                errors.append(
+                    f"manifest diff scriptHitCount 必须是非负整数：{hits!r}"
+                )
+    return errors
+
+
+def _sprite_signals(
+    manifest: Mapping[str, Any], item_id: str
+) -> tuple[str | None, bool, int]:
+    """返回当前 sprite 的 (sprite, 是否有 alias, scriptHitCount)。"""
+    diffs = manifest.get("diffs")
+    if isinstance(diffs, list):
+        for diff in diffs:
+            if not isinstance(diff, Mapping) or diff.get("id") != item_id:
+                continue
+            sprite = diff.get("sprite")
+            alias = diff.get("alias")
+            hits = diff.get("scriptHitCount")
+            return (
+                sprite if isinstance(sprite, str) and sprite else None,
+                isinstance(alias, str) and bool(alias),
+                hits if isinstance(hits, int) and not isinstance(hits, bool) else 0,
+            )
+    return None, False, 0
+
+
+def _page_issue_sprites(issues: object) -> set[str]:
+    if not isinstance(issues, list):
+        return set()
+    return {
+        issue["sprite"]
+        for issue in issues
+        if isinstance(issue, Mapping)
+        and isinstance(issue.get("sprite"), str)
+        and issue["sprite"]
+    }
+
+
+def _image_issue_errors(
+    manifest: Mapping[str, Any], issues: object
+) -> list[str]:
+    """校验单页可选 ``imageIssues``：结构、枚举与 sprite/cell 是否落在本页。"""
+    if not isinstance(issues, list):
+        return ["imageIssues 必须是数组"]
+    base = manifest.get("base")
+    base_sprite = base.get("sprite") if isinstance(base, Mapping) else None
+    diffs = manifest.get("diffs") if isinstance(manifest.get("diffs"), list) else []
+    sprites = {base_sprite} if isinstance(base_sprite, str) else set()
+    for diff in diffs:
+        if isinstance(diff, Mapping) and isinstance(diff.get("sprite"), str):
+            sprites.add(diff["sprite"])
+    max_cell = len(diffs) + 1
+    errors: list[str] = []
+    seen: set[tuple[str, int, str]] = set()
+    for index, issue in enumerate(issues):
+        if not isinstance(issue, Mapping):
+            errors.append(f"imageIssues[{index}] 必须是对象")
+            continue
+        sprite = issue.get("sprite")
+        if not isinstance(sprite, str) or not sprite:
+            errors.append(f"imageIssues[{index}].sprite 必须是非空字符串")
+        elif sprites and sprite not in sprites:
+            errors.append(f"imageIssues[{index}].sprite 不在本页：{sprite}")
+        cell = issue.get("cell")
+        if (
+            isinstance(cell, bool)
+            or not isinstance(cell, int)
+            or cell < 1
+            or cell > max_cell
+        ):
+            errors.append(
+                f"imageIssues[{index}].cell 必须是 1–{max_cell} 的整数：{cell!r}"
+            )
+        issue_type = issue.get("issueType")
+        if issue_type not in IMAGE_ISSUE_TYPES:
+            errors.append(
+                f"imageIssues[{index}].issueType 非法：{issue_type!r}"
+                f"（允许 {'/'.join(IMAGE_ISSUE_TYPES)}）"
+            )
+        detail = issue.get("detail")
+        if not isinstance(detail, str) or not detail.strip():
+            errors.append(f"imageIssues[{index}].detail 必须是非空字符串")
+        key = (str(sprite), cell if isinstance(cell, int) else -1, str(issue_type))
+        if key in seen:
+            errors.append(
+                f"imageIssues 重复项：sprite={sprite} cell={cell} issueType={issue_type}"
+            )
+        seen.add(key)
     return errors
 
 
@@ -139,6 +243,9 @@ def _check_result(
     base_id = manifest.get("base", {}).get("id") if isinstance(
         manifest.get("base"), Mapping
     ) else None
+    page_issues_raw = payload.get("imageIssues")
+    issue_sprites = _page_issue_sprites(page_issues_raw)
+    has_refband = manifest_has_refband(manifest)
     seen: dict[str, int] = {}
     for index, item in enumerate(items):
         if not isinstance(item, Mapping):
@@ -157,11 +264,29 @@ def _check_result(
             errors.append(f"id 重复：{item_id}")
             continue
         seen[item_id] = index
+        sprite, sprite_has_alias, script_hits = _sprite_signals(manifest, item_id)
+        sprite_has_issue = isinstance(sprite, str) and sprite in issue_sprites
         errors.extend(f"{item_id}: {message}" for message in item_errors(item))
+        errors.extend(
+            f"{item_id}: {message}"
+            for message in occlusion_errors(item, sprite_has_issue=sprite_has_issue)
+        )
+        errors.extend(
+            f"{item_id}: {message}"
+            for message in evidence_lower_bound_errors(
+                item,
+                has_refband=has_refband,
+                sprite_has_alias=sprite_has_alias,
+                sprite_script_hits=script_hits,
+                sprite_has_issue=sprite_has_issue,
+            )
+        )
 
     missing = [item_id for item_id in expected_ids if item_id not in seen]
     for item_id in missing:
         errors.append(f"缺少 id：{item_id}")
+    if "imageIssues" in payload:
+        errors.extend(_image_issue_errors(manifest, payload["imageIssues"]))
     return errors, len(items)
 
 

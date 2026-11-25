@@ -79,7 +79,7 @@ def _environment(tmp_path: Path) -> tuple[Path, Path, Path]:
         )
     for index in (2, 3):
         image = Image.open(kalts_dir / f"T_char_p_kalts_{index}.png").convert("RGBA")
-        ImageDraw.Draw(image).rectangle([130, 60, 170, 100], fill=(240, 80, 70, 255))
+        ImageDraw.Draw(image).rectangle([150, 70, 153, 73], fill=(240, 80, 70, 255))
         image.save(kalts_dir / f"T_char_p_kalts_{index}.png")
 
     ebn_dir = assets / "avg_4046_ebnhlz_1"
@@ -252,7 +252,9 @@ def _valid_items(manifest: dict) -> list[dict]:
             "eyes": "open",
             "mouth": "closed",
             "usageContexts": ["面对沉重真相或棘手妥协时", "评估局势、审慎追问时"],
-            "evidenceSource": "visual+script",
+            "evidenceSource": (
+                "visual+script+alias" if item.get("alias") else "visual+script"
+            ),
             "confidence": 0.86,
             "visualCue": "眉峰微蹙、嘴角轻抿，上眼睑略压低。",
         }
@@ -415,10 +417,15 @@ def test_companion_face_rect_crop_is_shared_and_covers_mouth(
     summary = face_batches.build_batches(options)
 
     group = _groups(summary)[("char_p_kalts", 0)]
-    crop = _read_manifest(options, group)["crop"]
-    assert crop["source"] == "faceRect"
-    assert crop["width"] == crop["height"] >= face_batches.MIN_FACE_CROP_SIDE
-    assert (crop["x"], crop["y"]) == (80, 0)
+    manifest = _read_manifest(options, group)
+    crop = manifest["crop"]
+    decision = manifest["cropDecision"]
+    assert crop["source"] == "companionFaceRect"
+    assert decision["source"] == "companionFaceRect"
+    assert decision["cc"] == 0
+    limit = decision["limit"]
+    assert crop["width"] == crop["height"] <= limit
+    assert crop["width"] >= min(face_batches.MIN_FACE_CROP_SIDE, limit)
     assert crop["y"] + crop["height"] > 140
     assert len(rendered) == 3
     assert len(set(rendered)) == 1
@@ -777,7 +784,12 @@ def test_evidence_sources_include_visual_ref_script_without_alias(tmp_path: Path
     results = tmp_path / "results-evidence"
     for _path, manifest in validate_face_results.discover_manifests(options.out_dir):
         items = _valid_items(manifest)
-        items[0].update({"evidenceSource": "visual+ref+script", "confidence": 0.90})
+        target = next(
+            item
+            for item, meta in zip(items, manifest["items"])
+            if not meta.get("alias")
+        )
+        target.update({"evidenceSource": "visual+ref+script", "confidence": 0.90})
         _write_results(
             results / f"{manifest['pack']}_g{manifest['groupIndex']}.json",
             {
@@ -818,3 +830,4 @@ def test_evidence_source_visual_ref_script_enforces_multi_signal_band(
         for failure in report["failures"]
         for error in failure["errors"]
     )
+

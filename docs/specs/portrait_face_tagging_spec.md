@@ -55,6 +55,11 @@
 - 把其他 group 的身体基图（`$2/$3/$4`）当参考脸；
 - 把“每页 ≤4 格”解释为“每角色 ≤4 格”。
 
+### 1.5 元数据联网核验
+
+- 角色名称、别称、NPC 身份、BGM 曲名等**元数据**允许并**鼓励**联网搜索（PRTS Wiki / 公开资料）核验；核验结果只能以结构化元数据形式写入 `data/overrides/` 或经 builder 落表。
+- **严禁**抓取媒体本体（立绘、背景、音频、视频、CG）或剧情原文写入 `data/`；任务包内的官方台词仍只允许存在于 `reference/tagging_tasks/**/prompts/` 隔离区。
+
 ---
 
 ## 2. 目录隔离与任务包命名规范
@@ -249,6 +254,7 @@ reports/ needs_review.json
 8. `visualCue` 非空，只写五官物理变化；
 9. `reviewStatus` ∈ `auto|verified`；
 10. 无 `cells`、无未知字段。
+11. **证据下限与 `imageIssues` 豁免按当前 sprite 单条目判定**：仅该 sprite `alias` 非空才要求 `alias`，仅该 sprite `scriptHitCount>0` 才要求 `script`，仅该 sprite 有 `imageIssues` 才允许 `faceOccluded:true`；`refband` 仍是页级共享。禁止整页连坐或整页豁免。
 
 ### 3.5 整组聚合
 

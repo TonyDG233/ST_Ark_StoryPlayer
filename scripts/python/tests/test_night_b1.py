@@ -246,8 +246,17 @@ def _options(tmp_path: Path, **overrides: object) -> night.NightOptions:
 
 
 def _valid_items(manifest: dict, **overrides: object) -> list[dict]:
+    has_refband = bool(manifest.get("refBandPath") or manifest.get("refband"))
     items = []
     for position, item in enumerate(manifest["items"]):
+        if item.get("alias"):
+            source = (
+                "visual+ref+script+alias" if has_refband else "visual+script+alias"
+            )
+        elif has_refband:
+            source = "visual+ref+script"
+        else:
+            source = "visual+script"
         payload = {
             "id": item["id"],
             "coreEmotion": "平静",
@@ -256,7 +265,7 @@ def _valid_items(manifest: dict, **overrides: object) -> list[dict]:
             "eyes": "open",
             "mouth": "closed",
             "usageContexts": ["面对沉重真相或棘手妥协时", "评估局势、审慎追问时"],
-            "evidenceSource": "visual+script",
+            "evidenceSource": source,
             "confidence": 0.86,
             "visualCue": "眉峰微蹙、嘴角轻抿，上眼睑略压低。",
         }
@@ -376,7 +385,8 @@ def test_collect_marks_pending_done_failed_and_aggregates(tmp_path: Path) -> Non
             manifest = _read_manifest(plan, entry["pack"], group["groupIndex"])
             overrides: dict[str, object] = {}
             if entry["pack"] == "avg_p_alpha_1" and group["groupIndex"] == 0:
-                overrides = {"evidenceSource": "visual", "confidence": 0.75}
+                overrides = {"evidenceSource": "ref", "confidence": 0.75}
+
             items = _valid_items(manifest, **overrides)
             if group["inheritFrom"] is not None:
                 for item in items:

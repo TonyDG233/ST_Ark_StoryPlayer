@@ -1,0 +1,3099 @@
+{
+  "catalogSchemaVersion": 8,
+  "counts": {
+    "highFrequencyNpcs": 20,
+    "nameStatus": {
+      "generic": 106,
+      "mapped": 1215,
+      "non_character": 1,
+      "unmapped": 486
+    },
+    "nonNpcUnmapped": 26
+  },
+  "highFrequencyNpcs": [
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 63,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.13"
+          ],
+          "name": "干员苏珊"
+        },
+        {
+          "confidence": "low",
+          "count": 34,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "席琳"
+        },
+        {
+          "confidence": "low",
+          "count": 24,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "谢莉卡"
+        },
+        {
+          "confidence": "low",
+          "count": 13,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "外勤干员A"
+        },
+        {
+          "confidence": "low",
+          "count": 13,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "皮塔"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "领航员A"
+        },
+        {
+          "confidence": "low",
+          "count": 3,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "罗德岛信使"
+        },
+        {
+          "confidence": "low",
+          "count": 2,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "实习干员C"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 693,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_088"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 46,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "感染者哥哥"
+        },
+        {
+          "confidence": "low",
+          "count": 31,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "阿卜大叔"
+        },
+        {
+          "confidence": "low",
+          "count": 20,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "幸存者B"
+        },
+        {
+          "confidence": "low",
+          "count": 19,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "老乔"
+        },
+        {
+          "confidence": "low",
+          "count": 18,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "嚣张的劫匪"
+        },
+        {
+          "confidence": "low",
+          "count": 17,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "赏金猎人"
+        },
+        {
+          "confidence": "low",
+          "count": 14,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "佣兵A"
+        },
+        {
+          "confidence": "low",
+          "count": 12,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "精明的劫掠者"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 680,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_008"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 90,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.20"
+          ],
+          "name": "村长"
+        },
+        {
+          "confidence": "low",
+          "count": 41,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.09"
+          ],
+          "name": "报刊亭主"
+        },
+        {
+          "confidence": "low",
+          "count": 32,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "菜贩"
+        },
+        {
+          "confidence": "low",
+          "count": 29,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.06"
+          ],
+          "name": "辛苦的矿工"
+        },
+        {
+          "confidence": "low",
+          "count": 21,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "感染者员工B"
+        },
+        {
+          "confidence": "low",
+          "count": 21,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "老板"
+        },
+        {
+          "confidence": "low",
+          "count": 19,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "小镇放映员"
+        },
+        {
+          "confidence": "low",
+          "count": 13,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "工程术师安德烈"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 676,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_006"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 71,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.16"
+          ],
+          "name": "黑帮"
+        },
+        {
+          "confidence": "low",
+          "count": 49,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.11"
+          ],
+          "name": "鬼祟的黑衣人"
+        },
+        {
+          "confidence": "low",
+          "count": 48,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.11"
+          ],
+          "name": "魁梧的黑衣人"
+        },
+        {
+          "confidence": "low",
+          "count": 41,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.09"
+          ],
+          "name": "陌生的男人"
+        },
+        {
+          "confidence": "low",
+          "count": 36,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "黑帮A"
+        },
+        {
+          "confidence": "low",
+          "count": 28,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.06"
+          ],
+          "name": "冷静的杀手"
+        },
+        {
+          "confidence": "low",
+          "count": 20,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "黑帮B"
+        },
+        {
+          "confidence": "low",
+          "count": 17,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "卡代杜"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 673,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_031"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 38,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "皮乌拉"
+        },
+        {
+          "confidence": "low",
+          "count": 35,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "老约翰"
+        },
+        {
+          "confidence": "low",
+          "count": 34,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "工人吉姆斯"
+        },
+        {
+          "confidence": "low",
+          "count": 26,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "感染者员工A"
+        },
+        {
+          "confidence": "low",
+          "count": 25,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "德叔"
+        },
+        {
+          "confidence": "low",
+          "count": 22,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "村长"
+        },
+        {
+          "confidence": "low",
+          "count": 19,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "菜贩"
+        },
+        {
+          "confidence": "low",
+          "count": 19,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "马丁"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 669,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_005"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 59,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.14"
+          ],
+          "name": "拉法尔"
+        },
+        {
+          "confidence": "low",
+          "count": 47,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.11"
+          ],
+          "name": "工作人员"
+        },
+        {
+          "confidence": "low",
+          "count": 35,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "分公司经理"
+        },
+        {
+          "confidence": "low",
+          "count": 21,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "当地官员"
+        },
+        {
+          "confidence": "low",
+          "count": 16,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "会计"
+        },
+        {
+          "confidence": "low",
+          "count": 15,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "政府官员"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "男生"
+        },
+        {
+          "confidence": "low",
+          "count": 8,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "投资界新人"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 659,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_223"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 56,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.14"
+          ],
+          "name": "小查理"
+        },
+        {
+          "confidence": "low",
+          "count": 50,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "感染者阿石"
+        },
+        {
+          "confidence": "low",
+          "count": 24,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.06"
+          ],
+          "name": "村民B"
+        },
+        {
+          "confidence": "low",
+          "count": 13,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "老板"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "善谈的信使"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "罗德岛信使"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "邻居B"
+        },
+        {
+          "confidence": "low",
+          "count": 8,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "市民B"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 573,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_002"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 75,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.22"
+          ],
+          "name": "干员查德"
+        },
+        {
+          "confidence": "low",
+          "count": 54,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.16"
+          ],
+          "name": "干员霍格"
+        },
+        {
+          "confidence": "low",
+          "count": 52,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.15"
+          ],
+          "name": "汉克"
+        },
+        {
+          "confidence": "low",
+          "count": 37,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.11"
+          ],
+          "name": "干员碎纸机"
+        },
+        {
+          "confidence": "low",
+          "count": 25,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "办事处干员B"
+        },
+        {
+          "confidence": "low",
+          "count": 14,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "巡松"
+        },
+        {
+          "confidence": "low",
+          "count": 7,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "实习干员B"
+        },
+        {
+          "confidence": "low",
+          "count": 4,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "持弓的救援队队员"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 567,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_089"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 75,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.17"
+          ],
+          "name": "瘦子张"
+        },
+        {
+          "confidence": "low",
+          "count": 70,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.16"
+          ],
+          "name": "沙雷"
+        },
+        {
+          "confidence": "low",
+          "count": 42,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.10"
+          ],
+          "name": "维多利亚富商"
+        },
+        {
+          "confidence": "low",
+          "count": 21,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "展会主持人"
+        },
+        {
+          "confidence": "low",
+          "count": 20,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "贵族男士"
+        },
+        {
+          "confidence": "low",
+          "count": 16,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "情绪激动的议员"
+        },
+        {
+          "confidence": "low",
+          "count": 16,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "莫里尔伯爵"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "银行行长"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 560,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_176"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 49,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.15"
+          ],
+          "name": "叶姿珍"
+        },
+        {
+          "confidence": "low",
+          "count": 48,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.14"
+          ],
+          "name": "“Basalt_Moon”"
+        },
+        {
+          "confidence": "low",
+          "count": 40,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "琳兹"
+        },
+        {
+          "confidence": "low",
+          "count": 27,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "阿尔瓦"
+        },
+        {
+          "confidence": "low",
+          "count": 15,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "女生"
+        },
+        {
+          "confidence": "low",
+          "count": 14,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "办事员"
+        },
+        {
+          "confidence": "low",
+          "count": 14,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "店员"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "精神的游客"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 531,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_032"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 72,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.19"
+          ],
+          "name": "哈姆"
+        },
+        {
+          "confidence": "low",
+          "count": 40,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.10"
+          ],
+          "name": "阿什顿"
+        },
+        {
+          "confidence": "low",
+          "count": 28,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "刘先生"
+        },
+        {
+          "confidence": "low",
+          "count": 20,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "张先生"
+        },
+        {
+          "confidence": "low",
+          "count": 17,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "办公室职员"
+        },
+        {
+          "confidence": "low",
+          "count": 17,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "红酒报资深编辑"
+        },
+        {
+          "confidence": "low",
+          "count": 16,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "秘书"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "议员助理"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 503,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_222"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 68,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.19"
+          ],
+          "name": "雷蒙德"
+        },
+        {
+          "confidence": "low",
+          "count": 50,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.14"
+          ],
+          "name": "达雷尔"
+        },
+        {
+          "confidence": "low",
+          "count": 29,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "皮克特大叔"
+        },
+        {
+          "confidence": "low",
+          "count": 21,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.06"
+          ],
+          "name": "强壮的男人"
+        },
+        {
+          "confidence": "low",
+          "count": 19,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "乌萨斯农民"
+        },
+        {
+          "confidence": "low",
+          "count": 19,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "愤怒的青年"
+        },
+        {
+          "confidence": "low",
+          "count": 18,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "老哈利"
+        },
+        {
+          "confidence": "low",
+          "count": 7,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "劫匪"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 491,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_081"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 42,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "萨卡兹谋反者"
+        },
+        {
+          "confidence": "low",
+          "count": 39,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.11"
+          ],
+          "name": "格林"
+        },
+        {
+          "confidence": "low",
+          "count": 26,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "饥饿的佣兵"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "“吊塔”"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "“矿工”"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "萨卡兹雇佣兵A"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "萨卡兹杀手"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "萨卡兹雇佣兵B"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 483,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_054"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "medium",
+          "count": 193,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.64"
+          ],
+          "name": "宁小姐"
+        },
+        {
+          "confidence": "low",
+          "count": 110,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.36"
+          ],
+          "name": "宁辞秋"
+        },
+        {
+          "confidence": "low",
+          "count": 155,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "梁洵"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "远处的叫喊声"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 466,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_298_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 83,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.23",
+            "prts_name_match:char_122_beagle"
+          ],
+          "name": "米格鲁"
+        },
+        {
+          "confidence": "low",
+          "count": 73,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.20"
+          ],
+          "name": "亚娜"
+        },
+        {
+          "confidence": "low",
+          "count": 72,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.20"
+          ],
+          "name": "巴列罗"
+        },
+        {
+          "confidence": "low",
+          "count": 52,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.15"
+          ],
+          "name": "阿尔瓦"
+        },
+        {
+          "confidence": "low",
+          "count": 24,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "塞拉"
+        },
+        {
+          "confidence": "low",
+          "count": 23,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.06"
+          ],
+          "name": "吉莉安"
+        },
+        {
+          "confidence": "low",
+          "count": 15,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "电话那头的声音"
+        },
+        {
+          "confidence": "high",
+          "count": 7,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02",
+            "prts_name_match:char_124_kroos"
+          ],
+          "name": "克洛丝"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 443,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_2321_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 29,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.11"
+          ],
+          "name": "王庭军尉官"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "脊椎守卫"
+        },
+        {
+          "confidence": "low",
+          "count": 7,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "“拖把头”"
+        },
+        {
+          "confidence": "low",
+          "count": 6,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "军事委员会卫士"
+        },
+        {
+          "confidence": "low",
+          "count": 3,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "冷淡的王庭军"
+        },
+        {
+          "confidence": "low",
+          "count": 3,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "王庭军战士A"
+        },
+        {
+          "confidence": "low",
+          "count": 3,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "疲惫的王庭军"
+        },
+        {
+          "confidence": "low",
+          "count": 2,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "“老师”"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 434,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_419_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 40,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.15"
+          ],
+          "name": "活塞"
+        },
+        {
+          "confidence": "low",
+          "count": 32,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "瑞恩"
+        },
+        {
+          "confidence": "low",
+          "count": 19,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "干员巴蒂"
+        },
+        {
+          "confidence": "low",
+          "count": 17,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.06"
+          ],
+          "name": "干员威尔"
+        },
+        {
+          "confidence": "low",
+          "count": 14,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "工程部干员A"
+        },
+        {
+          "confidence": "low",
+          "count": 12,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "工程部干员B"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "办事处干员A"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "罗德岛外勤干员A"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 427,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_090"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 71,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.20"
+          ],
+          "name": "莫斯比警探"
+        },
+        {
+          "confidence": "low",
+          "count": 49,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.14"
+          ],
+          "name": "尤里欧"
+        },
+        {
+          "confidence": "low",
+          "count": 40,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.11"
+          ],
+          "name": "米莱斯"
+        },
+        {
+          "confidence": "low",
+          "count": 28,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "哥伦比亚旅人"
+        },
+        {
+          "confidence": "low",
+          "count": 22,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.06"
+          ],
+          "name": "醉醺醺的男人"
+        },
+        {
+          "confidence": "low",
+          "count": 15,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "副总统秘书"
+        },
+        {
+          "confidence": "low",
+          "count": 13,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "可疑的黎博利"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "警察"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 426,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_523_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 40,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.18"
+          ],
+          "name": "尤吉"
+        },
+        {
+          "confidence": "low",
+          "count": 36,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.16"
+          ],
+          "name": "阿达克利斯人B"
+        },
+        {
+          "confidence": "low",
+          "count": 33,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.15"
+          ],
+          "name": "智者侍从"
+        },
+        {
+          "confidence": "low",
+          "count": 17,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.08"
+          ],
+          "name": "快乐的阿达克利斯人"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "部族祭司"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "阿达克利斯人"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "阿达克利斯B"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "鳄鱼头兽人"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 411,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_070"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 37,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.16"
+          ],
+          "name": "被卷入的行商"
+        },
+        {
+          "confidence": "low",
+          "count": 28,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "村民"
+        },
+        {
+          "confidence": "low",
+          "count": 16,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.07"
+          ],
+          "name": "村长"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "颓废的散兵"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "镇长秘书"
+        },
+        {
+          "confidence": "low",
+          "count": 8,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "感染者镇民"
+        },
+        {
+          "confidence": "low",
+          "count": 7,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "亲兵"
+        },
+        {
+          "confidence": "low",
+          "count": 5,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "被卷入的行商?"
+        }
+      ],
+      "currentName": null,
+      "form": "npc",
+      "frequency": 390,
+      "nameStatus": "unmapped",
+      "packId": "avg_npc_164"
+    }
+  ],
+  "nonNpcUnmapped": [
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 578,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.96"
+          ],
+          "name": "魏彦吾"
+        },
+        {
+          "confidence": "low",
+          "count": 13,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "普通市民魏先生"
+        },
+        {
+          "confidence": "low",
+          "count": 4,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "亚当斯"
+        },
+        {
+          "confidence": "high",
+          "count": 4,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01",
+            "prts_name_match:char_308_swire"
+          ],
+          "name": "诗怀雅"
+        },
+        {
+          "confidence": "high",
+          "count": 2,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00",
+            "prts_name_match:char_010_chen"
+          ],
+          "name": "陈"
+        },
+        {
+          "confidence": "low",
+          "count": 91,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "文月"
+        },
+        {
+          "confidence": "low",
+          "count": 71,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "鼠王"
+        },
+        {
+          "confidence": "medium",
+          "count": 42,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_003_kalts"
+          ],
+          "name": "凯尔希"
+        }
+      ],
+      "currentName": "魏彦吾",
+      "form": "base",
+      "frequency": 970,
+      "nameStatus": "mapped",
+      "packId": "char_2005_weiyw_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 56,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "Medic"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "后勤工作人员"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "虚弱的佩洛男孩"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "迪伦"
+        },
+        {
+          "confidence": "medium",
+          "count": 27,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_134_ifrit"
+          ],
+          "name": "伊芙利特"
+        },
+        {
+          "confidence": "medium",
+          "count": 23,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_002_amiya",
+            "prts_name_match:char_1001_amiya2",
+            "prts_name_match:char_1037_amiya3"
+          ],
+          "name": "阿米娅"
+        }
+      ],
+      "currentName": null,
+      "form": "base",
+      "frequency": 729,
+      "nameStatus": "generic",
+      "packId": "char_016_medic"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 419,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.97"
+          ],
+          "name": "艾沃娜"
+        },
+        {
+          "confidence": "low",
+          "count": 6,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "狂野的骑士"
+        },
+        {
+          "confidence": "low",
+          "count": 4,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "索娜"
+        },
+        {
+          "confidence": "low",
+          "count": 2,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "卡利什"
+        },
+        {
+          "confidence": "low",
+          "count": 2,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "新闻记者"
+        },
+        {
+          "confidence": "low",
+          "count": 30,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "马索夫"
+        },
+        {
+          "confidence": "low",
+          "count": 18,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "格蕾纳蒂"
+        },
+        {
+          "confidence": "low",
+          "count": 14,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "查丝汀娜"
+        }
+      ],
+      "currentName": "艾沃娜",
+      "form": "base",
+      "frequency": 727,
+      "nameStatus": "mapped",
+      "packId": "avg_496_wdmane_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "medium",
+          "count": 292,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.61"
+          ],
+          "name": "埃内斯托"
+        },
+        {
+          "confidence": "high",
+          "count": 170,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.36",
+            "prts_name_match:char_486_takila"
+          ],
+          "name": "龙舌兰"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "落魄的赌徒"
+        },
+        {
+          "confidence": "low",
+          "count": 2,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "护卫"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "喇叭里的声音"
+        },
+        {
+          "confidence": "low",
+          "count": 39,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "拉菲艾拉"
+        },
+        {
+          "confidence": "medium",
+          "count": 37,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_010_chen"
+          ],
+          "name": "陈"
+        },
+        {
+          "confidence": "low",
+          "count": 24,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "坎黛拉"
+        }
+      ],
+      "currentName": "龙舌兰",
+      "form": "base",
+      "frequency": 677,
+      "nameStatus": "mapped",
+      "packId": "avg_486_espumo_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 25,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.06"
+          ],
+          "name": "近卫局成员A"
+        },
+        {
+          "confidence": "low",
+          "count": 20,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "近卫局成员B"
+        },
+        {
+          "confidence": "low",
+          "count": 19,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "金警官"
+        },
+        {
+          "confidence": "low",
+          "count": 18,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "近卫局警官"
+        },
+        {
+          "confidence": "low",
+          "count": 17,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "近卫局队员"
+        },
+        {
+          "confidence": "low",
+          "count": 8,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "警员A"
+        },
+        {
+          "confidence": "low",
+          "count": 7,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "兵俑"
+        },
+        {
+          "confidence": "low",
+          "count": 5,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "警员B"
+        }
+      ],
+      "currentName": null,
+      "form": "base",
+      "frequency": 565,
+      "nameStatus": "generic",
+      "packId": "char_015_lmg"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 64,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.19"
+          ],
+          "name": "加勒斯"
+        },
+        {
+          "confidence": "low",
+          "count": 44,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.13"
+          ],
+          "name": "凯文"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "整合运动刀兵"
+        },
+        {
+          "confidence": "low",
+          "count": 4,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "整合运动"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "兵俑"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "整合运动A"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "整合运动B"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.00"
+          ],
+          "name": "无声的整合运动"
+        }
+      ],
+      "currentName": null,
+      "form": "base",
+      "frequency": 523,
+      "nameStatus": "generic",
+      "packId": "char_1002_nsabr_2"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 40,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.13"
+          ],
+          "name": "近卫干员B"
+        },
+        {
+          "confidence": "low",
+          "count": 39,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "菲勒加斯"
+        },
+        {
+          "confidence": "low",
+          "count": 38,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.12"
+          ],
+          "name": "干员奥利弗"
+        },
+        {
+          "confidence": "low",
+          "count": 31,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.10"
+          ],
+          "name": "格瑞斯教官"
+        },
+        {
+          "confidence": "low",
+          "count": 16,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "中控人员"
+        },
+        {
+          "confidence": "low",
+          "count": 13,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "外勤干员B"
+        },
+        {
+          "confidence": "low",
+          "count": 11,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "办事处干员B"
+        },
+        {
+          "confidence": "low",
+          "count": 9,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "圆规"
+        }
+      ],
+      "currentName": null,
+      "form": "base",
+      "frequency": 522,
+      "nameStatus": "generic",
+      "packId": "char_013_riop"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 241,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "大帝"
+        },
+        {
+          "confidence": "medium",
+          "count": 17,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_103_angel"
+          ],
+          "name": "能天使"
+        },
+        {
+          "confidence": "medium",
+          "count": 15,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_201_moeshd"
+          ],
+          "name": "可颂"
+        },
+        {
+          "confidence": "medium",
+          "count": 12,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_102_texas"
+          ],
+          "name": "德克萨斯"
+        },
+        {
+          "confidence": "medium",
+          "count": 8,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_325_bison"
+          ],
+          "name": "拜松"
+        },
+        {
+          "confidence": "low",
+          "count": 8,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "鼠王"
+        },
+        {
+          "confidence": "low",
+          "count": 6,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "欧厄尔"
+        },
+        {
+          "confidence": "low",
+          "count": 5,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "席德佳"
+        }
+      ],
+      "currentName": "大帝",
+      "form": "base",
+      "frequency": 360,
+      "nameStatus": "mapped",
+      "packId": "char_105_emper"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 236,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "霜星"
+        },
+        {
+          "confidence": "medium",
+          "count": 27,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_017_huang"
+          ],
+          "name": "煌"
+        },
+        {
+          "confidence": "medium",
+          "count": 21,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_002_amiya",
+            "prts_name_match:char_1001_amiya2",
+            "prts_name_match:char_1037_amiya3"
+          ],
+          "name": "阿米娅"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "爱国者"
+        },
+        {
+          "confidence": "low",
+          "count": 8,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "雪怪小队成员C"
+        },
+        {
+          "confidence": "medium",
+          "count": 2,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_4247_oxi"
+          ],
+          "name": "塔露拉"
+        }
+      ],
+      "currentName": "霜星",
+      "form": "base",
+      "frequency": 332,
+      "nameStatus": "mapped",
+      "packId": "char_1505_frstar_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 8,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.04"
+          ],
+          "name": "整合运动成员A"
+        },
+        {
+          "confidence": "low",
+          "count": 5,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.03"
+          ],
+          "name": "整合运动"
+        },
+        {
+          "confidence": "low",
+          "count": 3,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "兵俑"
+        },
+        {
+          "confidence": "low",
+          "count": 2,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "整合运动成员B"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "整合运动成员C"
+        },
+        {
+          "confidence": "low",
+          "count": 12,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "爱国者"
+        },
+        {
+          "confidence": "low",
+          "count": 10,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "九"
+        }
+      ],
+      "currentName": null,
+      "form": "base",
+      "frequency": 315,
+      "nameStatus": "generic",
+      "packId": "char_1002_nsabr_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "low",
+          "count": 60,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.30"
+          ],
+          "name": "依拉"
+        },
+        {
+          "confidence": "low",
+          "count": 32,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.16"
+          ],
+          "name": "梅斯"
+        },
+        {
+          "confidence": "low",
+          "count": 2,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "整合运动?"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "整合运动成员B"
+        },
+        {
+          "confidence": "low",
+          "count": 85,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "加勒斯"
+        }
+      ],
+      "currentName": null,
+      "form": "base",
+      "frequency": 310,
+      "nameStatus": "generic",
+      "packId": "char_1011_wizard_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 184,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "梅菲斯特"
+        },
+        {
+          "confidence": "low",
+          "count": 48,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "浮士德"
+        },
+        {
+          "confidence": "medium",
+          "count": 29,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_010_chen"
+          ],
+          "name": "陈"
+        },
+        {
+          "confidence": "medium",
+          "count": 11,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_002_amiya",
+            "prts_name_match:char_1001_amiya2",
+            "prts_name_match:char_1037_amiya3"
+          ],
+          "name": "阿米娅"
+        },
+        {
+          "confidence": "medium",
+          "count": 7,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_4247_oxi"
+          ],
+          "name": "塔露拉"
+        },
+        {
+          "confidence": "medium",
+          "count": 5,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_1502_crosly"
+          ],
+          "name": "弑君者"
+        }
+      ],
+      "currentName": "梅菲斯特",
+      "form": "base",
+      "frequency": 287,
+      "nameStatus": "mapped",
+      "packId": "char_1507_mephisto_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 127,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.84"
+          ],
+          "name": "文月"
+        },
+        {
+          "confidence": "low",
+          "count": 24,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.16"
+          ],
+          "name": "魏文月"
+        },
+        {
+          "confidence": "low",
+          "count": 87,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "魏彦吾"
+        },
+        {
+          "confidence": "medium",
+          "count": 9,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_136_hsguma"
+          ],
+          "name": "星熊"
+        },
+        {
+          "confidence": "medium",
+          "count": 8,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_118_yuki"
+          ],
+          "name": "白雪"
+        },
+        {
+          "confidence": "medium",
+          "count": 7,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_002_amiya",
+            "prts_name_match:char_1001_amiya2",
+            "prts_name_match:char_1037_amiya3"
+          ],
+          "name": "阿米娅"
+        },
+        {
+          "confidence": "medium",
+          "count": 6,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_383_snsant"
+          ],
+          "name": "雪雉"
+        },
+        {
+          "confidence": "low",
+          "count": 2,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "近卫局成员A"
+        }
+      ],
+      "currentName": "文月",
+      "form": "base",
+      "frequency": 259,
+      "nameStatus": "mapped",
+      "packId": "char_2006_weiywfmzuki_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 93,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.95"
+          ],
+          "name": "小黑"
+        },
+        {
+          "confidence": "low",
+          "count": 5,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.05"
+          ],
+          "name": "无限"
+        },
+        {
+          "confidence": "medium",
+          "count": 69,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_264_f12yin"
+          ],
+          "name": "山"
+        },
+        {
+          "confidence": "medium",
+          "count": 8,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_141_nights"
+          ],
+          "name": "夜烟"
+        },
+        {
+          "confidence": "medium",
+          "count": 2,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_131_flameb"
+          ],
+          "name": "炎客"
+        }
+      ],
+      "currentName": "小黑",
+      "form": "base",
+      "frequency": 196,
+      "nameStatus": "mapped",
+      "packId": "avg_lolxh_4067_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 111,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "浮士德"
+        },
+        {
+          "confidence": "low",
+          "count": 45,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "梅菲斯特"
+        },
+        {
+          "confidence": "medium",
+          "count": 15,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_367_swllow"
+          ],
+          "name": "灰喉"
+        },
+        {
+          "confidence": "medium",
+          "count": 6,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_4247_oxi"
+          ],
+          "name": "塔露拉"
+        },
+        {
+          "confidence": "medium",
+          "count": 2,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_017_huang"
+          ],
+          "name": "煌"
+        },
+        {
+          "confidence": "medium",
+          "count": 2,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_002_amiya",
+            "prts_name_match:char_1001_amiya2",
+            "prts_name_match:char_1037_amiya3"
+          ],
+          "name": "阿米娅"
+        }
+      ],
+      "currentName": "浮士德",
+      "form": "base",
+      "frequency": 196,
+      "nameStatus": "mapped",
+      "packId": "char_1508_faust_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 91,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "米莎"
+        },
+        {
+          "confidence": "low",
+          "count": 47,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "碎骨"
+        },
+        {
+          "confidence": "medium",
+          "count": 43,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_002_amiya",
+            "prts_name_match:char_1001_amiya2",
+            "prts_name_match:char_1037_amiya3"
+          ],
+          "name": "阿米娅"
+        },
+        {
+          "confidence": "medium",
+          "count": 10,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_113_cqbw"
+          ],
+          "name": "W"
+        },
+        {
+          "confidence": "medium",
+          "count": 10,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_010_chen"
+          ],
+          "name": "陈"
+        },
+        {
+          "confidence": "medium",
+          "count": 2,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_106_franka"
+          ],
+          "name": "芙兰卡"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "近卫局队员"
+        }
+      ],
+      "currentName": "米莎",
+      "form": "base",
+      "frequency": 173,
+      "nameStatus": "mapped",
+      "packId": "char_012_misa_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 109,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.99"
+          ],
+          "name": "Ace"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.01"
+          ],
+          "name": "Scout"
+        },
+        {
+          "confidence": "medium",
+          "count": 14,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_130_doberm"
+          ],
+          "name": "杜宾"
+        },
+        {
+          "confidence": "medium",
+          "count": 10,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_148_nearl"
+          ],
+          "name": "临光"
+        },
+        {
+          "confidence": "low",
+          "count": 4,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "Rosmontis"
+        },
+        {
+          "confidence": "medium",
+          "count": 2,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_002_amiya",
+            "prts_name_match:char_1001_amiya2",
+            "prts_name_match:char_1037_amiya3"
+          ],
+          "name": "阿米娅"
+        }
+      ],
+      "currentName": "Ace",
+      "form": "base",
+      "frequency": 168,
+      "nameStatus": "mapped",
+      "packId": "char_014_riope"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 60,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "政宗"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_282_catap"
+          ],
+          "name": "空爆"
+        }
+      ],
+      "currentName": "政宗",
+      "form": "base",
+      "frequency": 167,
+      "nameStatus": "mapped",
+      "packId": "avg_4215_buddyc_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 59,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "拉菲艾拉"
+        },
+        {
+          "confidence": "low",
+          "count": 57,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "埃内斯托"
+        },
+        {
+          "confidence": "low",
+          "count": 13,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "潘乔"
+        },
+        {
+          "confidence": "low",
+          "count": 7,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "林雨霞"
+        },
+        {
+          "confidence": "low",
+          "count": 4,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "参赛选手?"
+        }
+      ],
+      "currentName": "拉菲艾拉",
+      "form": "base",
+      "frequency": 136,
+      "nameStatus": "mapped",
+      "packId": "avg_421_laplum_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 57,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "西蒙娜"
+        },
+        {
+          "confidence": "medium",
+          "count": 86,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_248_mgllan"
+          ],
+          "name": "麦哲伦"
+        }
+      ],
+      "currentName": "西蒙娜",
+      "form": "base",
+      "frequency": 128,
+      "nameStatus": "mapped",
+      "packId": "char_341_amona_2"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 59,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "杜玛"
+        },
+        {
+          "confidence": "low",
+          "count": 30,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "安东尼"
+        },
+        {
+          "confidence": "medium",
+          "count": 9,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_451_robin"
+          ],
+          "name": "罗宾"
+        },
+        {
+          "confidence": "low",
+          "count": 3,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "囚犯A"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_214_kafka"
+          ],
+          "name": "卡夫卡"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "杜玛&安东尼"
+        }
+      ],
+      "currentName": "杜玛",
+      "form": "base",
+      "frequency": 109,
+      "nameStatus": "mapped",
+      "packId": "char_441_lotus_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 59,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "碎骨"
+        },
+        {
+          "confidence": "low",
+          "count": 36,
+          "evidence": [
+            "observed_speakers"
+          ],
+          "name": "米莎"
+        },
+        {
+          "confidence": "medium",
+          "count": 8,
+          "evidence": [
+            "observed_speakers",
+            "prts_name_match:char_113_cqbw"
+          ],
+          "name": "W"
+        }
+      ],
+      "currentName": "碎骨",
+      "form": "base",
+      "frequency": 100,
+      "nameStatus": "mapped",
+      "packId": "char_1500_skulsr"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "medium",
+          "count": 32,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.51"
+          ],
+          "name": "主播U"
+        },
+        {
+          "confidence": "medium",
+          "count": 30,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.48"
+          ],
+          "name": "尤里卡"
+        },
+        {
+          "confidence": "low",
+          "count": 1,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=0.02"
+          ],
+          "name": "顽皮的小孩?"
+        }
+      ],
+      "currentName": "尤里卡",
+      "form": "alter",
+      "frequency": 65,
+      "nameStatus": "mapped",
+      "packId": "avg_4091_ulika2_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 18,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "义经"
+        }
+      ],
+      "currentName": "义经",
+      "form": "base",
+      "frequency": 33,
+      "nameStatus": "mapped",
+      "packId": "avg_4215_buddyd_1"
+    },
+    {
+      "candidates": [
+        {
+          "confidence": "high",
+          "count": 4,
+          "evidence": [
+            "script_solo_focus",
+            "ratio=1.00"
+          ],
+          "name": "霜星"
+        }
+      ],
+      "currentName": "霜星",
+      "form": "base",
+      "frequency": 7,
+      "nameStatus": "mapped",
+      "packId": "avg_1505_frstar_1"
+    },
+    {
+      "candidates": [],
+      "currentName": "缪尔赛思",
+      "form": "base",
+      "frequency": 3,
+      "nameStatus": "mapped",
+      "packId": "char_249_muesys_8"
+    }
+  ],
+  "schemaVersion": 1,
+  "scope": "unmapped-name-candidates",
+  "selection": {
+    "highFrequencyNpcs": "charId:null、form=npc 且 nameStatus=unmapped，按 frequency 取前 20",
+    "namePolicy": "本轮只给候选，不强行写入 name",
+    "nonNpcUnmapped": "charId:null 且 form!=npc，全部列出",
+    "strictRule": "仅同屏 1 人或 focus 指向该槽/浮层位；候选需 ≥2 次且众数 ≥70% 才会自动命名"
+  },
+  "sourceCatalog": "data/generated/character_catalog.json"
+}

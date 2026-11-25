@@ -5,6 +5,9 @@
 - ``nuanceTags`` 2–4 个，只写情绪/神态/语气微调，拒绝纯五官解剖；
 - ``usageContexts`` 1–2 个，拒绝废话与单次事件，必须抽象为可复用 RP 情景；
 - ``evidenceSource`` 十一枚举（含无 alias 的 ``visual+ref+script``）与置信度分段；``<0.70`` 视为缺证据；
+- 证据下限按**当前 sprite 单条目**判定：仅该 sprite 有 alias 才要求 ``alias``，
+  仅该 sprite ``scriptHitCount>0`` 才要求 ``script``，仅该 sprite 有 ``imageIssues``
+  才允许 ``faceOccluded:true`` 豁免；``refband`` 仍是组/页级共享信号；
 - 允许可选 ``inheritedFromGroup``（非负整数），供组继承结果使用；
 - 允许可选 ``reviewStatus``（``auto``/``verified``，默认 ``auto``）；
 - 结果文件只允许 ``pack/groupIndex/items``，禁止 ``cells``。
@@ -126,6 +129,7 @@ def expected_targets(
         if not isinstance(crop, Mapping):
             errors.append(f"{file_name}: crop 必须是对象")
         ids: list[str] = []
+        item_meta: dict[str, dict[str, Any]] = {}
         for item in items:
             if not isinstance(item, Mapping):
                 errors.append(f"{file_name}: items 条目必须是对象")
@@ -151,13 +155,35 @@ def expected_targets(
                 isinstance(value, str) for value in prior
             ):
                 errors.append(f"{file_name}: {item_id} emotionPrior 必须是字符串数组")
+            script_hits = item.get("scriptHitCount")
+            if script_hits is not None and (
+                isinstance(script_hits, bool)
+                or not isinstance(script_hits, int)
+                or script_hits < 0
+            ):
+                errors.append(f"{file_name}: {item_id} scriptHitCount 必须是非负整数")
+            image_issues = item.get("imageIssues")
+            if image_issues is not None and not isinstance(image_issues, list):
+                errors.append(f"{file_name}: {item_id} imageIssues 必须是数组")
             ids.append(item_id)
+            item_meta[item_id] = {
+                "sprite": item.get("sprite"),
+                "alias": item.get("alias") if isinstance(item.get("alias"), str) else "",
+                "scriptHitCount": (
+                    script_hits
+                    if isinstance(script_hits, int) and not isinstance(script_hits, bool)
+                    else 0
+                ),
+                "imageIssues": image_issues if isinstance(image_issues, list) else [],
+            }
         if len(ids) != len(set(ids)):
             errors.append(f"{file_name}: items id 重复")
         expected[key] = {
             "manifest": file_name,
             "ids": set(ids),
             "itemCount": len(ids),
+            "hasRefband": manifest_has_refband(manifest),
+            "items": item_meta,
         }
     return expected, errors
 
@@ -196,6 +222,84 @@ def _confidence_errors(source: str, confidence: object) -> list[str]:
             f"（当前 {value:.2f}；<0.70 属缺证据，禁止提交）"
         ]
     return []
+
+
+def _evidence_tokens(source: object) -> set[str]:
+    if not isinstance(source, str) or not source:
+        return set()
+    return {token for token in source.split("+") if token}
+
+
+def manifest_has_refband(manifest: Mapping[str, Any]) -> bool:
+    """组/页级参考带是否存在（``refband`` 或旧 manifest 的 ``refBandPath``）。"""
+    for key in ("refband", "refBandPath"):
+        value = manifest.get(key)
+        if isinstance(value, str) and value:
+            return True
+        if isinstance(value, Mapping) and (value.get("image") or value.get("provenance")):
+            return True
+    return False
+
+
+def occlusion_errors(
+    item: Mapping[str, Any], *, sprite_has_issue: bool
+) -> list[str]:
+    """半遮面规则：true 仅限双眼+嘴同时 occluded，或**当前 sprite**有 imageIssues。"""
+    errors: list[str] = []
+    occluded = item.get("faceOccluded")
+    eyes = item.get("eyes")
+    mouth = item.get("mouth")
+    core = item.get("coreEmotion", _MISSING)
+    if not isinstance(occluded, bool):
+        return errors
+    both_occluded = eyes == "occluded" and mouth == "occluded"
+    if occluded:
+        if not both_occluded and not sprite_has_issue:
+            errors.append(
+                "faceOccluded=true 仅当 eyes/mouth 同时为 occluded 或当前 sprite 有 imageIssues"
+                "（仅遮眼/仅遮嘴应判 false 并给出 13 词之一）"
+            )
+        if core is not None:
+            errors.append("faceOccluded=true 时 coreEmotion 必须为 null")
+    else:
+        if both_occluded:
+            errors.append("faceOccluded=false 时禁止 eyes/mouth 同时为 occluded")
+        if core not in EMOTIONS:
+            errors.append(f"faceOccluded=false 时 coreEmotion 必须是 13 词之一：{core!r}")
+    return errors
+
+
+def evidence_lower_bound_errors(
+    item: Mapping[str, Any],
+    *,
+    has_refband: bool,
+    sprite_has_alias: bool,
+    sprite_script_hits: int,
+    sprite_has_issue: bool,
+) -> list[str]:
+    """无异常且未遮面时，当前 sprite 的 refband/script/alias 信号必须进入证据。"""
+    if sprite_has_issue or item.get("faceOccluded") is not False:
+        return []
+    if item.get("evidenceSource") == "human":
+        return []
+    tokens = _evidence_tokens(item.get("evidenceSource"))
+    if not tokens:
+        return []
+    required: list[str] = []
+    if has_refband:
+        required.append("ref")
+    if sprite_script_hits > 0:
+        required.append("script")
+    if sprite_has_alias:
+        required.append("alias")
+    missing = [token for token in required if token not in tokens]
+    if not missing:
+        return []
+    return [
+        "evidenceSource 缺必需证据 "
+        f"{'/'.join(missing)}（当前 sprite 的 refband/scriptHitCount/alias 已提供，"
+        "禁止无故降级为 visual）"
+    ]
 
 
 def _check_item(item: Mapping[str, Any]) -> list[str]:
@@ -241,18 +345,22 @@ def _check_item(item: Mapping[str, Any]) -> list[str]:
                 )
 
     eyes = item.get("eyes")
-    if occluded is True:
-        if eyes is not None and eyes not in EYE_STATES:
-            errors.append(f"eyes 非法：{eyes!r}")
-    elif eyes not in EYE_STATES or eyes == "occluded":
-        errors.append(f"eyes 非法：{eyes!r}（遮挡时 faceOccluded=true）")
+    if not isinstance(eyes, str) or eyes not in EYE_STATES:
+        errors.append(
+            f"eyes 非法：{eyes!r}（必须是 {'/'.join(EYE_STATES)}，不得为 null）"
+        )
 
     mouth = item.get("mouth")
-    if occluded is True:
-        if mouth is not None and mouth not in MOUTH_STATES:
-            errors.append(f"mouth 非法：{mouth!r}")
-    elif mouth not in MOUTH_STATES or mouth == "occluded":
-        errors.append(f"mouth 非法：{mouth!r}（遮挡时 faceOccluded=true）")
+    if not isinstance(mouth, str) or mouth not in MOUTH_STATES:
+        errors.append(
+            f"mouth 非法：{mouth!r}（必须是 {'/'.join(MOUTH_STATES)}，不得为 null）"
+        )
+
+    if occluded is False and eyes == "occluded" and mouth == "occluded":
+        errors.append(
+            "faceOccluded=false 时禁止 eyes/mouth 同时为 occluded"
+            "（仅遮眼或仅遮嘴应如实记录被遮部位）"
+        )
 
     usage_errors = _string_list_errors(
         item.get("usageContexts"),
@@ -435,7 +543,25 @@ def validate_face_results(
                 )
                 continue
             seen[item_id] = path.as_posix()
+            meta = expected[key]["items"].get(item_id)
+            sprite_has_issue = bool(
+                meta and isinstance(meta.get("imageIssues"), list) and meta["imageIssues"]
+            )
             item_errors = _check_item(item)
+            item_errors.extend(
+                occlusion_errors(item, sprite_has_issue=sprite_has_issue)
+            )
+            item_errors.extend(
+                evidence_lower_bound_errors(
+                    item,
+                    has_refband=bool(expected[key]["hasRefband"]),
+                    sprite_has_alias=bool(meta and meta.get("alias")),
+                    sprite_script_hits=int(meta.get("scriptHitCount") or 0)
+                    if meta
+                    else 0,
+                    sprite_has_issue=sprite_has_issue,
+                )
+            )
             if item_errors:
                 summary["failures"].append(
                     {"file": path.as_posix(), "groupId": group_id, "errors": [f"{item_id}: {message}" for message in item_errors]}

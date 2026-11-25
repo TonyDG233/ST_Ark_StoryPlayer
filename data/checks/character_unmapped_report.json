@@ -1,39 +1,16 @@
 {
-  "catalogSchemaVersion": 6,
+  "catalogSchemaVersion": 8,
   "counts": {
     "characters": 1808,
     "mapped": 537,
-    "nameNull": 509,
-    "scriptNamesMatchingPrts": 99,
+    "nameNull": 499,
+    "nonCharacter": 1,
+    "scriptNamesMatchingPrts": 105,
     "suspectedWrongNames": 0,
-    "unmapped": 1271,
-    "unmappedNonNpc": 27
+    "unmapped": 1270,
+    "unmappedNonNpc": 26
   },
   "nameNull": [
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "alter",
-      "id": "avg_4091_ulika2_1",
-      "mappingReason": "no-unique-match",
-      "reason": "unmapped-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "base",
-      "id": "avg_486_espumo_1",
-      "mappingReason": "no-unique-match",
-      "reason": "unmapped-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "base",
-      "id": "avg_6d5_1",
-      "mappingReason": "no-unique-match",
-      "reason": "unmapped-without-solo-focus-name"
-    },
     {
       "charId": null,
       "currentName": null,
@@ -150,14 +127,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_030",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_031",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -175,14 +144,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_033",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_034",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -222,14 +183,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_050",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_051",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -247,14 +200,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_054",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_060",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -454,6 +399,14 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
+      "id": "avg_npc_103nc_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
       "id": "avg_npc_1042_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -479,14 +432,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1045_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_106",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -1014,14 +959,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_145",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1452_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -1278,22 +1215,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_161",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_162",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1623_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -1519,14 +1440,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1731_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_174",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -1814,6 +1727,14 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
+      "id": "avg_npc_188",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
       "id": "avg_npc_189",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -1855,14 +1776,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1909_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_190_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2287,14 +2200,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_2129_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_212_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2878,6 +2783,14 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
+      "id": "avg_npc_247",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
       "id": "avg_npc_248",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3038,30 +2951,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_287_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_289_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_296_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_298_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3095,6 +2984,22 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_306_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_329_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_330_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3142,6 +3047,22 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
+      "id": "avg_npc_363_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_364_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
       "id": "avg_npc_365_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3175,6 +3096,14 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_369_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_370_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3223,6 +3152,14 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_409_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_413_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3326,6 +3263,14 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
+      "id": "avg_npc_458_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
       "id": "avg_npc_459_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3351,6 +3296,14 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_462_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_485_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3478,14 +3431,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_538_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_568_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3527,14 +3472,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_576_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_597_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -4013,14 +3950,6 @@
     {
       "charId": null,
       "currentName": null,
-      "form": "npc",
-      "id": "avgnew_npc_140_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
       "form": "base",
       "id": "char_013_riop",
       "mappingReason": "no-unique-match",
@@ -4069,14 +3998,6 @@
     {
       "charId": null,
       "currentName": null,
-      "form": "base",
-      "id": "char_249_muesys_8",
-      "mappingReason": "no-unique-match",
-      "reason": "unmapped-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
       "form": "npc",
       "id": "char_empty",
       "mappingReason": "npc-pack",
@@ -4089,15 +4010,30 @@
     "unmapped": "script_solo_focus"
   },
   "nameSourceCounts": {
-    "none": 509,
+    "manual_override": 20,
+    "none": 486,
     "prts-wiki": 537,
     "prts_story_index": 0,
-    "script_solo_focus": 762,
+    "script_solo_focus": 765,
     "story-cooccurrence": 0
+  },
+  "nameStatusCounts": {
+    "generic": 106,
+    "mapped": 1215,
+    "non_character": 1,
+    "unmapped": 486
   },
   "schemaVersion": 2,
   "scope": "source-catalog-audit",
   "scriptNamesMatchingPrts": [
+    {
+      "currentName": "龙舌兰",
+      "id": "avg_486_espumo_1",
+      "matchedCharIds": [
+        "char_486_takila"
+      ],
+      "nameSource": "manual_override"
+    },
     {
       "currentName": "泥岩",
       "id": "avg_npc_011",
@@ -4143,6 +4079,14 @@
       "id": "avg_npc_049",
       "matchedCharIds": [
         "char_003_kalts"
+      ],
+      "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "可露希尔",
+      "id": "avg_npc_050",
+      "matchedCharIds": [
+        "char_4228_closur"
       ],
       "nameSource": "script_solo_focus"
     },
@@ -4377,6 +4321,22 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "艾拉",
+      "id": "avg_npc_161",
+      "matchedCharIds": [
+        "char_4123_ela"
+      ],
+      "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "双月",
+      "id": "avg_npc_162",
+      "matchedCharIds": [
+        "char_4124_iana"
+      ],
+      "nameSource": "script_solo_focus"
+    },
+    {
       "currentName": "黑",
       "id": "avg_npc_166",
       "matchedCharIds": [
@@ -4438,6 +4398,14 @@
       "id": "avg_npc_1897_1",
       "matchedCharIds": [
         "char_4203_kichi"
+      ],
+      "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "艾雅法拉",
+      "id": "avg_npc_190_1",
+      "matchedCharIds": [
+        "char_180_amgoat"
       ],
       "nameSource": "script_solo_focus"
     },
@@ -4893,6 +4861,14 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "缪尔赛思",
+      "id": "char_249_muesys_8",
+      "matchedCharIds": [
+        "char_249_mlyss"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "Mon3tr",
       "id": "npc_10002",
       "matchedCharIds": [
@@ -4913,7 +4889,7 @@
       "reason": "no-unique-match"
     },
     {
-      "currentName": null,
+      "currentName": "尤里卡",
       "form": "alter",
       "frequency": 65,
       "id": "avg_4091_ulika2_1",
@@ -4945,7 +4921,7 @@
       "reason": "no-unique-match"
     },
     {
-      "currentName": null,
+      "currentName": "龙舌兰",
       "form": "base",
       "frequency": 677,
       "id": "avg_486_espumo_1",
@@ -4957,14 +4933,6 @@
       "form": "base",
       "frequency": 727,
       "id": "avg_496_wdmane_1",
-      "mappingReason": "no-unique-match",
-      "reason": "no-unique-match"
-    },
-    {
-      "currentName": null,
-      "form": "base",
-      "frequency": 5,
-      "id": "avg_6d5_1",
       "mappingReason": "no-unique-match",
       "reason": "no-unique-match"
     },
@@ -5097,7 +5065,7 @@
       "reason": "no-unique-match"
     },
     {
-      "currentName": null,
+      "currentName": "缪尔赛思",
       "form": "base",
       "frequency": 3,
       "id": "char_249_muesys_8",
