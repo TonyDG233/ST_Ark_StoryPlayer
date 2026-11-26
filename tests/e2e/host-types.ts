@@ -115,6 +115,7 @@ export interface HostMetrics {
     phase: string;
     dialogueIndex: number;
     totalDialogues: number;
+    typing?: boolean;
     auto: boolean;
     hiddenUi: boolean;
     overlay: string;

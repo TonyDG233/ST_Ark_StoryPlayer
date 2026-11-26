@@ -50,6 +50,7 @@ export interface StageRendererOptions {
   instant?: boolean;
   reducedMotion?: boolean;
   onDialog?: (state: DialogState) => void;
+  onOverlayTypingComplete?: () => void;
   dialogMode?: DialogMode;
   macros?: MacroContext;
 }
@@ -183,6 +184,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   const overlayTextLayer: OverlayTextLayer = createOverlayTextLayer(doc, {
     clock,
     reducedMotion: reduced,
+    ...(options.onOverlayTypingComplete === undefined
+      ? {}
+      : { onTypingComplete: options.onOverlayTypingComplete }),
   });
 
   const dialog = doc.createElement('div');

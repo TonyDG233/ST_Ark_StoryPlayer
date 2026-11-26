@@ -118,10 +118,30 @@ describe('StoryPlayerController', () => {
     return { controller, fake, container };
   }
 
+  async function loadWithFakeClock(
+    controller: ReturnType<typeof createStoryPlayerController>,
+    fake: ReturnType<typeof createFakeClock>,
+    script: ReturnType<typeof compileFromDsl>['script'],
+  ): Promise<void> {
+    let done = false;
+    const promise = controller.load(script).then(() => {
+      done = true;
+    });
+    for (let step = 0; step < 20 && !done; step += 1) {
+      for (let tick = 0; tick < 8; tick += 1) {
+        await Promise.resolve();
+      }
+      if (!done) {
+        fake.advanceBy(100);
+      }
+    }
+    await promise;
+  }
+
   it('自动 OFF 时绝不误推进：打字完成后静置 60 秒仍停留第一句', async () => {
     const { controller, fake } = setup(false);
     const { script } = compileFromDsl(SAMPLE_DSL);
-    await controller.load(script);
+    await loadWithFakeClock(controller, fake, script);
 
     expect(controller.getSnapshot().auto).toBe(false);
     expect(controller.getSnapshot().typing).toBe(true);
@@ -140,7 +160,7 @@ describe('StoryPlayerController', () => {
   it('打字中点击先补全全文，再点击推进下一句；自动 ON 按字数推进且手动点击取消自动', async () => {
     const { controller, fake } = setup(false);
     const { script } = compileFromDsl(SAMPLE_DSL);
-    await controller.load(script);
+    await loadWithFakeClock(controller, fake, script);
 
     // 打字中首次推进 → 立即补全不跳句
     expect(controller.getSnapshot().typing).toBe(true);

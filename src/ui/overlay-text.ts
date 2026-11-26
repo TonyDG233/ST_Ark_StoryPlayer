@@ -43,6 +43,7 @@ export interface PopupRenderOptions {
 export interface OverlayTextLayerOptions {
   readonly clock?: TimerClock;
   readonly reducedMotion?: boolean;
+  readonly onTypingComplete?: () => void;
 }
 
 export interface OverlayTextLayer {
@@ -60,6 +61,8 @@ export interface OverlayTextLayer {
   dispose(): void;
 }
 
+const DEFAULT_OVERLAY_TYPE_DELAY_MS = 40;
+
 interface OverlayBoxStyle {
   x: number;
   y: number;
@@ -72,6 +75,7 @@ interface OverlayBoxStyle {
 interface StickerRecord {
   readonly node: HTMLElement;
   style: OverlayBoxStyle;
+  delayMs: number;
   chars: RichChar[];
   revealed: number;
   typing: boolean;
@@ -149,7 +153,7 @@ export function createOverlayTextLayer(
     }
   }
 
-  function finishSubtitleTypingInternal(): boolean {
+  function finishSubtitleTypingInternal(notifyLayer: boolean): boolean {
     if (!subtitleTyping) {
       return false;
     }
@@ -160,10 +164,13 @@ export function createOverlayTextLayer(
     const cb = subtitleOnComplete;
     subtitleOnComplete = undefined;
     cb?.();
+    if (notifyLayer) {
+      layerOptions.onTypingComplete?.();
+    }
     return true;
   }
 
-  function finishStickerRecord(rec: StickerRecord): boolean {
+  function finishStickerRecord(rec: StickerRecord, notifyLayer: boolean): boolean {
     if (!rec.typing) {
       return false;
     }
@@ -174,6 +181,9 @@ export function createOverlayTextLayer(
     const cb = rec.onComplete;
     rec.onComplete = undefined;
     cb?.();
+    if (notifyLayer) {
+      layerOptions.onTypingComplete?.();
+    }
     return true;
   }
 
@@ -212,7 +222,7 @@ export function createOverlayTextLayer(
       });
       subtitleEl.hidden = false;
 
-      const delayMs = instant || reduced ? 0 : (options.delayMs ?? 0);
+      const delayMs = instant || reduced ? 0 : (options.delayMs ?? DEFAULT_OVERLAY_TYPE_DELAY_MS);
       if (delayMs <= 0 || subtitleChars.length === 0) {
         subtitleRevealed = subtitleChars.length;
         renderRichCharsPrefix(doc, subtitleEl, subtitleChars, subtitleRevealed);
@@ -232,7 +242,7 @@ export function createOverlayTextLayer(
         subtitleRevealed = Math.min(subtitleChars.length, subtitleRevealed + 1);
         renderRichCharsPrefix(doc, subtitleEl, subtitleChars, subtitleRevealed);
         if (subtitleRevealed >= subtitleChars.length) {
-          finishSubtitleTypingInternal();
+          finishSubtitleTypingInternal(true);
           return;
         }
         subtitleTimer = clock.setTimeout(tick, delayMs);
@@ -259,7 +269,7 @@ export function createOverlayTextLayer(
       let startRevealed = 0;
 
       if (existing !== undefined && options.multi !== false) {
-        // 原版 AVGStickerTextView.AppendText：继承既有坐标/样式，仅对新追加片段逐字打字。
+        // 原版 AVGStickerTextView.AppendText：继承既有坐标/样式与打字间隔，仅对新追加片段逐字打字。
         clearStickerTimer(existing);
         const prevCount = existing.chars.length;
         existing.style = {
@@ -272,6 +282,9 @@ export function createOverlayTextLayer(
             ? {}
             : { color: options.color ?? existing.style.color }),
         };
+        if (options.delayMs !== undefined) {
+          existing.delayMs = options.delayMs;
+        }
         existing.chars = [...existing.chars, ...parsedNew.chars];
         startRevealed = prevCount;
         rec = existing;
@@ -295,6 +308,7 @@ export function createOverlayTextLayer(
             alignment: options.alignment ?? 'center',
             ...(options.color === undefined ? {} : { color: options.color }),
           },
+          delayMs: options.delayMs ?? DEFAULT_OVERLAY_TYPE_DELAY_MS,
           chars: [...parsedNew.chars],
           revealed: 0,
           typing: false,
@@ -305,7 +319,7 @@ export function createOverlayTextLayer(
 
       applyOverlayBox(rec.node, rec.style);
 
-      const delayMs = instant || reduced ? 0 : (options.delayMs ?? 0);
+      const delayMs = instant || reduced ? 0 : rec.delayMs;
       if (delayMs <= 0 || startRevealed >= rec.chars.length) {
         rec.typing = false;
         rec.revealed = rec.chars.length;
@@ -327,7 +341,7 @@ export function createOverlayTextLayer(
         rec.revealed = Math.min(rec.chars.length, rec.revealed + 1);
         renderRichCharsPrefix(doc, rec.node, rec.chars, rec.revealed);
         if (rec.revealed >= rec.chars.length) {
-          finishStickerRecord(rec);
+          finishStickerRecord(rec, true);
           return;
         }
         rec.timer = clock.setTimeout(tick, delayMs);
@@ -394,9 +408,9 @@ export function createOverlayTextLayer(
       return false;
     },
     finishTyping() {
-      let finished = finishSubtitleTypingInternal();
+      let finished = finishSubtitleTypingInternal(false);
       for (const rec of stickers.values()) {
-        if (finishStickerRecord(rec)) {
+        if (finishStickerRecord(rec, false)) {
           finished = true;
         }
       }

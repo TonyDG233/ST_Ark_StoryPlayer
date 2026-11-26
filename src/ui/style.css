@@ -26,7 +26,8 @@
   top: 50%;
   left: 50%;
   overflow: hidden;
-  background: var(--ark-sp-stage-bg);
+  isolation: isolate;
+  background: #000000;
   transform: translate(-50%, -50%) scale(1);
   transform-origin: center center;
 }
@@ -34,13 +35,16 @@
 .ark-sp-player-stage {
   position: absolute;
   inset: 0;
+  overflow: visible;
+  background: #000000;
 }
 
 .ark-sp-stage {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: var(--ark-sp-stage-bg);
+  /* 由最外层 .ark-sp-frame 统一裁切，纯黑底避免非整数缩放亚像素边缘出现灰边 */
+  overflow: visible;
+  background: #000000;
   color: var(--ark-sp-text);
   font-family: var(--ark-sp-font-story);
   line-height: 1.5;
@@ -48,12 +52,13 @@
   -webkit-user-select: none;
 }
 
-/* 相机内场景层：震屏/缩放仅作用于背景、立绘与前景 CG */
+/* 相机内场景层：震屏/缩放仅作用于背景、立绘与前景 CG；内缩 2px 裁切使外层遮罩在非整数缩放下 100% 覆盖边界，彻底杜绝 GPU 合成器 1px 亮缝 */
 .ark-sp-camera {
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
+  clip-path: inset(2px);
   transform-origin: 50% 50%;
   transition: none;
   will-change: transform;
@@ -77,6 +82,7 @@
   position: absolute;
   inset: 0;
   z-index: 10;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -194,7 +200,7 @@
 
 .ark-sp-curtains {
   position: absolute;
-  inset: 0;
+  inset: -2px;
   z-index: 32;
   overflow: hidden;
   pointer-events: none;
@@ -436,10 +442,10 @@
   pointer-events: none;
 }
 
-/* 相机外覆盖层：Blocker（外扩 2px 防缩放亚像素 1px 亮缝，由 .ark-sp-frame overflow:hidden 裁切） */
+/* 相机外覆盖层：Blocker（外扩 4px 彻底覆盖任意非整数缩放/DPR 亚像素边界，由 .ark-sp-frame 统一裁切） */
 .ark-sp-overlay {
   position: absolute;
-  inset: -2px;
+  inset: -4px;
   z-index: 30;
   background: #000000;
   opacity: 0;
@@ -538,7 +544,7 @@
 
 .ark-sp-blocker {
   position: absolute;
-  inset: -2px;
+  inset: -4px;
   z-index: 45;
   opacity: 0;
   pointer-events: none;

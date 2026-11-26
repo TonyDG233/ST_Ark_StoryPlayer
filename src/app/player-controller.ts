@@ -198,9 +198,20 @@ export function createStoryPlayerController(
     doc,
     container: stageWrap,
     assetLoader,
+    clock,
     instant: instantRender,
     reducedMotion: reduced,
     dialogMode: 'external',
+    onOverlayTypingComplete: () => {
+      if (disposed || phase !== 'waiting_input') {
+        return;
+      }
+      if (!renderer.getOverlayText().isTyping()) {
+        typing = false;
+        syncUi();
+        scheduleAutoAdvance();
+      }
+    },
     ...(activeMacros === undefined ? {} : { macros: activeMacros }),
     ...(options.portraitLayouts === undefined ? {} : { portraitLayouts: options.portraitLayouts }),
   });

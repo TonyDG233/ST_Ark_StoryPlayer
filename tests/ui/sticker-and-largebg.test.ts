@@ -67,14 +67,13 @@ describe('OverlayTextLayer Sticker 多行追加、坐标继承与逐字打字机
     clock.advance(40);
     expect(layer.isTyping()).toBe(false);
 
-    // 追加第二行（无 x/y/width/size/alignment），应继承原坐标与样式且不覆盖首行
+    // 追加第二行（无 x/y/width/size/alignment/delayMs），应继承原坐标、样式与 delayMs=20 且不覆盖首行
     layer.setSticker(
       'st1',
       {
         id: 'st1',
         multi: true,
         text: '\n\n次行',
-        delayMs: 20,
       },
       false,
     );
@@ -82,9 +81,10 @@ describe('OverlayTextLayer Sticker 多行追加、坐标继承与逐字打字机
     expect(node?.style.left).toBe('300px');
     expect(node?.style.top).toBe('230px');
     expect(node?.style.width).toBe('700px');
+    expect(layer.isTyping()).toBe(true);
     expect(node?.textContent).toBe('首行');
 
-    // 推进 3 步（\n, \n, 次）
+    // 推进 3 步（\n, \n, 次，每步继承 20ms）
     clock.advance(60);
     expect(node?.textContent).toBe('首行\n\n次');
 
@@ -96,6 +96,29 @@ describe('OverlayTextLayer Sticker 多行追加、坐标继承与逐字打字机
     // 空 text 清除贴纸
     layer.setSticker('st1', null);
     expect(layer.getStickerIds()).toEqual([]);
+    layer.dispose();
+  });
+
+  it('Sticker 首次未传 delayMs 时默认 40ms/字，且自然打完后触发 onTypingComplete', () => {
+    const clock = createFakeClock();
+    let completed = 0;
+    const layer = createOverlayTextLayer(document, {
+      clock,
+      reducedMotion: false,
+      onTypingComplete: () => {
+        completed += 1;
+      },
+    });
+    document.body.appendChild(layer.element);
+
+    layer.setSticker('st2', { id: 'st2', multi: true, text: '一二' }, false);
+    expect(layer.isTyping()).toBe(true);
+    clock.advance(40);
+    expect(layer.isTyping()).toBe(true);
+    expect(completed).toBe(0);
+    clock.advance(40);
+    expect(layer.isTyping()).toBe(false);
+    expect(completed).toBe(1);
     layer.dispose();
   });
 });
@@ -181,6 +204,67 @@ describe('StoryPlayerController 宏展开、富文本安全打字与纯过场中
     expect(textEl?.textContent).not.toContain('<color');
     expect(textEl?.querySelector('span')?.textContent).toBe('警报');
     expect(container.querySelector('.ark-sp-speaker')?.textContent).toBe('阿米娅');
+
+    ctrl.dispose();
+    container.remove();
+  });
+
+  it('多行 Sticker(block=true) 与 Subtitle：手动点击进入后续行保留逐字打字，开启自动播放不卡停', async () => {
+    const clock = createFakeClock();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: { resolve: () => null },
+      clock,
+    });
+    const ctrl = createStoryPlayerController({
+      doc: document,
+      container,
+      assetLoader: loader,
+      clock,
+      instant: false,
+      reducedMotion: false,
+      preferences: { typeDelayMs: 16, autoSpeedLevel: 2 },
+      storage: null,
+    });
+
+    const dsl = [
+      '[Sticker(id="st1", multi = true, text="第一行", x=300, y=230, delay=0.04, width=700, block = true)]',
+      '[Sticker(id="st1", multi = true, text="\\n\\n第二行", block = true)]',
+      '[Sticker(id="st1", multi = true, text="\\n\\n第三行", block = true)]',
+      '[Sticker(id="st1")]',
+      '[Subtitle(text="黑屏字幕", x=300, y=340, delay=0.04, width=680)]',
+      '[Subtitle]',
+      '[name="阿米娅"]诗歌与字幕全部播完。',
+    ].join('\n');
+    const compiled = compileFromDsl(dsl);
+    await ctrl.load(compiled.script, { startImmediately: true });
+
+    // 第 1 行正在逐字打字（3 字 × 40ms = 120ms）
+    expect(ctrl.getSnapshot().typing).toBe(true);
+    clock.advance(120);
+    expect(ctrl.getSnapshot().typing).toBe(false);
+
+    // 手动点击进入第 2 行：必须保留逐字打字，不被同次点击误杀！
+    await ctrl.advance();
+    expect(ctrl.getSnapshot().typing).toBe(true);
+    expect(container.querySelector('.ark-sp-sticker')?.textContent).toBe('第一行');
+    clock.advance(120);
+    expect(container.querySelector('.ark-sp-sticker')?.textContent).toBe('第一行\n\n第');
+    clock.advance(80);
+    expect(ctrl.getSnapshot().typing).toBe(false);
+    expect(container.querySelector('.ark-sp-sticker')?.textContent).toBe('第一行\n\n第二行');
+
+    // 开启自动播放：应自动跨越第 2 行 → 第 3 行 → 清除 → Subtitle → 最终对白！
+    ctrl.setAuto(true);
+    for (let step = 0; step < 30; step += 1) {
+      clock.advance(500);
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+    expect(container.querySelector('.ark-sp-text')?.textContent).toBe('诗歌与字幕全部播完。');
+    expect(ctrl.getSnapshot().speaker).toBe('阿米娅');
 
     ctrl.dispose();
     container.remove();

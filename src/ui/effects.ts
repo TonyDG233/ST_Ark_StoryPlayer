@@ -67,7 +67,25 @@ export interface EffectsLayer {
 const STAGE_W = 1280;
 const STAGE_H = 720;
 const DETERMINISTIC_PHASE_SEC = 0.45;
-const ONESHOT_LIFETIME_SEC = 0.75;
+const DETERMINISTIC_ONESHOT_PHASE_SEC = 0.08;
+const DEFAULT_ONESHOT_LIFETIME_SEC = 0.42;
+
+function lifetimeForArchetype(archetype: EffectArchetype): number {
+  if (archetype === 'slash') {
+    return 0.28;
+  }
+  if (archetype === 'spark') {
+    return 0.32;
+  }
+  if (archetype === 'magic') {
+    return 0.4;
+  }
+  return DEFAULT_ONESHOT_LIFETIME_SEC;
+}
+
+function easeOutExpo(t: number): number {
+  return t >= 1 ? 1 : 1 - 2 ** (-10 * Math.max(0, t));
+}
 
 /** 按全语料高频名称规则将 `bgeffect`/`effect` 归类到 14 类程序化原型。 */
 export function classifyEffectArchetype(rawName: string): EffectClassification {
@@ -341,24 +359,57 @@ function drawArchetype(
       break;
     }
     case 'glitch': {
-      const bands = 18;
-      for (let i = 0; i < bands; i += 1) {
-        const y = (rng() * STAGE_H + timeSec * 180) % STAGE_H;
-        const h = 2 + rng() * 10;
-        const w = 120 + rng() * 520;
-        const x = rng() * (STAGE_W - w * 0.5);
-        const tint =
-          i % 3 === 0
-            ? 'rgba(0, 235, 255, 0.28)'
-            : i % 3 === 1
-              ? 'rgba(255, 48, 120, 0.24)'
-              : 'rgba(255, 255, 255, 0.22)';
-        ctx.fillStyle = tint;
-        ctx.fillRect(x, y, w, h);
-      }
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-      for (let y = 0; y < STAGE_H; y += 6) {
+      // 贴近方舟演出感的离散跳帧信号故障：无匀速下落，按 14Hz 离散帧切换撕裂切片、短促 RGB 色差与微弱静态扫描线。
+      const frameTick = Math.floor(timeSec * 14);
+      const frameRng = mulberry32((inst.seed ^ Math.imul(frameTick + 1, 2654435761)) >>> 0);
+      const burst = inst.oneshot || frameTick % 5 === 0 || frameTick % 7 === 2 || frameRng() > 0.55;
+
+      // 1. 极微弱的静态水平扫描线（固定不动，不违和滚屏）
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+      for (let y = 0; y < STAGE_H; y += 4) {
         ctx.fillRect(0, y, STAGE_W, 1);
+      }
+
+      // 2. 离散水平切片错位 + 短促 RGB 色差分离
+      const sliceCount = burst ? 7 + Math.floor(frameRng() * 5) : 2 + Math.floor(frameRng() * 2);
+      for (let i = 0; i < sliceCount; i += 1) {
+        const y = Math.floor(frameRng() * (STAGE_H - 18));
+        const h = burst ? 2 + Math.floor(frameRng() * 14) : 1 + Math.floor(frameRng() * 4);
+        const w = burst ? 240 + frameRng() * 980 : 120 + frameRng() * 380;
+        const x = Math.max(0, Math.min(STAGE_W - w, frameRng() * STAGE_W - w * 0.25));
+        const shift = (frameRng() > 0.5 ? 1 : -1) * (6 + frameRng() * 24);
+
+        // 暗色信号断层基底
+        ctx.fillStyle = `rgba(8, 12, 18, ${(burst ? 0.42 : 0.22).toFixed(2)})`;
+        ctx.fillRect(x, y, w, h);
+
+        // 水平偏移的青/绯红极细 RGB 色差边缘
+        const chromaH = Math.max(1.5, h * 0.45);
+        ctx.fillStyle = `rgba(0, 238, 255, ${(burst ? 0.34 : 0.16).toFixed(2)})`;
+        ctx.fillRect(x + shift, y, w * 0.88, chromaH);
+
+        ctx.fillStyle = `rgba(255, 42, 102, ${(burst ? 0.3 : 0.14).toFixed(2)})`;
+        ctx.fillRect(x - shift * 0.85, y + h - chromaH, w * 0.82, chromaH);
+
+        // 偶发冷白信号尖峰细线
+        if (frameRng() > 0.52) {
+          ctx.fillStyle = `rgba(235, 245, 255, ${(0.22 + frameRng() * 0.28).toFixed(2)})`;
+          ctx.fillRect(x + shift * 0.3, y + Math.floor(h * 0.5), w * 0.65, 1.5);
+        }
+      }
+
+      // 3. 偶发离散雪花噪点闪烁块
+      const speckCount = burst ? 36 : 12;
+      for (let i = 0; i < speckCount; i += 1) {
+        const sx = Math.floor(frameRng() * STAGE_W);
+        const sy = Math.floor(frameRng() * STAGE_H);
+        const sw = 2 + Math.floor(frameRng() * 14);
+        const sh = 1 + Math.floor(frameRng() * 3);
+        ctx.fillStyle =
+          frameRng() > 0.5
+            ? `rgba(240, 248, 255, ${(0.18 + frameRng() * 0.32).toFixed(2)})`
+            : `rgba(10, 14, 20, ${(0.25 + frameRng() * 0.35).toFixed(2)})`;
+        ctx.fillRect(sx, sy, sw, sh);
       }
       break;
     }
@@ -411,36 +462,45 @@ function drawArchetype(
       break;
     }
     case 'slash': {
-      const progress = Math.min(1, timeSec / ONESHOT_LIFETIME_SEC);
-      const alpha = Math.max(0.15, 1 - progress * 0.85);
-      const color =
+      const life = lifetimeForArchetype('slash');
+      const progress = Math.min(1, timeSec / life);
+      // 爆发式前段划开（前 24% 极速满幅劈出）+ 凌厉指数衰减收束
+      const sweep = easeOutExpo(Math.min(1, progress / 0.24));
+      const fade = progress < 0.18 ? 1 : Math.max(0, (1 - (progress - 0.18) / 0.82) ** 2.1);
+      const bladeHalfLen = 380 * sweep;
+      const thickness = Math.max(2, (24 - progress * 19) * (progress < 0.22 ? 1.15 : 1));
+      const rgb =
         inst.variant === 'red'
-          ? `rgba(255, 62, 62, ${alpha.toFixed(2)})`
+          ? '255, 52, 58'
           : inst.variant === 'gold'
-            ? `rgba(255, 214, 72, ${alpha.toFixed(2)})`
+            ? '255, 214, 68'
             : inst.variant === 'blue'
-              ? `rgba(92, 198, 255, ${alpha.toFixed(2)})`
-              : `rgba(235, 246, 255, ${alpha.toFixed(2)})`;
+              ? '84, 202, 255'
+              : '238, 248, 255';
       ctx.translate(cx, cy);
       ctx.rotate((-inst.roz * Math.PI) / 180);
       const drawBlade = (rotDeg: number): void => {
         ctx.save();
         ctx.rotate((rotDeg * Math.PI) / 180);
-        const grad = ctx.createLinearGradient(-340, 0, 340, 0);
-        grad.addColorStop(0, 'rgba(255,255,255,0)');
-        grad.addColorStop(0.5, color);
-        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        const startX = -380;
+        const endX = -380 + bladeHalfLen * 2;
+        const grad = ctx.createLinearGradient(startX, 0, endX, 0);
+        grad.addColorStop(0, `rgba(${rgb}, 0)`);
+        grad.addColorStop(0.45, `rgba(${rgb}, ${(fade * 0.96).toFixed(2)})`);
+        grad.addColorStop(0.75, `rgba(255, 255, 255, ${(fade * 0.98).toFixed(2)})`);
+        grad.addColorStop(1, `rgba(${rgb}, 0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.moveTo(-340, 0);
-        ctx.quadraticCurveTo(0, -18, 340, 0);
-        ctx.quadraticCurveTo(0, 18, -340, 0);
+        ctx.moveTo(startX, 0);
+        ctx.quadraticCurveTo((startX + endX) * 0.5, -thickness, endX, 0);
+        ctx.quadraticCurveTo((startX + endX) * 0.5, thickness, startX, 0);
         ctx.fill();
-        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-        ctx.lineWidth = 3;
+
+        ctx.strokeStyle = `rgba(255, 255, 255, ${fade.toFixed(2)})`;
+        ctx.lineWidth = Math.max(1.2, 4.2 * fade);
         ctx.beginPath();
-        ctx.moveTo(-280, 0);
-        ctx.lineTo(280, 0);
+        ctx.moveTo(startX + 40, 0);
+        ctx.lineTo(endX - 18, 0);
         ctx.stroke();
         ctx.restore();
       };
@@ -451,25 +511,38 @@ function drawArchetype(
       break;
     }
     case 'spark': {
-      const progress = Math.min(1, timeSec / ONESHOT_LIFETIME_SEC);
-      const alpha = Math.max(0.2, 1 - progress * 0.8);
-      const scale = inst.variant === 'large' ? 1.55 : 1;
+      const life = lifetimeForArchetype('spark');
+      const progress = Math.min(1, timeSec / life);
+      const burst = easeOutExpo(progress);
+      const fade = Math.max(0, (1 - progress) ** 1.9);
+      const scale = inst.variant === 'large' ? 1.55 : 1.08;
       ctx.translate(cx, cy);
-      const core = ctx.createRadialGradient(0, 0, 2, 0, 0, 72 * scale);
-      core.addColorStop(0, `rgba(255, 252, 232, ${alpha.toFixed(2)})`);
-      core.addColorStop(0.45, `rgba(255, 190, 70, ${(alpha * 0.72).toFixed(2)})`);
-      core.addColorStop(1, 'rgba(255, 120, 20, 0)');
+
+      // 瞬时高能冲击核心 + 锐利星芒闪光
+      const coreR = (28 + burst * 64) * scale;
+      const core = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR);
+      core.addColorStop(0, `rgba(255, 255, 245, ${fade.toFixed(2)})`);
+      core.addColorStop(0.35, `rgba(255, 206, 78, ${(fade * 0.82).toFixed(2)})`);
+      core.addColorStop(1, 'rgba(255, 110, 20, 0)');
       ctx.fillStyle = core;
       ctx.beginPath();
-      ctx.arc(0, 0, 72 * scale, 0, Math.PI * 2);
+      ctx.arc(0, 0, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = `rgba(255, 235, 165, ${alpha.toFixed(2)})`;
-      ctx.lineWidth = 2.4;
-      for (let i = 0; i < 16; i += 1) {
-        const angle = (i / 16) * Math.PI * 2 + rng() * 0.25;
-        const inner = (16 + rng() * 20) * scale;
-        const outer = (55 + rng() * 95) * scale * (0.65 + progress * 0.55);
+      // 冲击波细环（爆发扩散）
+      ctx.strokeStyle = `rgba(255, 242, 196, ${(fade * 0.72).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1, 3.6 * fade);
+      ctx.beginPath();
+      ctx.arc(0, 0, (18 + burst * 108) * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 凌厉高速飞溅火花射线
+      ctx.strokeStyle = `rgba(255, 238, 170, ${fade.toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.2, 2.8 * fade);
+      for (let i = 0; i < 18; i += 1) {
+        const angle = (i / 18) * Math.PI * 2 + rng() * 0.25;
+        const inner = (12 + burst * (34 + rng() * 28)) * scale;
+        const outer = inner + (32 + rng() * 76) * scale * (1 - progress * 0.45);
         ctx.beginPath();
         ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
         ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
@@ -478,36 +551,39 @@ function drawArchetype(
       break;
     }
     case 'magic': {
-      const progress = Math.min(1, timeSec / ONESHOT_LIFETIME_SEC);
-      const alpha = Math.max(0.2, 1 - progress * 0.75);
+      const life = lifetimeForArchetype('magic');
+      const progress = Math.min(1, timeSec / life);
+      const burst = easeOutExpo(progress);
+      const alpha = Math.max(0, (1 - progress) ** 1.6);
       ctx.translate(cx, cy);
       if (inst.variant === 'lightning') {
-        ctx.strokeStyle = `rgba(170, 232, 255, ${alpha.toFixed(2)})`;
-        ctx.lineWidth = 4;
+        const flicker = Math.floor(timeSec * 28) % 2 === 0 ? 1 : 0.65;
+        ctx.strokeStyle = `rgba(176, 236, 255, ${(alpha * flicker).toFixed(2)})`;
+        ctx.lineWidth = 4.5 * alpha + 1;
         ctx.beginPath();
         let lx = 0;
         let ly = -320;
         ctx.moveTo(lx, ly);
         for (let seg = 1; seg <= 10; seg += 1) {
-          lx += (rng() - 0.5) * 90;
+          lx += (rng() - 0.5) * 96;
           ly = -320 + seg * 64;
           ctx.lineTo(lx, ly);
         }
         ctx.stroke();
       } else {
-        const radius = 50 + progress * 150;
+        const radius = 40 + burst * 175;
         ctx.strokeStyle =
           inst.variant === 'arts'
             ? `rgba(72, 212, 255, ${alpha.toFixed(2)})`
             : `rgba(255, 165, 72, ${alpha.toFixed(2)})`;
-        ctx.lineWidth = 5;
+        ctx.lineWidth = Math.max(1.5, 5.5 * alpha);
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.75).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.8).toFixed(2)})`;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.7, 0, Math.PI * 2);
+        ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
         ctx.stroke();
       }
       break;
@@ -591,8 +667,9 @@ export function createEffectsLayer(options: {
       if (inst === undefined) {
         continue;
       }
-      inst.elapsedSec = deterministic ? DETERMINISTIC_PHASE_SEC : inst.elapsedSec + dtSec;
-      if (!deterministic && inst.elapsedSec >= ONESHOT_LIFETIME_SEC) {
+      const life = lifetimeForArchetype(inst.archetype);
+      inst.elapsedSec = deterministic ? DETERMINISTIC_ONESHOT_PHASE_SEC : inst.elapsedSec + dtSec;
+      if (!deterministic && inst.elapsedSec >= life) {
         oneshotEffects.splice(i, 1);
         continue;
       }
@@ -729,7 +806,7 @@ export function createEffectsLayer(options: {
         y: input.y ?? 0,
         roz: input.roz ?? 0,
         oneshot: true,
-        elapsedSec: instant || reduced ? DETERMINISTIC_PHASE_SEC : 0,
+        elapsedSec: instant || reduced ? DETERMINISTIC_ONESHOT_PHASE_SEC : 0,
       });
       if (oneshotEffects.length > 16) {
         oneshotEffects.shift();

@@ -1,9 +1,91 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import './host-types';
 
 const SNAPSHOT_DIR = path.resolve(process.cwd(), 'reference', 'e2e_snapshots');
+
+/** 纯 Node PNG 解码器（仅用于 E2E 验证非整数视口截图四边及全画面零亮缝，零浏览器端读回）。 */
+function decodePngRgbMax(
+  pngBuf: Buffer,
+  excludeRect?: { x: number; y: number; width: number; height: number } | null,
+): {
+  width: number;
+  height: number;
+  maxAllRgb: number;
+  maxBorderRgb: number;
+  maxBottomEdgeRgb: number;
+} {
+  const width = pngBuf.readUInt32BE(16);
+  const height = pngBuf.readUInt32BE(20);
+  const colorType = pngBuf[25];
+  const bpp = colorType === 6 ? 4 : 3;
+  const idatChunks: Buffer[] = [];
+  let offset = 8;
+  while (offset < pngBuf.length) {
+    const len = pngBuf.readUInt32BE(offset);
+    const type = pngBuf.subarray(offset + 4, offset + 8).toString('ascii');
+    if (type === 'IDAT') {
+      idatChunks.push(pngBuf.subarray(offset + 8, offset + 8 + len));
+    }
+    offset += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idatChunks));
+  const stride = width * bpp;
+  const recon = Buffer.alloc(height * stride);
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[y * (stride + 1)];
+    const rowStart = y * (stride + 1) + 1;
+    const outStart = y * stride;
+    for (let x = 0; x < stride; x += 1) {
+      const a = x >= bpp ? (recon[outStart + x - bpp] ?? 0) : 0;
+      const b = y > 0 ? (recon[outStart - stride + x] ?? 0) : 0;
+      const c = x >= bpp && y > 0 ? (recon[outStart - stride + x - bpp] ?? 0) : 0;
+      const v = raw[rowStart + x] ?? 0;
+      let val = v;
+      if (filter === 1) val = (v + a) & 0xff;
+      else if (filter === 2) val = (v + b) & 0xff;
+      else if (filter === 3) val = (v + ((a + b) >> 1)) & 0xff;
+      else if (filter === 4) {
+        const p = a + b - c;
+        const pa = Math.abs(p - a);
+        const pb = Math.abs(p - b);
+        const pc = Math.abs(p - c);
+        const pr = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+        val = (v + pr) & 0xff;
+      }
+      recon[outStart + x] = val;
+    }
+  }
+  let maxAllRgb = 0;
+  let maxBorderRgb = 0;
+  let maxBottomEdgeRgb = 0;
+  const ex = excludeRect ?? null;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (
+        ex !== null &&
+        x >= ex.x - 4 &&
+        x <= ex.x + ex.width + 4 &&
+        y >= ex.y - 4 &&
+        y <= ex.y + ex.height + 4
+      ) {
+        continue;
+      }
+      const idx = y * stride + x * bpp;
+      const lum = Math.max(recon[idx] ?? 0, recon[idx + 1] ?? 0, recon[idx + 2] ?? 0);
+      if (lum > maxAllRgb) maxAllRgb = lum;
+      if (y <= 3 || y >= height - 4 || x <= 3 || x >= width - 4) {
+        if (lum > maxBorderRgb) maxBorderRgb = lum;
+      }
+      if (y >= height - 6) {
+        if (lum > maxBottomEdgeRgb) maxBottomEdgeRgb = lum;
+      }
+    }
+  }
+  return { width, height, maxAllRgb, maxBorderRgb, maxBottomEdgeRgb };
+}
 
 async function advanceAndWait(page: Page, stage: Locator): Promise<void> {
   const before = await page.evaluate(() => {
@@ -274,7 +356,7 @@ test.describe('全景演出演示集与 17 章真实剧本（level_spst_17-01）
       expect(m6b.overlayRect.right).toBeGreaterThanOrEqual(m6b.cgRect.right);
     }
 
-    // 7. Canvas 2D 粒子特效
+    // 7. Canvas 2D 粒子特效（战斗打击 + 离散花屏双帧实拍）
     await page.evaluate(() =>
       window.__ARK_LOCAL_HOST__?.loadPreset('showcase-particles', { instant: true }),
     );
@@ -285,6 +367,10 @@ test.describe('全景演出演示集与 17 章真实剧本（level_spst_17-01）
     await stage
       .locator('.ark-sp-frame')
       .screenshot({ path: path.join(SNAPSHOT_DIR, 'showcase-07-particles.png') });
+    await advanceAndWait(page, stage);
+    await stage
+      .locator('.ark-sp-frame')
+      .screenshot({ path: path.join(SNAPSHOT_DIR, 'showcase-07-glitch.png') });
 
     // 8. 音频 PRTS 线上回退接口验证（本地缺失的 17 章原曲 $m_sys_act1mainss_intro）
     const bgmFallbackResp = await page.request.get('/api/assets/bgm/%24m_sys_act1mainss_intro');
@@ -299,9 +385,19 @@ test.describe('全景演出演示集与 17 章真实剧本（level_spst_17-01）
       window.__ARK_LOCAL_HOST__?.loadPreset('showcase-flow-history', { instant: true }),
     );
     await stage.locator('.ark-sp-skip').click();
+    await page.waitForFunction(
+      () => window.__ARK_LOCAL_HOST__?.getLayoutMetrics().snapshot?.phase === 'waiting_decision',
+      undefined,
+      { timeout: 10_000 },
+    );
     const m8a = await page.evaluate(() => window.__ARK_LOCAL_HOST__?.getLayoutMetrics());
     expect(m8a?.snapshot?.phase).toBe('waiting_decision');
     await stage.locator('.ark-sp-choice').first().click();
+    await page.waitForFunction(
+      () => window.__ARK_LOCAL_HOST__?.getLayoutMetrics().snapshot?.phase === 'waiting_input',
+      undefined,
+      { timeout: 10_000 },
+    );
     const m8b = await page.evaluate(() => window.__ARK_LOCAL_HOST__?.getLayoutMetrics());
     expect(m8b?.cameraFilter).toContain('grayscale');
     expect(m8b?.curtains.length).toBe(1);
@@ -309,6 +405,14 @@ test.describe('全景演出演示集与 17 章真实剧本（level_spst_17-01）
 
     // 点上一句回到干净基准态：滤镜/模糊/帘幕/粒子必须全部归零无残留！
     await stage.locator('.ark-sp-prev').click();
+    await page.waitForFunction(
+      () => {
+        const m = window.__ARK_LOCAL_HOST__?.getLayoutMetrics();
+        return m?.snapshot?.phase === 'waiting_input' && m.cameraFilter === 'none';
+      },
+      undefined,
+      { timeout: 10_000 },
+    );
     const m8c = await page.evaluate(() => window.__ARK_LOCAL_HOST__?.getLayoutMetrics());
     expect(m8c?.cameraFilter).toBe('none');
     expect(m8c?.bgFilter).toBe('none');
@@ -320,5 +424,121 @@ test.describe('全景演出演示集与 17 章真实剧本（level_spst_17-01）
 
     expect(jsErrors).toEqual([]);
     expect(server5xx).toEqual([]);
+  });
+
+  test('非整数视口(1366×768 / 1536×864 / 1024×820)四边零 1px 亮缝 + 17-01 Sticker 逐字打字与自动播放回归', async ({
+    page,
+  }) => {
+    const jsErrors: string[] = [];
+    page.on('pageerror', (err) => jsErrors.push(err.message));
+
+    // 1. 在宽屏(左右黑边 1366×768 / 1536×864)与窄高屏(上下黑边 1024×820)三个非整数缩放视口下验证 Blocker(a=1) 盖在亮色 CG + 顶底立绘上全图四边 0 亮缝
+    const seamDsl = [
+      '[Background(image="60_g4_rhodesabyss_w", screenadapt="coverall")]',
+      '[charslot(slot="l", name="char_002_amiya_1#3")]',
+      '[charslot(slot="m", name="avg_003_kalts_1#2$1")]',
+      '[charslot(slot="r", name="char_010_chen_1#1", focus="all")]',
+      '[Image(image="49_i22", screenadapt="coverall")]',
+      '[ImageTween(xScaleFrom=1.2, yScaleFrom=1.2, xScaleTo=1.2, yScaleTo=1.2, duration=0.1)]',
+      '[Blocker(a=1, r=0, g=0, b=0, fadetime=0, block=true)]',
+      '[Dialog]',
+    ].join('\n');
+
+    for (const vp of [
+      { width: 1366, height: 768 },
+      { width: 1536, height: 864 },
+      { width: 1024, height: 820 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto('/?preset=interactive&instant=1');
+      await page.waitForFunction(() => window.__ARK_LOCAL_HOST__ !== undefined);
+      await page.evaluate(() => window.__ARK_LOCAL_HOST__?.ready);
+      await page.evaluate(
+        (dsl) => window.__ARK_LOCAL_HOST__?.playDsl(dsl, 'seam-check', { instant: true }),
+        seamDsl,
+      );
+      await page.locator('#stage-host .ark-sp-hud-btn[data-icon="hide"]').click();
+      await page.waitForTimeout(80);
+      const restoreRect = await page.evaluate(() => {
+        const host = document.getElementById('stage-host');
+        const btn = host?.querySelector<HTMLElement>('.ark-sp-restore');
+        if (!host || !btn) return null;
+        const hr = host.getBoundingClientRect();
+        const br = btn.getBoundingClientRect();
+        return {
+          x: Math.floor(br.left - hr.left),
+          y: Math.floor(br.top - hr.top),
+          width: Math.ceil(br.width),
+          height: Math.ceil(br.height),
+        };
+      });
+      const stageBuf = await page.locator('#stage-host').screenshot({
+        path: path.join(SNAPSHOT_DIR, `showcase-seam-${vp.width}x${vp.height}.png`),
+      });
+      const check = decodePngRgbMax(stageBuf, restoreRect);
+      // 除右下“显示界面”按钮外，全画幅（含舞台与上下/左右黑边交界全部像素）必须纯黑零亮线！
+      expect(check.maxAllRgb).toBeLessThanOrEqual(2);
+      expect(check.maxBorderRgb).toBeLessThanOrEqual(2);
+      expect(check.maxBottomEdgeRgb).toBeLessThanOrEqual(2);
+    }
+
+    // 2. 非 instant 模式下验证 17-01 多行 Sticker 后续行逐字打字 + 开启自动播放跨行不卡停
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?preset=interactive');
+    await page.waitForFunction(() => window.__ARK_LOCAL_HOST__ !== undefined);
+    await page.evaluate(() => window.__ARK_LOCAL_HOST__?.ready);
+    const stage = page.locator('#stage-host');
+
+    const sticker17Snippet = [
+      '[Background(image="60_g3_cvilizationtombstone", screenadapt="coverall")]',
+      '[Blocker(a=0.4, r=0, g=0, b=0, fadetime=0, block=true)]',
+      '[Sticker(id="st1", multi = true, text="诗句一", x=300, y=230, alignment="center", size=24, delay=0.04, width=700, block = true)]',
+      '[Sticker(id="st1", multi = true, text="\\n\\n诗句二测试打字", block = true)]',
+      '[Sticker(id="st1", multi = true, text="\\n\\n诗句三自动推进", block = true)]',
+      '[Sticker(id="st1")]',
+      '[name="终句验证"]自动播放完整跨越全部 Sticker。',
+    ].join('\n');
+
+    await page.evaluate((dsl) => {
+      const ctrl = window.__ARK_LOCAL_HOST__?.playDsl(dsl, '17-01-sticker-autoplay', {
+        instant: false,
+      });
+      return ctrl;
+    }, sticker17Snippet);
+
+    // 等第 1 行自然打字完
+    await page.waitForFunction(
+      () => window.__ARK_LOCAL_HOST__?.getLayoutMetrics().snapshot?.typing === false,
+      undefined,
+      { timeout: 5_000 },
+    );
+
+    // 手动点击进入第 2 行：立刻进入 typing=true 且绝不被同次点击误杀！
+    await stage.locator('.ark-sp-hit').click();
+    const afterClick = await page.evaluate(() => window.__ARK_LOCAL_HOST__?.getLayoutMetrics());
+    expect(afterClick?.snapshot?.typing).toBe(true);
+
+    // 切 3 档自动播放（最快档），开启 AUTO，验证自动播完第 2 行、第 3 行、清除贴纸并抵达最终对白！
+    await page.evaluate(() => {
+      const c = (
+        window.__ARK_LOCAL_HOST__ as unknown as {
+          getController(): {
+            setPreferences(p: Record<string, unknown>): void;
+            setAuto(on: boolean): void;
+          };
+        }
+      ).getController();
+      c.setPreferences({ autoSpeedLevel: 2 });
+      c.setAuto(true);
+    });
+
+    await page.waitForFunction(
+      () => window.__ARK_LOCAL_HOST__?.getLayoutMetrics().text === '自动播放完整跨越全部 Sticker。',
+      undefined,
+      { timeout: 10_000 },
+    );
+    const finalMetrics = await page.evaluate(() => window.__ARK_LOCAL_HOST__?.getLayoutMetrics());
+    expect(finalMetrics?.stickers).toHaveLength(0);
+    expect(jsErrors).toEqual([]);
   });
 });
