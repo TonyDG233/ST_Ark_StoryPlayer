@@ -9,7 +9,8 @@
 import type { PortraitLayoutTable } from '../core/data/catalogs';
 import type { StageOp, StageScript } from '../core/ir/schema';
 import type { StageState } from '../core/stage/stage-at';
-import type { AssetLoader } from './asset-loader';
+import { expandStoryMacros, type MacroContext } from '../core/text/macros';
+import { type AssetLoader, domainOf } from './asset-loader';
 import { AudioController } from './audio';
 import { type CameraController, createCamera } from './camera';
 import { type CurtainLayer, createCurtainLayer } from './curtain';
@@ -17,6 +18,7 @@ import { createEffectsLayer, type EffectsLayer } from './effects';
 import { createTimerClock, type TimerClock } from './internal/clock';
 import { prefersReducedMotion } from './internal/motion';
 import { createOverlayTextLayer, type OverlayTextLayer } from './overlay-text';
+import { renderRichText } from './rich-text-dom';
 import { createShowItemLayer, type ShowItemLayer } from './show-item';
 import {
   type CanvasFactory,
@@ -49,6 +51,7 @@ export interface StageRendererOptions {
   reducedMotion?: boolean;
   onDialog?: (state: DialogState) => void;
   dialogMode?: DialogMode;
+  macros?: MacroContext;
 }
 
 export interface StageRenderResult {
@@ -61,13 +64,16 @@ export interface StageRenderer {
   render(script: StageScript, options?: { slice?: number }): Promise<StageRenderResult>;
   applyOp(op: StageOp, options?: { instant?: boolean }): Promise<readonly string[]>;
   applySnapshot(state: StageState): Promise<readonly string[]>;
+  setMacros(next?: MacroContext): void;
   setVignetteVisible(visible: boolean): void;
   setVignetteAlpha(alphaPercent: number): void;
+  cancelPendingWaits(): void;
   reset(): void;
   getSprites(): SpriteLayer;
   getCamera(): CameraController;
   getAudio(): AudioController;
   getEffects(): EffectsLayer;
+  getOverlayText(): OverlayTextLayer;
   dispose(): void;
 }
 
@@ -174,7 +180,10 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   vignette.className = 'ark-sp-vignette';
   vignette.setAttribute('aria-hidden', 'true');
 
-  const overlayTextLayer: OverlayTextLayer = createOverlayTextLayer(doc);
+  const overlayTextLayer: OverlayTextLayer = createOverlayTextLayer(doc, {
+    clock,
+    reducedMotion: reduced,
+  });
 
   const dialog = doc.createElement('div');
   dialog.className = 'ark-sp-dialog';
@@ -217,10 +226,18 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   const audio = new AudioController({
     doc,
     capability: (url) => assetLoader.getCapabilityForUrl(url),
+    onCorsBlocked: (url) => {
+      const host = domainOf(url);
+      if (host.length > 0) {
+        assetLoader.setCapability(host, 'blocked');
+      }
+    },
     clock,
   });
 
   const timers = new Set<unknown>();
+  const pendingWaitResolvers = new Set<() => void>();
+  let activeMacros: MacroContext | undefined = options.macros;
   let blockerListener: (() => void) | null = null;
   let dialogVariant: 'normal' | 'comm' | 'banner' = 'normal';
   let disposed = false;
@@ -279,8 +296,29 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       return Promise.resolve();
     }
     return new Promise<void>((resolve) => {
-      schedule(resolve, ms);
+      const done = (): void => {
+        pendingWaitResolvers.delete(done);
+        resolve();
+      };
+      pendingWaitResolvers.add(done);
+      schedule(done, ms);
     });
+  }
+
+  function cancelPendingWaits(): void {
+    for (const handle of timers) {
+      clock.clearTimeout(handle);
+    }
+    timers.clear();
+    for (const done of [...pendingWaitResolvers]) {
+      done();
+    }
+    pendingWaitResolvers.clear();
+    transitions.cancelPending();
+  }
+
+  function expandText(raw: string): string {
+    return expandStoryMacros(raw, activeMacros);
   }
 
   function showBlocker(visible: boolean): void {
@@ -295,18 +333,20 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   }
 
   function setDialogText(speaker: string | null, text: string): void {
-    dialogSpeaker = speaker;
-    dialogTextValue = text;
+    const resolvedSpeaker = speaker === null ? null : expandText(speaker);
+    const resolvedText = expandText(text);
+    dialogSpeaker = resolvedSpeaker;
+    dialogTextValue = resolvedText;
     dialogVisible = true;
     dialogDone = true;
     const target = dialogVariant === 'comm' ? commText : dialogText;
-    target.textContent = text;
+    renderRichText(doc, target, resolvedText);
     if (dialogVariant === 'comm') {
       comm.classList.add('ark-sp-visible');
       emitDialog();
       return;
     }
-    dialogName.textContent = speaker ?? '';
+    dialogName.textContent = resolvedSpeaker ?? '';
     dialog.classList.add('ark-sp-visible');
     emitDialog();
   }
@@ -350,9 +390,17 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       rotate: 0,
     };
     img.style.transform = formatCgTransform(cgTransform);
-    cg.style.transition = fadeMs === 0 ? 'none' : `opacity ${fadeMs}ms linear`;
     cg.replaceChildren(img);
-    cg.classList.add('ark-sp-visible');
+    if (fadeMs > 0) {
+      cg.style.transition = 'none';
+      cg.classList.remove('ark-sp-visible');
+      void cg.offsetWidth;
+      cg.style.transition = `opacity ${fadeMs}ms linear`;
+      cg.classList.add('ark-sp-visible');
+    } else {
+      cg.style.transition = 'none';
+      cg.classList.add('ark-sp-visible');
+    }
     if (fadeMs > 0 && op.block === true) {
       await wait(fadeMs, instantMode);
     }
@@ -633,34 +681,44 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       }
       case 'text.subtitle': {
         if (op.text === null) {
-          overlayTextLayer.setSubtitle(null);
+          overlayTextLayer.setSubtitle(null, instantMode);
         } else {
-          overlayTextLayer.setSubtitle({
-            text: op.text,
-            ...(op.x === undefined ? {} : { x: op.x }),
-            ...(op.y === undefined ? {} : { y: op.y }),
-            ...(op.width === undefined ? {} : { width: op.width }),
-            ...(op.size === undefined ? {} : { size: op.size }),
-            ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
-          });
+          overlayTextLayer.setSubtitle(
+            {
+              text: expandText(op.text),
+              ...(op.x === undefined ? {} : { x: op.x }),
+              ...(op.y === undefined ? {} : { y: op.y }),
+              ...(op.width === undefined ? {} : { width: op.width }),
+              ...(op.size === undefined ? {} : { size: op.size }),
+              ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
+              ...(op.delayMs === undefined ? {} : { delayMs: op.delayMs }),
+            },
+            instantMode,
+          );
         }
         return;
       }
       case 'text.sticker': {
         if (op.text === null) {
-          overlayTextLayer.setSticker(op.id, null);
+          overlayTextLayer.setSticker(op.id, null, instantMode);
         } else {
-          overlayTextLayer.setSticker(op.id, {
-            id: op.id,
-            text: op.text,
-            ...(op.x === undefined ? {} : { x: op.x }),
-            ...(op.y === undefined ? {} : { y: op.y }),
-            ...(op.width === undefined ? {} : { width: op.width }),
-            ...(op.size === undefined ? {} : { size: op.size }),
-            ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
-            ...(op.multi === undefined ? {} : { multi: op.multi }),
-            ...(op.durationMs === undefined ? {} : { durationMs: op.durationMs }),
-          });
+          overlayTextLayer.setSticker(
+            op.id,
+            {
+              id: op.id,
+              text: expandText(op.text),
+              ...(op.x === undefined ? {} : { x: op.x }),
+              ...(op.y === undefined ? {} : { y: op.y }),
+              ...(op.width === undefined ? {} : { width: op.width }),
+              ...(op.size === undefined ? {} : { size: op.size }),
+              ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
+              ...(op.color === undefined ? {} : { color: op.color }),
+              ...(op.delayMs === undefined ? {} : { delayMs: op.delayMs }),
+              ...(op.multi === undefined ? {} : { multi: op.multi }),
+              ...(op.durationMs === undefined ? {} : { durationMs: op.durationMs }),
+            },
+            instantMode,
+          );
         }
         return;
       }
@@ -669,7 +727,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         return;
       }
       case 'text.anim': {
-        extras.applyAnimText(op);
+        extras.applyAnimText(op.text === null ? op : { ...op, text: expandText(op.text) });
         return;
       }
       case 'ui.popup': {
@@ -677,7 +735,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         overlayTextLayer.setPopup({
           ...(op.head === undefined ? {} : { head: op.head }),
           avatarUrl,
-          text: op.text,
+          text: expandText(op.text),
           ...(op.x === undefined ? {} : { x: op.x }),
           ...(op.y === undefined ? {} : { y: op.y }),
           ...(op.style === undefined ? {} : { style: op.style }),
@@ -857,17 +915,56 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
             true,
           );
         }
+        if (state.largeBg !== undefined && state.largeBg !== null) {
+          await executeOp(
+            {
+              op: 'stage.largeBg',
+              images: state.largeBg.images,
+              layout: state.largeBg.layout,
+              ...(state.largeBg.solidWidths === undefined
+                ? {}
+                : { solidWidths: state.largeBg.solidWidths }),
+              ...(state.largeBg.solidHeights === undefined
+                ? {}
+                : { solidHeights: state.largeBg.solidHeights }),
+              ...(state.largeBg.initPosMode === undefined
+                ? {}
+                : { initPosMode: state.largeBg.initPosMode }),
+              x: state.largeBg.x,
+              y: state.largeBg.y,
+              xScale: state.largeBg.xScale,
+              yScale: state.largeBg.yScale,
+              fadeMs: 0,
+            },
+            warnings,
+            true,
+          );
+        }
         if (state.image !== null) {
           await executeOp(
             {
               op: 'stage.image',
               id: state.image,
               fadeMs: 0,
-              ...(state.imageTransform ?? {}),
+              ...(state.imageTransform === undefined
+                ? {}
+                : {
+                    x: state.imageTransform.x,
+                    y: state.imageTransform.y,
+                    xScale: state.imageTransform.xScale,
+                    yScale: state.imageTransform.yScale,
+                  }),
             },
             warnings,
             true,
           );
+          if (state.imageTransform?.rotate !== undefined && state.imageTransform.rotate !== 0) {
+            await executeOp(
+              { op: 'stage.imageRotate', angle: state.imageTransform.rotate, fadeMs: 0 },
+              warnings,
+              true,
+            );
+          }
         }
         const focusedSlots: SlotIndex[] = [];
         let hasDimmed = false;
@@ -923,17 +1020,44 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         if (state.item !== undefined && state.item !== null) {
           await executeOp({ op: 'stage.itemShow', ...state.item, fadeMs: 0 }, warnings, true);
         }
+        if (state.cgItems !== undefined) {
+          for (const item of state.cgItems) {
+            await executeOp({ op: 'stage.cgItem', ...item, fadeMs: 0 }, warnings, true);
+          }
+        }
+        if (state.cutins !== undefined) {
+          for (const cutin of Object.values(state.cutins)) {
+            await executeOp({ op: 'stage.cutin', ...cutin, fadeMs: 0 }, warnings, true);
+          }
+        }
+        if (state.interludes !== undefined) {
+          for (const interlude of Object.values(state.interludes)) {
+            await executeOp({ op: 'stage.interlude', ...interlude, fadeMs: 0 }, warnings, true);
+          }
+        }
+        if (state.animTexts !== undefined) {
+          for (const anim of Object.values(state.animTexts)) {
+            await executeOp({ op: 'text.anim', ...anim }, warnings, true);
+          }
+        }
         if (state.bgEffects !== undefined) {
           for (const fx of Object.values(state.bgEffects)) {
             effects.applyBgEffect(fx, true);
           }
         }
         if (state.subtitle !== undefined && state.subtitle !== null) {
-          overlayTextLayer.setSubtitle(state.subtitle);
+          overlayTextLayer.setSubtitle(
+            { ...state.subtitle, text: expandText(state.subtitle.text) },
+            true,
+          );
         }
         if (state.stickers !== undefined) {
           for (const [id, st] of Object.entries(state.stickers)) {
-            overlayTextLayer.setSticker(id, { id, ...st, multi: true });
+            overlayTextLayer.setSticker(
+              id,
+              { id, ...st, text: expandText(st.text), multi: true },
+              true,
+            );
           }
         }
         if (state.popup !== undefined && state.popup !== null) {
@@ -941,6 +1065,18 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         }
         if (state.camera.zoom !== 1) {
           camera.zoom({ scale: state.camera.zoom, durationMs: 0 });
+        }
+        if (state.camera.focusout !== undefined) {
+          for (const target of ['bg', 'char', 'cg', 'cgitem'] as const) {
+            const amount = state.camera.focusout[target];
+            if (amount > 0) {
+              await extras.applyFocusout(
+                { op: 'camera.focusout', target, to: amount, durationMs: 0 },
+                focusoutTargets,
+                true,
+              );
+            }
+          }
         }
         if (state.camera.effect !== undefined) {
           if (state.camera.effect.grayscale > 0) {
@@ -993,6 +1129,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       }
       return warnings;
     },
+    setMacros(next) {
+      activeMacros = next;
+    },
     setVignetteVisible(visible) {
       vignette.hidden = !visible;
     },
@@ -1000,6 +1139,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       const clamped = Math.max(0, Math.min(100, alphaPercent)) / 100;
       root.style.setProperty('--ark-sp-vignette-alpha', clamped.toFixed(2));
     },
+    cancelPendingWaits,
     reset: resetStage,
     getSprites() {
       return spriteLayer;
@@ -1012,6 +1152,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     },
     getEffects() {
       return effects;
+    },
+    getOverlayText() {
+      return overlayTextLayer;
     },
     dispose() {
       if (disposed) {

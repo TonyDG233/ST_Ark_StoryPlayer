@@ -34,10 +34,11 @@
         overflow: hidden;
       }
       body {
-        display: grid;
-        grid-template-rows: auto minmax(0, 1fr);
+        display: flex;
+        flex-direction: column;
       }
       .host-bar {
+        flex: none;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -80,7 +81,24 @@
         font-family: ui-monospace, Consolas, monospace;
         font-size: 12px;
       }
+      .host-expected {
+        flex: none;
+        padding: 6px 12px;
+        border-bottom: 1px solid #2b2718;
+        background: rgba(255, 207, 40, 0.1);
+        color: #f3e6b3;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .host-expected[hidden] {
+        display: none;
+      }
+      .host-expected strong {
+        color: #ffcf28;
+        margin-right: 6px;
+      }
       .host-main {
+        flex: 1 1 auto;
         position: relative;
         display: grid;
         grid-template-columns: minmax(0, 1fr) 0px;
@@ -137,14 +155,14 @@
     <header class="host-bar">
       <span class="host-brand">ARK 播放器本体 __PLAYER_VERSION__</span>
       <button type="button" class="host-btn host-btn-primary" data-preset="interactive">综合交互</button>
-      <button type="button" class="host-btn" data-preset="solo">单人：阿米娅</button>
-      <button type="button" class="host-btn" data-preset="dual">双人：凯尔希(400px)</button>
-      <button type="button" class="host-btn" data-preset="multi">三人：外扩站位</button>
+      <select id="showcase-select" class="host-select" aria-label="全景演出演示集"></select>
+      <button type="button" class="host-btn" id="showcase-prev" title="上一个演示场景">‹</button>
+      <button type="button" class="host-btn" id="showcase-next" title="下一个演示场景">›</button>
       <input
         id="story-filter"
         class="host-input"
         type="search"
-        placeholder="筛选 1_stories/*.txt…"
+        placeholder="筛选主线/活动剧本…"
         aria-label="筛选真实剧本"
       />
       <select id="story-select" class="host-select" aria-label="选择真实剧本"></select>
@@ -152,12 +170,17 @@
       <button type="button" class="host-btn" id="panel-toggle">调试面板</button>
       <span class="host-status" id="host-status">初始化中…</span>
     </header>
+    <div class="host-expected" id="host-expected" hidden></div>
 
     <main class="host-main" id="host-main">
       <section class="host-stage-wrap" id="stage-host" aria-label="播放器舞台"></section>
       <aside class="host-panel" aria-label="调试面板">
-        <label for="dsl-input">DSL 输入</label>
-        <textarea id="dsl-input" spellcheck="false"></textarea>
+        <label for="dsl-input">DSL 输入（支持直接粘贴 PRTS Wiki {{剧情模拟器|...|文本数据=...}} 源码）</label>
+        <textarea
+          id="dsl-input"
+          spellcheck="false"
+          placeholder="粘贴原生方括号 DSL，或直接粘贴 PRTS Wiki {{剧情模拟器|...|文本数据=...}} 源码即可播放"
+        ></textarea>
         <div>
           <button type="button" class="host-btn host-btn-primary" id="dsl-run">运行 DSL</button>
           <button type="button" class="host-btn" id="dsl-step">下一句</button>

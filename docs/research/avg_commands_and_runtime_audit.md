@@ -155,3 +155,22 @@
 | 流程 | `Delay`（74,729 次） | **`部分实现或与原版有偏差`** | `from-dsl.ts:482` 将秒级 `time` 直接当作毫秒（快 1000 倍） |
 | 流程 | `Decision` / `Predicate` / `Header` / `Theater` / `SkipNode` / `Label` / `Warp` / `Video` | **`尚未实现`** | 均未纳入编译器与运行时状态机 |
 | 交互/UI | `src/app/mount.ts` + `src/ui/skin/skin.ts` + 播放控制器 | **`部分实现或与原版有偏差`** | `src/app/mount.ts:23-29` 四个 HUD 回调全为空函数；`src/ui/style.css:276-279` 四个图标变量为 `none`；缺少真实播放状态机（手动推进/自动/跳过/回看/隐藏/设置） |
+
+---
+
+## 5. 全语料演出意图回归审计与 17 章实测缺陷根因（2026-11-26）
+
+在完成阶段④（49 条 IR 原语）后，基于主线第 17 章（`level_spst_17-01`）实测并针对全库 **5,614 份**剧本做了一次系统性静态+动态「演出意图回归审计」（覆盖早期/中期/最新主线与大型活动，统计口径严守零正文脱敏原则）。
+
+### 5.1 全语料语法与意图频次扫描实证
+
+| 审计维度 | 全库实测统计（5,614 文件） | 原运行时问题与根因 | 落地修复方案 |
+| --- | --- | --- | --- |
+| **原生变量宏** | `{@nickname}` 616、`{@nbs}` 25、`{@Nickname}` 4 | 文本表面直接原样输出 `{@nickname}`，未预留酒馆宏 | 新增零 DOM 模块 `src/core/text/macros.ts`：统一展开 `{@nickname}`（默认「博士」）、`{@nbs}`（`\u00a0`）、`{{user}}`、`{{char}}` 与自定义宏表，贯通主对白/LOG/Decision/Subtitle/Sticker/Popup/AnimText |
+| **Unity XML 富文本** | `<i>` 528、`<color>` 415、`<p>` 407（AnimText 栏分隔）、`<b>` 1；对白含标签 59、Decision 含标签 7 | 仅 `overlay-text.ts` 局部支持，主对白/LOG/Decision 原样暴露标签；分页按含标签源码长度切页 | 新增零 DOM `src/core/text/rich-text.ts` + 薄 DOM `src/ui/rich-text-dom.ts`（零 `innerHTML`）：按可见字素打字（永不拆断标签）、按可见纯文本长度分页；`AnimText` 将 `<p=...>` 转为换行 |
+| **`Sticker` 多行追加与反转义** | 含 `\n` 的 Sticker 1,829 / Subtitle 27；无坐标 `multi=true` 追加 1,702；等号两侧带空格 67,748 | `stripQuotes` 未反转义 `\n`；二次同 `id` 覆写前文且将缺省坐标重置为 `(300, 350)` | `parse-story.ts` 与 `unescapeStoryText` 统一反转义 `\n`/`\t`/`\"`；`overlay-text.ts` 与 `stage-at.ts` 对齐 `StickerView.ts`：同 `id` + `multi !== false` 保留首次样式坐标、追加文本并仅对新增片段逐字打字，点击先补全打字再推进 |
+| **拼图大背景（`verticalbg`/`largebg`/`gridbg`）** | `gridbg` 221、`largebg` 123、`verticalbg` 32；`largebgtween` 带缩放 15 | 全部退化为单行横向 flex；忽略 `solidwidth`/`solidheight`/`initposmode` 与客户端 pivot/initOffset，导致 `verticalbg` 在 `y=1200` 时整条横排被顶出视口上方、下方大片全黑 | `schema.ts`/`from-dsl.ts`/`stage-extras.ts` 完整对齐 PC 2.7.71 `LargeBackgroundPanel`（PRTS `SceneGeometry.ts`）三套几何公式（`vertical`/`large`/`grid` + `pivot` + `POSITION_INIT_FUNCTION`）及 `largebgtween` 缩放/缓动 |
+| **`Blocker` 边缘亮缝与连续零时长丢失渐变** | 零时长前置 `Blocker(fadetime=0)` 32,353 次 | ① `.ark-sp-overlay` 为 `inset: 0`，在非整数 DPR / CSS 缩放下与 1.2× 缩放 CG 底边产生 ~1px 亚像素亮缝；② `fadetime=0` 紧跟 `fadetime=2` 未强制回流，浏览器合并样式导致 2s 渐黑瞬间跳变 | ① `.ark-sp-camera`/`.ark-sp-cg` `overflow: hidden` 且 `.ark-sp-overlay`/`.ark-sp-blocker` 外扩 `inset: -2px` 由 `.ark-sp-frame` 统一裁切；② `transitions.ts` `setBlocker` 与 `stage-renderer.ts` `applyCgImage` 在 `ms > 0` 前显式触发 reflow |
+| **纯过场无对白蒙太奇中断与快照一致性** | 连续 ≥8 条视觉指令无对白文件 114 份 | ① 纯蒙太奇播放期间 `Delay`/`Blocker` 阻塞无法被 `skip()`/`prev()`/`load()` 立即打断，存在竞态；② `stageAt()` 跳过 `largeBg`/`focusout`/`imageRotate`/`cgItem`/`cutin`/`interlude`/`animText`，导致回跳/跳过状态残留或丢失 | ① `transitions.ts` 与 `stage-renderer.ts` 新增 `cancelPendingWaits()`，`skip()`/`prev()`/`load()` 立刻释放阻塞；② `stage-at.ts` 与 `applySnapshot()` 补齐全部 14 个舞台图层折叠与零残留还原 |
+| **本地缺失素材 PRTS 线上回退** | 新章音频（如 `$m_sys_act1mainss_intro`/`_loop`）本地未解包 | 仅查本地目录直接 404，WebAudio 遇跨域易静默失败 | ① 发版侧新增 `src/adapters/catalog-asset-resolver.ts` 按 `online`/`onlineRules` 统一回退 PRTS Wiki，`AudioController` 跨域失败自动标记域名 `blocked` 并降级 `<audio>`；② 本地预览 `server.mjs` 按需从 PRTS 拉取并原子缓存到 gitignored `reference/online_cache/`，同源返回解决 CORS |
+| **本地预览剧本筛选与 PRTS 粘贴兼容** | 5,614 文件中 `info_briefs` 2,029 + 教学/短桩 598+ | 默认平铺排序充斥教程与短桩，难以快速定位主线大章；粘贴 PRTS Wiki 模板报错 | `/api/stories/list` 默认过滤战斗/教学短桩与 `info_briefs`，按「主线剧情（新章优先）→ SideStory → 故事集 → 干员密录」分组；`stripPrtsWikitextWrapper` 自动剥离 `{{剧情模拟器|...|文本数据=...}}` 外壳 |

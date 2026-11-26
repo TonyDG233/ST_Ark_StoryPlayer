@@ -44,7 +44,54 @@ export interface HostMetrics {
   theaterMode: boolean;
   curtains: Array<{ direction: number; width: number; height: number }>;
   subtitle: string;
-  stickers: Array<{ id: string; text: string }>;
+  stickers: Array<{
+    id: string;
+    text: string;
+    left?: number;
+    top?: number;
+    width?: number;
+    fontSize?: number;
+  }>;
+  largeBg?: {
+    visible: boolean;
+    layout: string | null;
+    transform: string;
+    tiles: Array<{
+      id: string;
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+      rect: {
+        top: number;
+        right: number;
+        bottom: number;
+        left: number;
+        width: number;
+        height: number;
+      };
+    }>;
+  };
+  overlayRect?: {
+    top: number;
+    right: number;
+    bottom: number;
+    left: number;
+    opacity: number;
+  } | null;
+  cgRect?: {
+    top: number;
+    right: number;
+    bottom: number;
+    left: number;
+  } | null;
+  richSpans?: Array<{
+    text: string;
+    color: string;
+    fontWeight: string;
+    fontStyle: string;
+    fontSize: string;
+  }>;
   item: {
     boxWidth: number;
     boxHeight: number;

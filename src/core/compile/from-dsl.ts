@@ -11,6 +11,7 @@ import {
   type StageScript,
 } from '../ir/schema';
 import { type DslCommand, type DslDialogue, parseAvgDsl } from '../story/parse-story';
+import { unescapeStoryText } from '../text/rich-text';
 
 export interface DslCompileStats {
   mappedCount: number;
@@ -1073,7 +1074,8 @@ function mapDialog(cmd: DslCommand, args: DslArgs, context: CompileContext): Map
 function mapPopupDialog(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOutcome {
   const head = firstString(args, ['dialoghead', 'head']);
   const trailing = context.dialogueByLine.get(cmd.line);
-  const text = firstString(args, ['text', 'content']) ?? trailing?.text;
+  const rawText = firstString(args, ['text', 'content']) ?? trailing?.text;
+  const text = rawText === undefined ? undefined : unescapeStoryText(rawText);
   if (text === undefined || text.length === 0) {
     return { kind: 'none' };
   }
@@ -1100,7 +1102,8 @@ function mapPopupDialog(cmd: DslCommand, args: DslArgs, context: CompileContext)
 function mapMultiline(cmd: DslCommand, args: DslArgs, context: CompileContext): MapOutcome {
   const speaker = firstString(args, ['name']) ?? context.speaker ?? undefined;
   const trailing = context.dialogueByLine.get(cmd.line);
-  const text = firstString(args, ['text']) ?? trailing?.text;
+  const rawText = firstString(args, ['text']) ?? trailing?.text;
+  const text = rawText === undefined ? undefined : unescapeStoryText(rawText);
   if (text === undefined || text.length === 0) {
     return { kind: 'none' };
   }
@@ -1138,7 +1141,8 @@ function parseAlignment(raw: unknown): 'left' | 'center' | 'right' | undefined {
 
 function mapSubtitle(args: DslArgs): MapOutcome {
   const rawText = pickArg(args, ['text']);
-  const text = typeof rawText === 'string' && rawText.length > 0 ? rawText : null;
+  const text =
+    typeof rawText === 'string' && rawText.length > 0 ? unescapeStoryText(rawText) : null;
   const x = asFiniteNumber(pickArg(args, ['x']));
   const y = asFiniteNumber(pickArg(args, ['y']));
   const width = asFiniteNumber(pickArg(args, ['width']));
@@ -1167,18 +1171,27 @@ function mapSubtitle(args: DslArgs): MapOutcome {
 function mapSticker(args: DslArgs): MapOutcome {
   const id = firstString(args, ['id']) ?? 'default';
   const rawText = pickArg(args, ['text']);
-  const text = typeof rawText === 'string' && rawText.length > 0 ? rawText : null;
+  const text =
+    typeof rawText === 'string' && rawText.length > 0 ? unescapeStoryText(rawText) : null;
   const x = asFiniteNumber(pickArg(args, ['x']));
   const y = asFiniteNumber(pickArg(args, ['y']));
   const width = asFiniteNumber(pickArg(args, ['width']));
   const size = asFiniteNumber(pickArg(args, ['size']));
   const alignment = parseAlignment(pickArg(args, ['alignment']));
+  const color = firstString(args, ['color']);
+  const rawAFrom = asFiniteNumber(pickArg(args, ['afrom']));
+  const rawATo = asFiniteNumber(pickArg(args, ['ato']));
   const delayMs = readTimeMs(args, ['delayms'], ['delay']);
-  const durationMs = readTimeMs(args, ['durationms', 'fadems'], ['duration', 'fadetime']);
+  const durationMs = readTimeMs(
+    args,
+    ['durationms', 'fadems'],
+    ['duration', 'fadetime', 'aduration'],
+  );
   if (delayMs === 'invalid' || durationMs === 'invalid') {
     return { kind: 'invalid', reason: 'sticker 时间参数非法（必须为非负数）' };
   }
   const multi = asBoolean(pickArg(args, ['multi']));
+  const hideLog = asBoolean(pickArg(args, ['hidelog']));
   const block = asBoolean(pickArg(args, ['block', 'isblock']));
   return {
     kind: 'op',
@@ -1191,9 +1204,13 @@ function mapSticker(args: DslArgs): MapOutcome {
       ...(width !== undefined && width > 0 ? { width } : {}),
       ...(size !== undefined && size > 0 ? { size } : {}),
       ...(alignment === undefined ? {} : { alignment }),
+      ...(color === undefined ? {} : { color }),
+      ...(rawAFrom === undefined ? {} : { alphaFrom: clamp01(rawAFrom) }),
+      ...(rawATo === undefined ? {} : { alphaTo: clamp01(rawATo) }),
       ...(delayMs === undefined ? {} : { delayMs }),
       ...(durationMs === undefined ? {} : { durationMs }),
       ...(multi === undefined ? {} : { multi }),
+      ...(hideLog === undefined ? {} : { hideLog }),
       ...(block === undefined ? {} : { block }),
     },
     mapped: 'mapped',
@@ -1625,7 +1642,44 @@ function mapFocusOut(args: DslArgs): MapOutcome {
   };
 }
 
-function mapLargeBg(args: DslArgs): MapOutcome {
+function parsePositiveList(raw: unknown): number[] | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw > 0 ? [raw] : undefined;
+  }
+  if (typeof raw !== 'string') {
+    return undefined;
+  }
+  const parts = raw
+    .split(/[/;,\s]+/u)
+    .map((token) => asFiniteNumber(token))
+    .filter((value): value is number => value !== undefined && value > 0);
+  return parts.length > 0 ? parts : undefined;
+}
+
+function parseInitPosMode(
+  raw: unknown,
+): 'default' | 'center' | 'upperleft' | 'lowercenter' | undefined {
+  if (typeof raw !== 'string') {
+    return undefined;
+  }
+  const lower = raw.trim().toLowerCase();
+  if (
+    lower === 'default' ||
+    lower === 'center' ||
+    lower === 'upperleft' ||
+    lower === 'lowercenter'
+  ) {
+    return lower;
+  }
+  return undefined;
+}
+
+function mapLargeBg(cmd: DslCommand, args: DslArgs): MapOutcome {
+  const layout: 'large' | 'vertical' | 'grid' =
+    cmd.name === 'verticalbg' ? 'vertical' : cmd.name === 'gridbg' ? 'grid' : 'large';
   const rawGroup = firstString(args, ['imagegroup', 'image', 'images']);
   const images =
     rawGroup === undefined
@@ -1634,8 +1688,16 @@ function mapLargeBg(args: DslArgs): MapOutcome {
           .split(/[/;,\s]+/u)
           .map((s) => s.trim())
           .filter((s) => s.length > 0);
+  const solidWidths = parsePositiveList(pickArg(args, ['solidwidth']));
+  const solidHeights = parsePositiveList(pickArg(args, ['solidheight']));
+  const initPosMode = parseInitPosMode(pickArg(args, ['initposmode']));
   const x = asFiniteNumber(pickArg(args, ['x']));
   const y = asFiniteNumber(pickArg(args, ['y']));
+  const xScale = readOptionalScale(pickArg(args, ['xscale']));
+  const yScale = readOptionalScale(pickArg(args, ['yscale']));
+  if (xScale === 'invalid' || yScale === 'invalid') {
+    return { kind: 'invalid', reason: 'largeBg 缩放参数非法' };
+  }
   const fadeMs = readTimeMs(args, ['fadems'], ['fadetime', 'duration']);
   if (fadeMs === 'invalid') {
     return { kind: 'invalid', reason: 'largeBg.fadetime 非法' };
@@ -1646,8 +1708,14 @@ function mapLargeBg(args: DslArgs): MapOutcome {
     op: {
       op: 'stage.largeBg',
       images,
+      layout,
+      ...(solidWidths === undefined ? {} : { solidWidths }),
+      ...(solidHeights === undefined ? {} : { solidHeights }),
+      ...(initPosMode === undefined ? {} : { initPosMode }),
       ...(x === undefined ? {} : { x }),
       ...(y === undefined ? {} : { y }),
+      ...(xScale === undefined ? {} : { xScale }),
+      ...(yScale === undefined ? {} : { yScale }),
       fadeMs: fadeMs ?? 0,
       ...(block === undefined ? {} : { block }),
     },
@@ -1664,6 +1732,19 @@ function mapLargeBgTween(args: DslArgs): MapOutcome {
   const xTo = asFiniteNumber(pickArg(args, ['xto']));
   const yFrom = asFiniteNumber(pickArg(args, ['yfrom']));
   const yTo = asFiniteNumber(pickArg(args, ['yto']));
+  const xScaleFrom = readOptionalScale(pickArg(args, ['xscalefrom']));
+  const xScaleTo = readOptionalScale(pickArg(args, ['xscaleto']));
+  const yScaleFrom = readOptionalScale(pickArg(args, ['yscalefrom']));
+  const yScaleTo = readOptionalScale(pickArg(args, ['yscaleto']));
+  if (
+    xScaleFrom === 'invalid' ||
+    xScaleTo === 'invalid' ||
+    yScaleFrom === 'invalid' ||
+    yScaleTo === 'invalid'
+  ) {
+    return { kind: 'invalid', reason: 'largeBgTween 缩放参数非法' };
+  }
+  const ease = firstString(args, ['ease']);
   const block = asBoolean(pickArg(args, ['block', 'isblock']));
   return {
     kind: 'op',
@@ -1673,7 +1754,12 @@ function mapLargeBgTween(args: DslArgs): MapOutcome {
       ...(xTo === undefined ? {} : { xTo }),
       ...(yFrom === undefined ? {} : { yFrom }),
       ...(yTo === undefined ? {} : { yTo }),
+      ...(xScaleFrom === undefined ? {} : { xScaleFrom }),
+      ...(xScaleTo === undefined ? {} : { xScaleTo }),
+      ...(yScaleFrom === undefined ? {} : { yScaleFrom }),
+      ...(yScaleTo === undefined ? {} : { yScaleTo }),
       durationMs: durationMs ?? 0,
+      ...(ease === undefined ? {} : { ease }),
       ...(block === undefined ? {} : { block }),
     },
     mapped: 'mapped',
@@ -1806,7 +1892,13 @@ function mapAnimText(cmd: DslCommand, args: DslArgs, context: CompileContext): M
     return { kind: 'op', op: { op: 'text.anim', text: null }, mapped: 'mapped' };
   }
   const trailing = context.dialogueByLine.get(cmd.line);
-  const text = firstString(args, ['text']) ?? trailing?.text ?? null;
+  const rawText = firstString(args, ['text']) ?? trailing?.text ?? null;
+  const text =
+    rawText === null
+      ? null
+      : unescapeStoryText(rawText)
+          .replace(/<p(?:\s*=\s*[^<>]+)?>/giu, '\n')
+          .replace(/^\n+|\n+$/gu, '');
   if (trailing !== undefined) {
     context.consumedLines.add(cmd.line);
   }
@@ -1818,7 +1910,7 @@ function mapAnimText(cmd: DslCommand, args: DslArgs, context: CompileContext): M
     op: {
       op: 'text.anim',
       ...(id === undefined ? {} : { id }),
-      text,
+      text: text !== null && text.length > 0 ? text : null,
       ...(pos === undefined ? {} : { x: pos.x, y: pos.y }),
       ...(style === undefined ? {} : { style }),
     },
@@ -1955,7 +2047,7 @@ type OpBuilder = (cmd: DslCommand, args: DslArgs, context: CompileContext) => Ma
 const OP_BUILDERS: Partial<Record<StageOpName, OpBuilder>> = {
   'stage.background': (cmd, args) => mapBackground(cmd, args),
   'stage.backgroundTween': (_cmd, args) => mapLayerTween('stage.backgroundTween', args),
-  'stage.largeBg': (_cmd, args) => mapLargeBg(args),
+  'stage.largeBg': (cmd, args) => mapLargeBg(cmd, args),
   'stage.largeBgTween': (_cmd, args) => mapLargeBgTween(args),
   'stage.image': (cmd, args) => mapImage(cmd, args),
   'stage.imageTween': (_cmd, args) => mapLayerTween('stage.imageTween', args),
@@ -2122,10 +2214,11 @@ export function compileFromDsl(text: string): DslCompileResult {
         continue;
       }
       const speaker = event.dialogue.speaker;
+      const dialogueText = unescapeStoryText(event.dialogue.text);
       const op: StageOp =
         speaker === null
-          ? { op: 'text.narrate', text: event.dialogue.text }
-          : { op: 'text.say', speaker, text: event.dialogue.text };
+          ? { op: 'text.narrate', text: dialogueText }
+          : { op: 'text.say', speaker, text: dialogueText };
       emitOp(op, event.line, 'mapped');
       continue;
     }

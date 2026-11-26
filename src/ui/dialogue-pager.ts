@@ -3,8 +3,10 @@
  * 计时器可注入，测试用假时钟推进，不依赖真实时间等待。
  */
 
-import { type Page, paginate } from '../core/text/paginate';
+import type { Page } from '../core/text/paginate';
+import { paginateRichText, type RichTextPage } from '../core/text/rich-text';
 import { createTimerClock, type TimerClock } from './internal/clock';
+import { renderRichCharsPrefix } from './rich-text-dom';
 
 export interface DialoguePagerOptions {
   doc?: Document;
@@ -61,7 +63,7 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
   container.appendChild(element);
 
   let rawText = '';
-  let pages: Page[] = [];
+  let pages: RichTextPage[] = [];
   let pageIndex = 0;
   let revealed = 0;
   let typing = false;
@@ -70,7 +72,13 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
   let typeTimer: unknown = null;
   let autoTimer: unknown = null;
 
-  const currentPage = (): Page | undefined => pages[pageIndex];
+  const currentPage = (): RichTextPage | undefined => pages[pageIndex];
+  const toPlainPage = (page: RichTextPage): Page => ({
+    index: page.index,
+    start: page.start,
+    end: page.end,
+    text: page.text,
+  });
 
   function clearTypeTimer(): void {
     if (typeTimer !== null) {
@@ -92,7 +100,11 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
       return;
     }
     const page = currentPage();
-    textElement.textContent = page === undefined ? '' : page.text.slice(0, revealed);
+    if (page === undefined) {
+      textElement.replaceChildren();
+      return;
+    }
+    renderRichCharsPrefix(doc, textElement, page.chars, revealed);
   }
 
   function completeCurrent(): void {
@@ -101,7 +113,7 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
       return;
     }
     clearTypeTimer();
-    revealed = page.text.length;
+    revealed = page.chars.length;
     typing = false;
     render();
   }
@@ -122,9 +134,9 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
       typing = false;
       return;
     }
-    revealed = Math.min(page.text.length, revealed + 1);
+    revealed = Math.min(page.chars.length, revealed + 1);
     render();
-    if (revealed >= page.text.length) {
+    if (revealed >= page.chars.length) {
       typing = false;
       return;
     }
@@ -140,8 +152,8 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
       render();
       return;
     }
-    revealed = instant ? page.text.length : 0;
-    typing = !instant && page.text.length > 0;
+    revealed = instant ? page.chars.length : 0;
+    typing = !instant && page.chars.length > 0;
     render();
     if (typing) {
       scheduleTick();
@@ -153,7 +165,7 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
     if (page === undefined) {
       return;
     }
-    if (revealed < page.text.length) {
+    if (revealed < page.chars.length) {
       completeCurrent();
       return;
     }
@@ -162,11 +174,11 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
       startPage();
       const nextPage = currentPage();
       if (nextPage !== undefined) {
-        options.onAdvance?.(nextPage);
+        options.onAdvance?.(toPlainPage(nextPage));
       }
       return;
     }
-    options.onAdvance?.(page);
+    options.onAdvance?.(toPlainPage(page));
   }
 
   function onClick(): void {
@@ -188,7 +200,8 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
       clearAutoTimer();
       rawText = text;
       plain = false;
-      pages = text.length === 0 ? [] : paginate(text, { maxChars, maxLines: options.maxLines });
+      pages =
+        text.length === 0 ? [] : paginateRichText(text, { maxChars, maxLines: options.maxLines });
       pageIndex = 0;
       nameElement.textContent = speaker ?? '';
       startPage();
@@ -220,10 +233,10 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
       if (page === undefined) {
         return;
       }
-      revealed = page.text.length;
+      revealed = page.chars.length;
       typing = false;
       render();
-      options.onAdvance?.(page);
+      options.onAdvance?.(toPlainPage(page));
     },
     autoPlay(ms) {
       if (disposed || plain) {
@@ -240,14 +253,14 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
           pager.stop();
           return;
         }
-        if (revealed < page.text.length) {
+        if (revealed < page.chars.length) {
           completeCurrent();
         } else if (pageIndex < pages.length - 1) {
           pageIndex += 1;
           startPage();
           const nextPage = currentPage();
           if (nextPage !== undefined) {
-            options.onAdvance?.(nextPage);
+            options.onAdvance?.(toPlainPage(nextPage));
           }
         } else {
           clearAutoTimer();
@@ -277,13 +290,13 @@ export function createDialoguePager(options: DialoguePagerOptions): DialoguePage
       if (page === undefined) {
         return;
       }
-      revealed = page.text.length;
+      revealed = page.chars.length;
       render();
-      options.onAdvance?.(page);
+      options.onAdvance?.(toPlainPage(page));
     },
     getState() {
       const page = currentPage();
-      const total = page === undefined ? 0 : page.text.length;
+      const total = page === undefined ? 0 : page.chars.length;
       const done =
         plain || (pages.length > 0 && pageIndex === pages.length - 1 && revealed >= total);
       return {

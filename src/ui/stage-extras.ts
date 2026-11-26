@@ -13,7 +13,7 @@ import type { StageOp } from '../core/ir/schema';
 import type { AssetLoader } from './asset-loader';
 import { createTimerClock, type TimerClock } from './internal/clock';
 import { prefersReducedMotion } from './internal/motion';
-import { renderSafeRichText } from './overlay-text';
+import { renderRichText } from './rich-text-dom';
 import { portraitLogicalId, resolvePortraitRenderPlan } from './stage-layout';
 
 export interface StageExtrasLayer {
@@ -65,6 +65,85 @@ export interface StageExtrasLayer {
 
 const EASE_OUT_QUAD = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
 const MAX_BLUR_PX = 14;
+const STORY_WIDTH = 1280;
+const STORY_HEIGHT = 720;
+
+interface LargeBgGeometry {
+  readonly layout: 'large' | 'vertical' | 'grid';
+  readonly pivotX: number;
+  readonly pivotY: number;
+  readonly initOffsetX: number;
+  readonly initOffsetY: number;
+}
+
+/**
+ * 对齐 PC 2.7.71 `LargeBackgroundPanel`（`_ExecuteVerticalBG` / `_ExecuteImage` / `_ExecuteGridBG`）
+ * 与 PRTS `SceneGeometry.ts` 的真实 `POSITION_INIT_FUNCTION` 偏移公式。
+ */
+function computeLargeBgInitOffset(
+  layout: 'large' | 'vertical' | 'grid',
+  solidWidths: readonly number[],
+  solidHeights: readonly number[],
+  mode: 'default' | 'center' | 'upperleft' | 'lowercenter',
+): { x: number; y: number } {
+  if (mode === 'center') {
+    return { x: 0, y: 0 };
+  }
+  const w0 = solidWidths[0] ?? STORY_WIDTH;
+  const w1 = solidWidths[1] ?? 0;
+  const h0 = solidHeights[0] ?? STORY_HEIGHT;
+  const h1 = solidHeights[1] ?? 0;
+
+  if (layout === 'vertical') {
+    const heightSum = h0 + h1;
+    if (mode === 'upperleft') {
+      return { x: (w0 - STORY_WIDTH) / 2, y: (STORY_HEIGHT - heightSum) / 2 };
+    }
+    if (mode === 'lowercenter') {
+      return { x: 0, y: (heightSum - STORY_HEIGHT) / 2 };
+    }
+    return { x: 0, y: -h1 / 2 };
+  }
+
+  if (layout === 'grid') {
+    const totalHeight = h0 + h1;
+    if (mode === 'upperleft') {
+      return { x: (w0 + w1 - STORY_WIDTH) / 2, y: (STORY_HEIGHT - totalHeight) / 2 };
+    }
+    if (mode === 'lowercenter') {
+      return { x: 0, y: (totalHeight - STORY_HEIGHT) / 2 };
+    }
+    return { x: w1 / 2, y: -h1 / 2 };
+  }
+
+  // `large`（横向单行）
+  if (mode === 'upperleft') {
+    const widthSum = solidWidths.reduce((sum, w) => sum + w, 0);
+    return { x: (widthSum - STORY_WIDTH) / 2, y: (STORY_HEIGHT - h0) / 2 };
+  }
+  if (mode === 'lowercenter') {
+    return { x: 0, y: (h0 - STORY_HEIGHT) / 2 };
+  }
+  return { x: w1 / 2, y: 0 };
+}
+
+function resolveLargeBgEase(ease?: string): string {
+  const token = ease?.trim().toLowerCase();
+  switch (token) {
+    case 'outquad':
+      return 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+    case 'inquad':
+      return 'cubic-bezier(0.55, 0.085, 0.68, 0.53)';
+    case 'inoutquad':
+      return 'cubic-bezier(0.455, 0.03, 0.515, 0.955)';
+    case 'outcubic':
+      return 'cubic-bezier(0.215, 0.61, 0.355, 1)';
+    case 'inoutcubic':
+      return 'cubic-bezier(0.645, 0.045, 0.355, 1)';
+    default:
+      return 'linear';
+  }
+}
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
@@ -110,9 +189,24 @@ export function createStageExtrasLayer(options: {
     cg: 0,
     cgitem: 0,
   };
-  let largeBgPos = { x: 0, y: 0 };
+  let largeBgPos = { x: 0, y: 0, xScale: 1, yScale: 1 };
+  let largeBgGeom: LargeBgGeometry = {
+    layout: 'large',
+    pivotX: STORY_WIDTH / 2,
+    pivotY: STORY_HEIGHT / 2,
+    initOffsetX: 0,
+    initOffsetY: 0,
+  };
   const timers = new Set<unknown>();
   let disposed = false;
+
+  function formatLargeBgTransform(pos: typeof largeBgPos): string {
+    const left = STORY_WIDTH / 2 + largeBgGeom.initOffsetX + pos.x - largeBgGeom.pivotX;
+    const top = STORY_HEIGHT / 2 - largeBgGeom.initOffsetY - pos.y - largeBgGeom.pivotY;
+    const scalePart =
+      pos.xScale === 1 && pos.yScale === 1 ? '' : ` scale(${pos.xScale}, ${pos.yScale})`;
+    return `translate3d(${left}px, ${top}px, 0)${scalePart}`;
+  }
 
   function delay(ms: number): Promise<void> {
     if (ms <= 0) {
@@ -175,23 +269,128 @@ export function createStageExtrasLayer(options: {
       if (op.images.length === 0) {
         largeBgStrip.replaceChildren();
         largeBgEl.hidden = true;
+        largeBgEl.removeAttribute('data-layout');
         return;
       }
+      const layout = op.layout ?? 'large';
+      const solidWidths =
+        op.solidWidths !== undefined && op.solidWidths.length > 0
+          ? op.solidWidths
+          : layout === 'vertical'
+            ? [STORY_WIDTH]
+            : layout === 'grid'
+              ? [STORY_WIDTH / 2, STORY_WIDTH / 2]
+              : op.images.map(() => STORY_WIDTH);
+      const solidHeights =
+        op.solidHeights !== undefined && op.solidHeights.length > 0
+          ? op.solidHeights
+          : layout === 'large'
+            ? [STORY_HEIGHT]
+            : op.images.map(() => STORY_HEIGHT);
+
       largeBgStrip.replaceChildren();
-      for (const id of op.images) {
+      let pivotX = STORY_WIDTH / 2;
+      let pivotY = STORY_HEIGHT / 2;
+
+      const makeTile = (
+        id: string,
+        left: number,
+        top: number,
+        width: number,
+        height: number,
+      ): void => {
         const url = loader.resolveUrl(id, 'background');
         if (url === null) {
-          continue;
+          return;
         }
         const tile = doc.createElement('div');
         tile.className = 'ark-sp-large-bg-tile';
+        tile.dataset.tileId = id;
+        tile.style.left = `${left}px`;
+        tile.style.top = `${top}px`;
+        tile.style.width = `${width}px`;
+        tile.style.height = `${height}px`;
         tile.style.backgroundImage = `url("${url.replace(/\\/gu, '\\\\').replace(/"/gu, '\\"')}")`;
         largeBgStrip.appendChild(tile);
+      };
+
+      if (layout === 'vertical') {
+        const tileW = solidWidths[0] ?? STORY_WIDTH;
+        let offsetY = 0;
+        for (let i = 0; i < op.images.length; i += 1) {
+          const id = op.images[i];
+          if (id === undefined) {
+            continue;
+          }
+          const tileH = solidHeights[i] ?? solidHeights[0] ?? STORY_HEIGHT;
+          makeTile(id, 0, offsetY, tileW, tileH);
+          offsetY += tileH;
+        }
+        // 对齐客户端 `_ExecuteVerticalBG`：pivot 始终取前两块高度之和的一半。
+        const h0 = solidHeights[0] ?? STORY_HEIGHT;
+        const h1 = solidHeights[1] ?? 0;
+        pivotX = tileW / 2;
+        pivotY = (h0 + h1) / 2;
+      } else if (layout === 'grid') {
+        let offsetY = 0;
+        let maxRowWidth = 0;
+        for (let i = 0; i < op.images.length; i += 2) {
+          const rowIndex = Math.floor(i / 2);
+          const rowH = solidHeights[rowIndex] ?? solidHeights[0] ?? STORY_HEIGHT;
+          let offsetX = 0;
+          for (let col = 0; col < 2 && i + col < op.images.length; col += 1) {
+            const id = op.images[i + col];
+            if (id === undefined) {
+              continue;
+            }
+            const colW = solidWidths[col] ?? solidWidths[0] ?? STORY_WIDTH / 2;
+            makeTile(id, offsetX, offsetY, colW, rowH);
+            offsetX += colW;
+          }
+          maxRowWidth = Math.max(maxRowWidth, offsetX);
+          offsetY += rowH;
+        }
+        pivotX = maxRowWidth / 2;
+        pivotY = offsetY / 2;
+      } else {
+        const tileH = solidHeights[0] ?? STORY_HEIGHT;
+        let offsetX = 0;
+        for (let i = 0; i < op.images.length; i += 1) {
+          const id = op.images[i];
+          if (id === undefined) {
+            continue;
+          }
+          const tileW = solidWidths[i] ?? solidWidths[0] ?? STORY_WIDTH;
+          makeTile(id, offsetX, 0, tileW, tileH);
+          offsetX += tileW;
+        }
+        const w0 = solidWidths[0] ?? STORY_WIDTH;
+        const w1 = solidWidths[1] ?? 0;
+        pivotX = (w0 + w1) / 2;
+        pivotY = tileH / 2;
       }
-      largeBgPos = { x: op.x ?? 0, y: op.y ?? 0 };
+
+      const initMode = op.initPosMode ?? 'default';
+      const initOffset = computeLargeBgInitOffset(layout, solidWidths, solidHeights, initMode);
+      largeBgGeom = {
+        layout,
+        pivotX,
+        pivotY,
+        initOffsetX: initOffset.x,
+        initOffsetY: initOffset.y,
+      };
+      largeBgPos = {
+        x: op.x ?? 0,
+        y: op.y ?? 0,
+        xScale: op.xScale ?? 1,
+        yScale: op.yScale ?? 1,
+      };
+      largeBgEl.dataset.layout = layout;
+      largeBgStrip.style.transformOrigin = `${pivotX}px ${pivotY}px`;
       largeBgStrip.style.transition = 'none';
-      largeBgStrip.style.transform = `translate3d(${largeBgPos.x}px, ${-largeBgPos.y}px, 0)`;
+      largeBgStrip.style.transform = formatLargeBgTransform(largeBgPos);
       largeBgEl.hidden = false;
+
       const ms = instant || reduced ? 0 : Math.max(0, op.fadeMs);
       if (ms > 0) {
         largeBgEl.style.transition = 'none';
@@ -211,24 +410,32 @@ export function createStageExtrasLayer(options: {
       if (disposed) {
         return;
       }
-      const fromX = op.xFrom ?? largeBgPos.x;
-      const fromY = op.yFrom ?? largeBgPos.y;
-      const toX = op.xTo ?? fromX;
-      const toY = op.yTo ?? fromY;
-      largeBgPos = { x: toX, y: toY };
+      const from = {
+        x: op.xFrom ?? largeBgPos.x,
+        y: op.yFrom ?? largeBgPos.y,
+        xScale: op.xScaleFrom ?? largeBgPos.xScale,
+        yScale: op.yScaleFrom ?? largeBgPos.yScale,
+      };
+      const to = {
+        x: op.xTo ?? from.x,
+        y: op.yTo ?? from.y,
+        xScale: op.xScaleTo ?? from.xScale,
+        yScale: op.yScaleTo ?? from.yScale,
+      };
+      largeBgPos = to;
       const ms = instant || reduced ? 0 : Math.max(0, op.durationMs);
       if (ms > 0) {
         largeBgStrip.style.transition = 'none';
-        largeBgStrip.style.transform = `translate3d(${fromX}px, ${-fromY}px, 0)`;
+        largeBgStrip.style.transform = formatLargeBgTransform(from);
         void largeBgStrip.offsetWidth;
-        largeBgStrip.style.transition = `transform ${ms}ms linear`;
-        largeBgStrip.style.transform = `translate3d(${toX}px, ${-toY}px, 0)`;
+        largeBgStrip.style.transition = `transform ${ms}ms ${resolveLargeBgEase(op.ease)}`;
+        largeBgStrip.style.transform = formatLargeBgTransform(to);
         if (op.block === true) {
           await delay(ms);
         }
       } else {
         largeBgStrip.style.transition = 'none';
-        largeBgStrip.style.transform = `translate3d(${toX}px, ${-toY}px, 0)`;
+        largeBgStrip.style.transform = formatLargeBgTransform(to);
       }
     },
     async applyCgItem(op, warnings, instant = false) {
@@ -406,7 +613,7 @@ export function createStageExtrasLayer(options: {
       const top = Math.max(76, Math.min(560, 360 - (op.y ?? -180)));
       node.style.left = `${left}px`;
       node.style.top = `${top}px`;
-      renderSafeRichText(doc, node, op.text);
+      renderRichText(doc, node, op.text);
     },
     async applyFocusout(op, targets, instant = false) {
       if (disposed) {
@@ -439,7 +646,8 @@ export function createStageExtrasLayer(options: {
     reset(targets) {
       largeBgStrip.replaceChildren();
       largeBgEl.hidden = true;
-      largeBgPos = { x: 0, y: 0 };
+      largeBgEl.removeAttribute('data-layout');
+      largeBgPos = { x: 0, y: 0, xScale: 1, yScale: 1 };
       cgItemsEl.replaceChildren();
       for (const n of cutinMap.values()) {
         n.remove();

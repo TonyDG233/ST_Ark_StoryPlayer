@@ -1,0 +1,223 @@
+/**
+ * 正式 Catalog 资源解析适配器（发版侧只读，无宿主写入副作用）：
+ * - 优先走可选 `localOverride`（如本地代理或用户自备镜像包）；
+ * - 缺失时按 `data/generated/*_catalog.json` 的条目 `online` 与 `onlineRules` 模板自动回退 PRTS Wiki 线上资源；
+ * - 未注册条目按 PRTS 官方标准静态路由兜底，确保新章素材开箱可播。
+ */
+
+import type {
+  BackgroundCatalogFile,
+  BgmCatalogFile,
+  CgCatalogFile,
+  PortraitLayoutsFile,
+  SfxCatalogFile,
+} from '../core/data/catalogs';
+import type { AssetKind, AssetResolver } from '../ui/asset-loader';
+
+export interface CatalogAssetResolverSources {
+  readonly backgrounds?: BackgroundCatalogFile;
+  readonly cgs?: CgCatalogFile;
+  readonly bgm?: BgmCatalogFile;
+  readonly sfx?: SfxCatalogFile;
+  readonly portraitLayouts?: PortraitLayoutsFile;
+  readonly storyVariables?: Readonly<Record<string, string>>;
+  readonly localOverride?: AssetResolver;
+  /** 是否允许未在 catalog 中命中的 ID 按默认 PRTS 模板拼接兜底 URL（默认 true）。 */
+  readonly allowPrtsTemplateFallback?: boolean;
+}
+
+const DEFAULT_PRTS_ORIGIN = 'https://torappu.prts.wiki/assets';
+
+function lookupCI<T>(record: Readonly<Record<string, T>> | undefined, key: string): T | undefined {
+  if (record === undefined) {
+    return undefined;
+  }
+  if (Object.hasOwn(record, key)) {
+    return record[key];
+  }
+  const lower = key.toLowerCase();
+  for (const [k, v] of Object.entries(record)) {
+    if (k.toLowerCase() === lower) {
+      return v;
+    }
+  }
+  return undefined;
+}
+
+function encodePathSegments(raw: string): string {
+  return raw
+    .split('/')
+    .map((part) => encodeURIComponent(part))
+    .join('/');
+}
+
+function resolveTemplate(template: string, params: Readonly<Record<string, string>>): string {
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/gu, (_full, key: string) => {
+    const val = params[key];
+    return val === undefined ? '' : encodePathSegments(val);
+  });
+}
+
+function resolveAudioFromVariable(expanded: string, ruleTemplate?: string): string {
+  const normalized = expanded.trim().replace(/\\/gu, '/').toLowerCase();
+  const stripped = normalized.replace(/^sound_beta_2\//u, '');
+  if (ruleTemplate?.includes('{resource}')) {
+    return resolveTemplate(ruleTemplate, { resource: stripped });
+  }
+  return `${DEFAULT_PRTS_ORIGIN}/audio/${encodePathSegments(stripped)}.mp3`;
+}
+
+/** 创建支持「本地优先 → Catalog online/onlineRules → PRTS 标准路由」的只读资源解析器。 */
+export function createCatalogAssetResolver(sources: CatalogAssetResolverSources): AssetResolver {
+  const allowFallback = sources.allowPrtsTemplateFallback ?? true;
+
+  function resolveOnline(logicalId: string, kind: AssetKind): string | null {
+    const trimmed = logicalId.trim();
+    if (trimmed.length === 0) {
+      return null;
+    }
+    if (/^https?:\/\//iu.test(trimmed)) {
+      return trimmed;
+    }
+
+    if (kind === 'background') {
+      const entry = lookupCI(sources.backgrounds?.backgrounds, trimmed);
+      if (typeof entry?.online === 'string' && entry.online.length > 0) {
+        return entry.online;
+      }
+      if (!allowFallback) {
+        return null;
+      }
+      const tpl =
+        sources.backgrounds?.onlineRules?.template ??
+        `${DEFAULT_PRTS_ORIGIN}/avg/background/{id}.png`;
+      return resolveTemplate(tpl, { id: trimmed.toLowerCase() });
+    }
+
+    if (kind === 'cg') {
+      const entry = lookupCI(sources.cgs?.cgs, trimmed);
+      if (typeof entry?.online === 'string' && entry.online.length > 0) {
+        return entry.online;
+      }
+      if (!allowFallback) {
+        return null;
+      }
+      const tpl =
+        sources.cgs?.onlineRules?.template ?? `${DEFAULT_PRTS_ORIGIN}/avg/images/{id}.png`;
+      return resolveTemplate(tpl, { id: trimmed.toLowerCase() });
+    }
+
+    if (kind === 'item') {
+      if (!allowFallback) {
+        return null;
+      }
+      return `${DEFAULT_PRTS_ORIGIN}/avg/items/${encodePathSegments(trimmed.toLowerCase())}.png`;
+    }
+
+    if (kind === 'portrait') {
+      const slash = trimmed.indexOf('/');
+      if (slash <= 0 || slash === trimmed.length - 1) {
+        return null;
+      }
+      const packId = trimmed.slice(0, slash);
+      const spriteName = trimmed.slice(slash + 1);
+      const pack = lookupCI(sources.portraitLayouts?.portraits, packId);
+      const sprite = pack?.sprites.find(
+        (item) => item.name.toLowerCase() === spriteName.toLowerCase(),
+      );
+      const onlinePack = pack?.onlineBase ?? packId.toLowerCase();
+      const onlineName = sprite?.onlineName ?? spriteName.toLowerCase();
+      if (!allowFallback && pack === undefined) {
+        return null;
+      }
+      const tpl =
+        sources.portraitLayouts?.onlineRules?.portraitTemplate ??
+        `${DEFAULT_PRTS_ORIGIN}/avg/characters/{pack}/{name}.png`;
+      return resolveTemplate(tpl, { pack: onlinePack, name: onlineName });
+    }
+
+    if (kind === 'avatar') {
+      const cleaned = trimmed.replace(/^\$/u, '');
+      const expanded = lookupCI(sources.storyVariables, cleaned) ?? cleaned;
+      if (!allowFallback) {
+        return null;
+      }
+      return `${DEFAULT_PRTS_ORIGIN}/avg/avatars/${encodePathSegments(expanded.toLowerCase())}.png`;
+    }
+
+    if (kind === 'bgm') {
+      const cleaned = trimmed.replace(/^\$/u, '');
+      const expanded = lookupCI(sources.storyVariables, cleaned);
+      const roleHint: 'intro' | 'loop' | null =
+        /_intro$/iu.test(cleaned) || (expanded !== undefined && /_intro$/iu.test(expanded))
+          ? 'intro'
+          : /_loop$/iu.test(cleaned) || (expanded !== undefined && /_loop$/iu.test(expanded))
+            ? 'loop'
+            : null;
+      const baseStem = (expanded ?? cleaned)
+        .replace(/\\/gu, '/')
+        .split('/')
+        .pop()
+        ?.replace(/_(intro|loop)$/iu, '');
+      const candidates = [
+        cleaned,
+        cleaned.replace(/_(intro|loop)$/iu, ''),
+        ...(baseStem === undefined
+          ? []
+          : [baseStem, baseStem.replace(/^m_(?:dia|avg|bat|sys)_/iu, '')]),
+      ];
+      for (const cand of candidates) {
+        const entry = lookupCI(sources.bgm?.bgm, cand);
+        if (entry?.online !== undefined && entry.online !== null) {
+          const url =
+            roleHint === 'intro'
+              ? (entry.online.intro ?? entry.online.single ?? entry.online.loop)
+              : roleHint === 'loop'
+                ? (entry.online.loop ?? entry.online.single ?? entry.online.intro)
+                : (entry.online.loop ?? entry.online.single ?? entry.online.intro);
+          if (typeof url === 'string' && url.length > 0) {
+            return url;
+          }
+        }
+      }
+      if (expanded !== undefined) {
+        return resolveAudioFromVariable(expanded, sources.bgm?.onlineRules?.bgm);
+      }
+      return null;
+    }
+
+    if (kind === 'sfx') {
+      const cleaned = trimmed.replace(/^\$/u, '');
+      const expanded = lookupCI(sources.storyVariables, cleaned);
+      const baseStem = (expanded ?? cleaned).replace(/\\/gu, '/').split('/').pop();
+      const candidates = [cleaned, ...(baseStem === undefined ? [] : [baseStem])];
+      for (const cand of candidates) {
+        const entry = lookupCI(sources.sfx?.sfx, cand);
+        if (entry?.online !== undefined && entry.online !== null) {
+          const url = entry.online.single ?? entry.online.loop ?? entry.online.intro;
+          if (typeof url === 'string' && url.length > 0) {
+            return url;
+          }
+        }
+      }
+      if (expanded !== undefined) {
+        return resolveAudioFromVariable(expanded, sources.sfx?.onlineRules?.sfx);
+      }
+      return null;
+    }
+
+    return null;
+  }
+
+  return {
+    resolve(logicalId, kind) {
+      if (sources.localOverride !== undefined) {
+        const localUrl = sources.localOverride.resolve(logicalId, kind);
+        if (localUrl !== null) {
+          return localUrl;
+        }
+      }
+      return resolveOnline(logicalId, kind);
+    },
+  };
+}

@@ -8,23 +8,28 @@
  */
 
 import { spawn } from 'node:child_process';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compositeRgbAndAlphaPng } from './png-alpha.mjs';
+import { SHOWCASE_MAP, SHOWCASE_SCENES } from './showcase-presets.mjs';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLAYGROUND_DIR = path.join(ROOT_DIR, 'scripts', 'playground');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const GENERATED_DIR = path.join(ROOT_DIR, 'data', 'generated');
 const REF_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
+const ONLINE_CACHE_ROOT = path.join(ROOT_DIR, 'reference', 'online_cache');
 const CHARACTERS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'characters');
 const ITEMS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'items');
 const STORIES_ROOT = path.join(REF_ROOT, '1_stories');
 const STORY_VARIABLES_PATH = path.join(REF_ROOT, '2_mappings', 'story_variables.json');
 const LOCAL_FONT_ROOT = path.join(ROOT_DIR, 'reference', 'fonts');
 const UI_FONT_ROOT = path.join(REF_ROOT, '3_ui_and_specs', 'fonts');
+const PRTS_ORIGIN = 'https://torappu.prts.wiki/assets';
+const ONLINE_FETCH_TIMEOUT_MS = 8_000;
 
 const DEFAULT_PORT = 4173;
 const DEFAULT_HOST = '127.0.0.1';
@@ -242,8 +247,117 @@ async function serveUnderPrefix(response, pathname, prefix, root) {
 const catalogCache = new Map();
 const dirFileCache = new Map();
 const alphaLru = new Map();
+const inflightOnlineFetches = new Map();
 let characterDirsMap = null;
 let storiesIndexCache = null;
+
+function encodePathSegments(raw) {
+  return raw
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+}
+
+function renderTemplate(template, params) {
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/gu, (_m, key) => {
+    const val = params[key];
+    return val === undefined ? '' : encodePathSegments(String(val));
+  });
+}
+
+function buildOnlineCachePath(kind, remoteUrl) {
+  let ext = '.bin';
+  try {
+    const pathname = new URL(remoteUrl).pathname;
+    const candidate = path.extname(pathname).toLowerCase();
+    if (candidate.length > 0 && candidate.length <= 6) {
+      ext = candidate;
+    }
+  } catch {
+    // 忽略非法 URL 扩展名
+  }
+  const stem = remoteUrl
+    .replace(/^https?:\/\//iu, '')
+    .replace(/[^a-zA-Z0-9._-]+/gu, '_')
+    .slice(-64);
+  const hash = createHash('sha1').update(remoteUrl).digest('hex').slice(0, 12);
+  const fileName = stem.endsWith(ext) ? `${hash}_${stem}` : `${hash}_${stem}${ext}`;
+  return path.join(ONLINE_CACHE_ROOT, kind, fileName);
+}
+
+/**
+ * 本地缺失素材按需回退 PRTS Wiki 并缓存到 gitignored 的 `reference/online_cache/`，
+ * 以同源响应返回浏览器（彻底避免 WebAudio 跨域限制，且支持二次复用）。
+ */
+async function serveFromPrtsOnline(response, kind, remoteUrl, extraHeaders = {}) {
+  if (typeof remoteUrl !== 'string' || !/^https?:\/\//iu.test(remoteUrl)) {
+    return false;
+  }
+  const cachePath = buildOnlineCachePath(kind, remoteUrl);
+  const contentType =
+    CONTENT_TYPES.get(path.extname(cachePath).toLowerCase()) ??
+    (kind === 'bgm' || kind === 'sfx' ? 'audio/mpeg' : 'image/png');
+
+  if (await isFile(cachePath)) {
+    const cached = await readFile(cachePath);
+    send(response, 200, contentType, cached, {
+      'X-Ark-Asset-Source': 'online-cache',
+      'X-Ark-Online-Url': remoteUrl,
+      ...extraHeaders,
+    });
+    return true;
+  }
+
+  let pending = inflightOnlineFetches.get(remoteUrl);
+  if (pending === undefined) {
+    pending = (async () => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ONLINE_FETCH_TIMEOUT_MS);
+      try {
+        const res = await fetch(remoteUrl, {
+          signal: ctrl.signal,
+          headers: { 'User-Agent': 'ST-Ark-StoryPlayer-LocalPreview/0.1' },
+        });
+        if (!res.ok) {
+          return null;
+        }
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.length === 0) {
+          return null;
+        }
+        await mkdir(path.dirname(cachePath), { recursive: true });
+        const tmpPath = `${cachePath}.${process.pid}.${Date.now()}.tmp`;
+        await writeFile(tmpPath, buf);
+        try {
+          await rename(tmpPath, cachePath);
+        } catch {
+          // 并发落盘时目标已存在忽略
+        }
+        return {
+          buffer: buf,
+          contentType: res.headers.get('content-type') || contentType,
+        };
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+        inflightOnlineFetches.delete(remoteUrl);
+      }
+    })();
+    inflightOnlineFetches.set(remoteUrl, pending);
+  }
+
+  const fetched = await pending;
+  if (fetched === null) {
+    return false;
+  }
+  send(response, 200, fetched.contentType, fetched.buffer, {
+    'X-Ark-Asset-Source': 'prts-online',
+    'X-Ark-Online-Url': remoteUrl,
+    ...extraHeaders,
+  });
+  return true;
+}
 
 async function readGeneratedCatalog(fileName) {
   if (catalogCache.has(fileName)) {
@@ -376,16 +490,42 @@ async function resolvePackDir(packId) {
   return dirs.get(packId.toLowerCase()) ?? null;
 }
 
+async function resolvePortraitOnlineUrl(packId, spriteName) {
+  try {
+    const layouts = await readGeneratedCatalog('portrait_layouts.json');
+    const packHit = lookupCaseInsensitive(layouts.portraits, packId);
+    const tpl =
+      layouts.onlineRules?.portraitTemplate ?? `${PRTS_ORIGIN}/avg/characters/{pack}/{name}.png`;
+    if (packHit !== null) {
+      const lowerSprite = spriteName.toLowerCase();
+      const spriteEntry = Array.isArray(packHit.value?.sprites)
+        ? packHit.value.sprites.find(
+            (item) => typeof item?.name === 'string' && item.name.toLowerCase() === lowerSprite,
+          )
+        : null;
+      const onlinePack = packHit.value?.onlineBase ?? packId.toLowerCase();
+      const onlineName = spriteEntry?.onlineName ?? spriteName.toLowerCase();
+      return renderTemplate(tpl, { pack: onlinePack, name: onlineName });
+    }
+    return renderTemplate(tpl, { pack: packId.toLowerCase(), name: spriteName.toLowerCase() });
+  } catch {
+    return `${PRTS_ORIGIN}/avg/characters/${encodePathSegments(packId.toLowerCase())}/${encodeURIComponent(spriteName.toLowerCase())}.png`;
+  }
+}
+
 async function handlePortraitAsset(response, packId, spriteName) {
   const packDir = await resolvePackDir(packId);
-  if (packDir === null) {
-    sendJson(response, 404, { error: `本地立绘包不存在：${packId}` });
-    return;
-  }
-  const filesMap = await listDirFilesMap(packDir);
-  const basePath = findPngInDir(filesMap, spriteName);
+  const filesMap = packDir === null ? null : await listDirFilesMap(packDir);
+  const basePath = filesMap === null ? null : findPngInDir(filesMap, spriteName);
   if (basePath === null) {
-    sendJson(response, 404, { error: `立绘贴图不存在：${packId}/${spriteName}` });
+    const onlineUrl = await resolvePortraitOnlineUrl(packId, spriteName);
+    if (await serveFromPrtsOnline(response, 'portrait', onlineUrl)) {
+      return;
+    }
+    sendJson(response, 404, {
+      error: `立绘贴图不存在：${packId}/${spriteName}`,
+      online: onlineUrl,
+    });
     return;
   }
 
@@ -441,26 +581,48 @@ async function handlePortraitAsset(response, packId, spriteName) {
 async function handleCatalogFileAsset(response, catalogFile, rootField, id) {
   const doc = await readGeneratedCatalog(catalogFile);
   const hit = lookupCaseInsensitive(doc[rootField], id);
-  if (hit === null) {
-    sendJson(response, 404, { error: `${catalogFile} 未命中：${id}` });
-    return;
-  }
-  const entry = hit.value;
+  const entry = hit?.value ?? null;
   const relPath = typeof entry?.path === 'string' ? entry.path : null;
-  if (relPath === null) {
-    sendJson(response, 404, {
-      error: `资源无本地文件（availability=${entry?.availability ?? 'unknown'}）`,
-      online: entry?.online ?? null,
-    });
+  if (relPath !== null) {
+    const abs = path.resolve(REF_ROOT, relPath);
+    if (isInside(abs, REF_ROOT) && (await isFile(abs))) {
+      const type = CONTENT_TYPES.get(path.extname(abs).toLowerCase()) ?? 'application/octet-stream';
+      send(response, 200, type, await readFile(abs), { 'X-Ark-Asset-Source': 'local' });
+      return;
+    }
+  }
+
+  // 本地缺失时按 catalog 条目 online 或 onlineRules 模板自动回退 PRTS Wiki 并缓存。
+  const kind = rootField === 'cgs' ? 'cg' : 'background';
+  let onlineUrl =
+    typeof entry?.online === 'string' && entry.online.length > 0 ? entry.online : null;
+  if (onlineUrl === null) {
+    const template =
+      doc.onlineRules?.template ??
+      (kind === 'cg'
+        ? `${PRTS_ORIGIN}/avg/images/{id}.png`
+        : `${PRTS_ORIGIN}/avg/background/{id}.png`);
+    onlineUrl = renderTemplate(template, { id: id.trim().toLowerCase() });
+  }
+  if (await serveFromPrtsOnline(response, kind, onlineUrl)) {
     return;
   }
-  const abs = path.resolve(REF_ROOT, relPath);
-  if (!isInside(abs, REF_ROOT) || !(await isFile(abs))) {
-    sendJson(response, 404, { error: `本地文件缺失：${relPath}` });
-    return;
+  sendJson(response, 404, {
+    error: `资源本地与 PRTS 线上均不可用：${id}`,
+    online: onlineUrl,
+  });
+}
+
+function buildPrtsAudioUrlFromExpanded(expanded, template) {
+  if (typeof expanded !== 'string' || expanded.trim().length === 0) {
+    return null;
   }
-  const type = CONTENT_TYPES.get(path.extname(abs).toLowerCase()) ?? 'application/octet-stream';
-  send(response, 200, type, await readFile(abs));
+  const normalized = expanded.trim().replace(/\\/gu, '/').toLowerCase();
+  const resource = normalized.replace(/^sound_beta_2\//u, '');
+  if (typeof template === 'string' && template.includes('{resource}')) {
+    return renderTemplate(template, { resource });
+  }
+  return `${PRTS_ORIGIN}/audio/${encodePathSegments(resource)}.mp3`;
 }
 
 async function handleBgmAsset(response, rawKey) {
@@ -483,11 +645,7 @@ async function handleBgmAsset(response, rawKey) {
       break;
     }
   }
-  if (hit === null) {
-    sendJson(response, 404, { error: `bgm_catalog 未命中：${rawKey}` });
-    return;
-  }
-  const entry = hit.value;
+  const entry = hit?.value ?? null;
   let relPath = typeof entry?.path === 'string' ? entry.path : null;
   if (Array.isArray(entry?.variants) && entry.variants.length > 0) {
     const matchedVariant =
@@ -498,20 +656,44 @@ async function handleBgmAsset(response, rawKey) {
       relPath = matchedVariant.path;
     }
   }
-  if (relPath === null) {
-    sendJson(response, 404, {
-      error: `BGM 无本地文件（availability=${entry?.availability ?? 'unknown'}）`,
-      online: entry?.online ?? null,
-    });
+  if (relPath !== null) {
+    const abs = path.resolve(REF_ROOT, relPath);
+    if (isInside(abs, REF_ROOT) && (await isFile(abs))) {
+      const type = CONTENT_TYPES.get(path.extname(abs).toLowerCase()) ?? 'audio/wav';
+      send(response, 200, type, await readFile(abs), {
+        'X-Ark-Audio-Resolved': hit.key,
+        'X-Ark-Asset-Source': 'local',
+      });
+      return;
+    }
+  }
+
+  // 本地无 BGM 文件 → 依据 catalog online 或 story_variables + onlineRules 线上回退 PRTS Wiki。
+  let onlineUrl = null;
+  if (entry?.online && typeof entry.online === 'object') {
+    onlineUrl =
+      roleHint === 'intro'
+        ? (entry.online.intro ?? entry.online.single ?? entry.online.loop ?? null)
+        : roleHint === 'loop'
+          ? (entry.online.loop ?? entry.online.single ?? entry.online.intro ?? null)
+          : (entry.online.loop ?? entry.online.single ?? entry.online.intro ?? null);
+  }
+  if (onlineUrl === null) {
+    onlineUrl = buildPrtsAudioUrlFromExpanded(expanded, doc.onlineRules?.bgm);
+  }
+  if (
+    onlineUrl !== null &&
+    (await serveFromPrtsOnline(response, 'bgm', onlineUrl, {
+      'X-Ark-Audio-Resolved': hit?.key ?? cleaned,
+    }))
+  ) {
     return;
   }
-  const abs = path.resolve(REF_ROOT, relPath);
-  if (!isInside(abs, REF_ROOT) || !(await isFile(abs))) {
-    sendJson(response, 404, { error: `本地 BGM 文件缺失：${relPath}` });
-    return;
-  }
-  const type = CONTENT_TYPES.get(path.extname(abs).toLowerCase()) ?? 'audio/wav';
-  send(response, 200, type, await readFile(abs), { 'X-Ark-Audio-Resolved': hit.key });
+
+  sendJson(response, 404, {
+    error: `BGM 本地与线上均不可用：${rawKey}`,
+    online: onlineUrl,
+  });
 }
 
 let storyVariablesCache = null;
@@ -584,22 +766,45 @@ async function handleSfxAsset(response, rawKey) {
       }
     }
   }
-  if (hit === null) {
-    sendJson(response, 404, { error: `sfx_catalog 未命中：${rawKey}` });
+  const relPath = typeof hit?.value?.path === 'string' ? hit.value.path : null;
+  if (relPath !== null) {
+    const abs = path.resolve(REF_ROOT, relPath);
+    if (isInside(abs, REF_ROOT) && (await isFile(abs))) {
+      const type = CONTENT_TYPES.get(path.extname(abs).toLowerCase()) ?? 'audio/wav';
+      send(response, 200, type, await readFile(abs), {
+        'X-Ark-Audio-Resolved': hit.key,
+        'X-Ark-Asset-Source': 'local',
+      });
+      return;
+    }
+  }
+
+  let onlineUrl = null;
+  if (hit?.value?.online && typeof hit.value.online === 'object') {
+    onlineUrl = hit.value.online.single ?? hit.value.online.loop ?? hit.value.online.intro ?? null;
+  }
+  if (onlineUrl === null && Array.isArray(doc.missing)) {
+    const lowerSet = new Set(candidates.map((c) => c.toLowerCase()));
+    const missingHit = doc.missing.find(
+      (item) => typeof item?.id === 'string' && lowerSet.has(item.id.toLowerCase()),
+    );
+    if (missingHit?.online && typeof missingHit.online === 'object') {
+      onlineUrl =
+        missingHit.online.single ?? missingHit.online.loop ?? missingHit.online.intro ?? null;
+    }
+  }
+  if (onlineUrl === null) {
+    onlineUrl = buildPrtsAudioUrlFromExpanded(expanded, doc.onlineRules?.sfx);
+  }
+  if (
+    onlineUrl !== null &&
+    (await serveFromPrtsOnline(response, 'sfx', onlineUrl, {
+      'X-Ark-Audio-Resolved': hit?.key ?? cleaned,
+    }))
+  ) {
     return;
   }
-  const relPath = typeof hit.value?.path === 'string' ? hit.value.path : null;
-  if (relPath === null) {
-    sendJson(response, 404, { error: `SFX 无本地文件：${rawKey}` });
-    return;
-  }
-  const abs = path.resolve(REF_ROOT, relPath);
-  if (!isInside(abs, REF_ROOT) || !(await isFile(abs))) {
-    sendJson(response, 404, { error: `本地 SFX 文件缺失：${relPath}` });
-    return;
-  }
-  const type = CONTENT_TYPES.get(path.extname(abs).toLowerCase()) ?? 'audio/wav';
-  send(response, 200, type, await readFile(abs), { 'X-Ark-Audio-Resolved': hit.key });
+  sendJson(response, 404, { error: `SFX 本地与线上均不可用：${rawKey}`, online: onlineUrl });
 }
 
 let itemsIndexCache = null;
@@ -643,7 +848,11 @@ async function handleItemAsset(response, rawId) {
     index.get(clean.replace(/\$/gu, '_')) ??
     index.get(`t_${clean.replace(/\$/gu, '_')}`);
   if (filePath === undefined) {
-    sendJson(response, 404, { error: `本地道具图片未找到：${rawId}` });
+    const onlineUrl = `${PRTS_ORIGIN}/avg/items/${encodePathSegments(clean)}.png`;
+    if (await serveFromPrtsOnline(response, 'item', onlineUrl)) {
+      return;
+    }
+    sendJson(response, 404, { error: `本地道具图片未找到：${rawId}`, online: onlineUrl });
     return;
   }
   const alphaPath =
@@ -677,10 +886,75 @@ async function handleAvatarAsset(response, rawHead) {
     await handlePortraitAsset(response, hit.key, hit.value.sprites[0].name);
     return;
   }
-  sendJson(response, 404, { error: `头像资源未命中：${rawHead}` });
+  const onlineUrl = `${PRTS_ORIGIN}/avg/avatars/${encodePathSegments(expanded.toLowerCase())}.png`;
+  if (await serveFromPrtsOnline(response, 'avatar', onlineUrl)) {
+    return;
+  }
+  sendJson(response, 404, { error: `头像资源未命中：${rawHead}`, online: onlineUrl });
 }
 
-// ===== 本地真实剧本只读枚举与读取（1_stories/**/*.txt） =====
+// ===== 本地真实剧本只读枚举与智能分组过滤（1_stories/**/*.txt） =====
+
+const STORY_GROUP_ORDER = {
+  main: 0,
+  sidestory: 1,
+  storyset: 2,
+  operator: 3,
+  other: 4,
+};
+
+const STORY_GROUP_LABELS = {
+  main: '主线剧情',
+  sidestory: 'SideStory',
+  storyset: '故事集',
+  operator: '干员密录',
+  other: '其他剧情',
+};
+
+const STUB_FILE_RE =
+  /^(?:0_|1_|1a_|1b_|1c_|1d_|guide|training|tutorial|trig_|tr_|ui_|wk_|workshop|trade_|dorm_|camp_|roguelike_guide|bossrush|chat_|fortress_|avg_segment|ark_odc_)/iu;
+
+function classifyStoryEntry(relPath, bytes) {
+  const parts = relPath.split('/');
+  const top = (parts[0] ?? '').toLowerCase();
+  const base = (parts[parts.length - 1] ?? '').toLowerCase();
+  const isStub =
+    top === 'info_briefs' ||
+    bytes < 600 ||
+    STUB_FILE_RE.test(base) ||
+    /(?:tutorial|guide|training|_tr\d|enemyduel|autochess)/iu.test(base);
+
+  let category = 'other';
+  let chapterRank = 0;
+
+  const mainMatch = /^level_(main|spst|st)_(\d+)-(\d+)/iu.exec(base);
+  if (mainMatch !== null) {
+    category = 'main';
+    const ep = Number(mainMatch[2]);
+    const stage = Number(mainMatch[3]);
+    // 最新主线大章排在前面，同章内按关卡序升序，便于快速定位 17 章等最新剧情。
+    chapterRank = -ep * 1000 + stage;
+  } else if (/^level_act(\d+)side/iu.test(base)) {
+    category = 'sidestory';
+    const m = /^level_act(\d+)side/iu.exec(base);
+    chapterRank = -(m ? Number(m[1]) : 0);
+  } else if (/^level_act(\d+)mini/iu.test(base)) {
+    category = 'storyset';
+    const m = /^level_act(\d+)mini/iu.exec(base);
+    chapterRank = -(m ? Number(m[1]) : 0);
+  } else if (/^story_[a-z0-9]+_\d/iu.test(base)) {
+    category = 'operator';
+  }
+
+  return {
+    path: relPath,
+    bytes,
+    category,
+    groupLabel: STORY_GROUP_LABELS[category],
+    isStub,
+    chapterRank,
+  };
+}
 
 async function getStoriesIndex() {
   if (storiesIndexCache !== null) {
@@ -701,17 +975,38 @@ async function getStoriesIndex() {
       } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.txt')) {
         const info = await stat(full);
         const rel = path.relative(STORIES_ROOT, full).split(path.sep).join('/');
-        list.push({ path: rel, bytes: info.size });
+        list.push(classifyStoryEntry(rel, info.size));
       }
     }
   };
   await walk(STORIES_ROOT);
-  list.sort((a, b) => a.path.localeCompare(b.path));
+  list.sort((a, b) => {
+    const ga = STORY_GROUP_ORDER[a.category] ?? 9;
+    const gb = STORY_GROUP_ORDER[b.category] ?? 9;
+    if (ga !== gb) {
+      return ga - gb;
+    }
+    if (a.chapterRank !== b.chapterRank) {
+      return a.chapterRank - b.chapterRank;
+    }
+    return a.path.localeCompare(b.path);
+  });
   storiesIndexCache = list;
   return list;
 }
 
 async function resolvePreset(name) {
+  const showcase = SHOWCASE_MAP.get(name);
+  if (showcase !== undefined) {
+    return {
+      name: showcase.id,
+      title: showcase.title,
+      group: showcase.group,
+      expected: showcase.expected,
+      dsl: showcase.dsl,
+      provenance: { note: showcase.expected },
+    };
+  }
   const spec = PRESET_SPECS[name];
   if (spec === undefined) {
     return null;
@@ -880,6 +1175,18 @@ function createHandler(getVersion) {
         return;
       }
 
+      if (pathname === '/api/showcase/list') {
+        sendJson(response, 200, {
+          items: SHOWCASE_SCENES.map((scene) => ({
+            id: scene.id,
+            group: scene.group,
+            title: scene.title,
+            expected: scene.expected,
+          })),
+        });
+        return;
+      }
+
       if (pathname === '/api/presets') {
         const items = Object.entries(PRESET_SPECS).map(([name, spec]) => ({
           name,
@@ -903,15 +1210,24 @@ function createHandler(getVersion) {
 
       if (pathname === '/api/stories/list') {
         const query = (requestUrl.searchParams.get('q') ?? '').trim().toLowerCase();
-        const rawLimit = Number(requestUrl.searchParams.get('limit') ?? 50);
+        const includeAll = requestUrl.searchParams.get('all') === '1';
+        const rawLimit = Number(requestUrl.searchParams.get('limit') ?? 160);
         const limit = Number.isFinite(rawLimit)
-          ? Math.min(Math.max(1, Math.floor(rawLimit)), 200)
-          : 50;
+          ? Math.min(Math.max(1, Math.floor(rawLimit)), 500)
+          : 160;
         const all = await getStoriesIndex();
+        const baseList = includeAll ? all : all.filter((item) => !item.isStub);
         const filtered =
-          query.length === 0 ? all : all.filter((item) => item.path.toLowerCase().includes(query));
+          query.length === 0
+            ? baseList
+            : baseList.filter(
+                (item) =>
+                  item.path.toLowerCase().includes(query) ||
+                  item.groupLabel.toLowerCase().includes(query),
+              );
         sendJson(response, 200, {
           total: filtered.length,
+          filteredStubs: all.length - baseList.length,
           items: filtered.slice(0, limit),
         });
         return;

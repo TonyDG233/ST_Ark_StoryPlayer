@@ -66,6 +66,7 @@ export interface TransitionController {
   flash(options: FlashOptions): Promise<void>;
   setBlocker(options: BlockerOptions): Promise<void>;
   clearBlocker(): void;
+  cancelPending(): void;
   crossfadeBackground(
     url: string,
     options?: { durationMs?: number; transform?: BackgroundTransform },
@@ -88,6 +89,7 @@ export function createTransitions(options: TransitionOptions): TransitionControl
   const reduced = options.reducedMotion ?? prefersReducedMotion(doc);
   const clock = options.clock ?? createTimerClock(doc);
   const timers = new Set<unknown>();
+  const pendingResolvers = new Set<() => void>();
   let side: BackgroundSide | null = null;
   let currentBgTransform = { x: 0, y: 0, xScale: 1, yScale: 1 };
   let disposed = false;
@@ -104,12 +106,28 @@ export function createTransitions(options: TransitionOptions): TransitionControl
       return Promise.resolve();
     }
     return new Promise<void>((resolve) => {
+      const done = (): void => {
+        pendingResolvers.delete(done);
+        resolve();
+      };
+      pendingResolvers.add(done);
       const handle = clock.setTimeout(() => {
         timers.delete(handle);
-        resolve();
+        done();
       }, ms);
       timers.add(handle);
     });
+  }
+
+  function cancelPending(): void {
+    for (const handle of timers) {
+      clock.clearTimeout(handle);
+    }
+    timers.clear();
+    for (const done of [...pendingResolvers]) {
+      done();
+    }
+    pendingResolvers.clear();
   }
 
   function effective(ms: number): number {
@@ -201,9 +219,12 @@ export function createTransitions(options: TransitionOptions): TransitionControl
       }
       const ms = effective(durationMs);
       overlay.style.background = `rgb(${clampChannel(r)}, ${clampChannel(g)}, ${clampChannel(b)})`;
-      if (aFrom !== undefined && ms > 0) {
-        overlay.style.transition = 'none';
-        overlay.style.opacity = String(clampAlpha(aFrom));
+      if (ms > 0) {
+        if (aFrom !== undefined) {
+          overlay.style.transition = 'none';
+          overlay.style.opacity = String(clampAlpha(aFrom));
+        }
+        // 强制回流，避免前一条 fadetime=0 立即设 opacity 与本条渐入/渐出被浏览器合并跳过动画。
         void overlay.offsetWidth;
       }
       overlay.style.transition =
@@ -218,6 +239,7 @@ export function createTransitions(options: TransitionOptions): TransitionControl
       overlay.style.transition = 'none';
       overlay.style.opacity = '0';
     },
+    cancelPending,
     async crossfadeBackground(url, crossfadeOptions) {
       if (disposed || backgrounds === undefined) {
         return;
@@ -292,10 +314,7 @@ export function createTransitions(options: TransitionOptions): TransitionControl
     },
     dispose() {
       disposed = true;
-      for (const handle of timers) {
-        clock.clearTimeout(handle);
-      }
-      timers.clear();
+      cancelPending();
     },
   };
 

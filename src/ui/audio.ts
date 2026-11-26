@@ -14,6 +14,7 @@ import { createTimerClock, type TimerClock } from './internal/clock';
 export interface AudioControllerOptions {
   doc?: Document;
   capability?: (url: string) => Capability;
+  onCorsBlocked?: (url: string) => void;
   audioContextFactory?: () => AudioContext | null;
   clock?: TimerClock;
   audioElementFactory?: () => HTMLAudioElement;
@@ -137,6 +138,7 @@ function isThenable(value: unknown): value is Promise<unknown> {
 export class AudioController {
   private readonly doc: Document;
   private readonly capability: AudioControllerOptions['capability'];
+  private readonly onCorsBlocked: AudioControllerOptions['onCorsBlocked'];
   private readonly contextFactory: AudioControllerOptions['audioContextFactory'];
   private readonly clock: TimerClock;
   private readonly elementFactory: () => HTMLAudioElement;
@@ -161,6 +163,7 @@ export class AudioController {
   constructor(options: AudioControllerOptions = {}) {
     this.doc = options.doc ?? document;
     this.capability = options.capability;
+    this.onCorsBlocked = options.onCorsBlocked;
     this.contextFactory = options.audioContextFactory;
     this.clock = options.clock ?? createTimerClock(this.doc);
     this.elementFactory = options.audioElementFactory ?? (() => this.doc.createElement('audio'));
@@ -247,6 +250,7 @@ export class AudioController {
           if (this.disposed || token !== this.token) {
             return;
           }
+          this.onCorsBlocked?.(primary);
           this.warn(`Web Audio BGM 失败，改用原生元素：${describeError(error)}`);
           this.startNativeBgm(primary, introUrl, fadeMs, nextScriptVol, token);
         });
@@ -316,6 +320,7 @@ export class AudioController {
             this.adoptSfx(channel, logicalId, scriptVol, playback, true);
           })
           .catch((error) => {
+            this.onCorsBlocked?.(url);
             this.warn(`Web Audio 音效失败，改用原生元素：${describeError(error)}`);
             if (!this.disposed) {
               this.adoptSfx(

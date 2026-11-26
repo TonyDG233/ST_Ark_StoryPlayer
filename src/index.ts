@@ -2,6 +2,10 @@ import { mountStage } from './app/mount';
 import { ARK_PLAYER_ROOT_ID } from './types/domain';
 import { VERSION } from './version';
 
+export {
+  type CatalogAssetResolverSources,
+  createCatalogAssetResolver,
+} from './adapters/catalog-asset-resolver';
 export { mountStage } from './app/mount';
 export {
   createStoryPlayerController,
@@ -26,6 +30,25 @@ export {
   tryParseFaceEmotionsFile,
 } from './core/data/catalogs';
 export { parseSourceVersionFile } from './core/data/schema';
+export { stripPrtsWikitextWrapper } from './core/story/parse-story';
+export {
+  DEFAULT_CHAR_NAME,
+  DEFAULT_NICKNAME,
+  expandStoryMacros,
+  type MacroContext,
+  normalizeMacroContext,
+} from './core/text/macros';
+export {
+  collapseRichChars,
+  type ParsedRichText,
+  paginateRichText,
+  parseRichText,
+  type RichChar,
+  type RichRun,
+  type RichTextPage,
+  sliceRichRuns,
+  unescapeStoryText,
+} from './core/text/rich-text';
 export { AssetLoader, domainOf } from './ui/asset-loader';
 export { createStageFrame } from './ui/skin/frame';
 export { createAvgSkin, DEFAULT_SKIN_PREFERENCES } from './ui/skin/skin';

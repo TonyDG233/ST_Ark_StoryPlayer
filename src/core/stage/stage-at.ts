@@ -28,6 +28,63 @@ export interface LayerTransformState {
   y: number;
   xScale: number;
   yScale: number;
+  rotate?: number;
+}
+
+export interface LargeBgState {
+  images: string[];
+  layout: 'large' | 'vertical' | 'grid';
+  solidWidths?: number[];
+  solidHeights?: number[];
+  initPosMode?: 'default' | 'center' | 'upperleft' | 'lowercenter';
+  x: number;
+  y: number;
+  xScale: number;
+  yScale: number;
+}
+
+export interface FocusoutState {
+  bg: number;
+  char: number;
+  cg: number;
+  cgitem: number;
+}
+
+export interface CgItemState {
+  image: string;
+  layer?: number;
+  x?: number;
+  y?: number;
+  alphaTo?: number;
+}
+
+export interface CutinState {
+  widgetId: string;
+  portraitId: string;
+  width?: number;
+  offsetX?: number;
+  offsetY?: number;
+  fadeStyle?: string;
+}
+
+export interface InterludeState {
+  channel: number;
+  sizeW?: number;
+  sizeH?: number;
+  offsetX?: number;
+  offsetY?: number;
+  portraitId?: string;
+  x?: number;
+  y?: number;
+  alpha?: number;
+}
+
+export interface AnimTextState {
+  id: string;
+  text: string;
+  x?: number;
+  y?: number;
+  style?: string;
 }
 
 export interface CameraEffectState {
@@ -50,6 +107,7 @@ export interface OverlayTextState {
   width?: number;
   size?: number;
   alignment?: 'left' | 'center' | 'right';
+  color?: string;
 }
 
 export interface ItemShowState {
@@ -78,15 +136,21 @@ export interface BgEffectState {
 export interface StageState {
   background: string | null;
   backgroundTransform?: LayerTransformState;
+  largeBg?: LargeBgState | null;
   image: string | null;
   imageTransform?: LayerTransformState;
   item?: ItemShowState | null;
+  cgItems?: CgItemState[];
+  cutins?: Record<string, CutinState>;
+  interludes?: Record<number, InterludeState>;
+  animTexts?: Record<string, AnimTextState>;
   bgEffects?: Record<string, BgEffectState>;
   actors: (ActorState | null)[];
   camera: {
     zoom: number;
     shake: { amplitude: number; durationMs: number } | null;
     effect?: CameraEffectState;
+    focusout?: FocusoutState;
   };
   screen: {
     fade: 'none' | 'in' | 'out';
@@ -467,13 +531,22 @@ function applyOp(state: StageState, op: StageOp): void {
         return;
       }
       const nextStickers = op.multi === false ? {} : { ...(state.stickers ?? {}) };
+      const existing = op.multi === false ? undefined : state.stickers?.[op.id];
+      const mergedText = existing !== undefined ? `${existing.text}${op.text}` : op.text;
+      const x = op.x ?? existing?.x;
+      const y = op.y ?? existing?.y;
+      const width = op.width ?? existing?.width;
+      const size = op.size ?? existing?.size;
+      const alignment = op.alignment ?? existing?.alignment;
+      const color = op.color ?? existing?.color;
       nextStickers[op.id] = {
-        text: op.text,
-        ...(op.x === undefined ? {} : { x: op.x }),
-        ...(op.y === undefined ? {} : { y: op.y }),
-        ...(op.width === undefined ? {} : { width: op.width }),
-        ...(op.size === undefined ? {} : { size: op.size }),
-        ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
+        text: mergedText,
+        ...(x === undefined ? {} : { x }),
+        ...(y === undefined ? {} : { y }),
+        ...(width === undefined ? {} : { width }),
+        ...(size === undefined ? {} : { size }),
+        ...(alignment === undefined ? {} : { alignment }),
+        ...(color === undefined ? {} : { color }),
       };
       state.stickers = nextStickers;
       return;
@@ -533,14 +606,160 @@ function applyOp(state: StageState, op: StageOp): void {
       }
       return;
     }
-    case 'stage.imageRotate':
-    case 'stage.largeBg':
-    case 'stage.largeBgTween':
-    case 'stage.cgItem':
-    case 'stage.cutin':
-    case 'stage.interlude':
-    case 'camera.focusout':
-    case 'text.anim':
+    case 'stage.imageRotate': {
+      const prev = state.imageTransform ?? { x: 0, y: 0, xScale: 1, yScale: 1 };
+      state.imageTransform = { ...prev, rotate: op.angle };
+      return;
+    }
+    case 'stage.largeBg': {
+      if (op.images.length === 0) {
+        delete state.largeBg;
+        return;
+      }
+      state.largeBg = {
+        images: [...op.images],
+        layout: op.layout ?? 'large',
+        ...(op.solidWidths === undefined ? {} : { solidWidths: [...op.solidWidths] }),
+        ...(op.solidHeights === undefined ? {} : { solidHeights: [...op.solidHeights] }),
+        ...(op.initPosMode === undefined ? {} : { initPosMode: op.initPosMode }),
+        x: op.x ?? 0,
+        y: op.y ?? 0,
+        xScale: op.xScale ?? 1,
+        yScale: op.yScale ?? 1,
+      };
+      return;
+    }
+    case 'stage.largeBgTween': {
+      if (state.largeBg === undefined || state.largeBg === null) {
+        return;
+      }
+      state.largeBg = {
+        ...state.largeBg,
+        x: op.xTo ?? op.xFrom ?? state.largeBg.x,
+        y: op.yTo ?? op.yFrom ?? state.largeBg.y,
+        xScale: op.xScaleTo ?? op.xScaleFrom ?? state.largeBg.xScale,
+        yScale: op.yScaleTo ?? op.yScaleFrom ?? state.largeBg.yScale,
+      };
+      return;
+    }
+    case 'stage.cgItem': {
+      if (op.image === null) {
+        delete state.cgItems;
+        return;
+      }
+      const next = [...(state.cgItems ?? [])];
+      next.push({
+        image: op.image,
+        ...(op.layer === undefined ? {} : { layer: op.layer }),
+        ...(op.x === undefined ? {} : { x: op.x }),
+        ...(op.y === undefined ? {} : { y: op.y }),
+        ...(op.alphaTo === undefined ? {} : { alphaTo: op.alphaTo }),
+      });
+      state.cgItems = next;
+      return;
+    }
+    case 'stage.cutin': {
+      if (op.portraitId === null) {
+        if (state.cutins !== undefined) {
+          delete state.cutins[op.widgetId];
+          if (Object.keys(state.cutins).length === 0) {
+            delete state.cutins;
+          }
+        }
+        return;
+      }
+      state.cutins = {
+        ...(state.cutins ?? {}),
+        [op.widgetId]: {
+          widgetId: op.widgetId,
+          portraitId: op.portraitId,
+          ...(op.width === undefined ? {} : { width: op.width }),
+          ...(op.offsetX === undefined ? {} : { offsetX: op.offsetX }),
+          ...(op.offsetY === undefined ? {} : { offsetY: op.offsetY }),
+          ...(op.fadeStyle === undefined ? {} : { fadeStyle: op.fadeStyle }),
+        },
+      };
+      return;
+    }
+    case 'stage.interlude': {
+      if (op.clear === true) {
+        if (state.interludes !== undefined) {
+          delete state.interludes[op.channel];
+          if (Object.keys(state.interludes).length === 0) {
+            delete state.interludes;
+          }
+        }
+        return;
+      }
+      const prev = state.interludes?.[op.channel];
+      state.interludes = {
+        ...(state.interludes ?? {}),
+        [op.channel]: {
+          channel: op.channel,
+          ...(op.sizeW !== undefined
+            ? { sizeW: op.sizeW }
+            : prev?.sizeW !== undefined
+              ? { sizeW: prev.sizeW }
+              : {}),
+          ...(op.sizeH !== undefined
+            ? { sizeH: op.sizeH }
+            : prev?.sizeH !== undefined
+              ? { sizeH: prev.sizeH }
+              : {}),
+          ...(op.offsetX !== undefined
+            ? { offsetX: op.offsetX }
+            : prev?.offsetX !== undefined
+              ? { offsetX: prev.offsetX }
+              : {}),
+          ...(op.offsetY !== undefined
+            ? { offsetY: op.offsetY }
+            : prev?.offsetY !== undefined
+              ? { offsetY: prev.offsetY }
+              : {}),
+          ...(op.portraitId !== undefined
+            ? { portraitId: op.portraitId }
+            : prev?.portraitId !== undefined
+              ? { portraitId: prev.portraitId }
+              : {}),
+          ...(op.x !== undefined ? { x: op.x } : prev?.x !== undefined ? { x: prev.x } : {}),
+          ...(op.y !== undefined ? { y: op.y } : prev?.y !== undefined ? { y: prev.y } : {}),
+          ...(op.alpha !== undefined
+            ? { alpha: op.alpha }
+            : prev?.alpha !== undefined
+              ? { alpha: prev.alpha }
+              : {}),
+        },
+      };
+      return;
+    }
+    case 'camera.focusout': {
+      const prev = state.camera.focusout ?? { bg: 0, char: 0, cg: 0, cgitem: 0 };
+      const next: FocusoutState = { ...prev, [op.target]: op.to };
+      if (next.bg === 0 && next.char === 0 && next.cg === 0 && next.cgitem === 0) {
+        delete state.camera.focusout;
+      } else {
+        state.camera.focusout = next;
+      }
+      return;
+    }
+    case 'text.anim': {
+      if (op.text === null) {
+        delete state.animTexts;
+        return;
+      }
+      const id = op.id ?? 'default';
+      state.animTexts = {
+        ...(state.animTexts ?? {}),
+        [id]: {
+          id,
+          text: op.text,
+          ...(op.x === undefined ? {} : { x: op.x }),
+          ...(op.y === undefined ? {} : { y: op.y }),
+          ...(op.style === undefined ? {} : { style: op.style }),
+        },
+      };
+      return;
+    }
     case 'flow.theater':
     case 'flow.label':
     case 'flow.warp':
@@ -588,9 +807,48 @@ function cloneStageState(state: StageState): StageState {
     ...(state.backgroundTransform === undefined
       ? {}
       : { backgroundTransform: { ...state.backgroundTransform } }),
+    ...(state.largeBg === undefined
+      ? {}
+      : {
+          largeBg:
+            state.largeBg === null
+              ? null
+              : {
+                  ...state.largeBg,
+                  images: [...state.largeBg.images],
+                  ...(state.largeBg.solidWidths === undefined
+                    ? {}
+                    : { solidWidths: [...state.largeBg.solidWidths] }),
+                  ...(state.largeBg.solidHeights === undefined
+                    ? {}
+                    : { solidHeights: [...state.largeBg.solidHeights] }),
+                },
+        }),
     image: state.image,
     ...(state.imageTransform === undefined ? {} : { imageTransform: { ...state.imageTransform } }),
     ...(state.item === undefined ? {} : { item: state.item === null ? null : { ...state.item } }),
+    ...(state.cgItems === undefined
+      ? {}
+      : { cgItems: state.cgItems.map((entry) => ({ ...entry })) }),
+    ...(state.cutins === undefined
+      ? {}
+      : {
+          cutins: Object.fromEntries(Object.entries(state.cutins).map(([k, v]) => [k, { ...v }])),
+        }),
+    ...(state.interludes === undefined
+      ? {}
+      : {
+          interludes: Object.fromEntries(
+            Object.entries(state.interludes).map(([k, v]) => [Number(k), { ...v }]),
+          ),
+        }),
+    ...(state.animTexts === undefined
+      ? {}
+      : {
+          animTexts: Object.fromEntries(
+            Object.entries(state.animTexts).map(([k, v]) => [k, { ...v }]),
+          ),
+        }),
     ...(state.bgEffects === undefined
       ? {}
       : {
@@ -606,6 +864,7 @@ function cloneStageState(state: StageState): StageState {
           ? null
           : { amplitude: state.camera.shake.amplitude, durationMs: state.camera.shake.durationMs },
       ...(state.camera.effect === undefined ? {} : { effect: { ...state.camera.effect } }),
+      ...(state.camera.focusout === undefined ? {} : { focusout: { ...state.camera.focusout } }),
     },
     screen: {
       fade: state.screen.fade,

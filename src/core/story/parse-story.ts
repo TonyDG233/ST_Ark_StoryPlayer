@@ -6,6 +6,8 @@
  * 两者都是纯函数、确定性、绝不抛异常；本文件不依赖 DOM / SillyTavern / Node API。
  */
 
+import { unescapeStoryText } from '../text/rich-text';
+
 export type TextSpanKind = 'prose' | 'thinking' | 'annotation' | 'code' | 'control';
 
 export interface TextSpan {
@@ -598,12 +600,34 @@ function findClosingParen(text: string, open: number): number {
 function stripQuotes(raw: string): string {
   const trimmed = raw.trim();
   if (trimmed.length >= 2 && trimmed.startsWith('"') && trimmed.endsWith('"')) {
-    return trimmed.slice(1, -1).replace(/\\"/gu, '"');
+    return unescapeStoryText(trimmed.slice(1, -1));
   }
   if (trimmed.startsWith('"')) {
-    return trimmed.slice(1).replace(/\\"/gu, '"');
+    return unescapeStoryText(trimmed.slice(1));
   }
   return trimmed;
+}
+
+/**
+ * 自动剥离从 PRTS Wiki 页面直接复制的 `{{剧情模拟器|...|文本数据=...}}` Wikitext 模板外壳，
+ * 让用户粘贴 PRTS 源码即可直接解析播放；非模板文本原样返回。
+ */
+export function stripPrtsWikitextWrapper(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('{{')) {
+    return raw;
+  }
+  const dataKeyMatch = /\|\s*(?:文本数据|剧情文本|text|story)\s*=/iu.exec(trimmed);
+  if (dataKeyMatch === null) {
+    return raw;
+  }
+  let body = trimmed.slice(dataKeyMatch.index + dataKeyMatch[0].length);
+  // 去掉模板尾部配对的 `}}`（允许末尾夹带少量空白或后续模板参数）
+  const endMatch = /\}\}\s*$/u.exec(body);
+  if (endMatch !== null) {
+    body = body.slice(0, endMatch.index);
+  }
+  return body.replace(/^\r?\n/u, '');
 }
 
 function coerceValue(raw: string): string | number | boolean {
@@ -719,7 +743,8 @@ export function parseAvgDsl(input: string): DslParseResult {
   const dialogue: DslDialogue[] = [];
   const warnings: string[] = [];
 
-  const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
+  const stripped = stripPrtsWikitextWrapper(input);
+  const text = stripped.charCodeAt(0) === 0xfeff ? stripped.slice(1) : stripped;
   const rawLines = text.split('\n');
 
   for (let index = 0; index < rawLines.length; index += 1) {

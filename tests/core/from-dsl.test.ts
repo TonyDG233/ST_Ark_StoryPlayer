@@ -700,7 +700,7 @@ describe('charslot / focus / 位置参数', () => {
       },
       { op: 'stage.cgItem', image: null, fadeMs: 500 },
       { op: 'stage.imageRotate', angle: 15, fadeMs: 400 },
-      { op: 'stage.largeBg', images: ['bg1', 'bg2'], x: 0, y: 0, fadeMs: 500 },
+      { op: 'stage.largeBg', images: ['bg1', 'bg2'], layout: 'large', x: 0, y: 0, fadeMs: 500 },
       { op: 'stage.largeBgTween', xFrom: 0, xTo: -640, durationMs: 2000 },
       { op: 'text.anim', id: 'at1', text: '罗德岛舰桥', x: -400, y: -200 },
       { op: 'text.anim', text: null },

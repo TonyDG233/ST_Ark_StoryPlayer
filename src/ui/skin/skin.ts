@@ -4,6 +4,9 @@
  * 纯 DOM 结构，不持有业务状态；所有操作均通过注入回调通知控制器。
  */
 
+import type { RichRun } from '../../core/text/rich-text';
+import { renderRichRuns, renderRichText } from '../rich-text-dom';
+
 export interface SkinPreferences {
   readonly fontSize: 20 | 24 | 28;
   readonly lineSpace: 8 | 10 | 15;
@@ -64,6 +67,7 @@ export interface AvgSkin {
   readonly element: HTMLElement;
   setSpeaker(speaker: string | null): void;
   setText(text: string): void;
+  setRichRuns(runs: readonly RichRun[]): void;
   setCaptionVisible(visible: boolean): void;
   setAdvance(done: boolean): void;
   setAuto(on: boolean): void;
@@ -603,7 +607,12 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   }
 
   function setText(value: string): void {
-    text.textContent = value;
+    renderRichText(doc, text, value);
+    text.scrollTop = 0;
+  }
+
+  function setRichRuns(runs: readonly RichRun[]): void {
+    renderRichRuns(doc, text, runs);
     text.scrollTop = 0;
   }
 
@@ -656,7 +665,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       keyBadge.textContent = String(index + 1);
       const textSpan = doc.createElement('span');
       textSpan.className = 'ark-sp-choice-text';
-      textSpan.textContent = opt;
+      renderRichText(doc, textSpan, opt);
       btn.append(keyBadge, textSpan);
       btn.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -682,7 +691,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       const who = doc.createElement('strong');
       who.textContent = item.speaker ?? '旁白';
       const line = doc.createElement('span');
-      line.textContent = item.text;
+      renderRichText(doc, line, item.text);
       btn.append(who, line);
       btn.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -744,6 +753,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     element,
     setSpeaker,
     setText,
+    setRichRuns,
     setCaptionVisible,
     setAdvance,
     setAuto,

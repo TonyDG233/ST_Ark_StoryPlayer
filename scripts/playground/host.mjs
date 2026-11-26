@@ -12,7 +12,11 @@ if (!player) {
 const stageHost = document.getElementById('stage-host');
 const hostMain = document.getElementById('host-main');
 const statusEl = document.getElementById('host-status');
+const expectedEl = document.getElementById('host-expected');
 const diagEl = document.getElementById('host-diag');
+const showcaseSelect = document.getElementById('showcase-select');
+const showcasePrevBtn = document.getElementById('showcase-prev');
+const showcaseNextBtn = document.getElementById('showcase-next');
 const storyFilter = document.getElementById('story-filter');
 const storySelect = document.getElementById('story-select');
 const storyLoadBtn = document.getElementById('story-load');
@@ -22,6 +26,8 @@ const dslRunBtn = document.getElementById('dsl-run');
 const dslStepBtn = document.getElementById('dsl-step');
 const jsonlInput = document.getElementById('jsonl-input');
 const jsonlRunBtn = document.getElementById('jsonl-run');
+
+let showcaseItems = [];
 
 function createLocalAssetResolver() {
   return {
@@ -166,9 +172,36 @@ async function loadScriptIntoPlayer(script, meta, options = {}) {
   return lastDiagnostics;
 }
 
+function setExpectedBanner(title, expected) {
+  if (!expectedEl) {
+    return;
+  }
+  if (!expected) {
+    expectedEl.hidden = true;
+    expectedEl.replaceChildren();
+    frame.fit();
+    return;
+  }
+  expectedEl.replaceChildren();
+  const strong = document.createElement('strong');
+  strong.textContent = title ? `【${title}】` : '【预期效果】';
+  const span = document.createElement('span');
+  span.textContent = expected;
+  expectedEl.append(strong, span);
+  expectedEl.hidden = false;
+  frame.fit();
+}
+
 async function playDsl(dslText, label = 'DSL', options = {}) {
-  dslInput.value = dslText;
-  const compiled = player.compileFromDsl(dslText);
+  const cleanedDsl =
+    typeof player.stripPrtsWikitextWrapper === 'function'
+      ? player.stripPrtsWikitextWrapper(dslText)
+      : dslText;
+  dslInput.value = cleanedDsl;
+  if (!options.keepExpected) {
+    setExpectedBanner('', '');
+  }
+  const compiled = player.compileFromDsl(cleanedDsl);
   const maxOps = typeof options === 'number' ? options : options.maxOps;
   const instant =
     typeof options === 'object' && options !== null ? Boolean(options.instant) : false;
@@ -214,11 +247,61 @@ async function loadPreset(name, options = {}) {
     throw new Error(`预设 ${name} 加载失败：HTTP ${resp.status}`);
   }
   const preset = await resp.json();
-  return playDsl(preset.dsl, preset.title, options);
+  if (typeof preset.expected === 'string' && preset.expected.length > 0) {
+    setExpectedBanner(preset.title, preset.expected);
+    if (showcaseSelect && showcaseItems.some((item) => item.id === preset.name)) {
+      showcaseSelect.value = preset.name;
+    }
+  } else {
+    setExpectedBanner('', '');
+  }
+  return playDsl(preset.dsl, preset.title, {
+    ...(typeof options === 'object' && options !== null ? options : {}),
+    keepExpected: Boolean(preset.expected),
+  });
+}
+
+async function initShowcaseList() {
+  if (!showcaseSelect) {
+    return;
+  }
+  const resp = await fetch('/api/showcase/list', { cache: 'no-store' });
+  if (!resp.ok) {
+    return;
+  }
+  const data = await resp.json();
+  showcaseItems = data.items ?? [];
+  showcaseSelect.replaceChildren();
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = '🎬 全景演出演示集（10 场景巡检）…';
+  showcaseSelect.appendChild(placeholder);
+
+  const byGroup = new Map();
+  for (const item of showcaseItems) {
+    const groupName = item.group ?? '演示场景';
+    let list = byGroup.get(groupName);
+    if (!list) {
+      list = [];
+      byGroup.set(groupName, list);
+    }
+    list.push(item);
+  }
+  for (const [groupName, items] of byGroup.entries()) {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = groupName;
+    for (const item of items) {
+      const option = document.createElement('option');
+      option.value = item.id;
+      option.textContent = item.title;
+      optgroup.appendChild(option);
+    }
+    showcaseSelect.appendChild(optgroup);
+  }
 }
 
 async function refreshStories(query = '') {
-  const resp = await fetch(`/api/stories/list?q=${encodeURIComponent(query)}&limit=80`, {
+  const resp = await fetch(`/api/stories/list?q=${encodeURIComponent(query)}&limit=160`, {
     cache: 'no-store',
   });
   if (!resp.ok) {
@@ -226,11 +309,26 @@ async function refreshStories(query = '') {
   }
   const data = await resp.json();
   storySelect.replaceChildren();
+  const byGroup = new Map();
   for (const item of data.items ?? []) {
-    const option = document.createElement('option');
-    option.value = item.path;
-    option.textContent = `${item.path} (${Math.ceil(item.bytes / 1024)} KB)`;
-    storySelect.appendChild(option);
+    const label = item.groupLabel ?? '其他剧情';
+    let list = byGroup.get(label);
+    if (!list) {
+      list = [];
+      byGroup.set(label, list);
+    }
+    list.push(item);
+  }
+  for (const [label, items] of byGroup.entries()) {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = `${label} (${items.length})`;
+    for (const item of items) {
+      const option = document.createElement('option');
+      option.value = item.path;
+      option.textContent = `${item.path} (${Math.ceil(item.bytes / 1024)} KB)`;
+      optgroup.appendChild(option);
+    }
+    storySelect.appendChild(optgroup);
   }
 }
 
@@ -297,7 +395,37 @@ function getLayoutMetrics() {
   const stickers = Array.from(frame.element.querySelectorAll('.ark-sp-sticker')).map((el) => ({
     id: el.dataset.stickerId ?? '',
     text: el.textContent ?? '',
+    left: Number.parseFloat(el.style.left || '0'),
+    top: Number.parseFloat(el.style.top || '0'),
+    width: Number.parseFloat(el.style.width || '0'),
+    fontSize: Number.parseFloat(el.style.fontSize || '0'),
   }));
+  const largeBgEl = frame.element.querySelector('.ark-sp-large-bg');
+  const largeBgStrip = frame.element.querySelector('.ark-sp-large-bg-strip');
+  const largeBgTiles = Array.from(frame.element.querySelectorAll('.ark-sp-large-bg-tile')).map(
+    (el) => ({
+      id: el.dataset.tileId ?? '',
+      left: Number.parseFloat(el.style.left || '0'),
+      top: Number.parseFloat(el.style.top || '0'),
+      width: Number.parseFloat(el.style.width || '0'),
+      height: Number.parseFloat(el.style.height || '0'),
+      rect: el.getBoundingClientRect(),
+    }),
+  );
+  const overlayEl = frame.element.querySelector('.ark-sp-overlay');
+  const overlayRect = overlayEl ? overlayEl.getBoundingClientRect() : null;
+  const cgEl = frame.element.querySelector('.ark-sp-cg');
+  const cgRect = cgEl ? cgEl.getBoundingClientRect() : null;
+  const textEl = frame.element.querySelector('.ark-sp-text');
+  const richSpans = textEl
+    ? Array.from(textEl.querySelectorAll('span')).map((el) => ({
+        text: el.textContent ?? '',
+        color: el.style.color || '',
+        fontWeight: el.style.fontWeight || '',
+        fontStyle: el.style.fontStyle || '',
+        fontSize: el.style.fontSize || '',
+      }))
+    : [];
   const itemBox = frame.element.querySelector('.ark-sp-item-photo, .ark-sp-item-cutin');
   const itemImg = frame.element.querySelector('.ark-sp-item-img');
   const popupEl = frame.element.querySelector('.ark-sp-popup');
@@ -324,6 +452,30 @@ function getLayoutMetrics() {
     curtains,
     subtitle: subtitleEl && !subtitleEl.hidden ? (subtitleEl.textContent ?? '') : '',
     stickers,
+    largeBg: {
+      visible: Boolean(largeBgEl && !largeBgEl.hidden),
+      layout: largeBgEl?.dataset.layout ?? null,
+      transform: largeBgStrip?.style.transform ?? '',
+      tiles: largeBgTiles,
+    },
+    overlayRect: overlayRect
+      ? {
+          top: overlayRect.top,
+          right: overlayRect.right,
+          bottom: overlayRect.bottom,
+          left: overlayRect.left,
+          opacity: overlayEl ? Number.parseFloat(getComputedStyle(overlayEl).opacity || '0') : 0,
+        }
+      : null,
+    cgRect: cgRect
+      ? {
+          top: cgRect.top,
+          right: cgRect.right,
+          bottom: cgRect.bottom,
+          left: cgRect.left,
+        }
+      : null,
+    richSpans,
     item:
       itemBox && itemImg
         ? {
@@ -358,6 +510,38 @@ for (const btn of document.querySelectorAll('[data-preset]')) {
     }
   });
 }
+
+if (showcaseSelect) {
+  showcaseSelect.addEventListener('change', () => {
+    if (showcaseSelect.value) {
+      void loadPreset(showcaseSelect.value).catch((error) => {
+        setStatus(`错误：${error.message}`);
+      });
+    }
+  });
+}
+
+function stepShowcase(delta) {
+  if (showcaseItems.length === 0) {
+    return;
+  }
+  const currentIdx = showcaseItems.findIndex((item) => item.id === showcaseSelect?.value);
+  const nextIdx =
+    currentIdx < 0
+      ? delta >= 0
+        ? 0
+        : showcaseItems.length - 1
+      : (currentIdx + delta + showcaseItems.length) % showcaseItems.length;
+  const target = showcaseItems[nextIdx];
+  if (target) {
+    void loadPreset(target.id).catch((error) => {
+      setStatus(`错误：${error.message}`);
+    });
+  }
+}
+
+showcasePrevBtn?.addEventListener('click', () => stepShowcase(-1));
+showcaseNextBtn?.addEventListener('click', () => stepShowcase(1));
 
 panelToggleBtn.addEventListener('click', () => {
   hostMain.classList.toggle('panel-open');
@@ -416,7 +600,7 @@ window.__ARK_LOCAL_HOST__ = {
 async function boot() {
   try {
     await initCatalogs();
-    await refreshStories();
+    await Promise.all([initShowcaseList(), refreshStories()]);
     const params = new URLSearchParams(window.location.search);
     const preset = params.get('preset') ?? 'interactive';
     const story = params.get('story');

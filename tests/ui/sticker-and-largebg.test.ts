@@ -1,0 +1,188 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { createStoryPlayerController } from '../../src/app/player-controller';
+import { compileFromDsl } from '../../src/core/compile/from-dsl';
+import { AssetLoader } from '../../src/ui/asset-loader';
+import type { TimerClock } from '../../src/ui/internal/clock';
+import { createOverlayTextLayer } from '../../src/ui/overlay-text';
+import { createStageExtrasLayer } from '../../src/ui/stage-extras';
+
+function createFakeClock(): TimerClock & { advance(ms: number): void } {
+  let now = 0;
+  let nextId = 1;
+  const queue = new Map<number, { at: number; fn: () => void }>();
+  return {
+    setTimeout(cb, ms) {
+      const id = nextId;
+      nextId += 1;
+      queue.set(id, { at: now + Math.max(0, ms), fn: cb });
+      return id;
+    },
+    clearTimeout(handle) {
+      queue.delete(Number(handle));
+    },
+    advance(ms) {
+      const target = now + ms;
+      while (true) {
+        let pick: { id: number; at: number; fn: () => void } | null = null;
+        for (const [id, item] of queue.entries()) {
+          if (item.at <= target && (pick === null || item.at < pick.at)) {
+            pick = { id, ...item };
+          }
+        }
+        if (pick === null) {
+          break;
+        }
+        queue.delete(pick.id);
+        now = pick.at;
+        pick.fn();
+      }
+      now = target;
+    },
+  };
+}
+
+describe('OverlayTextLayer Sticker 多行追加、坐标继承与逐字打字机', () => {
+  it('同 id + multi=true 保留首次坐标/样式并仅对追加片段逐字打字', () => {
+    const clock = createFakeClock();
+    const layer = createOverlayTextLayer(document, { clock, reducedMotion: false });
+    document.body.appendChild(layer.element);
+
+    layer.setSticker(
+      'st1',
+      {
+        id: 'st1',
+        multi: true,
+        text: '首行',
+        x: 300,
+        y: 230,
+        width: 700,
+        size: 24,
+        alignment: 'center',
+        delayMs: 20,
+      },
+      false,
+    );
+    expect(layer.isTyping()).toBe(true);
+    clock.advance(40);
+    expect(layer.isTyping()).toBe(false);
+
+    // 追加第二行（无 x/y/width/size/alignment），应继承原坐标与样式且不覆盖首行
+    layer.setSticker(
+      'st1',
+      {
+        id: 'st1',
+        multi: true,
+        text: '\n\n次行',
+        delayMs: 20,
+      },
+      false,
+    );
+    const node = layer.element.querySelector<HTMLElement>('.ark-sp-sticker');
+    expect(node?.style.left).toBe('300px');
+    expect(node?.style.top).toBe('230px');
+    expect(node?.style.width).toBe('700px');
+    expect(node?.textContent).toBe('首行');
+
+    // 推进 3 步（\n, \n, 次）
+    clock.advance(60);
+    expect(node?.textContent).toBe('首行\n\n次');
+
+    // 点击补全剩余打字
+    expect(layer.finishTyping()).toBe(true);
+    expect(node?.textContent).toBe('首行\n\n次行');
+    expect(layer.getStickerText('st1')).toBe('首行\n\n次行');
+
+    // 空 text 清除贴纸
+    layer.setSticker('st1', null);
+    expect(layer.getStickerIds()).toEqual([]);
+    layer.dispose();
+  });
+});
+
+describe('StageExtrasLayer verticalbg 客户端真源拼图几何', () => {
+  it('四图 verticalbg 按纵向堆叠且 y=1200 → y=0 严格映射到 top=-1200px → 0px', async () => {
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: { resolve: (id) => `/mock/${id}.png` },
+    });
+    const extras = createStageExtrasLayer({ doc: document, loader, reducedMotion: true });
+    await extras.applyLargeBg(
+      {
+        op: 'stage.largeBg',
+        images: ['66_i18_4', '66_i18_3', '66_i18_2', '66_i18_1'],
+        layout: 'vertical',
+        solidWidths: [1280],
+        solidHeights: [720, 720, 720, 720],
+        y: 1200,
+        fadeMs: 0,
+      },
+      true,
+    );
+
+    const strip = extras.largeBgEl.querySelector<HTMLElement>('.ark-sp-large-bg-strip');
+    const tiles = extras.largeBgEl.querySelectorAll<HTMLElement>('.ark-sp-large-bg-tile');
+    expect(tiles).toHaveLength(4);
+    expect(tiles[0]?.style.top).toBe('0px');
+    expect(tiles[1]?.style.top).toBe('720px');
+    expect(tiles[2]?.style.top).toBe('1440px');
+    expect(tiles[3]?.style.top).toBe('2160px');
+    expect(strip?.style.transform).toBe('translate3d(0px, -1200px, 0)');
+
+    await extras.applyLargeBgTween(
+      { op: 'stage.largeBgTween', yFrom: 1200, yTo: 0, durationMs: 0 },
+      true,
+    );
+    expect(strip?.style.transform).toBe('translate3d(0px, 0px, 0)');
+    extras.dispose();
+  });
+});
+
+describe('StoryPlayerController 宏展开、富文本安全打字与纯过场中断', () => {
+  it('主对白展开 {@nickname}、打字中途不暴露 XML 标签且可随时跳过纯过场蒙太奇', async () => {
+    const clock = createFakeClock();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: { resolve: () => null },
+      clock,
+    });
+    const ctrl = createStoryPlayerController({
+      doc: document,
+      container,
+      assetLoader: loader,
+      clock,
+      instant: false,
+      reducedMotion: false,
+      preferences: { typeDelayMs: 16 },
+      macros: { nickname: '博士', char: '阿米娅' },
+      storage: null,
+    });
+
+    const dsl = [
+      '[Delay(time=10)]',
+      '[name="{{char}}"]Dr.{@nickname}，<color=#d41f1f>警报</color>！',
+      '[name="阿米娅"]收尾。',
+    ].join('\n');
+    const compiled = compileFromDsl(dsl);
+
+    // 启动后停在 10s Delay 纯过场中；立刻调用 skip() 应能瞬间中断等待到达终态
+    const loadPromise = ctrl.load(compiled.script, { startImmediately: true });
+    await ctrl.skip();
+    await loadPromise;
+    expect(ctrl.getSnapshot().phase).toBe('ended');
+    expect(container.querySelector('.ark-sp-text')?.textContent).toBe('收尾。');
+
+    // 跳回第一句，确认宏展开与富文本安全渲染且无原始标签源码
+    await ctrl.jumpToHistory(0);
+    const textEl = container.querySelector('.ark-sp-text');
+    expect(textEl?.textContent).toBe('Dr.博士，警报！');
+    expect(textEl?.textContent).not.toContain('<color');
+    expect(textEl?.querySelector('span')?.textContent).toBe('警报');
+    expect(container.querySelector('.ark-sp-speaker')?.textContent).toBe('阿米娅');
+
+    ctrl.dispose();
+    container.remove();
+  });
+});

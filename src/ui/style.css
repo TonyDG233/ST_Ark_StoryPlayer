@@ -137,6 +137,7 @@
   position: absolute;
   inset: 0;
   z-index: 20;
+  overflow: hidden;
   opacity: 0;
   transition: opacity var(--ark-sp-duration) linear;
   pointer-events: none;
@@ -279,18 +280,19 @@
 }
 
 .ark-sp-large-bg-strip {
-  display: flex;
-  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
   will-change: transform;
 }
 
 .ark-sp-large-bg-tile {
-  flex: none;
-  width: 1280px;
-  height: 720px;
+  position: absolute;
   background-position: center;
   background-repeat: no-repeat;
-  background-size: cover;
+  background-size: 100% 100%;
 }
 
 .ark-sp-fx-bg,
@@ -434,10 +436,10 @@
   pointer-events: none;
 }
 
-/* 相机外覆盖层：Blocker → 全舞台暗角渐变 → 内部回退对白 → 输入阻断 */
+/* 相机外覆盖层：Blocker（外扩 2px 防缩放亚像素 1px 亮缝，由 .ark-sp-frame overflow:hidden 裁切） */
 .ark-sp-overlay {
   position: absolute;
-  inset: 0;
+  inset: -2px;
   z-index: 30;
   background: #000000;
   opacity: 0;
@@ -536,7 +538,7 @@
 
 .ark-sp-blocker {
   position: absolute;
-  inset: 0;
+  inset: -2px;
   z-index: 45;
   opacity: 0;
   pointer-events: none;

@@ -8,7 +8,13 @@
 import type { PortraitLayoutTable } from '../core/data/catalogs';
 import type { StageOp, StageScript } from '../core/ir/schema';
 import { stageAt } from '../core/stage/stage-at';
-import { type Page, paginate } from '../core/text/paginate';
+import { expandStoryMacros, type MacroContext } from '../core/text/macros';
+import {
+  paginateRichText,
+  type RichChar,
+  type RichTextPage,
+  sliceRichRuns,
+} from '../core/text/rich-text';
 import type { AssetLoader } from '../ui/asset-loader';
 import { createTimerClock, type TimerClock } from '../ui/internal/clock';
 import { prefersReducedMotion } from '../ui/internal/motion';
@@ -31,6 +37,7 @@ export interface StoryPlayerControllerOptions {
   readonly instant?: boolean;
   readonly reducedMotion?: boolean;
   readonly preferences?: Partial<SkinPreferences>;
+  readonly macros?: MacroContext;
   readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   readonly storageKey?: string;
   readonly onExit?: () => void;
@@ -71,6 +78,7 @@ export interface StoryPlayerController {
   setOverlay(mode: SkinOverlayMode): void;
   setPreferences(prefs: Partial<SkinPreferences>): void;
   getPreferences(): SkinPreferences;
+  setMacros(macros?: MacroContext): void;
   getSnapshot(): StoryPlayerSnapshot;
   dispose(): void;
 }
@@ -154,14 +162,6 @@ function readStoredPreferences(
   }
 }
 
-function segmentGraphemes(text: string): string[] {
-  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
-    const seg = new Intl.Segmenter('zh-CN', { granularity: 'grapheme' });
-    return Array.from(seg.segment(text), (part) => part.segment);
-  }
-  return Array.from(text);
-}
-
 export function createStoryPlayerController(
   options: StoryPlayerControllerOptions,
 ): StoryPlayerController {
@@ -192,6 +192,8 @@ export function createStoryPlayerController(
   stageWrap.className = 'ark-sp-player-stage';
   container.appendChild(stageWrap);
 
+  let activeMacros: MacroContext | undefined = options.macros;
+
   const renderer = createStageRenderer({
     doc,
     container: stageWrap,
@@ -199,8 +201,13 @@ export function createStoryPlayerController(
     instant: instantRender,
     reducedMotion: reduced,
     dialogMode: 'external',
+    ...(activeMacros === undefined ? {} : { macros: activeMacros }),
     ...(options.portraitLayouts === undefined ? {} : { portraitLayouts: options.portraitLayouts }),
   });
+
+  function expand(raw: string): string {
+    return expandStoryMacros(raw, activeMacros);
+  }
 
   let script: StageScript = { irVersion: 1, source: 'dsl', ops: [] };
   let phase: StoryPlayerSnapshot['phase'] = 'idle';
@@ -215,9 +222,9 @@ export function createStoryPlayerController(
   let currentSpeaker: string | null = null;
   let multilineBuffer = '';
   let multilineOpen = false;
-  let currentPages: Page[] = [];
+  let currentPages: RichTextPage[] = [];
   let pageIndex = 0;
-  let typingChars: string[] = [];
+  let typingChars: readonly RichChar[] = [];
   let revealedCount = 0;
   let typing = false;
   let auto = false;
@@ -324,7 +331,12 @@ export function createStoryPlayerController(
     clearTypeTimer();
     typing = false;
     revealedCount = typingChars.length;
-    skin.setText(currentPageText());
+    const page = currentPages[pageIndex];
+    if (page !== undefined) {
+      skin.setRichRuns(page.runs);
+    } else {
+      skin.setText('');
+    }
     skin.setAdvance(true);
     syncUi();
     scheduleAutoAdvance();
@@ -333,8 +345,8 @@ export function createStoryPlayerController(
   function startPageDisplay(showInstant: boolean): void {
     clearTypeTimer();
     clearAutoTimer();
-    const pageText = currentPageText();
-    typingChars = segmentGraphemes(pageText);
+    const page = currentPages[pageIndex];
+    typingChars = page?.chars ?? [];
     skin.setSpeaker(currentSpeaker);
     skin.setCaptionVisible(true);
 
@@ -342,7 +354,11 @@ export function createStoryPlayerController(
     if (delayMs <= 0 || typingChars.length === 0) {
       revealedCount = typingChars.length;
       typing = false;
-      skin.setText(pageText);
+      if (page !== undefined) {
+        skin.setRichRuns(page.runs);
+      } else {
+        skin.setText('');
+      }
       skin.setAdvance(true);
       syncUi();
       scheduleAutoAdvance();
@@ -351,7 +367,7 @@ export function createStoryPlayerController(
 
     revealedCount = 0;
     typing = true;
-    skin.setText('');
+    skin.setRichRuns([]);
     skin.setAdvance(false);
     syncUi();
 
@@ -360,7 +376,7 @@ export function createStoryPlayerController(
         return;
       }
       revealedCount = Math.min(typingChars.length, revealedCount + 1);
-      skin.setText(typingChars.slice(0, revealedCount).join(''));
+      skin.setRichRuns(sliceRichRuns(typingChars, 0, revealedCount));
       if (revealedCount >= typingChars.length) {
         finishTyping();
         return;
@@ -377,10 +393,21 @@ export function createStoryPlayerController(
     recordHistory: boolean,
     showInstant: boolean,
   ): void {
-    currentSpeaker = speaker;
-    currentPages = paginate(text, { maxChars: MAX_CHARS_PER_PAGE });
+    const resolvedSpeaker = speaker === null ? null : expand(speaker);
+    const resolvedText = expand(text);
+    currentSpeaker = resolvedSpeaker;
+    currentPages = paginateRichText(resolvedText, { maxChars: MAX_CHARS_PER_PAGE });
     if (currentPages.length === 0) {
-      currentPages = [{ index: 0, start: 0, end: text.length, text }];
+      currentPages = [
+        {
+          index: 0,
+          start: 0,
+          end: resolvedText.length,
+          text: resolvedText,
+          chars: [],
+          runs: [],
+        },
+      ];
     }
     pageIndex = 0;
     phase = 'waiting_input';
@@ -391,8 +418,8 @@ export function createStoryPlayerController(
       } else {
         history.push({
           opIndex: opIdx,
-          speaker,
-          text,
+          speaker: resolvedSpeaker,
+          text: resolvedText,
           decisionValue: activeDecisionValue,
           executedOps: [...executedOps],
         });
@@ -493,17 +520,25 @@ export function createStoryPlayerController(
           const last = history[history.length - 1];
           if (last !== undefined) {
             currentSpeaker = last.speaker;
-            currentPages = paginate(last.text, { maxChars: MAX_CHARS_PER_PAGE });
+            currentPages = paginateRichText(last.text, { maxChars: MAX_CHARS_PER_PAGE });
             pageIndex = Math.max(0, currentPages.length - 1);
             skin.setSpeaker(currentSpeaker);
-            skin.setText(currentPageText());
+            const curPage = currentPages[pageIndex];
+            if (curPage !== undefined) {
+              skin.setRichRuns(curPage.runs);
+            } else {
+              skin.setText('');
+            }
             skin.setCaptionVisible(true);
             skin.setAdvance(true);
           }
         }
         pendingDecision = op;
         phase = 'waiting_decision';
-        skin.setDecision({ options: op.options, values: op.values });
+        skin.setDecision({
+          options: op.options.map((opt) => expand(opt)),
+          values: op.values,
+        });
         syncUi();
         return;
       }
@@ -513,25 +548,27 @@ export function createStoryPlayerController(
       if (op.op === 'text.say' || op.op === 'text.narrate') {
         multilineBuffer = '';
         multilineOpen = false;
-        const speaker = op.op === 'text.say' ? op.speaker : null;
+        const speaker = op.op === 'text.say' ? expand(op.speaker) : null;
+        const expandedText = expand(op.text);
         if (skipMode) {
           history.push({
             opIndex: cursor,
             speaker,
-            text: op.text,
+            text: expandedText,
             decisionValue: activeDecisionValue,
             executedOps: [...executedOps],
           });
           currentHistoryIndex = history.length - 1;
           continue;
         }
-        enterDialogue(speaker, op.text, cursor, true, false);
+        enterDialogue(speaker, expandedText, cursor, true, false);
         return;
       }
 
       if (op.op === 'text.multiline') {
-        const speaker = op.speaker ?? currentSpeaker;
-        const combined = multilineOpen ? `${multilineBuffer}${op.text}` : op.text;
+        const speaker = op.speaker !== undefined ? expand(op.speaker) : currentSpeaker;
+        const expandedPart = expand(op.text);
+        const combined = multilineOpen ? `${multilineBuffer}${expandedPart}` : expandedPart;
         multilineBuffer = op.end ? '' : combined;
         multilineOpen = !op.end;
         if (skipMode) {
@@ -586,13 +623,16 @@ export function createStoryPlayerController(
           warnings.push(...opWarnings);
         }
         if (op.text !== null && !skipMode) {
+          const resolvedSub = expand(op.text);
           skin.setCaptionVisible(false);
           phase = 'waiting_input';
-          typing = false;
-          currentPages = [{ index: 0, start: 0, end: op.text.length, text: op.text }];
+          typing = renderer.getOverlayText().isTyping();
+          currentPages = paginateRichText(resolvedSub, { maxChars: MAX_CHARS_PER_PAGE });
           pageIndex = 0;
           syncUi();
-          scheduleAutoAdvance();
+          if (!typing) {
+            scheduleAutoAdvance();
+          }
           return;
         }
         continue;
@@ -604,12 +644,16 @@ export function createStoryPlayerController(
           warnings.push(...opWarnings);
         }
         if (op.text !== null && op.block === true && !skipMode) {
+          const resolvedSt = expand(op.text);
+          skin.setCaptionVisible(false);
           phase = 'waiting_input';
-          typing = false;
-          currentPages = [{ index: 0, start: 0, end: op.text.length, text: op.text }];
+          typing = renderer.getOverlayText().isTyping();
+          currentPages = paginateRichText(resolvedSt, { maxChars: MAX_CHARS_PER_PAGE });
           pageIndex = 0;
           syncUi();
-          scheduleAutoAdvance();
+          if (!typing) {
+            scheduleAutoAdvance();
+          }
           return;
         }
         continue;
@@ -621,9 +665,10 @@ export function createStoryPlayerController(
           warnings.push(...opWarnings);
         }
         if (!skipMode) {
+          const resolvedPop = expand(op.text);
           phase = 'waiting_input';
           typing = false;
-          currentPages = [{ index: 0, start: 0, end: op.text.length, text: op.text }];
+          currentPages = paginateRichText(resolvedPop, { maxChars: MAX_CHARS_PER_PAGE });
           pageIndex = 0;
           syncUi();
           scheduleAutoAdvance();
@@ -675,6 +720,12 @@ export function createStoryPlayerController(
       syncUi();
       return;
     }
+    if (renderer.getOverlayText().finishTyping()) {
+      typing = false;
+      syncUi();
+      scheduleAutoAdvance();
+      return;
+    }
     if (typing) {
       finishTyping();
       return;
@@ -694,6 +745,7 @@ export function createStoryPlayerController(
       return;
     }
     runToken += 1;
+    renderer.cancelPendingWaits();
     auto = false;
     clearAutoTimer();
     clearTypeTimer();
@@ -713,9 +765,18 @@ export function createStoryPlayerController(
     }
 
     currentSpeaker = entry.speaker;
-    currentPages = paginate(entry.text, { maxChars: MAX_CHARS_PER_PAGE });
+    currentPages = paginateRichText(entry.text, { maxChars: MAX_CHARS_PER_PAGE });
     if (currentPages.length === 0) {
-      currentPages = [{ index: 0, start: 0, end: entry.text.length, text: entry.text }];
+      currentPages = [
+        {
+          index: 0,
+          start: 0,
+          end: entry.text.length,
+          text: entry.text,
+          chars: [],
+          runs: [],
+        },
+      ];
     }
     pageIndex = jumpToLastPage ? currentPages.length - 1 : 0;
     phase = 'waiting_input';
@@ -868,6 +929,7 @@ export function createStoryPlayerController(
     async load(nextScript, loadOptions) {
       runToken += 1;
       const token = runToken;
+      renderer.cancelPendingWaits();
       clearTypeTimer();
       clearAutoTimer();
       script = nextScript;
@@ -927,7 +989,14 @@ export function createStoryPlayerController(
       await advanceInternal(false);
     },
     async prev() {
-      if (disposed || phase === 'idle' || phase === 'playing') {
+      if (disposed || phase === 'idle') {
+        return;
+      }
+      if (phase === 'playing') {
+        if (currentHistoryIndex < 0) {
+          return;
+        }
+        await restoreHistoryEntry(currentHistoryIndex, true);
         return;
       }
       auto = false;
@@ -949,6 +1018,7 @@ export function createStoryPlayerController(
       }
       runToken += 1;
       const token = runToken;
+      renderer.cancelPendingWaits();
       auto = false;
       clearAutoTimer();
       clearTypeTimer();
@@ -1034,6 +1104,10 @@ export function createStoryPlayerController(
     },
     getPreferences() {
       return { ...prefs };
+    },
+    setMacros(next) {
+      activeMacros = next;
+      renderer.setMacros(next);
     },
     getSnapshot,
     dispose() {
