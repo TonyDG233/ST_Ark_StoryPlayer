@@ -192,13 +192,22 @@ def build_bg_batch(
                 for ch in (row.get("chapters") or [])[:8]
                 if (stories_root / ch).is_file()
             ]
-            ctx = ctx_engine.background_context(
-                row["id"],
-                max_entries=4,
-                candidate_files=cand_files if cand_files else None,
-                char_names=char_names,
-                char_token_names=char_token_names,
-            )
+            if cand_files:
+                ctx = ctx_engine.background_context(
+                    row["id"],
+                    max_entries=4,
+                    candidate_files=cand_files,
+                    char_names=char_names,
+                    char_token_names=char_token_names,
+                )
+            else:
+                ctx = {
+                    "inferredRegions": [],
+                    "topStories": [],
+                    "topCharacters": [],
+                    "topBgms": [],
+                    "entries": [],
+                }
             items_with_ctx.append((row, ctx))
             cells_for_grid.append(
                 {"index": c_idx, "path": str((assets_root / row["path"]).resolve())}
