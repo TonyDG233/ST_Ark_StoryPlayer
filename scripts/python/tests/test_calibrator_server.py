@@ -329,6 +329,111 @@ class CalibratorServerTest(unittest.TestCase):
         )
         self.assertEqual(code, 400)
 
+    def test_case_insensitive_t_prefix_and_url_encoded_fallback(self) -> None:
+        # 1) 合成夹具：T_ 前缀 + 大写 + # 文件名本地 200；缺失包线上回退 URL 编码 # 并小写化
+        char_dir = self.root / "reference" / "game_assets" / "4_visual_assets" / "characters" / "char_259_jessica_1"
+        char_dir.mkdir(parents=True, exist_ok=True)
+        (char_dir / "T_char_259_Jessica_1.png").write_bytes(b"\x89PNG\r\n\x1a\nJESS")
+        (char_dir / "T_char_259_Jessica_1[alpha].png").write_bytes(b"\x89PNG\r\n\x1a\nALPH")
+
+        silent_dir = self.root / "reference" / "game_assets" / "4_visual_assets" / "characters" / "char_108_silent_1"
+        silent_dir.mkdir(parents=True, exist_ok=True)
+        (silent_dir / "T_char_108_silent_1#1.png").write_bytes(b"\x89PNG\r\n\x1a\nSIL1")
+        (silent_dir / "T_char_108_silent_1#1[alpha].png").write_bytes(b"\x89PNG\r\n\x1a\nSILA")
+
+        jess_media = self.store._sprite_urls(
+            "char_259_jessica_1",
+            {
+                "onlineBase": "https://torappu.prts.wiki/assets/avg/characters/char_259_jessica_1/",
+                "sprites": [
+                    {
+                        "name": "char_259_Jessica_1",
+                        "alpha": "char_259_Jessica_1[alpha]",
+                        "groupIndex": 0,
+                        "isBody": True,
+                    }
+                ],
+            },
+            0,
+        )
+        self.assertIsNotNone(jess_media["imageUrl"])
+        self.assertTrue(jess_media["imageUrl"].startswith("/api/asset/char/"))
+        self.assertNotIn("torappu.prts.wiki", jess_media["imageUrl"])
+        self.assertIsNotNone(jess_media["alphaUrl"])
+        with urlopen(f"{self.base}{jess_media['imageUrl']}", timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertTrue(resp.read().startswith(b"\x89PNG"))
+        with urlopen(f"{self.base}{jess_media['alphaUrl']}", timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+
+        silent_media = self.store._sprite_urls(
+            "char_108_silent_1",
+            {
+                "onlineBase": "https://torappu.prts.wiki/assets/avg/characters/char_108_silent_1/",
+                "sprites": [
+                    {
+                        "name": "char_108_silent_1#1",
+                        "alpha": "char_108_silent_1#1[alpha]",
+                        "groupIndex": 0,
+                        "isBody": True,
+                    }
+                ],
+            },
+            0,
+        )
+        self.assertIn("%23", silent_media["imageUrl"])
+        self.assertNotIn("#", silent_media["imageUrl"])
+        self.assertTrue(silent_media["imageUrl"].startswith("/api/asset/char/"))
+        with urlopen(f"{self.base}{silent_media['imageUrl']}", timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertTrue(resp.read().startswith(b"\x89PNG"))
+
+        # 线上回退：必须小写并把 # 编码为 %23、$ 编码为 %24
+        online_only = self.store._sprite_urls(
+            "char_999_remote_1",
+            {
+                "onlineBase": "https://torappu.prts.wiki/assets/avg/characters/char_999_remote_1/",
+                "sprites": [
+                    {
+                        "name": "char_999_Remote_1#2$1",
+                        "groupIndex": 0,
+                        "isBody": True,
+                    }
+                ],
+            },
+            0,
+        )
+        self.assertEqual(
+            online_only["imageUrl"],
+            "https://torappu.prts.wiki/assets/avg/characters/char_999_remote_1/char_999_remote_1%232%241.png",
+        )
+
+    def test_real_repo_early_char_packs_resolve_locally(self) -> None:
+        # 若本机存在完整解包素材库，实测 char_259_jessica_1 / char_108_silent_1 必须本地 200 返回
+        chars_dir = REPO_ROOT / "reference" / "game_assets" / "4_visual_assets" / "characters"
+        if not (chars_dir / "char_259_jessica_1").is_dir() or not (chars_dir / "char_108_silent_1").is_dir():
+            self.skipTest("本地未解包早期 char_* 素材，跳过实库路由核验")
+        real_server, real_store = cal_server.create_server(REPO_ROOT, port=0)
+        real_port = real_server.server_address[1]
+        t = threading.Thread(target=real_server.serve_forever, daemon=True)
+        t.start()
+        try:
+            layouts = real_store._portrait_layouts().get("portraits", {})
+            for pid in ("char_259_jessica_1", "char_108_silent_1", "char_1011_purgatory_1"):
+                media = real_store._sprite_urls(pid, layouts.get(pid), 0)
+                self.assertIsNotNone(media["imageUrl"], f"{pid} imageUrl 不应为空")
+                self.assertTrue(
+                    media["imageUrl"].startswith("/api/asset/char/"),
+                    f"{pid} 不应回退线上：{media['imageUrl']}",
+                )
+                self.assertNotIn("#", media["imageUrl"], f"{pid} URL 未编码 #：{media['imageUrl']}")
+                with urlopen(f"http://127.0.0.1:{real_port}{media['imageUrl']}", timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+                    self.assertTrue(resp.read(8).startswith(b"\x89PNG"))
+        finally:
+            real_server.shutdown()
+            real_server.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

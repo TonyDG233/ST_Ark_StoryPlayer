@@ -28,7 +28,7 @@ import re
 import sys
 import threading
 from typing import Any, Mapping
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 CALIBRATOR_DIR = Path(__file__).resolve().parent
 DEFAULT_ROOT = CALIBRATOR_DIR.parents[1]
@@ -169,7 +169,8 @@ class CalibratorStore:
         )
         self._lock = threading.RLock()
         self._cache: dict[str, tuple[float, Any]] = {}
-        self._char_dir_index: dict[str, dict[str, str]] = {}
+        self._char_dirs_map: dict[str, str] | None = None
+        self._char_dir_index: dict[str, tuple[str | None, dict[str, str]]] = {}
 
     def _cached_json(self, path: Path) -> Any:
         if not path.is_file():
@@ -247,18 +248,63 @@ class CalibratorStore:
 
     # ---------- 立绘本地路径解析（给前端 Canvas 去背紧裁用） ----------
 
-    def _index_char_dir(self, pack_id: str) -> dict[str, str]:
-        cached = self._char_dir_index.get(pack_id)
+    def _get_char_dirs_map(self) -> dict[str, str]:
+        if self._char_dirs_map is not None:
+            return self._char_dirs_map
+        chars_root = self.assets_dir / "4_visual_assets" / "characters"
+        dirs: dict[str, str] = {}
+        if chars_root.is_dir():
+            for entry in chars_root.iterdir():
+                if entry.is_dir():
+                    dirs[entry.name.lower()] = entry.name
+        self._char_dirs_map = dirs
+        return dirs
+
+    def _index_char_dir(self, pack_id: str) -> tuple[str | None, dict[str, str]]:
+        key = pack_id.lower()
+        cached = self._char_dir_index.get(key)
         if cached is not None:
             return cached
-        folder = self.assets_dir / "4_visual_assets" / "characters" / pack_id
+        chars_root = self.assets_dir / "4_visual_assets" / "characters"
+        actual_dir: str | None = None
+        if (chars_root / pack_id).is_dir():
+            actual_dir = pack_id
+        else:
+            actual_dir = self._get_char_dirs_map().get(key)
         mapping: dict[str, str] = {}
-        if folder.is_dir():
+        if actual_dir is not None:
+            folder = chars_root / actual_dir
             for entry in folder.iterdir():
                 if entry.is_file() and entry.suffix.lower() == ".png":
                     mapping[entry.stem.lower()] = entry.name
-        self._char_dir_index[pack_id] = mapping
-        return mapping
+        result = (actual_dir, mapping)
+        self._char_dir_index[key] = result
+        return result
+
+    @staticmethod
+    def _find_png_in_index(idx: Mapping[str, str], name: str) -> str | None:
+        trimmed = name.strip()
+        if not trimmed:
+            return None
+        stem = trimmed[:-4] if trimmed.lower().endswith(".png") else trimmed
+        bases: list[str] = [stem]
+        for variant in (
+            stem.replace("$", "_"),
+            stem.replace("#", "_"),
+            stem.replace("$", "_").replace("#", "_"),
+        ):
+            if variant not in bases:
+                bases.append(variant)
+        for base in bases:
+            low = base.lower()
+            candidates = [low, f"t_{low}"]
+            if low.startswith("t_"):
+                candidates.append(low[2:])
+            for cand in candidates:
+                hit = idx.get(cand)
+                if hit is not None:
+                    return hit
+        return None
 
     def _sprite_urls(
         self, pack_id: str, layout: Mapping[str, Any] | None, group_index: int = 0
@@ -283,27 +329,34 @@ class CalibratorStore:
     ) -> dict[str, Any]:
         name = str(sprite_obj.get("name") or "")
         alpha_name = sprite_obj.get("alpha")
-        idx = self._index_char_dir(pack_id)
-        img_file = idx.get(name.lower()) or idx.get(name.replace("$", "_").lower())
+        actual_dir, idx = self._index_char_dir(pack_id)
+        img_file = self._find_png_in_index(idx, name)
+        if img_file is None and sprite_obj.get("onlineName"):
+            img_file = self._find_png_in_index(idx, str(sprite_obj["onlineName"]))
+
         alpha_file = None
         if isinstance(alpha_name, str) and alpha_name:
-            alpha_file = idx.get(alpha_name.lower()) or idx.get(
-                alpha_name.replace("$", "_").lower()
-            )
+            alpha_file = self._find_png_in_index(idx, alpha_name)
         elif img_file:
-            stem = Path(img_file).stem.lower()
-            alpha_file = idx.get(f"{stem}[alpha]")
+            stem = Path(img_file).stem
+            alpha_file = self._find_png_in_index(idx, f"{stem}[alpha]")
 
-        image_url = (
-            f"/api/asset/char/{pack_id}/{img_file}"
-            if img_file
-            else (
-                f"{layout.get('onlineBase', '').rstrip('/')}/{sprite_obj.get('onlineName', name)}.png"
-                if layout.get("onlineBase")
-                else None
+        if img_file and actual_dir:
+            dir_seg = quote(actual_dir, safe="")
+            image_url: str | None = f"/api/asset/char/{dir_seg}/{quote(img_file, safe='')}"
+            alpha_url = (
+                f"/api/asset/char/{dir_seg}/{quote(alpha_file, safe='')}" if alpha_file else None
             )
-        )
-        alpha_url = f"/api/asset/char/{pack_id}/{alpha_file}" if alpha_file else None
+        else:
+            online_base = str(layout.get("onlineBase") or "").rstrip("/")
+            online_name = str(sprite_obj.get("onlineName") or name).strip().lower()
+            if online_base and online_name:
+                if online_name.endswith(".png"):
+                    online_name = online_name[:-4]
+                image_url = f"{online_base}/{quote(online_name, safe='')}.png"
+            else:
+                image_url = None
+            alpha_url = None
         # 优先拿本组任意带 faceRect 的 sprite 坐标给前端紧裁脸部
         face = sprite_obj.get("face")
         if not face:
@@ -1210,7 +1263,18 @@ class CalibratorStore:
     def resolve_asset_file(self, kind: str, rel_path: str) -> Path:
         decoded = unquote(rel_path).lstrip("/")
         if kind == "char":
-            return _safe_rel_resolve(self.assets_dir / "4_visual_assets" / "characters", decoded)
+            chars_root = self.assets_dir / "4_visual_assets" / "characters"
+            try:
+                return _safe_rel_resolve(chars_root, decoded)
+            except ApiError:
+                # 大小写不敏感 + T_/$# 兼容兜底（仅允许单层 <pack>/<file>）
+                parts = [p for p in decoded.split("/") if p]
+                if len(parts) == 2 and ".." not in parts:
+                    actual_dir, idx = self._index_char_dir(parts[0])
+                    hit = self._find_png_in_index(idx, parts[1]) if actual_dir else None
+                    if actual_dir and hit:
+                        return _safe_rel_resolve(chars_root, f"{actual_dir}/{hit}")
+                raise
         if kind == "raw":
             return _safe_rel_resolve(self.assets_dir, decoded)
         if kind == "taskfile":
