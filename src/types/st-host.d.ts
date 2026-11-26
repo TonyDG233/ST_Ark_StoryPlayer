@@ -14,9 +14,20 @@ export interface StEventSource {
   emit?(event: string, ...args: unknown[]): void;
 }
 
+export interface StChatMessageLite {
+  readonly name?: string;
+  readonly is_user?: boolean;
+  readonly is_system?: boolean;
+  readonly mes?: string;
+  readonly swipe_id?: number;
+  readonly swipes?: readonly string[];
+}
+
 export interface StContext {
   characters: unknown[];
   characterId?: string | number;
+  name1?: string;
+  name2?: string;
   chat: unknown[];
   chatId?: string;
   eventSource: StEventSource | null;

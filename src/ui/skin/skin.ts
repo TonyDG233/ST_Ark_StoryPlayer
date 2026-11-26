@@ -43,6 +43,16 @@ export interface SkinDecisionState {
   readonly values: readonly string[];
 }
 
+export interface SkinExtensionSettings {
+  readonly apiBase: string;
+  readonly model: string;
+  readonly apiKey: string;
+  readonly indexMode: 'tiered' | 'full';
+  readonly maxToolTurns: 1 | 2 | 3;
+  readonly prtsOnlineAssets: boolean;
+  readonly bindUserMacro: boolean;
+}
+
 export interface AvgSkinOptions {
   readonly doc: Document;
   readonly onPrev: () => void;
@@ -59,6 +69,9 @@ export interface AvgSkinOptions {
   readonly onReplay?: () => void;
   readonly onExit?: () => void;
   readonly onPreferencesChange?: (next: SkinPreferences) => void;
+  readonly extensionSettings?: SkinExtensionSettings;
+  readonly onExtensionSettingsChange?: (next: SkinExtensionSettings) => void;
+  readonly onClearDirectorCache?: () => Promise<number> | number;
 }
 
 export type SkinOverlayMode = 'none' | 'history' | 'settings';
@@ -81,6 +94,7 @@ export interface AvgSkin {
   setHiddenUi(hidden: boolean): void;
   setEnded(ended: boolean): void;
   setPreferences(prefs: SkinPreferences): void;
+  setExtensionSettings(next: SkinExtensionSettings): void;
   setVisible(visible: boolean): void;
   dispose(): void;
 }
@@ -392,6 +406,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
 
   const settingsBody = doc.createElement('div');
   settingsBody.className = 'ark-sp-settings-body';
+
+  const playbackPane = doc.createElement('div');
+  playbackPane.className = 'ark-sp-settings-pane';
+  settingsBody.appendChild(playbackPane);
+
   settingsPanel.append(settingsHeader, settingsBody);
 
   function emitPrefs(patch: Partial<SkinPreferences>): void {
@@ -522,7 +541,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     audioMuteRow,
     progressRow,
   ]) {
-    settingsBody.appendChild(item.row);
+    playbackPane.appendChild(item.row);
     settingSyncers.push(item.sync);
   }
 
@@ -548,7 +567,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       onChange(Number(input.value) / 100);
     });
     row.append(top, input);
-    settingsBody.appendChild(row);
+    playbackPane.appendChild(row);
     settingSyncers.push(() => {
       const pct = Math.round(getVal() * 100);
       input.value = String(pct);
@@ -567,8 +586,194 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     (sfxVolume) => emitPrefs({ sfxVolume }),
   );
 
+  // ===== AI 导演与酒馆扩展配置（收束到播放器设置抽屉内） =====
+  let currentExtSettings: SkinExtensionSettings | null =
+    options.extensionSettings !== undefined ? { ...options.extensionSettings } : null;
+  const extSyncers: Array<() => void> = [];
+
+  function emitExtSettings(patch: Partial<SkinExtensionSettings>): void {
+    if (currentExtSettings === null) {
+      return;
+    }
+    currentExtSettings = { ...currentExtSettings, ...patch };
+    for (const sync of extSyncers) {
+      sync();
+    }
+    options.onExtensionSettingsChange?.(currentExtSettings);
+  }
+
+  if (currentExtSettings !== null) {
+    const tabBar = doc.createElement('div');
+    tabBar.className = 'ark-sp-set-tabs';
+    tabBar.setAttribute('role', 'tablist');
+
+    const playbackTabBtn = doc.createElement('button');
+    playbackTabBtn.type = 'button';
+    playbackTabBtn.className = 'ark-sp-set-tab ark-sp-set-on';
+    playbackTabBtn.dataset.arkSettingsTab = 'playback';
+    playbackTabBtn.textContent = '播放设置';
+
+    const directorTabBtn = doc.createElement('button');
+    directorTabBtn.type = 'button';
+    directorTabBtn.className = 'ark-sp-set-tab';
+    directorTabBtn.dataset.arkSettingsTab = 'director';
+    directorTabBtn.textContent = 'AI 导演配置';
+
+    tabBar.append(playbackTabBtn, directorTabBtn);
+    settingsPanel.insertBefore(tabBar, settingsBody);
+
+    const extSection = doc.createElement('div');
+    extSection.className = 'ark-sp-settings-pane ark-sp-set-section';
+    extSection.hidden = true;
+
+    const switchTab = (tab: 'playback' | 'director'): void => {
+      playbackPane.hidden = tab !== 'playback';
+      extSection.hidden = tab !== 'director';
+      playbackTabBtn.classList.toggle('ark-sp-set-on', tab === 'playback');
+      directorTabBtn.classList.toggle('ark-sp-set-on', tab === 'director');
+    };
+    playbackTabBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      switchTab('playback');
+    });
+    directorTabBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      switchTab('director');
+    });
+
+    const extHeading = doc.createElement('div');
+    extHeading.className = 'ark-sp-set-heading';
+    extHeading.textContent = '模型、索引与酒馆扩展配置';
+    extSection.appendChild(extHeading);
+
+    const modeRow = makeChoiceRow<'tiered' | 'full'>(
+      '索引模式',
+      [
+        { value: 'tiered', label: '分级+工具 (tiered)' },
+        { value: 'full', label: '全量缓存 (full)' },
+      ],
+      () => currentExtSettings?.indexMode ?? 'tiered',
+      (indexMode) => emitExtSettings({ indexMode }),
+    );
+    const prtsRow = makeChoiceRow<'on' | 'off'>(
+      'PRTS 线上资产',
+      [
+        { value: 'on', label: '开启' },
+        { value: 'off', label: '仅本地/占位' },
+      ],
+      () => (currentExtSettings?.prtsOnlineAssets !== false ? 'on' : 'off'),
+      (val) => emitExtSettings({ prtsOnlineAssets: val === 'on' }),
+    );
+    const macroRow = makeChoiceRow<'on' | 'off'>(
+      '{{user}} 宏绑定',
+      [
+        { value: 'on', label: '自动绑定' },
+        { value: 'off', label: '默认博士' },
+      ],
+      () => (currentExtSettings?.bindUserMacro !== false ? 'on' : 'off'),
+      (val) => emitExtSettings({ bindUserMacro: val === 'on' }),
+    );
+
+    for (const item of [modeRow, prtsRow, macroRow]) {
+      extSection.appendChild(item.row);
+      extSyncers.push(item.sync);
+    }
+
+    function makeTextField(
+      title: string,
+      fieldName: string,
+      inputType: 'text' | 'password',
+      placeholder: string,
+      getVal: () => string,
+      onCommit: (val: string) => void,
+    ): void {
+      const row = doc.createElement('label');
+      row.className = 'ark-sp-set-row';
+      const label = doc.createElement('div');
+      label.className = 'ark-sp-set-label';
+      label.textContent = title;
+      const input = doc.createElement('input');
+      input.type = inputType;
+      input.className = 'ark-sp-set-input';
+      input.dataset.arkSetting = fieldName;
+      input.placeholder = placeholder;
+      input.spellcheck = false;
+      input.autocomplete = 'off';
+      input.addEventListener('click', (event) => event.stopPropagation());
+      input.addEventListener('change', () => {
+        onCommit(input.value.trim());
+      });
+      row.append(label, input);
+      extSection.appendChild(row);
+      extSyncers.push(() => {
+        const nextVal = getVal();
+        if (input.value !== nextVal) {
+          input.value = nextVal;
+        }
+      });
+    }
+
+    makeTextField(
+      'API Base URL（直连或代理地址）',
+      'apiBase',
+      'text',
+      'https://api.deepseek.com/v1',
+      () => currentExtSettings?.apiBase ?? '',
+      (apiBase) => emitExtSettings({ apiBase: apiBase || 'https://api.deepseek.com/v1' }),
+    );
+    makeTextField(
+      '模型名称（Model）',
+      'model',
+      'text',
+      'deepseek-chat',
+      () => currentExtSettings?.model ?? '',
+      (model) => emitExtSettings({ model: model || 'deepseek-chat' }),
+    );
+    makeTextField(
+      'API Key（仅存轻量配置/内存）',
+      'apiKey',
+      'password',
+      'sk-...（本地代理可留空）',
+      () => currentExtSettings?.apiKey ?? '',
+      (apiKey) => emitExtSettings({ apiKey }),
+    );
+
+    if (options.onClearDirectorCache !== undefined) {
+      const cacheRow = doc.createElement('div');
+      cacheRow.className = 'ark-sp-set-row';
+      const clearBtn = doc.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'ark-sp-set-action';
+      clearBtn.dataset.arkAction = 'clear-cache';
+      clearBtn.textContent = '清空导演缓存';
+      const statusHint = doc.createElement('div');
+      statusHint.className = 'ark-sp-set-hint';
+      clearBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        clearBtn.disabled = true;
+        void Promise.resolve(options.onClearDirectorCache?.())
+          .then((cleared) => {
+            statusHint.textContent = `已清空 ${cleared ?? 0} 条楼层导演缓存`;
+          })
+          .catch(() => {
+            statusHint.textContent = '清空缓存失败';
+          })
+          .finally(() => {
+            clearBtn.disabled = false;
+          });
+      });
+      cacheRow.append(clearBtn, statusHint);
+      extSection.appendChild(cacheRow);
+    }
+
+    settingsBody.appendChild(extSection);
+  }
+
   function syncSettingsControls(): void {
     for (const sync of settingSyncers) {
+      sync();
+    }
+    for (const sync of extSyncers) {
       sync();
     }
   }
@@ -736,6 +941,13 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     syncSettingsControls();
   }
 
+  function setExtensionSettings(next: SkinExtensionSettings): void {
+    currentExtSettings = { ...next };
+    for (const sync of extSyncers) {
+      sync();
+    }
+  }
+
   function setVisible(visible: boolean): void {
     element.hidden = !visible;
   }
@@ -767,6 +979,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     setHiddenUi,
     setEnded,
     setPreferences,
+    setExtensionSettings,
     setVisible,
     dispose,
   };

@@ -138,6 +138,37 @@ function updateDiagnosticsFromSnapshot(snapshot) {
   );
 }
 
+let extSettings =
+  typeof player.readStExtensionSettings === 'function'
+    ? player.readStExtensionSettings(window)
+    : {
+        apiBase: 'https://api.deepseek.com/v1',
+        model: 'deepseek-chat',
+        apiKey: '',
+        indexMode: 'tiered',
+        maxToolTurns: 3,
+        prtsOnlineAssets: true,
+        bindUserMacro: true,
+      };
+const localDirectorCache =
+  typeof player.createFloorDirectorCache === 'function' ? player.createFloorDirectorCache() : null;
+
+function syncDirectorPanelFromExtSettings() {
+  if (directorModeEl && directorModeEl.value !== extSettings.indexMode) {
+    directorModeEl.value = extSettings.indexMode;
+    updateDirectorIndexBadge();
+  }
+  if (directorApiBaseEl && extSettings.apiBase && directorApiBaseEl.value !== extSettings.apiBase) {
+    directorApiBaseEl.value = extSettings.apiBase;
+  }
+  if (directorModelEl && extSettings.model && directorModelEl.value !== extSettings.model) {
+    directorModelEl.value = extSettings.model;
+  }
+  if (directorApiKeyEl && extSettings.apiKey && directorApiKeyEl.value !== extSettings.apiKey) {
+    directorApiKeyEl.value = extSettings.apiKey;
+  }
+}
+
 function ensureController(instant = false) {
   if (controller !== null) {
     controller.dispose();
@@ -151,6 +182,15 @@ function ensureController(instant = false) {
     portraitLayouts,
     instant,
     reducedMotion: instant,
+    extensionSettings: extSettings,
+    onExtensionSettingsChange(next) {
+      extSettings =
+        typeof player.writeStExtensionSettings === 'function'
+          ? player.writeStExtensionSettings(next, window)
+          : { ...next };
+      syncDirectorPanelFromExtSettings();
+    },
+    onClearDirectorCache: async () => (localDirectorCache ? localDirectorCache.clearAll() : 0),
     onStateChange(snapshot) {
       updateDiagnosticsFromSnapshot(snapshot);
     },

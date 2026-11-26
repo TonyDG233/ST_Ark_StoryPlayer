@@ -1,12 +1,52 @@
-import { mountStage } from './app/mount';
+import { captureExtensionScriptBaseUrl, mountStage } from './app/mount';
 import { ARK_PLAYER_ROOT_ID } from './types/domain';
 import { VERSION } from './version';
 
 export {
+  type BrowserDirectorRunResult,
+  buildSeedOpsFromSnapshot,
+  compileCachedFloorJsonl,
+  detectExtensionBaseUrl,
+  type LoadedRuntimeCatalogs,
+  loadRuntimeDirectorCatalogs,
+  runBrowserDirectorFloor,
+} from './adapters/browser-director';
+export {
   type CatalogAssetResolverSources,
   createCatalogAssetResolver,
 } from './adapters/catalog-asset-resolver';
-export { mountStage } from './app/mount';
+export {
+  buildFloorCacheKey,
+  createFloorDirectorCache,
+  type FloorDirectorCache,
+  type FloorDirectorCacheEntry,
+  hashFloorText,
+} from './adapters/director-cache';
+export {
+  type ArkExtensionSettings,
+  attachStFloorButtons,
+  DEFAULT_ARK_EXTENSION_SETTINGS,
+  type FloorMessageSnapshot,
+  getStContext,
+  MAX_EXTENSION_SETTINGS_BYTES,
+  normalizeExtensionSettings,
+  readStChatIdentity,
+  readStExtensionSettings,
+  readStFloorMessage,
+  readStHostNames,
+  ST_EXTENSION_SETTINGS_KEY,
+  type StFloorButtonsHandle,
+  writeStExtensionSettings,
+} from './adapters/st-host';
+export {
+  captureExtensionScriptBaseUrl,
+  createStExtensionRuntime,
+  getMountedExtensionRuntime,
+  mountStage,
+  type PlayFloorResult,
+  type StExtensionRuntime,
+  type StExtensionRuntimeOptions,
+} from './app/mount';
 export {
   createStoryPlayerController,
   type StoryPlayerController,
@@ -72,6 +112,12 @@ export {
   shouldRequestRepair,
 } from './core/director/loop';
 export { buildDirectorPrompt, buildRepairHint } from './core/director/prompt';
+export {
+  type ExpandedRuntimeCatalogs,
+  expandRuntimeCatalogPackage,
+  isRuntimeCatalogPackage,
+  type RuntimeCatalogPackage,
+} from './core/director/runtime-catalog';
 export { runTool } from './core/director/tools';
 export { stageAt } from './core/stage/stage-at';
 export { stripPrtsWikitextWrapper } from './core/story/parse-story';
@@ -124,5 +170,6 @@ export function bootstrap(doc: Document = document): HTMLElement | null {
 }
 
 if (typeof document !== 'undefined') {
+  captureExtensionScriptBaseUrl(document);
   bootstrap();
 }

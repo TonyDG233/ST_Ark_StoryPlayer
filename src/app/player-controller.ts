@@ -22,6 +22,7 @@ import {
   type AvgSkin,
   createAvgSkin,
   DEFAULT_SKIN_PREFERENCES,
+  type SkinExtensionSettings,
   type SkinHistoryItem,
   type SkinOverlayMode,
   type SkinPreferences,
@@ -40,6 +41,9 @@ export interface StoryPlayerControllerOptions {
   readonly macros?: MacroContext;
   readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   readonly storageKey?: string;
+  readonly extensionSettings?: SkinExtensionSettings;
+  readonly onExtensionSettingsChange?: (next: SkinExtensionSettings) => void;
+  readonly onClearDirectorCache?: () => Promise<number> | number;
   readonly onExit?: () => void;
   readonly onStateChange?: (snapshot: StoryPlayerSnapshot) => void;
 }
@@ -838,6 +842,15 @@ export function createStoryPlayerController(
       void controller.replay();
     },
     ...(options.onExit === undefined ? {} : { onExit: options.onExit }),
+    ...(options.extensionSettings === undefined
+      ? {}
+      : { extensionSettings: options.extensionSettings }),
+    ...(options.onExtensionSettingsChange === undefined
+      ? {}
+      : { onExtensionSettingsChange: options.onExtensionSettingsChange }),
+    ...(options.onClearDirectorCache === undefined
+      ? {}
+      : { onClearDirectorCache: options.onClearDirectorCache }),
     onPreferencesChange: (next) => {
       prefs = { ...next };
       renderer.setVignetteAlpha(prefs.dialogAlpha);
@@ -857,7 +870,7 @@ export function createStoryPlayerController(
   container.appendChild(skin.element);
 
   function onKeyDown(event: KeyboardEvent): void {
-    if (disposed) {
+    if (disposed || skin.element.hidden || container.closest?.('[hidden]') !== null) {
       return;
     }
     const target = event.target as HTMLElement | null;

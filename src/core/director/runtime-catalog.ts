@@ -1,0 +1,314 @@
+/**
+ * 极简运行时分发索引契约与还原器（随 `dist/runtime-catalogs.json` 分发）：
+ * - 剔除 chapters/observedSpeakers/本地路径等离线审计字段，仅保留在线运行所需元数据；
+ * - 纯函数、零 DOM / Node API；可直接展开为 `DirectorCatalogBundle`、`PortraitLayoutTable`
+ *   与 `CatalogAssetResolverSources`，并支持热合并外部可选 `face_emotions.json` 与 `background_semantics.json`。
+ */
+
+import type {
+  BackgroundCatalogEntry,
+  BackgroundCatalogFile,
+  BackgroundSemanticEntry,
+  BgmCatalogEntry,
+  BgmCatalogFile,
+  CharacterCatalogEntry,
+  CharacterCatalogFile,
+  FaceEmotionsFile,
+  PortraitLayoutPack,
+  PortraitLayoutsFile,
+  PortraitSprite,
+} from '../data/catalogs';
+import { buildDirectorCatalogBundle, type DirectorCatalogBundle } from './catalog-adapter';
+
+export interface CompactRuntimeCharacterPack {
+  readonly id: string;
+  readonly entityId: string;
+  readonly name: string;
+  readonly aliases?: readonly string[];
+  readonly role: CharacterCatalogEntry['packRole'];
+  readonly state?: string;
+  readonly freq: number;
+  readonly defaultSprite?: string;
+}
+
+export interface CompactRuntimePortraitSprite {
+  readonly n: string;
+  readonly o?: string;
+  readonly rw?: number;
+  readonly rh?: number;
+  readonly f?: readonly [number, number, number, number];
+  readonly wb?: boolean;
+}
+
+export interface CompactRuntimePortraitPack {
+  readonly b?: string;
+  readonly ob: string;
+  readonly g: 'prts-pos-size' | 'bbox-k';
+  readonly w?: number;
+  readonly h?: number;
+  readonly l?: number;
+  readonly t?: number;
+  readonly px?: number;
+  readonly py?: number;
+  readonly sx?: number;
+  readonly sy?: number;
+  readonly sp: readonly CompactRuntimePortraitSprite[];
+}
+
+export interface CompactRuntimeBackground {
+  readonly id: string;
+  readonly grp?: string;
+  readonly freq: number;
+  readonly online?: string;
+  readonly label?: string;
+  readonly region?: string;
+  readonly setting?: 'indoor' | 'outdoor';
+  readonly tod?: 'day' | 'night' | 'dusk' | 'dawn';
+  readonly kw?: readonly string[];
+}
+
+export interface CompactRuntimeBgm {
+  readonly k: string;
+  readonly dn?: string;
+  readonly bank?: string;
+  readonly freq: number;
+  readonly loop?: string;
+  readonly intro?: string;
+  readonly single?: string;
+}
+
+export interface RuntimeCatalogPackage {
+  readonly schemaVersion: 1;
+  readonly version: string;
+  readonly layoutScaleK: number;
+  readonly onlineRules: {
+    readonly portraitTemplate: string;
+    readonly backgroundTemplate: string;
+    readonly bgmTemplate: string;
+    readonly sfxTemplate: string;
+  };
+  readonly characters: readonly CompactRuntimeCharacterPack[];
+  readonly portraits: Readonly<Record<string, CompactRuntimePortraitPack>>;
+  readonly backgrounds: readonly CompactRuntimeBackground[];
+  readonly bgms: readonly CompactRuntimeBgm[];
+}
+
+export interface ExpandedRuntimeCatalogs {
+  readonly bundle: DirectorCatalogBundle;
+  readonly portraitLayouts: PortraitLayoutsFile;
+  readonly backgrounds: BackgroundCatalogFile;
+  readonly bgms: BgmCatalogFile;
+}
+
+export function isRuntimeCatalogPackage(input: unknown): input is RuntimeCatalogPackage {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+    return false;
+  }
+  const obj = input as Record<string, unknown>;
+  return (
+    obj.schemaVersion === 1 &&
+    Array.isArray(obj.characters) &&
+    typeof obj.portraits === 'object' &&
+    obj.portraits !== null &&
+    Array.isArray(obj.backgrounds) &&
+    Array.isArray(obj.bgms)
+  );
+}
+
+/**
+ * 将压缩运行时索引展开为正式 `DirectorCatalogBundle` 与资源解析表，
+ * 同时无缝热合并未来旁路落盘的 `face_emotions.json` 与 `background_semantics.json`。
+ */
+export function expandRuntimeCatalogPackage(
+  pkg: RuntimeCatalogPackage,
+  extras?: {
+    readonly faceEmotions?: FaceEmotionsFile | null;
+    readonly backgroundSemantics?: Readonly<Record<string, BackgroundSemanticEntry>> | null;
+  },
+): ExpandedRuntimeCatalogs {
+  const charMap: Record<string, CharacterCatalogEntry> = {};
+  const entityMap: CharacterCatalogFile['entities'] = {};
+
+  for (const item of pkg.characters) {
+    charMap[item.id] = {
+      name: item.name,
+      nameSource: 'prts-wiki',
+      nameStatus: 'mapped',
+      aliases: [...(item.aliases ?? [])],
+      extraAliases: [],
+      archetypeTags: [],
+      observedSpeakers: [],
+      charId: item.entityId,
+      baseCharId: item.entityId,
+      alterGroupId: null,
+      alterGroup: [],
+      form: item.role === 'alter' ? 'alter' : item.role === 'outfit_or_state' ? 'outfit' : 'base',
+      isAlter: item.role === 'alter',
+      forms: [],
+      defaultPack: item.id,
+      packPath: item.id,
+      frequency: item.freq,
+      chapters: [],
+      sortIndex: 0,
+      mappingReason: 'runtime-bundle',
+      sprites: [
+        {
+          name: item.defaultSprite ?? '1$1',
+          alias: '',
+          alpha: null,
+          isWholeBody: true,
+        },
+      ],
+      entityId: item.entityId,
+      canonicalName: item.name,
+      isGenericNpc: false,
+      packRole: item.role,
+      stateLabel: item.state ?? null,
+    };
+
+    const existingEntity = entityMap[item.entityId];
+    if (existingEntity === undefined) {
+      entityMap[item.entityId] = {
+        canonicalName: item.name,
+        packs: [item.id],
+        packRoles: { [item.id]: item.role },
+      };
+    } else {
+      existingEntity.packs.push(item.id);
+      existingEntity.packRoles[item.id] = item.role;
+    }
+  }
+
+  const charactersFile: CharacterCatalogFile = {
+    schemaVersion: 8,
+    characters: charMap,
+    entities: entityMap,
+    missing: [],
+    sourceVersion: {
+      counts: {},
+      hubs: pkg.version,
+      stories: { fileCount: 0, sha256: 'runtime', totalBytes: 0 },
+    },
+  };
+
+  const bgMap: Record<string, BackgroundCatalogEntry> = {};
+  for (const bg of pkg.backgrounds) {
+    bgMap[bg.id] = {
+      kind: 'scene',
+      availability: 'online-only',
+      frequency: bg.freq,
+      ...(bg.grp === undefined ? {} : { group: bg.grp }),
+      ...(bg.online === undefined ? {} : { online: bg.online }),
+      ...(bg.label === undefined ? {} : { label: bg.label }),
+      ...(bg.region === undefined ? {} : { region: bg.region }),
+      ...(bg.setting === undefined ? {} : { setting: bg.setting }),
+      ...(bg.tod === undefined ? {} : { timeOfDay: bg.tod }),
+      ...(bg.kw === undefined ? {} : { keywords: [...bg.kw] }),
+    };
+  }
+  const backgroundsFile: BackgroundCatalogFile = {
+    schemaVersion: 1,
+    backgrounds: bgMap,
+    missing: [],
+    onlineRules: {
+      template: pkg.onlineRules.backgroundTemplate,
+      source: 'runtime-bundle',
+    },
+    sourceVersion: { bgDirCount: pkg.backgrounds.length },
+  };
+
+  const bgmMap: Record<string, BgmCatalogEntry> = {};
+  for (const track of pkg.bgms) {
+    const online =
+      track.loop !== undefined || track.intro !== undefined || track.single !== undefined
+        ? {
+            ...(track.intro === undefined ? {} : { intro: track.intro }),
+            ...(track.loop === undefined ? {} : { loop: track.loop }),
+            ...(track.single === undefined ? {} : { single: track.single }),
+          }
+        : null;
+    bgmMap[track.k] = {
+      kind: 'bgm',
+      availability: 'online-only',
+      frequency: track.freq,
+      online,
+      ...(track.dn === undefined ? {} : { displayName: track.dn }),
+      ...(track.bank === undefined ? {} : { bank: track.bank }),
+    };
+  }
+  const bgmsFile: BgmCatalogFile = {
+    schemaVersion: 1,
+    bgm: bgmMap,
+    onlineRules: {
+      bgm: pkg.onlineRules.bgmTemplate,
+      sfx: pkg.onlineRules.sfxTemplate,
+      source: 'runtime-bundle',
+    },
+    sourceVersion: {
+      audioBytes: 0,
+      audioFileCount: pkg.bgms.length,
+      avgMaterialsEntries: 0,
+      containerIndexEntries: 0,
+      duplicateStemCount: 0,
+      storyFileCount: 0,
+      commands: { playMusic: 0, playSound: 0, stopMusic: 0, stopSound: 0 },
+    },
+  };
+
+  const portraitsMap: Record<string, PortraitLayoutPack> = {};
+  for (const [packId, p] of Object.entries(pkg.portraits)) {
+    const sprites: PortraitSprite[] = p.sp.map((s) => ({
+      name: s.n,
+      onlineName: s.o ?? s.n.toLowerCase(),
+      alias: '',
+      availability: 'online-only',
+      ...(s.rw === undefined ? {} : { rawWidth: s.rw }),
+      ...(s.rh === undefined ? {} : { rawHeight: s.rh }),
+      ...(s.f === undefined ? {} : { face: [s.f[0], s.f[1], s.f[2], s.f[3]] }),
+      ...(s.wb === undefined ? {} : { isWholeBody: s.wb }),
+      ...(s.f !== undefined ? { geometrySource: 'face-rect' as const } : {}),
+    }));
+    portraitsMap[packId] = {
+      bodySprite: p.b ?? null,
+      geometrySource: p.g,
+      onlineBase: p.ob,
+      sprites,
+      ...(p.w === undefined ? {} : { width: p.w }),
+      ...(p.h === undefined ? {} : { height: p.h }),
+      ...(p.l === undefined ? {} : { left: p.l }),
+      ...(p.t === undefined ? {} : { top: p.t }),
+      ...(p.px !== undefined && p.py !== undefined ? { pos: { x: p.px, y: p.py } } : {}),
+      ...(p.sx !== undefined && p.sy !== undefined ? { size: { x: p.sx, y: p.sy } } : {}),
+    };
+  }
+  const portraitLayouts: PortraitLayoutsFile = {
+    schemaVersion: 2,
+    layoutScaleK: pkg.layoutScaleK,
+    onlineRules: {
+      portraitTemplate: pkg.onlineRules.portraitTemplate,
+      alphaTemplate: null,
+      source: 'runtime-bundle',
+    },
+    sourceVersion: {
+      charactersDirCount: Object.keys(portraitsMap).length,
+      hubsSha256: pkg.version,
+    },
+    portraits: portraitsMap,
+  };
+
+  const bundle = buildDirectorCatalogBundle({
+    characters: charactersFile,
+    backgrounds: backgroundsFile,
+    bgms: bgmsFile,
+    portraitLayouts,
+    faceEmotions: extras?.faceEmotions ?? null,
+    backgroundSemantics: extras?.backgroundSemantics ?? null,
+  });
+
+  return {
+    bundle,
+    portraitLayouts,
+    backgrounds: backgroundsFile,
+    bgms: bgmsFile,
+  };
+}

@@ -1227,6 +1227,154 @@
   cursor: pointer;
 }
 
+.ark-sp-set-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px 0;
+}
+
+.ark-sp-set-tab {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #232329;
+  color: #c8c8d0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ark-sp-set-tab.ark-sp-set-on {
+  border-color: var(--ark-sp-accent);
+  background: rgba(255, 207, 40, 0.18);
+  color: var(--ark-sp-accent);
+  font-weight: 600;
+}
+
+.ark-sp-settings-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ark-sp-settings-pane[hidden] {
+  display: none;
+}
+
+.ark-sp-set-section {
+  gap: 9px;
+}
+
+.ark-sp-set-heading {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ark-sp-accent);
+  letter-spacing: 0.06em;
+}
+
+.ark-sp-set-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #14151a;
+  color: #f0f0f5;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+.ark-sp-set-input:focus {
+  outline: none;
+  border-color: var(--ark-sp-accent);
+}
+
+.ark-sp-set-action {
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 207, 40, 0.45);
+  background: rgba(255, 207, 40, 0.12);
+  color: var(--ark-sp-accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ark-sp-set-action:hover {
+  background: rgba(255, 207, 40, 0.22);
+}
+
+.ark-sp-set-hint {
+  font-size: 12px;
+  color: #a8b0bc;
+  min-height: 16px;
+}
+
+/* ===== SillyTavern 全屏覆盖层与零侵入楼层播放按钮 ===== */
+.ark-player {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: rgba(0, 0, 0, 0.94);
+  overflow: hidden;
+}
+
+.ark-player[hidden] {
+  display: none;
+}
+
+.ark-sp-status-banner {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99995;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(86vw, 760px);
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 207, 40, 0.55);
+  border-left: 3px solid var(--ark-sp-accent);
+  background: rgba(16, 18, 24, 0.96);
+  color: #f3f4f8;
+  font-size: 13px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+}
+
+.ark-sp-status-banner[hidden] {
+  display: none;
+}
+
+.ark-sp-status-btn {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #23262f;
+  color: var(--ark-sp-accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ark-sp-mes-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 207, 40, 0.45);
+  border-radius: 3px;
+  background: rgba(20, 22, 28, 0.85);
+  color: #ffdf6b;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.ark-sp-mes-play-btn:hover {
+  border-color: #ffcf28;
+  background: rgba(255, 207, 40, 0.2);
+}
+
 .ark-sp-skin[hidden],
 .ark-sp-skin .ark-sp-caption[hidden],
 .ark-sp-skin .ark-sp-branch[hidden],
