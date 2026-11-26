@@ -661,9 +661,13 @@ class CalibratorStore:
                     continue
                 total_freq = sum(int((chars.get(p) or {}).get("frequency") or 0) for p in pack_ids)
                 pack_cards = []
+                dup_cnt = 0
                 for pid in pack_ids:
                     ce = chars.get(pid) or {}
                     po = ov_packs.get(pid) or {}
+                    dup_of = po.get("visualDuplicateOf") or None
+                    if dup_of:
+                        dup_cnt += 1
                     pack_cards.append(
                         {
                             "packId": pid,
@@ -674,6 +678,7 @@ class CalibratorStore:
                             else (ce.get("stateLabel") or ""),
                             "catalogPackRole": ce.get("packRole"),
                             "catalogStateLabel": ce.get("stateLabel"),
+                            "visualDuplicateOf": dup_of,
                             "chaptersCount": len(ce.get("chapters") or []),
                             "reviewStatus": po.get("reviewStatus", "auto"),
                         }
@@ -686,6 +691,8 @@ class CalibratorStore:
                         "title": cname,
                         "frequency": total_freq,
                         "reviewed": is_rev,
+                        "duplicateCount": dup_cnt,
+                        "uniquePackCount": len(pack_ids) - dup_cnt,
                         "packs": pack_cards,
                     }
                 )
@@ -781,13 +788,20 @@ class CalibratorStore:
                         raise ApiError(400, f"非法 packId：{pid}")
                     if role not in PACK_ROLES:
                         raise ApiError(400, f"非法 packRole：{role}")
-                    doc["packs"][pid] = {
+                    prev = doc["packs"].get(pid) if isinstance(doc["packs"].get(pid), Mapping) else {}
+                    dup_of = p.get("visualDuplicateOf") if "visualDuplicateOf" in p else prev.get("visualDuplicateOf")
+                    new_entry: dict[str, Any] = {
                         "entityId": eid,
                         "packRole": role,
                         "stateLabel": label or None,
                         "reviewStatus": "verified",
                         "verifiedAt": now,
                     }
+                    if dup_of:
+                        if role == "outfit_or_state":
+                            raise ApiError(400, f"同图冗余包 {pid} 禁止标记为 outfit_or_state")
+                        new_entry["visualDuplicateOf"] = str(dup_of)
+                    doc["packs"][pid] = new_entry
                 review_key = f"entity:{eid}"
                 summary = f"多包:{len(items)}包"
             else:

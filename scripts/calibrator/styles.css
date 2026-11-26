@@ -287,6 +287,17 @@ textarea {
   color: var(--accent);
 }
 
+.pill.dup {
+  background: rgb(139 153 176 / 20%);
+  border: 1px solid rgb(139 153 176 / 45%);
+  color: #cbd5e1;
+}
+
+.compare-card.is-dup {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
 .pager {
   display: flex;
   align-items: center;

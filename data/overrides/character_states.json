@@ -1,6 +1,14 @@
 {
   "schemaVersion": 1,
   "packs": {
+    "avg_007_closre_1": {
+      "entityId": "char_4228_closur",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_007_closre_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
     "avg_1012_skadisp_1": {
       "entityId": "char_263_skadi",
       "packRole": "alter",
@@ -235,9 +243,10 @@
     "avg_1049_catap2a_1": {
       "entityId": "char_282_catap",
       "packRole": "alter",
-      "stateLabel": "雷狼龙S空爆",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_1049_catap2_1",
       "reviewStatus": "auto",
-      "source": "alter_groups"
+      "source": "auto-visual-dedup"
     },
     "avg_1050_chen3_1": {
       "entityId": "char_010_chen",
@@ -260,1265 +269,1422 @@
       "reviewStatus": "auto",
       "source": "alter_groups"
     },
+    "avg_126_shotst_1": {
+      "entityId": "char_126_shotst",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_126_shotst_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "avg_129_bluep_1": {
+      "entityId": "char_129_bluep",
+      "packRole": "early_npc",
+      "stateLabel": "旧版持弩动态立绘",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "avg_147_shining_1": {
+      "entityId": "char_147_shining",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_147_shining_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
     "avg_1505_frstar_1": {
       "entityId": "npc:霜星",
       "packRole": "outfit_or_state",
-      "stateLabel": "罗德岛干员制服幻想",
+      "stateLabel": "第十四章罗德岛制服幻想",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "avg_173_slchan_1": {
+      "entityId": "char_173_slchan",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_173_slchan_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "avg_275_breeze_1": {
+      "entityId": "char_275_breeze",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_275_breeze_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "avg_400_weedy_1": {
+      "entityId": "char_400_weedy",
+      "packRole": "outfit_or_state",
+      "stateLabel": "常规（含蓄水炮）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "avg_426_billro_1": {
+      "entityId": "char_426_billro",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_426_carnli_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "avg_437_mizukisummer_1": {
       "entityId": "char_437_mizuki",
       "packRole": "outfit_or_state",
-      "stateLabel": "蓝花防晒衬衫持伞夏装",
+      "stateLabel": "蓝花衬衫持伞夏装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "avg_469_indigo_1": {
+      "entityId": "char_469_indigo",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_469_indigo_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "avg_474_gladiia_1": {
+      "entityId": "char_474_glady",
+      "packRole": "outfit_or_state",
+      "stateLabel": "常规（无长矛）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "avg_482_pallas_1": {
+      "entityId": "char_485_pallas",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_482_pallas_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "avg_502_nblade_1": {
+      "entityId": "char_502_nblade",
+      "packRole": "early_npc",
+      "stateLabel": "早期旧版罗德岛制服",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "avg_doc_1": {
+      "entityId": "char_4125_rdoc",
+      "packRole": "outfit_or_state",
+      "stateLabel": "罗德岛博士兜帽风衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
     },
     "avg_lolxh_4067_1": {
       "entityId": "npc:小黑",
       "packRole": "story_default",
       "stateLabel": "黑红短袖中式唐装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_011": {
       "entityId": "npc:泥岩",
-      "packRole": "early_npc",
+      "packRole": "story_default",
       "stateLabel": "全甲重装持锤（沃伦姆德）",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_024": {
       "entityId": "npc:赫尔曼",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（火蓝之心）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_544_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_026": {
       "entityId": "npc:Scout",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（红松林）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_027": {
       "entityId": "npc:卡彭",
       "packRole": "early_npc",
-      "stateLabel": "喧闹法则早期全黑持弩",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_541_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_028": {
       "entityId": "npc:甘比诺",
       "packRole": "early_npc",
-      "stateLabel": "喧闹法则早期全黑西装",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_542_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_030": {
       "entityId": "npc:欧厄尔",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（遗尘漫步）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_539_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_036": {
       "entityId": "npc:林雨霞",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（多索雷斯假日）",
+      "packRole": "story_default",
+      "stateLabel": "黑紫旗袍常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_040": {
       "entityId": "npc:太合",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第六章·局部坏死）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_299_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_041": {
       "entityId": "npc:解真",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（相见欢）",
+      "packRole": "disguise",
+      "stateLabel": "赤袍兜帽面具态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_042": {
       "entityId": "char_391_rosmon",
       "packRole": "early_npc",
-      "stateLabel": "切尔诺伯格重装披风装",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_391_rosmon_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_043_1": {
       "entityId": "npc:九",
-      "packRole": "early_npc",
+      "packRole": "disguise",
       "stateLabel": "第六章背影黑影立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_044_1": {
       "entityId": "char_121_lava",
       "packRole": "early_npc",
-      "stateLabel": "洪炉示岁黑兜帽暗影装",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_1011_purgatory_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_046": {
       "entityId": "char_113_cqbw",
       "packRole": "young_or_past",
-      "stateLabel": "巴别塔时期披风佣兵装",
+      "stateLabel": "巴别塔披风佣兵装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_047": {
       "entityId": "char_4088_hodrer",
       "packRole": "early_npc",
-      "stateLabel": "生于黑夜披风重甲佣兵装",
+      "stateLabel": "生于黑夜披风佣兵装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_049": {
       "entityId": "char_003_kalts",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（生于黑夜）",
+      "packRole": "young_or_past",
+      "stateLabel": "巴别塔无徽章旧装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_050": {
       "entityId": "char_4228_closur",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（巴别塔）",
+      "packRole": "young_or_past",
+      "stateLabel": "巴别塔时期暗色便装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_052": {
       "entityId": "char_4087_ines",
       "packRole": "early_npc",
-      "stateLabel": "生于黑夜黑红无外套佣兵装",
+      "stateLabel": "生于黑夜早期佣兵立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_055": {
       "entityId": "npc:赦罪师",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（生于黑夜）",
+      "packRole": "disguise",
+      "stateLabel": "金骷髅面具态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_056": {
       "entityId": "npc:特蕾西娅",
       "packRole": "early_npc",
-      "stateLabel": "早期白裙礼服立绘",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_1296_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_062": {
       "entityId": "npc:特雷西斯",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十一章·淬火尘霾）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_1297_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_074": {
       "entityId": "npc:大祭司",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_1429_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_078": {
       "entityId": "char_4247_oxi",
       "packRole": "young_or_past",
       "stateLabel": "整合运动初期黑红披风装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_083": {
       "entityId": "npc:普瑞赛斯",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（孤星）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_1718_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_086": {
       "entityId": "char_010_chen",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（主线间幕 (st_08)）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑银紧身骑行服抱头盔",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_087": {
       "entityId": "char_002_amiya",
-      "packRole": "battle_damaged",
-      "stateLabel": "战损/战斗常服",
+      "packRole": "outfit_or_state",
+      "stateLabel": "第八章近卫持影霄战姿",
       "reviewStatus": "auto",
-      "source": "catalog-default"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_095": {
       "entityId": "npc:Pith",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十五章·离解复合）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_1003_1": {
       "entityId": "char_348_ceylon",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "火山旅梦蓝上衣白短裤夏装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1005_1": {
       "entityId": "char_383_snsant",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "火山旅梦橙点泳装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1011_1": {
       "entityId": "npc:迷糊的生物",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "算盘财迷绵羊态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1012_1": {
       "entityId": "npc:迷糊的生物",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_1065_1": {
       "entityId": "npc:Guard",
       "packRole": "story_default",
       "stateLabel": "白大衣暗灰内搭背刀",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_1066_1": {
       "entityId": "char_4173_nowell",
       "packRole": "early_npc",
-      "stateLabel": "旧褐风衣护目镜持杖",
+      "stateLabel": "第十三章早期风衣立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1070_1": {
       "entityId": "npc:希勒少尉",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十三章·恶兆湍流）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_1072_1": {
       "entityId": "npc:Logos",
-      "packRole": "early_npc",
+      "packRole": "story_default",
       "stateLabel": "黑白层叠斗篷持骨笔",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_108": {
       "entityId": "char_4064_mlynar",
       "packRole": "early_npc",
-      "stateLabel": "长夜临光黑大衣西装",
+      "stateLabel": "长夜临光早期黑大衣立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1120_1": {
       "entityId": "npc:阿尔图罗",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（崔林特尔梅之金）",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年黑白连衣裙装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1126_1": {
       "entityId": "npc:“巫王的余音”",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（崔林特尔梅之金）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_1127_1": {
       "entityId": "npc:“巫王的余音”",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（崔林特尔梅之金）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "女性黑袍白领巾态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1128_1": {
       "entityId": "npc:“巫王的余音”",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（崔林特尔梅之金）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "女性黑袍红领巾红瞳态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1183_1": {
       "entityId": "char_4178_alanna",
       "packRole": "early_npc",
-      "stateLabel": "露腰工装扛扳手机修装",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_4178_alanna_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side-dedup"
     },
     "avg_npc_1200_1": {
       "entityId": "char_4058_pepe",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（生息演算）",
+      "stateLabel": "生息演算持巨锤立绘",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1237_1": {
       "entityId": "char_2027_wang",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（怀黍离）",
+      "stateLabel": "怀黍离早期黑影面庞立绘",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1295_1": {
       "entityId": "char_002_amiya",
       "packRole": "young_or_past",
-      "stateLabel": "幼年白裙",
+      "stateLabel": "巴别塔幼年白裙",
       "reviewStatus": "auto",
-      "source": "catalog-default"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1296_1": {
       "entityId": "npc:特蕾西娅",
       "packRole": "story_default",
       "stateLabel": "巴别塔白裙礼服",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_1297_1": {
       "entityId": "npc:特雷西斯",
       "packRole": "story_default",
       "stateLabel": "黑银重甲披风战装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_1301_1": {
       "entityId": "char_4132_ascln",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（巴别塔）",
+      "packRole": "young_or_past",
+      "stateLabel": "巴别塔短发白衬衫装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1309_1": {
       "entityId": "npc:Ace",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（巴别塔）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_014_riope",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_1310_1": {
       "entityId": "npc:Pith",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（巴别塔）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_095",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_1311_1": {
       "entityId": "npc:Scout",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（巴别塔）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_026",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_1343_1": {
       "entityId": "char_113_cqbw",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十四章·慈悲灯塔）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_046",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_1344_1": {
       "entityId": "char_4132_ascln",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（主线间幕 (st_14)）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "脱帽动态战斗姿态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_137": {
       "entityId": "npc:杰斯顿",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（孤岛风云）",
+      "packRole": "story_default",
+      "stateLabel": "孤岛风云黑战术西装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1382_1": {
       "entityId": "char_4231_clemnt",
-      "packRole": "story_default",
-      "stateLabel": "白金阿戈尔仪式长礼服",
+      "packRole": "early_npc",
+      "stateLabel": "生路早期阿戈尔礼服立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1429_1": {
       "entityId": "npc:大祭司",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（追迹日落以西）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_144": {
       "entityId": "char_124_kroos",
       "packRole": "early_npc",
-      "stateLabel": "画中人寒芒便装持弩",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_1021_kroos2_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_151": {
       "entityId": "char_369_bena",
       "packRole": "early_npc",
-      "stateLabel": "白蓬裙蕾丝帽巨剪装",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_369_bena_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_1520_1": {
       "entityId": "npc:希勒少尉",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（泰拉饭）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_1070_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_1521_1": {
       "entityId": "npc:隐德来希",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（泰拉饭）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_1522_1": {
       "entityId": "npc:隐德来希",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（故事集·18）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "持巨镰战姿",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1551_1": {
       "entityId": "npc:诺埃米",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（揭幕者们）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_1552_1": {
       "entityId": "npc:诺埃米",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（揭幕者们）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "短袖敞领战术装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_155_1": {
       "entityId": "char_106_franka",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "源石尘黑夹克战术装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1564_1": {
       "entityId": "char_140_whitew",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（揭幕者们）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_683_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_156_1": {
       "entityId": "char_107_liskam",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "源石尘战术背心装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_161": {
       "entityId": "char_4123_ela",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "stateLabel": "源石尘早期持手枪立绘",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1612_1": {
       "entityId": "npc:麟青砚",
-      "packRole": "early_npc",
+      "packRole": "story_default",
       "stateLabel": "相见欢赤红层叠长袍",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_1618_1": {
       "entityId": "npc:解真",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（相见欢）",
+      "packRole": "story_default",
+      "stateLabel": "相见欢脱帽露面态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_162": {
       "entityId": "char_4124_iana",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "stateLabel": "源石尘早期战术立绘",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1644_1": {
       "entityId": "npc:麟青砚",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（相见欢）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "相见欢白外套持杖战装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1645_1": {
       "entityId": "npc:文月",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（墟）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_2006_weiywfmzuki_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_166": {
       "entityId": "char_340_shwaz",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "源石尘黑夹克白裤战术装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_169_1": {
       "entityId": "char_4045_heidi",
       "packRole": "young_or_past",
       "stateLabel": "遗尘漫步白披肩少女装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1718_1": {
       "entityId": "npc:普瑞赛斯",
       "packRole": "story_default",
       "stateLabel": "白透视大衣手捧档案",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_1719_1": {
       "entityId": "npc:希尔达",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十五章·离解复合）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "第十五章白布披风赤足装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1723_1": {
       "entityId": "char_4228_closur",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十五章·离解复合）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "第十五章露腰黑夹克装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1724_1": {
       "entityId": "npc:特雷西斯",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十五章·离解复合）",
+      "packRole": "battle_damaged",
+      "stateLabel": "第十五章半身侵蚀战损甲",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1780_1": {
       "entityId": "npc:薇尔丽芙",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（众生行记）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "众生行记脱帽白黑礼服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1785_1": {
       "entityId": "npc:保育员",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（众生行记）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_1786_1": {
       "entityId": "npc:保育员",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（众生行记）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "金刺光环黑长纱形态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1797_1": {
       "entityId": "char_4193_lemuen",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（众生行记）",
+      "packRole": "young_or_past",
+      "stateLabel": "少年时期褐披肩校服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1800_1": {
       "entityId": "npc:安多恩",
-      "packRole": "outfit_or_state",
+      "packRole": "story_default",
       "stateLabel": "众生行记白破斗篷装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_1809_1": {
       "entityId": "npc:安多恩",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（众生行记）",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年黑袍抱面包立绘",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1811_1": {
       "entityId": "char_4193_lemuen",
-      "packRole": "early_npc",
-      "stateLabel": "众生行记立姿持狙装",
+      "packRole": "outfit_or_state",
+      "stateLabel": "众生行记立姿持狙",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1828_1": {
       "entityId": "npc:卢西恩",
-      "packRole": "outfit_or_state",
+      "packRole": "story_default",
       "stateLabel": "红丝绒礼帽毛领黑披风",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_1832_1": {
       "entityId": "npc:卢西恩",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（红丝绒）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "脱帽白衬衫黑马甲装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_190_1": {
       "entityId": "char_180_amgoat",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（多索雷斯假日）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "多索雷斯粉格荷叶泳装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1967_1": {
       "entityId": "npc:尼克托",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十六章·反常光谱）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_1968_1": {
       "entityId": "char_4247_oxi",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（辞岁行）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "辞岁行灰黑便装长裙",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_196_1": {
       "entityId": "npc:林雨霞",
       "packRole": "outfit_or_state",
       "stateLabel": "多索雷斯黑泳装紫纱袍",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_197_1": {
       "entityId": "char_308_swire",
       "packRole": "outfit_or_state",
       "stateLabel": "多索雷斯宽帽黑泳装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_1983_1": {
       "entityId": "npc:九",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（主线间幕 (spst_16)）",
+      "packRole": "story_default",
+      "stateLabel": "真容常规装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_199_1": {
       "entityId": "char_298_susuro",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（多索雷斯假日）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "多索雷斯黑色泳装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2032_1": {
       "entityId": "char_4212_nasti",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（未许之地）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "未许之地破损兜帽披风",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2036_1": {
       "entityId": "npc:拂哀菈",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（未许之地）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白色幽灵异化形态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_203_1": {
       "entityId": "char_136_hsguma",
       "packRole": "outfit_or_state",
-      "stateLabel": "多索雷斯深绿假日便装",
+      "stateLabel": "多索雷斯深绿假日装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2048_1": {
       "entityId": "npc:拂哀菈",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（未许之地）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_2050_1": {
       "entityId": "char_121_lava",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（干员密录·lava2）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "炎国黑红祥云战衣",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_206_1": {
       "entityId": "char_333_sidero",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（多索雷斯假日）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "多索雷斯蓝外套泳装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_209_1": {
       "entityId": "npc:罗伊",
       "packRole": "story_default",
       "stateLabel": "无胄盟蓝披风弓手装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_2101_1": {
       "entityId": "char_283_midn",
       "packRole": "outfit_or_state",
       "stateLabel": "东国紫白锦袍佩刀装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_213_1": {
       "entityId": "npc:托兰",
       "packRole": "early_npc",
-      "stateLabel": "长夜临光黑披风佣兵装",
+      "stateLabel": "长夜临光早期黑披风立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2156_1": {
       "entityId": "char_195_glassb",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（SideStory·51）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "深蓝长裙披肩装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2165_1": {
       "entityId": "char_197_poca",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（SideStory·51）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "乌萨斯白红贵族长礼服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2185_1": {
       "entityId": "npc:尼克托",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（SideStory·51）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "毛领长风衣白围巾冬装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2224_1": {
       "entityId": "char_003_kalts",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（主线间幕 (st_17)）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_003_kalts_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_2246_1": {
       "entityId": "npc:希尔达",
       "packRole": "story_default",
       "stateLabel": "白兜帽赤足长裙",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_2247_1": {
       "entityId": "char_4247_oxi",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十七章·残垣）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "第十七章黑红披风战裙",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2266_1": {
       "entityId": "npc:瓦列里奥",
       "packRole": "story_default",
       "stateLabel": "深灰层叠兜帽披风",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_2279_1": {
       "entityId": "npc:瓦列里奥",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（SideStory·52）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_2266_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_2280_1": {
       "entityId": "npc:瓦列里奥",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（SideStory·52）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "脱袍赤膊持长刃战姿",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_229_1": {
       "entityId": "char_4039_horn",
       "packRole": "early_npc",
-      "stateLabel": "维多利亚风暴重盾军装",
+      "stateLabel": "风暴瞭望重盾军装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_2320_1": {
       "entityId": "char_130_doberm",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（故事集·21）",
+      "packRole": "young_or_past",
+      "stateLabel": "玻利瓦尔旧军官制服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_257_1": {
       "entityId": "char_4116_blkkgt",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（风雪过境）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_4116_blkkgt_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side-dedup"
     },
     "avg_npc_293_1": {
       "entityId": "char_250_phatom",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（集成战略）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "猩红剧团赤红披风礼服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_297_1": {
       "entityId": "char_4121_zuole",
       "packRole": "early_npc",
-      "stateLabel": "秉烛人深蓝黑官袍",
+      "stateLabel": "将进酒早期秉烛人立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_299_1": {
       "entityId": "npc:太合",
       "packRole": "story_default",
       "stateLabel": "赤红金纹兜帽长袍",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_327_1": {
       "entityId": "npc:Guard",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（日暮寻路）",
+      "packRole": "disguise",
+      "stateLabel": "白兜帽蒙面装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_328_1": {
       "entityId": "npc:雷德",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十七章·残垣）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_334": {
       "entityId": "npc:雷德",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十三章·恶兆湍流）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "持狙击枪戒备态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_351_1": {
       "entityId": "npc:安多恩",
       "packRole": "early_npc",
-      "stateLabel": "吾导先路黑白残破斗篷",
+      "stateLabel": "吾导先路黑色教袍",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_353_1": {
       "entityId": "char_4193_lemuen",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（吾导先路）",
+      "stateLabel": "吾导先路轮椅病号毛毯装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_361_1": {
       "entityId": "npc:薇尔丽芙",
       "packRole": "story_default",
       "stateLabel": "黑金符文兜帽祭司袍",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_393_1": {
       "entityId": "char_4088_hodrer",
       "packRole": "outfit_or_state",
       "stateLabel": "伦蒂尼姆黑银全甲披风",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_395_1": {
       "entityId": "char_4132_ascln",
       "packRole": "early_npc",
-      "stateLabel": "伦蒂尼姆暗黑刺客披风",
+      "stateLabel": "伦蒂尼姆早期刺客立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_397_1": {
       "entityId": "npc:阿勒黛",
       "packRole": "story_default",
       "stateLabel": "红马甲披肩军大衣",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_400_1": {
       "entityId": "char_4045_heidi",
       "packRole": "early_npc",
-      "stateLabel": "伦蒂尼姆红帽白裘晚礼服",
+      "stateLabel": "伦蒂尼姆早期红帽礼服立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_405_1": {
       "entityId": "char_154_morgan",
       "packRole": "early_npc",
-      "stateLabel": "伦蒂尼姆绿外套便装",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_154_morgan_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side-dedup"
     },
     "avg_npc_407_1": {
       "entityId": "char_112_siege",
       "packRole": "outfit_or_state",
       "stateLabel": "伦蒂尼姆轻便战术装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_411_1": {
       "entityId": "char_4228_closur",
-      "packRole": "outfit_or_state",
-      "stateLabel": "伦蒂尼姆黑红夹克工装",
+      "packRole": "early_npc",
+      "stateLabel": "伦蒂尼姆黑红夹克立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_412_1": {
       "entityId": "char_113_cqbw",
       "packRole": "outfit_or_state",
       "stateLabel": "维多利亚黑红破损战衣",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_427_1": {
       "entityId": "npc:赦罪师",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（主线间幕 (st_10)）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_055",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_445_1": {
       "entityId": "char_4145_ulpia",
       "packRole": "early_npc",
-      "stateLabel": "愚人号深海猎人黑大衣",
+      "stateLabel": "愚人号早期深海猎人立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_450_1": {
       "entityId": "char_401_elysm",
       "packRole": "outfit_or_state",
-      "stateLabel": "愚人号白衬衫红腰带便装",
+      "stateLabel": "愚人号白衬衫便装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_482_1": {
       "entityId": "npc:白垩",
       "packRole": "story_default",
       "stateLabel": "白衬衫红腰带黑马甲",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_483_1": {
       "entityId": "npc:白垩",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（尘影余音）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白西装源石活化态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_490_1": {
       "entityId": "npc:阿尔图罗",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（空想花庭）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_522_1": {
       "entityId": "npc:斐尔迪南",
       "packRole": "story_default",
       "stateLabel": "莱茵米色西装常服",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_532_1": {
       "entityId": "char_202_demkni",
       "packRole": "outfit_or_state",
-      "stateLabel": "莱茵米白长外套白裤装",
+      "stateLabel": "莱茵米白风衣常服",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_539_1": {
       "entityId": "npc:欧厄尔",
       "packRole": "story_default",
       "stateLabel": "黑西装披肩背带衬衫",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_540_1": {
       "entityId": "npc:杰斯顿",
       "packRole": "outfit_or_state",
       "stateLabel": "红披风红裤重铁球装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_541_1": {
       "entityId": "npc:卡彭",
-      "packRole": "outfit_or_state",
+      "packRole": "story_default",
       "stateLabel": "叙拉古全黑西装持弩",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_542_1": {
       "entityId": "npc:甘比诺",
-      "packRole": "outfit_or_state",
+      "packRole": "story_default",
       "stateLabel": "叙拉古全黑西装帮派装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_543_1": {
       "entityId": "npc:罗伊",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（未尽篇章）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "常规（无长弓）",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_544_1": {
       "entityId": "npc:赫尔曼",
       "packRole": "story_default",
       "stateLabel": "汐斯塔灰马甲披肩西装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_564_1": {
       "entityId": "npc:耶奇·地心",
       "packRole": "story_default",
       "stateLabel": "理想城黄帽测风杖装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_565_1": {
       "entityId": "npc:耶奇·地心",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（理想城：长夏狂欢季）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "无绷带轻便装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_571_1": {
       "entityId": "char_401_elysm",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（理想城：长夏狂欢季）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "理想城白长袍墨镜度假装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_572_1": {
       "entityId": "char_411_tomimi",
-      "packRole": "early_npc",
-      "stateLabel": "理想城暗绿轻纱连衣裙",
+      "packRole": "outfit_or_state",
+      "stateLabel": "理想城暗绿轻纱夏裙",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_596_1": {
       "entityId": "npc:小黑",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（干员密录·lolxh）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑猫本体形态",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_603_1": {
       "entityId": "char_248_mgllan",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（眠于树影之中）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "褐色松鼠小兽立绘",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_625_1": {
       "entityId": "npc:托兰",
       "packRole": "story_default",
       "stateLabel": "黑披风双刀佣兵装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "avg_npc_648_1": {
       "entityId": "char_4162_cathy",
       "packRole": "early_npc",
       "stateLabel": "伦蒂尼姆深绿工装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_650_1": {
       "entityId": "npc:Logos",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十一章·淬火尘霾）",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_1072_1",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_654_1": {
       "entityId": "npc:赦罪师",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十四章·慈悲灯塔）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "avg_npc_655_1": {
       "entityId": "npc:阿勒黛",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（第十一章·淬火尘霾）",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年深绿蓬裙装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_662_1": {
       "entityId": "char_010_chen",
       "packRole": "outfit_or_state",
-      "stateLabel": "照我以火深蓝便衣配剑",
+      "stateLabel": "照我以火深蓝便衣",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_683_1": {
       "entityId": "char_140_whitew",
       "packRole": "outfit_or_state",
-      "stateLabel": "叙拉古毛领黑大衣便装",
+      "stateLabel": "叙拉古毛领黑大衣",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_684_1": {
       "entityId": "char_101_sora",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（叙拉古人）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "叙拉古黑白毛披肩晚礼服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_790_1": {
       "entityId": "char_010_chen",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（登临意）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "登临意白黑披风炎国装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_791_1": {
       "entityId": "char_4196_reckpr",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（登临意）",
+      "stateLabel": "登临意早期官袍立绘",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_866_1": {
       "entityId": "char_4110_delphn",
       "packRole": "early_npc",
-      "stateLabel": "维多利亚黄衫短裤持剑装",
+      "stateLabel": "伦蒂尼姆早期便装立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_890_1": {
       "entityId": "npc:斐尔迪南",
       "packRole": "outfit_or_state",
       "stateLabel": "孤星白衬衫战术背心装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_891_1": {
       "entityId": "char_4212_nasti",
       "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（孤星）",
+      "stateLabel": "孤星早期莱茵工程装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_895_1": {
       "entityId": "char_134_ifrit",
       "packRole": "outfit_or_state",
-      "stateLabel": "孤星黑橙短夹克热裤装",
+      "stateLabel": "孤星黑橙短夹克便装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_896_1": {
       "entityId": "char_202_demkni",
       "packRole": "outfit_or_state",
       "stateLabel": "孤星绿白实验防卫装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_900_1": {
       "entityId": "char_4151_tinman",
       "packRole": "early_npc",
-      "stateLabel": "孤星褐风衣礼帽侦探装",
+      "stateLabel": "孤星早期风衣礼帽立绘",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_925_1": {
       "entityId": "char_4193_lemuen",
       "packRole": "early_npc",
       "stateLabel": "空想花庭轮椅黑金礼服",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "avg_npc_942_1": {
       "entityId": "npc:泥岩",
-      "packRole": "outfit_or_state",
-      "stateLabel": "全甲重装持锤（新版）",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_npc_011",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "avg_npc_990_1": {
       "entityId": "char_325_bison",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "火山旅梦短裤度假便装",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
+    },
+    "avgnew_326_glacus_1": {
+      "entityId": "char_326_glacus",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_326_glacus_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "avgnew_4017_puzzle_1": {
+      "entityId": "char_4017_puzzle",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_4017_puzzle_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_002_amiya_1": {
+      "entityId": "char_002_amiya",
+      "packRole": "operator",
+      "stateLabel": "早期常规制服",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
     },
     "char_002_amiya_summer_2": {
       "entityId": "char_002_amiya",
       "packRole": "outfit_or_state",
-      "stateLabel": "粉格露肩草帽持扇夏装",
+      "stateLabel": "火蓝之心粉格泳装夏服",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_003_kalts_1": {
+      "entityId": "char_003_kalts",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_003_kalts_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_003_kaltsn07_1": {
       "entityId": "char_003_kalts",
       "packRole": "outfit_or_state",
-      "stateLabel": "黑金连帽贵族长裙",
+      "stateLabel": "遗尘漫步黑金贵族裙",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "char_003_kaltsn08_1": {
       "entityId": "char_003_kalts",
       "packRole": "outfit_or_state",
-      "stateLabel": "黑金燕尾男装礼服",
+      "stateLabel": "遗尘漫步黑金燕尾男装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "char_003_kaltsn09_1": {
       "entityId": "char_003_kalts",
       "packRole": "outfit_or_state",
-      "stateLabel": "经典黑白女仆长裙",
+      "stateLabel": "遗尘漫步黑白女仆装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_007_closre_1": {
+      "entityId": "char_4228_closur",
+      "packRole": "early_npc",
+      "stateLabel": "早期工程部立绘",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
     },
     "char_010_chen_summer": {
       "entityId": "char_010_chen",
       "packRole": "outfit_or_state",
-      "stateLabel": "黑泳衣牛仔短裤夏装",
+      "stateLabel": "海滨黑泳衣牛仔短裤",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "char_014_riope": {
       "entityId": "npc:Ace",
       "packRole": "story_default",
       "stateLabel": "罗德岛重装盾锤战衣",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "char_017_homura_3": {
       "entityId": "char_017_huang",
       "packRole": "outfit_or_state",
-      "stateLabel": "白黑电锯重装战甲",
+      "stateLabel": "持电锯与武器箱",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "char_017_homura_summer": {
       "entityId": "char_017_huang",
       "packRole": "outfit_or_state",
       "stateLabel": "白色比基尼露腰夏装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "char_1011_purgatory_1": {
       "entityId": "char_121_lava",
@@ -1530,233 +1696,974 @@
     "char_101_sora_summer": {
       "entityId": "char_101_sora",
       "packRole": "outfit_or_state",
-      "stateLabel": "白泳装短外套持麦夏装",
+      "stateLabel": "火蓝之心白色泳装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_103_angel_1": {
+      "entityId": "char_103_angel",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_103_angel_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_106_franka_1": {
+      "entityId": "char_106_franka",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_106_franka_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_107_liskam_1": {
+      "entityId": "char_107_liskam",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_107_liskam_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_108_silent_1": {
+      "entityId": "char_108_silent",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_108_silent_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_109_fmout_1": {
+      "entityId": "char_109_fmout",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_109_fmout_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_112_seige_1": {
+      "entityId": "char_112_siege",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_112_siege_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_115_headbr_9": {
       "entityId": "char_115_headbr",
-      "packRole": "outfit_or_state",
-      "stateLabel": "乌萨斯毛领大衣校服",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_115_headbr_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_117_myrrh": {
+      "entityId": "char_117_myrrh",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_117_myrrh_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_120_hibisc_1": {
+      "entityId": "char_120_hibisc",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_120_hibisc_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_122_beagle_1": {
+      "entityId": "char_122_beagle",
+      "packRole": "operator",
+      "stateLabel": "常规（旧版蹲姿持盾）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "char_123_fang_1": {
+      "entityId": "char_123_fang",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_123_fang_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_128_plosis_1": {
+      "entityId": "char_128_plosis",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_128_plosis_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_130_doberm_ex": {
       "entityId": "char_130_doberm",
       "packRole": "outfit_or_state",
-      "stateLabel": "深蓝露腰无帽训练服",
+      "stateLabel": "特殊形态",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "catalog-default"
+    },
+    "char_133_mm_1": {
+      "entityId": "char_133_mm",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_133_mm_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_134_ifrit_5": {
       "entityId": "char_134_ifrit",
-      "packRole": "outfit_or_state",
-      "stateLabel": "白格实验大衣持焰",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_134_ifrit_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "char_134_ifrit_summer_1": {
       "entityId": "char_134_ifrit",
       "packRole": "outfit_or_state",
       "stateLabel": "露腰七分裤烧烤夏装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_136_hsguma": {
+      "entityId": "char_136_hsguma",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_136_hsguma_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
     },
     "char_136_hsguma_ns_1": {
       "entityId": "char_136_hsguma",
       "packRole": "outfit_or_state",
-      "stateLabel": "全黑无袖无盾便装",
+      "stateLabel": "常规（无盾）",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_137_brownb_1": {
+      "entityId": "char_137_brownb",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_137_brownb_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_141_nights_1": {
+      "entityId": "char_141_nights",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_141_nights_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_147_shining_1": {
+      "entityId": "char_147_shining",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_147_shining_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_148_nearl_ns_1": {
       "entityId": "char_148_nearl",
       "packRole": "outfit_or_state",
-      "stateLabel": "黑裙银甲无盾骑士装",
+      "stateLabel": "常规（无盾）",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_1502_crowns": {
+      "entityId": "char_1502_crosly",
+      "packRole": "early_npc",
+      "stateLabel": "整合运动早期黑卫衣立绘",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
     },
     "char_1505_frstar_1": {
       "entityId": "npc:霜星",
       "packRole": "story_default",
       "stateLabel": "黑白斗篷冰刃常服",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
+    },
+    "char_151_myrtle_1": {
+      "entityId": "char_151_myrtle",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_151_myrtle_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_155_tiger_1": {
+      "entityId": "char_155_tiger",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_155_tiger_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_163_hpsts_1": {
+      "entityId": "char_163_hpsts",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_163_hpsts_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_166_skfire_3": {
       "entityId": "char_166_skfire",
-      "packRole": "outfit_or_state",
-      "stateLabel": "红黑学院制服持炎杖",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_166_skfire_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
+    },
+    "char_171_bldsk_1": {
+      "entityId": "char_171_bldsk",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_171_bldsk_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_172_svrash_1": {
+      "entityId": "char_172_svrash",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_172_svrash_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_179_cgbird_1": {
+      "entityId": "char_179_cgbird",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_179_cgbird_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_180_amgoat": {
+      "entityId": "char_180_amgoat",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_180_amgoat_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_180_amgoat_1": {
+      "entityId": "char_180_amgoat",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_180_amgoat_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_181_flower_1": {
+      "entityId": "char_181_flower",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_181_flower_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_183_skgoat_1": {
+      "entityId": "char_183_skgoat",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_183_skgoat_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_185_frncat_1": {
+      "entityId": "char_185_frncat",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_185_frncat_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_187_ccheal_summer_1": {
       "entityId": "char_187_ccheal",
       "packRole": "outfit_or_state",
       "stateLabel": "黑泳衣白透明外套夏装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_188_helage_1": {
+      "entityId": "char_188_helage",
+      "packRole": "operator",
+      "stateLabel": "常规（无长刀）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "char_190_clour": {
+      "entityId": "char_190_clour",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_190_clour_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_193_frostl_1": {
+      "entityId": "char_193_frostl",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_193_frostl_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_194_rosali_1": {
+      "entityId": "char_194_leto",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_194_leto_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_195_glassb_2": {
       "entityId": "char_195_glassb",
       "packRole": "outfit_or_state",
-      "stateLabel": "学院披肩捧书装",
+      "stateLabel": "换装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "catalog-default"
+    },
+    "char_196_sunbr_1": {
+      "entityId": "char_196_sunbr",
+      "packRole": "operator",
+      "stateLabel": "常规（持锅与盾）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
     },
     "char_196_sunbr_summer": {
       "entityId": "char_196_sunbr",
       "packRole": "outfit_or_state",
       "stateLabel": "白水手连衣裙持锅夏装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_197_poca_1": {
+      "entityId": "char_197_poca",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_197_poca_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_198_blackd_1": {
+      "entityId": "char_198_blackd",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_198_blackd_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_199_yak_1": {
+      "entityId": "char_199_yak",
+      "packRole": "operator",
+      "stateLabel": "常规（无盾无刀）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
     },
     "char_2006_weiywfmzuki_1": {
       "entityId": "npc:文月",
       "packRole": "story_default",
       "stateLabel": "黑羽织红金和风礼服",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
+    },
+    "char_2013_cerber_1": {
+      "entityId": "char_2013_cerber",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_2013_cerber_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_2014_nian_1": {
+      "entityId": "char_2014_nian",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_2014_nian_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_2015_dusk_1": {
+      "entityId": "char_2015_dusk",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_2015_dusk_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_201_moeshd": {
+      "entityId": "char_201_moeshd",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_201_moeshd_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_201_moeshd_summer": {
       "entityId": "char_201_moeshd",
       "packRole": "outfit_or_state",
       "stateLabel": "黑抹胸工装热裤扛锤",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_204na_platnm_1": {
+      "entityId": "char_204_platnm",
+      "packRole": "outfit_or_state",
+      "stateLabel": "常规（无长弓）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "char_212_ansel_1": {
+      "entityId": "char_212_ansel",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_212_ansel_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_213_mostma_1": {
+      "entityId": "char_213_mostma",
+      "packRole": "operator",
+      "stateLabel": "常规（无双杖）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "char_214_kafka_1": {
+      "entityId": "char_214_kafka",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_214_kafka_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_219_meteo_1": {
+      "entityId": "char_219_meteo",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_219_meteo_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_220_grani": {
+      "entityId": "char_220_grani",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_220_grani_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_222_bpipe": {
+      "entityId": "char_222_bpipe",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_222_bpipe_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_225_haak_1": {
+      "entityId": "char_225_haak",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_225_haak_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_226_hmau_1": {
+      "entityId": "char_226_hmau",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_226_hmau_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_230_savage_1": {
+      "entityId": "char_230_savage",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_230_savage_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_237_gravel": {
+      "entityId": "char_237_gravel",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_237_gravel_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_242_mayer": {
+      "entityId": "char_242_otter",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_242_otter_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_243_waaifu_1": {
+      "entityId": "char_243_waaifu",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_243_waaifu_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_248_mgllan": {
+      "entityId": "char_248_mgllan",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_248_mgllan_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_249_muesys_1": {
+      "entityId": "char_249_mlyss",
+      "packRole": "operator",
+      "stateLabel": "常规（无权杖）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
     },
     "char_249_muesys_8": {
       "entityId": "char_249_mlyss",
-      "packRole": "early_npc",
-      "stateLabel": "战地秘闻早期绿白外套",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_249_muesys_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
+    },
+    "char_252_bibeak_1": {
+      "entityId": "char_252_bibeak",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_252_bibeak_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_253_greyy": {
+      "entityId": "char_253_greyy",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_253_greyy_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_254_shamare_1": {
+      "entityId": "char_254_vodfox",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_254_vodfox_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_258_podego_1": {
+      "entityId": "char_258_podego",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_258_podego_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_260_durnar_1": {
+      "entityId": "char_260_durnar",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_260_durnar_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_264_mountain_1": {
+      "entityId": "char_264_f12yin",
+      "packRole": "outfit_or_state",
+      "stateLabel": "曼斯菲尔德囚服",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "char_271_arene_1": {
+      "entityId": "char_271_spikes",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_271_arene_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_272_strong_1": {
+      "entityId": "char_272_strong",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_272_strong_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_279_excu_4": {
       "entityId": "char_279_excu",
       "packRole": "outfit_or_state",
-      "stateLabel": "白橙公证短斗篷装",
+      "stateLabel": "换装",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "catalog-default"
+    },
+    "char_281_popka_1": {
+      "entityId": "char_281_popka",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_281_popka_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_282_catap_1": {
+      "entityId": "char_282_catap",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_282_catap_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_290_vigna": {
+      "entityId": "char_290_vigna",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_290_vigna_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_291_aglina_1": {
+      "entityId": "char_291_aglina",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_291_aglina_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_293_thorns_1": {
+      "entityId": "char_293_thorns",
+      "packRole": "operator",
+      "stateLabel": "常规（持金液剑）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
     },
     "char_293_thorns_n_1": {
       "entityId": "char_293_thorns",
-      "packRole": "outfit_or_state",
-      "stateLabel": "米白长风衣持金液剑",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_293_thorns_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
+    },
+    "char_294_ayer": {
+      "entityId": "char_294_ayer",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_294_ayer_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_300_phenxi_1": {
+      "entityId": "char_300_phenxi",
+      "packRole": "operator",
+      "stateLabel": "常规（无重炮）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "char_325_bison_1": {
+      "entityId": "char_325_bison",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_325_bison_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_328_cammou": {
+      "entityId": "char_328_cammou",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_328_cammou_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_337_utage_story_1": {
       "entityId": "char_337_utage",
-      "packRole": "outfit_or_state",
-      "stateLabel": "白紫潮牌短外套",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_337_utage_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "char_337_utage_summer_1": {
       "entityId": "char_337_utage",
       "packRole": "outfit_or_state",
       "stateLabel": "草帽比基尼棕泳袍",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
+    },
+    "char_338_iris": {
+      "entityId": "char_338_iris",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_338_iris_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_340_shwaz_2": {
       "entityId": "char_340_shwaz",
-      "packRole": "outfit_or_state",
-      "stateLabel": "火蓝之心透明外套泳装",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_340_shwaz_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
+    },
+    "char_344_beewax_1": {
+      "entityId": "char_344_beewax",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_344_beewax_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_346_aosta": {
+      "entityId": "char_346_aosta",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_346_aosta_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_347_jaksel_1": {
+      "entityId": "char_347_jaksel",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_347_jaksel_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_348_ceylon_4": {
       "entityId": "char_348_ceylon",
-      "packRole": "outfit_or_state",
-      "stateLabel": "蓝白宽檐帽优雅夏裙",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_348_ceylon_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
+    },
+    "char_349_chiave": {
+      "entityId": "char_349_chiave",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_349_chiave_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_356_broca": {
+      "entityId": "char_356_broca",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_356_broca_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_362_saga": {
+      "entityId": "char_362_saga",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_362_saga_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_365_aprl": {
+      "entityId": "char_365_aprl",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_365_aprl_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_367_swllow_1": {
+      "entityId": "char_367_swllow",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_367_swllow_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_373_leonhardt_1": {
+      "entityId": "char_373_lionhd",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "char_373_lionhd",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_379_sesa_1": {
+      "entityId": "char_379_sesa",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_379_sesa_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_383_snsant_1": {
+      "entityId": "char_383_snsant",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_383_snsant_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_385_finlpp": {
+      "entityId": "char_385_finlpp",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_385_finlpp_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_388_mint_1": {
+      "entityId": "char_388_mint",
+      "packRole": "operator",
+      "stateLabel": "常规（持法杖）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "char_400_weedy_1": {
+      "entityId": "char_400_weedy",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_400_weedy_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "char_401_elysm_na_1": {
       "entityId": "char_401_elysm",
       "packRole": "outfit_or_state",
-      "stateLabel": "无旗白黑战术风衣",
+      "stateLabel": "常规（无旗帜）",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "char_405_absin_4": {
       "entityId": "char_405_absin",
-      "packRole": "outfit_or_state",
-      "stateLabel": "乌萨斯灰黑警校战术裙",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_405_absin_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
     },
     "char_405_absin_ed_1": {
       "entityId": "char_405_absin",
-      "packRole": "outfit_or_state",
-      "stateLabel": "灰黑警校片尾装",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_405_absin_1",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "auto-visual-dedup"
+    },
+    "char_416_zumama_1": {
+      "entityId": "char_416_zumama",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_416_zumama_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_436_whispr": {
+      "entityId": "char_436_whispr",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_436_whispr_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_440_pinecone": {
+      "entityId": "char_440_pinecn",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_440_pinecn_1",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side-dedup"
+    },
+    "char_451_robin": {
+      "entityId": "char_451_robin",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_451_robin_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
+    },
+    "char_452_bstalk": {
+      "entityId": "char_452_bstalk",
+      "packRole": "operator",
+      "stateLabel": "常规（含磐蟹）",
+      "reviewStatus": "auto",
+      "source": "mvp3-side-by-side"
+    },
+    "char_455_nothing_1": {
+      "entityId": "char_455_nothin",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avgnew_455_nothing_1",
+      "reviewStatus": "auto",
+      "source": "auto-visual-dedup"
     },
     "npc_10002": {
       "entityId": "char_4179_monstr",
-      "packRole": "story_default",
+      "packRole": "outfit_or_state",
       "stateLabel": "黑金结晶怪物形态",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "mvp3-side-by-side"
     },
     "npc_2001_aya_1": {
       "entityId": "npc:Aya",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（愚人号）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "npc_2001_aya_rock": {
       "entityId": "npc:Aya",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "摇滚舞台演出服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "npc_2002_dan_1": {
       "entityId": "npc:Dan",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（愚人号）",
+      "packRole": "story_default",
+      "stateLabel": "青黄运动外套常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "npc_2002_dan_rock": {
       "entityId": "npc:Dan",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "摇滚舞台演出服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "npc_2003_frost_1": {
       "entityId": "npc:Frost",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（愚人号）",
+      "packRole": "story_default",
+      "stateLabel": "常服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "entity-primary"
     },
     "npc_2003_frost_rock": {
       "entityId": "npc:Frost",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "摇滚舞台演出服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     },
     "npc_2004_alty": {
       "entityId": "npc:Alty",
       "packRole": "story_default",
       "stateLabel": "白短袖镂空裤背琴箱",
       "reviewStatus": "auto",
-      "source": "mvp3-visual"
+      "source": "entity-primary"
     },
     "npc_2004_alty_rock": {
       "entityId": "npc:Alty",
-      "packRole": "early_npc",
-      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "packRole": "outfit_or_state",
+      "stateLabel": "摇滚舞台演出服",
       "reviewStatus": "auto",
-      "source": "story-debut"
+      "source": "mvp3-side-by-side"
     }
   },
   "groups": {

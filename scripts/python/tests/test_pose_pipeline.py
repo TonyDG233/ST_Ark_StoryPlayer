@@ -16,6 +16,7 @@ from tagging.aggregate_pose_batch import (  # noqa: E402
     FOUR_D_FIELDS,
     PACK_ROLES,
     aggregate_character_states,
+    validate_character_states,
     validate_pose_batch,
 )
 
@@ -175,6 +176,43 @@ class PosePipelineTests(unittest.TestCase):
             for field in FOUR_D_FIELDS:
                 self.assertTrue(g1[field].strip())
 
+    def test_guards_reject_duplicate_outfit_and_multi_story_default(self) -> None:
+        cat = {
+            "entities": {"ent_x": {"canonicalName": "测试干员", "packs": ["p_main", "p_dup", "p_alt"]}},
+            "characters": {
+                "p_main": {"packRole": "story_default", "stateLabel": "常规"},
+                "p_dup": {"packRole": "outfit_or_state", "stateLabel": "换装"},
+                "p_alt": {"packRole": "early_npc", "stateLabel": "早期"},
+            },
+        }
+        bad_dup = {
+            "schemaVersion": 1,
+            "packs": {
+                "p_dup": {
+                    "entityId": "ent_x",
+                    "packRole": "outfit_or_state",
+                    "stateLabel": "常规",
+                    "visualDuplicateOf": "p_main",
+                }
+            },
+            "groups": {},
+        }
+        ok, errs = validate_character_states(bad_dup, cat)
+        self.assertFalse(ok)
+        self.assertTrue(any("outfit_or_state" in e for e in errs))
+
+        bad_multi_sd = {
+            "schemaVersion": 1,
+            "packs": {
+                "p_dup": {"entityId": "ent_x", "packRole": "operator", "stateLabel": "常规", "visualDuplicateOf": "p_main"},
+                "p_alt": {"entityId": "ent_x", "packRole": "story_default", "stateLabel": "重复默认"},
+            },
+            "groups": {},
+        }
+        ok2, errs2 = validate_character_states(bad_multi_sd, cat)
+        self.assertFalse(ok2)
+        self.assertTrue(any("story_default" in e for e in errs2))
+
     def test_real_character_states_in_repo_valid(self) -> None:
         repo_root = Path(__file__).resolve().parents[3]
         states_path = repo_root / "data" / "overrides" / "character_states.json"
@@ -183,22 +221,7 @@ class PosePipelineTests(unittest.TestCase):
         doc = json.loads(states_path.read_text(encoding="utf-8"))
         self.assertEqual(doc["schemaVersion"], 1)
         self.assertGreaterEqual(len(doc["groups"]), 195)
-        self.assertGreaterEqual(len(doc["packs"]), 250)
-
-        # 验证合并 character_catalog + character_states 后，所有多包实体的每个 pack 均有非空 stateLabel
-        cat_path = repo_root / "data" / "generated" / "character_catalog.json"
-        if cat_path.is_file():
-            cat = json.loads(cat_path.read_text(encoding="utf-8"))
-            chars = cat["characters"]
-            for eid, ent in cat["entities"].items():
-                packs = ent.get("packs") or []
-                if len(packs) < 2:
-                    continue
-                for pid in packs:
-                    ov = doc["packs"].get(pid) or {}
-                    ce = chars.get(pid) or {}
-                    label = ov.get("stateLabel") or ce.get("stateLabel")
-                    self.assertTrue(str(label or "").strip(), f"多包实体 {eid}/{pid} 仍缺 stateLabel")
+        self.assertGreaterEqual(len(doc["packs"]), 350)
 
         for pid, p in doc["packs"].items():
             self.assertIn(p["packRole"], PACK_ROLES, pid)
@@ -208,6 +231,33 @@ class PosePipelineTests(unittest.TestCase):
             self.assertEqual(list(g.keys())[:5], list(FOUR_D_FIELDS), gk)
             for field in FOUR_D_FIELDS:
                 self.assertTrue(str(g.get(field) or "").strip(), f"{gk}.{field}")
+
+        # 三项硬防呆校验 + 5 典型案例回归验收
+        cat_path = repo_root / "data" / "generated" / "character_catalog.json"
+        if cat_path.is_file():
+            cat = json.loads(cat_path.read_text(encoding="utf-8"))
+            ok_state, state_errs = validate_character_states(doc, cat)
+            self.assertTrue(ok_state, f"validate_character_states failed: {state_errs[:8]}")
+
+            packs = doc["packs"]
+            # 1) 苦艾：char_405_absin_4 / char_405_absin_ed_1 均标 visualDuplicateOf 且非 outfit_or_state
+            for pid in ("char_405_absin_4", "char_405_absin_ed_1"):
+                self.assertEqual(packs[pid].get("visualDuplicateOf"), "avg_405_absin_1")
+                self.assertNotEqual(packs[pid]["packRole"], "outfit_or_state")
+                self.assertEqual(packs[pid]["stateLabel"], "常规")
+            # 2) 雪雉：char_383_snsant_1 同图冗余；avg_npc_1005_1 泳装为 outfit_or_state
+            self.assertEqual(packs["char_383_snsant_1"].get("visualDuplicateOf"), "avg_383_snsant_1")
+            self.assertEqual(packs["avg_npc_1005_1"]["packRole"], "outfit_or_state")
+            self.assertIn("泳装", packs["avg_npc_1005_1"]["stateLabel"])
+            # 3) 贝娜：avg_npc_151 同图冗余 -> avg_369_bena_1
+            self.assertEqual(packs["avg_npc_151"].get("visualDuplicateOf"), "avg_369_bena_1")
+            self.assertEqual(packs["avg_npc_151"]["stateLabel"], "常规")
+            # 4) 克莱门莎：avg_npc_1382_1 保留 early_npc（不与 avg_4231_clemnt_1 冲突 story_default）
+            self.assertEqual(packs["avg_npc_1382_1"]["packRole"], "early_npc")
+            # 5) 黑：char_340_shwaz_2 同图冗余；avg_npc_166 源石尘战术装为 outfit_or_state
+            self.assertEqual(packs["char_340_shwaz_2"].get("visualDuplicateOf"), "avg_340_shwaz_1")
+            self.assertNotEqual(packs["char_340_shwaz_2"]["packRole"], "outfit_or_state")
+            self.assertEqual(packs["avg_npc_166"]["packRole"], "outfit_or_state")
 
         batch_dir = repo_root / "reference" / "tagging_tasks" / "portrait_pose" / "mvp3_states"
         if (batch_dir / "batch_manifest.json").is_file():

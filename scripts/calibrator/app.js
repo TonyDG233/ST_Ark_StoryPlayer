@@ -47,7 +47,7 @@ const state = {
   selectedIndex: 0,
   filters: {
     names: { scope: 'unmapped', onlyUnreviewed: true, q: '', offset: 0, limit: 50 },
-    states: { mode: 'entities', onlyUnreviewed: true, q: '', offset: 0, limit: 30 },
+    states: { mode: 'entities', onlyUnreviewed: true, hideDuplicates: true, q: '', offset: 0, limit: 30 },
     faces: { batch: 'b3_s2', onlyUnreviewed: true, onlyWeak: false, q: '', offset: 0, limit: 50 },
     media: { domain: 'bg', onlyUnreviewed: true, onlyTagged: false, q: '', offset: 0, limit: 50 },
   },
@@ -298,7 +298,11 @@ function renderFilterBar() {
       f.offset = 0;
       loadCurrentList();
     });
-    row1.append(sel, chk);
+    const hideDupChk = checkbox('隐藏同图冗余包', f.hideDuplicates, (v) => {
+      f.hideDuplicates = v;
+      renderSelectedItem();
+    });
+    row1.append(sel, chk, hideDupChk);
     bar.append(row1, searchBox(f.q, '搜索角色名 / entityId / packId', (v) => {
       f.q = v;
       f.offset = 0;
@@ -508,7 +512,10 @@ function renderQueue() {
       }
     } else if (state.tab === 'states') {
       title = item.title;
-      const cnt = item.mode === 'entities' ? `${item.packs.length} 包` : `${item.groups.length} 组`;
+      const cnt =
+        item.mode === 'entities'
+          ? `${item.uniquePackCount ?? item.packs.length} 形态${item.duplicateCount ? ` (+${item.duplicateCount} 冗余)` : ''}`
+          : `${item.groups.length} 组`;
       sub = `${cnt} · 频次 ${item.frequency}`;
     } else if (state.tab === 'faces') {
       title = `${item.charName} · ${item.sprite}`;
@@ -759,12 +766,23 @@ async function renderStateItem(item, stageBody, editorBody) {
   const editors = [];
 
   if (item.mode === 'entities') {
+    const hideDup = Boolean(state.filters.states.hideDuplicates);
+    const hiddenPacks = [];
     for (const p of item.packs) {
-      const card = el('div', 'compare-card');
+      if (hideDup && p.visualDuplicateOf) {
+        hiddenPacks.push(p);
+        continue;
+      }
+      const card = el('div', p.visualDuplicateOf ? 'compare-card is-dup' : 'compare-card');
       const box = el('div', 'checker-box');
       box.append(await renderPortraitCanvas(p.media, { cropFace: false, maxW: 250, maxH: 300 }));
+      const head = el('div', 'queue-item-top');
+      head.append(el('strong', null, p.packId));
+      if (p.visualDuplicateOf) {
+        head.append(el('span', 'pill dup', `同图冗余 → ${p.visualDuplicateOf}`));
+      }
       card.append(
-        el('strong', null, p.packId),
+        head,
         el('span', 'muted', `频次 ${p.frequency} · ${p.chaptersCount} 章 · 现役 ${p.catalogPackRole}`),
         box,
       );
@@ -773,9 +791,30 @@ async function renderStateItem(item, stageBody, editorBody) {
       const roleSel = selectInput(state.overview.enums.packRoles, p.packRole);
       const labelInp = textInput(p.stateLabel || '', '中文短标签：常规 / 异格 / 礼服 / 战损 / 幼年');
       const block = el('div', 'evidence-box');
-      block.append(el('strong', null, p.packId), fieldBox('packRole', roleSel), fieldBox('stateLabel', labelInp));
+      const bHead = el('div', 'queue-item-top');
+      bHead.append(el('strong', null, p.packId));
+      if (p.visualDuplicateOf) {
+        bHead.append(el('span', 'pill dup', `同图冗余 → ${p.visualDuplicateOf}`));
+      }
+      block.append(bHead, fieldBox('packRole', roleSel), fieldBox('stateLabel', labelInp));
       editorBody.append(block);
-      editors.push({ packId: p.packId, roleSel, labelInp });
+      editors.push({ packId: p.packId, roleSel, labelInp, visualDuplicateOf: p.visualDuplicateOf || null });
+    }
+    if (hiddenPacks.length > 0) {
+      const note = el(
+        'div',
+        'evidence-box',
+        `已隐藏 ${hiddenPacks.length} 个视觉同图冗余包（${hiddenPacks.map((h) => `${h.packId} → ${h.visualDuplicateOf}`).join('，')}）；取消勾选左侧「隐藏同图冗余包」可展开核查。`,
+      );
+      stageBody.append(note);
+      for (const h of hiddenPacks) {
+        editors.push({
+          packId: h.packId,
+          roleSel: { value: h.packRole },
+          labelInp: { value: h.stateLabel || '常规' },
+          visualDuplicateOf: h.visualDuplicateOf,
+        });
+      }
     }
   } else {
     for (const g of item.groups) {
@@ -820,6 +859,7 @@ async function renderStateItem(item, stageBody, editorBody) {
             packId: e.packId,
             packRole: e.roleSel.value,
             stateLabel: e.labelInp.value.trim(),
+            ...(e.visualDuplicateOf ? { visualDuplicateOf: e.visualDuplicateOf } : {}),
           })),
         });
       } else {
