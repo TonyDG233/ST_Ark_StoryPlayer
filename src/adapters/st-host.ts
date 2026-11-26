@@ -49,19 +49,77 @@ export interface StFloorButtonsHandle {
   detach(): void;
 }
 
+export interface HostEnvironment {
+  readonly scriptWindow: Window;
+  readonly scriptDocument: Document;
+  readonly hostWindow: Window;
+  readonly hostDocument: Document;
+  readonly inIframe: boolean;
+}
+
+/**
+ * 自动探测运行环境：
+ * - 作为 SillyTavern 原生扩展运行时绑定自身 `window` / `document`；
+ * - 作为酒馆助手（JS-Slash-Runner）无沙盒同源 `<iframe>` 脚本运行时，自动穿透绑定 `window.parent` / `window.parent.document`；
+ * - 遇到跨域沙盒 iframe 时安全降级为当前窗口，绝不抛 SecurityError。
+ */
+export function resolveHostEnvironment(
+  scriptWin?: Window | null,
+  scriptDoc?: Document | null,
+): HostEnvironment {
+  const sWin = scriptWin ?? (typeof window !== 'undefined' ? window : null);
+  const sDoc = scriptDoc ?? sWin?.document ?? (typeof document !== 'undefined' ? document : null);
+  if (sWin === null || sDoc === null) {
+    throw new Error('当前环境缺少 window 或 document');
+  }
+  try {
+    const parentWin = sWin.parent;
+    if (parentWin && parentWin !== sWin && parentWin.document?.body) {
+      return {
+        scriptWindow: sWin,
+        scriptDocument: sDoc,
+        hostWindow: parentWin,
+        hostDocument: parentWin.document,
+        inIframe: true,
+      };
+    }
+  } catch {
+    // 跨域受限 iframe 回退当前上下文
+  }
+  return {
+    scriptWindow: sWin,
+    scriptDocument: sDoc,
+    hostWindow: sWin,
+    hostDocument: sDoc,
+    inIframe: false,
+  };
+}
+
 export function getStContext(win?: Window | null): StContext | null {
   const target = win ?? (typeof window !== 'undefined' ? window : null);
   if (target === null) return null;
+  const candidates: Window[] = [target];
   try {
-    const st = target.SillyTavern;
-    if (st === undefined || typeof st.getContext !== 'function') {
-      return null;
+    if (target.parent && target.parent !== target) {
+      candidates.push(target.parent);
     }
-    const ctx = st.getContext();
-    return ctx && typeof ctx === 'object' ? ctx : null;
   } catch {
-    return null;
+    // 忽略跨域访问异常
   }
+  for (const candidate of candidates) {
+    try {
+      const st = candidate.SillyTavern;
+      if (st !== undefined && typeof st.getContext === 'function') {
+        const ctx = st.getContext();
+        if (ctx && typeof ctx === 'object') {
+          return ctx;
+        }
+      }
+    } catch {
+      // 继续尝试下一个候选窗口
+    }
+  }
+  return null;
 }
 
 export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {

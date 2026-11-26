@@ -17,7 +17,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: 'http://127.0.0.1:4179',
     browserName: 'chromium',
     channel: 'chromium',
     viewport: { width: 1280, height: 720 },
@@ -25,9 +25,9 @@ export default defineConfig({
     screenshot: 'off',
   },
   webServer: {
-    command: 'node scripts/playground/server.mjs --ci --host 127.0.0.1 --port 4173',
-    url: 'http://127.0.0.1:4173/api/health',
-    reuseExistingServer: true,
+    command: 'node scripts/playground/server.mjs --ci --host 127.0.0.1 --port 4179',
+    url: 'http://127.0.0.1:4179/api/health',
+    reuseExistingServer: false,
     timeout: 15_000,
   },
 });

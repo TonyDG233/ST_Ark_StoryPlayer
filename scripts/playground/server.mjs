@@ -1201,6 +1201,96 @@ function createHandler(getVersion) {
         return;
       }
 
+      if (pathname === '/st-mock-iframe') {
+        const html = [
+          '<!doctype html>',
+          '<html lang="zh-CN">',
+          '<head>',
+          '  <meta charset="utf-8" />',
+          '  <title>TavernHelper Iframe Mock Host</title>',
+          '  <style>',
+          '    body { margin: 0; padding: 20px; background: #14171d; color: #e5e8f0; font-family: system-ui, sans-serif; }',
+          '    #chat { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }',
+          '    .mes { padding: 12px 14px; border: 1px solid #2b303c; border-radius: 6px; background: #1c2029; }',
+          '    .mes_header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }',
+          '    .name_text { font-weight: 700; color: #ffdf6b; }',
+          '    .extraMesButtons { display: flex; align-items: center; gap: 6px; }',
+          '    .mes_text { line-height: 1.6; white-space: pre-wrap; }',
+          '  </style>',
+          '</head>',
+          '<body>',
+          '  <div id="chat">',
+          '    <div class="mes" mesid="0" is_user="true">',
+          '      <div class="mes_header"><span class="name_text">博士</span><div class="extraMesButtons"></div></div>',
+          '      <div class="mes_text">早上好，今天罗德岛舰桥一切正常吗？</div>',
+          '    </div>',
+          '    <div class="mes" mesid="1" is_user="false">',
+          '      <div class="mes_header"><span class="name_text">凯尔希</span><div class="extraMesButtons"></div></div>',
+          '      <div class="mes_text">罗德岛舰桥的灯光微微偏冷。凯尔希站在战术屏幕前：“前线的监测数据已经传回来了，{{user}}。”</div>',
+          '    </div>',
+          '    <div class="mes" mesid="2" is_user="false">',
+          '      <div class="mes_header"><span class="name_text">阿米娅</span><div class="extraMesButtons"></div></div>',
+          '      <div class="mes_text">阿米娅走近一步：“{{user}}，我们立刻确认维多利亚前线的异常波动。”</div>',
+          '    </div>',
+          '  </div>',
+          '  <script>',
+          '    window.__ST_SETTINGS_SAVED__ = 0;',
+          '    const stContext = {',
+          '      characters: [{ name: "凯尔希" }],',
+          '      characterId: 0,',
+          '      name1: "陈博士",',
+          '      name2: "凯尔希",',
+          '      chatId: "mock-th-iframe-01",',
+          '      chat: [',
+          '        { name: "陈博士", is_user: true, mes: "早上好，今天罗德岛舰桥一切正常吗？", swipe_id: 0 },',
+          '        { name: "凯尔希", is_user: false, mes: "罗德岛舰桥的灯光微微偏冷。凯尔希站在战术屏幕前：“前线的监测数据已经传回来了，{{user}}。”", swipe_id: 0 },',
+          '        { name: "阿米娅", is_user: false, mes: "阿米娅走近一步：“{{user}}，我们立刻确认维多利亚前线的异常波动。”", swipe_id: 0 },',
+          '      ],',
+          '      eventSource: { on() {}, off() {} },',
+          '      eventTypes: { CHARACTER_MESSAGE_RENDERED: "character_message_rendered", CHAT_CHANGED: "chat_changed" },',
+          '      extensionSettings: {},',
+          '      saveSettingsDebounced() { window.__ST_SETTINGS_SAVED__ += 1; },',
+          '    };',
+          '    window.SillyTavern = { getContext: () => stContext };',
+          '    let reloadSeq = 0;',
+          '    window.mountTavernHelperIframe = function () {',
+          '      const old = document.getElementById("th-script-frame");',
+          '      if (old) old.remove();',
+          '      reloadSeq += 1;',
+          '      return new Promise((resolve, reject) => {',
+          '        const iframe = document.createElement("iframe");',
+          '        iframe.id = "th-script-frame";',
+          '        iframe.style.display = "none";',
+          '        iframe.src = "/st-mock-iframe-worker?v=" + reloadSeq;',
+          '        iframe.onload = () => resolve(reloadSeq);',
+          '        iframe.onerror = (e) => reject(e);',
+          '        document.body.appendChild(iframe);',
+          '      });',
+          '    };',
+          '    window.unmountTavernHelperIframe = function () {',
+          '      const old = document.getElementById("th-script-frame");',
+          '      if (old) old.remove();',
+          '    };',
+          '    void window.mountTavernHelperIframe();',
+          '  </script>',
+          '</body>',
+          '</html>',
+        ].join('\n');
+        send(response, 200, 'text/html; charset=utf-8', html);
+        return;
+      }
+
+      if (pathname === '/st-mock-iframe-worker') {
+        const html = [
+          '<!doctype html>',
+          '<html><head><meta charset="utf-8" /></head><body>',
+          '<script src="/dist/tavernhelper/ark-story-player.bundle.js"></script>',
+          '</body></html>',
+        ].join('\n');
+        send(response, 200, 'text/html; charset=utf-8', html);
+        return;
+      }
+
       if (pathname.startsWith('/dist/')) {
         await serveUnderPrefix(response, pathname, '/dist/', DIST_DIR);
         return;

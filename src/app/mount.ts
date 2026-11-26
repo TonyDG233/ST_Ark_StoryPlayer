@@ -1,14 +1,15 @@
 /**
- * SillyTavern 零侵入全屏浮层挂载与组合根：
- * - 创建（或复用）`#ark-story-player-root` 全屏浮层（默认隐藏，零干扰原酒馆 DOM 与快捷键）；
- * - 内部装配正式 1280×720 `createStageFrame` + `createStoryPlayerController`；
- * - 仅在用户显式点击角色回复楼层「▶ 剧场播放」按钮时按需触发导演/缓存播放，ESC 或顶栏退出无损回到酒馆；
- * - 所有扩展配置（< 8 KB）收束至播放器自身的设置抽屉，IndexedDB 缓存按楼层/swipe 复用零 Token 重播。
+ * SillyTavern 零侵入全屏浮层挂载与组合根（同时兼容原生 ST 扩展与酒馆助手同源 iframe 穿透）：
+ * - 原生扩展模式：直接绑定 `window` / `document`；
+ * - 酒馆助手 iframe 模式：自动穿透绑定宿主 `window.parent` / `window.parent.document`，
+ *   将内嵌 `<style>` 注入宿主 `<head>`、全屏舞台挂载至宿主 `<body>`、楼层按钮监听宿主 `#chat .mes`；
+ * - 幂等重载与卸载清理：在宿主窗口登记当前句柄，重载或 `pagehide` 卸载时自动销毁旧监听、旧浮层与旧样式。
  */
 
 import {
   compileCachedFloorJsonl,
   detectExtensionBaseUrl,
+  type EmbeddedRuntimeAssets,
   type LoadedRuntimeCatalogs,
   loadRuntimeDirectorCatalogs,
   runBrowserDirectorFloor,
@@ -25,6 +26,7 @@ import {
   readStExtensionSettings,
   readStFloorMessage,
   readStHostNames,
+  resolveHostEnvironment,
   type StFloorButtonsHandle,
   writeStExtensionSettings,
 } from '../adapters/st-host';
@@ -33,9 +35,14 @@ import { AssetLoader, type AssetResolver } from '../ui/asset-loader';
 import { createStageFrame, type StageFrame } from '../ui/skin/frame';
 import { createStoryPlayerController, type StoryPlayerController } from './player-controller';
 
+export const ARK_PLAYER_STYLE_ID = 'ark-story-player-style';
+export const ARK_HOST_RUNTIME_KEY = '__ARK_STORY_PLAYER_RUNTIME__';
+
 export interface StExtensionRuntimeOptions {
   readonly doc?: Document;
   readonly win?: Window | null;
+  /** 酒馆助手脚本所在 iframe 窗口（用于监听 `pagehide` 自动清理宿主节点）。 */
+  readonly scriptWin?: Window | null;
   readonly version?: string;
   readonly baseUrl?: string;
   readonly fetchImpl?: typeof fetch;
@@ -43,6 +50,12 @@ export interface StExtensionRuntimeOptions {
   readonly localAssetOverride?: AssetResolver;
   readonly instant?: boolean;
   readonly autoAttachChat?: boolean;
+  /** 单体包内嵌 CSS：自动注入目标宿主 `<head>` 并在 `dispose()` 时移除。 */
+  readonly inlineCss?: string;
+  /** 单体包内嵌压缩目录（零外部请求解压）。 */
+  readonly embeddedAssets?: EmbeddedRuntimeAssets | null;
+  /** 为 true 时先销毁宿主上已存在的旧运行实例，实现幂等热重载。 */
+  readonly reinstall?: boolean;
 }
 
 export interface PlayFloorResult {
@@ -58,6 +71,7 @@ export interface StExtensionRuntime {
   readonly frame: StageFrame;
   readonly controller: StoryPlayerController;
   readonly cache: FloorDirectorCache;
+  readonly inIframe: boolean;
   getSettings(): ArkExtensionSettings;
   updateSettings(patch: Partial<ArkExtensionSettings>): ArkExtensionSettings;
   open(): void;
@@ -72,7 +86,27 @@ export interface StExtensionRuntime {
 const RUNTIME_BY_ROOT = new WeakMap<HTMLElement, StExtensionRuntime>();
 let capturedScriptBaseUrl: string | null = null;
 
-/** 供入口 `src/index.ts` 在模块顶层同步记录 `<script src>` 目录（供 `runtime-catalogs.json` 自动寻址）。 */
+function readHostRuntimeHandle(win: Window | null): StExtensionRuntime | null {
+  if (win === null) return null;
+  const holder = win as unknown as Record<string, unknown>;
+  const handle = holder[ARK_HOST_RUNTIME_KEY];
+  if (handle && typeof (handle as StExtensionRuntime).dispose === 'function') {
+    return handle as StExtensionRuntime;
+  }
+  return null;
+}
+
+function writeHostRuntimeHandle(win: Window | null, runtime: StExtensionRuntime | null): void {
+  if (win === null) return;
+  const holder = win as unknown as Record<string, unknown>;
+  if (runtime === null) {
+    delete holder[ARK_HOST_RUNTIME_KEY];
+  } else {
+    holder[ARK_HOST_RUNTIME_KEY] = runtime;
+  }
+}
+
+/** 供入口在模块顶层同步记录 `<script src>` 目录（供 `runtime-catalogs.json` 自动寻址）。 */
 export function captureExtensionScriptBaseUrl(doc?: Document | null): string {
   if (capturedScriptBaseUrl === null) {
     capturedScriptBaseUrl = detectExtensionBaseUrl(doc);
@@ -80,8 +114,27 @@ export function captureExtensionScriptBaseUrl(doc?: Document | null): string {
   return capturedScriptBaseUrl;
 }
 
-export function getMountedExtensionRuntime(doc: Document = document): StExtensionRuntime | null {
-  const root = doc.getElementById(ARK_PLAYER_ROOT_ID);
+export function getMountedExtensionRuntime(doc?: Document): StExtensionRuntime | null {
+  let targetDoc = doc;
+  let targetWin: Window | null = doc?.defaultView ?? null;
+  if (targetDoc === undefined) {
+    try {
+      const env = resolveHostEnvironment();
+      targetDoc = env.hostDocument;
+      targetWin = env.hostWindow;
+    } catch {
+      targetDoc = typeof document !== 'undefined' ? document : undefined;
+      targetWin = typeof window !== 'undefined' ? window : null;
+    }
+  }
+  const fromHandle = readHostRuntimeHandle(targetWin);
+  if (fromHandle !== null) {
+    return fromHandle;
+  }
+  if (targetDoc === undefined) {
+    return null;
+  }
+  const root = targetDoc.getElementById(ARK_PLAYER_ROOT_ID);
   return root !== null ? (RUNTIME_BY_ROOT.get(root) ?? null) : null;
 }
 
@@ -90,14 +143,41 @@ export function createStExtensionRuntime(
 ): StExtensionRuntime {
   const doc = options.doc ?? document;
   const win = options.win ?? doc.defaultView ?? null;
+  const scriptWin = options.scriptWin ?? (typeof window !== 'undefined' ? window : win);
+  const inIframe = Boolean(scriptWin && win && scriptWin !== win);
   const version = options.version ?? '0.0.0-dev';
 
-  const existingRoot = doc.getElementById(ARK_PLAYER_ROOT_ID);
-  if (existingRoot !== null) {
-    const existingRuntime = RUNTIME_BY_ROOT.get(existingRoot);
-    if (existingRuntime !== undefined) {
-      return existingRuntime;
+  // 幂等重载：先清理旧句柄（可能由不同 iframe/旧版本挂载），再清理任何残留 DOM/样式
+  const priorHandle = readHostRuntimeHandle(win);
+  if (options.reinstall === true) {
+    priorHandle?.dispose();
+    const staleRoot = doc.getElementById(ARK_PLAYER_ROOT_ID);
+    staleRoot?.remove();
+    const staleStyle = doc.getElementById(ARK_PLAYER_STYLE_ID);
+    staleStyle?.remove();
+  } else {
+    if (priorHandle !== null && doc.getElementById(ARK_PLAYER_ROOT_ID) === priorHandle.root) {
+      return priorHandle;
     }
+    const existingRoot = doc.getElementById(ARK_PLAYER_ROOT_ID);
+    if (existingRoot !== null) {
+      const existingRuntime = RUNTIME_BY_ROOT.get(existingRoot);
+      if (existingRuntime !== undefined) {
+        return existingRuntime;
+      }
+    }
+  }
+
+  // 单体包样式穿透注入宿主 <head>
+  let injectedStyleEl: HTMLStyleElement | null = null;
+  if (typeof options.inlineCss === 'string' && options.inlineCss.length > 0 && doc.head !== null) {
+    const prevStyle = doc.getElementById(ARK_PLAYER_STYLE_ID);
+    prevStyle?.remove();
+    const styleEl = doc.createElement('style');
+    styleEl.id = ARK_PLAYER_STYLE_ID;
+    styleEl.textContent = options.inlineCss;
+    doc.head.appendChild(styleEl);
+    injectedStyleEl = styleEl;
   }
 
   let settings = readStExtensionSettings(win);
@@ -132,6 +212,9 @@ export function createStExtensionRuntime(
   root.id = ARK_PLAYER_ROOT_ID;
   root.className = 'ark-player';
   root.dataset.arkVersion = version;
+  if (inIframe) {
+    root.dataset.arkHostMode = 'iframe-penetrated';
+  }
   root.hidden = true;
   doc.body.appendChild(root);
 
@@ -242,6 +325,7 @@ export function createStExtensionRuntime(
       catalogsPromise = loadRuntimeDirectorCatalogs({
         baseUrl,
         ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+        ...(options.embeddedAssets === undefined ? {} : { embeddedAssets: options.embeddedAssets }),
       })
         .then((loaded) => {
           loadedCatalogs = loaded;
@@ -354,11 +438,24 @@ export function createStExtensionRuntime(
     });
   }
 
+  const onIframeUnload = (): void => {
+    runtime.dispose();
+  };
+  if (inIframe && scriptWin !== null) {
+    try {
+      scriptWin.addEventListener('pagehide', onIframeUnload);
+      scriptWin.addEventListener('beforeunload', onIframeUnload);
+    } catch {
+      // 忽略受限上下文事件绑定异常
+    }
+  }
+
   const runtime: StExtensionRuntime = {
     root,
     frame,
     controller,
     cache,
+    inIframe,
     getSettings: () => ({ ...settings }),
     updateSettings(patch) {
       settings = writeStExtensionSettings(patch, win);
@@ -379,17 +476,58 @@ export function createStExtensionRuntime(
     dispose() {
       if (disposed) return;
       disposed = true;
+      if (inIframe && scriptWin !== null) {
+        try {
+          scriptWin.removeEventListener('pagehide', onIframeUnload);
+          scriptWin.removeEventListener('beforeunload', onIframeUnload);
+        } catch {
+          // 忽略解绑异常
+        }
+      }
       floorButtons?.detach();
       floorButtons = null;
       controller.dispose();
       frame.dispose();
+      injectedStyleEl?.remove();
+      injectedStyleEl = null;
       RUNTIME_BY_ROOT.delete(root);
+      if (readHostRuntimeHandle(win) === runtime) {
+        writeHostRuntimeHandle(win, null);
+      }
       root.remove();
     },
   };
 
   RUNTIME_BY_ROOT.set(root, runtime);
+  writeHostRuntimeHandle(win, runtime);
   return runtime;
+}
+
+/**
+ * 酒馆助手 / 单体自包含包专用引导函数：
+ * 自动穿透同源 iframe 绑定宿主窗口，先销毁旧实例再注入内嵌样式与压缩目录。
+ */
+export function bootstrapSelfContained(options: {
+  readonly version: string;
+  readonly inlineCss: string;
+  readonly embeddedAssets: EmbeddedRuntimeAssets;
+  readonly scriptWin?: Window | null;
+  readonly scriptDoc?: Document | null;
+}): StExtensionRuntime | null {
+  try {
+    const env = resolveHostEnvironment(options.scriptWin, options.scriptDoc);
+    return createStExtensionRuntime({
+      doc: env.hostDocument,
+      win: env.hostWindow,
+      scriptWin: env.scriptWindow,
+      version: options.version,
+      inlineCss: options.inlineCss,
+      embeddedAssets: options.embeddedAssets,
+      reinstall: true,
+    });
+  } catch {
+    return null;
+  }
 }
 
 /**

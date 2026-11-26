@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 
+import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadRuntimeDirectorCatalogs } from '../../src/adapters/browser-director';
 import {
   buildFloorCacheKey,
   createFloorDirectorCache,
@@ -14,10 +16,16 @@ import {
   readStExtensionSettings,
   readStFloorMessage,
   readStHostNames,
+  resolveHostEnvironment,
   ST_EXTENSION_SETTINGS_KEY,
   writeStExtensionSettings,
 } from '../../src/adapters/st-host';
-import { createStExtensionRuntime } from '../../src/app/mount';
+import {
+  ARK_HOST_RUNTIME_KEY,
+  ARK_PLAYER_STYLE_ID,
+  bootstrapSelfContained,
+  createStExtensionRuntime,
+} from '../../src/app/mount';
 import type { RuntimeCatalogPackage } from '../../src/core/director/runtime-catalog';
 
 const SAMPLE_RUNTIME_PKG: RuntimeCatalogPackage = {
@@ -339,5 +347,83 @@ describe('createStExtensionRuntime 全屏挂载、缓存重播与跨楼接力', 
     expect(apiInput?.value).toBe('http://127.0.0.1:9999/v1');
 
     runtime.dispose();
+  });
+
+  it('酒馆助手同源 iframe 穿透：样式与舞台挂载至宿主、gzip 内嵌目录零 fetch 解压、重载不重复按钮且 pagehide 彻底清理', async () => {
+    document.body.innerHTML = `
+      <div id="chat">
+        <div class="mes" mesid="1" is_user="false">
+          <div class="extraMesButtons"></div>
+          <div class="mes_text">宿主楼层正文</div>
+        </div>
+      </div>
+    `;
+
+    // 构造模拟同源 iframe 窗口（parent 指向宿主 window）
+    const listeners = new Map<string, Set<() => void>>();
+    const fakeIframeWin = {
+      parent: window,
+      document: document.implementation.createHTMLDocument('iframe'),
+      addEventListener(type: string, fn: () => void) {
+        const set = listeners.get(type) ?? new Set();
+        set.add(fn);
+        listeners.set(type, set);
+      },
+      removeEventListener(type: string, fn: () => void) {
+        listeners.get(type)?.delete(fn);
+      },
+    } as unknown as Window;
+
+    const env = resolveHostEnvironment(fakeIframeWin, fakeIframeWin.document);
+    expect(env.inIframe).toBe(true);
+    expect(env.hostWindow).toBe(window);
+    expect(env.hostDocument).toBe(document);
+
+    const gzB64 = gzipSync(Buffer.from(JSON.stringify(SAMPLE_RUNTIME_PKG), 'utf8')).toString(
+      'base64',
+    );
+    const fetchSpy = vi.fn();
+    const loaded = await loadRuntimeDirectorCatalogs({
+      fetchImpl: fetchSpy as unknown as typeof fetch,
+      embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
+    });
+    expect(loaded.source).toBe('embedded');
+    expect(loaded.bundle.entities.length).toBe(2);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // 连续挂载两次（模拟酒馆助手重载脚本）：必须幂等销毁旧实例，零重复按钮/样式
+    const rt1 = bootstrapSelfContained({
+      version: '0.1.0',
+      inlineCss: '.ark-player { color: #ffcf28; }',
+      embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
+      scriptWin: fakeIframeWin,
+      scriptDoc: fakeIframeWin.document,
+    });
+    expect(rt1?.inIframe).toBe(true);
+    expect(document.head.querySelectorAll(`#${ARK_PLAYER_STYLE_ID}`)).toHaveLength(1);
+    expect(document.querySelectorAll('.ark-sp-mes-play-btn')).toHaveLength(1);
+
+    const rt2 = bootstrapSelfContained({
+      version: '0.1.0',
+      inlineCss: '.ark-player { color: #ffcf28; }',
+      embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
+      scriptWin: fakeIframeWin,
+      scriptDoc: fakeIframeWin.document,
+    });
+    expect(rt2).not.toBeNull();
+    expect(rt2).not.toBe(rt1);
+    expect(document.head.querySelectorAll(`#${ARK_PLAYER_STYLE_ID}`)).toHaveLength(1);
+    expect(document.querySelectorAll('#ark-story-player-root')).toHaveLength(1);
+    expect(document.querySelectorAll('.ark-sp-mes-play-btn')).toHaveLength(1);
+    expect((window as unknown as Record<string, unknown>)[ARK_HOST_RUNTIME_KEY]).toBe(rt2);
+
+    // 触发 iframe pagehide（脚本卸载）→ 自动清理全部注入节点与句柄
+    for (const fn of listeners.get('pagehide') ?? []) {
+      fn();
+    }
+    expect(document.head.querySelector(`#${ARK_PLAYER_STYLE_ID}`)).toBeNull();
+    expect(document.getElementById('ark-story-player-root')).toBeNull();
+    expect(document.querySelectorAll('.ark-sp-mes-play-btn')).toHaveLength(0);
+    expect((window as unknown as Record<string, unknown>)[ARK_HOST_RUNTIME_KEY]).toBeUndefined();
   });
 });

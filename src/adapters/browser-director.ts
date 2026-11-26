@@ -27,15 +27,25 @@ import {
   type ExpandedRuntimeCatalogs,
   expandRuntimeCatalogPackage,
   isRuntimeCatalogPackage,
+  type RuntimeCatalogPackage,
 } from '../core/director/runtime-catalog';
 import { runTool } from '../core/director/tools';
 import type { StageOp, StageScript } from '../core/ir/schema';
 import { stageAt } from '../core/stage/stage-at';
 import type { ArkExtensionSettings } from './st-host';
 
+export interface EmbeddedRuntimeAssets {
+  readonly runtimeCatalogsGzipB64?: string;
+  readonly faceEmotionsGzipB64?: string | null;
+  readonly backgroundSemanticsGzipB64?: string | null;
+  /** 无 `DecompressionStream` 环境时的明文 JSON 安全回退。 */
+  readonly runtimeCatalogsJson?: RuntimeCatalogPackage;
+}
+
 export interface LoadedRuntimeCatalogs extends ExpandedRuntimeCatalogs {
   readonly compactIndexes: Readonly<Record<CompactIndexMode, CompactDirectorIndex>>;
   readonly baseUrl: string;
+  readonly source: 'embedded' | 'fetch';
 }
 
 export interface BrowserDirectorRunResult {
@@ -101,6 +111,33 @@ export function detectExtensionBaseUrl(doc?: Document | null): string {
   return './';
 }
 
+function base64ToUint8Array(b64: string): Uint8Array {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+/** 浏览器原生 `DecompressionStream('gzip')` 解压 Base64 内嵌 JSON（零外部依赖、零网络请求）。 */
+export async function decodeGzipBase64Json(b64: string): Promise<unknown> {
+  const bytes = base64ToUint8Array(b64);
+  const Ctor = (
+    globalThis as {
+      DecompressionStream?: new (format: string) => TransformStream<Uint8Array, Uint8Array>;
+    }
+  ).DecompressionStream;
+  if (typeof Ctor !== 'function') {
+    throw new Error('当前运行环境不支持 DecompressionStream(gzip)');
+  }
+  const ds = new Ctor('gzip');
+  const writer = ds.writable.getWriter();
+  void writer.write(bytes).then(() => writer.close());
+  const text = await new Response(ds.readable).text();
+  return JSON.parse(text) as unknown;
+}
+
 async function fetchOptionalJson(url: string, fetchImpl: typeof fetch): Promise<unknown | null> {
   try {
     const resp = await fetchImpl(url, { cache: 'no-store' });
@@ -111,11 +148,80 @@ async function fetchOptionalJson(url: string, fetchImpl: typeof fetch): Promise<
   }
 }
 
-/** 加载随 `dist/` 分发的精简运行时目录，并自动探测可选 `face_emotions.json` 与 `background_semantics.json`。 */
+/**
+ * 加载运行时目录：
+ * - 若传入内嵌资源（酒馆助手单体版），直接原生 gzip 解压，零外部网络请求；
+ * - 否则从 `dist/` 同级目录拉取 `runtime-catalogs.json`，并自动探测可选旁路热插拔文件。
+ */
 export async function loadRuntimeDirectorCatalogs(options?: {
   readonly baseUrl?: string;
   readonly fetchImpl?: typeof fetch;
+  readonly embeddedAssets?: EmbeddedRuntimeAssets | null;
 }): Promise<LoadedRuntimeCatalogs> {
+  const embedded = options?.embeddedAssets ?? null;
+  if (
+    embedded !== null &&
+    (typeof embedded.runtimeCatalogsGzipB64 === 'string' ||
+      embedded.runtimeCatalogsJson !== undefined)
+  ) {
+    let rawPkg: unknown = null;
+    if (typeof embedded.runtimeCatalogsGzipB64 === 'string') {
+      try {
+        rawPkg = await decodeGzipBase64Json(embedded.runtimeCatalogsGzipB64);
+      } catch (err) {
+        if (embedded.runtimeCatalogsJson !== undefined) {
+          rawPkg = embedded.runtimeCatalogsJson;
+        } else {
+          throw err;
+        }
+      }
+    } else {
+      rawPkg = embedded.runtimeCatalogsJson;
+    }
+
+    if (!isRuntimeCatalogPackage(rawPkg)) {
+      throw new Error('内嵌 runtime-catalogs 格式不合法');
+    }
+
+    let rawFaces: unknown = null;
+    let rawBgSem: unknown = null;
+    if (
+      typeof embedded.faceEmotionsGzipB64 === 'string' &&
+      embedded.faceEmotionsGzipB64.length > 0
+    ) {
+      try {
+        rawFaces = await decodeGzipBase64Json(embedded.faceEmotionsGzipB64);
+      } catch {
+        rawFaces = null;
+      }
+    }
+    if (
+      typeof embedded.backgroundSemanticsGzipB64 === 'string' &&
+      embedded.backgroundSemanticsGzipB64.length > 0
+    ) {
+      try {
+        rawBgSem = await decodeGzipBase64Json(embedded.backgroundSemanticsGzipB64);
+      } catch {
+        rawBgSem = null;
+      }
+    }
+
+    const expanded = expandRuntimeCatalogPackage(rawPkg, {
+      faceEmotions: tryParseFaceEmotionsFile(rawFaces),
+      backgroundSemantics: tryParseBackgroundSemanticsFile(rawBgSem),
+    });
+
+    return {
+      ...expanded,
+      compactIndexes: {
+        tiered: buildCompactDirectorIndex(expanded.bundle, 'tiered'),
+        full: buildCompactDirectorIndex(expanded.bundle, 'full'),
+      },
+      baseUrl: 'embedded://',
+      source: 'embedded',
+    };
+  }
+
   const fetchImpl = options?.fetchImpl ?? globalThis.fetch.bind(globalThis);
   const rawBase = options?.baseUrl ?? detectExtensionBaseUrl();
   const baseUrl = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
@@ -149,6 +255,7 @@ export async function loadRuntimeDirectorCatalogs(options?: {
       full: buildCompactDirectorIndex(expanded.bundle, 'full'),
     },
     baseUrl,
+    source: 'fetch',
   };
 }
 

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 
 /**
- * esbuild 双产物构建脚本（不使用 webpack / vite）。
- * 1) dist/index.js            —— IIFE，供 SillyTavern 扩展 <script> 直接加载
- * 2) dist/tavernhelper/index.js —— ESM，供酒馆助手脚本环境加载
- * 另外复制 style.css / manifest.json（manifest 的 version 取自 package.json）。
+ * esbuild 多形态构建脚本（不使用 webpack / vite）：
+ * 1) dist/index.js                                  —— 生产压缩 IIFE，供 SillyTavern 原生扩展加载
+ * 2) dist/style.css + manifest.json + runtime-catalogs.json —— 原生扩展静态资产与精简目录
+ * 3) dist/tavernhelper/index.js                     —— ESM，供本地预览服务与脚本复用
+ * 4) dist/tavernhelper/ark-story-player.bundle.js   —— 单体自包含 IIFE（内嵌压缩 CSS + gzip+Base64 目录，零外部请求）
+ * 5) dist/tavernhelper/ark-story-player.tavernhelper.json —— 酒馆助手（JS-Slash-Runner）标准可导入脚本包
  */
 
 import assert from 'node:assert/strict';
@@ -12,21 +14,72 @@ import { watch } from 'node:fs';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(rootDir, 'dist');
 const generatedDir = path.join(rootDir, 'data', 'generated');
 const entryFile = path.join(rootDir, 'src', 'index.ts');
+const tavernHelperEntryFile = path.join(rootDir, 'src', 'tavernhelper-entry.ts');
 const styleFile = path.join(rootDir, 'src', 'ui', 'style.css');
 const manifestFile = path.join(rootDir, 'manifest.json');
 
+const TAVERN_HELPER_SCRIPT_ID = '8b4c9a1e-4f2d-4c8b-9a3e-1f6d7c8a0100';
 const isWatch = process.argv.includes('--watch');
 const extDir = process.env.ST_EXT_DIR ?? '';
+
+/**
+ * 裁剪 Zod v4 冗余多语种 locale（仅保留 en 与 zh-CN），
+ * 将浏览器主包体积减少约 300+ KB 且不影响任何校验行为。
+ */
+const stripUnusedZodLocalesPlugin = {
+  name: 'ark-strip-unused-zod-locales',
+  setup(build) {
+    build.onLoad({ filter: /[\\/]zod[\\/]v4[\\/]locales[\\/][^\\/]+\.js$/ }, (args) => {
+      if (/[\\/](?:en|zh-CN|index)\.js$/u.test(args.path)) {
+        return null;
+      }
+      return {
+        contents: 'export default function(){return {localeError:()=>""};}\n',
+        loader: 'js',
+      };
+    });
+  },
+};
+
+function createEmbeddedAssetsPlugin(payload) {
+  return {
+    name: 'ark-embedded-assets',
+    setup(build) {
+      build.onResolve({ filter: /^ark:embedded-assets$/ }, () => ({
+        path: 'ark:embedded-assets',
+        namespace: 'ark-embedded',
+      }));
+      build.onLoad({ filter: /.*/, namespace: 'ark-embedded' }, () => ({
+        contents: [
+          `export const EMBEDDED_INLINE_CSS = ${JSON.stringify(payload.inlineCss)};`,
+          `export const EMBEDDED_RUNTIME_CATALOGS_GZIP_B64 = ${JSON.stringify(payload.runtimeCatalogsGzipB64)};`,
+          `export const EMBEDDED_FACE_EMOTIONS_GZIP_B64 = ${JSON.stringify(payload.faceEmotionsGzipB64)};`,
+          `export const EMBEDDED_BG_SEMANTICS_GZIP_B64 = ${JSON.stringify(payload.backgroundSemanticsGzipB64)};`,
+        ].join('\n'),
+        loader: 'js',
+      }));
+    },
+  };
+}
 
 async function readOptionalJson(filePath) {
   try {
     return JSON.parse(await readFile(filePath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+async function readOptionalBuffer(filePath) {
+  try {
+    return await readFile(filePath);
   } catch {
     return null;
   }
@@ -178,7 +231,7 @@ async function readPackageVersion() {
   return typeof pkg.version === 'string' ? pkg.version : '0.0.0';
 }
 
-function buildOptions(outfile, format, version) {
+function buildOptions(outfile, format, version, extraPlugins = []) {
   return {
     entryPoints: [entryFile],
     outfile,
@@ -187,14 +240,87 @@ function buildOptions(outfile, format, version) {
     ...(format === 'iife' ? { globalName: 'ArkStoryPlayer' } : {}),
     platform: 'browser',
     target: 'es2022',
+    minify: !isWatch,
     sourcemap: true,
     charset: 'utf8',
     logLevel: 'silent',
     legalComments: 'none',
+    plugins: [stripUnusedZodLocalesPlugin, ...extraPlugins],
     define: {
       __ARK_VERSION__: JSON.stringify(version),
     },
   };
+}
+
+/** 打包酒馆助手单体自包含产物（.bundle.js + .tavernhelper.json）。 */
+async function buildTavernHelperSelfContained(version, runtimeJson) {
+  const rawCss = await readFile(styleFile, 'utf8');
+  const minifiedCss = (await esbuild.transform(rawCss, { loader: 'css', minify: true })).code;
+  const runtimeGzipB64 = gzipSync(Buffer.from(runtimeJson, 'utf8'), { level: 9 }).toString(
+    'base64',
+  );
+
+  const [faceBuf, bgSemBuf] = await Promise.all([
+    readOptionalBuffer(path.join(generatedDir, 'face_emotions.json')),
+    readOptionalBuffer(path.join(generatedDir, 'background_semantics.json')),
+  ]);
+  const faceEmotionsGzipB64 =
+    faceBuf !== null ? gzipSync(faceBuf, { level: 9 }).toString('base64') : null;
+  const backgroundSemanticsGzipB64 =
+    bgSemBuf !== null ? gzipSync(bgSemBuf, { level: 9 }).toString('base64') : null;
+
+  const bundlePath = path.join(distDir, 'tavernhelper', 'ark-story-player.bundle.js');
+  await esbuild.build({
+    entryPoints: [tavernHelperEntryFile],
+    outfile: bundlePath,
+    bundle: true,
+    format: 'iife',
+    globalName: 'ArkStoryPlayerTavernHelperBundle',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    sourcemap: false,
+    charset: 'utf8',
+    logLevel: 'silent',
+    legalComments: 'none',
+    plugins: [
+      stripUnusedZodLocalesPlugin,
+      createEmbeddedAssetsPlugin({
+        inlineCss: minifiedCss,
+        runtimeCatalogsGzipB64: runtimeGzipB64,
+        faceEmotionsGzipB64,
+        backgroundSemanticsGzipB64,
+      }),
+    ],
+    define: {
+      __ARK_VERSION__: JSON.stringify(version),
+    },
+  });
+
+  const bundleContent = await readFile(bundlePath, 'utf8');
+  const tavernHelperScript = {
+    type: 'script',
+    enabled: true,
+    id: TAVERN_HELPER_SCRIPT_ID,
+    name: `方舟剧情播放器 (Ark Story Player v${version})`,
+    content: bundleContent,
+    info:
+      `SillyTavern 零侵入《明日方舟》视觉小说剧情播放器 v${version}（酒馆助手单体自包含版）。` +
+      '内置样式与压缩运行目录，自动穿透同源 iframe 挂载到酒馆主页面；卸载或重载脚本自动清理无残留。' +
+      '启用后点击角色回复楼层「▶ 剧场播放」即可全屏演绎，右上齿轮 ⚙ →「AI 导演配置」可填写模型与 API。',
+    button: {
+      enabled: false,
+      buttons: [],
+    },
+    data: {},
+    export_with: {
+      data: false,
+      button: false,
+    },
+  };
+
+  const jsonPath = path.join(distDir, 'tavernhelper', 'ark-story-player.tavernhelper.json');
+  await writeFile(jsonPath, `${JSON.stringify(tavernHelperScript, null, 2)}\n`, 'utf8');
 }
 
 async function copyAssets(version) {
@@ -223,6 +349,8 @@ async function copyAssets(version) {
     }
   }
 
+  await buildTavernHelperSelfContained(version, runtimeJson);
+
   if (extDir.length > 0) {
     await mkdir(extDir, { recursive: true });
     await copyFile(path.join(distDir, 'index.js'), path.join(extDir, 'index.js'));
@@ -244,7 +372,7 @@ async function copyAssets(version) {
   }
 }
 
-/** 构建产物断言：版本一致、运行时 VERSION 一致、IIFE 产物无 Node 专属依赖、精简索引完整。 */
+/** 构建产物断言：版本一致、无 Node 专属依赖、精简目录与酒馆助手单体导入包完整。 */
 async function verifyDist(version) {
   const distManifest = JSON.parse(await readFile(path.join(distDir, 'manifest.json'), 'utf8'));
   assert(
@@ -273,8 +401,31 @@ async function verifyDist(version) {
   assert(Array.isArray(runtimePkg.characters), 'dist/runtime-catalogs.json 缺少 characters');
   assert(Array.isArray(runtimePkg.backgrounds), 'dist/runtime-catalogs.json 缺少 backgrounds');
 
+  const thBundle = await readFile(
+    path.join(distDir, 'tavernhelper', 'ark-story-player.bundle.js'),
+    'utf8',
+  );
+  assert(!thBundle.includes('node:fs'), 'ark-story-player.bundle.js 不应包含 node:fs');
+  assert(
+    thBundle.includes('ark-story-player-style'),
+    'ark-story-player.bundle.js 应包含内嵌样式穿透逻辑',
+  );
+
+  const thJsonRaw = await readFile(
+    path.join(distDir, 'tavernhelper', 'ark-story-player.tavernhelper.json'),
+    'utf8',
+  );
+  const thJson = JSON.parse(thJsonRaw);
+  assert(thJson.type === 'script', 'tavernhelper.json type 必须为 "script"');
+  assert(thJson.enabled === true, 'tavernhelper.json enabled 必须为 true');
+  assert(typeof thJson.id === 'string' && thJson.id.length > 0, 'tavernhelper.json 缺少 id');
+  assert(
+    typeof thJson.content === 'string' && thJson.content === thBundle,
+    'tavernhelper.json content 必须与 ark-story-player.bundle.js 一致',
+  );
+
   console.log(
-    `[ark] verify ok: version=${version} runtime-catalogs=${Math.round(runtimeRaw.length / 1024)}KB`,
+    `[ark] verify ok: version=${version} index.js=${Math.round(iife.length / 1024)}KB runtime-catalogs=${Math.round(runtimeRaw.length / 1024)}KB th-bundle=${Math.round(thBundle.length / 1024)}KB th-json=${Math.round(thJsonRaw.length / 1024)}KB`,
   );
 }
 
@@ -320,8 +471,7 @@ async function runWatch() {
   };
 
   const iifeContext = await esbuild.context({
-    ...buildOptions(path.join(distDir, 'index.js'), 'iife', version),
-    plugins: [plugin],
+    ...buildOptions(path.join(distDir, 'index.js'), 'iife', version, [plugin]),
   });
   const esmContext = await esbuild.context({
     ...buildOptions(path.join(distDir, 'tavernhelper', 'index.js'), 'esm', version),
