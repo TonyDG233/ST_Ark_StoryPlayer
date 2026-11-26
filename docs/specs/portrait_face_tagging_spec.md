@@ -1,7 +1,7 @@
 # 立绘表情打标施工规范（Portrait Face Tagging Spec）
 
-- 版本：v1.1（补充「不确定角色必出图人工终审」；施工规范不变）
-- 状态：待用户审阅；**审阅通过前不生成任务包、不调用视觉 Agent、不改代码**
+- 版本：v1.2（调整 §1.6 口径为「全量 AI 可用初稿 + 置信度分级 + 渐进式低分优先人工校对」）
+- 状态：现行生效（已按双线隔离投入运行）
 - 适用范围：`portrait_face` 资产域；`portrait_pose`、`bg`、`cg`、`bgm`、`sfx` 复用同一套隔离与原子分包原则
 - 关联规范：`docs/DATA_SCHEMAS.md §13`（13 核心情绪、faceOccluded、nuanceTags、usageContexts、evidenceSource、四维状态）
 
@@ -60,16 +60,18 @@
 - 角色名称、别称、NPC 身份、BGM 曲名等**元数据**允许并**鼓励**联网搜索（PRTS Wiki / 公开资料）核验；核验结果只能以结构化元数据形式写入 `data/overrides/` 或经 builder 落表。
 - **严禁**抓取媒体本体（立绘、背景、音频、视频、CG）或剧情原文写入 `data/`；任务包内的官方台词仍只允许存在于 `reference/tagging_tasks/**/prompts/` 隔离区。
 
-### 1.6 不确定角色必出图人工终审（永久规范）
+### 1.6 未映射角色的 AI 可用初稿与渐进式低分优先校对（v1.2 规范）
 
-- 适用范围：经 PRTS Wiki + 剧本上下文双向检索后，仍无法确定唯一归属的角色包。典型情形：同一 `packId` 在不同章节承担多个互不相同的具名角色、素材为多角色共用基座、或剧本仅有泛称（无名、士兵、村民、声音等）。
-- **严禁**把这类包直接留空开跑，**严禁**擅自标记为通用 NPC（`generic: true`）或写 `archetypeTags` 代替具名结论。
-- 必须导出人工终审材料，交用户目视定性后才能继续：
-  1. **立绘预览图**：至少包含完整外观一张 + 面部裁切放大（含眉眼鼻嘴下巴），保存到 `reference/tagging_tasks/<资产域>/reports/unmapped_review_<batch>.png`；
-  2. **归属证据清单**：`packId`、`frequency`、完整出场章节、`observedSpeakers` / 候选说话人及各自出现次数、差分数量与命名概况（`$N` / `#N` / 纯数字）；
-  3. **待定口径三选一**：具名入表 / 通用原型 + `archetypeTags` / 非立绘（`nonCharacter: true` + `assetKind`）。
-- 用户拍板后才允许写入 `data/overrides/character_names.json`；写入后仍需在本地校对台复验，不得由批跑脚本自行推断或静默留空。
-- 预览图与归属证据清单只存在于 `reference/` 隔离区，**永不入库**。
+- 适用范围：经目录自动映射（PRTS + 严格单人聚焦）后仍为 `unmapped` 的角色包（包括具名弱证据 NPC、多章节复用通用原型、动物/生物与非人物品误放）。
+- **人工校对定位（v1.2 修订）**：人工终审定位为**「渐进式按低置信度优先校对，而非项目上线前的阻塞闸门」**；禁止把未映射包长期全量留空，也不得覆盖已由人工确认的 `verified` 条目。
+- **全量 AI 可用初稿规则**：允许 AI 综合**视觉（全身 + 紧裁人脸）+ 剧本说话人频次/章节线索 + 联网 PRTS 核验**，对全部 `unmapped` 包直接产出可用初稿并标注 `confidence` 分档与 `reviewStatus: "auto"`：
+  1. **具名角色**：填写最可能规范中文名 `name`，将高频称呼/称号写入 `extraAliases`，按证据强度给出数值置信度 `confidenceScore`（`0.65–0.95`）并映射目录兼容档位（`high` ≥ 0.85 / `medium` 0.75–0.84 / `low` < 0.75）；
+  2. **通用角色 / 动物 / 生物**：显式标 `generic: true`，填写清晰准确的 `archetypeTags`（如 `["战术护目镜雇佣兵", "特工"]`、`["白色信使羽兽", "动物"]`），并在 `extraAliases` 保留高频剧本称呼；
+  3. **非人物品 / 道具 / 场景误放**：显式标 `nonCharacter: true` + 准确 `assetKind`（如 `item_or_prop` / `cg_or_bg` / `effect_or_ui` / `other`）。
+- **双写兼容与防覆写红线**：
+  - 写入 `data/overrides/character_names.json` 时必须严格遵守 `build_character_catalog.py` 允许字段与校验契约（`confidence ∈ {"high","medium","low"}`、非空 `source`），不破坏任何现有目录构建与单测；
+  - 数值置信度（`confidenceScore`）与 `auto / verified` 审阅态同步记录于 `data/checks/unmapped_review_queue.json`，供本地审查台（`scripts/calibrator/` Tab 1）按「**置信度从低到高**」「**频次从高到低**」「**仅看 auto 未人工复核**」渐进校对，并支持一键确认升级为 `verified`；
+  - 已有人工条目一律视为 `verified`，批跑脚本**永不覆盖**；拼图预览与原始台词线索仅保留于 `reference/` 隔离区，**永不入库**。
 
 ---
 

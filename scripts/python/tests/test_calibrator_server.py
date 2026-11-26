@@ -206,9 +206,11 @@ class CalibratorServerTest(unittest.TestCase):
         )
         self.assertEqual(code, 200)
         self.assertTrue(res["ok"])
+        self.assertEqual(res["reviewStatus"], "verified")
         saved_names = json.loads((self.root / "data" / "overrides" / "character_names.json").read_text("utf-8"))
         self.assertEqual(saved_names["names"]["avg_npc_test_1"]["name"], "测试角色甲")
-        self.assertEqual(saved_names["names"]["avg_npc_test_1"]["reviewStatus"], "verified")
+        self.assertEqual(saved_names["names"]["avg_npc_test_1"]["source"], "manual-calibrator")
+        self.assertEqual(saved_names["names"]["avg_npc_test_1"]["confidence"], "high")
 
         code, unrev = _http_json(f"{self.base}/api/names?scope=unmapped&onlyUnreviewed=1")
         self.assertEqual(code, 200)

@@ -46,7 +46,7 @@ const state = {
   listData: null,
   selectedIndex: 0,
   filters: {
-    names: { scope: 'unmapped', onlyUnreviewed: true, q: '', offset: 0, limit: 50 },
+    names: { scope: 'unmapped', sort: 'confidence_asc', onlyAuto: true, onlyUnreviewed: true, q: '', offset: 0, limit: 50 },
     states: { mode: 'entities', onlyUnreviewed: true, hideDuplicates: true, q: '', offset: 0, limit: 30 },
     faces: { batch: 'b3_s2', onlyUnreviewed: true, onlyWeak: false, q: '', offset: 0, limit: 50 },
     media: { domain: 'bg', onlyUnreviewed: true, onlyTagged: false, q: '', offset: 0, limit: 50 },
@@ -247,12 +247,13 @@ function renderFilterBar() {
     const row1 = el('div', 'filter-row');
     const sel = el('select');
     for (const [val, txt] of [
-      ['unmapped', '全部未映射 (unmapped)'],
+      ['unmapped', '全部未映射 (486)'],
+      ['low_conf', '低置信度 (<0.75 优先)'],
       ['class_a', 'A 类：强线索 / PRTS 候选'],
       ['top100', '优先队列：Top-100 高频'],
       ['top200', '优先队列：Top-200 高频'],
-      ['class_b', 'B 类：§1.6 复用 / 疑似非立绘'],
-      ['overridden', '已人工覆盖'],
+      ['class_b', 'B 类：通用原型 / 非人'],
+      ['overridden', '全部已写入覆盖'],
       ['all', '全部角色包'],
     ]) {
       const opt = el('option', null, txt);
@@ -265,13 +266,31 @@ function renderFilterBar() {
       f.offset = 0;
       loadCurrentList();
     });
-    const chk = checkbox('仅看未审', f.onlyUnreviewed, (v) => {
+    const sortSel = el('select');
+    for (const [val, txt] of [
+      ['confidence_asc', '置信度从低到高 (优先复核)'],
+      ['freq_desc', '频次从高到低'],
+    ]) {
+      const opt = el('option', null, txt);
+      opt.value = val;
+      if (f.sort === val) opt.selected = true;
+      sortSel.append(opt);
+    }
+    sortSel.addEventListener('change', () => {
+      f.sort = sortSel.value;
+      f.offset = 0;
+      loadCurrentList();
+    });
+    row1.append(sel);
+    const row2 = el('div', 'filter-row');
+    const chkAuto = checkbox('仅看 auto 未人工复核', f.onlyAuto, (v) => {
+      f.onlyAuto = v;
       f.onlyUnreviewed = v;
       f.offset = 0;
       loadCurrentList();
     });
-    row1.append(sel, chk);
-    bar.append(row1, searchBox(f.q, '搜索 packId / 候选说话人', (v) => {
+    row2.append(sortSel, chkAuto);
+    bar.append(row1, row2, searchBox(f.q, '搜索 packId / 候选说话人 / 标签', (v) => {
       f.q = v;
       f.offset = 0;
       loadCurrentList();
@@ -416,6 +435,8 @@ function buildListQueryUrl() {
 
   if (state.tab === 'names') {
     params.set('scope', f.scope);
+    params.set('sort', f.sort || 'confidence_asc');
+    if (f.onlyAuto) params.set('onlyAuto', '1');
     return `/api/names?${params}`;
   }
   if (state.tab === 'states') {
@@ -492,23 +513,21 @@ function renderQueue() {
       const hint = item.reviewHint;
       const rankPrefix = hint?.rank ? `#${hint.rank} ` : '';
       title = `${rankPrefix}${item.packId}`;
-      const topSpk = (item.observedSpeakers || [])
-        .slice(0, 2)
-        .map((o) => `${o.name}(${o.count})`)
-        .join(' / ');
-      sub = `频次 ${item.frequency} · ${topSpk || '无说话人'}`;
-      if (item.override?.name) pillTxt = item.override.name;
-      else if (item.override?.generic) pillTxt = '通用';
-      else if (item.override?.nonCharacter) pillTxt = '非立绘';
-      else if (hint?.candidateClass === 'A_prts_verified') {
-        pillTxt = `A·${hint.suggestedName || 'PRTS'}`;
-        pillCls = 'pill accent';
-      } else if (hint?.candidateClass === 'A_strong_clue') {
-        pillTxt = 'A·强线索';
-        pillCls = 'pill accent';
-      } else if (hint?.candidateClass === 'B_non_character_or_creature_suspect') {
-        pillTxt = 'B·疑非人';
-        pillCls = 'pill warn';
+      const confNum = Number(item.confidenceScore ?? 0).toFixed(2);
+      const draftLbl = item.override?.name
+        ? `具名:${item.override.name}`
+        : item.override?.generic
+          ? `通用:${(item.override.archetypeTags || []).slice(0, 2).join('/')}`
+          : item.override?.nonCharacter
+            ? `非人:${item.override.assetKind}`
+            : '无初稿';
+      sub = `频次 ${item.frequency} · ${draftLbl}`;
+      if (item.reviewStatus === 'verified') {
+        pillTxt = 'verified';
+        pillCls = 'pill ok';
+      } else if (item.reviewStatus === 'auto') {
+        pillTxt = `auto ${confNum}`;
+        pillCls = item.confidenceScore < 0.75 ? 'pill warn' : 'pill accent';
       }
     } else if (state.tab === 'states') {
       title = item.title;
@@ -571,8 +590,8 @@ async function renderSelectedItem() {
 
 /* ==================== Tab 1: 人名与初始立绘 (§1.6) ==================== */
 async function renderNameItem(item, stageBody, editorBody) {
-  byId('stage-title').textContent = `${item.packId}（状态：${item.nameStatus}）`;
-  byId('stage-meta').textContent = `频次 ${item.frequency} · ${item.chaptersCount} 章 · ${item.spriteCount} 贴图`;
+  byId('stage-title').textContent = `${item.packId}（${item.reviewStatus || item.nameStatus} · 置信度 ${Number(item.confidenceScore ?? 0).toFixed(2)}）`;
+  byId('stage-meta').textContent = `频次 ${item.frequency} · ${item.chaptersCount} 章 · ${item.spriteCount} 贴图 · 档位 ${item.confidenceTier || '-'}`;
 
   const vgrid = el('div', 'name-visual-grid');
   const fullCard = el('div', 'visual-card');
@@ -747,10 +766,13 @@ async function renderNameItem(item, stageBody, editorBody) {
     });
     actions.append(applyBtn);
   }
-  const saveBtn = el('button', 'btn btn-primary', '保存并标 verified (Ctrl+S)');
+  const quickVerifyBtn = el('button', 'btn btn-ok', '确认无误 (verified)');
+  quickVerifyBtn.type = 'button';
+  quickVerifyBtn.addEventListener('click', saveFn);
+  const saveBtn = el('button', 'btn btn-primary', '保存微调并标 verified (Ctrl+S)');
   saveBtn.type = 'button';
   saveBtn.addEventListener('click', saveFn);
-  actions.append(saveBtn);
+  actions.append(quickVerifyBtn, saveBtn);
   editorBody.append(actions);
 }
 

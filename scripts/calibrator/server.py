@@ -454,6 +454,8 @@ class CalibratorStore:
         *,
         scope: str = "unmapped",
         only_unreviewed: bool = False,
+        only_auto: bool = False,
+        sort: str = "confidence_asc",
         query: str = "",
         offset: int = 0,
         limit: int = 60,
@@ -468,11 +470,19 @@ class CalibratorStore:
 
         q = query.strip().lower()
         rows: list[dict[str, Any]] = []
+        tier_fallback = {"high": 0.9, "medium": 0.8, "low": 0.7}
         for pack_id, entry in chars.items():
             status = entry.get("nameStatus", "unmapped")
             hint = queue_items.get(pack_id)
             hclass = str((hint or {}).get("candidateClass") or "")
             hrank = int((hint or {}).get("rank") or 999999)
+            ov_entry = ov_names.get(pack_id)
+            ov_src = str((ov_entry or {}).get("source") or "")
+            is_auto_ov = isinstance(ov_entry, Mapping) and ov_src.startswith("ai-visual-auto")
+            is_human_ov = isinstance(ov_entry, Mapping) and not is_auto_ov
+            is_rev = pack_id in reviewed_map or is_human_ov
+            rev_status = "verified" if is_rev else ("auto" if is_auto_ov else "pending")
+
             if scope == "unmapped" and status != "unmapped":
                 continue
             if scope == "class_a" and not (
@@ -485,11 +495,23 @@ class CalibratorStore:
                 continue
             if scope == "top200" and not (status == "unmapped" and hrank <= 200):
                 continue
+            if scope == "low_conf" and not (
+                status == "unmapped" and float((hint or {}).get("confidenceScore") or 1.0) < 0.75
+            ):
+                continue
             if scope == "overridden" and pack_id not in ov_names:
                 continue
-            is_rev = pack_id in reviewed_map or pack_id in ov_names
-            if only_unreviewed and is_rev:
+            if (only_unreviewed or only_auto) and is_rev:
                 continue
+            if only_auto and rev_status != "auto":
+                continue
+
+            conf_score = (hint or {}).get("confidenceScore")
+            if conf_score is None:
+                conf_score = 1.0 if is_rev else tier_fallback.get(str((ov_entry or {}).get("confidence") or ""), 0.5)
+            conf_score = float(conf_score)
+            conf_tier = str((ov_entry or {}).get("confidence") or (hint or {}).get("confidenceTier") or ("high" if conf_score >= 0.85 else ("medium" if conf_score >= 0.75 else "low")))
+
             obs = entry.get("observedSpeakers") or []
             if q:
                 hay = " ".join(
@@ -498,7 +520,8 @@ class CalibratorStore:
                         str(entry.get("name") or ""),
                         str(entry.get("canonicalName") or ""),
                         " ".join(o.get("name", "") for o in obs[:8]),
-                        str((ov_names.get(pack_id) or {}).get("name") or ""),
+                        str((ov_entry or {}).get("name") or ""),
+                        " ".join((ov_entry or {}).get("archetypeTags") or []),
                         str((hint or {}).get("suggestedName") or ""),
                         " ".join((hint or {}).get("topStories") or []),
                     ]
@@ -523,13 +546,19 @@ class CalibratorStore:
                     "observedSpeakers": obs[:10],
                     "spriteCount": len(entry.get("sprites") or []),
                     "spriteSample": [s.get("name") for s in (entry.get("sprites") or [])[:6]],
-                    "override": ov_names.get(pack_id),
+                    "override": ov_entry,
                     "reviewHint": hint,
+                    "reviewStatus": rev_status,
+                    "confidenceScore": round(conf_score, 2),
+                    "confidenceTier": conf_tier,
                     "reviewed": is_rev,
                 }
             )
 
-        rows.sort(key=lambda r: (-r["frequency"], r["packId"]))
+        if sort == "confidence_asc":
+            rows.sort(key=lambda r: (r["confidenceScore"], -r["frequency"], r["packId"]))
+        else:
+            rows.sort(key=lambda r: (-r["frequency"], r["confidenceScore"], r["packId"]))
         total = len(rows)
         sliced = rows[max(0, offset) : max(0, offset) + max(1, min(limit, 200))]
         for row in sliced:
@@ -537,6 +566,7 @@ class CalibratorStore:
         return {
             "total": total,
             "reviewedTotal": sum(1 for r in rows if r["reviewed"]),
+            "autoTotal": sum(1 for r in rows if r["reviewStatus"] == "auto"),
             "offset": offset,
             "limit": limit,
             "items": sliced,
@@ -554,9 +584,10 @@ class CalibratorStore:
         if decision not in ("named", "generic", "non_character"):
             raise ApiError(400, "decision 必须是 named / generic / non_character 之一")
 
+        # 严格遵守 build_character_catalog._load_name_overrides() 白名单字段契约
         entry: dict[str, Any] = {
-            "reviewStatus": "verified",
-            "verifiedAt": _now_iso(),
+            "source": "manual-calibrator",
+            "confidence": "high",
         }
         note = str(payload.get("note") or "").strip()
         if note:
@@ -567,20 +598,8 @@ class CalibratorStore:
             if not name:
                 raise ApiError(400, "具名入表必须填写规范中文名 name")
             entry["name"] = name
-            aliases = _clean_str_list(payload.get("aliases"))
-            if aliases:
-                entry["extraAliases"] = aliases
-            merge_entity = str(payload.get("mergeIntoEntity") or "").strip()
-            if merge_entity:
-                entry["entityId"] = merge_entity
-            pack_role = str(payload.get("packRole") or "").strip()
-            if pack_role:
-                if pack_role not in PACK_ROLES:
-                    raise ApiError(400, f"非法 packRole：{pack_role}")
-                entry["packRole"] = pack_role
-            state_label = str(payload.get("stateLabel") or "").strip()
-            if state_label:
-                entry["stateLabel"] = state_label
+            entry["extraAliases"] = _clean_str_list(payload.get("aliases"))
+            entry["archetypeTags"] = []
             summary = f"具名:{name}"
         elif decision == "generic":
             tags = _clean_str_list(payload.get("archetypeTags"))
@@ -588,9 +607,9 @@ class CalibratorStore:
                 raise ApiError(400, "通用原型至少填写 1 个 archetypeTags")
             entry["generic"] = True
             entry["archetypeTags"] = tags
-            gen_name = str(payload.get("name") or "").strip()
-            if gen_name:
-                entry["name"] = gen_name
+            aliases = _clean_str_list(payload.get("aliases"))
+            if aliases:
+                entry["extraAliases"] = aliases
             summary = f"通用:{'/'.join(tags[:2])}"
         else:
             asset_kind = str(payload.get("assetKind") or "").strip()
@@ -602,8 +621,10 @@ class CalibratorStore:
 
         with self._lock:
             doc = self._load_name_overrides()
+            prev = doc["names"].get(pack_id)
+            if decision == "named" and isinstance(prev, Mapping) and prev.get("url"):
+                entry["url"] = str(prev["url"])
             doc["names"][pack_id] = entry
-            # 若原先在 uncertain 列表中则移除
             if isinstance(doc.get("uncertain"), list):
                 doc["uncertain"] = [
                     u
@@ -611,8 +632,24 @@ class CalibratorStore:
                     if (u.get("packId") if isinstance(u, dict) else u) != pack_id
                 ]
             size = _atomic_write_json(self.overrides_dir / "character_names.json", doc)
+            # 同步更新审查队列状态（若存在）
+            q_path = self.checks_dir / "unmapped_review_queue.json"
+            if q_path.is_file():
+                q_doc = _read_json(q_path)
+                if isinstance(q_doc, dict) and isinstance(q_doc.get("items"), dict) and pack_id in q_doc["items"]:
+                    q_doc["items"][pack_id]["reviewStatus"] = "verified"
+                    q_doc["items"][pack_id]["confidenceScore"] = 1.0
+                    q_doc["items"][pack_id]["confidenceTier"] = "high"
+                    _atomic_write_json(q_path, q_doc)
             self._mark_reviewed("names", pack_id, summary)
-        return {"ok": True, "packId": pack_id, "decision": decision, "bytes": size, "entry": entry}
+        return {
+            "ok": True,
+            "packId": pack_id,
+            "decision": decision,
+            "reviewStatus": "verified",
+            "bytes": size,
+            "entry": entry,
+        }
 
     # ---------- Tab 2: 角色多形态 / 4D 状态审阅 ----------
 
@@ -1400,6 +1437,8 @@ def make_handler(store: CalibratorStore) -> type[BaseHTTPRequestHandler]:
                         store.get_names(
                             scope=(qs.get("scope") or ["unmapped"])[0],
                             only_unreviewed=self._query_bool(qs, "onlyUnreviewed"),
+                            only_auto=self._query_bool(qs, "onlyAuto"),
+                            sort=(qs.get("sort") or ["confidence_asc"])[0],
                             query=(qs.get("q") or [""])[0],
                             offset=self._query_int(qs, "offset", 0),
                             limit=self._query_int(qs, "limit", 60),

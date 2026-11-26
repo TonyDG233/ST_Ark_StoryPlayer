@@ -1,18 +1,6 @@
 {
   "schemaVersion": 1,
   "names": {
-    "avg_486_espumo_1": {
-      "name": "龙舌兰",
-      "extraAliases": [
-        "Tequila",
-        "埃内斯托",
-        "埃内斯托·萨拉斯"
-      ],
-      "archetypeTags": [],
-      "source": "prts-wiki+script_solo_focus",
-      "confidence": "high",
-      "url": "https://prts.wiki/w/龙舌兰"
-    },
     "avg_4091_ulika2_1": {
       "name": "尤里卡",
       "extraAliases": [
@@ -25,15 +13,273 @@
       "confidence": "high",
       "url": "https://prts.wiki/w/泰拉大典:U-Official"
     },
-    "char_249_muesys_8": {
-      "name": "缪尔赛思",
+    "avg_486_espumo_1": {
+      "name": "龙舌兰",
       "extraAliases": [
-        "Muelsyse"
+        "Tequila",
+        "埃内斯托",
+        "埃内斯托·萨拉斯"
       ],
       "archetypeTags": [],
-      "source": "prts-wiki",
+      "source": "prts-wiki+script_solo_focus",
       "confidence": "high",
-      "url": "https://prts.wiki/w/缪尔赛思"
+      "url": "https://prts.wiki/w/龙舌兰"
+    },
+    "avg_6d5_1": {
+      "nonCharacter": true,
+      "assetKind": "cg_or_bg",
+      "extraAliases": [],
+      "archetypeTags": [],
+      "note": "非立绘素材：错放在 4_visual_assets/characters 下；剧本仅 activities/level_act6d5_st01、st03 引用，且无同屏独白/焦点说话人，不按角色命名，也不进入实体归并与立绘打标队列。",
+      "source": "manual-visual-audit",
+      "confidence": "high"
+    },
+    "avg_npc_001": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "猎人",
+        "镇民"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_npc_002": {
+      "generic": true,
+      "archetypeTags": [
+        "青年男平民",
+        "红衫感染者",
+        "商贩"
+      ],
+      "extraAliases": [
+        "感染者",
+        "旅行商人",
+        "村民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕发红长袖牛仔裤青年平民，41章复用"
+    },
+    "avg_npc_003": {
+      "generic": true,
+      "archetypeTags": [
+        "卡西米尔少女",
+        "围裙长裙村民",
+        "年轻女性"
+      ],
+      "extraAliases": [
+        "可萝尔",
+        "稚嫩的记者",
+        "犹豫的女性"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 金发库兰塔围裙民族长裙少女（骑兵与猎人饰可萝尔并多章复用）"
+    },
+    "avg_npc_004": {
+      "generic": true,
+      "archetypeTags": [
+        "卡西米尔女村民",
+        "提篮金发少女",
+        "乡村女孩"
+      ],
+      "extraAliases": [
+        "卡西米尔女孩",
+        "逃跑的女孩",
+        "莉迪亚"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 金发库兰塔挽草篮深色围裙少女，13章复用"
+    },
+    "avg_npc_005": {
+      "generic": true,
+      "archetypeTags": [
+        "老年男村民",
+        "老工人",
+        "白须平民"
+      ],
+      "extraAliases": [
+        "年老的村民",
+        "老约翰",
+        "工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 白胡须白衫围巾老年男性村民，39章复用"
+    },
+    "avg_npc_006": {
+      "generic": true,
+      "archetypeTags": [
+        "中年男村民",
+        "工人",
+        "围巾帽大叔"
+      ],
+      "extraAliases": [
+        "村长",
+        "老工人",
+        "报刊亭主"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 留胡须灰帽围巾中年男性平民，35章复用"
+    },
+    "avg_npc_007": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "赏金猎人",
+        "雇佣兵"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_npc_008": {
+      "generic": true,
+      "archetypeTags": [
+        "雇佣兵",
+        "持弩感染者",
+        "蒙面斗篷"
+      ],
+      "extraAliases": [
+        "雇佣兵",
+        "佣兵队长",
+        "感染者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 灰绿披风持弩蒙面男性通用佣兵，47章复用"
+    },
+    "avg_npc_012": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "外勤干员",
+        "罗德岛干员"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "avg_npc_014": {
+      "generic": true,
+      "archetypeTags": [
+        "牧群化整合运动兵",
+        "白兜帽背晶感染者",
+        "梅菲斯特牧群"
+      ],
+      "extraAliases": [
+        "整合运动成员",
+        "梅菲斯特的牧群"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 白破兜帽肩生灰黑源石结晶持刀牧群化整合运动士兵，3章复用"
+    },
+    "avg_npc_015": {
+      "generic": true,
+      "archetypeTags": [
+        "梅菲斯特牧群",
+        "畸变体感染者",
+        "丧尸化战士"
+      ],
+      "extraAliases": [
+        "梅菲斯特的护卫",
+        "畸变体感染者",
+        "梅菲斯特的牧群"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 灰白长发泛橙眼背生黑晶的畸变牧群感染者，9章复用"
+    },
+    "avg_npc_020": {
+      "generic": true,
+      "archetypeTags": [
+        "保镖",
+        "墨镜西装特工",
+        "调查员"
+      ],
+      "extraAliases": [
+        "调查员",
+        "保镖",
+        "主办方人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 墨镜脏辫耳机黑西装男性保镖/调查员，35章复用"
+    },
+    "avg_npc_021": {
+      "generic": true,
+      "archetypeTags": [
+        "男游客",
+        "花衬衫青年",
+        "摊主"
+      ],
+      "extraAliases": [
+        "男性游客",
+        "小吃摊摊主",
+        "图克"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 蓝花衬衫短裤拖鞋黑发猫耳年轻男性市民，20章复用"
+    },
+    "avg_npc_022": {
+      "generic": true,
+      "archetypeTags": [
+        "年轻女游客",
+        "粉外套花环少女",
+        "经纪人"
+      ],
+      "extraAliases": [
+        "经纪人",
+        "女性游客",
+        "店主"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 褐短发猫耳花环粉开衫牛仔短裤年轻女性，12章复用"
+    },
+    "avg_npc_031": {
+      "generic": true,
+      "archetypeTags": [
+        "黑帮成员",
+        "礼帽黑衣西装",
+        "持刀打手"
+      ],
+      "extraAliases": [
+        "黑帮",
+        "黑衣人",
+        "陌生的男人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 遮眼黑礼帽长风衣黑帮成员通用立绘，42章复用"
+    },
+    "avg_npc_032": {
+      "generic": true,
+      "archetypeTags": [
+        "青年女市民",
+        "牛仔外套菲林",
+        "路人少女"
+      ],
+      "extraAliases": [
+        "琳兹",
+        "拍摄队长",
+        "女市民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 棕发猫耳牛仔外套连帽衫青年女性平民，42章复用"
+    },
+    "avg_npc_033": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "市民",
+        "面馆老板"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
     },
     "avg_npc_034": {
       "name": "鼠王",
@@ -46,15 +292,3773 @@
       "confidence": "high",
       "url": "https://prts.wiki/w/泰拉大典:角色/其他"
     },
-    "avg_npc_296_1": {
-      "name": "杜遥夜",
+    "avg_npc_037": {
+      "generic": true,
+      "archetypeTags": [
+        "雪怪小队成员",
+        "整合运动白斗篷",
+        "兜帽战士"
+      ],
       "extraAliases": [
-        "杜小姐"
+        "雪怪小队成员",
+        "佩特洛娃",
+        "雪怪1号"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 白红整合运动兜帽斗篷雪怪小队战士，11章复用"
+    },
+    "avg_npc_039_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国监察司",
+        "红兜帽金纹长袍",
+        "朝廷官员"
+      ],
+      "extraAliases": [
+        "监察司",
+        "麟青砚",
+        "惊蛰"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 炎国赤红金纹兜帽长袍（多用于监察司/早期麟青砚惊蛰等角色），12章复用"
+    },
+    "avg_npc_045": {
+      "generic": true,
+      "archetypeTags": [
+        "感染者小女孩",
+        "白裙赤足幼女",
+        "菲林孩童"
+      ],
+      "extraAliases": [
+        "小女孩",
+        "吉安娜",
+        "洛拉"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 浅金发猫耳白背心裙挂名牌小女孩，6章复用"
+    },
+    "avg_npc_045_nn_1": {
+      "generic": true,
+      "archetypeTags": [
+        "感染者小女孩",
+        "白裙赤足女童",
+        "菲林少女"
+      ],
+      "extraAliases": [
+        "感染者小女孩",
+        "小女孩",
+        "感染者少女"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 浅金发猫耳白背心裙赤足小女孩，8章复用"
+    },
+    "avg_npc_051": {
+      "name": "阿米娅",
+      "extraAliases": [
+        "幼年阿米娅",
+        "孩子",
+        "娇小的卡特斯"
       ],
       "archetypeTags": [],
-      "source": "prts-wiki+script_solo_focus",
+      "source": "ai-visual-auto",
       "confidence": "high",
-      "url": "https://prts.wiki/w/泰拉大典:角色/其他"
+      "note": "[auto 0.92] 长兔耳白色无袖短裙幼年阿米娅（生于黑夜/红松林）"
+    },
+    "avg_npc_053": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "萨卡兹佣兵",
+        "萨卡兹战士",
+        "萨卡兹雇佣兵"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "high"
+    },
+    "avg_npc_054": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹雇佣兵",
+        "铁面罩战士",
+        "佣兵"
+      ],
+      "extraAliases": [
+        "萨卡兹雇佣兵",
+        "萨卡兹雇佣兵队长",
+        "萨卡兹谋反者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑绿战衣铁面罩持刀萨卡兹雇佣兵，50章复用"
+    },
+    "avg_npc_065": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚女镇民",
+        "双角黑短披肩少女",
+        "镇民"
+      ],
+      "extraAliases": [
+        "叛乱的镇民",
+        "镇民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕长发双弯角黑斗篷短裙莱塔尼亚女性镇民，13章复用"
+    },
+    "avg_npc_067": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚武装感染者",
+        "鹿角持刀战士",
+        "镇民叛军"
+      ],
+      "extraAliases": [
+        "武装的感染者",
+        "莱塔尼亚感染者",
+        "叛乱的镇民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 鹿角报童帽战术甲持长刀莱塔尼亚武装感染者，11章复用"
+    },
+    "avg_npc_068": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚镇民",
+        "鹿角背带裤工人",
+        "男平民"
+      ],
+      "extraAliases": [
+        "镇民代表",
+        "镇民",
+        "莱塔尼亚工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 鹿角埃拉菲亚背带短裤莱塔尼亚男性镇民，27章复用"
+    },
+    "avg_npc_070": {
+      "generic": true,
+      "archetypeTags": [
+        "阿达克利斯战士",
+        "鳄鱼族长矛手",
+        "萨尔贡部族"
+      ],
+      "extraAliases": [
+        "阿达克利斯人",
+        "智者侍从",
+        "尤吉"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 纹身裸上身持矛鳄鱼头阿达克利斯男性，30章复用"
+    },
+    "avg_npc_071": {
+      "generic": true,
+      "archetypeTags": [
+        "阿达克利斯战士",
+        "羽冠鳄鱼族",
+        "部族壮汉"
+      ],
+      "extraAliases": [
+        "阿达克利斯人",
+        "急躁的村民",
+        "尤塔"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 蓝红羽冠持钝器鳄鱼头阿达克利斯男性，24章复用"
+    },
+    "avg_npc_072": {
+      "generic": true,
+      "archetypeTags": [
+        "阿达克利斯女村民",
+        "黑背心鳄尾少女",
+        "萨尔贡部族"
+      ],
+      "extraAliases": [
+        "害羞的阿达克利斯人",
+        "温柔的村民",
+        "阿达克利斯人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 长黑发尖耳黑背心牛仔裤鳄尾阿达克利斯女性，10章复用"
+    },
+    "avg_npc_073": {
+      "generic": true,
+      "archetypeTags": [
+        "阿达克利斯短发女",
+        "黑背心红纹萨尔贡人",
+        "村民"
+      ],
+      "extraAliases": [
+        "族人",
+        "直爽的阿达克利斯人",
+        "黑市居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 短褐发尖耳红眼纹黑背心鳄尾阿达克利斯女性，11章复用"
+    },
+    "avg_npc_076": {
+      "name": "伊斯拉姆·维特",
+      "extraAliases": [
+        "维特"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 遗尘漫步/第八章间幕重要角色伊斯拉姆·维特，黑长双排扣礼服红领结拄杖乌萨斯大臣"
+    },
+    "avg_npc_080": {
+      "generic": true,
+      "archetypeTags": [
+        "整合运动战士",
+        "乌萨斯感染者",
+        "熊耳兜帽蒙面"
+      ],
+      "extraAliases": [
+        "感染者战士",
+        "阿威",
+        "伊万"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 灰黑熊耳兜帽蒙面乌萨斯感染者战士，19章复用"
+    },
+    "avg_npc_081": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯村民",
+        "棉帽胡须工人",
+        "平民大叔"
+      ],
+      "extraAliases": [
+        "乌萨斯村民",
+        "憔悴的工人",
+        "皮克特大叔"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 深色棉帽大胡子厚马甲乌萨斯男性平民，22章复用"
+    },
+    "avg_npc_082": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯感染者纠察队",
+        "防毒面具军官",
+        "乌萨斯士兵"
+      ],
+      "extraAliases": [
+        "感染者纠察队",
+        "乌萨斯军官",
+        "士兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 毛皮棉帽防毒面具黑红大衣乌萨斯纠察队，23章复用"
+    },
+    "avg_npc_084": {
+      "name": "梅菲斯特",
+      "extraAliases": [
+        "伊诺",
+        "怯生生的孩子"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：第八章幼年梅菲斯特（伊诺），白短发怯生生灰衬衫短裤男童",
+      "url": "https://prts.wiki/w/%E6%A2%85%E8%8F%B2%E6%96%AF%E7%89%B9"
+    },
+    "avg_npc_088": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛女干员",
+        "外勤干员",
+        "贝雷帽"
+      ],
+      "extraAliases": [
+        "罗德岛外勤干员",
+        "辅助干员",
+        "干员苏珊"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 贝雷帽高领罗德岛女性外勤通用立绘，38章复用"
+    },
+    "avg_npc_089": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛男干员",
+        "面罩护目镜弓手",
+        "外勤干员"
+      ],
+      "extraAliases": [
+        "干员查德",
+        "干员霍格",
+        "罗德岛干员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 橙护目镜呼吸面罩持弓罗德岛男性干员，32章复用"
+    },
+    "avg_npc_090": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛男干员",
+        "头盔战术干员",
+        "工程部干员"
+      ],
+      "extraAliases": [
+        "办事处干员",
+        "工程部干员",
+        "活塞"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 全盔护目镜蓝黑罗德岛男性战术干员，27章复用"
+    },
+    "avg_npc_092": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯老年男性",
+        "白须棉服老汉",
+        "村民"
+      ],
+      "extraAliases": [
+        "镇定的老人",
+        "老汉",
+        "友善的村民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 白胡须厚棉袄乌萨斯熊耳老年男性平民，16章复用"
+    },
+    "avg_npc_093": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯老妇人",
+        "头巾老奶奶",
+        "老年平民"
+      ],
+      "extraAliases": [
+        "老妇人",
+        "老妇",
+        "乌萨斯平民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 褐披肩头巾乌萨斯熊耳老妇人，21章复用"
+    },
+    "avg_npc_094": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯感染者",
+        "矿石病破衣青年",
+        "难民"
+      ],
+      "extraAliases": [
+        "感染者",
+        "胆小的居民",
+        "安瓦尔"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 银白短发熊耳面部结晶深灰破旧衣着感染者，13章复用"
+    },
+    "avg_npc_096": {
+      "generic": true,
+      "archetypeTags": [
+        "黑黄防化干员",
+        "防毒面具持铲士兵",
+        "外勤人员"
+      ],
+      "extraAliases": [
+        "防化干员",
+        "防毒面具士兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 防毒面具黑黄战术服手持工兵铲的通用外勤人员（频次0）"
+    },
+    "avg_npc_1000_1": {
+      "generic": true,
+      "archetypeTags": [
+        "汐斯塔青年男性",
+        "墨镜蓝花衬衫",
+        "店主"
+      ],
+      "extraAliases": [
+        "奥克里",
+        "阿森",
+        "热心的船夫",
+        "乐器店老板"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 头戴墨镜蓝橙花衬衫短裤凉鞋猫耳青年男性，23章复用"
+    },
+    "avg_npc_1002_1": {
+      "generic": true,
+      "archetypeTags": [
+        "汐斯塔老年店主",
+        "紫花衬衫白胡子老人",
+        "冷饮店主"
+      ],
+      "extraAliases": [
+        "冷饮店店主",
+        "路边的老人",
+        "年迈的店主"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 鸭舌帽白卷发白胡须紫花衬衫手持甜筒老年店主，10章复用"
+    },
+    "avg_npc_1004_1": {
+      "generic": true,
+      "archetypeTags": [
+        "褐色小绵羊",
+        "幼年绵羊生物",
+        "动物"
+      ],
+      "extraAliases": [
+        "外形小巧的生物",
+        "被落下的生物"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 深褐毛色白脸小弯角的乖巧幼羊生物（火山旅梦）"
+    },
+    "avg_npc_1010_1": {
+      "generic": true,
+      "archetypeTags": [
+        "汐斯塔彩虹绵羊",
+        "粉色绵羊生物",
+        "动物"
+      ],
+      "extraAliases": [
+        "开朗的生物",
+        "快乐的生物"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 头顶小白花与小彩虹的粉色毛绒绵羊生物（火山旅梦），6章复用"
+    },
+    "avg_npc_1013_1": {
+      "generic": true,
+      "archetypeTags": [
+        "汐斯塔矿灯绵羊",
+        "粉色绵羊生物",
+        "动物"
+      ],
+      "extraAliases": [
+        "背着矿灯的生物",
+        "迷路的生物"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 戴黄安全帽背矿灯与书本的粉色毛绒绵羊生物（火山旅梦），5章复用"
+    },
+    "avg_npc_103nc_1": {
+      "name": "瑟奇亚克",
+      "extraAliases": [
+        "塑料骑士"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：卡西米尔塑料骑士瑟奇亚克，紫发兽耳蓝黑披风甲",
+      "url": "https://prts.wiki/w/%E7%91%9F%E5%A5%87%E4%BA%9A%E5%85%8B"
+    },
+    "avg_npc_1042_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚青年男市民",
+        "针织帽黑卫衣",
+        "社区居民"
+      ],
+      "extraAliases": [
+        "卡梅洛",
+        "社区居民",
+        "焦虑的男性"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黑针织帽黑连帽夹克灰发兽耳青年男性，10章复用"
+    },
+    "avg_npc_1043_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚平民女性",
+        "红头巾灰棉袄女工",
+        "前女佣"
+      ],
+      "extraAliases": [
+        "前女佣索菲娅",
+        "地块居民",
+        "女病人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 暗红头巾灰棉衣长裙猫尾底层女性市民，11章复用"
+    },
+    "avg_npc_1044_1": {
+      "generic": true,
+      "archetypeTags": [
+        "街头混混",
+        "毛线帽蒙面匪徒",
+        "刺客"
+      ],
+      "extraAliases": [
+        "蛮横的混混",
+        "冷漠的混混",
+        "匪帮"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑针织帽黑面巾深绿夹克不良青年/匪徒，8章复用"
+    },
+    "avg_npc_1045_1": {
+      "generic": true,
+      "archetypeTags": [
+        "黑钢佣兵",
+        "墨镜战术背心警卫",
+        "安保人员"
+      ],
+      "extraAliases": [
+        "黑钢佣兵",
+        "工程主管"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] BS标志棒球帽墨镜战术背心黑钢国际男性佣兵，13章复用"
+    },
+    "avg_npc_1071_1": {
+      "name": "菈玛莲",
+      "extraAliases": [
+        "女妖",
+        "女妖之主"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：女妖之主菈玛莲（Logos之母），黑纱荆棘王冠遮眼长礼服",
+      "url": "https://prts.wiki/w/%E8%8F%88%E7%8E%9B%E8%8E%B2"
+    },
+    "avg_npc_1119_1": {
+      "name": "费德里科",
+      "extraAliases": [
+        "送葬人",
+        "幼年送葬人"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 送葬人干员密录中黑光环浅金短发黑外套幼年费德里科"
+    },
+    "avg_npc_1125_1": {
+      "generic": true,
+      "archetypeTags": [
+        "巫王的余音",
+        "金符文黑面具卡普里尼",
+        "莱塔尼亚秘党"
+      ],
+      "extraAliases": [
+        "巫王的余音"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黑兜帽金符文面具红袖章持指挥棒莱塔尼亚巫王余音成员，8章复用"
+    },
+    "avg_npc_1129_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚女学徒",
+        "金短发红黑披风少女",
+        "学生"
+      ],
+      "extraAliases": [
+        "小女儿",
+        "布莱妮",
+        "积极的学徒"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 金短发双角黑红衬披风抱书莱塔尼亚少女学徒，4章复用"
+    },
+    "avg_npc_1131_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚学徒",
+        "红衬黑披风金发少年",
+        "音乐学生"
+      ],
+      "extraAliases": [
+        "倔强的学徒",
+        "维克托",
+        "男同学"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 金发小角黑红披风白衬衫领带莱塔尼亚年轻学徒，8章复用"
+    },
+    "avg_npc_1133_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚宪兵",
+        "尖顶盔黑军装执勤员",
+        "宪兵"
+      ],
+      "extraAliases": [
+        "宪兵",
+        "疲倦的执勤人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 普鲁士尖顶盔双角遮眼黑军装莱塔尼亚宪兵，9章复用"
+    },
+    "avg_npc_1134_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚女宪兵",
+        "尖顶盔黑军裙宪兵",
+        "宪兵"
+      ],
+      "extraAliases": [
+        "宪兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 普鲁士尖顶盔遮眼黑短裙军装莱塔尼亚女宪兵，7章复用"
+    },
+    "avg_npc_1135_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚高塔术师",
+        "灰面具黑斗篷术师",
+        "女皇术师"
+      ],
+      "extraAliases": [
+        "高塔术师",
+        "女皇的术师"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 长弯角白褶领灰面具黑长袍莱塔尼亚高塔术师，8章复用"
+    },
+    "avg_npc_1163_1": {
+      "generic": true,
+      "archetypeTags": [
+        "驮兽",
+        "长毛四足家畜",
+        "动物"
+      ],
+      "extraAliases": [
+        "驮兽",
+        "野生驮兽",
+        "莉莉"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 棕色长毛低头行进的泰拉常见家畜驮兽，9章复用"
+    },
+    "avg_npc_1185_1": {
+      "generic": true,
+      "archetypeTags": [
+        "矿工",
+        "交通锥头盔工人",
+        "矿队成员"
+      ],
+      "extraAliases": [
+        "努力的矿工",
+        "工人",
+        "矿队队长"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 头戴橙白交通锥安全帽红褐工装矿工，13章复用"
+    },
+    "avg_npc_1186_1": {
+      "generic": true,
+      "archetypeTags": [
+        "矿区女工人",
+        "棕背心工装卡特斯",
+        "平民女性"
+      ],
+      "extraAliases": [
+        "陌生的女性",
+        "工人",
+        "矿工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白短发垂兔耳遮眼棕工装背心女性矿工，11章复用"
+    },
+    "avg_npc_1187_1": {
+      "generic": true,
+      "archetypeTags": [
+        "成年沙地兽",
+        "黑毛白甲沙地兽",
+        "动物"
+      ],
+      "extraAliases": [
+        "一只沙地兽",
+        "沙地兽",
+        "沙地兽群"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑灰体毛白骨背甲的成年四足沙地兽，2章复用"
+    },
+    "avg_npc_1188_1": {
+      "generic": true,
+      "archetypeTags": [
+        "沙地兽",
+        "雷姆必拓萌兽",
+        "动物"
+      ],
+      "extraAliases": [
+        "小沙地兽",
+        "大沙地兽",
+        "沙地兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 褐白圆润毛茸茸四足小沙地兽，6章复用"
+    },
+    "avg_npc_1189_1": {
+      "generic": true,
+      "archetypeTags": [
+        "沙地兽群",
+        "灰黑背甲沙地兽",
+        "动物"
+      ],
+      "extraAliases": [
+        "沙地兽群",
+        "又一只沙地兽",
+        "沙地兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 灰黑体毛白骨背甲四足沙地兽立绘变体，3章复用"
+    },
+    "avg_npc_1190_1": {
+      "generic": true,
+      "archetypeTags": [
+        "成年沙地兽",
+        "深灰背甲沙地兽",
+        "动物"
+      ],
+      "extraAliases": [
+        "沙地兽",
+        "巨大的沙地兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 深灰体毛米白背甲的大型四足沙地兽，3章复用"
+    },
+    "avg_npc_1238_1": {
+      "name": "老天师",
+      "extraAliases": [
+        "天师学徒",
+        "暴躁的天师学徒"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：炎国角色老天师，金发龙角黑白短袍少年外观",
+      "url": "https://prts.wiki/w/%E8%80%81%E5%A4%A9%E5%B8%88"
+    },
+    "avg_npc_1242_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国农女",
+        "蓝白发农人",
+        "怀黍离村民"
+      ],
+      "extraAliases": [
+        "质朴的农人",
+        "懵懂的少女",
+        "老农"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 蓝白挑染发挎菜篮深色布裙炎国女性（怀黍离13差分多角复用）"
+    },
+    "avg_npc_1244_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国牧兽",
+        "白色农耕驮兽",
+        "动物"
+      ],
+      "extraAliases": [
+        "拦路的牧兽",
+        "牧兽",
+        "绵绵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 背负「农」字黑鞍布的白色大型四足农耕牧兽，7章复用"
+    },
+    "avg_npc_1245_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国土木天师",
+        "黑战术盔红白袍天师",
+        "天师"
+      ],
+      "extraAliases": [
+        "资深土木天师",
+        "土木天师",
+        "土木天师学徒"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑战术头盔红白印纹工程袍大荒城土木天师，6章复用"
+    },
+    "avg_npc_1246_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国年轻土木天师",
+        "斗笠红白袍天师",
+        "天师"
+      ],
+      "extraAliases": [
+        "土木天师",
+        "年轻的土木天师"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑科技斗笠红白短褂炎国年轻土木天师，4章复用"
+    },
+    "avg_npc_1249_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国职农",
+        "背带工装牛角农夫",
+        "大荒城农人"
+      ],
+      "extraAliases": [
+        "年长的职农",
+        "职农"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 小牛角白短袖褐背带工装腰别镰刀大荒城职农，10章复用"
+    },
+    "avg_npc_1250_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国年轻职农",
+        "褐衫黑裤持耙农夫",
+        "大荒城农人"
+      ],
+      "extraAliases": [
+        "快乐的职农",
+        "慌张的职农",
+        "职农"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 小弯角褐短袖农装拄农具大荒城年轻职农，7章复用"
+    },
+    "avg_npc_1251_1": {
+      "nonCharacter": true,
+      "assetKind": "item_or_prop",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 顶端点亮暖光的立柱形农田测候/信标装置道具（怀黍离）"
+    },
+    "avg_npc_1253_1": {
+      "generic": true,
+      "archetypeTags": [
+        "年长萨科塔女性",
+        "眼镜白发披肩维修师",
+        "长者"
+      ],
+      "extraAliases": [
+        "铳械维修师",
+        "珀拉"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 光环羽翼白短发圆眼镜拄杖提工具箱年长萨科塔女性，2章复用"
+    },
+    "avg_npc_1254_1": {
+      "generic": true,
+      "archetypeTags": [
+        "老年男市民",
+        "拐杖毛帽老人",
+        "守院人"
+      ],
+      "extraAliases": [
+        "卡利托",
+        "守院人",
+        "沉默的老人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 白胡子贝雷帽黑外套拄拐杖羽耳老人，8章复用"
+    },
+    "avg_npc_1255_1": {
+      "generic": true,
+      "archetypeTags": [
+        "老年女市民",
+        "白发慈祥老奶奶",
+        "店主"
+      ],
+      "extraAliases": [
+        "租赁店老板",
+        "忙碌的老人",
+        "伦蒂尼姆居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白发羽耳棕披肩慈祥老年女性市民，12章复用"
+    },
+    "avg_npc_1256_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚商人",
+        "礼帽八字胡黑西装",
+        "招标人"
+      ],
+      "extraAliases": [
+        "招标人",
+        "兴奋的商人",
+        "哥伦比亚商人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 礼帽八字胡红领带拄杖黑西装菲林商人，8章复用"
+    },
+    "avg_npc_1257_1": {
+      "generic": true,
+      "archetypeTags": [
+        "资本家老板",
+        "高帽八字胡拄杖富商",
+        "议员"
+      ],
+      "extraAliases": [
+        "工厂老板",
+        "事务所所长",
+        "高级管理人员",
+        "外国富商"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 礼帽八字胡白手套拄手杖黑西装菲林富商老板，7章复用"
+    },
+    "avg_npc_1259_1": {
+      "generic": true,
+      "archetypeTags": [
+        "眼镜文官",
+        "西装抱文件夹职员",
+        "调查员"
+      ],
+      "extraAliases": [
+        "辉煌盾发言人",
+        "国防部调查员",
+        "平静的文官"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 眼镜猫耳灰西装抱文件端咖啡杯男性文官/调查员，6章复用"
+    },
+    "avg_npc_1260_1": {
+      "generic": true,
+      "archetypeTags": [
+        "女行政秘书",
+        "灰西装抱文件职场女",
+        "助理"
+      ],
+      "extraAliases": [
+        "行政秘书",
+        "好奇的新人",
+        "助理"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑卷发猫耳灰西装抱文件拎手提包年轻女性职员，7章复用"
+    },
+    "avg_npc_1272_1": {
+      "generic": true,
+      "archetypeTags": [
+        "玻利瓦尔军人",
+        "红贝雷帽墨镜军官",
+        "帮派头领"
+      ],
+      "extraAliases": [
+        "军人",
+        "军官",
+        "利齿帮头领"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 红贝雷帽墨镜绿军装男性玻利瓦尔军人，9章复用"
+    },
+    "avg_npc_1273_1": {
+      "generic": true,
+      "archetypeTags": [
+        "玻利瓦尔士兵",
+        "红贝雷帽墨镜绿军装",
+        "军人"
+      ],
+      "extraAliases": [
+        "偷懒的军人",
+        "暴躁的军人",
+        "军官的手下"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 红贝雷帽墨镜金发绿军装玻利瓦尔士兵，3章复用"
+    },
+    "avg_npc_1274_1": {
+      "generic": true,
+      "archetypeTags": [
+        "街头朋克男",
+        "紫黑挑染持匕首",
+        "雇佣兵"
+      ],
+      "extraAliases": [
+        "萨里凡",
+        "指挥人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 紫挑染黑发鼻钉黑马甲紫衫持匕首男性（水晶箭饰萨里凡并复用）"
+    },
+    "avg_npc_130": {
+      "name": "Miss.Christine",
+      "extraAliases": [
+        "Ms.Christine",
+        "克里斯汀小姐"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 傀影随行双尾黑猫Miss.Christine，双尾蓝眼黑猫立绘"
+    },
+    "avg_npc_1300_1": {
+      "name": "Mantra",
+      "extraAliases": [
+        "目标"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：罗德岛精英干员Mantra（12差分），银灰长发蛇尾黑蓝战术装",
+      "url": "https://prts.wiki/w/Mantra"
+    },
+    "avg_npc_1304_1": {
+      "name": "Logos",
+      "extraAliases": [
+        "年轻的女妖",
+        "幼年Logos"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 巴别塔剧情登场的年轻女妖/幼年Logos（灰蓝短发黑角黑长袍少年）"
+    },
+    "avg_npc_1307_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹刺客",
+        "缠布蒙面黑甲双刃",
+        "无角刺客"
+      ],
+      "extraAliases": [
+        "飞空艇的幽灵",
+        "决然的刺客",
+        "无角的刺客"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑布缠头蒙面红纹黑甲双短刃无角萨卡兹刺客，9章复用"
+    },
+    "avg_npc_1308_1": {
+      "generic": true,
+      "archetypeTags": [
+        "巴别塔萨卡兹成员",
+        "蒙面额带黑夹克战士",
+        "萨卡兹"
+      ],
+      "extraAliases": [
+        "巴别塔成员",
+        "巴别塔小队成员",
+        "细盐"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 尖耳双角黑头带蒙面黑皮夹克巴别塔萨卡兹成员，7章复用"
+    },
+    "avg_npc_132": {
+      "generic": true,
+      "archetypeTags": [
+        "曼斯菲尔德囚犯",
+        "灰条纹囚服男性",
+        "A区囚犯"
+      ],
+      "extraAliases": [
+        "A区囚犯",
+        "瑞克",
+        "囚犯"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 灰白条纹连体囚服带脚镣男性囚犯，8章复用"
+    },
+    "avg_npc_133": {
+      "generic": true,
+      "archetypeTags": [
+        "曼斯菲尔德囚犯",
+        "橙色囚服男性",
+        "B区囚犯"
+      ],
+      "extraAliases": [
+        "B区囚犯",
+        "感染者囚犯"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 橙白条纹连体囚服带脚镣双角男性囚犯，7章复用"
+    },
+    "avg_npc_1334_1": {
+      "name": "PhonoR-0",
+      "extraAliases": [
+        "女妖风格的装置",
+        "慈爱的声音"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 罗德岛一星辅助机械干员PhonoR-0（黑尖帽红光女妖留声机轮式机器人）"
+    },
+    "avg_npc_1337_1": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚高级军官",
+        "黑绿礼服军官",
+        "公爵近侍"
+      ],
+      "extraAliases": [
+        "高级军官",
+        "严肃的近侍",
+        "维多利亚指挥官"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 斜军帽绿衬黑长礼服军官装金发遮眼菲林高级军官，9章复用"
+    },
+    "avg_npc_134": {
+      "generic": true,
+      "archetypeTags": [
+        "曼斯菲尔德狱警",
+        "持盾防暴警卫",
+        "监狱安保"
+      ],
+      "extraAliases": [
+        "狱警",
+        "监狱负责人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 全覆战术盔Prison Police红标持盾防暴狱警，13章复用"
+    },
+    "avg_npc_1340_1": {
+      "nonCharacter": true,
+      "assetKind": "effect_or_ui",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 漆黑雾气包裹金色十字星芒的死魂灵阴影特效素材"
+    },
+    "avg_npc_1341_1": {
+      "generic": true,
+      "archetypeTags": [
+        "食腐者萨卡兹战士",
+        "红缝兜帽重甲持刀",
+        "王庭军"
+      ],
+      "extraAliases": [
+        "萨卡兹战士",
+        "食腐者战士",
+        "食腐者王庭军"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 红缝垂面兜帽白银重甲持重刀萨卡兹食腐者战士，6章复用"
+    },
+    "avg_npc_136": {
+      "generic": true,
+      "archetypeTags": [
+        "曼斯菲尔德女狱警",
+        "银发瓦伊凡警卫",
+        "狱警"
+      ],
+      "extraAliases": [
+        "狱警",
+        "监狱警卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 银发双角大檐帽持警棍黑战术服女性狱警（孤岛风云）"
+    },
+    "avg_npc_1360_1": {
+      "name": "博士",
+      "extraAliases": [
+        "预言家"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 罗德岛/巴别塔兜帽面罩蓝黑大衣，博士与预言家标准剧情立绘"
+    },
+    "avg_npc_1361_1": {
+      "generic": true,
+      "archetypeTags": [
+        "巴别塔外勤战士",
+        "橙护目镜面罩男干员",
+        "战士"
+      ],
+      "extraAliases": [
+        "外勤战士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黑鸭舌帽橙护目镜呼吸面罩蓝黑战服巴别塔外勤战士"
+    },
+    "avg_npc_1393_1": {
+      "generic": true,
+      "archetypeTags": [
+        "阿戈尔蓝发学者",
+        "眼镜白长袍科研人员",
+        "技术员"
+      ],
+      "extraAliases": [
+        "阿戈尔科研人员",
+        "学者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.82] 深蓝卷发眼镜尖耳白黑长袍阿戈尔男性学者（生路，无直接说话人）"
+    },
+    "avg_npc_1396_1": {
+      "generic": true,
+      "archetypeTags": [
+        "阿戈尔科研人员",
+        "青发络腮胡白长袍男",
+        "技术员"
+      ],
+      "extraAliases": [
+        "帕波斯",
+        "信标塔技术员",
+        "技术院科研人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 青绿长发胡须白金长袍阿戈尔男性科研技术员，5章复用"
+    },
+    "avg_npc_1398_1": {
+      "generic": true,
+      "archetypeTags": [
+        "阿戈尔士兵",
+        "黑甲橙面罩军团兵",
+        "驾驶员"
+      ],
+      "extraAliases": [
+        "阿戈尔士兵",
+        "军团士兵",
+        "战列舰驾驶员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑流线全覆战衣橙面罩头盔阿戈尔军团士兵（生路）"
+    },
+    "avg_npc_140": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国男村民",
+        "掌柜",
+        "布衣平民"
+      ],
+      "extraAliases": [
+        "掌柜",
+        "村民",
+        "石匠"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 白衫灰背心绑腿炎国中青年男性村民/掌柜，31章复用"
+    },
+    "avg_npc_1401_1": {
+      "generic": true,
+      "archetypeTags": [
+        "阿戈尔机械小帮手",
+        "多关节机械臂助手",
+        "机器人"
+      ],
+      "extraAliases": [
+        "小帮手",
+        "损坏的小帮手"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 蓝白金属流线型阿戈尔多关节机械助手，18章复用"
+    },
+    "avg_npc_141": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国女青年",
+        "青衣长裙菲林",
+        "村民"
+      ],
+      "extraAliases": [
+        "小玉",
+        "诊所医生",
+        "村民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.87] 双麻花辫猫耳青色斜襟上衣黑裙炎国少女，12章复用"
+    },
+    "avg_npc_142": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国小女孩",
+        "青衫菲林幼女",
+        "村童"
+      ],
+      "extraAliases": [
+        "小木头",
+        "小女孩",
+        "生病小孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黑发猫耳青色中式短袖黑裙小女孩，10章复用"
+    },
+    "avg_npc_1420_1": {
+      "nonCharacter": true,
+      "assetKind": "item_or_prop",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 挂载红黑弹体的黑灰四旋翼侦察无人机道具（追迹日落以西）"
+    },
+    "avg_npc_1421_1": {
+      "nonCharacter": true,
+      "assetKind": "item_or_prop",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 玻璃罩内封存紫水晶簇的浮空实验容器道具（追迹日落以西）"
+    },
+    "avg_npc_1423_1": {
+      "generic": true,
+      "archetypeTags": [
+        "装甲源石虫",
+        "黑蓝金属甲虫生物",
+        "生物"
+      ],
+      "extraAliases": [
+        "源石虫",
+        "甲虫生物"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 深蓝黑硬质甲壳橙钳多足大型源石虫生物，2章复用"
+    },
+    "avg_npc_1425_1": {
+      "generic": true,
+      "archetypeTags": [
+        "墨魉",
+        "青蓝水墨龟形精怪",
+        "生物"
+      ],
+      "extraAliases": [
+        "悠哉的墨魉",
+        "偷闲"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 青蓝水墨山石龟壳形态的炎国精怪墨魉（追迹日落以西）"
+    },
+    "avg_npc_1426_1": {
+      "nonCharacter": true,
+      "assetKind": "item_or_prop",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 长出银色利爪与触须的宝箱怪/异化箱子道具（追迹日落以西）"
+    },
+    "avg_npc_1427_1": {
+      "generic": true,
+      "archetypeTags": [
+        "墨魉",
+        "青白水墨灵兽",
+        "生物"
+      ],
+      "extraAliases": [
+        "墨魉",
+        "小躁",
+        "欢快的墨魉"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 青白水墨笔触狐龙形四足炎国精怪墨魉（追迹日落以西）"
+    },
+    "avg_npc_1428_1": {
+      "nonCharacter": true,
+      "assetKind": "item_or_prop",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 挂载蓝色罐体的黑灰四旋翼工业无人机道具（追迹日落以西）"
+    },
+    "avg_npc_1430_1": {
+      "generic": true,
+      "archetypeTags": [
+        "高能源石虫",
+        "发光橙核源石虫",
+        "生物"
+      ],
+      "extraAliases": [
+        "源石虫",
+        "高能源石虫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 体表裂隙透出亮橙熔光的多面甲壳高能源石虫（追迹日落以西）"
+    },
+    "avg_npc_1431_1": {
+      "generic": true,
+      "archetypeTags": [
+        "棘刺源石虫",
+        "火核尖刺源石虫",
+        "生物"
+      ],
+      "extraAliases": [
+        "源石虫",
+        "尖刺源石虫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 生有尖刺外壳、底部透出橙光的源石虫生物（追迹日落以西）"
+    },
+    "avg_npc_1432_1": {
+      "generic": true,
+      "archetypeTags": [
+        "红绿水晶源石虫",
+        "宝石背壳蜗牛",
+        "生物"
+      ],
+      "extraAliases": [
+        "水晶源石虫",
+        "源石虫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 背负红绿双色晶簇的源石虫/蜗牛生物（追迹日落以西）"
+    },
+    "avg_npc_1452_1": {
+      "name": "卡莱莎",
+      "extraAliases": [
+        "北风女巫",
+        "温柔的女性"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：我们明日见角色卡莱莎（北风女巫），黑蓝长礼服持法杖双角女性",
+      "url": "https://prts.wiki/w/%E5%8D%A1%E8%8E%B1%E8%8E%8E"
+    },
+    "avg_npc_1455_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹老妇人",
+        "土黄头巾白发老奶奶",
+        "老人"
+      ],
+      "extraAliases": [
+        "年长的女性",
+        "精明的商人",
+        "独居的老人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 土黄头巾细角白发灰破长裙萨卡兹老年女性，4章复用"
+    },
+    "avg_npc_1456_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹小男孩",
+        "护目镜黑夹克背包童",
+        "感染者孩童"
+      ],
+      "extraAliases": [
+        "小砖头",
+        "感染者孩童",
+        "格莱特"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 灰短发小角黄护目镜黑外套背书包萨卡兹男童，4章复用"
+    },
+    "avg_npc_1457_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹小女孩",
+        "双辫工装背带裤女童",
+        "孩童"
+      ],
+      "extraAliases": [
+        "莉丝",
+        "机灵的女孩",
+        "小樱桃"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 灰双辫小角工装背带裤萨卡兹小女孩，6章复用"
+    },
+    "avg_npc_1480_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡剪影贵族青年",
+        "白金蓝绸无面男",
+        "青年"
+      ],
+      "extraAliases": [
+        "安静的青年"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.76] 猫耳黑影遮面金饰白蓝长袍手持白花青年（太阳甩在身后）"
+    },
+    "avg_npc_1481_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡剪影少年",
+        "金巾蓝短裤黑影猫耳",
+        "少年"
+      ],
+      "extraAliases": [
+        "安静的少年",
+        "受伤的少年"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 猫耳黑影遮面金披肩捧书少年剪影（太阳甩在身后）"
+    },
+    "avg_npc_1484_1": {
+      "name": "阿雅吉",
+      "extraAliases": [
+        "乱转的员工"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：太阳甩在身后角色阿雅吉（26差分），金发狐耳萨尔贡战舞装少女",
+      "url": "https://prts.wiki/w/%E9%98%BF%E9%9B%85%E5%90%89"
+    },
+    "avg_npc_1489_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡胡狼机械卫兵",
+        "金面持矛古代构装体",
+        "守卫"
+      ],
+      "extraAliases": [
+        "萨尔贡守卫",
+        "机械卫兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 金铜胡狼首持长矛缠布条的萨尔贡古代机械守卫（太阳甩在身后）"
+    },
+    "avg_npc_1490_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡男仆人",
+        "红短发金项链菲林",
+        "侍者"
+      ],
+      "extraAliases": [
+        "温柔的仆人",
+        "侍者",
+        "工作人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 红褐齐耳短发猫耳白肩巾金项链萨尔贡男性，9章复用"
+    },
+    "avg_npc_1491_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡女市民",
+        "红短发白裙菲林",
+        "售票员"
+      ],
+      "extraAliases": [
+        "宠溺的仆人",
+        "博物馆售票员",
+        "市民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 红褐短发猫耳白金短裙挎绿包萨尔贡女性，12章复用"
+    },
+    "avg_npc_1492_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡中年富商",
+        "白发蓝裤商队头领",
+        "收藏家"
+      ],
+      "extraAliases": [
+        "商队头领",
+        "宝石收藏家",
+        "学者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 白发胡须白金肩带蓝裤萨尔贡中年男性，7章复用"
+    },
+    "avg_npc_1493_1": {
+      "name": "齐提特-努库尔提",
+      "extraAliases": [
+        "间谍",
+        "前王后"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.84] 太阳甩在身后重要角色齐提特-努库尔提，白发蓝金白长袍年长菲林女性"
+    },
+    "avg_npc_1494_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡交易所员工",
+        "白头巾西装青年",
+        "裁判"
+      ],
+      "extraAliases": [
+        "交易所男员工",
+        "集会裁判",
+        "市民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 白金边头巾白短西装蓝裤猫尾萨尔贡交易所男员工，3章复用"
+    },
+    "avg_npc_1497_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡小女孩",
+        "白金短裙猫耳幼女",
+        "感染者孩童"
+      ],
+      "extraAliases": [
+        "感染者孩童",
+        "岸边的女孩",
+        "伤心的女孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 棕短发猫耳白金斜带短裙凉鞋萨尔贡小女孩，5章复用"
+    },
+    "avg_npc_150": {
+      "generic": true,
+      "archetypeTags": [
+        "卡特斯少年",
+        "银发兔耳挎包男孩",
+        "村民"
+      ],
+      "extraAliases": [
+        "卡特斯男孩",
+        "此地之外少年"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.72] 银短发长兔耳灰绿马甲挎书包持红书少年（此地之外，无直接说话人记录）"
+    },
+    "avg_npc_1550_1": {
+      "generic": true,
+      "archetypeTags": [
+        "卡车司机",
+        "棒球帽工装鲁珀",
+        "码头工人"
+      ],
+      "extraAliases": [
+        "卡车司机",
+        "鲁杰罗",
+        "码头工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 狼耳棒球帽红蓝工装胡须叙拉古卡车司机，9章复用"
+    },
+    "avg_npc_1553_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古警察",
+        "墨镜黑警服鲁珀",
+        "治安官"
+      ],
+      "extraAliases": [
+        "警察",
+        "忙碌的警察",
+        "焦急的警察"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 墨镜狼耳黑蓝警用战术背心叙拉古男性警察，10章复用"
+    },
+    "avg_npc_1554_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古家族干部",
+        "米白西装提箱黑手党",
+        "家族法务"
+      ],
+      "extraAliases": [
+        "冷淡的家族干部",
+        "家族成员",
+        "家族法务"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 礼帽米白西装提公文包白尾鲁珀家族干部，9章复用"
+    },
+    "avg_npc_1555_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古家族成员",
+        "灰西装礼帽黑手党",
+        "家族干部"
+      ],
+      "extraAliases": [
+        "家族成员",
+        "洛卡家族干部",
+        "蛮横的男人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黑礼帽灰西装提公文包白尾鲁珀叙拉古家族成员，12章复用"
+    },
+    "avg_npc_1556_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古狂欢节家族成员",
+        "狼面具紫西装黑手党",
+        "狂热帮众"
+      ],
+      "extraAliases": [
+        "家族成员",
+        "狂热的家族成员",
+        "狂欢节路人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 彩绘紫金狼首面具紫红礼服西装叙拉古家族成员，6章复用"
+    },
+    "avg_npc_1557_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古女家族成员",
+        "紫狼面具礼服女性",
+        "狂欢节帮众"
+      ],
+      "extraAliases": [
+        "家族成员",
+        "兴奋的家族成员",
+        "狂欢节路人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 紫金彩绘狼面具酒红礼服西装卷发叙拉古女家族成员，6章复用"
+    },
+    "avg_npc_1558_1": {
+      "generic": true,
+      "archetypeTags": [
+        "黑衣特警士兵",
+        "全盔护目镜持枪兵",
+        "安保"
+      ],
+      "extraAliases": [
+        "特警士兵",
+        "战术安保"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.82] 全黑战术头盔护目镜持长枪的通用特警士兵（频次0）"
+    },
+    "avg_npc_1560_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛女干员",
+        "灰发羽耳遮眼干员",
+        "外勤干员"
+      ],
+      "extraAliases": [
+        "担忧的干员",
+        "严谨的干员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 银灰发羽耳遮眼深蓝夹克热裤罗德岛女性干员（第十六章）"
+    },
+    "avg_npc_1561_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古卡车司机",
+        "棒球帽皮夹克鲁珀",
+        "运输工人"
+      ],
+      "extraAliases": [
+        "卡车司机",
+        "山姆",
+        "山德罗"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 灰发狼耳棒球帽皮夹克叙拉古中年卡车司机，8章复用"
+    },
+    "avg_npc_1563_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古围裙男工",
+        "泥瓦匠",
+        "护理师"
+      ],
+      "extraAliases": [
+        "埃里奥",
+        "泥瓦匠",
+        "护理师"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 鸭舌帽狼耳白衬衫深绿围裙叙拉古男性工匠/职员，4章复用"
+    },
+    "avg_npc_1578_1": {
+      "generic": true,
+      "archetypeTags": [
+        "执剑的海嗣",
+        "深海巨蛇持剑海嗣",
+        "生物"
+      ],
+      "extraAliases": [
+        "执剑的海嗣"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 浑身盘绕剑刃蓝白发光的巨型龙蛇形态海嗣（出苍白海）"
+    },
+    "avg_npc_1584_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚海生小兽",
+        "黄眼白灰小海怪",
+        "动物"
+      ],
+      "extraAliases": [
+        "海洋小生物",
+        "海生兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 黄大眼白灰背鳍的温和海生小兽（出苍白海）"
+    },
+    "avg_npc_1587_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚习武教士",
+        "黑袍蒙面持剑盾",
+        "审判庭成员"
+      ],
+      "extraAliases": [
+        "习武教士",
+        "审判庭官员",
+        "审判庭教士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑兜帽黑面罩紫纹持细剑大盾伊比利亚审判庭习武教士，13章复用"
+    },
+    "avg_npc_1588_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚女船员",
+        "绿短发兽骨头巾海盗",
+        "水手"
+      ],
+      "extraAliases": [
+        "兴奋的船员",
+        "愤怒的船员",
+        "海盗"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 绿短发兽骨头巾白衬衫持弯刀伊比利亚女船员，5章复用"
+    },
+    "avg_npc_1589_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚银发女海盗",
+        "兽骨头巾持刀船员",
+        "守卫"
+      ],
+      "extraAliases": [
+        "尽职尽责的守卫",
+        "忧虑的海盗",
+        "船员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 灰短发红带兽骨头巾白衬衫持弯刀女海盗/船员，9章复用"
+    },
+    "avg_npc_1591_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚船员",
+        "骨饰头巾胡须水手",
+        "海盗"
+      ],
+      "extraAliases": [
+        "塞斯克",
+        "犹豫的船员",
+        "船员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 兽骨头巾蓝灰发胡须皮马甲伊比利亚船员，10章复用"
+    },
+    "avg_npc_1592_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚棕发船员",
+        "兽骨头巾胡须水手",
+        "海盗"
+      ],
+      "extraAliases": [
+        "心不在焉的守卫",
+        "紧张的船员",
+        "嚎叫的船员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 兽骨红头巾棕发胡须短剑伊比利亚船员，10章复用"
+    },
+    "avg_npc_1623_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国鹿角男青年",
+        "白青中式长衫学生",
+        "文生"
+      ],
+      "extraAliases": [
+        "炎国青年",
+        "鹿角书生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.74] 棕短发小鹿角白青长袍炎国男青年（辞岁行，无说话人记录）"
+    },
+    "avg_npc_1624_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国鹿角女学生",
+        "白衫青裙拎书包少女",
+        "学生"
+      ],
+      "extraAliases": [
+        "炎国女学生",
+        "鹿角少女"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.74] 黑短发小鹿角白中式衫青裙拎皮包少女（频次0，与1629同系列）"
+    },
+    "avg_npc_1625_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国女学生",
+        "白长裙拎书包黑发女",
+        "温雅女子"
+      ],
+      "extraAliases": [
+        "温雅的女子",
+        "认真的学生",
+        "惊慌的学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 黑发半马尾猫耳白青长裙手提皮包炎国女学生/知性女子，2章复用"
+    },
+    "avg_npc_1629_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国女游客",
+        "鹿角白衫绿裙挎包女",
+        "学生"
+      ],
+      "extraAliases": [
+        "兴奋的游客"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黑短发鹿角白中式衫青绿长裙手提皮包炎国女游客（辞岁行）"
+    },
+    "avg_npc_163": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡女性",
+        "灰绿头纱平民",
+        "巡回医生"
+      ],
+      "extraAliases": [
+        "阿诺",
+        "阿依莎",
+        "巡回医生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.87] 灰绿头纱白衣带尾萨尔贡女性，13章复用"
+    },
+    "avg_npc_1630_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国大理寺官员",
+        "深蓝长袍文官",
+        "中年官吏"
+      ],
+      "extraAliases": [
+        "锦袍人",
+        "失落的中年人",
+        "大理寺官员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 褐发猫耳深蓝中式长袍炎国大理寺文官，11章复用"
+    },
+    "avg_npc_1632_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国高级官员",
+        "红袍黑披风御史",
+        "大理寺官员"
+      ],
+      "extraAliases": [
+        "严肃的大理寺官员",
+        "司岁台访客",
+        "监军御史"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑发猫耳红长袍黑披风挂佛珠炎国官员，11章复用"
+    },
+    "avg_npc_1633_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国女官员",
+        "红袍黑披风猫耳官吏",
+        "大理寺官员"
+      ],
+      "extraAliases": [
+        "大理寺官员",
+        "沉稳的官员",
+        "工部官员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黑长发猫耳红长袍黑披风挂佛珠炎国女性官员，5章复用"
+    },
+    "avg_npc_1635_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国男厨师",
+        "白厨师服持汤勺考官",
+        "厨师"
+      ],
+      "extraAliases": [
+        "严厉的考官",
+        "悠闲的厨师",
+        "领头的厨师"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑短发白双排扣厨师服围裙持汤勺炎国厨师（相见欢）"
+    },
+    "avg_npc_1636_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国女厨师",
+        "高马尾白厨师服持勺",
+        "厨师"
+      ],
+      "extraAliases": [
+        "资深厨师",
+        "粗心大意的厨师",
+        "厨师"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑高马尾白双排扣厨师服持汤勺炎国女厨师，4章复用"
+    },
+    "avg_npc_1637_1": {
+      "generic": true,
+      "archetypeTags": [
+        "百灶巡防营守卫",
+        "黑甲持盾炎国卫兵",
+        "守军"
+      ],
+      "extraAliases": [
+        "巡防营守卫",
+        "巡逻的卫兵",
+        "守军"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 百灶胸牌全黑重甲持盾炎国巡防营守卫，10章复用"
+    },
+    "avg_npc_1638_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国长须老者",
+        "棕长袍拄杖老大爷",
+        "路人"
+      ],
+      "extraAliases": [
+        "笑盈盈的路人",
+        "礼貌的先生",
+        "年迈的粉丝"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 白发丸子头长白须棕中式长衫拄拐杖慈祥老者，6章复用"
+    },
+    "avg_npc_1639_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国老人",
+        "白发唐装老汉",
+        "管家"
+      ],
+      "extraAliases": [
+        "陈锈清",
+        "老洛",
+        "管家",
+        "老汉"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白短发小胡子白中式对襟衫黑裤炎国老年男性，8章复用"
+    },
+    "avg_npc_164": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡商人",
+        "白头巾沙漠行商",
+        "男性平民"
+      ],
+      "extraAliases": [
+        "落魄商人",
+        "行商",
+        "傲慢的商人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白头巾胡须萨尔贡沙漠男性商人/平民，15章复用"
+    },
+    "avg_npc_1641_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国老年女性",
+        "白发棕马甲老奶奶",
+        "镇长"
+      ],
+      "extraAliases": [
+        "老镇长",
+        "文姨"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.84] 白短发猫耳棕马甲黑长裤炎国老年女性，2部干员密录复用"
+    },
+    "avg_npc_1642_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国男童",
+        "白红运动服兽耳小孩",
+        "顽童"
+      ],
+      "extraAliases": [
+        "张扬的孩童",
+        "顽皮的小孩",
+        "顽童"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黑短发兽耳红袖白卫衣黑短裤炎国小男孩，5章复用"
+    },
+    "avg_npc_165": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡男村民",
+        "白头巾沙漠平民",
+        "镇民"
+      ],
+      "extraAliases": [
+        "镇长",
+        "镇民",
+        "萨尔贡亲兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白头巾棕马甲宽裤萨尔贡沙漠男性平民，15章复用"
+    },
+    "avg_npc_1663_1": {
+      "name": "帕尤卡卡",
+      "extraAliases": [
+        "独立探险家？",
+        "神秘的男人"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：集成战略/故事集角色帕尤卡卡（26差分），灰蓝发橙墨镜毛领大衣持测绘长杖",
+      "url": "https://prts.wiki/w/%E5%B8%95%E5%B0%A4%E5%8D%A1%E5%8D%A1"
+    },
+    "avg_npc_1684_1": {
+      "name": "苇草",
+      "extraAliases": [
+        "拉芙希妮",
+        "温热的幼龙",
+        "幼年苇草"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：挽歌燃烧殆尽幼年苇草（26差分），金发龙角白裙橙焰幼龙",
+      "url": "https://prts.wiki/w/%E8%8B%87%E8%8D%89"
+    },
+    "avg_npc_1685_1": {
+      "name": "爱布拉娜",
+      "extraAliases": [
+        "冰冷的幼龙",
+        "幼年爱布拉娜"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：挽歌燃烧殆尽幼年爱布拉娜（24差分），金发龙角白裙紫焰幼龙",
+      "url": "https://prts.wiki/w/%E7%88%B1%E5%B8%83%E6%8B%89%E5%A8%9C"
+    },
+    "avg_npc_1687_1": {
+      "generic": true,
+      "archetypeTags": [
+        "塔拉青年男居民",
+        "军绿外套遮眼猫耳男",
+        "居民"
+      ],
+      "extraAliases": [
+        "悠闲的居民",
+        "急切的居民",
+        "沉默的居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕发遮眼猫耳军绿外套挎包塔拉青年男性居民（挽歌燃烧殆尽）"
+    },
+    "avg_npc_1689_1": {
+      "generic": true,
+      "archetypeTags": [
+        "塔拉女居民",
+        "墨绿围裙浅褐发菲林",
+        "居民"
+      ],
+      "extraAliases": [
+        "愤怒的居民",
+        "寡言的居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 浅褐发猫耳白衬衫墨绿围裙塔拉女性居民（挽歌燃烧殆尽）"
+    },
+    "avg_npc_1696_1": {
+      "generic": true,
+      "archetypeTags": [
+        "塔拉女居民",
+        "棕围裙短发菲林女性",
+        "居民"
+      ],
+      "extraAliases": [
+        "担忧的居民",
+        "濒死的居民",
+        "冷漠的居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 灰短发猫耳白衫深棕皮围裙塔拉女性居民，6章复用"
+    },
+    "avg_npc_1698_1": {
+      "name": "作家",
+      "extraAliases": [
+        "歌唱家",
+        "神秘的女性"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 挽歌燃烧殆尽专属角色作家（8差分），礼帽眼镜叼烟斗捧书带尾侦探风"
+    },
+    "avg_npc_1720_1": {
+      "name": "幽灵",
+      "extraAliases": [
+        "神秘的精灵"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 第十五章/众生行记神秘幽灵（5差分），白圆独眼蓝透明拟人精灵体"
+    },
+    "avg_npc_1721_1": {
+      "generic": true,
+      "archetypeTags": [
+        "急性感染赤膊青年",
+        "面部菱形结晶感染者",
+        "感染者"
+      ],
+      "extraAliases": [
+        "重症感染者",
+        "矿石病患者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.76] 额面爆发发光菱形源石结晶赤膊灰裤重症感染者（频次0）"
+    },
+    "avg_npc_1727_1": {
+      "generic": true,
+      "archetypeTags": [
+        "源石结晶体",
+        "拟人晶体残影",
+        "异常体"
+      ],
+      "extraAliases": [
+        "源石结晶体"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 灰黑崩解噪点人形轮廓配金晶碎片的源石结晶体异常体（第十五章）"
+    },
+    "avg_npc_1728_1": {
+      "generic": true,
+      "archetypeTags": [
+        "源石结晶体",
+        "畸变重甲残影",
+        "异常体"
+      ],
+      "extraAliases": [
+        "源石结晶体"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.87] 带有像素崩解噪点的萨卡兹重甲源石结晶体异常体（第十五章）"
+    },
+    "avg_npc_1731_1": {
+      "generic": true,
+      "archetypeTags": [
+        "急性感染矿工",
+        "脸部发光结晶兔耳工",
+        "感染者"
+      ],
+      "extraAliases": [
+        "急性感染的工人",
+        "乐观的感染者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 额面爆发发光菱形源石结晶的红工装卡特斯矿工，2章复用"
+    },
+    "avg_npc_1748_1": {
+      "generic": true,
+      "archetypeTags": [
+        "黑金面具密探",
+        "暗绿披风特务",
+        "谍报人员"
+      ],
+      "extraAliases": [
+        "面具密探",
+        "特务"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 黑金假面深绿金边长披风密探立绘变体（频次0）"
+    },
+    "avg_npc_175": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚女贵族",
+        "宽檐羽帽礼裙",
+        "女演员"
+      ],
+      "extraAliases": [
+        "女演员",
+        "欢快的女贵族",
+        "贵族女士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 米金长礼服羽毛宽檐帽无面女贵族，34章复用"
+    },
+    "avg_npc_1756_1": {
+      "generic": true,
+      "archetypeTags": [
+        "塔拉女居民",
+        "墨绿围裙浅褐发菲林",
+        "居民"
+      ],
+      "extraAliases": [
+        "塔拉女居民",
+        "围裙女性"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 浅褐发猫耳白衫墨绿围裙女性居民变体（6差分，频次0）"
+    },
+    "avg_npc_1757_1": {
+      "generic": true,
+      "archetypeTags": [
+        "塔拉女居民",
+        "墨绿围裙浅褐发菲林",
+        "居民"
+      ],
+      "extraAliases": [
+        "塔拉女居民",
+        "围裙女性"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 浅褐发猫耳白衫墨绿围裙女性居民变体（6差分，频次0）"
+    },
+    "avg_npc_176": {
+      "generic": true,
+      "archetypeTags": [
+        "富商",
+        "礼帽肥胖贵族",
+        "议员"
+      ],
+      "extraAliases": [
+        "维多利亚富商",
+        "贵族",
+        "议员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 高帽红领带持红酒杯肥胖男贵族/富商，43章复用"
+    },
+    "avg_npc_177": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "市民",
+        "管家"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_npc_178": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚男镇民",
+        "深色披肩平民",
+        "渔村居民"
+      ],
+      "extraAliases": [
+        "男性居民",
+        "画店店主",
+        "地方信使"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 旧褐披风毛帽憔悴伊比利亚男性居民，13章复用"
+    },
+    "avg_npc_1787_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰保育员",
+        "双尖白纱黑金机甲",
+        "圣堂构装体"
+      ],
+      "extraAliases": [
+        "保育员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 金光环双尖白头纱黑金面罩长袍拉特兰保育员（众生行记）"
+    },
+    "avg_npc_1788_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰圣堂巡卫",
+        "金刺光环白纱机械卫",
+        "圣堂守卫"
+      ],
+      "extraAliases": [
+        "圣堂巡卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 金刺光环白头纱黑金机甲长枪拉特兰圣堂巡卫，7章复用"
+    },
+    "avg_npc_1789_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰圣堂巡卫",
+        "尖耳白头纱金甲卫士",
+        "巡卫"
+      ],
+      "extraAliases": [
+        "圣堂巡卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 光环双尖白头纱黑金机甲持枪拉特兰圣堂巡卫，5章复用"
+    },
+    "avg_npc_1792_1": {
+      "generic": true,
+      "archetypeTags": [
+        "蒙恩的生物",
+        "光环翼炎异兽",
+        "非人生物"
+      ],
+      "extraAliases": [
+        "蒙恩的生物"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 头顶圣环背生光羽燃焰的四足异兽（众生行记），6章复用"
+    },
+    "avg_npc_1794_1": {
+      "nonCharacter": true,
+      "assetKind": "item_or_prop",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 带遮阳伞与笑脸显示屏的蓝紫色甜品自动贩卖车道具（众生行记）"
+    },
+    "avg_npc_1795_1": {
+      "generic": true,
+      "archetypeTags": [
+        "离群萨科塔",
+        "眼镜褐风衣萨科塔",
+        "摄影师"
+      ],
+      "extraAliases": [
+        "离群萨科塔",
+        "萨科塔",
+        "摄影师"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黯淡光环残翼圆眼镜褐短发风衣离群萨科塔，5章复用"
+    },
+    "avg_npc_1798_1": {
+      "name": "蕾缪乐",
+      "extraAliases": [
+        "能天使",
+        "幼年能天使"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：众生行记幼年能天使（蕾缪乐，4差分），红短发光环黑披肩闭眼祈祷少女",
+      "url": "https://prts.wiki/w/%E8%95%BE%E7%BC%AA%E4%B9%90"
+    },
+    "avg_npc_1799_1": {
+      "name": "薇尔丽芙",
+      "extraAliases": [
+        "黑翼薇尔丽芙"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 众生行记薇尔丽芙堕落/黑翼形态（紫长发暗环黑金礼服）"
+    },
+    "avg_npc_1801_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰小男孩",
+        "黄背心短裤卷发童",
+        "孩童"
+      ],
+      "extraAliases": [
+        "倔强的小孩",
+        "恐慌的小孩",
+        "急切的孩子"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 棕卷发黄马甲白衬衫短裤普通小男孩，7章复用"
+    },
+    "avg_npc_1802_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨科塔小男孩",
+        "黄毛衣短裤白发男童",
+        "孩童"
+      ],
+      "extraAliases": [
+        "萨科塔小孩",
+        "惊惧的小孩",
+        "骄傲的小孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 光环羽翼浅金卷发黄毛衣短裤萨科塔男童，6章复用"
+    },
+    "avg_npc_1803_1": {
+      "name": "伍德洛",
+      "extraAliases": [
+        "伍德洛·老枪手"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：众生行记/雷神工业旧部伍德洛（11差分），白须牛仔帽灰风衣萨科塔老者",
+      "url": "https://prts.wiki/w/%E4%BC%8D%E5%BE%B7%E6%B4%9B"
+    },
+    "avg_npc_1804_1": {
+      "name": "克里夫",
+      "extraAliases": [
+        "桥夹克里夫",
+        "桥夹"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：黑钢国际创始人克里夫（11差分），黑礼帽黑风衣威严中年男性",
+      "url": "https://prts.wiki/w/%E5%85%8B%E9%87%8C%E5%A4%AB"
+    },
+    "avg_npc_1806_1": {
+      "generic": true,
+      "archetypeTags": [
+        "堕天使女性",
+        "短灰发黑角旧裙女",
+        "堕天使"
+      ],
+      "extraAliases": [
+        "堕天使"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 灰短发小黑角破旧灰长裙堕落萨科塔女性（众生行记）"
+    },
+    "avg_npc_1808_1": {
+      "generic": true,
+      "archetypeTags": [
+        "离群萨科塔修女",
+        "黯淡光环银发黑袍",
+        "萨科塔"
+      ],
+      "extraAliases": [
+        "离群萨科塔",
+        "行走的萨科塔"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黯淡灰光环银短发遮眼黑白长袍离群萨科塔（众生行记）"
+    },
+    "avg_npc_183": {
+      "name": "达里奥",
+      "extraAliases": [
+        "大审判官达里奥",
+        "大审判官"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：伊比利亚大审判官达里奥，高帽提灯佩剑",
+      "url": "https://prts.wiki/w/%E8%BE%BE%E9%87%8C%E5%A5%A5"
+    },
+    "avg_npc_1837_1": {
+      "name": "道尔顿",
+      "extraAliases": [
+        "道尔顿？"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：红丝绒角色道尔顿（10差分），胡须棕格西装粉围巾持酒瓶菲林中年男性",
+      "url": "https://prts.wiki/w/%E9%81%93%E5%B0%94%E9%A1%BF"
+    },
+    "avg_npc_1840_1": {
+      "name": "雅拉",
+      "extraAliases": [
+        "玛丽安娜"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：红丝绒/未许之地角色雅拉（12差分），白发墨镜贝雷帽米金风衣菲林女性",
+      "url": "https://prts.wiki/w/%E9%9B%85%E6%8B%89"
+    },
+    "avg_npc_1841_1": {
+      "name": "傀影",
+      "extraAliases": [
+        "小卢西恩",
+        "幼年傀影"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：红丝绒幼年傀影（小卢西恩），灰发猫耳白衬衫黑马甲少年",
+      "url": "https://prts.wiki/w/%E5%82%80%E5%BD%B1"
+    },
+    "avg_npc_1842_1": {
+      "generic": true,
+      "archetypeTags": [
+        "紫银发尖耳少年",
+        "白衬衫黑裤萨卡兹",
+        "少年"
+      ],
+      "extraAliases": [
+        "白衬衫少年",
+        "银紫发少年"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.68] 浅紫银发尖耳细尾白衬衫黑西裤忧郁少年（频次0，待人工核实是否具名）"
+    },
+    "avg_npc_1844_1": {
+      "generic": true,
+      "archetypeTags": [
+        "剧组摄影助理",
+        "摄影师",
+        "丰蹄工作人员"
+      ],
+      "extraAliases": [
+        "摄影助理",
+        "摄影师",
+        "马修"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.84] 双牛角挂工作牌扛话筒反光板丰蹄剧组人员（红丝绒及密录）"
+    },
+    "avg_npc_1845_1": {
+      "generic": true,
+      "archetypeTags": [
+        "剧组男性场工",
+        "灰衬衫持场记板熊耳",
+        "工作人员"
+      ],
+      "extraAliases": [
+        "工作人员",
+        "慌乱的工作人员",
+        "愤怒的工作人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 褐发熊耳耳麦灰衬衫手持场记板剧组男性工作人员，6章复用"
+    },
+    "avg_npc_1846_1": {
+      "generic": true,
+      "archetypeTags": [
+        "剧组场记",
+        "耳机灰衬衫女场工",
+        "工作人员"
+      ],
+      "extraAliases": [
+        "场记",
+        "倒霉的场工",
+        "艾琳"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.87] 褐马尾耳麦遮眼灰衬衫挂工作牌剧组女性场记，6章复用"
+    },
+    "avg_npc_1847_1": {
+      "generic": true,
+      "archetypeTags": [
+        "剧组男性工作人员",
+        "遮眼猫耳灰衬衫场工",
+        "工作人员"
+      ],
+      "extraAliases": [
+        "害怕的工作人员",
+        "工作人员",
+        "慌乱的工作人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 棕发遮眼猫耳耳麦灰衬衫挂工牌剧组工作人员（红丝绒）"
+    },
+    "avg_npc_185": {
+      "generic": true,
+      "archetypeTags": [
+        "海嗣花形怪物",
+        "白瓣触手深海怪物",
+        "生物"
+      ],
+      "extraAliases": [
+        "怪物",
+        "海嗣"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 白灰肉瓣包裹紫光核心与深蓝触手的海嗣怪物（覆潮之下）"
+    },
+    "avg_npc_1866_1": {
+      "name": "带剑的女子",
+      "extraAliases": [
+        "剑客",
+        "冷酷的剑客",
+        "垂眉的女子"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.90] PRTS核验：故事集·19 角色带剑的女子（22差分），粉发黑金炎国剑客装",
+      "url": "https://prts.wiki/w/%E5%B8%A6%E5%89%91%E7%9A%84%E5%A5%B3%E5%AD%90"
+    },
+    "avg_npc_1869_1": {
+      "name": "易",
+      "extraAliases": [
+        "温厚的男人"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：辞岁行角色易，银蓝长发龙角白青炎国锦袍",
+      "url": "https://prts.wiki/w/%E6%98%93"
+    },
+    "avg_npc_187": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚沧桑男居民",
+        "破旧披风渔民",
+        "镇民"
+      ],
+      "extraAliases": [
+        "男性居民",
+        "惊慌的居民",
+        "老实的镇民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 红褐旧帽披风蓄须遮眼伊比利亚男性居民，18章复用"
+    },
+    "avg_npc_1875_1": {
+      "generic": true,
+      "archetypeTags": [
+        "黑红水墨奇兽",
+        "炎国小精怪",
+        "生物"
+      ],
+      "extraAliases": [
+        "水墨生物",
+        "炎国异兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.72] 黑红祥云纹圆头流涎小精怪生物（频次0）"
+    },
+    "avg_npc_188": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚长发男居民",
+        "深色兜帽沧桑平民",
+        "镇民"
+      ],
+      "extraAliases": [
+        "男性居民",
+        "焦急的居民",
+        "居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 长乱发深灰头巾挎皮包憔悴伊比利亚男居民，8章复用"
+    },
+    "avg_npc_189": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚沧桑镇民",
+        "蓝头巾破披风渔民",
+        "居民"
+      ],
+      "extraAliases": [
+        "男性居民",
+        "忧伤的镇民",
+        "修道院居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 蓝头巾羽耳破旧褐披风胡茬伊比利亚男居民，11章复用"
+    },
+    "avg_npc_1905_1": {
+      "name": "懒散的神明",
+      "extraAliases": [
+        "东国白犬神明",
+        "柴犬神明"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 墟剧情登场的白柴犬神明（头戴蓝神官帽挂红结铃铛闭眼微笑）"
+    },
+    "avg_npc_1906_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国黑道",
+        "黄墨镜豹纹大衣",
+        "帮派老大"
+      ],
+      "extraAliases": [
+        "浅井",
+        "黑道老大"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 黄墨镜叼烟紫黑豹纹长外套菲林黑道（墟饰浅井并复用）"
+    },
+    "avg_npc_1907_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国女黑道",
+        "紫发眼镜西装持刃",
+        "黑道成员"
+      ],
+      "extraAliases": [
+        "冷静的黑道成员",
+        "胆大的黑道成员",
+        "黑道成员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 紫黑挑染短发眼镜暗紫花纹西装持短棍东国女黑道，6章复用"
+    },
+    "avg_npc_1908_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国男职员",
+        "灰蓝西装提公文包",
+        "店员"
+      ],
+      "extraAliases": [
+        "紧张的职员",
+        "拉客的店员",
+        "疑惑的居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 短发猫耳深灰西装提公文包东国普通上班族男性，6章复用"
+    },
+    "avg_npc_1909_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国男路人",
+        "白T恤格纹裤背包青年",
+        "记者"
+      ],
+      "extraAliases": [
+        "油滑的记者",
+        "欣喜的路人",
+        "粉丝"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 黑短发猫耳白短袖蓝格裤背双肩包东国青年路人（墟）"
+    },
+    "avg_npc_1910_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国偶像男粉丝",
+        "眼镜应援T恤青年",
+        "粉丝"
+      ],
+      "extraAliases": [
+        "年轻的粉丝"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 戴应援发带眼镜举MOMO团扇提周边袋的猫耳男粉丝（墟）"
+    },
+    "avg_npc_1911_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国女市民",
+        "白短袖蓝短裙少妇",
+        "粉丝"
+      ],
+      "extraAliases": [
+        "神情怪异的女人",
+        "不解的居民",
+        "母亲",
+        "粉丝"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕短发戴小白花白短袖浅蓝短裙东国女性市民，5章复用"
+    },
+    "avg_npc_1913_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国偶像女粉丝",
+        "爱心墨镜粉和服兔耳",
+        "粉丝"
+      ],
+      "extraAliases": [
+        "偶像女粉丝",
+        "应援少女"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 戴爱心墨镜应援发带挥荧光棒粉和服兔耳少女粉丝（频次0）"
+    },
+    "avg_npc_1914_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国警察",
+        "蓝警帽蓝制服巡警",
+        "警察"
+      ],
+      "extraAliases": [
+        "疲惫的警察",
+        "警察接线员",
+        "值班警察"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 蓝警帽猫耳短袖蓝黑警服东国警察（墟），5章复用"
+    },
+    "avg_npc_1915_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国女警察",
+        "蓝警帽蓝制服女巡警",
+        "警察"
+      ],
+      "extraAliases": [
+        "值班警察",
+        "泄气的警察"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 褐短发狐耳蓝警帽蓝黑警服佩对讲机东国女警察（墟）"
+    },
+    "avg_npc_1916_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国忍者",
+        "黑面具深蓝夜行衣",
+        "刺客"
+      ],
+      "extraAliases": [
+        "刚入行的忍者",
+        "突袭的忍者",
+        "谨慎的忍者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 黑孔面具深蓝束身夜行衣东国忍者，7章复用"
+    },
+    "avg_npc_193": {
+      "generic": true,
+      "archetypeTags": [
+        "玻利瓦尔士兵",
+        "红贝雷帽墨镜男兵",
+        "军人"
+      ],
+      "extraAliases": [
+        "强壮的士兵",
+        "精明的士兵",
+        "玻利瓦尔军人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 红贝雷帽墨镜绿军装玻利瓦尔男性士兵，5章复用"
+    },
+    "avg_npc_194": {
+      "generic": true,
+      "archetypeTags": [
+        "多索雷斯打手",
+        "绿条纹马甲帮派",
+        "清道夫"
+      ],
+      "extraAliases": [
+        "图利奥",
+        "罪犯",
+        "打手"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 鸭舌帽遮眼青白条纹马甲持棍多索雷斯打手，9章复用"
+    },
+    "avg_npc_1941_1": {
+      "name": "母亲",
+      "extraAliases": [
+        "无忧梦呓母亲"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.82] 无忧梦呓剧情核心角色母亲（8差分），深蓝长发白长裙温和女性"
+    },
+    "avg_npc_195": {
+      "generic": true,
+      "archetypeTags": [
+        "多索雷斯打手",
+        "黄条纹马甲鸭舌帽",
+        "帮派成员"
+      ],
+      "extraAliases": [
+        "大嗓门男人",
+        "沸区打手",
+        "镇静的打手"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白鸭舌帽遮眼黄白条纹马甲持棍打手，8章复用"
+    },
+    "avg_npc_1964_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯黑纱老妇",
+        "红纹破灰袍驼背老妇",
+        "老妇人"
+      ],
+      "extraAliases": [
+        "年迈的妇人",
+        "年迈的老妇",
+        "娜迦"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 黑头巾红绣边灰破长裙驼背佝偻老妇人（第十六章）"
+    },
+    "avg_npc_1969_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯男矿工",
+        "矿灯头盔防毒面具",
+        "矿工"
+      ],
+      "extraAliases": [
+        "矿工",
+        "兴奋的矿工",
+        "激动的矿工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 矿灯头盔呼吸器持镐提灯乌萨斯男性矿工，22章复用"
+    },
+    "avg_npc_1970_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女矿工",
+        "矿灯头盔矿工",
+        "工人"
+      ],
+      "extraAliases": [
+        "冷静的矿工",
+        "矿工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 矿灯安全帽熊耳深色工装持镐女矿工，15章复用"
+    },
+    "avg_npc_1972_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯远北卫兵",
+        "毛皮帽防毒面具士兵",
+        "卫兵"
+      ],
+      "extraAliases": [
+        "远北卫兵",
+        "犹豫的卫兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 毛皮帽防毒面具青肩章黑大衣乌萨斯远北卫兵（第十六章）"
+    },
+    "avg_npc_1973_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯防毒面具卫兵",
+        "灰毛帽黑大衣信使",
+        "卫兵"
+      ],
+      "extraAliases": [
+        "信使",
+        "犹豫的卫兵",
+        "不耐烦的卫兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 灰毛皮帽防毒面具黑大衣乌萨斯卫兵/信使，3章复用"
+    },
+    "avg_npc_1974_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯男研究员",
+        "眼镜白大褂极地学者",
+        "研究员"
+      ],
+      "extraAliases": [
+        "担忧的研究员",
+        "乌萨斯研究员",
+        "研究员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑发眼镜白厚科研大衣挂呼吸器乌萨斯男性研究员，5章复用"
+    },
+    "avg_npc_1975_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女研究员",
+        "棕发白大褂极地学者",
+        "研究员"
+      ],
+      "extraAliases": [
+        "吉拉",
+        "激动的研究员",
+        "畏缩的研究员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕发双髻熊耳白厚科研大衣乌萨斯女性研究员，5章复用"
+    },
+    "avg_npc_1976_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯军官",
+        "毛皮军帽大衣",
+        "乌萨斯军人"
+      ],
+      "extraAliases": [
+        "严肃的军官",
+        "冷漠的军人",
+        "监听员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 红领章黑长军大衣熊耳毛皮帽乌萨斯军人，19章复用"
+    },
+    "avg_npc_1977_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯高级军官",
+        "白红披风毛皮帽",
+        "军官"
+      ],
+      "extraAliases": [
+        "乌萨斯军官",
+        "军官",
+        "傲慢的军官"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 双头鹰毛皮帽白红衬里披肩大衣胡须乌萨斯军官，14章复用"
+    },
+    "avg_npc_1978_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯重甲红披风兵",
+        "集团军卫兵",
+        "士兵"
+      ],
+      "extraAliases": [
+        "警惕的卫兵",
+        "士兵",
+        "集团军士官"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 红目铁盔重黑板甲红披风乌萨斯集团军卫兵，6章复用"
+    },
+    "avg_npc_1979_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯蓝工装工人",
+        "邮递员",
+        "被捕工人"
+      ],
+      "extraAliases": [
+        "被捕的工人",
+        "邮递员",
+        "工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 深蓝连体工装遮眼胡茬熊耳乌萨斯工人，10章复用"
+    },
+    "avg_npc_1980_1": {
+      "name": "阿米娅",
+      "extraAliases": [
+        "白裙持剑阿米娅",
+        "近卫阿米娅"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 11差分白破裙披青黑罗德岛外套持影霄长剑的阿米娅特殊立绘"
+    },
+    "avg_npc_1981_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯大贵族",
+        "红领带棕毛披肩西装",
+        "贵族"
+      ],
+      "extraAliases": [
+        "刻薄的贵族",
+        "不满的贵族",
+        "烦躁的贵族"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 熊耳大背头红领带黑西装披棕毛大衣端红酒乌萨斯男贵族，6章复用"
+    },
+    "avg_npc_1982_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女近侍",
+        "黑红礼服军官",
+        "宫廷侍从"
+      ],
+      "extraAliases": [
+        "恭敬的近侍",
+        "肃穆的官员",
+        "侍从"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 灰盘发狼耳黑红双排扣修身礼服女性近侍，15章复用"
+    },
+    "avg_npc_200": {
+      "generic": true,
+      "archetypeTags": [
+        "多索雷斯活动主持",
+        "白鸭舌帽墨镜持喇叭",
+        "店主"
+      ],
+      "extraAliases": [
+        "花店店主",
+        "海选主持人",
+        "工作人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白鸭舌帽墨镜黄短裤手拿扩音喇叭男性主持人/店主，4章复用"
+    },
+    "avg_npc_2001_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格毛领女研究员",
+        "灰长外套抱文件猫耳",
+        "职员"
+      ],
+      "extraAliases": [
+        "谢拉格女职员",
+        "研究员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.72] 黑发猫耳毛领灰长科研外套抱文件夹女性（频次0）"
+    },
+    "avg_npc_2002_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格男童",
+        "褐毛领夹克兽耳男孩",
+        "孩童"
+      ],
+      "extraAliases": [
+        "年长的谢拉格孩子",
+        "谢拉格男孩",
+        "年幼的谢拉格孩子"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 棕发狼耳毛领皮夹克毛靴谢拉格小男孩，3章复用"
+    },
+    "avg_npc_2003_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格双角男童",
+        "深蓝夹克遮眼男孩",
+        "孩童"
+      ],
+      "extraAliases": [
+        "谢拉格男童",
+        "男孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 棕发小角遮眼深蓝厚夹克毛边靴谢拉格小男孩（频次0）"
+    },
+    "avg_npc_2006_1": {
+      "name": "阿尔贝塔",
+      "extraAliases": [
+        "维多利亚记者"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：雪山降临1101角色阿尔贝塔，金发棕毛领大衣提箱持相机维多利亚女记者",
+      "url": "https://prts.wiki/w/%E9%98%BF%E5%B0%94%E8%B4%9D%E5%A1%94"
+    },
+    "avg_npc_2007_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱茵生命极地研究员",
+        "橙护目镜白大衣学者",
+        "能量科研究员"
+      ],
+      "extraAliases": [
+        "能量科研究员",
+        "莱茵生命研究员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 橙镜面雪镜毛围巾白厚实验大衣莱茵生命研究员（雪山降临1101）"
+    },
+    "avg_npc_2008_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱茵生命女极地研究员",
+        "橙雪镜白大衣提箱女",
+        "研究员"
+      ],
+      "extraAliases": [
+        "莱茵生命研究员",
+        "极地学者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 棕长发橙雪镜黑围巾白大衣提设备箱莱茵女研究员（频次0）"
+    },
+    "avg_npc_201": {
+      "generic": true,
+      "archetypeTags": [
+        "多索雷斯男游客",
+        "蓝花衬衫白礼帽",
+        "度假市民"
+      ],
+      "extraAliases": [
+        "游客",
+        "神秘人物",
+        "狡猾的陌生人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白礼帽遮眼青绿花衬衫白短裤男游客，15章复用"
+    },
+    "avg_npc_2014_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格年轻修士",
+        "褐破兜帽长袍修士",
+        "蔓珠院修士"
+      ],
+      "extraAliases": [
+        "激动的修士",
+        "年轻的修士",
+        "蔓珠院见习修士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 缝补褐兜帽长袍挂念珠遮眼谢拉格年轻修士（雪山降临1101）"
+    },
+    "avg_npc_202": {
+      "generic": true,
+      "archetypeTags": [
+        "多索雷斯女游客",
+        "宽帽碎花短裙女性",
+        "服务生"
+      ],
+      "extraAliases": [
+        "服务生",
+        "女游客",
+        "平民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白宽帽遮眼青绿碎花连衣裙年轻女游客，8章复用"
+    },
+    "avg_npc_2035_1": {
+      "name": "拂哀菈",
+      "extraAliases": [
+        "虚弱的女妖"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：未许之地角色拂哀菈（10差分），白发面纱黑绿礼服年长女妖",
+      "url": "https://prts.wiki/w/%E6%8B%82%E5%93%80%E8%8F%88"
+    },
+    "avg_npc_204": {
+      "generic": true,
+      "archetypeTags": [
+        "多索雷斯红背心选手",
+        "脏辫墨镜运动男",
+        "游客"
+      ],
+      "extraAliases": [
+        "兴奋的客人",
+        "参赛选手",
+        "男游客"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 空顶帽墨镜脏辫红运动背心男性游客/选手，4章复用"
+    },
+    "avg_npc_2044_1": {
+      "generic": true,
+      "archetypeTags": [
+        "梅兰德体验员",
+        "VR头显蓝披风特工",
+        "测试员"
+      ],
+      "extraAliases": [
+        "体验员",
+        "斯凯"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 头戴黑色VR视觉头显蓝手套黑蓝制服体验员（未许之地）"
+    },
+    "avg_npc_2046_1": {
+      "generic": true,
+      "archetypeTags": [
+        "梅兰德特工",
+        "褐风衣礼帽报童风",
+        "情报人员"
+      ],
+      "extraAliases": [
+        "梅兰德特工",
+        "协会成员",
+        "特工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 棕礼帽遮眼长风衣持报与黑伞梅兰德基金会特工，10章复用"
+    },
+    "avg_npc_2047_1": {
+      "generic": true,
+      "archetypeTags": [
+        "梅兰德资深特工",
+        "鸭舌帽红棕风衣男",
+        "特工"
+      ],
+      "extraAliases": [
+        "特工",
+        "资深特工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 棕猎鹿帽遮眼酒红长风衣夹报纸的梅兰德男特工（未许之地）"
+    },
+    "avg_npc_205": {
+      "generic": true,
+      "archetypeTags": [
+        "多索雷斯参赛选手",
+        "墨镜空顶帽运动男",
+        "游客"
+      ],
+      "extraAliases": [
+        "参赛选手",
+        "醉汉"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 空顶帽绿墨镜黑运动背心短裤参赛选手，8章复用"
+    },
+    "avg_npc_2052_1": {
+      "name": "娜斯提",
+      "extraAliases": [
+        "幼小的女妖",
+        "幼年娜斯提"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：未许之地幼年娜斯提（11差分），银短发小角黑纱长裙女妖少女",
+      "url": "https://prts.wiki/w/%E5%A8%9C%E6%96%AF%E6%8F%90"
+    },
+    "avg_npc_207": {
+      "generic": true,
+      "archetypeTags": [
+        "多索雷斯警察",
+        "白制服墨镜安保",
+        "保镖"
+      ],
+      "extraAliases": [
+        "市长保镖",
+        "多索雷斯警察",
+        "安保人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 大檐帽墨镜全白警服多索雷斯警察/安保，13章复用"
+    },
+    "avg_npc_2072_1": {
+      "generic": true,
+      "archetypeTags": [
+        "米诺斯紫发女孩",
+        "桂冠白T恤牛角少女",
+        "村民"
+      ],
+      "extraAliases": [
+        "米诺斯女孩",
+        "米诺斯村民",
+        "醉酒的工匠"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 紫卷发牛角橄榄桂冠白短袖腰包米诺斯少女（雅赛努斯复仇记）"
+    },
+    "avg_npc_2074_1": {
+      "generic": true,
+      "archetypeTags": [
+        "米诺斯工匠",
+        "鹿角桂冠绿围裙少年",
+        "旅店老板"
+      ],
+      "extraAliases": [
+        "清醒的工匠",
+        "旅店老板",
+        "工匠"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 金短发鹿角橄榄枝桂冠绿围裙持工具米诺斯工匠，4章复用"
+    },
+    "avg_npc_2081_1": {
+      "generic": true,
+      "archetypeTags": [
+        "米诺斯男村民",
+        "牛角胡须蓝布袍游击员",
+        "俘虏"
+      ],
+      "extraAliases": [
+        "颓丧的男人",
+        "被俘的米诺斯人",
+        "游击队员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 牛角大胡子白汗衫斜披深蓝布袍米诺斯男性，4章复用"
+    },
+    "avg_npc_2104_1": {
+      "generic": true,
+      "archetypeTags": [
+        "熔火蜗",
+        "紫蓝结晶蜗牛异兽",
+        "生物"
+      ],
+      "extraAliases": [
+        "异兽熔火蜗",
+        "熔火蜗"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 背负紫晶燃蓝核的巨型结晶蜗牛异兽（SideStory·50），5章复用"
+    },
+    "avg_npc_2105_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国幽影狼兽",
+        "蓝眼黑雾妖狼",
+        "异兽"
+      ],
+      "extraAliases": [
+        "幽影狼",
+        "东国异兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.82] 周身冒蓝黑雾气单蓝光眼的妖化黑狼异兽（SideStory·50）"
+    },
+    "avg_npc_2106_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国武士队长",
+        "编笠蒙头紫甲弓手",
+        "武士"
+      ],
+      "extraAliases": [
+        "武士队长",
+        "领头武士",
+        "武士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 深编笠兽耳紫衣毛皮甲持弓箭东国武士队长，10章复用"
+    },
+    "avg_npc_2107_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国随从武士",
+        "编笠毛皮甲武士",
+        "弓手"
+      ],
+      "extraAliases": [
+        "随从武士",
+        "武士",
+        "受伤的武士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 草编面罩兽耳紫衣毛皮甲东国随从武士，11章复用"
+    },
+    "avg_npc_210_1": {
+      "name": "伊奥莱塔·罗素",
+      "extraAliases": [
+        "伊奥莱塔",
+        "银枪的天马",
+        "年长的骑士"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：卡西米尔元帅伊奥莱塔·罗素，金发黑金肩甲白披风年长女骑士",
+      "url": "https://prts.wiki/w/%E4%BC%8A%E5%A5%A5%E8%8E%B1%E5%A1%94%C2%B7%E7%BD%97%E7%B4%A0"
+    },
+    "avg_npc_2110_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国紫衣编笠武士",
+        "佩刀黑笠侍卫",
+        "武士"
+      ],
+      "extraAliases": [
+        "武士",
+        "侍卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 深黑编笠长耳紫色和风武士袍佩武士刀东国武士（SideStory·50）"
+    },
+    "avg_npc_2112_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国黑甲多足异兽",
+        "蓝光眼甲虫野兽",
+        "生物"
+      ],
+      "extraAliases": [
+        "野兽们",
+        "东国异兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 黑褐甲壳蓝光单眼六足异兽（SideStory·50）"
     },
     "avg_npc_211_1": {
       "name": "马克维茨",
@@ -66,12 +4070,3353 @@
       "confidence": "high",
       "url": "https://prts.wiki/w/剧情角色一览"
     },
-    "char_016_medic": {
+    "avg_npc_2129_1": {
+      "name": "岁",
+      "extraAliases": [
+        "望？",
+        "岁？"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：辞岁行角色岁（16差分），白黑长发巨龙尾米金古袍",
+      "url": "https://prts.wiki/w/%E5%B2%81"
+    },
+    "avg_npc_2133_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国黑甲长戟士兵",
+        "全甲步兵",
+        "士兵"
+      ],
+      "extraAliases": [
+        "受宠若惊的士兵",
+        "炎国士兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑金属鳞甲兽面头盔持长戟的炎国精锐士兵（辞岁行）"
+    },
+    "avg_npc_2134_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国覆面秉烛人",
+        "黑斗笠红衬披风刀客",
+        "司岁台"
+      ],
+      "extraAliases": [
+        "覆面的秉烛人",
+        "巡视的秉烛人",
+        "力竭的秉烛人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 铁斗笠黑面罩红衬黑长袍抱双刀炎国覆面秉烛人（辞岁行）"
+    },
+    "avg_npc_2135_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国黑甲幽影禁军",
+        "持戟黑雾士兵",
+        "禁军"
+      ],
+      "extraAliases": [
+        "禁军小教头"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 浑身缠绕黑雾泛绿光的重甲持戟炎国禁军战士（辞岁行）"
+    },
+    "avg_npc_2136_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国边疆守军",
+        "黑甲持盾士兵",
+        "炎国士兵"
+      ],
+      "extraAliases": [
+        "炎国士兵",
+        "边疆守军"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑马面重盔全甲持大盾炎国边疆守军士兵（辞岁行）"
+    },
+    "avg_npc_216": {
+      "generic": true,
+      "archetypeTags": [
+        "无胄盟成员",
+        "卡西米尔暗杀者",
+        "面罩黑披风弩手"
+      ],
+      "extraAliases": [
+        "无胄盟成员",
+        "第三小队队员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 全覆战术头盔黑披风重弩卡西米尔无胄盟杀手，18章复用"
+    },
+    "avg_npc_2162_1": {
+      "name": "瓦西里",
+      "extraAliases": [
+        "某位议员",
+        "匆忙的贵族"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：SideStory·51/17章角色瓦西里，金发熊耳黑红披风乌萨斯贵族",
+      "url": "https://prts.wiki/w/%E7%93%A6%E8%A5%BF%E9%87%8C"
+    },
+    "avg_npc_2166_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯暴徒",
+        "持球棒毛领夹克打手",
+        "十六勇士暴徒"
+      ],
+      "extraAliases": [
+        "十六勇士暴徒",
+        "被雇佣的打手",
+        "窃贼"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 毛帽毛领棕夹克手持棒球棍熊耳男性暴徒，7章复用"
+    },
+    "avg_npc_2167_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女暴徒",
+        "持球棒牛仔夹克长靴女",
+        "十六勇士暴徒"
+      ],
+      "extraAliases": [
+        "十六勇士暴徒",
+        "十六勇士守卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 褐卷发熊耳蓝白夹克热裤过膝靴扛球棒女性暴徒（SideStory·51）"
+    },
+    "avg_npc_2169_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯近侍官员",
+        "毛领黑红大衣贵族",
+        "年轻议员"
+      ],
+      "extraAliases": [
+        "年轻议员",
+        "恼怒的近侍",
+        "沉默的近侍"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑短发熊耳毛领黑红边长外套乌萨斯贵族近侍，6章复用"
+    },
+    "avg_npc_217": {
+      "generic": true,
+      "archetypeTags": [
+        "卡西米尔巡逻骑士",
+        "全盔白袍甲骑士",
+        "骑士"
+      ],
+      "extraAliases": [
+        "巡逻骑士",
+        "正经的骑士",
+        "搜查队成员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 银盔白罩袍重甲卡西米尔巡逻骑士，15章复用"
+    },
+    "avg_npc_2170_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯防暴警察",
+        "头盔盾牌警棍蓝大衣",
+        "警察"
+      ],
+      "extraAliases": [
+        "警察",
+        "乌萨斯警察"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 熊耳钢盔护目镜防暴盾与警棍乌萨斯防暴警察，9章复用"
+    },
+    "avg_npc_2171_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯贵族",
+        "白皮毛高帽大衣公爵",
+        "仲裁委员会"
+      ],
+      "extraAliases": [
+        "忧心的贵族",
+        "刻薄的贵族",
+        "特里波列夫公爵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 毛皮高帽白袍棕毛大披风胡须乌萨斯贵族，10章复用"
+    },
+    "avg_npc_2172_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女贵族",
+        "白毛冠红边礼服夫人",
+        "贵族"
+      ],
+      "extraAliases": [
+        "恍惚的女性",
+        "贵族",
+        "沉默的男孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 白俄式高冠熊耳红白银边毛皮大衣乌萨斯贵族女性，6章复用"
+    },
+    "avg_npc_2174_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯中年市民",
+        "络腮胡黑大衣熊耳男",
+        "市民"
+      ],
+      "extraAliases": [
+        "耶夫塞？",
+        "焦躁的市民",
+        "帕夫洛"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 灰棕胡须熊耳毛领黑大衣中年乌萨斯男市民，6章复用"
+    },
+    "avg_npc_2175_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女市民",
+        "红围巾黑大衣熊耳女",
+        "议员"
+      ],
+      "extraAliases": [
+        "激动的议员",
+        "平民女性",
+        "憔悴的工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕发盘辫熊耳红围巾黑大衣乌萨斯女性市民，7章复用"
+    },
+    "avg_npc_2176_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯贵族学生",
+        "白礼服大衣熊耳少年",
+        "青年贵族"
+      ],
+      "extraAliases": [
+        "叶列梅",
+        "谢尔戈",
+        "受伤的学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.84] 小白帽白西装毛领长外套熊耳乌萨斯学生，8章复用"
+    },
+    "avg_npc_2177_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯军校学生",
+        "红边灰制服熊耳少年",
+        "近卫军成员"
+      ],
+      "extraAliases": [
+        "法杰伊",
+        "逃窜的学生",
+        "近卫军成员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 小军帽红边深灰制服披黑外套熊耳乌萨斯少年（SideStory·51饰法杰伊与学生）"
+    },
+    "avg_npc_2178_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯眼镜学生",
+        "黑西装蓝领带熊耳",
+        "学生"
+      ],
+      "extraAliases": [
+        "铅笔头",
+        "轻蔑的学生",
+        "失望的学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 眼镜熊耳黑西装蓝领带乌萨斯男学生，10章复用"
+    },
+    "avg_npc_2179_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯学生",
+        "绿领带黑西装熊耳男",
+        "研讨会成员"
+      ],
+      "extraAliases": [
+        "研讨会成员",
+        "列昂尼德",
+        "勇敢的学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 棕短发熊耳黑西装绿领带抱书乌萨斯男学生，4章复用"
+    },
+    "avg_npc_2181_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯军校女学生",
+        "红领结灰制服熊耳女",
+        "学生"
+      ],
+      "extraAliases": [
+        "瓦尔瓦拉",
+        "焦虑的学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.83] 棕长发熊耳小军帽红领结灰黑校服少女（SideStory·51饰瓦尔瓦拉等）"
+    },
+    "avg_npc_2182_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女学生",
+        "眼镜蓝结校服熊耳女",
+        "学生"
+      ],
+      "extraAliases": [
+        "忧愁的学生",
+        "神色坚定的女生",
+        "刻薄的学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 圆眼镜双麻花熊耳蓝领结黑白围裙校服女学生，9章复用"
+    },
+    "avg_npc_2187_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯学生",
+        "绿领带黑西装遮眼男",
+        "研讨会成员"
+      ],
+      "extraAliases": [
+        "研讨会成员",
+        "瑙姆",
+        "贵族学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 褐发熊耳遮眼黑西装绿领带抱书乌萨斯学生，4章复用"
+    },
+    "avg_npc_219": {
+      "generic": true,
+      "archetypeTags": [
+        "卡西米尔重甲骑士",
+        "红白罩袍羽盔骑士",
+        "竞技骑士"
+      ],
+      "extraAliases": [
+        "剃刀骑士",
+        "穿铠甲的骑士",
+        "卡西米尔骑士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 红羽全覆银盔红白纹章重甲卡西米尔骑士，8章复用"
+    },
+    "avg_npc_221": {
+      "generic": true,
+      "archetypeTags": [
+        "感染者骑士",
+        "白羽盔重甲骑士",
+        "卡西米尔骑士"
+      ],
+      "extraAliases": [
+        "感染者骑士",
+        "感染者工程师骑士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 羽饰全覆铁盔白布罩袍重甲卡西米尔感染者骑士，11章复用"
+    },
+    "avg_npc_222": {
+      "generic": true,
+      "archetypeTags": [
+        "商务男性",
+        "西装手提箱职员",
+        "企业代表"
+      ],
+      "extraAliases": [
+        "企业员工",
+        "企业代表",
+        "哈姆"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 领带西装提公文包棕发兽耳职场男性，43章复用"
+    },
+    "avg_npc_2223_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯防毒面具卫兵",
+        "毛皮帽黑大衣警卫",
+        "士兵"
+      ],
+      "extraAliases": [
+        "认真的卫兵",
+        "警卫",
+        "谨慎的卫兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 毛皮棉帽防毒面具黑红大衣乌萨斯卫兵（第十七章）"
+    },
+    "avg_npc_2225_1": {
+      "name": "伊凡·图林",
+      "extraAliases": [
+        "图林",
+        "沉稳的青年"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：第十七章角色伊凡·图林，蓝灰工装持镐乌萨斯青年",
+      "url": "https://prts.wiki/w/%E4%BC%8A%E5%87%A1%C2%B7%E5%9B%BE%E6%9E%97"
+    },
+    "avg_npc_2226_1": {
+      "generic": true,
+      "archetypeTags": [
+        "重伤绷带病人",
+        "染血裹脸帽衫男子",
+        "感染者"
+      ],
+      "extraAliases": [
+        "奇怪的人",
+        "奇怪的病人",
+        "虚弱的居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 满身血污绷带缠半脸破衣帽憔悴男性病人，3章复用"
+    },
+    "avg_npc_2227_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯男工人",
+        "蓝背心搭毛巾壮汉",
+        "居民"
+      ],
+      "extraAliases": [
+        "父亲",
+        "热情的居民",
+        "工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 鸭舌帽蓝背心搭毛巾肌肉男工人，6章复用"
+    },
+    "avg_npc_2228_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女工人",
+        "头巾蓝背心女工",
+        "居民"
+      ],
+      "extraAliases": [
+        "关切的居民",
+        "母亲",
+        "友善的工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 头巾熊耳蓝背心工装裤健壮女性工人，5章复用"
+    },
+    "avg_npc_223": {
+      "generic": true,
+      "archetypeTags": [
+        "企业员工",
+        "眼镜白领",
+        "职场男性"
+      ],
+      "extraAliases": [
+        "企业员工",
+        "工作人员",
+        "分公司经理"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 眼镜西装抱文件夹菲林男性职员，53章复用"
+    },
+    "avg_npc_2232_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯年轻女兵",
+        "毛皮军帽黑大衣士兵",
+        "卫兵"
+      ],
+      "extraAliases": [
+        "惊讶的军人",
+        "沉稳的士兵",
+        "卫兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 双头鹰毛皮军帽棕辫黑长军大衣乌萨斯女性军人，5章复用"
+    },
+    "avg_npc_2233_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯男孩",
+        "毛皮雷锋帽蓝棉袄童",
+        "孩童"
+      ],
+      "extraAliases": [
+        "乌萨斯男孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 毛皮棉帽围巾深蓝厚棉大衣背书包乌萨斯小男孩（st_17）"
+    },
+    "avg_npc_2238_1": {
+      "generic": true,
+      "archetypeTags": [
+        "青绿发光异兽",
+        "背负烟囱奇怪生物",
+        "生物"
+      ],
+      "extraAliases": [
+        "奇怪的生物"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 通体荧光青绿、背生金属烟囱状结构的奇异四足生物（第十七章）"
+    },
+    "avg_npc_2248_1": {
+      "name": "温和的议员",
+      "extraAliases": [
+        "温和的青年"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 第十七章·残垣出场角色（11差分），黑长发熊耳白围巾黑红边长外套青年男性"
+    },
+    "avg_npc_2252_1": {
+      "name": "凯尔希",
+      "extraAliases": [
+        "凯尔希？",
+        "Q版凯尔希"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 愚人节活动act7fun专用二头身Q版简笔凯尔希立绘"
+    },
+    "avg_npc_2257_1": {
+      "generic": true,
+      "archetypeTags": [
+        "白发鹿角精灵少女",
+        "雪白轻纱幻影女性",
+        "神秘存在"
+      ],
+      "extraAliases": [
+        "白鹿少女",
+        "神秘身影"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.70] 纯白长发白鹿角蓝蝴蝶结白纱裙虚幻少女（第十七章，无直接说话人）"
+    },
+    "avg_npc_2258_1": {
+      "generic": true,
+      "archetypeTags": [
+        "黑影禽鸟",
+        "鸡形家禽",
+        "动物"
+      ],
+      "extraAliases": [
+        "疲惫的鸟类",
+        "聒噪的鸟类"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黑色剪影母鸡造型鸟类动物立绘（第十七章）"
+    },
+    "avg_npc_2259_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯感染者流民",
+        "灰外套颈部结晶青年",
+        "流民"
+      ],
+      "extraAliases": [
+        "惊讶的流民",
+        "流民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 棕发遮眼兽耳颈部泛橙源石结晶的灰衣流民青年（第十七章）"
+    },
+    "avg_npc_2260_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯青年流民",
+        "青黄外套破衣青年",
+        "巴尔斯"
+      ],
+      "extraAliases": [
+        "巴尔斯",
+        "友善的流民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 黑短发蓝灰旧夹克内搭白衫带尾青年（第十七章饰巴尔斯/流民）"
+    },
+    "avg_npc_2272_1": {
+      "generic": true,
+      "archetypeTags": [
+        "阿戈尔男岛民",
+        "蓝发潜水服持棍男",
+        "潜水员"
+      ],
+      "extraAliases": [
+        "愤怒的岛民",
+        "岛民",
+        "急躁的岛民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 蓝灰短发尖耳蓝白潜水服手持潜盔与铁棍男岛民，10章复用"
+    },
+    "avg_npc_2273_1": {
+      "generic": true,
+      "archetypeTags": [
+        "阿戈尔女潜水员",
+        "潜水服提头盔岛民",
+        "渔民"
+      ],
+      "extraAliases": [
+        "急躁的岛民",
+        "慌张的岛民",
+        "紧张的潜水员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 褐短发尖耳蓝白潜水服手提潜盔女性岛民，9章复用"
+    },
+    "avg_npc_2274_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚船工",
+        "白兜帽宽檐帽渔夫",
+        "小贩"
+      ],
+      "extraAliases": [
+        "萨尔瓦多",
+        "叫卖的小贩",
+        "制帆匠",
+        "船工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 蓝发白雨帽披肩黄手套斜挎包伊比利亚沿海男居民，9章复用"
+    },
+    "avg_npc_2275_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚女船工",
+        "蓝礼帽灰围裙船员",
+        "守塔人"
+      ],
+      "extraAliases": [
+        "洒脱的船工",
+        "守塔人",
+        "干练的船工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 红褐短发宽檐蓝帽工作围裙持扳手女性船工（SideStory·52）"
+    },
+    "avg_npc_2276_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚惩戒军",
+        "紫黑铠甲长戟兵",
+        "审判庭士兵"
+      ],
+      "extraAliases": [
+        "惩戒军新兵",
+        "惩戒军士兵",
+        "惩戒军士官"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 宽檐盔紫黑重甲持长戟伊比利亚惩戒军士兵，12章复用"
+    },
+    "avg_npc_2278_1": {
+      "generic": true,
+      "archetypeTags": [
+        "旧式重潜潜水员",
+        "黄铜头盔提灯潜水服",
+        "潜水员"
+      ],
+      "extraAliases": [
+        "紧张的潜水员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 厚重复古黄铜网格潜水头盔手提油灯的深海潜水员（SideStory·52）"
+    },
+    "avg_npc_2321_1": {
+      "name": "米格鲁",
+      "extraAliases": [
+        "米格鲁（敬畏）",
+        "精英米格鲁",
+        "Beagle"
+      ],
+      "archetypeTags": [],
+      "note": "成年/精英干员形态；act21mini 其余说话人为同屏共现干扰，非多角色共享基座。",
+      "source": "manual-visual-review",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/米格鲁"
+    },
+    "avg_npc_2322_1": {
+      "generic": true,
+      "archetypeTags": [
+        "玻利瓦尔女游击队员",
+        "迷彩马甲绿帽女兵",
+        "士兵"
+      ],
+      "extraAliases": [
+        "真正玻利瓦尔人士兵",
+        "中尉",
+        "游击队员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑短发军帽战术背心玻利瓦尔女性游击士兵，5章复用"
+    },
+    "avg_npc_2323_1": {
+      "generic": true,
+      "archetypeTags": [
+        "玻利瓦尔游击队员",
+        "军绿衬衫疤面男兵",
+        "士兵"
+      ],
+      "extraAliases": [
+        "曼努埃尔",
+        "烦躁的士兵",
+        "玻利瓦尔游击队员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 黑短发脸颊疤痕军绿长袖玻利瓦尔士兵，5章复用"
+    },
+    "avg_npc_2324_1": {
+      "generic": true,
+      "archetypeTags": [
+        "玻利瓦尔种植园工人",
+        "红衬衫背带裤持铲男",
+        "工人"
+      ],
+      "extraAliases": [
+        "眼神迷离的病人",
+        "种植园工人",
+        "胡安"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 棕发狐耳红衬衫背带裤拄铁锹玻利瓦尔工人，4章复用"
+    },
+    "avg_npc_2326_1": {
+      "generic": true,
+      "archetypeTags": [
+        "军用战术猎犬",
+        "护目镜天线军犬",
+        "动物"
+      ],
+      "extraAliases": [
+        "战术军犬",
+        "猎犬"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 戴战术护目镜背负通讯天线的棕黑军用猎犬（故事集·21）"
+    },
+    "avg_npc_234": {
+      "generic": true,
+      "archetypeTags": [
+        "黑金面具密探",
+        "暗绿披风特务",
+        "深池谍报"
+      ],
+      "extraAliases": [
+        "强盗",
+        "纵火家",
+        "会计",
+        "监察官"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 黑金假面深绿金边长披风神秘特务/谍报人员，4章复用"
+    },
+    "avg_npc_2348_1": {
+      "generic": true,
+      "archetypeTags": [
+        "有袋鼷兽",
+        "金毛呆毛白蜜袋鼯",
+        "动物"
+      ],
+      "extraAliases": [
+        "陌生的有袋鼷兽",
+        "有袋鼷兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 头顶金毛呆毛挥爪的白毛有袋鼷兽（直到大地变成一颗酸橙）"
+    },
+    "avg_npc_2349_1": {
+      "generic": true,
+      "archetypeTags": [
+        "有袋鼷兽",
+        "抱胡萝卜白灰小兽",
+        "动物"
+      ],
+      "extraAliases": [
+        "一撮毛",
+        "有袋鼷兽集群"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 怀抱胡萝卜的白灰毛色大眼可爱有袋鼷兽（直到大地变成一颗酸橙）"
+    },
+    "avg_npc_2351_1": {
+      "generic": true,
+      "archetypeTags": [
+        "矿业勘探老人",
+        "矿灯宽帽叼烟斗看图",
+        "矿工"
+      ],
+      "extraAliases": [
+        "老矿工",
+        "勘探员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.84] 宽檐帽挂矿灯叼烟斗手拿图纸扛矿镐老年男性（频次0）"
+    },
+    "avg_npc_2354_1": {
+      "generic": true,
+      "archetypeTags": [
+        "雷姆必拓强壮矿工",
+        "蓝黑工装持器械男",
+        "矿工"
+      ],
+      "extraAliases": [
+        "强壮的矿工",
+        "愉快的矿工",
+        "健硕的矿工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 蓝黑连体工装遮眼络腮胡魁梧男性矿工，5章复用"
+    },
+    "avg_npc_2355_1": {
+      "generic": true,
+      "archetypeTags": [
+        "青年男村民",
+        "眯眼蓝花衬衫平民",
+        "路人"
+      ],
+      "extraAliases": [
+        "好事的村民",
+        "竞争对手",
+        "巴尼特"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 棕短发眯眼笑牛仔衬衫长裤青年平民，7章复用"
+    },
+    "avg_npc_2356_1": {
+      "generic": true,
+      "archetypeTags": [
+        "雷姆必拓女村民",
+        "闭眼长发蓝裙女性",
+        "邻居"
+      ],
+      "extraAliases": [
+        "起早的邻居",
+        "好事的村民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 棕长发发带闭眼微笑蓝长裙女性村民，4章复用"
+    },
+    "avg_npc_2357_1": {
+      "nonCharacter": true,
+      "assetKind": "item_or_prop",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 粉色球核配四片白色羽翼的微型机械蜻蜓装置（小飞虫）"
+    },
+    "avg_npc_2358_1": {
+      "generic": true,
+      "archetypeTags": [
+        "女矿工维修员",
+        "黄矿灯帽蓝工装兔耳",
+        "维修员"
+      ],
+      "extraAliases": [
+        "太阳谷维修员",
+        "不满的矿工",
+        "塔妮"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黄矿灯帽竖兔耳蓝连体工装持重型工具女维修员，5章复用"
+    },
+    "avg_npc_236": {
+      "name": "爱布拉娜",
+      "extraAliases": [
+        "深池领袖黑影",
+        "紫色火焰黑影"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 第九至十一章间幕登场的双龙角紫焰黑影剪影（爱布拉娜未露面形态）"
+    },
+    "avg_npc_2361_1": {
+      "generic": true,
+      "archetypeTags": [
+        "卡特斯儿童",
+        "短发蓝白背带裤兔耳",
+        "孩童"
+      ],
+      "extraAliases": [
+        "卡特斯孩童",
+        "兔耳小孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.74] 灰棕短发长兔耳蓝白衬衫背带短裤孩童（4差分，频次0）"
+    },
+    "avg_npc_237": {
+      "name": "杰西卡",
+      "extraAliases": [
+        "黑钢杰西卡"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黑钢国际黑发猫耳耳麦战术裙持长枪杰西卡（第十章/st_09剧情立绘）"
+    },
+    "avg_npc_2383_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰眼镜男青年",
+        "白围巾绿黑衣萨科塔",
+        "学生"
+      ],
+      "extraAliases": [
+        "拉特兰男青年",
+        "眼镜萨科塔"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 光环羽翼黑发眼镜白围巾绿衫挎包萨科塔男青年（频次0）"
+    },
+    "avg_npc_2384_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰女青年",
+        "绿裙棕外套挎包少女",
+        "学生"
+      ],
+      "extraAliases": [
+        "拉特兰女青年",
+        "女学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.76] 棕双辫绿领巾绿裙褐风衣挎书包年轻女性（频次0）"
+    },
+    "avg_npc_2385_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰金发青年",
+        "蓝领巾黑外套提公文包",
+        "职员"
+      ],
+      "extraAliases": [
+        "拉特兰金发青年",
+        "职员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.76] 浅金卷发蓝领巾黑长外套提公文包黎博利男青年（频次0）"
+    },
+    "avg_npc_2386_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰短发女青年",
+        "金发白裙黑外套萨科塔",
+        "市民"
+      ],
+      "extraAliases": [
+        "拉特兰女青年",
+        "萨科塔女性"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 光环羽翼金齐耳短发蓝领巾黑外套白裙萨科塔女性（频次0）"
+    },
+    "avg_npc_240": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚男孩",
+        "报童帽孩童",
+        "少年"
+      ],
+      "extraAliases": [
+        "顽皮的孩子",
+        "瘦弱的孩子",
+        "狡猾的男孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 报童帽短裤创可贴猫耳维多利亚男孩，39章复用"
+    },
+    "avg_npc_241": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚士兵",
+        "墨绿军装警备队",
+        "巡逻士兵"
+      ],
+      "extraAliases": [
+        "维多利亚士兵",
+        "警备队长",
+        "巡逻队队长"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 墨绿军大衣遮眼菲林维多利亚基层士兵，41章复用"
+    },
+    "avg_npc_242": {
       "extraAliases": [],
       "archetypeTags": [
-        "Medic",
+        "塔拉流民",
+        "天灾信使"
+      ],
+      "generic": true,
+      "source": "script-observed-archetype",
+      "confidence": "medium"
+    },
+    "avg_npc_243": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚女市民",
+        "女仆",
+        "披肩长裙女性"
+      ],
+      "extraAliases": [
+        "悲伤的女性",
+        "女仆",
+        "贵族妹妹"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 小礼帽褐披肩白长裙无面维多利亚女性市民，36章复用"
+    },
+    "avg_npc_246": {
+      "generic": true,
+      "archetypeTags": [
+        "黑金面具密探",
+        "暗绿披风官僚",
+        "谍报人员"
+      ],
+      "extraAliases": [
+        "官僚",
+        "雄辩家",
+        "强盗"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 黑金假面深绿金线披风神秘谍报人员，6章复用"
+    },
+    "avg_npc_247": {
+      "generic": true,
+      "archetypeTags": [
+        "黑金面具密探",
+        "暗绿披风歌唱家",
+        "深池谍报"
+      ],
+      "extraAliases": [
+        "歌唱家",
+        "纵火家",
+        "毒药学者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.87] 黑金假面深绿金线披风男性特务/谍报人员，4章复用"
+    },
+    "avg_npc_248": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚基层士兵",
+        "墨绿军装无面男兵",
+        "参谋"
+      ],
+      "extraAliases": [
+        "维多利亚士兵",
+        "副官希尔",
+        "参谋"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 褐短发猫耳无面墨绿军大衣维多利亚基层士兵，23章复用"
+    },
+    "avg_npc_249_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛女术师干员",
+        "护目镜白夹克持杖",
+        "干员"
+      ],
+      "extraAliases": [
+        "罗德岛女干员",
+        "术师干员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 双角帽护目镜口罩白黑夹克持法杖罗德岛女术师干员（频次0）"
+    },
+    "avg_npc_264": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格老修士",
+        "灰袍扛扫帚白须熊耳",
+        "修士"
+      ],
+      "extraAliases": [
+        "扫地修士",
+        "年迈修士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 络腮胡熊耳灰兜帽长袍挂念珠扛大扫帚谢拉格老修士（频次0）"
+    },
+    "avg_npc_268": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格修士",
+        "褐破袍兜帽老者",
+        "蔓珠院使者"
+      ],
+      "extraAliases": [
+        "年迈的修士",
+        "蔓珠院使者",
+        "修士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 缝补褐兜帽长袍挂念珠谢拉格年迈修士，15章复用"
+    },
+    "avg_npc_270_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格男管家",
+        "蓝外套大胡子贵族",
+        "管家"
+      ],
+      "extraAliases": [
+        "布朗陶管家",
+        "布朗陶家贵族",
+        "谢拉格人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 棕长发络腮胡蓝外套白绣衫谢拉格中年男性，4章复用"
+    },
+    "avg_npc_271_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格男贵族",
+        "黑礼服手杖青年",
+        "侍从"
+      ],
+      "extraAliases": [
+        "王局长",
+        "负责接待的侍从",
+        "学者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.87] 黑发猫耳红耳饰黑燕尾礼服拄手杖青年贵族/侍从，5章复用"
+    },
+    "avg_npc_272_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格男贵族",
+        "米白大衣络腮胡",
+        "老师"
+      ],
+      "extraAliases": [
+        "老师",
+        "年迈贵族",
+        "谢拉格贵族"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 棕发麻花辫络腮胡米白长外套谢拉格贵族男性，7章复用"
+    },
+    "avg_npc_273_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格女贵族",
+        "红花头饰蓝披肩女性",
+        "女贵族"
+      ],
+      "extraAliases": [
+        "芙蕾雅",
+        "多嘴的女贵族",
+        "美丽的女性"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黑羽扇头饰戴红花蓝披肩黑裙猫耳谢拉格女性，5章复用"
+    },
+    "avg_npc_275": {
+      "generic": true,
+      "archetypeTags": [
+        "山雪鬼",
+        "谢拉格蓝眼面罩战士",
+        "重甲持斧"
+      ],
+      "extraAliases": [
+        "山雪鬼",
+        "谢拉格精锐"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 蓝光独眼面罩毛领黑甲持战斧谢拉格山雪鬼，12章复用"
+    },
+    "avg_npc_276_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格女乘务员",
+        "白蕾丝头巾黑裙女",
+        "列车员"
+      ],
+      "extraAliases": [
+        "列车员",
+        "车站乘务员",
+        "谢拉格人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白头巾猫耳灰披肩黑长裙谢拉格女性乘务员，6章复用"
+    },
+    "avg_npc_277_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格青年男性",
+        "礼帽黑长袍市民",
+        "职员"
+      ],
+      "extraAliases": [
+        "谢拉格平民",
+        "车站职员",
+        "谢拉格青年"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑礼帽猫耳白衣黑大衣毛靴谢拉格青年男性，22章复用"
+    },
+    "avg_npc_278_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格男商人",
+        "礼帽络腮胡大衣",
+        "牧民"
+      ],
+      "extraAliases": [
+        "谢拉格商人",
+        "悠闲的老乡",
+        "特产商人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑礼帽络腮胡长风衣毛边靴谢拉格中年男性，21章复用"
+    },
+    "avg_npc_279_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格老人",
+        "白须大衣老牧民",
+        "店主"
+      ],
+      "extraAliases": [
+        "谢拉格老人",
+        "朝拜的老者",
+        "老牧民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 白发白胡须棉帽褐大衣猫耳谢拉格老年男性，16章复用"
+    },
+    "avg_npc_280_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格女平民",
+        "草帽黑白裙女性",
+        "职员"
+      ],
+      "extraAliases": [
+        "谢拉格平民",
+        "邻居",
+        "职员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 编织草帽猫耳白袖黑长裙谢拉格女性平民，13章复用"
+    },
+    "avg_npc_281_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格已婚女性",
+        "草帽毛披肩黑裙母亲",
+        "女平民"
+      ],
+      "extraAliases": [
+        "急躁的母亲",
+        "好奇的女性"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 花饰草帽熊耳毛边披肩黑长裙谢拉格女性，3章复用"
+    },
+    "avg_npc_282_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格女佣人",
+        "双角黑白裙女村民",
+        "职员"
+      ],
+      "extraAliases": [
+        "女性村民",
+        "好奇的职员",
+        "希瓦艾什家佣人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕发双直长角白衫黑长裙谢拉格女性平民/佣人，5章复用"
+    },
+    "avg_npc_283_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格战士",
+        "毛领黑大衣持斧",
+        "蒙面守卫"
+      ],
+      "extraAliases": [
+        "谢拉格战士",
+        "谢拉格守卫",
+        "护卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 毛领黑双排扣大衣蒙面持战斧谢拉格战士，20章复用"
+    },
+    "avg_npc_284_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格守卫",
+        "毛领黑大衣蒙面持斧",
+        "武装领民"
+      ],
+      "extraAliases": [
+        "武装的领民",
+        "谢拉格守卫",
+        "谢拉格战士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 短发毛领黑双排扣大衣蒙面持斧谢拉格战士，16章复用"
+    },
+    "avg_npc_285_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格家族护卫",
+        "毛披肩蒙面持剑战士",
+        "守卫"
+      ],
+      "extraAliases": [
+        "佩尔罗契家护卫",
+        "希瓦艾什家侍卫",
+        "谢拉格守卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 毛领白羽披肩蒙面黑大衣持剑谢拉格家族护卫，5章复用"
+    },
+    "avg_npc_286_1": {
+      "generic": true,
+      "archetypeTags": [
+        "谢拉格熊耳护卫",
+        "白毛披肩蒙面剑士",
+        "家族守卫"
+      ],
+      "extraAliases": [
+        "乌萨斯族人",
+        "布朗陶家护卫",
+        "谢拉格守卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 熊耳黑发白毛披肩蒙面黑大衣持剑谢拉格护卫，7章复用"
+    },
+    "avg_npc_296_1": {
+      "name": "杜遥夜",
+      "extraAliases": [
+        "杜小姐"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki+script_solo_focus",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/泰拉大典:角色/其他"
+    },
+    "avg_npc_298_1": {
+      "name": "宁辞秋",
+      "extraAliases": [
+        "宁小姐",
+        "宁侍郎"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki+script_solo_focus",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/剧情角色一览"
+    },
+    "avg_npc_303_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国男青年",
+        "红边黑衫平民",
+        "小贩"
+      ],
+      "extraAliases": [
+        "酒家掌柜",
+        "年轻的农夫",
+        "小贩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黑发双角遮眼黑红中式短袖炎国青年，20章复用"
+    },
+    "avg_npc_304_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国少女",
+        "短发白衫遮眼平民",
+        "服务员"
+      ],
+      "extraAliases": [
+        "打伞的少女",
+        "大排档服务员",
+        "阿尹"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 黑短发小角遮眼白开衫蓝裙炎国年轻女性，11章复用"
+    },
+    "avg_npc_305_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国街头青年",
+        "墨镜挑染混混",
+        "路人男性"
+      ],
+      "extraAliases": [
+        "街头青年",
+        "街头混混",
+        "奇怪的男人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 金红挑染墨镜披黑衣拎酒瓶炎国街头混混，18章复用"
+    },
+    "avg_npc_306_1": {
+      "generic": true,
+      "archetypeTags": [
+        "器伥",
+        "炎国异兽",
+        "岁兽造物"
+      ],
+      "extraAliases": [
+        "器伥",
+        "奇妙的物件",
+        "瓶状的生物",
+        "墨魉"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 背负铜器燃焰的狮形炎国精怪生物，13章复用"
+    },
+    "avg_npc_329_1": {
+      "generic": true,
+      "archetypeTags": [
+        "蓝连体工装男",
+        "维修工人",
+        "普通市民"
+      ],
+      "extraAliases": [
+        "戈登",
+        "企鹅物流员工",
+        "市民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 深蓝连体工装遮眼菲林男性维修工/市民，8章复用"
+    },
+    "avg_npc_330_1": {
+      "generic": true,
+      "archetypeTags": [
+        "整合运动基层战士",
+        "白兜帽圆面具士兵",
+        "战士"
+      ],
+      "extraAliases": [
+        "整合运动战士",
+        "加勒斯"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 经典白兜帽双孔圆面具黑战术背心整合运动士兵"
+    },
+    "avg_npc_333_1": {
+      "generic": true,
+      "archetypeTags": [
+        "受伤的整合运动战士",
+        "白兜帽持刀感染者",
+        "战士"
+      ],
+      "extraAliases": [
+        "受伤的感染者",
+        "艾尔瓦"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 白兜帽黑面具持长刀整合运动感染者战士，2章复用"
+    },
+    "avg_npc_356_1": {
+      "name": "伊万杰利斯塔十一世",
+      "extraAliases": [
+        "教宗",
+        "拉特兰教宗"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：拉特兰教宗伊万杰利斯塔十一世，白红金边教宗袍持权杖",
+      "url": "https://prts.wiki/w/%E4%BC%8A%E4%B8%87%E6%9D%B0%E5%88%A9%E6%96%AF%E5%A1%94%E5%8D%81%E4%B8%80%E4%B8%96"
+    },
+    "avg_npc_358_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰教宗骑士",
+        "白红重甲持重铳",
+        "铳骑"
+      ],
+      "extraAliases": [
+        "教宗骑士",
+        "铳骑",
+        "帕特里奇昂"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 光环白银红袍重甲手持重型长铳拉特兰教宗骑士，16章复用"
+    },
+    "avg_npc_360_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰万国信使",
+        "黑金符文兜帽祭司袍",
+        "信使"
+      ],
+      "extraAliases": [
+        "万国信使",
+        "奥伦"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 光环羽翼黑金符文兜帽长袍拉特兰万国信使，3章复用"
+    },
+    "avg_npc_362_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰兜帽青年",
+        "黑蓝风衣信使",
+        "小贩"
+      ],
+      "extraAliases": [
+        "安静的小贩",
+        "愉快的小贩",
+        "寻路者信使"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 浅金发黑蓝兜帽长外套拉特兰青年信使/小贩，6章复用"
+    },
+    "avg_npc_363_1": {
+      "name": "罗塞菈",
+      "extraAliases": [
+        "萨卡兹",
+        "萨卡兹女性",
+        "助产士"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 吾导先路塞茜莉亚生母罗塞菈（粉褐发黑披风萨卡兹女性，后少量复用于密录）"
+    },
+    "avg_npc_364_1": {
+      "generic": true,
+      "archetypeTags": [
+        "兜帽萨卡兹女性",
+        "黑披风蒙头女子",
+        "小贩"
+      ],
+      "extraAliases": [
+        "戴兜帽的人",
+        "小贩",
+        "罗塞菈"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 黑兜帽长斗篷粉褐发萨卡兹女性（吾导先路/众生行记多角复用）"
+    },
+    "avg_npc_365_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰男青年",
+        "棕马甲领巾市民",
+        "护工"
+      ],
+      "extraAliases": [
+        "紧张的青年",
+        "送奶工",
+        "医院护工"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕发黄领巾棕马甲黎博利青年男性，14章复用"
+    },
+    "avg_npc_366_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰男市民",
+        "红裤背心萨科塔",
+        "执行者"
+      ],
+      "extraAliases": [
+        "拉特兰人",
+        "见习执行者",
+        "特勤队成员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 光环羽翼蓝马甲红长裤背铳拉特兰青年男性，18章复用"
+    },
+    "avg_npc_367_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰女市民",
+        "白衫褐裙黎博利",
+        "护工"
+      ],
+      "extraAliases": [
+        "拉特兰市民",
+        "医院护工",
+        "店主"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕长发羽饰白衬衫棕围裙拉特兰女性市民，12章复用"
+    },
+    "avg_npc_368_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰女职员",
+        "红长裙萨科塔",
+        "公证所执行者"
+      ],
+      "extraAliases": [
+        "稳重的女性",
+        "公证所执行者",
+        "公证所职员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 光环羽翼白衬衫暗红围裙长裙持铳拉特兰女性，16章复用"
+    },
+    "avg_npc_369_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰修女",
+        "黑长袍萨科塔",
+        "修士"
+      ],
+      "extraAliases": [
+        "虚弱的修女",
+        "沉默的修士",
+        "虔诚的修士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 光环银白发遮眼黑白长袍萨科塔修女/修士，13章复用"
+    },
+    "avg_npc_370_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰修女",
+        "深蓝短发黑袍修女",
+        "修士"
+      ],
+      "extraAliases": [
+        "紧张的修女",
+        "冷静的修士",
+        "严肃的修士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 深蓝齐耳短发遮眼黑白修女袍女性修士，11章复用"
+    },
+    "avg_npc_371_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰戍卫队成员",
+        "羽饰礼帽灰褐军装",
+        "特勤队"
+      ],
+      "extraAliases": [
+        "拉特兰特勤队成员",
+        "戍卫队成员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 插羽军帽灰褐长礼服军装拉特兰戍卫队/特勤成员，8章复用"
+    },
+    "avg_npc_373_1": {
+      "generic": true,
+      "archetypeTags": [
+        "拉特兰祭司",
+        "褐金符文兜帽长袍",
+        "教士"
+      ],
+      "extraAliases": [
+        "拉特兰教士",
+        "祭司"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 光环羽翼深褐金符文兜帽长袍拉特兰教士（吾导先路）"
+    },
+    "avg_npc_399_1": {
+      "generic": true,
+      "archetypeTags": [
+        "战术护目镜雇佣兵",
+        "检验官",
+        "特别行动队"
+      ],
+      "extraAliases": [
+        "检验官",
+        "特别行动队队长",
+        "雇佣兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 鸭舌帽战术护目镜灰白战服通用雇佣兵/特工，34章复用"
+    },
+    "avg_npc_406_1": {
+      "generic": true,
+      "archetypeTags": [
+        "深池士兵",
+        "面罩斗篷战士",
+        "塔拉叛军"
+      ],
+      "extraAliases": [
+        "深池士兵",
+        "深池战士"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 暗金边灰黑斗篷黑面罩深池士兵，12章复用"
+    },
+    "avg_npc_408_1": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚军官",
+        "军帽墨绿制服",
+        "士兵"
+      ],
+      "extraAliases": [
+        "维多利亚军官",
+        "高级军官",
+        "油滑的士兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 大檐帽遮眼墨绿军装维多利亚军官，39章复用"
+    },
+    "avg_npc_409_1": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚女军官",
+        "金发军帽墨绿军装",
+        "军官"
+      ],
+      "extraAliases": [
+        "高级军官",
+        "维多利亚军官",
+        "悠闲的市民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 大檐帽金长发遮眼墨绿军装维多利亚女性军官，8章复用"
+    },
+    "avg_npc_413_1": {
+      "name": "罗本",
+      "extraAliases": [
+        "伦蒂尼姆市民？"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.76] 仅出场于第十章·破碎日冕，黑帽披风带伤疤的维多利亚男角色罗本"
+    },
+    "avg_npc_414_1": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚老兵",
+        "墨绿军帽灰发士兵",
+        "士兵"
+      ],
+      "extraAliases": [
+        "阴沉的士兵",
+        "维多利亚士兵",
+        "虚弱的士兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 大檐帽灰发胡茬墨绿军装维多利亚士兵，16章复用"
+    },
+    "avg_npc_416_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伦蒂尼姆男市民",
+        "背带裤贝雷帽",
+        "维多利亚平民"
+      ],
+      "extraAliases": [
+        "伦蒂尼姆市民",
+        "紧张的男性",
+        "实习摄影师"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 贝雷帽白衬衫背带裤遮眼猫耳维多利亚市民，36章复用"
+    },
+    "avg_npc_417_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伦蒂尼姆男青年",
+        "背带裤市民",
+        "理发师"
+      ],
+      "extraAliases": [
+        "加利",
+        "食堂管理员",
+        "伦蒂尼姆市民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 浅棕卷发遮眼贝雷帽白衬衫背带裤菲林青年，19章复用"
+    },
+    "avg_npc_418_1": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚女市民",
+        "天灾信使",
+        "金发长裙女性"
+      ],
+      "extraAliases": [
+        "天灾信使",
+        "慌乱的女性",
+        "贝琳"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 金发遮眼猫耳束腰长裙维多利亚女性，33章复用"
+    },
+    "avg_npc_419_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹战士",
+        "王庭军士兵",
+        "白兜帽重甲"
+      ],
+      "extraAliases": [
+        "萨卡兹战士",
+        "王庭军尉官",
+        "王庭军士兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 白兜帽银白重甲无面萨卡兹王庭军战士，52章复用"
+    },
+    "avg_npc_420_1": {
+      "name": "孽茨雷",
+      "extraAliases": [
+        "食腐者之王",
+        "样貌奇特的老者"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：食腐者之王孽茨雷，垂帘铁面银肩甲黑袍持骨杖",
+      "url": "https://prts.wiki/w/%E5%AD%BD%E8%8C%A8%E9%9B%B7"
+    },
+    "avg_npc_421_1": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚感染者",
+        "礼帽绿马甲无面男",
+        "塔拉密探"
+      ],
+      "extraAliases": [
+        "冷漠的感染者",
+        "塔拉密探",
+        "帮派分子"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 黑礼帽猫耳无面绿马甲维多利亚男性感染者/密探，8章复用"
+    },
+    "avg_npc_422_1": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚便衣守卫",
+        "黑帽披肩背带裤士兵",
+        "士官"
+      ],
+      "extraAliases": [
+        "维多利亚士兵",
+        "勤快的守卫",
+        "维多利亚士官"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑军帽披肩背带裤金发遮眼维多利亚守卫，8章复用"
+    },
+    "avg_npc_423_1": {
+      "generic": true,
+      "archetypeTags": [
+        "受伤的维多利亚士兵",
+        "绷带吊臂伤员",
+        "菲林士兵"
+      ],
+      "extraAliases": [
+        "受伤的士兵",
+        "负伤的菲林",
+        "被俘的士兵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 眼罩绷带右臂吊带墨绿军装负伤维多利亚士兵，17章复用"
+    },
+    "avg_npc_424_1": {
+      "name": "洛克十七",
+      "extraAliases": [
+        "洛克十八",
+        "可露希尔无人机"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 可露希尔蝙蝠翼圆形浮空无人机洛克十七/洛克十八（第10/12/14章）"
+    },
+    "avg_npc_453_1": {
+      "generic": true,
+      "archetypeTags": [
+        "深海教会教徒",
+        "暗绿破袍兜帽",
+        "诡异教徒"
+      ],
+      "extraAliases": [
+        "诡异的教徒",
+        "古怪的教徒"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 暗绿破烂兜帽长袍遮眼深海教徒，11章复用"
+    },
+    "avg_npc_454_1": {
+      "generic": true,
+      "archetypeTags": [
+        "深海教会教徒",
+        "绿黑破袍蒙头教士",
+        "诡异外来人"
+      ],
+      "extraAliases": [
+        "外来的教士",
+        "教士",
+        "诡异的教徒"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 垂布遮面暗绿黑破烂长袍深海教徒，13章复用"
+    },
+    "avg_npc_458_1": {
+      "generic": true,
+      "archetypeTags": [
+        "海嗣",
+        "蓝黑深海怪物",
+        "生物"
+      ],
+      "extraAliases": [
+        "海嗣",
+        "海怪"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 蓝灰鳞甲背生荧光触须的四足深海怪物海嗣，5章复用"
+    },
+    "avg_npc_459_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚男镇民",
+        "蓝羽耳深披风青年",
+        "村民"
+      ],
+      "extraAliases": [
+        "担心的镇民",
+        "勇敢的村民",
+        "警惕的镇民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 蓝白羽耳遮眼深色短披风伊比利亚男居民，9章复用"
+    },
+    "avg_npc_460_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚青年居民",
+        "黑短披肩镇民",
+        "黎博利男性"
+      ],
+      "extraAliases": [
+        "慌张的村民",
+        "慌张的镇民",
+        "费利佩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 羽耳深色短披肩黑袍伊比利亚青年男性，14章复用"
+    },
+    "avg_npc_461_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚女镇民",
+        "蓝头巾遮眼围裙女",
+        "村民"
+      ],
+      "extraAliases": [
+        "冷静的镇民",
+        "修复师",
+        "恐惧的村民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 蓝头巾遮眼白围裙伊比利亚女性镇民，13章复用"
+    },
+    "avg_npc_462_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伊比利亚女镇民",
+        "蓝头巾围裙女性",
+        "村民"
+      ],
+      "extraAliases": [
+        "友善的村民",
+        "友善的女性",
+        "镇民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 蓝头巾白围裙温和笑容伊比利亚女性平民，6章复用"
+    },
+    "avg_npc_485_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚咖啡店主",
+        "黑围裙白衬衫胡须男",
+        "摊主"
+      ],
+      "extraAliases": [
+        "别格勒",
+        "咖啡店主",
+        "小吃摊主"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.82] 棕发猫耳小胡子白衬衫黑围裙店主（尘影余音饰别格勒并复用）"
+    },
+    "avg_npc_491_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚高塔术师",
+        "白面具黑袍卡普里尼",
+        "女皇术师"
+      ],
+      "extraAliases": [
+        "女皇的术师",
+        "高塔术师",
+        "贵族侍卫"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 长角白面具黑兜帽曳地长袍莱塔尼亚高塔术师，10章复用"
+    },
+    "avg_npc_492_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚贵族",
+        "圆礼帽手杖绅士",
+        "卡普里尼男性"
+      ],
+      "extraAliases": [
+        "冷漠的贵族",
+        "德夫林",
+        "萨克森伯爵"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 双角圆礼帽深灰西装持手杖莱塔尼亚男贵族，17章复用"
+    },
+    "avg_npc_493_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚男贵族",
+        "眼镜高帽山羊须",
+        "绅士"
+      ],
+      "extraAliases": [
+        "莱塔尼亚贵族",
+        "伯梅",
+        "衣着华丽的贵族"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 双角高帽眼镜山羊须持手杖莱塔尼亚男贵族，15章复用"
+    },
+    "avg_npc_496_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚感染者",
+        "鹿角红腰带白衬衫",
+        "男平民"
+      ],
+      "extraAliases": [
+        "礼貌的感染者",
+        "悲伤的感染者",
+        "低音管"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 鹿角胡须敞领白衬衫红腰带莱塔尼亚男性感染者，15章复用"
+    },
+    "avg_npc_497_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚女平民",
+        "红头巾鹿角长裙女",
+        "感染者"
+      ],
+      "extraAliases": [
+        "长号",
+        "雷奥妮",
+        "感染者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 鹿角红头巾白衬衫黑长裙莱塔尼亚女性，10章复用"
+    },
+    "avg_npc_498_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚男市民",
+        "礼帽马甲卡普里尼",
+        "感染者"
+      ],
+      "extraAliases": [
+        "定音鼓",
+        "施耐德",
+        "伯爵侍从"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 双角礼帽棕马甲领巾莱塔尼亚男性平民，26章复用"
+    },
+    "avg_npc_499_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱塔尼亚女市民",
+        "黄头巾卡普里尼",
+        "店主"
+      ],
+      "extraAliases": [
+        "巴赫曼小姐",
+        "小店老板",
+        "佩里太太"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黄头巾双角白衬衫长裙莱塔尼亚女性，18章复用"
+    },
+    "avg_npc_501_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛医疗干员",
+        "女性医疗员",
+        "急救箱"
+      ],
+      "extraAliases": [
         "医疗干员",
-        "罗德岛医疗干员"
+        "罗德岛干员",
+        "医疗部干员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 十字发箍挎医药箱紫发遮眼罗德岛医疗女干员，34章复用"
+    },
+    "avg_npc_523_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚平民男性",
+        "夹克市民",
+        "警探"
+      ],
+      "extraAliases": [
+        "莫斯比警探",
+        "酒吧老板",
+        "市民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 棕夹克抱文件哥伦比亚羽耳男性市民，24章复用"
+    },
+    "avg_npc_524_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚女市民",
+        "毛衣长裙职场女性",
+        "记者"
+      ],
+      "extraAliases": [
+        "母亲",
+        "记者",
+        "黑钢文员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 棕发菱格毛衣长裙挎包哥伦比亚成年女性，19章复用"
+    },
+    "avg_npc_526_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚动力甲士兵",
+        "白色外骨骼机甲",
+        "联邦重装"
+      ],
+      "extraAliases": [
+        "动力甲士兵",
+        "哥伦比亚士兵",
+        "动力甲"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 全覆工业白银外骨骼动力甲哥伦比亚士兵，14章复用"
+    },
+    "avg_npc_529_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱茵生命女研究员",
+        "秘书",
+        "马尾职场女性"
+      ],
+      "extraAliases": [
+        "秘书海伦",
+        "莱茵生命研究员",
+        "莱茵实验员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 棕马尾黄衬衫黑长裤抱文件夹莱茵生命女研究员，18章复用"
+    },
+    "avg_npc_530_1": {
+      "generic": true,
+      "archetypeTags": [
+        "莱茵生命男研究员",
+        "白大褂护目镜",
+        "实验员"
+      ],
+      "extraAliases": [
+        "莱茵实验员",
+        "研究员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 透明护目镜胡须黄衫白大褂莱茵生命男研究员，19章复用"
+    },
+    "avg_npc_533_1": {
+      "nonCharacter": true,
+      "assetKind": "item_or_prop",
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 银色枝杈状金属天线道具（绿野幻梦/孤星：递质）"
+    },
+    "avg_npc_534_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚拓荒者",
+        "宽檐帽领巾探险员",
+        "先锋队"
+      ],
+      "extraAliases": [
+        "拓荒队成员",
+        "拓荒者",
+        "交易者"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 宽檐帽PIONEER铭牌卡其衬衫哥伦比亚拓荒者，22章复用"
+    },
+    "avg_npc_568_1": {
+      "generic": true,
+      "archetypeTags": [
+        "理想城杜林青年",
+        "银发黄披肩泳装杜林",
+        "杜林人"
+      ],
+      "extraAliases": [
+        "杜林男青年",
+        "理想城杜林"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.68] 银短发尖耳黄肩布黑短裤夏装杜林男性（6差分，频次0，待人工复核是否具名）"
+    },
+    "avg_npc_570_1": {
+      "generic": true,
+      "archetypeTags": [
+        "理想城杜林少女",
+        "金发黑泳装挎包杜林",
+        "杜林人"
+      ],
+      "extraAliases": [
+        "杜林女青年",
+        "理想城杜林"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.68] 金长发尖耳黑比基尼挎工具包杜林少女（11差分，频次0，待人工复核是否具名）"
+    },
+    "avg_npc_573_1": {
+      "generic": true,
+      "archetypeTags": [
+        "杜林男居民",
+        "黄短裤遮眼杜林",
+        "地下城居民"
+      ],
+      "extraAliases": [
+        "懒散的杜林人",
+        "敏锐的杜林人",
+        "严谨的杜林人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 矮小尖耳褐短发遮眼黄短裤杜林男性，6章复用"
+    },
+    "avg_npc_574_1": {
+      "generic": true,
+      "archetypeTags": [
+        "年轻杜林女性",
+        "黄草裙尖耳杜林",
+        "地下城居民"
+      ],
+      "extraAliases": [
+        "年轻的杜林人",
+        "期待的杜林人",
+        "杜林人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 矮小尖耳遮眼黄草裙杜林族女性居民，6章复用"
+    },
+    "avg_npc_575_1": {
+      "generic": true,
+      "archetypeTags": [
+        "杜林男性居民",
+        "护目镜鸭舌帽杜林",
+        "工匠"
+      ],
+      "extraAliases": [
+        "老成的杜林人",
+        "杜林人",
+        "严谨的杜林人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 矮小尖耳护目镜遮眼黄领巾背带短裤杜林男性，7章复用"
+    },
+    "avg_npc_576_1": {
+      "generic": true,
+      "archetypeTags": [
+        "杜林独轮机器人",
+        "奇怪的机械",
+        "机器人"
+      ],
+      "extraAliases": [
+        "奇怪的机械",
+        "奇怪的机械0429"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 白圆头蓝身配独轮与风向标的杜林自动机械，7章复用"
+    },
+    "avg_npc_600_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古狐首家族成员",
+        "黑礼帽黑风衣兽首男",
+        "帮派成员"
+      ],
+      "extraAliases": [
+        "叙拉古家族成员",
+        "洛卡家族成员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黑礼帽红狐兽首黑风衣西装叙拉古家族成员，3章复用"
+    },
+    "avg_npc_601_1": {
+      "generic": true,
+      "archetypeTags": [
+        "黑帮打手",
+        "黑礼帽黑风衣壮汉",
+        "家族成员"
+      ],
+      "extraAliases": [
+        "魁梧的男人",
+        "强壮的男人",
+        "洛卡家族成员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑礼帽遮眼黑长风衣西装领带帮派男性，6章复用"
+    },
+    "avg_npc_602_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛战术循兽",
+        "棕毛战术背心工作犬",
+        "动物"
+      ],
+      "extraAliases": [
+        "年迈的循兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 身着罗德岛标志黑色战术背心的棕色四足循兽工作犬，3章复用"
+    },
+    "avg_npc_605_1": {
+      "generic": true,
+      "archetypeTags": [
+        "磐蟹",
+        "头顶黄花源石虫",
+        "动物"
+      ],
+      "extraAliases": [
+        "豆豆",
+        "大力士",
+        "扭扭"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黑壳黄眼顶着草簇与小黄花的宠物磐蟹（豆苗密录）"
+    },
+    "avg_npc_624_1": {
+      "generic": true,
+      "archetypeTags": [
+        "卡西米尔征战骑士",
+        "银白全身铠甲",
+        "持剑骑士"
+      ],
+      "extraAliases": [
+        "征战骑士",
+        "马索夫",
+        "切斯柏"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 全覆银白板甲佩长剑卡西米尔征战骑士，6章复用"
+    },
+    "avg_npc_626_1": {
+      "generic": true,
+      "archetypeTags": [
+        "感染者男青年",
+        "灰T恤纹身工人",
+        "平民"
+      ],
+      "extraAliases": [
+        "泽诺",
+        "加斯",
+        "感染者工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 棕发兽耳灰黑短袖花臂牛仔裤硬朗青年男性，9章复用"
+    },
+    "avg_npc_659_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伦蒂尼姆工人",
+        "安全帽护目镜男工",
+        "维多利亚平民"
+      ],
+      "extraAliases": [
+        "伦蒂尼姆工人",
+        "大扳手"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 军绿安全帽护目镜胡须背带裤维多利亚男性工人，19章复用"
+    },
+    "avg_npc_660_1": {
+      "generic": true,
+      "archetypeTags": [
+        "伦蒂尼姆钳工",
+        "电焊面罩工人",
+        "维多利亚工人"
+      ],
+      "extraAliases": [
+        "伦蒂尼姆工人",
+        "修理铺钳工",
+        "工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 头戴翻起电焊面罩背带工装维多利亚男性钳工，16章复用"
+    },
+    "avg_npc_661_1": {
+      "generic": true,
+      "archetypeTags": [
+        "维多利亚女孩",
+        "白报童帽孩童",
+        "短发女童"
+      ],
+      "extraAliases": [
+        "小柏莎",
+        "村民的孩子",
+        "顽皮的孩子"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 白帽黄短发猫耳黑外套小女孩，16章复用"
+    },
+    "avg_npc_6666_1": {
+      "name": "阿米娅",
+      "extraAliases": [
+        "集成战略黑冠阿米娅",
+        "白裙阿米娅"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 集成战略特殊形态阿米娅（10差分），长兔耳破损黑王冠白破纱裙赤足"
+    },
+    "avg_npc_696_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古男市民",
+        "鸭舌帽马甲鲁珀",
+        "店主"
+      ],
+      "extraAliases": [
+        "感染者毛罗",
+        "糕点店店主",
+        "小镇法官"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 鸭舌帽狼耳棕马甲白衬衫叙拉古男性平民，17章复用"
+    },
+    "avg_npc_697_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古女市民",
+        "女书记员",
+        "鲁珀女性"
+      ],
+      "extraAliases": [
+        "马赛拉",
+        "职员特丽莎",
+        "书记员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 黑发狼耳马甲白裙叙拉古女性职员/市民，18章复用"
+    },
+    "avg_npc_698_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古家族成员",
+        "白西装礼帽黑手党",
+        "鲁珀男性"
+      ],
+      "extraAliases": [
+        "家族成员",
+        "萨卢佐家族成员",
+        "弗朗西斯"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 米白西装礼帽持匕首白尾鲁珀叙拉古家族成员，25章复用"
+    },
+    "avg_npc_699_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古法庭护卫",
+        "灰西装礼帽持械",
+        "家族打手"
+      ],
+      "extraAliases": [
+        "法官下属",
+        "法庭护卫",
+        "打手"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑礼帽灰西装持短棍白尾鲁珀叙拉古护卫/打手，8章复用"
+    },
+    "avg_npc_700_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古女孩",
+        "黑贝雷帽少女",
+        "鲁珀孩童"
+      ],
+      "extraAliases": [
+        "卢娜",
+        "小贝蒂",
+        "瘦小的女孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 黑贝雷帽狼耳连帽外套小女孩，10章复用"
+    },
+    "avg_npc_701_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古男职员",
+        "鸭舌帽灰马甲鲁珀",
+        "法官助理"
+      ],
+      "extraAliases": [
+        "法官助理",
+        "调度员",
+        "技术人员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 鸭舌帽狼耳灰蓝马甲白衬衫叙拉古男性职员，8章复用"
+    },
+    "avg_npc_702_1": {
+      "generic": true,
+      "archetypeTags": [
+        "叙拉古女助理",
+        "灰发马甲白裙鲁珀女",
+        "服务员"
+      ],
+      "extraAliases": [
+        "法官助理",
+        "胆小的服务员",
+        "伪装的警察"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 浅褐发狼耳黑马甲白裙叙拉古年轻女性，5章复用"
+    },
+    "avg_npc_729_1": {
+      "generic": true,
+      "archetypeTags": [
+        "受伤的工人",
+        "绷带无面金发平民",
+        "塔拉流民"
+      ],
+      "extraAliases": [
+        "受伤的工人",
+        "重伤的市民",
+        "受伤的流民",
+        "小克鲁斯"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 左臂缠绷带无面金发猫耳马甲受伤男性平民，12章复用"
+    },
+    "avg_npc_758_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国摊主",
+        "鸭舌帽黑和风外套男",
+        "拍卖师"
+      ],
+      "extraAliases": [
+        "拍卖师的声音",
+        "铃木大叔",
+        "热情的摊主"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.86] 鸭舌帽狐耳黑短褂领带东国中年男性摊主/拍卖师，2章复用"
+    },
+    "avg_npc_759_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国和服女摊主",
+        "黑白和服狐尾女性",
+        "母亲"
+      ],
+      "extraAliases": [
+        "阿清",
+        "伤心的摊主",
+        "生气的母亲"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 黑灰发狐耳白上衣黑裤裙和风服饰东国女性，3章复用"
+    },
+    "avg_npc_762_1": {
+      "generic": true,
+      "archetypeTags": [
+        "东国和服男童",
+        "狐耳米色短褂小孩",
+        "孩童"
+      ],
+      "extraAliases": [
+        "雀跃的孩子"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑短发大狐耳米色和风短褂深色短裤东国小男孩（墟）"
+    },
+    "avg_npc_785_1": {
+      "name": "槐天裴",
+      "extraAliases": [
+        "槐姓男子",
+        "魁梧的男人"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：炎国武人槐天裴，虎首黑橙武道大衣",
+      "url": "https://prts.wiki/w/%E6%A7%90%E5%A4%A9%E8%A3%B4"
+    },
+    "avg_npc_786_1": {
+      "name": "睚",
+      "extraAliases": [
+        "山海众首领",
+        "冷漠的女性"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto+prts",
+      "confidence": "high",
+      "note": "[auto 0.95] PRTS核验：山海众首领睚，黑红金肩炎国长袍独角女性",
+      "url": "https://prts.wiki/w/%E7%9D%9A"
+    },
+    "avg_npc_794_1": {
+      "generic": true,
+      "archetypeTags": [
+        "山海众成员",
+        "金兽面具红白袍",
+        "邪教打手"
+      ],
+      "extraAliases": [
+        "山海众成员",
+        "山海众打手"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.95] 金兽面具红白武袍持铁链炎国山海众成员，15章复用"
+    },
+    "avg_npc_795_1": {
+      "generic": true,
+      "archetypeTags": [
+        "玉门千夫长",
+        "黑甲持长戟军官",
+        "炎国守军"
+      ],
+      "extraAliases": [
+        "千夫长",
+        "巡防营守军",
+        "玉门守军"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 玉门胸牌重黑甲持长戟炎国守军将官，13章复用"
+    },
+    "avg_npc_796_1": {
+      "generic": true,
+      "archetypeTags": [
+        "玉门巡防营守军",
+        "黑甲持盾长枪兵",
+        "炎国士兵"
+      ],
+      "extraAliases": [
+        "巡防营守军",
+        "百夫长",
+        "玉门守军"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 玉门胸牌重黑头盔铠甲持大盾炎国边防守军，18章复用"
+    },
+    "avg_npc_797_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国男村民",
+        "头带白衫平民",
+        "铁匠"
+      ],
+      "extraAliases": [
+        "村民",
+        "铁匠",
+        "学生"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白头带白长衫红腰带尖耳炎国男性平民，19章复用"
+    },
+    "avg_npc_798_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国女青年",
+        "头带青衫绑腿村民",
+        "医馆伙计"
+      ],
+      "extraAliases": [
+        "救援队队长",
+        "送饭的村民",
+        "医馆伙计"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.89] 黑发头带蓝衫红腰带炎国年轻女性，6章复用"
+    },
+    "avg_npc_799_1": {
+      "generic": true,
+      "archetypeTags": [
+        "炎国中年男性",
+        "头巾布袍行商",
+        "村民"
+      ],
+      "extraAliases": [
+        "阮先生",
+        "货郎",
+        "村民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.88] 头巾留须黑白长袍佩短刀炎国中年男性，15章复用"
+    },
+    "avg_npc_801_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡粉发贵族",
+        "蓝金华袍持权杖贵族",
+        "王酋"
+      ],
+      "extraAliases": [
+        "萨尔贡贵族",
+        "粉发王酋"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.66] 粉长发蓝金华丽礼服手持权杖的萨尔贡重要人物（11差分，频次0，低分待核名）"
+    },
+    "avg_npc_802_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡紫发蝎尾少女",
+        "黑紫纱裙曼提柯族",
+        "神秘少女"
+      ],
+      "extraAliases": [
+        "紫发蝎尾少女",
+        "萨尔贡少女"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.66] 紫长发双角巨蝎尾黑紫华裙少女（24差分，频次0，低分待核名）"
+    },
+    "avg_npc_803_1": {
+      "generic": true,
+      "archetypeTags": [
+        "金发墨镜男角色",
+        "棕长风衣持锤青年",
+        "探险家"
+      ],
+      "extraAliases": [
+        "金发墨镜男",
+        "棕风衣青年"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.66] 金卷发圆墨镜黑西装棕风衣手持带电重锤青年（23差分，频次0，低分待核名）"
+    },
+    "avg_npc_804_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨尔贡王酋",
+        "绿金华服长须贵族",
+        "富商"
+      ],
+      "extraAliases": [
+        "王酋",
+        "阔绰的游客",
+        "穿金戴玉的男人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 白金冠饰青蓝长发大胡须绿金华丽长袍萨尔贡王酋/富豪，5章复用"
+    },
+    "avg_npc_805_1": {
+      "generic": true,
+      "archetypeTags": [
+        "褐帽女探险家",
+        "棕风衣持地图旅人",
+        "探险家"
+      ],
+      "extraAliases": [
+        "女探险家",
+        "女旅人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.66] 宽檐冒险帽棕卷发遮眼长风衣持地图女性（13差分，频次0，低分待核名）"
+    },
+    "avg_npc_842_1": {
+      "generic": true,
+      "archetypeTags": [
+        "黑毛小兽",
+        "戴星月睡帽背包萌兽",
+        "动物"
+      ],
+      "extraAliases": [
+        "星月帽小兽",
+        "睡眠小兽"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 戴深灰星月睡帽背行囊闭眼打盹的黑色小兽（频次0）"
+    },
+    "avg_npc_898_1": {
+      "generic": true,
+      "archetypeTags": [
+        "西装徽章鸽子",
+        "哥伦比亚禽鸟角色",
+        "动物"
+      ],
+      "extraAliases": [
+        "鸽子大帝",
+        "西装鸽子"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "low",
+      "note": "[auto 0.72] 身着带金色勋章黑西装的蓝灰鸽子角色（40差分，频次0，低分待核名）"
+    },
+    "avg_npc_901_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚士兵",
+        "面甲头盔警卫",
+        "联邦巡警"
+      ],
+      "extraAliases": [
+        "哥伦比亚士兵",
+        "园区警卫",
+        "哥伦比亚巡警"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 科幻金属面甲卡其战术服哥伦比亚士兵，22章复用"
+    },
+    "avg_npc_902_1": {
+      "generic": true,
+      "archetypeTags": [
+        "哥伦比亚构件科雇员",
+        "白色工业外骨骼职员",
+        "机械操作员"
+      ],
+      "extraAliases": [
+        "总辖构件科雇员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 银白三角头盔工业外骨骼服总辖构件科雇员（孤星）"
+    },
+    "avg_npc_930_1": {
+      "name": "赫曼",
+      "extraAliases": [
+        "扭曲的怪物"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.80] 空想花庭异化海嗣化怪物赫曼，白珊瑚增生与深蓝触手人身鱼尾形态"
+    },
+    "avg_npc_932_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹男居民",
+        "黑围巾夹克",
+        "卡兹戴尔平民"
+      ],
+      "extraAliases": [
+        "谨慎的萨卡兹居民",
+        "干瘦的萨卡兹男性",
+        "豆芽菜"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.91] 尖耳短角高领围巾黑夹克瘦削萨卡兹男性，32章复用"
+    },
+    "avg_npc_933_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹流浪者",
+        "头带面罩黑夹克",
+        "帮派分子"
+      ],
+      "extraAliases": [
+        "断角帮老大",
+        "萨卡兹流浪者",
+        "萨卡兹工人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 额带面罩尖耳双角黑夹克萨卡兹男性，11章复用"
+    },
+    "avg_npc_934_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹女猎人",
+        "短皮衣萨卡兹女性",
+        "卡兹戴尔居民"
+      ],
+      "extraAliases": [
+        "萨卡兹猎人",
+        "街边摊贩",
+        "萨卡兹居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 尖耳双角黑皮夹克露腰萨卡兹女性猎人，14章复用"
+    },
+    "avg_npc_935_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨卡兹独眼女战士",
+        "黑围巾皮衣萨卡兹",
+        "平民"
+      ],
+      "extraAliases": [
+        "沉稳的女性",
+        "司机",
+        "卡洛琳"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.90] 双角眼罩黑皮衣围巾萨卡兹女性，10章复用"
+    },
+    "avg_npc_938_1": {
+      "generic": true,
+      "archetypeTags": [
+        "修道院萨科塔女性",
+        "灰旧连衣裙黑短发女",
+        "居民"
+      ],
+      "extraAliases": [
+        "修道院女居民",
+        "萨科塔女性"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.84] 光环羽翼黑短发遮单眼灰旧长裙萨科塔女性（空想花庭）"
+    },
+    "avg_npc_939_1": {
+      "generic": true,
+      "archetypeTags": [
+        "修道院萨科塔男性",
+        "灰旧西装憔悴男",
+        "约里"
+      ],
+      "extraAliases": [
+        "约里",
+        "瘦削的修道院居民",
+        "萨科塔"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.84] 光环灰短发疲惫神情破旧灰西装萨科塔男性，4章复用"
+    },
+    "avg_npc_940_1": {
+      "generic": true,
+      "archetypeTags": [
+        "修道院萨科塔男性",
+        "旧灰西装受惊居民",
+        "朱利安"
+      ],
+      "extraAliases": [
+        "受惊吓的居民",
+        "修道院居民",
+        "朱利安"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 光环短褐发旧灰西装萨科塔男性居民（空想花庭）"
+    },
+    "avg_npc_962_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨米战士",
+        "鹿角毛皮蓝袍猎手",
+        "冰原居民"
+      ],
+      "extraAliases": [
+        "萨米战士",
+        "冰原居民",
+        "萨米山地斥候"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 大鹿角单肩毛皮深蓝长袍萨米冰原战士，5章复用"
+    },
+    "avg_npc_963_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨米女战士",
+        "大鹿角蓝毛皮衣猎手",
+        "冰原战士"
+      ],
+      "extraAliases": [
+        "冰原棉草",
+        "萨米战士",
+        "雪绒母亲"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 长鹿角深蓝毛皮长裙装萨米女性战士，4章复用"
+    },
+    "avg_npc_965_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨米萨满",
+        "鹿角深蓝祭司袍",
+        "雪祀学徒"
+      ],
+      "extraAliases": [
+        "主持仪式的萨满",
+        "萨满学徒",
+        "林地萨满"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 长鹿角深蓝流苏头饰持法杖萨米女性萨满，5章复用"
+    },
+    "avg_npc_967_1": {
+      "generic": true,
+      "archetypeTags": [
+        "萨米女居民",
+        "鹿角深绿民族长裙女",
+        "冰原居民"
+      ],
+      "extraAliases": [
+        "萨米女性",
+        "冰原居民"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.85] 棕长发鹿角遮眼深青绿毛边长裙萨米女性（频次0）"
+    },
+    "avg_npc_970_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛工程干员",
+        "护目镜头盔男干员",
+        "工程部"
+      ],
+      "extraAliases": [
+        "量杯",
+        "工程部干员",
+        "工程干员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 头盔护目镜黑青夹克遮眼菲林罗德岛工程干员，12章复用"
+    },
+    "avg_npc_971_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛女工程干员",
+        "护目镜短发工程员",
+        "干员"
+      ],
+      "extraAliases": [
+        "工程部干员",
+        "工程干员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 褐短发猫耳遮眼护目镜青黑夹克罗德岛女性工程干员，9章复用"
+    },
+    "avg_npc_972_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛男干员",
+        "人事部干员",
+        "后勤信使"
+      ],
+      "extraAliases": [
+        "罗德岛干员",
+        "人事部干员",
+        "货物管理员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.94] 黑短发猫耳遮眼抱板夹青黑夹克罗德岛男性后勤干员，19章复用"
+    },
+    "avg_npc_973_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛女干员",
+        "后勤干员",
+        "人事部干员"
+      ],
+      "extraAliases": [
+        "沙漏",
+        "橡皮",
+        "后勤干员",
+        "罗德岛干员"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 黑发兽耳遮眼青蓝罗德岛夹克短裙女性后勤干员，15章复用"
+    },
+    "avg_npc_975_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛女性病人",
+        "病号服外披黑夹克",
+        "矿石病患者"
+      ],
+      "extraAliases": [
+        "尝试克制的病人",
+        "安静的病人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 棕发猫耳腿部矿石病结晶蓝白条纹病号服披黑外套女性患者，2章复用"
+    },
+    "avg_npc_976_1": {
+      "generic": true,
+      "archetypeTags": [
+        "小男孩",
+        "白短袖短裤病号男童",
+        "孩童"
+      ],
+      "extraAliases": [
+        "艾文",
+        "男孩",
+        "穿病号服的男孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.84] 棕短发圆耳带尾白衬衫黑短裤挂名牌小男孩，3章复用"
+    },
+    "avg_npc_992_1": {
+      "generic": true,
+      "archetypeTags": [
+        "小女孩",
+        "黄T恤花饰菲林幼女",
+        "汐斯塔孩童"
+      ],
+      "extraAliases": [
+        "小女孩",
+        "天真的小女孩"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.92] 猫耳戴粉花黄条纹短袖红短裤小女孩，10章复用"
+    },
+    "avg_npc_998_1": {
+      "generic": true,
+      "archetypeTags": [
+        "黑曜石矿工",
+        "黄安全帽紫蓝工装",
+        "工人"
+      ],
+      "extraAliases": [
+        "黑曜石矿工",
+        "无精打采的工人",
+        "谨慎的男人"
+      ],
+      "source": "ai-visual-auto",
+      "confidence": "high",
+      "note": "[auto 0.93] 黄矿灯帽搭毛巾紫蓝连体工装汐斯塔黑曜石矿工，5章复用"
+    },
+    "avg_npc_9999_1": {
+      "name": "纸箱人",
+      "extraAliases": [
+        "act4fun彩蛋角色",
+        "愚人节海猫"
+      ],
+      "archetypeTags": [],
+      "source": "ai-visual-auto",
+      "confidence": "medium",
+      "note": "[auto 0.78] 愚人节活动act4fun专属彩蛋角色（墨镜数位板纸箱头花衬衫）"
+    },
+    "char_013_riop": {
+      "extraAliases": [],
+      "archetypeTags": [
+        "罗德岛干员",
+        "罗德岛近卫干员",
+        "近卫干员"
       ],
       "generic": true,
       "source": "script-observed-archetype",
@@ -88,12 +7433,12 @@
       "source": "script-observed-archetype",
       "confidence": "high"
     },
-    "char_013_riop": {
+    "char_016_medic": {
       "extraAliases": [],
       "archetypeTags": [
-        "罗德岛干员",
-        "罗德岛近卫干员",
-        "近卫干员"
+        "Medic",
+        "医疗干员",
+        "罗德岛医疗干员"
       ],
       "generic": true,
       "source": "script-observed-archetype",
@@ -131,105 +7476,22 @@
       "source": "script-observed-archetype",
       "confidence": "high"
     },
-    "avg_npc_012": {
-      "extraAliases": [],
-      "archetypeTags": [
-        "外勤干员",
-        "罗德岛干员"
-      ],
-      "generic": true,
-      "source": "script-observed-archetype",
-      "confidence": "high"
-    },
-    "avg_npc_053": {
-      "extraAliases": [],
-      "archetypeTags": [
-        "萨卡兹佣兵",
-        "萨卡兹战士",
-        "萨卡兹雇佣兵"
-      ],
-      "generic": true,
-      "source": "script-observed-archetype",
-      "confidence": "high"
-    },
-    "avg_npc_242": {
-      "extraAliases": [],
-      "archetypeTags": [
-        "塔拉流民",
-        "天灾信使"
-      ],
-      "generic": true,
-      "source": "script-observed-archetype",
-      "confidence": "medium"
-    },
-    "avg_npc_001": {
-      "extraAliases": [],
-      "archetypeTags": [
-        "猎人",
-        "镇民"
-      ],
-      "generic": true,
-      "source": "script-observed-archetype",
-      "confidence": "medium"
-    },
-    "avg_npc_007": {
-      "extraAliases": [],
-      "archetypeTags": [
-        "赏金猎人",
-        "雇佣兵"
-      ],
-      "generic": true,
-      "source": "script-observed-archetype",
-      "confidence": "medium"
-    },
-    "avg_npc_033": {
-      "extraAliases": [],
-      "archetypeTags": [
-        "市民",
-        "面馆老板"
-      ],
-      "generic": true,
-      "source": "script-observed-archetype",
-      "confidence": "medium"
-    },
-    "avg_npc_177": {
-      "extraAliases": [],
-      "archetypeTags": [
-        "市民",
-        "管家"
-      ],
-      "generic": true,
-      "source": "script-observed-archetype",
-      "confidence": "medium"
-    },
-    "avg_6d5_1": {
-      "nonCharacter": true,
-      "assetKind": "cg_or_bg",
-      "extraAliases": [],
-      "archetypeTags": [],
-      "note": "非立绘素材：错放在 4_visual_assets/characters 下；剧本仅 activities/level_act6d5_st01、st03 引用，且无同屏独白/焦点说话人，不按角色命名，也不进入实体归并与立绘打标队列。",
-      "source": "manual-visual-audit",
-      "confidence": "high"
-    },
-    "avg_npc_298_1": {
-      "name": "宁辞秋",
+    "char_249_muesys_8": {
+      "name": "缪尔赛思",
       "extraAliases": [
-        "宁小姐",
-        "宁侍郎"
+        "Muelsyse"
       ],
       "archetypeTags": [],
-      "source": "prts-wiki+script_solo_focus",
+      "source": "prts-wiki",
       "confidence": "high",
-      "url": "https://prts.wiki/w/剧情角色一览"
+      "url": "https://prts.wiki/w/缪尔赛思"
     },
-    "avg_npc_2321_1": {
-      "name": "米格鲁",
-      "extraAliases": ["米格鲁（敬畏）", "精英米格鲁", "Beagle"],
-      "archetypeTags": [],
-      "note": "成年/精英干员形态；act21mini 其余说话人为同屏共现干扰，非多角色共享基座。",
-      "source": "manual-visual-review",
+    "char_empty": {
+      "nonCharacter": true,
+      "assetKind": "effect_or_ui",
+      "source": "ai-visual-auto",
       "confidence": "high",
-      "url": "https://prts.wiki/w/米格鲁"
+      "note": "[auto 0.96] 官方剧本占位空白立绘槽位（char_empty，用于双人槽位空位占位）"
     }
   },
   "uncertain": []
