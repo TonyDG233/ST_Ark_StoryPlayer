@@ -1,0 +1,334 @@
+"""全资产本地 Web 人工审查台（scripts/calibrator/server.py）单元与端到端 HTTP 测试。
+
+纯 Python 标准库 unittest 编写，零第三方依赖（同时兼容 pytest 直接运行）。
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import unittest
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+CALIBRATOR_DIR = REPO_ROOT / "scripts" / "calibrator"
+if str(CALIBRATOR_DIR) not in sys.path:
+    sys.path.insert(0, str(CALIBRATOR_DIR))
+
+import server as cal_server  # noqa: E402
+
+
+def _write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _http_json(url: str, *, method: str = "GET", body: object | None = None, content_type: str = "application/json") -> tuple[int, dict]:
+    data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": content_type} if data is not None else {}
+    req = Request(url, data=data, headers=headers, method=method)
+    try:
+        with urlopen(req, timeout=5) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except HTTPError as err:
+        try:
+            return err.code, json.loads(err.read().decode("utf-8"))
+        finally:
+            err.close()
+
+
+class CalibratorServerTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+        # 构造最小合成目录夹具（零官方素材）
+        _write_json(
+            self.root / "data" / "generated" / "character_catalog.json",
+            {
+                "schemaVersion": 8,
+                "characters": {
+                    "avg_npc_test_1": {
+                        "name": None,
+                        "nameStatus": "unmapped",
+                        "frequency": 250,
+                        "packRole": "story_default",
+                        "stateLabel": None,
+                        "isGenericNpc": False,
+                        "chapters": ["activities/act01.txt"],
+                        "observedSpeakers": [{"name": "测试角色甲", "count": 12}],
+                        "sprites": [{"name": "avg_npc_test_1$1"}],
+                    },
+                    "avg_hero_1": {
+                        "name": "英雄",
+                        "canonicalName": "英雄",
+                        "entityId": "char_hero",
+                        "nameStatus": "mapped",
+                        "frequency": 400,
+                        "packRole": "story_default",
+                        "stateLabel": "常规",
+                        "isGenericNpc": False,
+                        "chapters": ["obt/main_01.txt"],
+                        "observedSpeakers": [{"name": "英雄", "count": 80}],
+                        "sprites": [{"name": "avg_hero_1$1"}],
+                    },
+                    "avg_hero_2": {
+                        "name": "英雄",
+                        "canonicalName": "英雄",
+                        "entityId": "char_hero",
+                        "nameStatus": "mapped",
+                        "frequency": 120,
+                        "packRole": "outfit_or_state",
+                        "stateLabel": None,
+                        "isGenericNpc": False,
+                        "chapters": ["activities/act02.txt"],
+                        "observedSpeakers": [{"name": "英雄", "count": 20}],
+                        "sprites": [{"name": "avg_hero_2$1"}],
+                    },
+                },
+                "entities": {
+                    "char_hero": {
+                        "canonicalName": "英雄",
+                        "packs": ["avg_hero_1", "avg_hero_2"],
+                        "packRoles": {"avg_hero_1": "story_default", "avg_hero_2": "outfit_or_state"},
+                    }
+                },
+            },
+        )
+        _write_json(
+            self.root / "data" / "generated" / "portrait_layouts.json",
+            {
+                "schemaVersion": 2,
+                "portraits": {
+                    "avg_npc_test_1": {
+                        "sprites": [
+                            {"name": "avg_npc_test_1$1", "groupIndex": 0, "isBody": True, "face": [10, 10, 90, 90]}
+                        ]
+                    },
+                    "avg_hero_1": {
+                        "sprites": [
+                            {"name": "avg_hero_1$1", "groupIndex": 0, "isBody": True},
+                            {"name": "avg_hero_1$2", "groupIndex": 1, "isBody": True},
+                        ]
+                    },
+                },
+            },
+        )
+        _write_json(
+            self.root / "data" / "generated" / "background_catalog.json",
+            {
+                "schemaVersion": 1,
+                "backgrounds": {
+                    "bg_test_room": {
+                        "kind": "scene",
+                        "availability": "local+online",
+                        "frequency": 88,
+                        "path": "4_visual_assets/bg/bg_test_room.png",
+                        "chapters": ["obt/main_01.txt"],
+                    },
+                    "bg_solid_black": {
+                        "kind": "solid",
+                        "availability": "local+online",
+                        "frequency": 999,
+                    },
+                },
+                "missing": [],
+            },
+        )
+        _write_json(self.root / "data" / "generated" / "cg_catalog.json", {"schemaVersion": 1, "cgs": {}})
+        _write_json(self.root / "data" / "generated" / "bgm_catalog.json", {"schemaVersion": 1, "bgm": {}})
+        _write_json(self.root / "data" / "generated" / "sfx_catalog.json", {"schemaVersion": 1, "sfx": {}})
+
+        # 合成一份已合并表情批次
+        _write_json(
+            self.root / "reference" / "tagging_tasks" / "portrait_face" / "b_test" / "merged" / "avg_hero_1__g0.json",
+            {
+                "pack": "avg_hero_1",
+                "groupIndex": 0,
+                "items": [
+                    {
+                        "id": "avg_hero_1|0|1$1",
+                        "coreEmotion": "平静",
+                        "faceOccluded": False,
+                        "nuanceTags": ["沉静自持", "从容淡然"],
+                        "eyes": "open",
+                        "mouth": "closed",
+                        "usageContexts": ["平静回应日常提问时"],
+                        "evidenceSource": "visual+ref",
+                        "confidence": 0.86,
+                        "visualCue": "双眉平缓，唇线闭合。",
+                        "reviewStatus": "auto",
+                    }
+                ],
+            },
+        )
+
+        # 合成 1x1 占位 PNG 供安全资产代理测试
+        bg_png = self.root / "reference" / "game_assets" / "4_visual_assets" / "bg" / "bg_test_room.png"
+        bg_png.parent.mkdir(parents=True, exist_ok=True)
+        bg_png.write_bytes(b"\x89PNG\r\n\x1a\n")
+
+        self.server, self.store = cal_server.create_server(self.root, port=0)
+        self.port = self.server.server_address[1]
+        self.base = f"http://127.0.0.1:{self.port}"
+        self._thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self._thread.start()
+
+    def tearDown(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self._tmp.cleanup()
+
+    def test_overview_and_all_four_tabs_roundtrip(self) -> None:
+        code, ov = _http_json(f"{self.base}/api/overview")
+        self.assertEqual(code, 200)
+        self.assertEqual(ov["counts"]["namesUnmapped"], 1)
+        self.assertEqual(ov["counts"]["multiPackEntities"], 1)
+        self.assertEqual(ov["counts"]["multiGroupPacks"], 1)
+        self.assertEqual(ov["counts"]["bgNonSolid"], 1)
+        self.assertEqual(ov["faceBatches"], ["b_test"])
+
+        # Tab 1: 保存具名覆盖并验证进度持久化与过滤
+        code, res = _http_json(
+            f"{self.base}/api/names/override",
+            method="POST",
+            body={
+                "packId": "avg_npc_test_1",
+                "decision": "named",
+                "name": "测试角色甲",
+                "aliases": "甲小姐, 测试甲",
+                "packRole": "story_default",
+            },
+        )
+        self.assertEqual(code, 200)
+        self.assertTrue(res["ok"])
+        saved_names = json.loads((self.root / "data" / "overrides" / "character_names.json").read_text("utf-8"))
+        self.assertEqual(saved_names["names"]["avg_npc_test_1"]["name"], "测试角色甲")
+        self.assertEqual(saved_names["names"]["avg_npc_test_1"]["reviewStatus"], "verified")
+
+        code, unrev = _http_json(f"{self.base}/api/names?scope=unmapped&onlyUnreviewed=1")
+        self.assertEqual(code, 200)
+        self.assertEqual(unrev["total"], 0)
+
+        # Tab 2: 保存多包实体与 4D 多组状态
+        code, res = _http_json(
+            f"{self.base}/api/states/override",
+            method="POST",
+            body={
+                "mode": "entities",
+                "entityId": "char_hero",
+                "packs": [
+                    {"packId": "avg_hero_1", "packRole": "story_default", "stateLabel": "常规"},
+                    {"packId": "avg_hero_2", "packRole": "outfit_or_state", "stateLabel": "礼服"},
+                ],
+            },
+        )
+        self.assertEqual(code, 200)
+        code, res = _http_json(
+            f"{self.base}/api/states/override",
+            method="POST",
+            body={
+                "mode": "groups",
+                "packId": "avg_hero_1",
+                "groups": [
+                    {
+                        "groupIndex": 0,
+                        "outfit": "常规制服",
+                        "prop": "无",
+                        "pose": "正面站立",
+                        "sceneUsage": "日常对话",
+                        "shortLabel": "常规",
+                    },
+                    {
+                        "groupIndex": 1,
+                        "outfit": "披风制服",
+                        "prop": "长剑",
+                        "pose": "拔剑戒备",
+                        "sceneUsage": "战斗对峙",
+                        "shortLabel": "披风持剑",
+                    },
+                ],
+            },
+        )
+        self.assertEqual(code, 200)
+        st_doc = json.loads((self.root / "data" / "overrides" / "character_states.json").read_text("utf-8"))
+        self.assertEqual(list(st_doc["groups"]["avg_hero_1|g1"].keys())[:5], ["outfit", "prop", "pose", "sceneUsage", "shortLabel"])
+
+        # Tab 3: 表情纠偏并标 verified
+        code, faces = _http_json(f"{self.base}/api/faces?batch=b_test&onlyWeak=1")
+        self.assertEqual(code, 200)
+        self.assertEqual(faces["total"], 1)
+
+        code, res = _http_json(
+            f"{self.base}/api/faces/override",
+            method="POST",
+            body={
+                "id": "avg_hero_1|0|1$1",
+                "coreEmotion": "微笑",
+                "faceOccluded": False,
+                "eyes": "open",
+                "mouth": "smile",
+                "nuanceTags": ["温和致意", "轻松从容"],
+                "usageContexts": ["向同伴温和致意时"],
+                "visualCue": "双眉舒展，嘴角轻扬。",
+            },
+        )
+        self.assertEqual(code, 200)
+        self.assertEqual(res["entry"]["evidenceSource"], "human")
+        self.assertEqual(res["entry"]["reviewStatus"], "verified")
+
+        # Tab 4: 背景语义人工修正
+        code, res = _http_json(
+            f"{self.base}/api/media/override",
+            method="POST",
+            body={
+                "domain": "bg",
+                "id": "bg_test_room",
+                "label": "罗德岛·测试大厅·白",
+                "region": "罗德岛",
+                "setting": "indoor",
+                "timeOfDay": "day",
+                "keywords": "罗德岛, 大厅, 室内",
+            },
+        )
+        self.assertEqual(code, 200)
+        self.assertEqual(res["entry"]["indoor"], True)
+
+    def test_security_guards(self) -> None:
+        # 路径穿越必须 404
+        code, _ = _http_json(f"{self.base}/api/asset/raw/../../data/generated/character_catalog.json")
+        self.assertEqual(code, 404)
+
+        # 非 application/json 必须 415
+        code, _ = _http_json(
+            f"{self.base}/api/media/override",
+            method="POST",
+            body={"domain": "bg", "id": "bg_test_room", "label": "x"},
+            content_type="text/plain",
+        )
+        self.assertEqual(code, 415)
+
+        # 非法核心情绪必须 400
+        code, _ = _http_json(
+            f"{self.base}/api/faces/override",
+            method="POST",
+            body={
+                "id": "avg_hero_1|0|1$1",
+                "coreEmotion": "得意",
+                "faceOccluded": False,
+                "eyes": "open",
+                "mouth": "smile",
+                "nuanceTags": ["a", "b"],
+                "usageContexts": ["日常问候时"],
+                "visualCue": "嘴角上扬。",
+            },
+        )
+        self.assertEqual(code, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()
