@@ -6,8 +6,10 @@ from pathlib import Path
 
 import json
 
+import pytest
 from PIL import Image, ImageDraw
 
+from tagging import build_b1_verify as b1
 from tagging import build_face_batch as generic
 
 FIXED = "2026-11-24T00:00:00Z"
@@ -273,3 +275,45 @@ def test_rebuild_packs_merges_only_target_pack(tmp_path: Path) -> None:
     assert page_bytes(target) != before_target
     assert (root / "reports/b3_test_rebuild_preview.png").is_file()
     assert (root / "reports/b3_test_rebuild_skipped.json").is_file()
+
+
+REFBAND_ALLOW_CASES = (
+    ("char_145_prove_1#2", "char_145_prove_1", "char_145_prove_1", True),
+    ("char_145_prove_1#5", "char_145_prove_1", "char_145_prove_1", True),
+    ("char_145_prove_1#", "char_145_prove_1", "char_145_prove_1", False),
+    ("char_145_prove_1#x2", "char_145_prove_1", "char_145_prove_1", False),
+    ("char_145_prove_1$1", "char_145_prove_1", "char_145_prove_1", True),
+    ("char_145_prove_1$2", "char_145_prove_1", "char_145_prove_1", False),
+    ("char_145_prove_1_2", "char_145_prove_1", "char_145_prove_1", True),
+    ("char_999_other_1#2", "char_145_prove_1", "char_145_prove_1", False),
+    ("char_145_prove_1", "char_145_prove_1", "char_145_prove_1", True),
+)
+
+
+@pytest.mark.parametrize("name,base,pack,allowed", REFBAND_ALLOW_CASES)
+def test_refband_sprite_allowed_hash_naming(
+    name: str, base: str, pack: str, allowed: bool
+) -> None:
+    assert generic._refband_sprite_allowed(name, base, pack) is allowed
+
+
+@pytest.mark.parametrize("name,base,pack,allowed", REFBAND_ALLOW_CASES)
+def test_refband_sprite_rule_matches_b1_verify(
+    name: str, base: str, pack: str, allowed: bool
+) -> None:
+    assert generic._refband_sprite_allowed(name, base, pack) == b1._refband_sprite_allowed(
+        name, base, pack
+    )
+
+
+def test_validate_refband_sprites_accepts_hash_naming() -> None:
+    generic.validate_refband_sprites(
+        ["char_145_prove_1", "char_145_prove_1#2", "char_145_prove_1#3"],
+        "char_145_prove_1",
+        "char_145_prove_1",
+    )
+    for bad in ("char_145_prove_1$2", "char_999_other_1#2", "char_145_prove_1#x"):
+        with pytest.raises(generic.FaceBatchError):
+            generic.validate_refband_sprites(
+                ["char_145_prove_1", bad], "char_145_prove_1", "char_145_prove_1"
+            )

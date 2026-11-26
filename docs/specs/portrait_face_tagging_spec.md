@@ -1,6 +1,6 @@
 # 立绘表情打标施工规范（Portrait Face Tagging Spec）
 
-- 版本：v1.0（施工前锁定稿）
+- 版本：v1.1（补充「不确定角色必出图人工终审」；施工规范不变）
 - 状态：待用户审阅；**审阅通过前不生成任务包、不调用视觉 Agent、不改代码**
 - 适用范围：`portrait_face` 资产域；`portrait_pose`、`bg`、`cg`、`bgm`、`sfx` 复用同一套隔离与原子分包原则
 - 关联规范：`docs/DATA_SCHEMAS.md §13`（13 核心情绪、faceOccluded、nuanceTags、usageContexts、evidenceSource、四维状态）
@@ -59,6 +59,17 @@
 
 - 角色名称、别称、NPC 身份、BGM 曲名等**元数据**允许并**鼓励**联网搜索（PRTS Wiki / 公开资料）核验；核验结果只能以结构化元数据形式写入 `data/overrides/` 或经 builder 落表。
 - **严禁**抓取媒体本体（立绘、背景、音频、视频、CG）或剧情原文写入 `data/`；任务包内的官方台词仍只允许存在于 `reference/tagging_tasks/**/prompts/` 隔离区。
+
+### 1.6 不确定角色必出图人工终审（永久规范）
+
+- 适用范围：经 PRTS Wiki + 剧本上下文双向检索后，仍无法确定唯一归属的角色包。典型情形：同一 `packId` 在不同章节承担多个互不相同的具名角色、素材为多角色共用基座、或剧本仅有泛称（无名、士兵、村民、声音等）。
+- **严禁**把这类包直接留空开跑，**严禁**擅自标记为通用 NPC（`generic: true`）或写 `archetypeTags` 代替具名结论。
+- 必须导出人工终审材料，交用户目视定性后才能继续：
+  1. **立绘预览图**：至少包含完整外观一张 + 面部裁切放大（含眉眼鼻嘴下巴），保存到 `reference/tagging_tasks/<资产域>/reports/unmapped_review_<batch>.png`；
+  2. **归属证据清单**：`packId`、`frequency`、完整出场章节、`observedSpeakers` / 候选说话人及各自出现次数、差分数量与命名概况（`$N` / `#N` / 纯数字）；
+  3. **待定口径三选一**：具名入表 / 通用原型 + `archetypeTags` / 非立绘（`nonCharacter: true` + `assetKind`）。
+- 用户拍板后才允许写入 `data/overrides/character_names.json`；写入后仍需在本地校对台复验，不得由批跑脚本自行推断或静默留空。
+- 预览图与归属证据清单只存在于 `reference/` 隔离区，**永不入库**。
 
 ---
 
@@ -367,3 +378,4 @@ reports/ needs_review.json
 6. 禁止覆盖 `data/overrides/` 人工条目与 `reviewStatus:"verified"`。
 7. 禁止自动 commit 任务结果。
 8. 禁止在规范未审阅通过前启动视觉打标。
+9. 禁止把未确定归属的角色包直接留空开跑或擅自标为通用 NPC；必须先按 §1.6 出图并交人工终审。

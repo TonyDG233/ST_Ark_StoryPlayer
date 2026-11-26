@@ -6,6 +6,7 @@ from pathlib import Path
 
 import json
 
+import pytest
 from PIL import Image, ImageDraw
 
 from tagging import build_b1_verify as b1
@@ -333,6 +334,39 @@ def test_validate_refband_sprites_rejects_non_group_sprites() -> None:
         except b1.B1Error:
             continue
         raise AssertionError(f"应拒绝参考带 sprite：{bad}")
+
+
+REFBAND_ALLOW_CASES = (
+    ("char_145_prove_1#2", "char_145_prove_1", "char_145_prove_1", True),
+    ("char_145_prove_1#5", "char_145_prove_1", "char_145_prove_1", True),
+    ("char_145_prove_1#", "char_145_prove_1", "char_145_prove_1", False),
+    ("char_145_prove_1#x2", "char_145_prove_1", "char_145_prove_1", False),
+    ("char_145_prove_1$1", "char_145_prove_1", "char_145_prove_1", True),
+    ("char_145_prove_1$2", "char_145_prove_1", "char_145_prove_1", False),
+    ("char_145_prove_1_2", "char_145_prove_1", "char_145_prove_1", True),
+    ("char_999_other_1#2", "char_145_prove_1", "char_145_prove_1", False),
+    ("char_145_prove_1", "char_145_prove_1", "char_145_prove_1", True),
+)
+
+
+@pytest.mark.parametrize("name,base,pack,allowed", REFBAND_ALLOW_CASES)
+def test_refband_sprite_allowed_hash_naming(
+    name: str, base: str, pack: str, allowed: bool
+) -> None:
+    assert b1._refband_sprite_allowed(name, base, pack) is allowed
+
+
+def test_validate_refband_sprites_accepts_hash_naming() -> None:
+    b1.validate_refband_sprites(
+        ["char_145_prove_1", "char_145_prove_1#2", "char_145_prove_1#3"],
+        "char_145_prove_1",
+        "char_145_prove_1",
+    )
+    for bad in ("char_145_prove_1$2", "char_999_other_1#2", "char_145_prove_1#x"):
+        with pytest.raises(b1.B1Error):
+            b1.validate_refband_sprites(
+                ["char_145_prove_1", bad], "char_145_prove_1", "char_145_prove_1"
+            )
 
 
 def _tamper_page(root: Path, mutate) -> dict:

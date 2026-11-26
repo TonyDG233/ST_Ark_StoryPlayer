@@ -213,15 +213,21 @@ def _refband_sprite_allowed(name: str, base_name: str, pack: str) -> bool:
     两套命名二选一：
     - ``$N`` 组（avg 差分）只允许基体与 ``$1``，``$2+`` 是换装/战损身体基图；
     - 无 ``$N`` 的 ``char_*`` 组（``char_*_1..N``）允许同组全部 ``char_*_N``，
-      不得因为「没有 ``$1``」退化成只剩 BASE。
+      不得因为「没有 ``$1``」退化成只剩 BASE；
+    - ``<base>#N`` 命名（``char_*`` 无 ``$`` 差分）精确等于基体名加 ``#`` 纯数字。
     """
     if name == base_name:
         return True
     if "$" in name:
         return name.endswith("$1")
+    if re.fullmatch(rf"{re.escape(base_name)}#[0-9]+", name):
+        return True
     if pack.startswith("char_"):
         stem = base_name.rstrip("0123456789")
-        return name.startswith(stem) and name[len(stem) :].isdigit() and len(name) > len(stem)
+        if name.startswith(stem) and name[len(stem) :].isdigit() and len(name) > len(stem):
+            return True
+        prefix = f"{pack}_"
+        return name.startswith(prefix) and name[len(prefix) :].isdigit()
     return False
 
 

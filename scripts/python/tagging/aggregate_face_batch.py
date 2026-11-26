@@ -544,6 +544,12 @@ def aggregate(
                 "maxConfidence": None,
             },
             "needsReview": {"threshold": threshold, "count": 0, "items": []},
+            "weakEvidence": {
+                "count": 0,
+                "labelCount": 0,
+                "inheritedCount": 0,
+                "items": [],
+            },
         }
         write_review(
             reports_out / f"{artifact}_review.md",
@@ -780,6 +786,17 @@ def aggregate(
         "imageIssues": image_issues,
         "failedPacks": failed_packs,
     }
+    weak_rows = _weak_evidence_rows(all_items)
+    weak_evidence = {
+        "count": len(weak_rows),
+        "labelCount": sum(
+            1 for row in weak_rows if row["inheritedFromGroup"] is None
+        ),
+        "inheritedCount": sum(
+            1 for row in weak_rows if row["inheritedFromGroup"] is not None
+        ),
+        "items": weak_rows,
+    }
     report = {
         "schemaVersion": 1,
         "batchId": page_summary.get("batchId") or batch_name,
@@ -842,6 +859,7 @@ def aggregate(
             "count": needs["count"],
             "items": needs["items"],
         },
+        "weakEvidence": weak_evidence,
         "anomalies": anomalies,
         "failures": failures,
         "groupsDetail": group_reports,
@@ -877,6 +895,33 @@ def aggregate(
 
 def _fmt(value: float | None) -> str:
     return "-" if value is None else f"{value:.4f}"
+
+
+def _weak_evidence_rows(
+    all_items: Sequence[Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    """单列 evidenceSource 恰为 ``visual+ref`` 的弱证据条目（无 script/alias）。"""
+    rows: list[dict[str, Any]] = []
+    for item in all_items:
+        if str(item.get("evidenceSource")) != "visual+ref":
+            continue
+        item_id = str(item.get("id"))
+        inherited_from = item.get("inheritedFromGroup")
+        rows.append(
+            {
+                "pack": str(item.get("pack")),
+                "groupIndex": int(item.get("groupIndex") or 0),
+                "id": item_id,
+                "sprite": item_id.split("|")[-1],
+                "coreEmotion": item.get("coreEmotion"),
+                "confidence": _confidence(item),
+                "inheritedFromGroup": (
+                    inherited_from if inherited_from is not None else None
+                ),
+            }
+        )
+    rows.sort(key=lambda row: (row["pack"], row["groupIndex"], row["id"]))
+    return rows
 
 
 def _review_rows(
@@ -1021,7 +1066,19 @@ def _review_rows(
         }
         for item in low
     ]
-    return {"metrics": metrics, "needs": needs_rows, "low": low_rows}
+    weak_rows = _weak_evidence_rows(all_items)
+    return {
+        "metrics": metrics,
+        "needs": needs_rows,
+        "low": low_rows,
+        "weak": weak_rows,
+        "weakLabelCount": sum(
+            1 for row in weak_rows if row["inheritedFromGroup"] is None
+        ),
+        "weakInheritedCount": sum(
+            1 for row in weak_rows if row["inheritedFromGroup"] is not None
+        ),
+    }
 
 
 def write_review(
@@ -1126,6 +1183,38 @@ def write_review(
             f"| {source} | {bucket['count']} | {_fmt(bucket['meanConfidence'])} | "
             f"{_fmt(bucket['minConfidence'])} | {_fmt(bucket['maxConfidence'])} |"
         )
+    lines.extend(
+        [
+            "",
+            f"### 仅 visual+ref 弱证据（待标 {rows['weakLabelCount']} / "
+            f"继承 {rows['weakInheritedCount']}）",
+            "",
+            "口径：evidenceSource 恰为 visual+ref，无 script 无 alias；"
+            "不含 needs_review 语义。",
+            "",
+        ]
+    )
+    if rows["weak"]:
+        lines.extend(
+            [
+                "| 包 | 组 | sprite | 主情绪 | 置信度 | 来源 |",
+                "| --- | ---: | --- | --- | ---: | --- |",
+            ]
+        )
+        for row in rows["weak"]:
+            confidence = "-" if row["confidence"] is None else f"{row['confidence']:.4f}"
+            emotion = row["coreEmotion"] if row["coreEmotion"] is not None else "null"
+            source = (
+                "待标"
+                if row["inheritedFromGroup"] is None
+                else f"继承(g{row['inheritedFromGroup']})"
+            )
+            lines.append(
+                f"| {row['pack']} | {row['groupIndex']} | `{row['sprite']}` | "
+                f"{emotion} | {confidence} | {source} |"
+            )
+    else:
+        lines.append("无（0 条）。")
     lines.extend(
         [
             "",

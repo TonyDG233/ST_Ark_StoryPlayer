@@ -22,7 +22,7 @@ G1_DIFFS = (
 )
 
 
-def _annotation(item_id: str, *, confidence: float = 0.9) -> dict:
+def _annotation(item_id: str, *, confidence: float = 0.9, evidence_source: str = "visual+script") -> dict:
     return {
         "id": item_id,
         "coreEmotion": "平静",
@@ -31,7 +31,7 @@ def _annotation(item_id: str, *, confidence: float = 0.9) -> dict:
         "eyes": "open",
         "mouth": "closed",
         "usageContexts": ["面对沉重真相或棘手妥协时"],
-        "evidenceSource": "visual+script",
+        "evidenceSource": evidence_source,
         "confidence": confidence,
         "visualCue": "眉峰微蹙、嘴角轻抿。",
         "reviewStatus": "auto",
@@ -81,7 +81,11 @@ def _group(group_index: int, diffs, *, inherit: int | None = None) -> dict:
 
 
 def _build_batch(
-    root: Path, *, image_issues: list[dict] | None = None, batch_name: str = "b3_demo"
+    root: Path,
+    *,
+    image_issues: list[dict] | None = None,
+    batch_name: str = "b3_demo",
+    label_evidence_source: str = "visual+script",
 ) -> Path:
     batch = root / batch_name
     groups = [_group(0, G0_DIFFS), _group(1, G1_DIFFS, inherit=0)]
@@ -119,7 +123,7 @@ def _build_batch(
         "groupIndex": 0,
         "page": 1,
         "items": [
-            _annotation(G0_DIFFS[0][0]),
+            _annotation(G0_DIFFS[0][0], evidence_source=label_evidence_source),
             _occluded(G0_DIFFS[1][0]),
         ],
         "imageIssues": image_issues if image_issues is not None else [],
@@ -236,6 +240,8 @@ def test_aggregate_anomalies_and_review(tmp_path: Path) -> None:
     assert "参考带偏移一格" in review
     assert "`coreEmotion == null` 条数：2" in review
     assert PACK in review
+    assert "### 仅 visual+ref 弱证据（待标 0 / 继承 0）" in review
+    assert "无（0 条）。" in review
 
 
 def test_review_marks_failed_packs_explicitly(tmp_path: Path) -> None:
@@ -252,6 +258,49 @@ def test_review_marks_failed_packs_explicitly(tmp_path: Path) -> None:
     assert "failed_packs：1 个" in review
     assert f"`{PACK}`" in review
     assert "imageIssues：0 条" in review
+    assert "### 仅 visual+ref 弱证据（待标 0 / 继承 0）" in review
+    assert "无（0 条）。" in review
+
+
+def test_review_separates_visual_ref_weak_evidence(tmp_path: Path) -> None:
+    batch = _build_batch(tmp_path, label_evidence_source="visual+ref")
+    summary = _run(batch, tmp_path)
+    assert summary["ok"] is True
+
+    review = (tmp_path / "reports" / "b3_demo_review.md").read_text(encoding="utf-8")
+    assert "### 仅 visual+ref 弱证据（待标 1 / 继承 1）" in review
+    assert "口径：evidenceSource 恰为 visual+ref，无 script 无 alias；不含 needs_review 语义。" in review
+    assert "| 包 | 组 | sprite | 主情绪 | 置信度 | 来源 |" in review
+    assert f"| {PACK} | 0 | `1$1` | 平静 | 0.9000 | 待标 |" in review
+    assert f"| {PACK} | 1 | `1$2` | 平静 | 0.9000 | 继承(g0) |" in review
+    weak_section = review.split("### 仅 visual+ref 弱证据", 1)[1].split("## 2.", 1)[0]
+    assert "`2$2`" not in weak_section
+
+    report = json.loads(
+        (tmp_path / "reports" / "b3_demo_report.json").read_text(encoding="utf-8")
+    )
+    weak = report["weakEvidence"]
+    assert weak["count"] == 2
+    assert weak["labelCount"] == 1
+    assert weak["inheritedCount"] == 1
+    assert len(weak["items"]) == 2
+    assert weak["items"][0]["pack"] == PACK
+    assert weak["items"][0]["inheritedFromGroup"] is None
+    assert weak["items"][1]["inheritedFromGroup"] == 0
+
+
+def test_weak_evidence_zero_rows_report(tmp_path: Path) -> None:
+    batch = _build_batch(tmp_path)
+    _run(batch, tmp_path)
+    report = json.loads(
+        (tmp_path / "reports" / "b3_demo_report.json").read_text(encoding="utf-8")
+    )
+    assert report["weakEvidence"] == {
+        "count": 0,
+        "labelCount": 0,
+        "inheritedCount": 0,
+        "items": [],
+    }
 
 
 def _review_item(item_id: str, *, sprite: str, **overrides) -> dict:

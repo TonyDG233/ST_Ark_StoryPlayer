@@ -153,6 +153,7 @@ def _refband_sprite_allowed(name: str, base_name: str, pack: str) -> bool:
     """同包 group 0 参考带允许集合（B1 冻结规则 + 无 ``$`` 命名扩展）。
 
     - ``$N`` 命名：只允许基体与 ``$1``；``$2+`` 是换装/战损身体基图。
+    - ``<base>#N`` 命名：``char_*`` 无 ``$`` 的差分，必须精确等于基体名加 ``#`` 纯数字。
     - ``char_*`` / ``avg_*`` 前缀命名：允许基体主干 ``<stem>_N``。
     - 纯数字命名（``1``/``2``… 的 avg NPC 表情贴片）：允许同包全部有效差分。
     """
@@ -160,6 +161,8 @@ def _refband_sprite_allowed(name: str, base_name: str, pack: str) -> bool:
         return True
     if "$" in name:
         return name.endswith("$1")
+    if re.fullmatch(rf"{re.escape(base_name)}#[0-9]+", name):
+        return True
     if name.isdigit():
         return True
     stem = base_name.rstrip("0123456789")

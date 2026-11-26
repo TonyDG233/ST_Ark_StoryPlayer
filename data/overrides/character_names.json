@@ -210,6 +210,26 @@
       "note": "非立绘素材：错放在 4_visual_assets/characters 下；剧本仅 activities/level_act6d5_st01、st03 引用，且无同屏独白/焦点说话人，不按角色命名，也不进入实体归并与立绘打标队列。",
       "source": "manual-visual-audit",
       "confidence": "high"
+    },
+    "avg_npc_298_1": {
+      "name": "宁辞秋",
+      "extraAliases": [
+        "宁小姐",
+        "宁侍郎"
+      ],
+      "archetypeTags": [],
+      "source": "prts-wiki+script_solo_focus",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/剧情角色一览"
+    },
+    "avg_npc_2321_1": {
+      "name": "米格鲁",
+      "extraAliases": ["米格鲁（敬畏）", "精英米格鲁", "Beagle"],
+      "archetypeTags": [],
+      "note": "成年/精英干员形态；act21mini 其余说话人为同屏共现干扰，非多角色共享基座。",
+      "source": "manual-visual-review",
+      "confidence": "high",
+      "url": "https://prts.wiki/w/米格鲁"
     }
   },
   "uncertain": []
