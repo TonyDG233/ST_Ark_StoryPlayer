@@ -1,0 +1,766 @@
+/**
+ * 导演层目录适配器与解耦解析器：
+ * - 将 `data/generated/*.json` 转为 `DirectorIndex`、`AllowedAssets`、`EmotionMap` 与角色名/状态解析器；
+ * - 对 `face_emotions.json` 完全可选且部分覆盖友好（已标走 13 情绪映射 + 近邻回退，未标静默回退基准立绘）；
+ * - 对背景语义兼容 `background_semantics.json` 旁路文件、catalog 内嵌语义字段与 `group`+词根确定性初分三层回退。
+ * 纯函数、零 DOM / Node API、字节序完全确定。
+ */
+
+import type { AllowedAssets, EmotionMap } from '../compile/from-annotations';
+import type {
+  BackgroundCatalogEntry,
+  BackgroundCatalogFile,
+  BackgroundSemanticEntry,
+  BgmCatalogEntry,
+  BgmCatalogFile,
+  CgCatalogFile,
+  CharacterCatalogEntry,
+  CharacterCatalogFile,
+  CoreEmotion,
+  FaceEmotionsFile,
+  PortraitLayoutsFile,
+} from '../data/catalogs';
+import type { BackgroundEntry, BgmEntry, CgEntry, CharacterEntry, DirectorIndex } from './types';
+
+export interface DirectorCatalogSources {
+  readonly characters: CharacterCatalogFile;
+  readonly backgrounds: BackgroundCatalogFile;
+  readonly bgms: BgmCatalogFile;
+  readonly cgs?: CgCatalogFile | null;
+  readonly portraitLayouts?: PortraitLayoutsFile | null;
+  readonly faceEmotions?: FaceEmotionsFile | null;
+  readonly backgroundSemantics?: Readonly<Record<string, BackgroundSemanticEntry>> | null;
+}
+
+export interface CharacterPackMeta {
+  readonly packId: string;
+  readonly entityId: string;
+  readonly name: string;
+  readonly packRole: CharacterCatalogEntry['packRole'];
+  readonly stateLabel: string;
+  readonly frequency: number;
+  readonly hasFaceEmotions: boolean;
+  readonly emotions: readonly CoreEmotion[];
+}
+
+export interface CharacterEntitySummary {
+  readonly entityId: string;
+  readonly name: string;
+  readonly aliases: readonly string[];
+  readonly totalFrequency: number;
+  readonly defaultPackId: string;
+  readonly packs: readonly CharacterPackMeta[];
+}
+
+export interface BackgroundMeta {
+  readonly id: string;
+  readonly label: string;
+  readonly region?: string;
+  readonly indoor?: boolean;
+  readonly timeOfDay?: 'day' | 'night' | 'dusk' | 'dawn';
+  readonly keywords: readonly string[];
+  readonly frequency: number;
+  readonly semanticSource: 'sidecar' | 'catalog' | 'heuristic';
+}
+
+export interface BgmMeta {
+  readonly key: string;
+  readonly displayName?: string;
+  readonly mood: readonly string[];
+  readonly region?: string;
+  readonly intensity: 1 | 2 | 3;
+  readonly frequency: number;
+}
+
+export interface DirectorCatalogBundle {
+  readonly index: DirectorIndex;
+  readonly allowedAssets: AllowedAssets;
+  readonly emotionMap: EmotionMap;
+  readonly defaultSprites: Readonly<Record<string, string>>;
+  readonly entities: readonly CharacterEntitySummary[];
+  readonly packMeta: Readonly<Record<string, CharacterPackMeta>>;
+  readonly backgrounds: readonly BackgroundMeta[];
+  readonly bgms: readonly BgmMeta[];
+  readonly stats: {
+    readonly characterPacks: number;
+    readonly mappedEntities: number;
+    readonly sceneBackgrounds: number;
+    readonly bgmTracks: number;
+    readonly faceTaggedPacks: number;
+    readonly semanticTaggedBackgrounds: number;
+  };
+  resolvePortraitRef(rawRef: string): string | null;
+}
+
+const ROLE_PRIORITY: Readonly<Record<CharacterCatalogEntry['packRole'], number>> = {
+  story_default: 0,
+  operator: 1,
+  early_npc: 2,
+  outfit_or_state: 3,
+  alter: 4,
+  young_or_past: 5,
+  battle_damaged: 6,
+  disguise: 7,
+};
+
+const ROLE_DEFAULT_LABEL: Readonly<Record<CharacterCatalogEntry['packRole'], string>> = {
+  story_default: '常规',
+  operator: '常规',
+  early_npc: '常规',
+  outfit_or_state: '换装',
+  alter: '异格',
+  young_or_past: '早年',
+  battle_damaged: '战损',
+  disguise: '伪装',
+};
+
+const REGION_RULES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/rhodes|riic|landship/u, '罗德岛'],
+  [/lungmen|lm_/u, '龙门'],
+  [/victoria|londinium|vic_/u, '维多利亚'],
+  [/chernobog|ursus|cher_/u, '乌萨斯'],
+  [/kazimierz|kazi/u, '卡西米尔'],
+  [/laterano/u, '拉特兰'],
+  [/siracusa/u, '叙拉古'],
+  [/shangshu|yumen|dahuang|yan_|suifang/u, '炎国'],
+  [/kjerag/u, '谢拉格'],
+  [/sargon/u, '萨尔贡'],
+  [/columbia|rhine|trimount/u, '哥伦比亚'],
+  [/iberia|aegir|abyssal|stultifera/u, '伊比利亚'],
+  [/leithanien|zwilling/u, '莱塔尼亚'],
+  [/kazdel|babel|theresia/u, '卡兹戴尔'],
+  [/higashi/u, '东国'],
+  [/sami/u, '萨米'],
+  [/siesta/u, '汐斯塔'],
+  [/rimbilliton|rim_/u, '雷姆必拓'],
+  [/minos/u, '米诺斯'],
+  [/bolivar/u, '玻利瓦尔'],
+  [/gaul/u, '高卢'],
+];
+
+const EXPLICIT_OUTDOOR_TOKENS =
+  /(?:^|_)(outside|outdoor|exterior|street|square|wild|wilderness|forest|woods|snow|desert|mountain|coast|sea|beach|port|harbor|ruins|battlefield|rooftop|park|plaza|alley|road|city|town|village|sky|camp|outskirt|field|plain|valley|river|lake|cliff|wasteland|tombstone|cemetery|graveyard)(?:$|_|\d)|street|rooftop|deck|ruins|plaza|wilderness/u;
+
+const INDOOR_TOKENS =
+  /(?:room|office|corridor|hallway|laboratory|command|cabin|library|church|cathedral|tavern|prison|interrogat|opera|hospital|clinic|dorm|warehouse|tunnel|basement|subway|indoor|inside|palace|throne|meeting|control|lobby|ward|studio|museum|theater|court|factory|workshop|carriage)|(?:^|_)(hall|lab|bar|cell|med|cave|study|house|com)(?:$|_|\d)/u;
+
+const OUTDOOR_TOKENS = EXPLICIT_OUTDOOR_TOKENS;
+
+const KEYWORD_RULES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/command|bridge|control/u, '指挥室'],
+  [/office|study|meeting/u, '办公室'],
+  [/corridor|hallway/u, '走廊'],
+  [/lab|laboratory|research|rhine/u, '实验室'],
+  [/hospital|clinic|medical|med|ward/u, '医疗室'],
+  [/interrogat|prison|cell/u, '审讯室'],
+  [/opera|theater|stage/u, '歌剧院'],
+  [/church|cathedral|chapel/u, '教堂'],
+  [/bar|tavern|pub|cafe/u, '酒馆'],
+  [/library|archive/u, '档案室'],
+  [/palace|throne|castle|manor/u, '宫殿'],
+  [/warehouse|factory|workshop/u, '仓库工厂'],
+  [/cave|tunnel|mine|underground|subway|basement/u, '地下洞窟'],
+  [/street|road|avenue/u, '街道'],
+  [/alley|slum|backstreet/u, '小巷'],
+  [/square|plaza|park/u, '广场'],
+  [/ruins|destroyed|broken|rubble|debris/u, '废墟'],
+  [/fire|burn|flame|smoke/u, '火场'],
+  [/snow|blizzard|frost|glacier|winter/u, '雪地'],
+  [/rain|storm/u, '雨景'],
+  [/forest|woods|jungle/u, '森林'],
+  [/desert|sand|dune|wasteland|wild/u, '荒漠荒野'],
+  [/port|harbor|dock|pier|ship|deck/u, '港口甲板'],
+  [/sea|ocean|coast|beach|shore/u, '海岸'],
+  [/roof|rooftop|tower|balcony/u, '天台高处'],
+  [/camp|tent|outpost|fort/u, '营地哨所'],
+  [/abyss|void|tomb|grave|memorial|monument/u, '深渊遗迹'],
+  [/train|station|carriage/u, '列车车站'],
+  [/room|dorm|house|home|living/u, '室内房间'],
+];
+
+const TIME_LABELS: Readonly<Record<'day' | 'night' | 'dusk' | 'dawn', string>> = {
+  day: '白天',
+  night: '夜晚',
+  dusk: '黄昏',
+  dawn: '黎明',
+};
+
+function compareAsc(left: string, right: string): number {
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
+
+function normalizeLookup(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function dedupeStrings(values: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of values) {
+    const trimmed = item.trim();
+    if (trimmed.length === 0 || seen.has(trimmed)) {
+      continue;
+    }
+    seen.add(trimmed);
+    out.push(trimmed);
+  }
+  return out;
+}
+
+export function formatPackStateLabel(
+  entry: Pick<CharacterCatalogEntry, 'packRole' | 'stateLabel'>,
+  hasPrimaryDefault: boolean,
+): string {
+  if (entry.stateLabel !== null && entry.stateLabel.trim().length > 0) {
+    return entry.stateLabel.trim();
+  }
+  if (entry.packRole === 'early_npc' && hasPrimaryDefault) {
+    return '早期立绘';
+  }
+  return ROLE_DEFAULT_LABEL[entry.packRole];
+}
+
+function inferTimeOfDay(lowerId: string): 'day' | 'night' | 'dusk' | 'dawn' | undefined {
+  if (/(?:^|_)(n|night|midnight|dark|evening)(?:$|_|\d)/u.test(lowerId)) {
+    return 'night';
+  }
+  if (/(?:^|_)(dusk|sunset|twilight)(?:$|_|\d)/u.test(lowerId)) {
+    return 'dusk';
+  }
+  if (/(?:^|_)(dawn|morning|sunrise)(?:$|_|\d)/u.test(lowerId)) {
+    return 'dawn';
+  }
+  if (/(?:^|_)(d|day|noon|sunny)(?:$|_|\d)/u.test(lowerId)) {
+    return 'day';
+  }
+  return undefined;
+}
+
+export function deriveBackgroundSemantics(
+  id: string,
+  entry: BackgroundCatalogEntry,
+  sidecar?: BackgroundSemanticEntry | null,
+): BackgroundMeta {
+  const lower = `${id} ${entry.group ?? ''}`.toLowerCase();
+  let heuristicRegion: string | undefined;
+  for (const [pattern, region] of REGION_RULES) {
+    if (pattern.test(lower)) {
+      heuristicRegion = region;
+      break;
+    }
+  }
+  const heuristicIndoor =
+    OUTDOOR_TOKENS.test(lower) && !/(?:^|_)(indoor|inside)(?:$|_|\d)/u.test(lower)
+      ? false
+      : INDOOR_TOKENS.test(lower)
+        ? true
+        : undefined;
+  const heuristicTime = inferTimeOfDay(lower);
+  const heuristicKeywords: string[] = [];
+  for (const [pattern, kw] of KEYWORD_RULES) {
+    if (pattern.test(lower)) {
+      heuristicKeywords.push(kw);
+    }
+  }
+  if (heuristicRegion !== undefined) {
+    heuristicKeywords.push(heuristicRegion);
+  }
+  if (heuristicIndoor === true) {
+    heuristicKeywords.push('室内');
+  } else if (heuristicIndoor === false) {
+    heuristicKeywords.push('室外');
+  }
+  if (heuristicTime !== undefined) {
+    heuristicKeywords.push(TIME_LABELS[heuristicTime]);
+  }
+
+  const catalogIndoor =
+    entry.indoor !== undefined
+      ? entry.indoor
+      : entry.setting === 'indoor'
+        ? true
+        : entry.setting === 'outdoor'
+          ? false
+          : undefined;
+  const sidecarIndoor =
+    sidecar?.indoor !== undefined
+      ? sidecar.indoor
+      : sidecar?.setting === 'indoor'
+        ? true
+        : sidecar?.setting === 'outdoor'
+          ? false
+          : undefined;
+
+  const hasSidecar = sidecar !== undefined && sidecar !== null;
+  const hasCatalogSemantic =
+    entry.label !== undefined ||
+    entry.summary !== undefined ||
+    entry.region !== undefined ||
+    catalogIndoor !== undefined ||
+    entry.timeOfDay !== undefined ||
+    (entry.keywords !== undefined && entry.keywords.length > 0) ||
+    (entry.tags !== undefined && entry.tags.length > 0);
+
+  const region = sidecar?.region ?? entry.region ?? heuristicRegion;
+  const indoor = sidecarIndoor ?? catalogIndoor ?? heuristicIndoor;
+  const timeOfDay = sidecar?.timeOfDay ?? entry.timeOfDay ?? heuristicTime;
+
+  const keywords = dedupeStrings([
+    ...(sidecar?.keywords ?? []),
+    ...(sidecar?.tags ?? []),
+    ...(entry.keywords ?? []),
+    ...(entry.tags ?? []),
+    ...(sidecar?.label ? [sidecar.label] : []),
+    ...(entry.label ? [entry.label] : []),
+    ...heuristicKeywords,
+    id,
+  ]);
+
+  const rawLabel = sidecar?.label ?? sidecar?.summary ?? entry.label ?? entry.summary;
+  const autoParts = dedupeStrings([
+    ...(region ? [region] : []),
+    ...heuristicKeywords
+      .filter(
+        (kw) =>
+          kw !== region &&
+          kw !== '室内' &&
+          kw !== '室外' &&
+          kw !== '白天' &&
+          kw !== '夜晚' &&
+          kw !== '黄昏' &&
+          kw !== '黎明',
+      )
+      .slice(0, 2),
+    ...(timeOfDay ? [TIME_LABELS[timeOfDay]] : []),
+    ...(indoor === true ? ['室内'] : indoor === false ? ['室外'] : []),
+  ]);
+  const label = rawLabel ?? (autoParts.length > 0 ? autoParts.join('·') : '通用场景');
+
+  const semanticSource: BackgroundMeta['semanticSource'] = hasSidecar
+    ? 'sidecar'
+    : hasCatalogSemantic
+      ? 'catalog'
+      : 'heuristic';
+
+  return {
+    id,
+    label,
+    ...(region === undefined ? {} : { region }),
+    ...(indoor === undefined ? {} : { indoor }),
+    ...(timeOfDay === undefined ? {} : { timeOfDay }),
+    keywords,
+    frequency: entry.frequency ?? 0,
+    semanticSource,
+  };
+}
+
+function getBgmFrequency(entry: BgmCatalogEntry): number {
+  return typeof entry.frequency === 'number' ? entry.frequency : entry.frequency.key;
+}
+
+export function deriveBgmSemantics(key: string, entry: BgmCatalogEntry): BgmMeta {
+  const lower = `${key} ${entry.displayName ?? ''} ${entry.bank ?? ''}`.toLowerCase();
+  const moods: string[] = [];
+  let intensity: 1 | 2 | 3 = 2;
+
+  if (/bat|battle|boss|fight|chase|danger|alert|escape|war|crisis|combat|clash/u.test(lower)) {
+    moods.push('战斗', '紧张');
+    intensity = 3;
+  } else if (
+    /warm|daily|dorm|chill|bar|cafe|relax|peace|happy|bright|fest|comedy|lively/u.test(lower)
+  ) {
+    moods.push('日常', '轻松');
+    intensity = 1;
+  } else if (
+    /sad|sorrow|tragedy|lonely|memory|piano|elegy|farewell|melancholy|grief|tear/u.test(lower)
+  ) {
+    moods.push('悲伤', '沉重');
+    intensity = 1;
+  } else if (/epic|hero|hope|victory|march|finale|anthem|triumph|glory/u.test(lower)) {
+    moods.push('史诗', '昂扬');
+    intensity = 3;
+  } else if (
+    /suspense|tension|dark|horror|void|abyss|tech|lab|mystery|eerie|creep|nervous|ominous/u.test(
+      lower,
+    )
+  ) {
+    moods.push('悬疑', '压迫');
+    intensity = 2;
+  } else if (/^m_dia|_dia_|dia|talk|calm|quiet|soft|night/u.test(lower)) {
+    moods.push('对话', '平静');
+    intensity = 1;
+  } else {
+    moods.push('叙事', '氛围');
+    intensity = 2;
+  }
+
+  let region: string | undefined;
+  for (const [pattern, name] of REGION_RULES) {
+    if (pattern.test(lower)) {
+      region = name;
+      break;
+    }
+  }
+  if (entry.displayName !== undefined) {
+    moods.push(entry.displayName);
+  }
+
+  return {
+    key,
+    ...(entry.displayName === undefined ? {} : { displayName: entry.displayName }),
+    mood: dedupeStrings(moods),
+    ...(region === undefined ? {} : { region }),
+    intensity,
+    frequency: getBgmFrequency(entry),
+  };
+}
+
+function buildEmotionMapFromFaceEmotions(
+  faceEmotions: FaceEmotionsFile | null | undefined,
+): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  if (faceEmotions === null || faceEmotions === undefined) {
+    return out;
+  }
+  const packIds = Object.keys(faceEmotions.faces).sort(compareAsc);
+  for (const packId of packIds) {
+    const facePack = faceEmotions.faces[packId];
+    if (facePack === undefined) {
+      continue;
+    }
+    const bestByEmotion = new Map<
+      CoreEmotion,
+      { spriteId: string; verified: number; confidence: number; groupIndex: number }
+    >();
+    const sortedGroups = [...facePack.groups].sort((a, b) => a.groupIndex - b.groupIndex);
+    for (const group of sortedGroups) {
+      const sortedItems = [...group.items].sort((a, b) => compareAsc(a.id, b.id));
+      for (const item of sortedItems) {
+        if (item.faceOccluded || item.coreEmotion === null) {
+          continue;
+        }
+        const verified = item.reviewStatus === 'verified' ? 1 : 0;
+        const prev = bestByEmotion.get(item.coreEmotion);
+        const better =
+          prev === undefined ||
+          verified > prev.verified ||
+          (verified === prev.verified && item.confidence > prev.confidence) ||
+          (verified === prev.verified &&
+            item.confidence === prev.confidence &&
+            group.groupIndex < prev.groupIndex) ||
+          (verified === prev.verified &&
+            item.confidence === prev.confidence &&
+            group.groupIndex === prev.groupIndex &&
+            compareAsc(item.id, prev.spriteId) < 0);
+        if (better) {
+          bestByEmotion.set(item.coreEmotion, {
+            spriteId: item.id,
+            verified,
+            confidence: item.confidence,
+            groupIndex: group.groupIndex,
+          });
+        }
+      }
+    }
+    if (bestByEmotion.size > 0) {
+      const record: Record<string, string> = {};
+      for (const [emotion, picked] of [...bestByEmotion.entries()].sort((a, b) =>
+        compareAsc(a[0], b[0]),
+      )) {
+        record[emotion] = picked.spriteId;
+      }
+      out[packId] = record;
+    }
+  }
+  return out;
+}
+
+/**
+ * 汇总全套派生目录，产出解耦的导演索引、白名单、情绪映射与角色名/状态解析器。
+ */
+export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): DirectorCatalogBundle {
+  const emotionMap = buildEmotionMapFromFaceEmotions(sources.faceEmotions);
+  const defaultSprites: Record<string, string> = {};
+  const packMeta: Record<string, CharacterPackMeta> = {};
+
+  // 先建立各包标准基准贴图映射（供未标表情时确认默认立绘）
+  const allPackIds = Object.keys(sources.characters.characters).sort(compareAsc);
+  for (const packId of allPackIds) {
+    const layout = sources.portraitLayouts?.portraits[packId];
+    const catalogEntry = sources.characters.characters[packId];
+    const baseSprite =
+      layout?.bodySprite ??
+      layout?.sprites.find((s) => s.isBody || s.isWholeBody)?.name ??
+      layout?.sprites[0]?.name ??
+      catalogEntry?.sprites[0]?.name ??
+      '1$1';
+    defaultSprites[packId] = baseSprite;
+  }
+
+  // 按实体聚合规范角色及多状态包
+  const packsByEntity = new Map<string, string[]>();
+  for (const packId of allPackIds) {
+    const entry = sources.characters.characters[packId];
+    if (entry === undefined) continue;
+    if (entry.nameStatus !== 'mapped' || entry.isGenericNpc || entry.nonCharacter === true) {
+      continue;
+    }
+    const entityId = entry.entityId ?? entry.baseCharId ?? entry.charId ?? packId;
+    const list = packsByEntity.get(entityId) ?? [];
+    list.push(packId);
+    packsByEntity.set(entityId, list);
+  }
+
+  const entities: CharacterEntitySummary[] = [];
+  const entityByLowerName = new Map<string, CharacterEntitySummary>();
+  const entityByLowerAlias = new Map<string, CharacterEntitySummary>();
+  const packIdByLower = new Map<string, string>();
+  for (const packId of allPackIds) {
+    packIdByLower.set(packId.toLowerCase(), packId);
+  }
+
+  for (const [entityId, packIds] of packsByEntity.entries()) {
+    const entityRecord = sources.characters.entities[entityId];
+    const entries = packIds
+      .map((id) => ({ id, entry: sources.characters.characters[id] }))
+      .filter((x): x is { id: string; entry: CharacterCatalogEntry } => x.entry !== undefined);
+    if (entries.length === 0) continue;
+
+    const hasPrimaryDefault = entries.some(
+      (x) => x.entry.packRole === 'story_default' || x.entry.packRole === 'operator',
+    );
+    const canonicalName =
+      entityRecord?.canonicalName ??
+      entries.find((x) => x.entry.canonicalName)?.entry.canonicalName ??
+      entries.find((x) => x.entry.name)?.entry.name ??
+      entityId;
+
+    const sortedPacks: CharacterPackMeta[] = entries
+      .map(({ id, entry }) => {
+        const ems = Object.keys(emotionMap[id] ?? {}) as CoreEmotion[];
+        const meta: CharacterPackMeta = {
+          packId: id,
+          entityId,
+          name: canonicalName,
+          packRole: entry.packRole,
+          stateLabel: formatPackStateLabel(entry, hasPrimaryDefault),
+          frequency: entry.frequency,
+          hasFaceEmotions: ems.length > 0,
+          emotions: ems,
+        };
+        packMeta[id] = meta;
+        return meta;
+      })
+      .sort((a, b) => {
+        const rp = ROLE_PRIORITY[a.packRole] - ROLE_PRIORITY[b.packRole];
+        if (rp !== 0) return rp;
+        if (b.frequency !== a.frequency) return b.frequency - a.frequency;
+        return compareAsc(a.packId, b.packId);
+      });
+
+    const aliasPool: string[] = [];
+    let totalFrequency = 0;
+    for (const { entry } of entries) {
+      totalFrequency += entry.frequency;
+      if (entry.name && entry.name !== canonicalName) {
+        aliasPool.push(entry.name);
+      }
+      aliasPool.push(...entry.aliases, ...entry.extraAliases);
+      for (const form of entry.forms) {
+        if (form.name && form.name !== canonicalName) {
+          aliasPool.push(form.name);
+        }
+      }
+      for (const obs of entry.observedSpeakers) {
+        if (obs.count >= 5 && obs.name !== canonicalName && obs.name.length <= 12) {
+          aliasPool.push(obs.name);
+        }
+      }
+    }
+    const aliases = dedupeStrings(aliasPool).filter((a) => a !== canonicalName);
+    const defaultPackId = sortedPacks[0]?.packId ?? packIds[0] ?? entityId;
+
+    const summary: CharacterEntitySummary = {
+      entityId,
+      name: canonicalName,
+      aliases,
+      totalFrequency,
+      defaultPackId,
+      packs: sortedPacks,
+    };
+    entities.push(summary);
+  }
+
+  // 按出现频次降序、entityId 升序，保证字节序绝对稳定
+  entities.sort((a, b) =>
+    b.totalFrequency !== a.totalFrequency
+      ? b.totalFrequency - a.totalFrequency
+      : compareAsc(a.entityId, b.entityId),
+  );
+
+  for (const entity of entities) {
+    const key = normalizeLookup(entity.name);
+    if (!entityByLowerName.has(key)) {
+      entityByLowerName.set(key, entity);
+    }
+    for (const alias of entity.aliases) {
+      const aKey = normalizeLookup(alias);
+      if (!entityByLowerAlias.has(aKey)) {
+        entityByLowerAlias.set(aKey, entity);
+      }
+    }
+  }
+
+  // 构建 DirectorIndex.characters（包含所有已映射与通用包，供 search_characters 工具检索）
+  const indexCharacters: CharacterEntry[] = [];
+  for (const packId of allPackIds) {
+    const entry = sources.characters.characters[packId];
+    if (entry === undefined || entry.nonCharacter === true) continue;
+    const meta = packMeta[packId];
+    const name = meta?.name ?? entry.canonicalName ?? entry.name ?? packId;
+    const aliases = dedupeStrings([
+      ...entry.aliases,
+      ...entry.extraAliases,
+      ...(meta?.stateLabel ? [`${name}#${meta.stateLabel}`] : []),
+      ...entry.observedSpeakers.filter((o) => o.count >= 5).map((o) => o.name),
+    ]);
+    indexCharacters.push({
+      id: packId,
+      name,
+      ...(meta?.stateLabel ? { form: meta.stateLabel } : {}),
+      aliases,
+      emotions: [...(meta?.emotions ?? [])],
+    });
+  }
+
+  // 背景目录（合并旁路语义 > catalog 字段 > 确定性词根初分）
+  const allBgIds = Object.keys(sources.backgrounds.backgrounds).sort(compareAsc);
+  const backgroundsMeta: BackgroundMeta[] = [];
+  const indexBackgrounds: BackgroundEntry[] = [];
+  let semanticTaggedBackgrounds = 0;
+
+  for (const bgId of allBgIds) {
+    const entry = sources.backgrounds.backgrounds[bgId];
+    if (entry === undefined || entry.kind !== 'scene') {
+      continue;
+    }
+    const sidecar = sources.backgroundSemantics?.[bgId] ?? null;
+    const meta = deriveBackgroundSemantics(bgId, entry, sidecar);
+    if (meta.semanticSource !== 'heuristic') {
+      semanticTaggedBackgrounds += 1;
+    }
+    backgroundsMeta.push(meta);
+    indexBackgrounds.push({
+      id: meta.id,
+      ...(meta.region === undefined ? {} : { region: meta.region }),
+      ...(meta.indoor === undefined ? {} : { indoor: meta.indoor }),
+      ...(meta.timeOfDay === undefined ? {} : { timeOfDay: meta.timeOfDay }),
+      keywords: [...meta.keywords],
+    });
+  }
+  backgroundsMeta.sort((a, b) =>
+    b.frequency !== a.frequency ? b.frequency - a.frequency : compareAsc(a.id, b.id),
+  );
+
+  // BGM 目录
+  const allBgmKeys = Object.keys(sources.bgms.bgm).sort(compareAsc);
+  const bgmsMeta: BgmMeta[] = [];
+  const indexBgms: BgmEntry[] = [];
+  for (const key of allBgmKeys) {
+    const entry = sources.bgms.bgm[key];
+    if (entry === undefined) continue;
+    const meta = deriveBgmSemantics(key, entry);
+    bgmsMeta.push(meta);
+    indexBgms.push({
+      key: meta.key,
+      mood: [...meta.mood],
+      ...(meta.region === undefined ? {} : { region: meta.region }),
+      intensity: meta.intensity,
+    });
+  }
+  bgmsMeta.sort((a, b) =>
+    b.frequency !== a.frequency ? b.frequency - a.frequency : compareAsc(a.key, b.key),
+  );
+
+  // CG 目录（可选）
+  const indexCgs: CgEntry[] = [];
+  if (sources.cgs !== null && sources.cgs !== undefined) {
+    for (const cgId of Object.keys(sources.cgs.cgs).sort(compareAsc)) {
+      const cg = sources.cgs.cgs[cgId];
+      if (cg === undefined) continue;
+      indexCgs.push({
+        id: cgId,
+        keywords: dedupeStrings([cgId, ...(cg.group ? [cg.group] : [])]),
+        characters: [...(cg.nearbyCharacters ?? [])],
+      });
+    }
+  }
+
+  function resolvePortraitRef(rawRef: string): string | null {
+    const trimmed = rawRef.trim();
+    if (trimmed.length === 0) {
+      return null;
+    }
+    const lower = trimmed.toLowerCase();
+    const directPack = packIdByLower.get(lower);
+    if (directPack !== undefined) {
+      return directPack;
+    }
+
+    // 支持 `角色名#状态` 或 `角色名[状态]` 语法
+    const hashMatch = /^([^#[\]]+?)(?:#|\[)([^#[\]]+)\]?$/u.exec(trimmed);
+    const namePart = normalizeLookup(hashMatch?.[1] ?? trimmed);
+    const statePart = hashMatch?.[2] ? normalizeLookup(hashMatch[2]) : null;
+    const entity = entityByLowerName.get(namePart) ?? entityByLowerAlias.get(namePart);
+    if (entity === undefined) {
+      return null;
+    }
+    if (statePart !== null && statePart.length > 0) {
+      const exactState = entity.packs.find(
+        (p) =>
+          normalizeLookup(p.stateLabel) === statePart || p.packRole.toLowerCase() === statePart,
+      );
+      if (exactState !== undefined) {
+        return exactState.packId;
+      }
+      const fuzzyState = entity.packs.find((p) =>
+        normalizeLookup(p.stateLabel).includes(statePart),
+      );
+      if (fuzzyState !== undefined) {
+        return fuzzyState.packId;
+      }
+    }
+    return entity.defaultPackId;
+  }
+
+  return {
+    index: {
+      characters: indexCharacters,
+      backgrounds: indexBackgrounds,
+      bgms: indexBgms,
+      cgs: indexCgs,
+    },
+    allowedAssets: {
+      backgrounds: allBgIds,
+      portraits: allPackIds,
+      bgms: allBgmKeys,
+    },
+    emotionMap,
+    defaultSprites,
+    entities,
+    packMeta,
+    backgrounds: backgroundsMeta,
+    bgms: bgmsMeta,
+    stats: {
+      characterPacks: allPackIds.length,
+      mappedEntities: entities.length,
+      sceneBackgrounds: backgroundsMeta.length,
+      bgmTracks: bgmsMeta.length,
+      faceTaggedPacks: Object.keys(emotionMap).length,
+      semanticTaggedBackgrounds,
+    },
+    resolvePortraitRef,
+  };
+}

@@ -20,7 +20,26 @@ const showcaseNextBtn = document.getElementById('showcase-next');
 const storyFilter = document.getElementById('story-filter');
 const storySelect = document.getElementById('story-select');
 const storyLoadBtn = document.getElementById('story-load');
+const directorToggleBtn = document.getElementById('director-toggle');
 const panelToggleBtn = document.getElementById('panel-toggle');
+const tabBtnDirector = document.getElementById('tab-btn-director');
+const tabBtnDebug = document.getElementById('tab-btn-debug');
+const tabPaneDirector = document.getElementById('tab-pane-director');
+const tabPaneDebug = document.getElementById('tab-pane-debug');
+const directorModeEl = document.getElementById('director-mode');
+const directorApiBaseEl = document.getElementById('director-api-base');
+const directorModelEl = document.getElementById('director-model');
+const directorApiKeyEl = document.getElementById('director-api-key');
+const directorIndexBadgeEl = document.getElementById('director-index-badge');
+const directorProseEl = document.getElementById('director-prose');
+const directorRunBtn = document.getElementById('director-run');
+const directorSampleBtn = document.getElementById('director-sample');
+const directorClearSnapBtn = document.getElementById('director-clear-snap');
+const directorPrevStageEl = document.getElementById('director-prev-stage');
+const directorMetricsEl = document.getElementById('director-metrics');
+const directorJsonlOutEl = document.getElementById('director-jsonl-out');
+const directorReplayJsonlBtn = document.getElementById('director-replay-jsonl');
+const directorTraceEl = document.getElementById('director-trace');
 const dslInput = document.getElementById('dsl-input');
 const dslRunBtn = document.getElementById('dsl-run');
 const dslStepBtn = document.getElementById('dsl-step');
@@ -28,6 +47,13 @@ const jsonlInput = document.getElementById('jsonl-input');
 const jsonlRunBtn = document.getElementById('jsonl-run');
 
 let showcaseItems = [];
+let directorMeta = null;
+let activePanelTab = 'debug';
+let lastDirectorResult = null;
+const DIRECTOR_SAMPLE_PROSE =
+  '罗德岛舰桥的灯光微微偏冷。凯尔希站在战术屏幕前审阅最新的源石活性曲线，眉头微蹙。“前线的监测数据已经传回来了，博士。”\n' +
+  '阿米娅快步走近，眼神坚定却带着一丝担忧：“博士，如果这次的异常波动和维多利亚前线有关，我们必须尽早做好部署。”\n' +
+  '凯尔希缓缓合上终端，低声补充道：“先不要急着下结论。让我听听你的判断。”';
 
 function createLocalAssetResolver() {
   return {
@@ -543,9 +569,257 @@ function stepShowcase(delta) {
 showcasePrevBtn?.addEventListener('click', () => stepShowcase(-1));
 showcaseNextBtn?.addEventListener('click', () => stepShowcase(1));
 
-panelToggleBtn.addEventListener('click', () => {
-  hostMain.classList.toggle('panel-open');
+function setActiveTab(tab) {
+  activePanelTab = tab === 'director' ? 'director' : 'debug';
+  if (tabPaneDirector) tabPaneDirector.hidden = activePanelTab !== 'director';
+  if (tabPaneDebug) tabPaneDebug.hidden = activePanelTab !== 'debug';
+  tabBtnDirector?.classList.toggle('active', activePanelTab === 'director');
+  tabBtnDebug?.classList.toggle('active', activePanelTab === 'debug');
+}
+
+function updateDirectorIndexBadge() {
+  if (!directorIndexBadgeEl || !directorMeta) {
+    return;
+  }
+  const mode = directorModeEl?.value === 'full' ? 'full' : 'tiered';
+  const idx = directorMeta.indexStats?.[mode];
+  const cat = directorMeta.catalogStats;
+  if (!idx || !cat) {
+    return;
+  }
+  const envHint = directorMeta.hasEnvApiKey
+    ? '密钥：.env.local 已就绪'
+    : '密钥：请在上方输入或配置 .env.local';
+  directorIndexBadgeEl.textContent =
+    `[${mode}] 估算 System ≈ ${idx.estimatedSystemTokens} tok（角色 ${idx.characterEntities} 实体/${idx.characterPacks} 包 · 背景 ${idx.backgrounds} · BGM ${idx.bgms}）\n` +
+    `全库：已标表情 ${cat.faceTaggedPacks}/${cat.characterPacks} 包 · 背景语义 ${cat.semanticTaggedBackgrounds}/${cat.sceneBackgrounds} · ${envHint}`;
+}
+
+async function initDirectorMeta() {
+  try {
+    const resp = await fetch('/api/director/meta', { cache: 'no-store' });
+    if (!resp.ok) {
+      return null;
+    }
+    directorMeta = await resp.json();
+    if (directorApiBaseEl && !directorApiBaseEl.value) {
+      directorApiBaseEl.value = directorMeta.defaultApiBase ?? 'https://api.deepseek.com/v1';
+    }
+    if (directorModelEl && !directorModelEl.value) {
+      directorModelEl.value = directorMeta.defaultModel ?? 'deepseek-chat';
+    }
+    if (directorApiKeyEl && !directorApiKeyEl.value) {
+      try {
+        const cachedKey = sessionStorage.getItem('ark_director_api_key');
+        if (cachedKey) directorApiKeyEl.value = cachedKey;
+      } catch {
+        // 忽略受限上下文 sessionStorage 异常
+      }
+      if (directorMeta.hasEnvApiKey) {
+        directorApiKeyEl.placeholder = '.env.local 已提供密钥（此处留空即可复用）';
+      }
+    }
+    updateDirectorIndexBadge();
+    return directorMeta;
+  } catch {
+    return null;
+  }
+}
+
+async function runDirector(payload = {}, options = {}) {
+  const mode = payload.mode ?? (directorModeEl?.value === 'full' ? 'full' : 'tiered');
+  const prose = typeof payload.prose === 'string' ? payload.prose : (directorProseEl?.value ?? '');
+  const apiBase =
+    typeof payload.apiBase === 'string' ? payload.apiBase : (directorApiBaseEl?.value ?? '');
+  const model = typeof payload.model === 'string' ? payload.model : (directorModelEl?.value ?? '');
+  const apiKey =
+    typeof payload.apiKey === 'string' ? payload.apiKey : (directorApiKeyEl?.value ?? '');
+
+  let previousStage = payload.previousStage ?? null;
+  if (previousStage === null && directorPrevStageEl?.value.trim()) {
+    try {
+      previousStage = JSON.parse(directorPrevStageEl.value.trim());
+    } catch {
+      throw new Error('上一楼舞台快照 JSON 格式非法');
+    }
+  }
+
+  if (directorApiKeyEl?.value.trim()) {
+    try {
+      sessionStorage.setItem('ark_director_api_key', directorApiKeyEl.value.trim());
+    } catch {
+      // 忽略存储异常
+    }
+  }
+
+  setStatus(`AI 导演调度中（${mode}）…`);
+  if (directorRunBtn) directorRunBtn.disabled = true;
+  try {
+    const resp = await fetch('/api/director/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode,
+        prose,
+        previousStage,
+        apiBase,
+        model,
+        ...(apiKey ? { apiKey } : {}),
+        ...(typeof payload.maxToolTurns === 'number' ? { maxToolTurns: payload.maxToolTurns } : {}),
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      throw new Error(data.error ?? `HTTP ${resp.status}`);
+    }
+    lastDirectorResult = data;
+
+    if (directorJsonlOutEl) {
+      directorJsonlOutEl.value = data.jsonl ?? '';
+    }
+    if (jsonlInput) {
+      jsonlInput.value = data.jsonl ?? '';
+    }
+    if (directorPrevStageEl && data.nextStageSnapshot) {
+      directorPrevStageEl.value = JSON.stringify(data.nextStageSnapshot);
+    }
+    if (directorMetricsEl) {
+      const u = data.usage ?? {};
+      directorMetricsEl.textContent =
+        `模式=${data.mode} · 耗时=${data.latencyMs}ms · 轮次=${data.modelTurns}${data.repaired ? '(含1次自修)' : ''} · ops=${data.script?.ops?.length ?? 0}\n` +
+        `Prompt=${u.promptTokens ?? 0} tok（KV 缓存命中 ${u.cacheHitTokens ?? 0} / ${u.cacheHitRate ?? 0}%）· 输出=${u.completionTokens ?? 0} tok\n` +
+        `warnings=${data.warnings?.length ?? 0} · infos=${data.infos?.length ?? 0}`;
+    }
+    if (directorTraceEl) {
+      directorTraceEl.textContent = JSON.stringify(
+        {
+          trace: data.trace,
+          warnings: data.warnings,
+          infos: data.infos,
+          nextStageSnapshot: data.nextStageSnapshot,
+        },
+        null,
+        2,
+      );
+    }
+
+    const scriptToPlay = data.playableScript ?? data.script;
+    if (options.autoPlay !== false && scriptToPlay && Array.isArray(scriptToPlay.ops)) {
+      setExpectedBanner('', '');
+      await loadScriptIntoPlayer(
+        scriptToPlay,
+        {
+          source: 'director',
+          label: `AI 导演(${data.mode})`,
+          compileWarnings: data.warnings ?? [],
+          stats: {
+            ...(data.stats ?? {}),
+            latencyMs: data.latencyMs,
+            cacheHitRate: data.usage?.cacheHitRate ?? 0,
+            infos: data.infos?.length ?? 0,
+          },
+        },
+        { instant: Boolean(options.instant) },
+      );
+    }
+    return data;
+  } finally {
+    if (directorRunBtn) directorRunBtn.disabled = false;
+  }
+}
+
+tabBtnDirector?.addEventListener('click', () => setActiveTab('director'));
+tabBtnDebug?.addEventListener('click', () => setActiveTab('debug'));
+
+directorToggleBtn?.addEventListener('click', () => {
+  const isOpen = hostMain.classList.contains('panel-open');
+  if (isOpen && activePanelTab === 'director') {
+    hostMain.classList.remove('panel-open');
+  } else {
+    setActiveTab('director');
+    hostMain.classList.add('panel-open');
+  }
   frame.fit();
+});
+
+panelToggleBtn.addEventListener('click', () => {
+  const isOpen = hostMain.classList.contains('panel-open');
+  if (isOpen && activePanelTab === 'debug') {
+    hostMain.classList.remove('panel-open');
+  } else {
+    setActiveTab('debug');
+    hostMain.classList.add('panel-open');
+  }
+  frame.fit();
+});
+
+directorModeEl?.addEventListener('change', () => updateDirectorIndexBadge());
+
+directorSampleBtn?.addEventListener('click', () => {
+  if (directorProseEl) {
+    directorProseEl.value = DIRECTOR_SAMPLE_PROSE;
+  }
+});
+
+directorClearSnapBtn?.addEventListener('click', () => {
+  if (directorPrevStageEl) {
+    directorPrevStageEl.value = '';
+  }
+});
+
+directorRunBtn?.addEventListener('click', () => {
+  void runDirector().catch((error) => {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (directorMetricsEl) directorMetricsEl.textContent = `调度失败：${msg}`;
+    setStatus(`导演失败：${msg}`);
+  });
+});
+
+directorReplayJsonlBtn?.addEventListener('click', () => {
+  const text = directorJsonlOutEl?.value ?? '';
+  if (!text.trim()) return;
+  const seed = lastDirectorResult?.seedOps ?? [];
+  void (async () => {
+    const resp = await fetch('/api/director/meta', { cache: 'no-store' });
+    void resp;
+    // 用全量白名单通过服务端或本地直接重播（无白名单时直接提取文本中的 ID 放行以便快速手工微调）
+    const ids = { backgrounds: new Set(), portraits: new Set(), bgms: new Set() };
+    for (const line of text.split(/\r?\n/u)) {
+      try {
+        const obj = JSON.parse(line);
+        const p = obj?.payload ?? {};
+        if (typeof p.background === 'string') ids.backgrounds.add(p.background);
+        if (typeof p.bgm === 'string') ids.bgms.add(p.bgm);
+        if (Array.isArray(p.actors)) {
+          for (const a of p.actors) {
+            if (typeof a?.portraitId === 'string') ids.portraits.add(a.portraitId);
+          }
+        }
+      } catch {
+        // 忽略非法行交由编译器报错
+      }
+    }
+    const compiled = player.compileFromAnnotations({
+      jsonl: text,
+      allowedAssets: {
+        backgrounds: [...ids.backgrounds],
+        portraits: [...ids.portraits],
+        bgms: [...ids.bgms],
+      },
+      silentMissingEmotionMap: true,
+    });
+    await loadScriptIntoPlayer(
+      { irVersion: 1, source: 'annotations', ops: [...seed, ...compiled.script.ops] },
+      {
+        source: 'annotations',
+        label: 'JSONL 重播',
+        compileWarnings: compiled.warnings,
+        stats: compiled.stats,
+      },
+    );
+  })().catch((error) => {
+    setStatus(`重播失败：${error instanceof Error ? error.message : String(error)}`);
+  });
 });
 
 storyFilter.addEventListener('input', () => {
@@ -590,6 +864,8 @@ window.__ARK_LOCAL_HOST__ = {
   loadStory,
   playDsl,
   playAnnotations,
+  runDirector,
+  getDirectorMeta: () => directorMeta,
   getController: () => controller,
   getSnapshot: () => (controller ? controller.getSnapshot() : null),
   getDiagnostics: () => lastDiagnostics,
@@ -600,7 +876,7 @@ window.__ARK_LOCAL_HOST__ = {
 async function boot() {
   try {
     await initCatalogs();
-    await Promise.all([initShowcaseList(), refreshStories()]);
+    await Promise.all([initShowcaseList(), refreshStories(), initDirectorMeta()]);
     const params = new URLSearchParams(window.location.search);
     const preset = params.get('preset') ?? 'interactive';
     const story = params.get('story');

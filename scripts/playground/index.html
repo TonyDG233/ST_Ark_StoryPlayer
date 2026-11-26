@@ -105,7 +105,7 @@
         min-height: 0;
       }
       .host-main.panel-open {
-        grid-template-columns: minmax(0, 1fr) 360px;
+        grid-template-columns: minmax(0, 1fr) 410px;
       }
       .host-stage-wrap {
         position: relative;
@@ -126,9 +126,61 @@
       .host-main.panel-open .host-panel {
         display: flex;
       }
+      .host-tabs {
+        display: flex;
+        gap: 6px;
+        border-bottom: 1px solid #22262e;
+        padding-bottom: 8px;
+      }
+      .host-tab-btn {
+        flex: 1;
+        padding: 5px 8px;
+        border: 1px solid #2c313b;
+        border-radius: 3px;
+        background: #171a20;
+        color: #9cb0c8;
+        cursor: pointer;
+        font: inherit;
+      }
+      .host-tab-btn.active {
+        border-color: #ffcf28;
+        background: rgba(255, 207, 40, 0.14);
+        color: #ffdf6b;
+        font-weight: 600;
+      }
+      .host-tab-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .host-tab-pane[hidden] {
+        display: none;
+      }
+      .host-field-grid {
+        display: grid;
+        grid-template-columns: 78px minmax(0, 1fr);
+        align-items: center;
+        gap: 6px;
+      }
+      .host-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .host-badge {
+        padding: 4px 8px;
+        border: 1px solid #2c313b;
+        border-radius: 3px;
+        background: #12151b;
+        color: #c8d3e3;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 11px;
+        line-height: 1.45;
+      }
       .host-panel textarea {
         width: 100%;
-        min-height: 140px;
+        min-height: 120px;
         padding: 6px;
         border: 1px solid #2c313b;
         border-radius: 3px;
@@ -167,6 +219,7 @@
       />
       <select id="story-select" class="host-select" aria-label="选择真实剧本"></select>
       <button type="button" class="host-btn" id="story-load">加载剧本</button>
+      <button type="button" class="host-btn host-btn-primary" id="director-toggle">AI 导演台</button>
       <button type="button" class="host-btn" id="panel-toggle">调试面板</button>
       <span class="host-status" id="host-status">初始化中…</span>
     </header>
@@ -174,23 +227,97 @@
 
     <main class="host-main" id="host-main">
       <section class="host-stage-wrap" id="stage-host" aria-label="播放器舞台"></section>
-      <aside class="host-panel" aria-label="调试面板">
-        <label for="dsl-input">DSL 输入（支持直接粘贴 PRTS Wiki {{剧情模拟器|...|文本数据=...}} 源码）</label>
-        <textarea
-          id="dsl-input"
-          spellcheck="false"
-          placeholder="粘贴原生方括号 DSL，或直接粘贴 PRTS Wiki {{剧情模拟器|...|文本数据=...}} 源码即可播放"
-        ></textarea>
-        <div>
-          <button type="button" class="host-btn host-btn-primary" id="dsl-run">运行 DSL</button>
-          <button type="button" class="host-btn" id="dsl-step">下一句</button>
+      <aside class="host-panel" aria-label="调试与导演面板">
+        <div class="host-tabs" role="tablist">
+          <button type="button" class="host-tab-btn" id="tab-btn-director" data-tab="director">AI 导演台</button>
+          <button type="button" class="host-tab-btn active" id="tab-btn-debug" data-tab="debug">DSL / JSONL 调试</button>
         </div>
-        <label for="jsonl-input">旁路 JSONL 输入</label>
-        <textarea id="jsonl-input" spellcheck="false"></textarea>
-        <div>
-          <button type="button" class="host-btn" id="jsonl-run">运行 JSONL</button>
-        </div>
-        <pre class="host-pre" id="host-diag">等待加载…</pre>
+
+        <section class="host-tab-pane" id="tab-pane-director" hidden aria-label="AI 导演测试台">
+          <div class="host-field-grid">
+            <label for="director-mode">索引模式</label>
+            <select id="director-mode" class="host-select">
+              <option value="tiered" selected>tiered · 分级直出 + 工具兜底（默认）</option>
+              <option value="full">full · 全量前缀缓存直出（零 Tool Call）</option>
+            </select>
+
+            <label for="director-api-base">API Base</label>
+            <input
+              id="director-api-base"
+              class="host-input"
+              type="text"
+              placeholder="https://api.deepseek.com/v1"
+              spellcheck="false"
+            />
+
+            <label for="director-model">Model</label>
+            <input
+              id="director-model"
+              class="host-input"
+              type="text"
+              placeholder="deepseek-chat"
+              spellcheck="false"
+            />
+
+            <label for="director-api-key">API Key</label>
+            <input
+              id="director-api-key"
+              class="host-input"
+              type="password"
+              placeholder="留空则使用 .env.local 密钥（仅内存转发）"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="host-badge" id="director-index-badge">正在读取索引与 Token 预算…</div>
+
+          <label for="director-prose">当前楼层正文（按楼层无状态导演，绝不拼接历史聊天）</label>
+          <textarea
+            id="director-prose"
+            spellcheck="false"
+            placeholder="粘贴一段中文或酒馆对话/剧情正文，例如罗德岛室内对话或夜间街头遭遇战…"
+          ></textarea>
+          <div class="host-row">
+            <button type="button" class="host-btn host-btn-primary" id="director-run">一键导演并播放</button>
+            <button type="button" class="host-btn" id="director-sample">填入示例正文</button>
+            <button type="button" class="host-btn" id="director-clear-snap">清空上楼快照</button>
+          </div>
+
+          <label for="director-prev-stage">上一楼压缩舞台快照（自动接力，&lt;=150 tokens）</label>
+          <textarea
+            id="director-prev-stage"
+            style="min-height: 64px"
+            spellcheck="false"
+            placeholder='留空代表首楼；或 JSON：{"backgroundId":"bg_rhodesroom","bgmKey":null,"actors":[]}'
+          ></textarea>
+
+          <div class="host-badge" id="director-metrics">尚未运行导演调度。</div>
+          <label for="director-jsonl-out">导演产出 JSONL（可直接微调后重播）</label>
+          <textarea id="director-jsonl-out" style="min-height: 110px" spellcheck="false"></textarea>
+          <div class="host-row">
+            <button type="button" class="host-btn" id="director-replay-jsonl">重播上方 JSONL</button>
+          </div>
+          <pre class="host-pre" id="director-trace">等待调度轨迹…</pre>
+        </section>
+
+        <section class="host-tab-pane" id="tab-pane-debug" aria-label="DSL与JSONL调试">
+          <label for="dsl-input">DSL 输入（支持直接粘贴 PRTS Wiki {{剧情模拟器|...|文本数据=...}} 源码）</label>
+          <textarea
+            id="dsl-input"
+            spellcheck="false"
+            placeholder="粘贴原生方括号 DSL，或直接粘贴 PRTS Wiki {{剧情模拟器|...|文本数据=...}} 源码即可播放"
+          ></textarea>
+          <div>
+            <button type="button" class="host-btn host-btn-primary" id="dsl-run">运行 DSL</button>
+            <button type="button" class="host-btn" id="dsl-step">下一句</button>
+          </div>
+          <label for="jsonl-input">旁路 JSONL 输入</label>
+          <textarea id="jsonl-input" spellcheck="false"></textarea>
+          <div>
+            <button type="button" class="host-btn" id="jsonl-run">运行 JSONL</button>
+          </div>
+          <pre class="host-pre" id="host-diag">等待加载…</pre>
+        </section>
       </aside>
     </main>
 

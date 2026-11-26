@@ -342,6 +342,21 @@ export const AlterGroupsFileSchema = z
 
 // ===== 4. `background_catalog.json` (schemaVersion: 1) =====
 
+export const BackgroundTimeOfDaySchema = z.enum(['day', 'night', 'dusk', 'dawn']);
+
+export const BackgroundSemanticFieldsSchema = z.object({
+  label: NonEmptyStringSchema.optional(),
+  summary: NonEmptyStringSchema.optional(),
+  region: NonEmptyStringSchema.optional(),
+  setting: z.enum(['indoor', 'outdoor']).optional(),
+  indoor: z.boolean().optional(),
+  timeOfDay: BackgroundTimeOfDaySchema.optional(),
+  keywords: z.array(NonEmptyStringSchema).optional(),
+  tags: z.array(NonEmptyStringSchema).optional(),
+});
+
+export type BackgroundSemanticEntry = z.infer<typeof BackgroundSemanticFieldsSchema>;
+
 export const BackgroundCatalogEntrySchema = z
   .object({
     path: NonEmptyStringSchema.optional(),
@@ -354,6 +369,14 @@ export const BackgroundCatalogEntrySchema = z
     online: NonEmptyStringSchema.nullable().optional(),
     availability: CatalogAvailabilitySchema,
     source: NonEmptyStringSchema.optional(),
+    label: NonEmptyStringSchema.optional(),
+    summary: NonEmptyStringSchema.optional(),
+    region: NonEmptyStringSchema.optional(),
+    setting: z.enum(['indoor', 'outdoor']).optional(),
+    indoor: z.boolean().optional(),
+    timeOfDay: BackgroundTimeOfDaySchema.optional(),
+    keywords: z.array(NonEmptyStringSchema).optional(),
+    tags: z.array(NonEmptyStringSchema).optional(),
   })
   .strict();
 
@@ -843,4 +866,57 @@ export function tryParseFaceEmotionsFile(input: unknown): FaceEmotionsFile | nul
   }
   const parsed = FaceEmotionsFileSchema.safeParse(input);
   return parsed.success ? parsed.data : null;
+}
+
+/**
+ * 可选旁路背景语义文件（`data/generated/background_semantics.json`）的宽容解析器：
+ * 兼容 `{ backgrounds: Record<id, ...> }` / `{ entries: ... }` / `{ items: ... }` / 顶层直出映射；
+ * 文件缺省或局部字段不完整时优雅降级，绝不阻断导演与播放器初始化。
+ */
+export function tryParseBackgroundSemanticsFile(
+  input: unknown,
+): Readonly<Record<string, BackgroundSemanticEntry>> | null {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+    return null;
+  }
+  const obj = input as Record<string, unknown>;
+  const rawMap =
+    (isPlainRecord(obj.backgrounds) && obj.backgrounds) ||
+    (isPlainRecord(obj.entries) && obj.entries) ||
+    (isPlainRecord(obj.items) && obj.items) ||
+    obj;
+  const out: Record<string, BackgroundSemanticEntry> = {};
+  let count = 0;
+  for (const [id, value] of Object.entries(rawMap)) {
+    if (
+      id === 'schemaVersion' ||
+      id === 'sourceVersion' ||
+      id === 'generatedAt' ||
+      !isPlainRecord(value)
+    ) {
+      continue;
+    }
+    const parsed = BackgroundSemanticFieldsSchema.safeParse(value);
+    if (parsed.success) {
+      const entry = parsed.data;
+      if (
+        entry.label !== undefined ||
+        entry.summary !== undefined ||
+        entry.region !== undefined ||
+        entry.setting !== undefined ||
+        entry.indoor !== undefined ||
+        entry.timeOfDay !== undefined ||
+        (entry.keywords !== undefined && entry.keywords.length > 0) ||
+        (entry.tags !== undefined && entry.tags.length > 0)
+      ) {
+        out[id] = entry;
+        count += 1;
+      }
+    }
+  }
+  return count > 0 ? out : null;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

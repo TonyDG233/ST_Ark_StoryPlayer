@@ -22,6 +22,13 @@ export interface CompileAnnotationsInput {
   jsonl: string;
   allowedAssets: AllowedAssets;
   emotionMap?: EmotionMap;
+  /** 可选角色引用解析器：把「角色名」「角色名#状态」或大小写不敏感 packId 解析为规范 portraitId。 */
+  resolvePortrait?: (rawRef: string) => string | null;
+  /**
+   * 为 true 时（导演管线解耦模式）：某角色包尚未完成 face_emotions 打标，
+   * 仅记结构化 info 并静默回退标准基准立绘，不计入 degraded 也不产生污染性 warning。
+   */
+  silentMissingEmotionMap?: boolean;
   startSlice?: number;
 }
 
@@ -34,6 +41,7 @@ export interface CompileAnnotationsResult {
   script: StageScript;
   sliceToOpRange: Record<number, SliceOpRange>;
   warnings: string[];
+  infos: string[];
   repairHint: string | null;
   stats: { lines: number; accepted: number; rejected: number; degraded: number };
 }
@@ -69,6 +77,7 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'speaker',
   'text',
   'actors',
+  'focus',
   'cameraShake',
   'flash',
   'fade',
@@ -77,11 +86,14 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
 interface CompileContext {
   ops: StageOp[];
   warnings: string[];
+  infos: string[];
   degraded: number;
   backgrounds: ReadonlySet<string>;
   portraits: ReadonlySet<string>;
   bgms: ReadonlySet<string>;
   emotionMap: EmotionMap | undefined;
+  resolvePortrait: ((rawRef: string) => string | null) | undefined;
+  silentMissingEmotionMap: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -137,23 +149,48 @@ function resolveEmotion(
   if (direct !== undefined && direct.trim().length > 0) {
     return direct;
   }
-  if (table !== undefined) {
+  const hasTaggedEntries = table !== undefined && Object.keys(table).length > 0;
+  if (hasTaggedEntries) {
     for (const fallback of EMOTION_FALLBACK_CHAINS[core]) {
       const candidate = table[fallback];
       if (candidate !== undefined && candidate.trim().length > 0) {
-        degrade(
-          context,
-          `slice ${slice}：portraitId "${portraitId}" 的情绪 "${core}" 未命中，已确定性回退至 "${fallback}"`,
-        );
+        const msg = `slice ${slice}：portraitId "${portraitId}" 的情绪 "${core}" 未命中，已确定性回退至 "${fallback}"`;
+        if (context.silentMissingEmotionMap) {
+          context.infos.push(msg);
+        } else {
+          degrade(context, msg);
+        }
         return candidate;
       }
     }
+  }
+  if (context.silentMissingEmotionMap) {
+    context.infos.push(
+      `slice ${slice}：portraitId "${portraitId}" 尚未完成表情打标，已静默回退标准基准立绘（请求情绪：${core}）`,
+    );
+    return undefined;
   }
   degrade(
     context,
     `slice ${slice}：portraitId "${portraitId}" 的情绪 "${core}" 未命中情绪表，未设置 expr`,
   );
   return undefined;
+}
+
+function resolvePortraitId(context: CompileContext, slice: number, rawId: string): string | null {
+  if (context.portraits.has(rawId)) {
+    return rawId;
+  }
+  if (context.resolvePortrait !== undefined) {
+    const resolved = context.resolvePortrait(rawId);
+    if (resolved !== null && context.portraits.has(resolved)) {
+      if (resolved !== rawId) {
+        context.infos.push(`slice ${slice}：立绘引用 "${rawId}" 已解析为 "${resolved}"`);
+      }
+      return resolved;
+    }
+  }
+  return null;
 }
 
 function resolveActorEmotion(
@@ -235,13 +272,14 @@ function processEnterActor(
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
 ): void {
-  const portraitId = asNonEmptyString(item.portraitId);
-  if (portraitId === undefined) {
+  const rawPortraitId = asNonEmptyString(item.portraitId);
+  if (rawPortraitId === undefined) {
     degrade(context, `slice ${slice}：enter 缺少合法 portraitId，已丢弃该元素`);
     return;
   }
-  if (!context.portraits.has(portraitId)) {
-    degrade(context, `slice ${slice}：立绘 id "${portraitId}" 不在白名单，已丢弃该元素`);
+  const portraitId = resolvePortraitId(context, slice, rawPortraitId);
+  if (portraitId === null) {
+    degrade(context, `slice ${slice}：立绘 id "${rawPortraitId}" 不在白名单，已丢弃该元素`);
     return;
   }
   const expr = resolveActorEmotion(context, slice, portraitId, item);
@@ -265,11 +303,14 @@ function processPoseActor(
     if (parsed === undefined) {
       degrade(context, `slice ${slice}：pose 的 portraitId 非法，已丢弃该值`);
       portraitDropped = true;
-    } else if (!context.portraits.has(parsed)) {
-      degrade(context, `slice ${slice}：立绘 id "${parsed}" 不在白名单，已丢弃该值`);
-      portraitDropped = true;
     } else {
-      portraitId = parsed;
+      const resolved = resolvePortraitId(context, slice, parsed);
+      if (resolved === null) {
+        degrade(context, `slice ${slice}：立绘 id "${parsed}" 不在白名单，已丢弃该值`);
+        portraitDropped = true;
+      } else {
+        portraitId = resolved;
+      }
     }
   }
 
@@ -423,6 +464,41 @@ function processFade(context: CompileContext, slice: number, raw: unknown): void
   pushOp(context, slice, op);
 }
 
+function processFocus(context: CompileContext, slice: number, raw: unknown): void {
+  let slots: (0 | 1 | 2 | 3)[] | null = null;
+  if (typeof raw === 'number') {
+    const single = toSlot(asFiniteNumber(raw));
+    slots = single === undefined ? null : [single];
+  } else if (typeof raw === 'string') {
+    const lowered = raw.trim().toLowerCase();
+    if (lowered === 'l' || lowered === 'left') {
+      slots = [0];
+    } else if (lowered === 'm' || lowered === 'mid' || lowered === 'center') {
+      slots = [1];
+    } else if (lowered === 'r' || lowered === 'right') {
+      slots = [2];
+    } else if (lowered === 'all') {
+      slots = [0, 1, 2];
+    } else if (lowered === 'none') {
+      slots = [];
+    }
+  } else if (Array.isArray(raw)) {
+    const picked: (0 | 1 | 2 | 3)[] = [];
+    for (const item of raw) {
+      const slot = toSlot(asFiniteNumber(item));
+      if (slot !== undefined && !picked.includes(slot)) {
+        picked.push(slot);
+      }
+    }
+    slots = picked;
+  }
+  if (slots === null) {
+    degrade(context, `slice ${slice}：focus 值非法，已丢弃`);
+    return;
+  }
+  pushOp(context, slice, { op: 'actor.focus', slots, dimOthers: true });
+}
+
 function processStagePayload(
   context: CompileContext,
   slice: number,
@@ -442,13 +518,11 @@ function processStagePayload(
   if (payload.sfx !== undefined) {
     processSfx(context, slice, payload.sfx);
   }
-  if (payload.text !== undefined) {
-    processText(context, slice, payload);
-  } else if (payload.speaker !== undefined) {
-    context.warnings.push(`slice ${slice}：speaker 缺少 text，已忽略`);
-  }
   if (payload.actors !== undefined) {
     processActors(context, slice, payload.actors);
+  }
+  if (payload.focus !== undefined) {
+    processFocus(context, slice, payload.focus);
   }
   if (payload.cameraShake !== undefined) {
     processCameraShake(context, slice, payload.cameraShake);
@@ -458,6 +532,11 @@ function processStagePayload(
   }
   if (payload.fade !== undefined) {
     processFade(context, slice, payload.fade);
+  }
+  if (payload.text !== undefined) {
+    processText(context, slice, payload);
+  } else if (payload.speaker !== undefined) {
+    context.warnings.push(`slice ${slice}：speaker 缺少 text，已忽略`);
   }
 }
 
@@ -502,11 +581,14 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
   const context: CompileContext = {
     ops: [],
     warnings: [...parsed.warnings],
+    infos: [],
     degraded: 0,
     backgrounds: new Set(input.allowedAssets.backgrounds),
     portraits: new Set(input.allowedAssets.portraits),
     bgms: new Set(input.allowedAssets.bgms),
     emotionMap: input.emotionMap,
+    resolvePortrait: input.resolvePortrait,
+    silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
   };
   const sliceToOpRange: Record<number, SliceOpRange> = {};
   const offset = input.startSlice ?? 0;
@@ -534,6 +616,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     script,
     sliceToOpRange,
     warnings: context.warnings,
+    infos: context.infos,
     repairHint,
     stats: {
       lines: parsed.accepted.length + parsed.rejected.length,

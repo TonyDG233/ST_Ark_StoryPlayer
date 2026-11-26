@@ -16,6 +16,8 @@ export {
 export { compileFromAnnotations, EMOTION_NAMES } from './core/compile/from-annotations';
 export { compileFromDsl } from './core/compile/from-dsl';
 export {
+  type BackgroundCatalogEntry,
+  type BackgroundSemanticEntry,
   CORE_EMOTION_NAMES,
   normalizeAvailability,
   parseAlterGroupsFile,
@@ -27,9 +29,51 @@ export {
   parseGeneratedSourceVersionFile,
   parsePortraitLayoutsFile,
   parseSfxCatalogFile,
+  tryParseBackgroundSemanticsFile,
   tryParseFaceEmotionsFile,
 } from './core/data/catalogs';
 export { parseSourceVersionFile } from './core/data/schema';
+export {
+  type BackgroundMeta,
+  type BgmMeta,
+  buildDirectorCatalogBundle,
+  type CharacterEntitySummary,
+  type CharacterPackMeta,
+  type DirectorCatalogBundle,
+  type DirectorCatalogSources,
+  deriveBackgroundSemantics,
+  deriveBgmSemantics,
+  formatPackStateLabel,
+} from './core/director/catalog-adapter';
+export {
+  buildCompactDirectorIndex,
+  buildDirectorFloorPrompt,
+  type CompactDirectorIndex,
+  type CompactIndexLimits,
+  type CompactIndexMode,
+  type CompactIndexStats,
+  type CompressedStageActor,
+  type CompressedStageSnapshot,
+  DIRECTOR_OPENAI_TOOLS,
+  type DirectorFloorPrompt,
+  estimateDeepSeekTokens,
+  extractCompressedStageSnapshot,
+  formatCompressedStageSnapshot,
+} from './core/director/compact-index';
+export {
+  clampMaxToolTurns,
+  type DirectorLoopState,
+  INITIAL_DIRECTOR_STATE,
+  isExhausted,
+  MAX_ALLOWED_TOOL_TURNS,
+  MAX_TOOL_TURNS,
+  nextAfterModel,
+  nextAfterTools,
+  shouldRequestRepair,
+} from './core/director/loop';
+export { buildDirectorPrompt, buildRepairHint } from './core/director/prompt';
+export { runTool } from './core/director/tools';
+export { stageAt } from './core/stage/stage-at';
 export { stripPrtsWikitextWrapper } from './core/story/parse-story';
 export {
   DEFAULT_CHAR_NAME,

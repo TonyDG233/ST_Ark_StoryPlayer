@@ -138,6 +138,11 @@ export interface HostApi {
     relPath: string,
     options?: { instant?: boolean; maxOps?: number },
   ): Promise<{ warnings: string[]; applied: number }>;
+  runDirector?: (
+    payload?: Record<string, unknown>,
+    options?: { instant?: boolean; autoPlay?: boolean },
+  ) => Promise<Record<string, unknown>>;
+  getDirectorMeta?: () => Record<string, unknown> | null;
   getLayoutMetrics(): HostMetrics;
 }
 

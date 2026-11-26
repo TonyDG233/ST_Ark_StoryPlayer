@@ -13,6 +13,7 @@ import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promi
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getCompactIndexPreview, getDirectorMeta, runDirectorFloor } from './director-runner.mjs';
 import { compositeRgbAndAlphaPng } from './png-alpha.mjs';
 import { SHOWCASE_MAP, SHOWCASE_SCENES } from './showcase-presets.mjs';
 
@@ -1054,14 +1055,29 @@ async function readVersion() {
   }
 }
 
+const MAX_JSON_BODY_BYTES = 512 * 1024;
+
+async function readJsonBody(request) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of request) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += buf.length;
+    if (total > MAX_JSON_BODY_BYTES) {
+      throw new Error('请求体超过 512 KB 上限');
+    }
+    chunks.push(buf);
+  }
+  const text = Buffer.concat(chunks).toString('utf8').trim();
+  if (text.length === 0) {
+    return {};
+  }
+  return JSON.parse(text);
+}
+
 function createHandler(getVersion) {
   return async function handler(request, response) {
     const method = request.method ?? 'GET';
-    if (method !== 'GET' && method !== 'HEAD') {
-      send(response, 405, 'text/plain; charset=utf-8', 'method not allowed');
-      return;
-    }
-
     let requestUrl;
     let pathname;
     try {
@@ -1072,12 +1088,42 @@ function createHandler(getVersion) {
       return;
     }
 
+    if (method === 'POST' && pathname === '/api/director/run') {
+      try {
+        const body = await readJsonBody(request);
+        const result = await runDirectorFloor(ROOT_DIR, body);
+        sendJson(response, 200, result);
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        // 严禁把任何请求体或 API Key 打入控制台日志
+        console.error(`[local-server] director failed: ${detail}`);
+        sendJson(response, 400, { ok: false, error: detail });
+      }
+      return;
+    }
+
+    if (method !== 'GET' && method !== 'HEAD') {
+      send(response, 405, 'text/plain; charset=utf-8', 'method not allowed');
+      return;
+    }
+
     try {
       if (pathname === '/api/health') {
         const distReady =
           (await isFile(path.join(DIST_DIR, 'index.js'))) &&
           (await isFile(path.join(DIST_DIR, 'style.css')));
         sendJson(response, 200, { ok: true, distReady, version: getVersion() });
+        return;
+      }
+
+      if (pathname === '/api/director/meta') {
+        sendJson(response, 200, await getDirectorMeta(ROOT_DIR));
+        return;
+      }
+
+      if (pathname === '/api/director/index') {
+        const mode = requestUrl.searchParams.get('mode') === 'full' ? 'full' : 'tiered';
+        sendJson(response, 200, await getCompactIndexPreview(ROOT_DIR, mode));
         return;
       }
 
