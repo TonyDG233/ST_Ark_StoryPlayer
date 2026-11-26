@@ -651,7 +651,9 @@ class CalibratorStore:
                 if len(pack_ids) < 2:
                     continue
                 review_key = f"entity:{eid}"
-                is_rev = review_key in reviewed_map or all(p in ov_packs for p in pack_ids)
+                is_rev = review_key in reviewed_map or all(
+                    (ov_packs.get(p) or {}).get("reviewStatus") == "verified" for p in pack_ids
+                )
                 if only_unreviewed and is_rev:
                     continue
                 cname = ent.get("canonicalName") or eid
@@ -696,7 +698,8 @@ class CalibratorStore:
                     continue
                 review_key = f"groups:{pid}"
                 is_rev = review_key in reviewed_map or all(
-                    f"{pid}|g{gi}" in ov_groups for gi in g_indices
+                    (ov_groups.get(f"{pid}|g{gi}") or {}).get("reviewStatus") == "verified"
+                    for gi in g_indices
                 )
                 if only_unreviewed and is_rev:
                     continue

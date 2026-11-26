@@ -1,0 +1,3519 @@
+{
+  "schemaVersion": 1,
+  "packs": {
+    "avg_1012_skadisp_1": {
+      "entityId": "char_263_skadi",
+      "packRole": "alter",
+      "stateLabel": "浊心斯卡蒂",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1013_spchen_1": {
+      "entityId": "char_010_chen",
+      "packRole": "alter",
+      "stateLabel": "假日威龙陈",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1014_nearl2_1": {
+      "entityId": "char_148_nearl",
+      "packRole": "alter",
+      "stateLabel": "耀骑士临光",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1015_aglna2_1": {
+      "entityId": "char_291_aglina",
+      "packRole": "alter",
+      "stateLabel": "予愿安洁莉娜",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1016_agoat2_1": {
+      "entityId": "char_180_amgoat",
+      "packRole": "alter",
+      "stateLabel": "纯烬艾雅法拉",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1019_siege2_1": {
+      "entityId": "char_112_siege",
+      "packRole": "alter",
+      "stateLabel": "维娜·维多利亚",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1020_reed2_1": {
+      "entityId": "char_261_sddrag",
+      "packRole": "alter",
+      "stateLabel": "焰影苇草",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1021_kroos2_1": {
+      "entityId": "char_124_kroos",
+      "packRole": "alter",
+      "stateLabel": "寒芒克洛丝",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1022_flwr2_1": {
+      "entityId": "char_181_flower",
+      "packRole": "alter",
+      "stateLabel": "撷英调香师",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1023_ghost2_1": {
+      "entityId": "char_143_ghost",
+      "packRole": "alter",
+      "stateLabel": "归溟幽灵鲨",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1024_hbisc2_1": {
+      "entityId": "char_120_hibisc",
+      "packRole": "alter",
+      "stateLabel": "濯尘芙蓉",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1026_gvial2_1": {
+      "entityId": "char_187_ccheal",
+      "packRole": "alter",
+      "stateLabel": "百炼嘉维尔",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1027_greyy2_1": {
+      "entityId": "char_253_greyy",
+      "packRole": "alter",
+      "stateLabel": "承曦格雷伊",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1028_texas2_1": {
+      "entityId": "char_102_texas",
+      "packRole": "alter",
+      "stateLabel": "缄默德克萨斯",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1031_slent2_1": {
+      "entityId": "char_108_silent",
+      "packRole": "alter",
+      "stateLabel": "淬羽赫默",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1032_excu2_1": {
+      "entityId": "char_279_excu",
+      "packRole": "alter",
+      "stateLabel": "圣约送葬人",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1033_swire2_1": {
+      "entityId": "char_308_swire",
+      "packRole": "alter",
+      "stateLabel": "琳琅诗怀雅",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1034_jesca2_1": {
+      "entityId": "char_235_jesica",
+      "packRole": "alter",
+      "stateLabel": "涤火杰西卡",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1035_wisdel_1": {
+      "entityId": "char_113_cqbw",
+      "packRole": "alter",
+      "stateLabel": "维什戴尔",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1036_fang2_1": {
+      "entityId": "char_123_fang",
+      "packRole": "alter",
+      "stateLabel": "历阵锐枪芬",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1037_amiya3_1": {
+      "entityId": "char_002_amiya",
+      "packRole": "alter",
+      "stateLabel": "阿米娅",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1038_whitw2_1": {
+      "entityId": "char_140_whitew",
+      "packRole": "alter",
+      "stateLabel": "荒芜拉普兰德",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1039_thorn2_1": {
+      "entityId": "char_293_thorns",
+      "packRole": "alter",
+      "stateLabel": "引星棘刺",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1040_blaze2_1": {
+      "entityId": "char_017_huang",
+      "packRole": "alter",
+      "stateLabel": "烛煌",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1041_angel2_1": {
+      "entityId": "char_103_angel",
+      "packRole": "alter",
+      "stateLabel": "新约能天使",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1042_phatm2_1": {
+      "entityId": "char_250_phatom",
+      "packRole": "alter",
+      "stateLabel": "酒神",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1043_leizi2_1": {
+      "entityId": "char_306_leizi",
+      "packRole": "alter",
+      "stateLabel": "司霆惊蛰",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1044_hsgma2_1": {
+      "entityId": "char_136_hsguma",
+      "packRole": "alter",
+      "stateLabel": "斩业星熊",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1045_svash2_1": {
+      "entityId": "char_172_svrash",
+      "packRole": "alter",
+      "stateLabel": "凛御银灰",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1046_sbell2_1": {
+      "entityId": "char_174_slbell",
+      "packRole": "alter",
+      "stateLabel": "圣聆初雪",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1047_halo2_1": {
+      "entityId": "char_135_halo",
+      "packRole": "alter",
+      "stateLabel": "溯光星源",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1048_orchd2_1": {
+      "entityId": "char_278_orchid",
+      "packRole": "alter",
+      "stateLabel": "焰狐龙梓兰",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1049_catap2_1": {
+      "entityId": "char_282_catap",
+      "packRole": "alter",
+      "stateLabel": "雷狼龙S空爆",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1049_catap2a_1": {
+      "entityId": "char_282_catap",
+      "packRole": "alter",
+      "stateLabel": "雷狼龙S空爆",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1050_chen3_1": {
+      "entityId": "char_010_chen",
+      "packRole": "alter",
+      "stateLabel": "赤刃明霄陈",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1051_headb2_1": {
+      "entityId": "char_115_headbr",
+      "packRole": "alter",
+      "stateLabel": "怒潮凛冬",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1052_kalts2_1": {
+      "entityId": "char_003_kalts",
+      "packRole": "alter",
+      "stateLabel": "凯尔希·思衡托",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "avg_1505_frstar_1": {
+      "entityId": "npc:霜星",
+      "packRole": "outfit_or_state",
+      "stateLabel": "罗德岛干员制服幻想",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_437_mizukisummer_1": {
+      "entityId": "char_437_mizuki",
+      "packRole": "outfit_or_state",
+      "stateLabel": "蓝花防晒衬衫持伞夏装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_lolxh_4067_1": {
+      "entityId": "npc:小黑",
+      "packRole": "story_default",
+      "stateLabel": "黑红短袖中式唐装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_011": {
+      "entityId": "npc:泥岩",
+      "packRole": "early_npc",
+      "stateLabel": "全甲重装持锤（沃伦姆德）",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_024": {
+      "entityId": "npc:赫尔曼",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（火蓝之心）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_026": {
+      "entityId": "npc:Scout",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（红松林）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_027": {
+      "entityId": "npc:卡彭",
+      "packRole": "early_npc",
+      "stateLabel": "喧闹法则早期全黑持弩",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_028": {
+      "entityId": "npc:甘比诺",
+      "packRole": "early_npc",
+      "stateLabel": "喧闹法则早期全黑西装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_030": {
+      "entityId": "npc:欧厄尔",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（遗尘漫步）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_036": {
+      "entityId": "npc:林雨霞",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（多索雷斯假日）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_040": {
+      "entityId": "npc:太合",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第六章·局部坏死）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_041": {
+      "entityId": "npc:解真",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（相见欢）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_042": {
+      "entityId": "char_391_rosmon",
+      "packRole": "early_npc",
+      "stateLabel": "切尔诺伯格重装披风装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_043_1": {
+      "entityId": "npc:九",
+      "packRole": "early_npc",
+      "stateLabel": "第六章背影黑影立绘",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_044_1": {
+      "entityId": "char_121_lava",
+      "packRole": "early_npc",
+      "stateLabel": "洪炉示岁黑兜帽暗影装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_046": {
+      "entityId": "char_113_cqbw",
+      "packRole": "young_or_past",
+      "stateLabel": "巴别塔时期披风佣兵装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_047": {
+      "entityId": "char_4088_hodrer",
+      "packRole": "early_npc",
+      "stateLabel": "生于黑夜披风重甲佣兵装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_049": {
+      "entityId": "char_003_kalts",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（生于黑夜）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_050": {
+      "entityId": "char_4228_closur",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（巴别塔）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_052": {
+      "entityId": "char_4087_ines",
+      "packRole": "early_npc",
+      "stateLabel": "生于黑夜黑红无外套佣兵装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_055": {
+      "entityId": "npc:赦罪师",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（生于黑夜）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_056": {
+      "entityId": "npc:特蕾西娅",
+      "packRole": "early_npc",
+      "stateLabel": "早期白裙礼服立绘",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_062": {
+      "entityId": "npc:特雷西斯",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十一章·淬火尘霾）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_074": {
+      "entityId": "npc:大祭司",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_078": {
+      "entityId": "char_4247_oxi",
+      "packRole": "young_or_past",
+      "stateLabel": "整合运动初期黑红披风装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_083": {
+      "entityId": "npc:普瑞赛斯",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（孤星）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_086": {
+      "entityId": "char_010_chen",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（主线间幕 (st_08)）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_087": {
+      "entityId": "char_002_amiya",
+      "packRole": "battle_damaged",
+      "stateLabel": "战损/战斗常服",
+      "reviewStatus": "auto",
+      "source": "catalog-default"
+    },
+    "avg_npc_095": {
+      "entityId": "npc:Pith",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十五章·离解复合）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1003_1": {
+      "entityId": "char_348_ceylon",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1005_1": {
+      "entityId": "char_383_snsant",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1011_1": {
+      "entityId": "npc:迷糊的生物",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1012_1": {
+      "entityId": "npc:迷糊的生物",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1065_1": {
+      "entityId": "npc:Guard",
+      "packRole": "story_default",
+      "stateLabel": "白大衣暗灰内搭背刀",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1066_1": {
+      "entityId": "char_4173_nowell",
+      "packRole": "early_npc",
+      "stateLabel": "旧褐风衣护目镜持杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1070_1": {
+      "entityId": "npc:希勒少尉",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十三章·恶兆湍流）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1072_1": {
+      "entityId": "npc:Logos",
+      "packRole": "early_npc",
+      "stateLabel": "黑白层叠斗篷持骨笔",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_108": {
+      "entityId": "char_4064_mlynar",
+      "packRole": "early_npc",
+      "stateLabel": "长夜临光黑大衣西装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1120_1": {
+      "entityId": "npc:阿尔图罗",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（崔林特尔梅之金）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1126_1": {
+      "entityId": "npc:“巫王的余音”",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（崔林特尔梅之金）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1127_1": {
+      "entityId": "npc:“巫王的余音”",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（崔林特尔梅之金）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1128_1": {
+      "entityId": "npc:“巫王的余音”",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（崔林特尔梅之金）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1183_1": {
+      "entityId": "char_4178_alanna",
+      "packRole": "early_npc",
+      "stateLabel": "露腰工装扛扳手机修装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1200_1": {
+      "entityId": "char_4058_pepe",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（生息演算）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1237_1": {
+      "entityId": "char_2027_wang",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（怀黍离）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1295_1": {
+      "entityId": "char_002_amiya",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年白裙",
+      "reviewStatus": "auto",
+      "source": "catalog-default"
+    },
+    "avg_npc_1296_1": {
+      "entityId": "npc:特蕾西娅",
+      "packRole": "story_default",
+      "stateLabel": "巴别塔白裙礼服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1297_1": {
+      "entityId": "npc:特雷西斯",
+      "packRole": "story_default",
+      "stateLabel": "黑银重甲披风战装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1301_1": {
+      "entityId": "char_4132_ascln",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（巴别塔）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1309_1": {
+      "entityId": "npc:Ace",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（巴别塔）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1310_1": {
+      "entityId": "npc:Pith",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（巴别塔）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1311_1": {
+      "entityId": "npc:Scout",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（巴别塔）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1343_1": {
+      "entityId": "char_113_cqbw",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十四章·慈悲灯塔）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1344_1": {
+      "entityId": "char_4132_ascln",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（主线间幕 (st_14)）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_137": {
+      "entityId": "npc:杰斯顿",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（孤岛风云）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1382_1": {
+      "entityId": "char_4231_clemnt",
+      "packRole": "story_default",
+      "stateLabel": "白金阿戈尔仪式长礼服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1429_1": {
+      "entityId": "npc:大祭司",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（追迹日落以西）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_144": {
+      "entityId": "char_124_kroos",
+      "packRole": "early_npc",
+      "stateLabel": "画中人寒芒便装持弩",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_151": {
+      "entityId": "char_369_bena",
+      "packRole": "early_npc",
+      "stateLabel": "白蓬裙蕾丝帽巨剪装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1520_1": {
+      "entityId": "npc:希勒少尉",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（泰拉饭）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1521_1": {
+      "entityId": "npc:隐德来希",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（泰拉饭）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1522_1": {
+      "entityId": "npc:隐德来希",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（故事集·18）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1551_1": {
+      "entityId": "npc:诺埃米",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（揭幕者们）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1552_1": {
+      "entityId": "npc:诺埃米",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（揭幕者们）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_155_1": {
+      "entityId": "char_106_franka",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1564_1": {
+      "entityId": "char_140_whitew",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（揭幕者们）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_156_1": {
+      "entityId": "char_107_liskam",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_161": {
+      "entityId": "char_4123_ela",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1612_1": {
+      "entityId": "npc:麟青砚",
+      "packRole": "early_npc",
+      "stateLabel": "相见欢赤红层叠长袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1618_1": {
+      "entityId": "npc:解真",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（相见欢）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_162": {
+      "entityId": "char_4124_iana",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1644_1": {
+      "entityId": "npc:麟青砚",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（相见欢）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1645_1": {
+      "entityId": "npc:文月",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（墟）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_166": {
+      "entityId": "char_340_shwaz",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（源石尘行动）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_169_1": {
+      "entityId": "char_4045_heidi",
+      "packRole": "young_or_past",
+      "stateLabel": "遗尘漫步白披肩少女装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1718_1": {
+      "entityId": "npc:普瑞赛斯",
+      "packRole": "story_default",
+      "stateLabel": "白透视大衣手捧档案",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1719_1": {
+      "entityId": "npc:希尔达",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十五章·离解复合）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1723_1": {
+      "entityId": "char_4228_closur",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十五章·离解复合）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1724_1": {
+      "entityId": "npc:特雷西斯",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十五章·离解复合）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1780_1": {
+      "entityId": "npc:薇尔丽芙",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（众生行记）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1785_1": {
+      "entityId": "npc:保育员",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（众生行记）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1786_1": {
+      "entityId": "npc:保育员",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（众生行记）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1797_1": {
+      "entityId": "char_4193_lemuen",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（众生行记）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1800_1": {
+      "entityId": "npc:安多恩",
+      "packRole": "outfit_or_state",
+      "stateLabel": "众生行记白破斗篷装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1809_1": {
+      "entityId": "npc:安多恩",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（众生行记）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1811_1": {
+      "entityId": "char_4193_lemuen",
+      "packRole": "early_npc",
+      "stateLabel": "众生行记立姿持狙装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1828_1": {
+      "entityId": "npc:卢西恩",
+      "packRole": "outfit_or_state",
+      "stateLabel": "红丝绒礼帽毛领黑披风",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1832_1": {
+      "entityId": "npc:卢西恩",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（红丝绒）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_190_1": {
+      "entityId": "char_180_amgoat",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（多索雷斯假日）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1967_1": {
+      "entityId": "npc:尼克托",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十六章·反常光谱）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_1968_1": {
+      "entityId": "char_4247_oxi",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（辞岁行）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_196_1": {
+      "entityId": "npc:林雨霞",
+      "packRole": "outfit_or_state",
+      "stateLabel": "多索雷斯黑泳装紫纱袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_197_1": {
+      "entityId": "char_308_swire",
+      "packRole": "outfit_or_state",
+      "stateLabel": "多索雷斯宽帽黑泳装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1983_1": {
+      "entityId": "npc:九",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（主线间幕 (spst_16)）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_199_1": {
+      "entityId": "char_298_susuro",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（多索雷斯假日）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2032_1": {
+      "entityId": "char_4212_nasti",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（未许之地）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2036_1": {
+      "entityId": "npc:拂哀菈",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（未许之地）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_203_1": {
+      "entityId": "char_136_hsguma",
+      "packRole": "outfit_or_state",
+      "stateLabel": "多索雷斯深绿假日便装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2048_1": {
+      "entityId": "npc:拂哀菈",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（未许之地）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2050_1": {
+      "entityId": "char_121_lava",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（干员密录·lava2）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_206_1": {
+      "entityId": "char_333_sidero",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（多索雷斯假日）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_209_1": {
+      "entityId": "npc:罗伊",
+      "packRole": "story_default",
+      "stateLabel": "无胄盟蓝披风弓手装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2101_1": {
+      "entityId": "char_283_midn",
+      "packRole": "outfit_or_state",
+      "stateLabel": "东国紫白锦袍佩刀装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_213_1": {
+      "entityId": "npc:托兰",
+      "packRole": "early_npc",
+      "stateLabel": "长夜临光黑披风佣兵装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2156_1": {
+      "entityId": "char_195_glassb",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（SideStory·51）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2165_1": {
+      "entityId": "char_197_poca",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（SideStory·51）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2185_1": {
+      "entityId": "npc:尼克托",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（SideStory·51）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2224_1": {
+      "entityId": "char_003_kalts",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（主线间幕 (st_17)）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2246_1": {
+      "entityId": "npc:希尔达",
+      "packRole": "story_default",
+      "stateLabel": "白兜帽赤足长裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2247_1": {
+      "entityId": "char_4247_oxi",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十七章·残垣）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2266_1": {
+      "entityId": "npc:瓦列里奥",
+      "packRole": "story_default",
+      "stateLabel": "深灰层叠兜帽披风",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2279_1": {
+      "entityId": "npc:瓦列里奥",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（SideStory·52）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_2280_1": {
+      "entityId": "npc:瓦列里奥",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（SideStory·52）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_229_1": {
+      "entityId": "char_4039_horn",
+      "packRole": "early_npc",
+      "stateLabel": "维多利亚风暴重盾军装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2320_1": {
+      "entityId": "char_130_doberm",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（故事集·21）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_257_1": {
+      "entityId": "char_4116_blkkgt",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（风雪过境）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_293_1": {
+      "entityId": "char_250_phatom",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（集成战略）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_297_1": {
+      "entityId": "char_4121_zuole",
+      "packRole": "early_npc",
+      "stateLabel": "秉烛人深蓝黑官袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_299_1": {
+      "entityId": "npc:太合",
+      "packRole": "story_default",
+      "stateLabel": "赤红金纹兜帽长袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_327_1": {
+      "entityId": "npc:Guard",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（日暮寻路）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_328_1": {
+      "entityId": "npc:雷德",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十七章·残垣）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_334": {
+      "entityId": "npc:雷德",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十三章·恶兆湍流）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_351_1": {
+      "entityId": "npc:安多恩",
+      "packRole": "early_npc",
+      "stateLabel": "吾导先路黑白残破斗篷",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_353_1": {
+      "entityId": "char_4193_lemuen",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（吾导先路）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_361_1": {
+      "entityId": "npc:薇尔丽芙",
+      "packRole": "story_default",
+      "stateLabel": "黑金符文兜帽祭司袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_393_1": {
+      "entityId": "char_4088_hodrer",
+      "packRole": "outfit_or_state",
+      "stateLabel": "伦蒂尼姆黑银全甲披风",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_395_1": {
+      "entityId": "char_4132_ascln",
+      "packRole": "early_npc",
+      "stateLabel": "伦蒂尼姆暗黑刺客披风",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_397_1": {
+      "entityId": "npc:阿勒黛",
+      "packRole": "story_default",
+      "stateLabel": "红马甲披肩军大衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_400_1": {
+      "entityId": "char_4045_heidi",
+      "packRole": "early_npc",
+      "stateLabel": "伦蒂尼姆红帽白裘晚礼服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_405_1": {
+      "entityId": "char_154_morgan",
+      "packRole": "early_npc",
+      "stateLabel": "伦蒂尼姆绿外套便装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_407_1": {
+      "entityId": "char_112_siege",
+      "packRole": "outfit_or_state",
+      "stateLabel": "伦蒂尼姆轻便战术装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_411_1": {
+      "entityId": "char_4228_closur",
+      "packRole": "outfit_or_state",
+      "stateLabel": "伦蒂尼姆黑红夹克工装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_412_1": {
+      "entityId": "char_113_cqbw",
+      "packRole": "outfit_or_state",
+      "stateLabel": "维多利亚黑红破损战衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_427_1": {
+      "entityId": "npc:赦罪师",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（主线间幕 (st_10)）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_445_1": {
+      "entityId": "char_4145_ulpia",
+      "packRole": "early_npc",
+      "stateLabel": "愚人号深海猎人黑大衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_450_1": {
+      "entityId": "char_401_elysm",
+      "packRole": "outfit_or_state",
+      "stateLabel": "愚人号白衬衫红腰带便装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_482_1": {
+      "entityId": "npc:白垩",
+      "packRole": "story_default",
+      "stateLabel": "白衬衫红腰带黑马甲",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_483_1": {
+      "entityId": "npc:白垩",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（尘影余音）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_490_1": {
+      "entityId": "npc:阿尔图罗",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（空想花庭）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_522_1": {
+      "entityId": "npc:斐尔迪南",
+      "packRole": "story_default",
+      "stateLabel": "莱茵米色西装常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_532_1": {
+      "entityId": "char_202_demkni",
+      "packRole": "outfit_or_state",
+      "stateLabel": "莱茵米白长外套白裤装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_539_1": {
+      "entityId": "npc:欧厄尔",
+      "packRole": "story_default",
+      "stateLabel": "黑西装披肩背带衬衫",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_540_1": {
+      "entityId": "npc:杰斯顿",
+      "packRole": "outfit_or_state",
+      "stateLabel": "红披风红裤重铁球装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_541_1": {
+      "entityId": "npc:卡彭",
+      "packRole": "outfit_or_state",
+      "stateLabel": "叙拉古全黑西装持弩",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_542_1": {
+      "entityId": "npc:甘比诺",
+      "packRole": "outfit_or_state",
+      "stateLabel": "叙拉古全黑西装帮派装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_543_1": {
+      "entityId": "npc:罗伊",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（未尽篇章）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_544_1": {
+      "entityId": "npc:赫尔曼",
+      "packRole": "story_default",
+      "stateLabel": "汐斯塔灰马甲披肩西装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_564_1": {
+      "entityId": "npc:耶奇·地心",
+      "packRole": "story_default",
+      "stateLabel": "理想城黄帽测风杖装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_565_1": {
+      "entityId": "npc:耶奇·地心",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（理想城：长夏狂欢季）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_571_1": {
+      "entityId": "char_401_elysm",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（理想城：长夏狂欢季）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_572_1": {
+      "entityId": "char_411_tomimi",
+      "packRole": "early_npc",
+      "stateLabel": "理想城暗绿轻纱连衣裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_596_1": {
+      "entityId": "npc:小黑",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（干员密录·lolxh）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_603_1": {
+      "entityId": "char_248_mgllan",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（眠于树影之中）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_625_1": {
+      "entityId": "npc:托兰",
+      "packRole": "story_default",
+      "stateLabel": "黑披风双刀佣兵装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_648_1": {
+      "entityId": "char_4162_cathy",
+      "packRole": "early_npc",
+      "stateLabel": "伦蒂尼姆深绿工装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_650_1": {
+      "entityId": "npc:Logos",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十一章·淬火尘霾）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_654_1": {
+      "entityId": "npc:赦罪师",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十四章·慈悲灯塔）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_655_1": {
+      "entityId": "npc:阿勒黛",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（第十一章·淬火尘霾）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_662_1": {
+      "entityId": "char_010_chen",
+      "packRole": "outfit_or_state",
+      "stateLabel": "照我以火深蓝便衣配剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_683_1": {
+      "entityId": "char_140_whitew",
+      "packRole": "outfit_or_state",
+      "stateLabel": "叙拉古毛领黑大衣便装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_684_1": {
+      "entityId": "char_101_sora",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（叙拉古人）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_790_1": {
+      "entityId": "char_010_chen",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（登临意）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_791_1": {
+      "entityId": "char_4196_reckpr",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（登临意）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_866_1": {
+      "entityId": "char_4110_delphn",
+      "packRole": "early_npc",
+      "stateLabel": "维多利亚黄衫短裤持剑装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_890_1": {
+      "entityId": "npc:斐尔迪南",
+      "packRole": "outfit_or_state",
+      "stateLabel": "孤星白衬衫战术背心装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_891_1": {
+      "entityId": "char_4212_nasti",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（孤星）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "avg_npc_895_1": {
+      "entityId": "char_134_ifrit",
+      "packRole": "outfit_or_state",
+      "stateLabel": "孤星黑橙短夹克热裤装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_896_1": {
+      "entityId": "char_202_demkni",
+      "packRole": "outfit_or_state",
+      "stateLabel": "孤星绿白实验防卫装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_900_1": {
+      "entityId": "char_4151_tinman",
+      "packRole": "early_npc",
+      "stateLabel": "孤星褐风衣礼帽侦探装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_925_1": {
+      "entityId": "char_4193_lemuen",
+      "packRole": "early_npc",
+      "stateLabel": "空想花庭轮椅黑金礼服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_942_1": {
+      "entityId": "npc:泥岩",
+      "packRole": "outfit_or_state",
+      "stateLabel": "全甲重装持锤（新版）",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_990_1": {
+      "entityId": "char_325_bison",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（火山旅梦）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "char_002_amiya_summer_2": {
+      "entityId": "char_002_amiya",
+      "packRole": "outfit_or_state",
+      "stateLabel": "粉格露肩草帽持扇夏装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_003_kaltsn07_1": {
+      "entityId": "char_003_kalts",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑金连帽贵族长裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_003_kaltsn08_1": {
+      "entityId": "char_003_kalts",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑金燕尾男装礼服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_003_kaltsn09_1": {
+      "entityId": "char_003_kalts",
+      "packRole": "outfit_or_state",
+      "stateLabel": "经典黑白女仆长裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_010_chen_summer": {
+      "entityId": "char_010_chen",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑泳衣牛仔短裤夏装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_014_riope": {
+      "entityId": "npc:Ace",
+      "packRole": "story_default",
+      "stateLabel": "罗德岛重装盾锤战衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_017_homura_3": {
+      "entityId": "char_017_huang",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白黑电锯重装战甲",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_017_homura_summer": {
+      "entityId": "char_017_huang",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白色比基尼露腰夏装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_1011_purgatory_1": {
+      "entityId": "char_121_lava",
+      "packRole": "alter",
+      "stateLabel": "炎狱炎熔",
+      "reviewStatus": "auto",
+      "source": "alter_groups"
+    },
+    "char_101_sora_summer": {
+      "entityId": "char_101_sora",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白泳装短外套持麦夏装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_115_headbr_9": {
+      "entityId": "char_115_headbr",
+      "packRole": "outfit_or_state",
+      "stateLabel": "乌萨斯毛领大衣校服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_130_doberm_ex": {
+      "entityId": "char_130_doberm",
+      "packRole": "outfit_or_state",
+      "stateLabel": "深蓝露腰无帽训练服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_134_ifrit_5": {
+      "entityId": "char_134_ifrit",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白格实验大衣持焰",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_134_ifrit_summer_1": {
+      "entityId": "char_134_ifrit",
+      "packRole": "outfit_or_state",
+      "stateLabel": "露腰七分裤烧烤夏装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_136_hsguma_ns_1": {
+      "entityId": "char_136_hsguma",
+      "packRole": "outfit_or_state",
+      "stateLabel": "全黑无袖无盾便装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_148_nearl_ns_1": {
+      "entityId": "char_148_nearl",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑裙银甲无盾骑士装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_1505_frstar_1": {
+      "entityId": "npc:霜星",
+      "packRole": "story_default",
+      "stateLabel": "黑白斗篷冰刃常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_166_skfire_3": {
+      "entityId": "char_166_skfire",
+      "packRole": "outfit_or_state",
+      "stateLabel": "红黑学院制服持炎杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_187_ccheal_summer_1": {
+      "entityId": "char_187_ccheal",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑泳衣白透明外套夏装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_195_glassb_2": {
+      "entityId": "char_195_glassb",
+      "packRole": "outfit_or_state",
+      "stateLabel": "学院披肩捧书装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_196_sunbr_summer": {
+      "entityId": "char_196_sunbr",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白水手连衣裙持锅夏装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_2006_weiywfmzuki_1": {
+      "entityId": "npc:文月",
+      "packRole": "story_default",
+      "stateLabel": "黑羽织红金和风礼服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_201_moeshd_summer": {
+      "entityId": "char_201_moeshd",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑抹胸工装热裤扛锤",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_249_muesys_8": {
+      "entityId": "char_249_mlyss",
+      "packRole": "early_npc",
+      "stateLabel": "战地秘闻早期绿白外套",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_279_excu_4": {
+      "entityId": "char_279_excu",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白橙公证短斗篷装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_293_thorns_n_1": {
+      "entityId": "char_293_thorns",
+      "packRole": "outfit_or_state",
+      "stateLabel": "米白长风衣持金液剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_337_utage_story_1": {
+      "entityId": "char_337_utage",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白紫潮牌短外套",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_337_utage_summer_1": {
+      "entityId": "char_337_utage",
+      "packRole": "outfit_or_state",
+      "stateLabel": "草帽比基尼棕泳袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_340_shwaz_2": {
+      "entityId": "char_340_shwaz",
+      "packRole": "outfit_or_state",
+      "stateLabel": "火蓝之心透明外套泳装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_348_ceylon_4": {
+      "entityId": "char_348_ceylon",
+      "packRole": "outfit_or_state",
+      "stateLabel": "蓝白宽檐帽优雅夏裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_401_elysm_na_1": {
+      "entityId": "char_401_elysm",
+      "packRole": "outfit_or_state",
+      "stateLabel": "无旗白黑战术风衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_405_absin_4": {
+      "entityId": "char_405_absin",
+      "packRole": "outfit_or_state",
+      "stateLabel": "乌萨斯灰黑警校战术裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_405_absin_ed_1": {
+      "entityId": "char_405_absin",
+      "packRole": "outfit_or_state",
+      "stateLabel": "灰黑警校片尾装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "npc_10002": {
+      "entityId": "char_4179_monstr",
+      "packRole": "story_default",
+      "stateLabel": "黑金结晶怪物形态",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "npc_2001_aya_1": {
+      "entityId": "npc:Aya",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（愚人号）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "npc_2001_aya_rock": {
+      "entityId": "npc:Aya",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "npc_2002_dan_1": {
+      "entityId": "npc:Dan",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（愚人号）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "npc_2002_dan_rock": {
+      "entityId": "npc:Dan",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "npc_2003_frost_1": {
+      "entityId": "npc:Frost",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（愚人号）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "npc_2003_frost_rock": {
+      "entityId": "npc:Frost",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    },
+    "npc_2004_alty": {
+      "entityId": "npc:Alty",
+      "packRole": "story_default",
+      "stateLabel": "白短袖镂空裤背琴箱",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "npc_2004_alty_rock": {
+      "entityId": "npc:Alty",
+      "packRole": "early_npc",
+      "stateLabel": "剧情早期立绘（密林悍将归来）",
+      "reviewStatus": "auto",
+      "source": "story-debut"
+    }
+  },
+  "groups": {
+    "avg_003_kalts_1|g0": {
+      "outfit": "新版精绘浅灰白露肩医疗大衣配橄榄绿裙与短靴",
+      "prop": "无",
+      "pose": "正面冷静站立、姿态克制庄重",
+      "sceneUsage": "中后期主线及巴别塔、第十五章通用对话",
+      "shortLabel": "新版医疗白袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1012_skadisp_1|g0": {
+      "outfit": "鲜红花边哥特连衣裙配深青礼帽与红丝带绑腿",
+      "prop": "无",
+      "pose": "轻盈梦幻正面站立、衣裙微扬",
+      "sceneUsage": "浊心斯卡蒂歌咏、覆潮之下及异象独白",
+      "shortLabel": "红裙礼帽歌姬",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1013_spchen_1|g0": {
+      "outfit": "多索雷斯黑白泳装短裤外罩黑色拉链短外套与凉鞋",
+      "prop": "双持高压蓝光水炮武装",
+      "pose": "利落微侧站立、手持重型水炮",
+      "sceneUsage": "多索雷斯假日作战与海滨休假场景",
+      "shortLabel": "黑白泳装持水炮",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1014_nearl2_1|g0": {
+      "outfit": "纯白金边耀骑士长袍与银色腿甲",
+      "prop": "未充能的骑士长枪与光剑柄",
+      "pose": "挺拔正面立姿、双持长枪与短剑",
+      "sceneUsage": "卡西米尔正式交锋前、商讨与巡视",
+      "shortLabel": "骑士持枪",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1014_nearl2_1|g1": {
+      "outfit": "纯白金边耀骑士长袍与银色腿甲",
+      "prop": "炽热发光的白金色光刃长枪与光剑",
+      "pose": "正面昂然持双光刃迎战",
+      "sceneUsage": "全盛战斗、破暗冲锋与高光誓言时刻",
+      "shortLabel": "光刃燃枪",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1015_aglna2_1|g0": {
+      "outfit": "白红黑双马尾轻盈裙装配红黑披带与黑丝短靴",
+      "prop": "大型红黑科幻长柄源石法杖",
+      "pose": "轻快正面站立、右手高执长杖",
+      "sceneUsage": "执行信使护航、施术备战与正式登场",
+      "shortLabel": "红白裙持杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1015_aglna2_1|g1": {
+      "outfit": "白红黑双马尾轻盈裙装（空手）",
+      "prop": "无",
+      "pose": "双臂舒展微张、轻盈优雅立姿",
+      "sceneUsage": "日常轻松聊天、休整交流与欢快互动",
+      "shortLabel": "红白裙空手",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1020_reed2_1|g0": {
+      "outfit": "纯白蕾丝长裙外披棕褐金纹长斗篷与暗丝袜",
+      "prop": "尾端燃起的炽烈橙红生命火焰",
+      "pose": "双手轻合于胸前、沉静温柔站立",
+      "sceneUsage": "照我以火与挽歌燃烧殆尽主线对话及施术",
+      "shortLabel": "白裙斗篷燃尾",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1021_kroos2_1|g0": {
+      "outfit": "灰黑修身马甲、白衬衫热裤与灰白格纹尾摆",
+      "prop": "右手垂握改良大型连发手弩",
+      "pose": "左手轻拈发梢、从容温柔微笑站立",
+      "sceneUsage": "将进酒等中后期外勤任务与成熟日常对话",
+      "shortLabel": "黑马甲热裤持弩",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1023_ghost2_1|g0": {
+      "outfit": "蓝黑哥特长礼服配白边修女宽檐帽与黑丝",
+      "prop": "无",
+      "pose": "优雅站立、右手轻抬抚颊",
+      "sceneUsage": "优雅谈笑、深海猎人日常或试探交谈",
+      "shortLabel": "礼服空手",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1023_ghost2_1|g1": {
+      "outfit": "蓝黑哥特长礼服配白边修女宽檐帽",
+      "prop": "巨型齿轮链锯圆盘长柄武器",
+      "pose": "右手抚颊、左手斜扛重型链锯武器",
+      "sceneUsage": "临战威慑、投入战斗或狂气显露时刻",
+      "shortLabel": "礼服持锯",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1024_hbisc2_1|g0": {
+      "outfit": "紫黑莱塔尼亚风格修身医疗长裙与透纱尾摆",
+      "prop": "左手医疗金属箱与斜抱银色长笛形源石法杖",
+      "pose": "温婉沉稳立姿、执杖提箱",
+      "sceneUsage": "尘影余音、莱塔尼亚医疗救助与日常对话",
+      "shortLabel": "紫黑医疗礼装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1026_gvial2_1|g0": {
+      "outfit": "墨绿战术背心短裤、红绿长尾腰巾与凉靴",
+      "prop": "背后横挎大型骨刃巨型链锯战斧",
+      "pose": "潇洒自信、双手自然叉垂站立",
+      "sceneUsage": "理想城长夏狂欢季与豪爽战斗登场",
+      "shortLabel": "墨绿轻装背巨斧",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1028_texas2_1|g0": {
+      "outfit": "叙拉古黑蓝修身短裙战衣外披黑色大衣（左袖空披）",
+      "prop": "双插地华丽银纹长剑",
+      "pose": "修长正面立姿、右手按剑柄左臂下垂",
+      "sceneUsage": "冷静对峙、任务执行与日常对话",
+      "shortLabel": "持剑常规",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1028_texas2_1|g1": {
+      "outfit": "叙拉古黑蓝修身短裙战衣外披黑色大衣",
+      "prop": "双插地华丽银纹长剑",
+      "pose": "右手按剑柄、左手抬起轻扶耳畔",
+      "sceneUsage": "聆听通讯、思索决断或暗中戒备时刻",
+      "shortLabel": "持剑扶耳",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1032_excu2_1|g0": {
+      "outfit": "拉特兰圣约黑红白长袍披风配金属光环与黑羽翼",
+      "prop": "右手垂提重型圣约长管霰弹铳",
+      "pose": "肃立持铳、冷峻沉静",
+      "sceneUsage": "拉特兰公证执法、空想花庭与众生行记",
+      "shortLabel": "圣约黑红披风",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1034_jesca2_1|g0": {
+      "outfit": "黑钢国际深色战术长风衣、短裤与护膝长袜",
+      "prop": "战术通讯耳机",
+      "pose": "微侧站立、右手轻按耳麦联络",
+      "sceneUsage": "通讯汇报、城镇休整与日常对话",
+      "shortLabel": "轻装扶耳机",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1034_jesca2_1|g1": {
+      "outfit": "黑钢国际战术长风衣配重型背具",
+      "prop": "重型防爆盾与长管重型铳械",
+      "pose": "全副武装戒备立姿、右手扶耳麦左手提铳",
+      "sceneUsage": "前线作战、突围护卫与高度戒备场景",
+      "shortLabel": "重装持盾铳",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1035_wisdel_1|g0": {
+      "outfit": "红黑露腰战术短外套、黑色热裤与高帮战斗靴",
+      "prop": "胸前手持爆破武装发射器",
+      "pose": "双手横持武装、张扬随性站立",
+      "sceneUsage": "日常挑衅、行军对话与轻装警戒场面",
+      "shortLabel": "轻装持械",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1035_wisdel_1|g1": {
+      "outfit": "红黑露腰战术短外套与战斗短裤",
+      "prop": "背后展开巨型半透明白灰魂灵重炮与浮空巨剑武装",
+      "pose": "手持主炮驱动背后魂灵阵列全力备战",
+      "sceneUsage": "全力开火、重火力压制与终局大战时刻",
+      "shortLabel": "魂灵重炮展开",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1037_amiya3_1|g0": {
+      "outfit": "洁白连衣裙外披蓝黑罗德岛医疗升变外套（无冠）",
+      "prop": "无",
+      "pose": "正面自然站立、双臂微展",
+      "sceneUsage": "第十五章起日常对话与平和商讨",
+      "shortLabel": "医疗常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1037_amiya3_1|g1": {
+      "outfit": "白裙下摆暗红侵蚀并戴黑色文明之冠",
+      "prop": "头顶悬浮黑冠与结晶碎光",
+      "pose": "正面肃立、双掌微张蓄势",
+      "sceneUsage": "动用魔王权能或严肃决断时刻",
+      "shortLabel": "黑冠觉醒",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1037_amiya3_1|g2": {
+      "outfit": "白裙侵蚀态配黑色文明之冠",
+      "prop": "漆黑结晶法杖（萦绕紫红光纹）",
+      "pose": "正面持杖、左手微张施术",
+      "sceneUsage": "正面施法对抗与情绪释放战斗场景",
+      "shortLabel": "黑冠持杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1037_amiya3_1|g3": {
+      "outfit": "白裙侵蚀态配黑色文明之冠",
+      "prop": "漆黑赤刃影霄长剑",
+      "pose": "右手紧握斜垂重剑戒备站立",
+      "sceneUsage": "近战迎敌与终局决战时刻",
+      "shortLabel": "黑冠持剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1040_blaze2_1|g0": {
+      "outfit": "黑白红炎国风轻装短裤与红里长尾外套",
+      "prop": "无",
+      "pose": "潇洒单脚微屈立姿、双臂自然微张",
+      "sceneUsage": "相见欢百灶日常互动与轻松交谈",
+      "shortLabel": "红里常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1040_blaze2_1|g1": {
+      "outfit": "外穿白色中长款宽大白大褂/厨师外袍配红绳装饰",
+      "prop": "腰挂小工具",
+      "pose": "单手叉腰、轻松自信站立",
+      "sceneUsage": "酒楼帮厨、便装走访与特别乔装剧情",
+      "shortLabel": "白大褂装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1040_blaze2_1|g2": {
+      "outfit": "黑白红炎国风短裤红里战斗外套",
+      "prop": "右手折扇与左手燃起的黑金赤焰",
+      "pose": "左手掌心凝聚炽焰施术、气势凌厉",
+      "sceneUsage": "战斗爆发、驱动烛煌焰术的高燃场景",
+      "shortLabel": "燃焰施术",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1050_chen3_1|g0": {
+      "outfit": "无外袍的灰黑无袖高叉修身炎国旗袍战衣与长靴",
+      "prop": "右手出鞘赤霄长剑（伴金色烟雾）与左手红雕剑鞘",
+      "pose": "英姿飒爽、右手持刃左手横鞘迎敌",
+      "sceneUsage": "拔剑迎敌、近战交锋与决战高燃场景",
+      "shortLabel": "无袍拔剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1050_chen3_1|g1": {
+      "outfit": "肩披黑灰红里宽大长袍披风的高叉旗袍战衣",
+      "prop": "左手收鞘佩剑",
+      "pose": "沉着稳重、披袍端立",
+      "sceneUsage": "辞岁行日常会谈、巡查走访与收刃对峙",
+      "shortLabel": "披袍收剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1051_headb2_1|g0": {
+      "outfit": "乌萨斯酒红百褶军装裙、毛领短靴与厚重毛皮长披风",
+      "prop": "无",
+      "pose": "朝左昂然站立、双臂微张空手",
+      "sceneUsage": "非战斗日常对话、集会讲话与沉着交流",
+      "shortLabel": "红裙披风常规",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1051_headb2_1|g1": {
+      "outfit": "乌萨斯酒红军装裙配厚重毛皮长披风",
+      "prop": "肩扛步枪与重型钢铁战斧",
+      "pose": "朝左威武站立、右肩扛枪左手持斧",
+      "sceneUsage": "前线督战、冲锋迎敌与威慑场面",
+      "shortLabel": "披风持斧铳",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1051_headb2_1|g2": {
+      "outfit": "乌萨斯酒红百褶军装裙与厚重毛皮长披风（右向姿态）",
+      "prop": "无",
+      "pose": "朝右站立、双臂自然下垂",
+      "sceneUsage": "站位镜像对称或面向右侧对象交谈时",
+      "shortLabel": "右向披风常规",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1051_headb2_1|g3": {
+      "outfit": "乌萨斯酒红军装裙与厚重毛皮长披风（右向持械姿态）",
+      "prop": "重型钢铁战斧与肩扛步枪",
+      "pose": "朝右戒备站立、右手持斧左肩扛枪",
+      "sceneUsage": "右侧站位迎敌对峙与激烈战斗场景",
+      "shortLabel": "右向持斧铳",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_106_franka_1|g0": {
+      "outfit": "黑钢国际灰黑修身制服短裙与过膝黑丝",
+      "prop": "双手横持铝热长剑",
+      "pose": "轻松俏皮、横剑护身站立",
+      "sceneUsage": "不义之财与黑钢国际外勤搭档作战",
+      "shortLabel": "灰黑制服横剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_108_silent_1|g0": {
+      "outfit": "莱茵生命米白绿里羽毛剪裁医疗披风大衣与圆眼镜",
+      "prop": "右肩旁悬浮的小型医疗无人机",
+      "pose": "右手轻推眼镜、冷静专业站立",
+      "sceneUsage": "绿野幻梦、孤星科研调查与医疗工作场景",
+      "shortLabel": "白羽披风医疗装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_135_halo_1|g0": {
+      "outfit": "蓝白短裙科研制服配黑羽披风、护目镜与高筒靴",
+      "prop": "左手细长观测星杖",
+      "pose": "微倾立姿、左手执杖指向斜上方",
+      "sceneUsage": "莱茵生命日常交流与野外勘测",
+      "shortLabel": "常规持杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_135_halo_1|g1": {
+      "outfit": "蓝白短裙科研制服配黑羽披风",
+      "prop": "细长星杖与周身飞舞的发光金色纸燕",
+      "pose": "左手执杖施术、金色星光纸燕环绕",
+      "sceneUsage": "发动源石技艺、观测异象或战斗场景",
+      "shortLabel": "金燕环绕",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_1502_crosly_1|g0": {
+      "outfit": "红黑连帽战术风衣、破洞牛仔裤与黑色半面罩",
+      "prop": "腰佩短刀与战术暗器",
+      "pose": "兜帽遮眉、双手微举胸前冷峻戒备",
+      "sceneUsage": "揭幕者们、第十七章暗夜潜行与对峙交锋",
+      "shortLabel": "红黑帽罩潜行装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_155_tiger_1|g0": {
+      "outfit": "深蓝红里短皮夹克、黑破洞长裤与红帮靴",
+      "prop": "双手佩戴金属指虎拳刃",
+      "pose": "双拳紧握指虎、桀骜凌厉站立",
+      "sceneUsage": "伦蒂尼姆格拉斯哥帮近身搏斗与日常交谈",
+      "shortLabel": "蓝皮夹克指虎",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_171_bldsk_1|g0": {
+      "outfit": "罗德岛黑白医疗短外套、黑丝袜与红黑短靴",
+      "prop": "右手垂提挂着血袋的医疗法杖",
+      "pose": "略带狡黠、斜执血袋杖轻盈站立",
+      "sceneUsage": "罗德岛医疗部日常、第十五章与急救场面",
+      "shortLabel": "黑白医装持血袋",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_172_svrash_1|g0": {
+      "outfit": "深黑毛领贵族长披风配条纹西装与高筒皮靴",
+      "prop": "右手黑色手杖与左肩停驻的雪隼丹增",
+      "pose": "拄杖昂然立姿、威严沉稳",
+      "sceneUsage": "谢拉格政治博弈、商业会谈与重要登场",
+      "shortLabel": "黑披风拄杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_174_slbell_1|g0": {
+      "outfit": "谢拉格喀兰圣女纯白刺绣民族长裙与黑边毛领披风",
+      "prop": "右手手持圣铃（摇铃）",
+      "pose": "端庄宁静立姿、右手轻执圣铃于胸前",
+      "sceneUsage": "谢拉格风雪过境、宗教仪式与高层对话",
+      "shortLabel": "圣女白裙持铃",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_180_amgoat_1|g0": {
+      "outfit": "粉灰褶皱连衣短裙配红白边飘逸小斗篷与棕色短靴",
+      "prop": "左手斜握黑色焦岩细长法杖",
+      "pose": "温柔乖巧、单手轻持法杖站立",
+      "sceneUsage": "火山旅梦与罗德岛火山地质科考日常",
+      "shortLabel": "红白斗篷持细杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_194_leto_1|g0": {
+      "outfit": "乌萨斯水手服短裙外穿黑黄涂鸦宽大夹克与红围巾红袜",
+      "prop": "无",
+      "pose": "双臂微垂、活泼豪爽正面站立",
+      "sceneUsage": "银心湖列车、第十五章及乌萨斯日常交谈",
+      "shortLabel": "黑黄夹克水手服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_198_blackd_1|g0": {
+      "outfit": "白色厚绒短外套、鲜红长围巾与深棕灯笼裤长靴",
+      "prop": "腰间佩带弯刀与头顶护目镜",
+      "pose": "右手轻举致意、左手按刀柄爽朗站立",
+      "sceneUsage": "谢拉格喀兰贸易通信侦查与风雪过境",
+      "shortLabel": "白外套红围巾",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_2012_typhon_1|g0": {
+      "outfit": "紫黑萨米猎人轻甲短裙配厚重毛皮披挂",
+      "prop": "背后巨大复合猎弓与密布黑色骨箭矢",
+      "pose": "双手抱胸前小弓件、坚毅凝望前方",
+      "sceneUsage": "眠于树影之中萨米冰原狩猎与日常对话",
+      "shortLabel": "紫黑猎装背巨弓",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_2024_chyue_1|g0": {
+      "outfit": "黑金龙纹中式长袍外套、白内衬、红腰带与白色宽松长裤",
+      "prop": "无（纯武道宗师体术）",
+      "pose": "左手按腰、气度宽宏沉稳宗师立姿",
+      "sceneUsage": "登临意玉门练武、辞岁行与炎国大事商议",
+      "shortLabel": "黑金长袍宗师装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_206_gnosis_1|g0": {
+      "outfit": "谢拉格白色厚毛领长风衣配黑羽肩饰与修身黑长裤",
+      "prop": "左手持黑红异形长柄法杖",
+      "pose": "冷峻理智、单手持杖稳重站立",
+      "sceneUsage": "风雪过境、雪山降临1101战略谋划与交锋",
+      "shortLabel": "白大衣黑羽持杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_213_mostma_1|g0": {
+      "outfit": "黑蓝白毛领长风衣（未戴兜帽，露蓝发与天使光环）",
+      "prop": "腰间双法杖",
+      "pose": "右手轻提领口、随性站立",
+      "sceneUsage": "日常对话、熟人重逢与轻松交谈",
+      "shortLabel": "摘帽常规",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_213_mostma_1|g1": {
+      "outfit": "拉起白毛边深蓝兜帽的长风衣（半遮面发）",
+      "prop": "腰间双法杖",
+      "pose": "右手拉紧兜帽领口、低调潜行站姿",
+      "sceneUsage": "隐蔽身份、雨雪赶路或神秘现身场合",
+      "shortLabel": "戴帽隐蔽",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_222_bpipe_1|g0": {
+      "outfit": "维多利亚深青军装外套配红格百褶短裙与黑丝短靴",
+      "prop": "右手直立握持大型破城矛枪",
+      "pose": "左手轻扶发际、爽朗挺拔持矛站立",
+      "sceneUsage": "维多利亚主线与照我以火常规交谈作战",
+      "shortLabel": "军装格裙持矛",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_245_cello_1|g0": {
+      "outfit": "拉特兰黑白修身礼服短裙配黑丝、暗色光环与半透明光翼",
+      "prop": "左手立式大提琴与右手琴弓",
+      "pose": "优雅轻盈立姿、持弓执大提琴",
+      "sceneUsage": "崔林特尔梅之金、众生行记与源石乐章演奏",
+      "shortLabel": "黑白礼服持大提琴",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_248_mgllan_1|g0": {
+      "outfit": "莱茵生命厚实白黄黑极地防寒科考大衣与冰爪靴",
+      "prop": "左手黄色科考仪器箱与背后探险装备包",
+      "pose": "双手整理胸前装备、干劲十足正面站立",
+      "sceneUsage": "冰原萨米科考探索与日常科研对话",
+      "shortLabel": "极地科考防寒服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_249_mlyss_1|g0": {
+      "outfit": "莱茵生命绿白科研长外套配深绿长裙与绑带短靴",
+      "prop": "左手生态水球法杖",
+      "pose": "俏皮右手行额前礼、左手托杖站立",
+      "sceneUsage": "室内会谈、实验室交流与晴日日常对话",
+      "shortLabel": "科研外套持杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_249_mlyss_1|g1": {
+      "outfit": "莱茵生命绿白科研长外套与深绿长裙",
+      "prop": "左手生态水球法杖与右臂悬挂的折叠细雨伞",
+      "pose": "右手举礼腕挂雨伞、左手托杖轻快站立",
+      "sceneUsage": "雨雪户外、出行赴约与外出勘查场合",
+      "shortLabel": "科研外套携伞",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_300_phenxi_1|g0": {
+      "outfit": "拉特兰公证所红黑战斗夹克短裤与羽翼尾饰",
+      "prop": "右手大口径榴弹铳、左手短铳与身侧弹药箱掩体",
+      "pose": "单手叉腰倚靠弹药箱、凌厉自信站立",
+      "sceneUsage": "吾导先路、众生行记与火线追击场景",
+      "shortLabel": "红黑战衣双铳",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_322_lmlee_1|g0": {
+      "outfit": "炎国玄黑云纹长衫大衣配明黄领巾、礼帽与皮手套",
+      "prop": "腰间算盘挂饰与长烟杆/折扇佩件",
+      "pose": "右手举指轻抬礼帽檐、儒雅从容站立",
+      "sceneUsage": "鲤氏侦探事务所、尚蜀与炎国日常交际",
+      "shortLabel": "黑衫礼帽侦探",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_341_sntlla_1|g0": {
+      "outfit": "纯白厚毛领高叉长礼服大衣配蓝里与白色高礼帽",
+      "prop": "双手斜握冰晶长法杖",
+      "pose": "清冷端庄、执冰杖优雅正面站立",
+      "sceneUsage": "眠于树影之中萨米冰原引导与施法场景",
+      "shortLabel": "白毛领高帽冰杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_377_gdglow_1|g0": {
+      "outfit": "粉蓝毛绒短外套配蓝紫短裙、白丝与运动鞋",
+      "prop": "右手高持球形发光浮游法杖与悬浮电刃",
+      "pose": "右手握杖左手微抬、温柔略带腼腆站立",
+      "sceneUsage": "日暮寻路理发店日常与罗德岛常规对话",
+      "shortLabel": "粉蓝短裙持球杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4009_irene_1|g0": {
+      "outfit": "伊比利亚审判庭黑白披肩制服短裙与白过膝袜",
+      "prop": "右手提发光审判提灯、腰佩细剑与手铳",
+      "pose": "高举提灯、肃穆戒备正面站立",
+      "sceneUsage": "愚人号、生路与审判庭行动调查全场景",
+      "shortLabel": "审判庭提灯装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4036_forcer_1|g0": {
+      "outfit": "拉特兰深蓝公证所西装外套配白围巾与明亮天使光环光翼",
+      "prop": "翻开的黑色记事本与重型长管霰弹铳",
+      "pose": "修长正面立姿、右手翻书左手横持重铳",
+      "sceneUsage": "日常公证执行、调查取证与常规对话",
+      "shortLabel": "常规亮环持铳",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4036_forcer_1|g1": {
+      "outfit": "拉特兰深蓝公证所制服、头顶光环与光翼呈暗蓝碎裂异变态",
+      "prop": "翻开的黑色记事本与重型长管霰弹铳",
+      "pose": "右手翻书左手持铳、光环紊乱闪烁",
+      "sceneUsage": "众生行记律法异变或光环失常危急场景",
+      "shortLabel": "光环异变态",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4040_rockr_1|g0": {
+      "outfit": "伦蒂尼姆黑红工装短裙、红手套与贝雷帽",
+      "prop": "背后斜挎长柄工程探测杆与大号工具背包",
+      "pose": "右手轻扶帽檐、干练伶俐自救军立姿",
+      "sceneUsage": "第十至十二章伦蒂尼姆自救军后勤作战",
+      "shortLabel": "黑红短裙贝雷帽",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4042_lumen_1|g0": {
+      "outfit": "蓝白修长礼服风衣配浅蓝丝巾与深棕长裤皮靴",
+      "prop": "右手提棕色大皮箱与雨伞、左手托小型荧光提灯",
+      "pose": "温和儒雅、提箱持灯正面站立",
+      "sceneUsage": "愚人号格兰法洛医疗随行与温和日常交谈",
+      "shortLabel": "蓝白风衣提箱灯",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4046_ebnhlz_1|g0": {
+      "outfit": "黑色金饰莱塔尼亚贵族礼服配飘逸长披风",
+      "prop": "左手燃起金色源石技艺火焰",
+      "pose": "侧身立姿、右手按胸左手施法",
+      "sceneUsage": "战斗施法或情绪激昂的对峙场景",
+      "shortLabel": "黑礼服燃火",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4046_ebnhlz_1|g1": {
+      "outfit": "脱披风黑色修身礼服配白色领结与腰间剑鞘",
+      "prop": "银色横笛",
+      "pose": "修长侧立、双手执笛于胸前",
+      "sceneUsage": "日常交谈、演奏或冷静应对场合",
+      "shortLabel": "无披风持笛",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4047_pianst_1|g0": {
+      "outfit": "莱塔尼亚黑金白修身贵族演出礼服与高筒黑靴",
+      "prop": "腰间佩剑",
+      "pose": "端方挺拔站立、双臂自然垂放",
+      "sceneUsage": "日常会谈、排练与正式社交场合",
+      "shortLabel": "礼服常规",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4047_pianst_1|g1": {
+      "outfit": "莱塔尼亚黑金白贵族礼服",
+      "prop": "巨型银色键盘琴盾武器",
+      "pose": "右手执握重型琴盾迎敌站立",
+      "sceneUsage": "守护队友、演奏施术与战斗对峙场景",
+      "shortLabel": "礼服持琴盾",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4048_doroth_1|g0": {
+      "outfit": "莱茵生命纯白宽大科研白袍、棕短裙与白色短靴",
+      "prop": "左手提金属科研手提箱、脚边白色四足小型感应装置",
+      "pose": "温婉优雅、右手轻托科研装置站立",
+      "sceneUsage": "绿野幻梦与孤星莱茵生命科研会谈日常",
+      "shortLabel": "白袍科研提箱",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4054_malist_1|g0": {
+      "outfit": "黑白撞色设计师短袖衬衫、短裤与棕色短靴",
+      "prop": "右手悬浮几何建筑模型盒、左手斜持圆规形长杖与图纸背筒",
+      "pose": "右手托模型、傲娇精致站立",
+      "sceneUsage": "杜林理想城建筑设计讨论与日常交流",
+      "shortLabel": "黑白短裤建筑师",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4055_bgsnow_1|g0": {
+      "outfit": "红白黑华丽露肩长礼服配红丝带与高跟凉鞋",
+      "prop": "左手持重型银黑精雕大弩",
+      "pose": "右手轻抬颔下、优雅华贵站立",
+      "sceneUsage": "理想城长夏狂欢季与杜林地下城日常作战",
+      "shortLabel": "红白长裙持重弩",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4058_pepe_1|g0": {
+      "outfit": "黑金猫耳白花兜帽短外套、露腰内搭与高底凉靴",
+      "prop": "腰间蓝金小包",
+      "pose": "双臂自然微垂、轻快站立",
+      "sceneUsage": "太阳甩在身后日常逛街、闲聊与平和对话",
+      "shortLabel": "常服垂手",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4058_pepe_1|g1": {
+      "outfit": "黑金猫耳白花兜帽短外套与热裤",
+      "prop": "腰间蓝金小包",
+      "pose": "双手叉腰、昂首自信站立",
+      "sceneUsage": "得意宣称、据理力争与充满活力时刻",
+      "shortLabel": "常服叉腰",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4058_pepe_1|g2": {
+      "outfit": "黑金猫耳白花兜帽短外套与热裤",
+      "prop": "巨型古代萨尔贡印章齿轮战锤",
+      "pose": "左肩扛巨锤、右手张开充满气势",
+      "sceneUsage": "投入战斗、敲碎障碍与帅气登场时刻",
+      "shortLabel": "扛巨型印章锤",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4065_judge_1|g0": {
+      "outfit": "黑色金边法官大衣配白领巾与深色过膝袜",
+      "prop": "右手翻开散发金光的法典",
+      "pose": "正面沉稳站立、右手托书左手自然垂落",
+      "sceneUsage": "法庭审理、调查取证与日常交谈",
+      "shortLabel": "持法典常规",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4065_judge_1|g1": {
+      "outfit": "黑色法官大衣配左臂金色骸骨重甲",
+      "prop": "发光法典与巨型金色审判战锤",
+      "pose": "正面肃立、右手托书左手垂提巨锤",
+      "sceneUsage": "执法对峙、战斗迎敌与威慑场面",
+      "shortLabel": "金甲持锤",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4072_ironmn_1|g0": {
+      "outfit": "白灰短夹克、工具腰带与暗红工装长裤",
+      "prop": "右手提重型红色工业钻头锤",
+      "pose": "左手叉腰、爽朗热忱机械师站立",
+      "sceneUsage": "第十一至十二章伦蒂尼姆工程抢修与作战",
+      "shortLabel": "工装夹克提钻锤",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4081_warmy_1|g0": {
+      "outfit": "破旧灰绿荒野连帽短斗篷与橙白连衣裙",
+      "prop": "背后大号白色储物箱与手持黑色平底煎锅",
+      "pose": "双手抱持煎锅俏皮站立",
+      "sceneUsage": "荒野营地做饭、旅途休整与温馨日常",
+      "shortLabel": "斗篷持煎锅",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4081_warmy_1|g1": {
+      "outfit": "脱去斗篷的橙白荷叶边工装围裙与蓝白短袜",
+      "prop": "背后白色储物箱与长柄源石术师法杖",
+      "pose": "双手斜握长法杖昂扬站立",
+      "sceneUsage": "正式干员出勤、施法战斗与城镇亮相",
+      "shortLabel": "围裙持法杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4087_ines_1|g0": {
+      "outfit": "黑红暗影紧身短裙战术装与黑丝长靴",
+      "prop": "双手垂持双影刃与暗影长尾",
+      "pose": "修长冷峻、双持短刃随时出击",
+      "sceneUsage": "第十二至十四章主线侦查与卡兹戴尔作战",
+      "shortLabel": "黑红紧身持双刃",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4098_vvana_1|g0": {
+      "outfit": "白黑红华美莱塔尼亚骑士礼服长裙配白色头纱与鹿角",
+      "prop": "右手斜垂细长骑士佩剑",
+      "pose": "优雅高贵、披纱执剑轻盈立姿",
+      "sceneUsage": "崔林特尔梅之金贵族社交与骑士对决",
+      "shortLabel": "白纱黑红骑士裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4106_bryota_1|g0": {
+      "outfit": "汐斯塔红绿拼色冲浪短袖开衫、白热裤与红头巾",
+      "prop": "腰间装满火山观测与工具挂包、右手握三明治",
+      "pose": "阳光开朗、左手叉腰随意站立",
+      "sceneUsage": "火山旅梦汐斯塔导游与活力日常互动",
+      "shortLabel": "红绿度假短裤装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4110_delphn_1|g0": {
+      "outfit": "维多利亚明黄衬衫、黑热裤、军帽与双肩披挂深蓝大衣",
+      "prop": "右手垂握西洋长剑、左手扶重型黑色剑匣",
+      "pose": "冷冽端庄、执剑扶匣挺拔站立",
+      "sceneUsage": "第十三至十四章维多利亚温德米尔线作战",
+      "shortLabel": "黄衫军帽披蓝衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4114_harold_1|g0": {
+      "outfit": "蓝灰白毛领维多利亚绅士长大衣与高礼帽",
+      "prop": "右手精致拐杖、左手轻扶摘帽",
+      "pose": "风度翩翩、举帽致意拄杖站立",
+      "sceneUsage": "银心湖列车、雪山外交斡旋与绅士交谈",
+      "shortLabel": "蓝灰大衣举礼帽",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4116_blkkgt_1|g0": {
+      "outfit": "深灰修身双排扣军风西装套装配橙色领带与皮靴",
+      "prop": "右手扶腰间黑银长剑柄",
+      "pose": "飒爽冷峻、手按剑柄挺拔站立",
+      "sceneUsage": "银心湖列车、雪山降临1101贴身护卫与对决",
+      "shortLabel": "深灰西装佩长剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4119_wanqin_1|g0": {
+      "outfit": "炎国大荒城白色短袖中式工装衫、灰工装裤与战术腰带",
+      "prop": "右臂倚靠大型插地白色长旗杆",
+      "pose": "阳光自信、倚旗叉腰正面站立",
+      "sceneUsage": "怀黍离大荒城农田水利工作与日常对话",
+      "shortLabel": "白中式工装倚旗",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4121_zuole_1|g0": {
+      "outfit": "炎国藏青红里长袍劲装配暗银护肩甲",
+      "prop": "腰间仪盒与佩剑",
+      "pose": "挺拔站立、左手按剑柄",
+      "sceneUsage": "正式公干、司岁台出勤与对峙场合",
+      "shortLabel": "红里长袍持剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4121_zuole_1|g1": {
+      "outfit": "脱去外袍的黑白不对称短袖轻便内搭与束腰长袍",
+      "prop": "腰间方形仪盒",
+      "pose": "双手叉腰或自然垂落的轻松立姿",
+      "sceneUsage": "田间奔走、便装行动或放松日常场景",
+      "shortLabel": "轻装短袖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4123_ela_1|g0": {
+      "outfit": "灰白战术夹克、墨绿紧身作战裤、护目镜与耳麦",
+      "prop": "胸前横持冲锋步枪与背后备用霰弹枪",
+      "pose": "左手轻按耳麦、利落干练战术站立",
+      "sceneUsage": "水晶箭行动哥伦比亚街头潜入与协作作战",
+      "shortLabel": "灰白绿战术持枪",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4138_narant_1|g0": {
+      "outfit": "萨尔贡红黑异域露腰舞娘风短衣、白纱长裙与绑带凉鞋",
+      "prop": "腰间双大型弯月回旋刃",
+      "pose": "左手叉腰、张扬魅惑沙盗首领立姿",
+      "sceneUsage": "太阳甩在身后萨尔贡沙盗团交锋与冒险",
+      "shortLabel": "红黑沙盗露腰装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4141_marcil_1|g0": {
+      "outfit": "宝蓝法袍长裙配绿领短斗篷与凉鞋（精灵法师装）",
+      "prop": "双手紧抱木质缠叶环首法杖",
+      "pose": "表情慌张夸张、双手抱杖站立",
+      "sceneUsage": "追迹日落以西泰拉饭迷宫冒险与搞笑吐槽",
+      "shortLabel": "蓝袍精灵持木杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4142_laios_1|g0": {
+      "outfit": "全套中世纪银灰钢铁骑士板甲与长靴",
+      "prop": "腰间佩带西洋骑士长剑",
+      "pose": "张开双臂弯腰扎马步、夸张威吓魔物姿势",
+      "sceneUsage": "追迹日落以西泰拉饭迷宫冒险与搞笑互动",
+      "shortLabel": "银甲骑士威吓姿",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4146_nymph_1|g0": {
+      "outfit": "红白黑花边短裙外披黑红长斗篷与白丝红跟鞋",
+      "prop": "法杖与左手小灯笼/手提盒",
+      "pose": "轻盈优雅正面立姿、裙摆微扬",
+      "sceneUsage": "卡兹戴尔与我们明日见常规对话及施术场景",
+      "shortLabel": "红黑斗篷短裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4163_rosesa_1|g0": {
+      "outfit": "伊比利亚白泡泡袖水手风短衣、红短裤与多层海盗皮带",
+      "prop": "右手高提圆形海洋罗盘灯笼",
+      "pose": "活泼可爱、提灯展臂轻快站立",
+      "sceneUsage": "出苍白海盐漠航海冒险与元气日常互动",
+      "shortLabel": "白衫海盗提灯",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4182_oblvns_1|g0": {
+      "outfit": "米白西装校服外套、绿领带与绿格子百褶裙（日常现实校服）",
+      "prop": "无",
+      "pose": "优雅站立、右手轻抬至颊侧",
+      "sceneUsage": "无忧梦呓日常校园与现实世界回忆场景",
+      "shortLabel": "校服常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4182_oblvns_1|g1": {
+      "outfit": "黑色罗德岛蓝肩战术夹克与短裤（显露恶魔双角与细尾，未戴帽）",
+      "prop": "无",
+      "pose": "右手轻提衣领、略带警觉正面站立",
+      "sceneUsage": "泰拉梦境冒险、罗德岛同行探索与交谈",
+      "shortLabel": "罗德岛装露角",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4182_oblvns_1|g2": {
+      "outfit": "拉起黑色兜帽的罗德岛战术夹克（兜帽覆头仍露双角与尾）",
+      "prop": "无",
+      "pose": "右手轻握兜帽领口、低调隐蔽站立",
+      "sceneUsage": "隐蔽行踪、风雨赶路或防备外人时刻",
+      "shortLabel": "罗德岛装戴帽",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4228_closur_1|g0": {
+      "outfit": "红黑红里宽大工程长外套配白短裙与工具腰带",
+      "prop": "右手黄色手持检测终端与腰间工具包",
+      "pose": "右手举终端、左手微张随意站立",
+      "sceneUsage": "工程部检修、商业推销与日常交谈",
+      "shortLabel": "工程服手持仪",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4228_closur_1|g1": {
+      "outfit": "红黑红里工程长外套配白短裙",
+      "prop": "黄色检测终端与头顶悬浮的三台黑色小无人机",
+      "pose": "右手操作终端指挥周围浮空无人机作业",
+      "sceneUsage": "战场技术支援、设备调度与全力工作时刻",
+      "shortLabel": "工程服伴无人机",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4235_thumpy_1|g0": {
+      "outfit": "白色宽袖飘带短披风、黑格短裙与白丝运动鞋（无帽）",
+      "prop": "无",
+      "pose": "单腿微翘、双手交叠抱臂于胸前",
+      "sceneUsage": "日常交谈、害羞或安静倾听场景",
+      "shortLabel": "常服抱臂",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4235_thumpy_1|g1": {
+      "outfit": "白色宽袖飘带短披风与黑格短裙（无帽）",
+      "prop": "身旁黄色工程机器人与橘光热能工具炮",
+      "pose": "单腿轻翘、高举右手活泼打招呼",
+      "sceneUsage": "携机器人活力登场与开心互动场合",
+      "shortLabel": "伴机举手",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4235_thumpy_1|g2": {
+      "outfit": "头戴黄色带灯矿工安全帽的白色宽袖工程装",
+      "prop": "背后巨型工程推进背包",
+      "pose": "双臂展开、单脚轻跃挥手致意",
+      "sceneUsage": "工地作业、荒野出勤与充满干劲时刻",
+      "shortLabel": "戴帽背包挥手",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4235_thumpy_1|g3": {
+      "outfit": "白色宽袖飘带短披风与黑格短裙（无帽）",
+      "prop": "身旁黄色工程机器人与热能工具炮",
+      "pose": "双手抱臂于胸前、单腿微翘站在机器人旁",
+      "sceneUsage": "携机器人冷静观察、等待或略显拘谨场合",
+      "shortLabel": "伴机抱臂",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4235_thumpy_1|g4": {
+      "outfit": "头戴黄色带灯矿工安全帽的白色宽袖工程装",
+      "prop": "背后巨型工程推进背包",
+      "pose": "双手紧抱胸前、单腿微翘略带紧张",
+      "sceneUsage": "出勤期间紧张、尴尬或害羞反应场景",
+      "shortLabel": "戴帽背包抱臂",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4236_tmslot_1|g0": {
+      "outfit": "白粉毛绒短羽绒服、短裤与厚底雪地靴",
+      "prop": "巨型探险背包、圆环探测杆与右肩旁悬浮粉色机械飞虫",
+      "pose": "双手斜抱探测杆、身旁飞虫伴飞",
+      "sceneUsage": "野外探索、启动探测伙伴与活跃互动场合",
+      "shortLabel": "携机械飞虫",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_4236_tmslot_1|g1": {
+      "outfit": "白粉毛绒短羽绒服与厚底雪地靴",
+      "prop": "巨型探险背包与斜抱圆环探测杆（无伴飞虫）",
+      "pose": "双手斜抱探测杆正面站立",
+      "sceneUsage": "日常对话、单独行动或休整交谈场合",
+      "shortLabel": "常规探险装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_427_vigil_1|g0": {
+      "outfit": "叙拉古黑蓝毛领奢华家族大衣配修身西装裤与黑靴",
+      "prop": "右手举起复古长管手铳",
+      "pose": "俊朗冷峻、举铳朝上侧身站立",
+      "sceneUsage": "叙拉古人新沃尔西尼政治斡旋与家族对决",
+      "shortLabel": "黑蓝毛领举铳",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_430_fartth_1|g0": {
+      "outfit": "卡西米尔红松骑士团白银轻甲短裤与金属盔饰",
+      "prop": "双手横持超长精密银色骑士狙击弩炮",
+      "pose": "英姿飒爽、横枪戒备立姿",
+      "sceneUsage": "长夜临光与红松骑士团远程掩护作战",
+      "shortLabel": "白银轻甲持长弩",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_474_gladiia_1|g0": {
+      "outfit": "深海猎人修身深蓝黑尖帽长尾猎装与漆黑高筒靴",
+      "prop": "无",
+      "pose": "优雅凌厉立姿、双臂隐于飘逸黑披风中",
+      "sceneUsage": "伊比利亚与阿戈尔深海猎人行动及交锋",
+      "shortLabel": "深海黑猎装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_479_sleach_1|g0": {
+      "outfit": "维多利亚蓝白长礼服军装配白色过膝袜",
+      "prop": "左手细剑",
+      "pose": "端庄立姿、左手垂持细剑",
+      "sceneUsage": "日常交谈、城镇巡查与非旗帜作战场景",
+      "shortLabel": "轻装持剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_479_sleach_1|g1": {
+      "outfit": "维多利亚蓝白长礼服军装配白色过膝袜",
+      "prop": "蓝金巨幅飘扬军旗与左手细剑",
+      "pose": "昂然跨步、高擎大旗鼓舞士气",
+      "sceneUsage": "集结号召、前线冲锋与关键宣言场面",
+      "shortLabel": "高举军旗",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_486_espumo_1|g0": {
+      "outfit": "多索雷斯白色连帽防晒开衫、蓝背心、沙滩短裤与凉鞋",
+      "prop": "腰间黄白折叠大剑与头顶墨镜",
+      "pose": "右手插兜、阳光随性海滨度假立姿",
+      "sceneUsage": "多索雷斯假日与休闲出游交谈场合",
+      "shortLabel": "白开衫度假装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_492_quercu_1|g0": {
+      "outfit": "维多利亚橄榄绿毛边长袍、灯笼裤与棕短靴",
+      "prop": "左手高大树轮金属德鲁伊法杖",
+      "pose": "温和大方、左手执杖右手轻扬站立",
+      "sceneUsage": "日暮寻路与维多利亚医疗援助日常",
+      "shortLabel": "绿袍持德鲁伊杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_496_wdmane_1|g0": {
+      "outfit": "卡西米尔红白菱格纹重骑兵半身板甲与羽毛头饰",
+      "prop": "腰间短铳与护甲",
+      "pose": "双足分开、豪迈张扬正面站立",
+      "sceneUsage": "长夜临光与红松骑士团作战及日常对话",
+      "shortLabel": "红白骑士板甲",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_034|g0": {
+      "outfit": "纯白厚毛领长风衣内搭紫蓝炎国长衫",
+      "prop": "双手拄着暗红手杖",
+      "pose": "略微佝偻却不失威严的拄杖侧立姿态",
+      "sceneUsage": "龙门贫民区幕后博弈、喧闹法则与登临意",
+      "shortLabel": "白毛领大衣拄杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_066|g0": {
+      "outfit": "莱塔尼亚全黑宪兵军礼服、皮手套与带角尖盔",
+      "prop": "腰间佩带指挥礼仪弯刀",
+      "pose": "肃立庄严、双手垂于身侧",
+      "sceneUsage": "沃伦姆德的薄暮宪兵执法与悲壮坚守",
+      "shortLabel": "黑宪兵军服尖盔",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_078|g0": {
+      "outfit": "乌萨斯黑红镶金军礼服长外套与白衬衫（第八章回忆装）",
+      "prop": "左手按扶垂地黑色长剑",
+      "pose": "端方凛冽立姿、手按剑柄",
+      "sceneUsage": "第八章怒号光明回忆与第十四章现身场景",
+      "shortLabel": "黑红军服佩剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1034_1|g0": {
+      "outfit": "头戴宽檐西部牛仔帽的深灰破旧风衣与雪地靴（白光环光翼）",
+      "prop": "腰间左轮手枪与斜挎弹带",
+      "pose": "沉稳侧身站立、右手自然垂近枪套",
+      "sceneUsage": "不义之财户外奔走、荒野巡行与冷静现身",
+      "shortLabel": "戴帽牛仔风衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1034_1|g1": {
+      "outfit": "摘去牛仔帽露出满头银发胡须的深灰破旧风衣",
+      "prop": "腰间左轮手枪与斜挎弹带",
+      "pose": "沉稳站立、直面交谈",
+      "sceneUsage": "室内诚恳交谈、缅怀往事与摘帽致敬场合",
+      "shortLabel": "摘帽牛仔风衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1183_1|g0": {
+      "outfit": "露腰工装背心、黑卡其机修长裤与头戴红护目镜",
+      "prop": "右肩扛重型机械扳手锤、身旁小型履带维修机车",
+      "pose": "左手叉腰、爽朗热心卡车司机站姿",
+      "sceneUsage": "熔炉还魂记荒野运输与机械维修日常",
+      "shortLabel": "机修背心扛扳手",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_120|g0": {
+      "outfit": "卡西米尔深蓝厚重披风、旧式锁子甲与肩甲",
+      "prop": "腰间佩剑",
+      "pose": "双臂沉稳垂放、沧桑坚毅老将立姿",
+      "sceneUsage": "玛莉娅·临光与长夜临光老骑士精神传承场景",
+      "shortLabel": "蓝袍重甲老骑士",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_122|g0": {
+      "outfit": "卡西米尔红松骑士团白银棋盘格轻甲短裙与透明披风",
+      "prop": "右手银色细长骑士剑",
+      "pose": "微侧执剑、英气警觉站立",
+      "sceneUsage": "长夜临光与红松骑士团行动及对话",
+      "shortLabel": "红松白甲持剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_123|g0": {
+      "outfit": "卡西米尔灰白黑格纹重装骑士全身板甲与头盔",
+      "prop": "右手巨型黑白格纹重装骑士大盾",
+      "pose": "沉稳护盾立姿、坚实可靠",
+      "sceneUsage": "红松骑士团与长夜临光防卫战及对话",
+      "shortLabel": "格纹重甲塔盾",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1296_1|g0": {
+      "outfit": "纯白飘逸巴别塔长裙外搭左肩黑甲饰件与尖细黑靴",
+      "prop": "无",
+      "pose": "端庄温柔站立、双臂轻垂",
+      "sceneUsage": "巴别塔核心领袖日常会谈与第十四章回忆",
+      "shortLabel": "巴别塔纯白长裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1581_1|g0": {
+      "outfit": "羽饰海盗三角帽、深黑高叉礼服长裙与褐绿拼色长风衣",
+      "prop": "无",
+      "pose": "修长优雅站立、右手微摊左手叉腰",
+      "sceneUsage": "出苍白海日常交锋、谈判与从容社交",
+      "shortLabel": "海盗服常规",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1581_1|g1": {
+      "outfit": "羽饰海盗三角帽、深黑高叉长裙与长风衣",
+      "prop": "身侧大型铜木古船舵轮",
+      "pose": "右手轻搭船舵、从容掌舵指挥",
+      "sceneUsage": "帆船航行指挥、盐漠远航与统帅发令时刻",
+      "shortLabel": "海盗服扶船舵",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_1966_1|g0": {
+      "outfit": "乌萨斯红黑帝国军礼服配红里披风、军帽与黑色重胫甲",
+      "prop": "左手轻握皮鞭/缰绳",
+      "pose": "右手叉腰、英气凌厉昂首站立",
+      "sceneUsage": "第十六、十七章乌萨斯前线指挥与对峙",
+      "shortLabel": "红黑帝国军服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_196_1|g0": {
+      "outfit": "多索雷斯紫色星空比基尼泳装外披紫纱宽袖泳袍",
+      "prop": "左手提绿色镂空沙滩球包与头顶墨镜",
+      "pose": "从容优雅、微侧站立展现海滨度假风情",
+      "sceneUsage": "多索雷斯假日海滨潜伏、竞速与度假对话",
+      "shortLabel": "紫星空比基尼袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2100_1|g0": {
+      "outfit": "华丽紫色东国传统宽袖仪礼长袍配金色高冠花饰与右眼眼罩",
+      "prop": "胸前金色结绳礼饰",
+      "pose": "双手交叠垂于腹前、端庄肃穆站立",
+      "sceneUsage": "祭典仪式、正式神道礼仪与庄重会面",
+      "shortLabel": "紫袍金冠礼服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2100_1|g1": {
+      "outfit": "深蓝毛领休闲夹克、蓝灰百褶短裙、黑圆帽与黑长靴（右眼眼罩）",
+      "prop": "腰挂玩偶小斜挎包",
+      "pose": "双手垂侧、利落现代少女立姿",
+      "sceneUsage": "日常外出、现代街区行动与便装交谈",
+      "shortLabel": "现代夹克便装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_211_1|g0": {
+      "outfit": "卡西米尔浅灰双排扣双肩披风长风衣与蓝领带",
+      "prop": "无",
+      "pose": "左手背腰、右手轻捏衣领儒雅微笑站立",
+      "sceneUsage": "长夜临光大骑士领商业谈判与政商周旋",
+      "shortLabel": "浅灰长风衣政商",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_212_1|g0": {
+      "outfit": "卡西米尔深棕修身西装、蓝领带、眼镜与单肩披挂浅灰风衣",
+      "prop": "无",
+      "pose": "左手插兜、沉稳圆滑商业联合会发言人立姿",
+      "sceneUsage": "长夜临光大骑士领资本谈判与高层交锋",
+      "shortLabel": "棕西装披风衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_229_1|g0": {
+      "outfit": "维多利亚风暴突击队墨绿野战军装短裙与过膝袜",
+      "prop": "左臂巨型盾炮与右手重型军用大盾",
+      "pose": "全身披挂重型炮盾、肃立戒备",
+      "sceneUsage": "第九至十四章维多利亚军队前线作战",
+      "shortLabel": "绿军装重盾炮",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2321_1|g0": {
+      "outfit": "罗德岛黑红白毛领精锐重装短裤制服与过膝黑袜",
+      "prop": "单手银色长剑与巨型黑色重装塔盾",
+      "pose": "正面沉着站立、右手垂剑左手扶盾",
+      "sceneUsage": "前线警戒、护卫推进与临战对峙场景",
+      "shortLabel": "持剑盾战备",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_2321_1|g1": {
+      "outfit": "罗德岛黑红白毛领精锐制服（解除武装）",
+      "prop": "无",
+      "pose": "正面自然站立、双臂微展放松",
+      "sceneUsage": "营地休整、日常对话与非战斗交流",
+      "shortLabel": "无盾轻装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_245_1|g0": {
+      "outfit": "黑蓝牛仔宽檐帽、罗德岛深蓝精锐战术披风作战服（白光环光翼）",
+      "prop": "腰间左轮手铳",
+      "pose": "右手插兜左手搭枪套、沉着从容精英干员立姿",
+      "sceneUsage": "第九章风暴瞭望维多利亚突围与庄重回忆",
+      "shortLabel": "黑牛仔帽战术装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_250_1|g0": {
+      "outfit": "谢拉格白黑花纹民族连衣裙与白羽披肩",
+      "prop": "无",
+      "pose": "双手轻合腹前、温婉恭谨女仆立姿",
+      "sceneUsage": "风雪过境、雪山降临1101圣山侍女日常",
+      "shortLabel": "黑白民族裙侍女",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_253_1|g0": {
+      "outfit": "橙色民族针织裙外罩深灰厚毛领冬季帕克大衣与耳机",
+      "prop": "背橙色小包",
+      "pose": "右手叉腰左手微举、爽利精明站立",
+      "sceneUsage": "谢拉格佩尔罗契家主日常与风雪过境谈判",
+      "shortLabel": "灰大衣橙裙耳机",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_254_1|g0": {
+      "outfit": "谢拉格黑金勋章军礼服大衣单肩披挂与厚重皮靴",
+      "prop": "身侧重型双刃战斧",
+      "pose": "右手叉腰、豪迈粗犷正面站立",
+      "sceneUsage": "谢拉格曼珠院家主谈判、风雪过境与演武",
+      "shortLabel": "黑金军服披大衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_262_1|g0": {
+      "outfit": "黑色连衣短裙外搭鲜橙色短披肩与黑高跟鞋",
+      "prop": "无",
+      "pose": "单手抱胸、右手轻抬颊侧优雅站立",
+      "sceneUsage": "谢拉格佩尔罗契家族日常交际与风雪过境",
+      "shortLabel": "橙披肩黑裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_295_1|g0": {
+      "outfit": "炎国黑红披肩官员劲装长衫与黑靴",
+      "prop": "腰间佩带精美中式长刀",
+      "pose": "右手微按刀柄、沉肃稳重站立",
+      "sceneUsage": "尚蜀与炎国政务调查、将进酒及登临意",
+      "shortLabel": "红肩黑衫佩刀",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_296_1|g0": {
+      "outfit": "炎国橙白撞色旗袍短裙配棕毛长袖与黑高筒靴",
+      "prop": "无",
+      "pose": "右手轻搭胸前、灵动活泼站立",
+      "sceneUsage": "将进酒、登临意尚蜀与玉门日常同行",
+      "shortLabel": "橙白中式短裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_297_1|g0": {
+      "outfit": "炎国藏青红里长袍劲装与护肩甲（早期司岁台立绘）",
+      "prop": "腰间仪盒与佩剑",
+      "pose": "左手扶剑柄、挺拔肃穆站立",
+      "sceneUsage": "将进酒与登临意司岁台秉烛人出勤场景",
+      "shortLabel": "司岁台红里长袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_298_1|g0": {
+      "outfit": "炎国红黑刺绣旗袍长衫配短披肩与小礼帽（宁辞秋）",
+      "prop": "右手执折扇、腰佩短剑",
+      "pose": "左手轻按腰际、精明优雅站立",
+      "sceneUsage": "将进酒、怀黍离与相见欢炎国政商交际",
+      "shortLabel": "红黑中式旗袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_394_1|g0": {
+      "outfit": "黑蓝修身中长领带战术风衣与深蓝斗篷（维多利亚主线装）",
+      "prop": "腰间长剑与战术挂具",
+      "pose": "挺拔正面站立、气度沉稳成熟",
+      "sceneUsage": "第十至十四章维多利亚战役全程核心立绘",
+      "shortLabel": "维多利亚常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_396_1|g0": {
+      "outfit": "黑色铆钉皮夹克、露腰短裙与系带高筒黑靴",
+      "prop": "右手垂握双短弯刀",
+      "pose": "冷峻警戒、双臂下垂正面站立",
+      "sceneUsage": "伦蒂尼姆格拉斯哥帮潜行与骑士贴身护卫",
+      "shortLabel": "黑皮衣高靴持刃",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_397_1|g0": {
+      "outfit": "酒红衬衫、白色修身长裤与单肩披挂的墨绿军风长外套",
+      "prop": "无",
+      "pose": "左手叉腰、优雅从容贵族女爵立姿",
+      "sceneUsage": "第十一章伦蒂尼姆贵族谈判与秘密援助",
+      "shortLabel": "红衫白裤披绿衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_401_1|g0": {
+      "outfit": "纯白蓬松短连衣裙配深绿过膝长靴与双马尾",
+      "prop": "腰间束带配小包",
+      "pose": "双手轻垂、端庄坚定自救军领袖立姿",
+      "sceneUsage": "第十至十一章伦蒂尼姆自救军会议与行动",
+      "shortLabel": "纯白短裙绿长靴",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_402_1|g0": {
+      "outfit": "伦蒂尼姆白短袖开衫、深红护臂与棕绿工装长裤（白铁早期装）",
+      "prop": "腰挂机械工具与管件",
+      "pose": "右手微摊、爽朗热诚正面站立",
+      "sceneUsage": "第十至十一章伦蒂尼姆自救军据点对话",
+      "shortLabel": "自救军工装常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_404_1|g0": {
+      "outfit": "萨卡兹军事委员会黑甲肩铠配红里暗黑大披风与皮靴",
+      "prop": "右手萦绕猩红源石能量焰",
+      "pose": "挺拔冷峻立姿、右手凝聚红焰",
+      "sceneUsage": "第十至十二章伦蒂尼姆敌方将领对峙与巴别塔",
+      "shortLabel": "黑甲红里披风",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_405_1|g0": {
+      "outfit": "墨绿长外套、露腰针织内搭、白色热裤与厚重系带战靴",
+      "prop": "腰后佩带短弯刀",
+      "pose": "右手叉腰、利落精悍正面站立",
+      "sceneUsage": "格拉斯哥帮第十至十二章伦蒂尼姆潜行与日常",
+      "shortLabel": "墨绿外套热裤",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_407_1|g0": {
+      "outfit": "伦蒂尼姆浅灰短袖战术背心、单袖外甲与黑色战术工装裤",
+      "prop": "无",
+      "pose": "正面沉稳站立、双臂自然下垂",
+      "sceneUsage": "伦蒂尼姆潜行潜伏与日常商议",
+      "shortLabel": "战术空手",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_407_1|g1": {
+      "outfit": "伦蒂尼姆浅灰短袖战术背心与黑色战术工装裤",
+      "prop": "黑色重型机械战锤",
+      "pose": "正面站立、左手握锤斜垂地面",
+      "sceneUsage": "伦蒂尼姆街战突围与临战警戒",
+      "shortLabel": "战术持锤",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_411_1|g0": {
+      "outfit": "二进制图案白T恤外穿红里墨绿宽大飞行员夹克与短裙",
+      "prop": "头顶伴飞黑色迷你无人机与终端盒",
+      "pose": "双手垂侧、俏皮精明工程师站立",
+      "sceneUsage": "第十至十四章伦蒂尼姆罗德岛工程指挥",
+      "shortLabel": "绿夹克白T伴机",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_412_1|g0": {
+      "outfit": "红里黑战术短夹克、露腰白内搭、黑热裤与过膝网袜",
+      "prop": "右手叉腰、左手轻捏引爆器",
+      "pose": "自信戏谑、单手叉腰正面立姿",
+      "sceneUsage": "第十至十四章伦蒂尼姆雇佣兵游击作战",
+      "shortLabel": "伦蒂尼姆红里装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_447_1|g0": {
+      "outfit": "伊比利亚大审判官漆黑长风衣、高礼帽与紫红内衬",
+      "prop": "右手提发光审判提灯、左手按精细礼仪剑柄",
+      "pose": "威严沉稳立姿、提灯执剑",
+      "sceneUsage": "愚人号与生路伊比利亚高层威慑及交谈",
+      "shortLabel": "黑大衣礼帽提灯",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_450_1|g0": {
+      "outfit": "浅灰休闲外衬衫、黑内搭、红腰带与黑色长裤（愚人号便装）",
+      "prop": "背后斜背旗枪",
+      "pose": "右手插兜、洒脱随性站立",
+      "sceneUsage": "愚人号与出苍白海便装卧底及日常对话",
+      "shortLabel": "灰衬衫红带便装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_482_1|g0": {
+      "outfit": "白衬衫、黑色长马甲、暗红腰带与黑色长靴",
+      "prop": "无",
+      "pose": "文雅正面站立、右手轻抬按于胸前",
+      "sceneUsage": "尘影余音日常相处、街头奔走与排练场景",
+      "shortLabel": "马甲红带常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_482_1|g1": {
+      "outfit": "纯白剪裁西装礼服配黑衬衫与黑皮鞋",
+      "prop": "无",
+      "pose": "端庄肃立、右手轻按胸口",
+      "sceneUsage": "夕照大厅音乐会正式演出与高潮告别时刻",
+      "shortLabel": "白色西装礼服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_484_1|g0": {
+      "outfit": "莱塔尼亚墨绿修身开叉长礼服裙、白领衬衫与黑丝高跟",
+      "prop": "无",
+      "pose": "双手交叠胸前、高傲优雅贵族立姿",
+      "sceneUsage": "尘影余音莱塔尼亚贵族权谋与冷艳对话",
+      "shortLabel": "墨绿高叉贵族裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_535_1|g0": {
+      "outfit": "米白卡其色荒野拓荒外套、棕色工装裤与丝巾",
+      "prop": "左手提牛仔帽、肩挂麻绳",
+      "pose": "右手扶肩带、淳朴稳重拓荒者立姿",
+      "sceneUsage": "绿野幻梦哥伦比亚荒野拓荒与基地对话",
+      "shortLabel": "卡其拓荒服提帽",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_541_1|g0": {
+      "outfit": "叙拉古全黑紧身高领西装、墨镜与肩披黑大衣",
+      "prop": "双手胸前持小型手弩",
+      "pose": "冷酷克制、双手握弩戒备站立",
+      "sceneUsage": "叙拉古人与揭幕者们黑帮交锋场景",
+      "shortLabel": "全黑墨镜持弩",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_542_1|g0": {
+      "outfit": "叙拉古全黑经典黑帮西装、黑衬衫与皮鞋",
+      "prop": "肩背手枪套",
+      "pose": "右手插兜左手抱胸、粗犷沉稳黑帮老大立姿",
+      "sceneUsage": "叙拉古人与揭幕者们帮派谈判与对峙",
+      "shortLabel": "全黑西装黑帮",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_683_1|g0": {
+      "outfit": "叙拉古黑红白破边长外套配黑色连衣短裙（拉普兰德叙拉古装）",
+      "prop": "无",
+      "pose": "双臂轻垂、狂气而优雅的正面立姿",
+      "sceneUsage": "叙拉古人与揭幕者们剧情重要登场",
+      "shortLabel": "叙拉古黑红大衣",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_787_1|g0": {
+      "outfit": "炎国玄黑红里武侠劲装短裙与黑色长靴",
+      "prop": "右手横握出鞘长剑斜垂身前",
+      "pose": "飒爽孤傲、横剑凛然立姿",
+      "sceneUsage": "春分与登临意江湖行侠及剑客对峙场景",
+      "shortLabel": "黑红侠装横剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avg_npc_896_1|g0": {
+      "outfit": "哥伦比亚灰绿露肩无袖长战裙与军绿挂袋（孤星常服）",
+      "prop": "身侧赤红晶光轨迹",
+      "pose": "沉静威严、右手微展正面站立",
+      "sceneUsage": "孤星与未许之地莱茵生命高层交锋场景",
+      "shortLabel": "孤星灰绿战裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avgnew_112_siege_1|g0": {
+      "outfit": "黑色白毛领皮夹克、条纹白T与牛仔热裤",
+      "prop": "无",
+      "pose": "右手轻按腰际、修长站立",
+      "sceneUsage": "格拉斯哥帮日常交谈与非战斗场合",
+      "shortLabel": "皮衣常规",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avgnew_112_siege_1|g1": {
+      "outfit": "黑色白毛领皮夹克、条纹白T与牛仔热裤",
+      "prop": "重型战锤与手持棒棒糖",
+      "pose": "右手扛锤搭肩、左手轻捏棒棒糖",
+      "sceneUsage": "潇洒登场、备战威慑与街头冲突场景",
+      "shortLabel": "皮衣扛锤",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avgnew_173_slchan_1|g0": {
+      "outfit": "黑白登山短外套、露腰背心、热裤与格子鸭舌帽",
+      "prop": "双手垂握攀岩金属冰镐与绳索",
+      "pose": "活力满满、双持冰镐轻盈站立",
+      "sceneUsage": "谢拉格登山探险、风雪过境与日常对话",
+      "shortLabel": "黑白登山装持镐",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avgnew_2014_nian_1|g0": {
+      "outfit": "米白红纹宽大潮牌风衣、红抹胸、白热裤与运动鞋",
+      "prop": "右手扛红色铁棍（伴炽热火花）",
+      "pose": "单肩扛械、不羁张扬大笑站立",
+      "sceneUsage": "将进酒、怀黍离与辞岁行岁家日常闹腾场景",
+      "shortLabel": "白风衣热裤潮装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "avgnew_455_nothing_1|g0": {
+      "outfit": "炎国蓝白宽袖长衫、礼帽眼镜与中式长裤短靴",
+      "prop": "手持白折扇、腰挎行囊与长剑",
+      "pose": "右手执扇横胸、圆滑儒雅站立",
+      "sceneUsage": "将进酒等炎国江湖游历与日常交谈",
+      "shortLabel": "蓝白宽袖执扇",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_002_amiya_1|g0": {
+      "outfit": "深蓝罗德岛经典宽大夹克、白毛衣、百褶短裙与深棕丝袜",
+      "prop": "十指黑色源石抑制戒指",
+      "pose": "双手轻垂、端正面向前方站立",
+      "sceneUsage": "早期主线与常规罗德岛行动全场景",
+      "shortLabel": "罗德岛常服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_003_kalts_1|g0": {
+      "outfit": "浅灰白露肩长外衣配橄榄绿医疗裙与褐短靴",
+      "prop": "无",
+      "pose": "微侧冷静站立、右手自然垂放",
+      "sceneUsage": "早期及中期主线、活动通用医疗指挥场合",
+      "shortLabel": "常规医疗白袍",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_003_kaltsn07_1|g0": {
+      "outfit": "黑金暗纹连帽长礼服裙（遗尘漫步维多利亚贵族装）",
+      "prop": "无",
+      "pose": "右手叉腰、冷峻神秘正面站立",
+      "sceneUsage": "遗尘漫步维多利亚历史线与秘密会晤",
+      "shortLabel": "黑金连帽贵族裙",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_010_chen_1|g0": {
+      "outfit": "龙门近卫局深蓝紧身警服外套、牛仔热裤与长筒战靴",
+      "prop": "背后斜挎红鞘赤霄与配刀",
+      "pose": "左手叉腰、英气挺拔站立",
+      "sceneUsage": "龙门近卫局执法、战斗指挥与前六章主线",
+      "shortLabel": "近卫局警服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_1011_purgatory_1|g0": {
+      "outfit": "黑色破损流苏连帽短斗篷与露肩黑红战术裙",
+      "prop": "双手持炎狱法杖与短匕",
+      "pose": "微侧冷静站立、双持武器垂放",
+      "sceneUsage": "画中人、炎国历练与中后期术师出勤场景",
+      "shortLabel": "黑帽斗篷持杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_101_sora_1|g0": {
+      "outfit": "企鹅物流红黑偶像短裙配粉里小披风与绑带白靴",
+      "prop": "左手斜持长柄演出麦克风",
+      "pose": "活泼元气、微倾持麦站立",
+      "sceneUsage": "龙门喧闹法则、叙拉古日常与偶像演出场景",
+      "shortLabel": "红黑偶像持麦",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_102_texas_1|g0": {
+      "outfit": "企鹅物流蓝白短夹克配红腰带、热裤与黑丝运动鞋",
+      "prop": "左手垂持发光橙黄源石长剑",
+      "pose": "右手轻举唇边、冷酷干练站立",
+      "sceneUsage": "企鹅物流日常送货、龙门及前期主线作战",
+      "shortLabel": "企鹅物流持光剑",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_103_angel_1|g0": {
+      "outfit": "企鹅物流黑白运动夹克、短裙黑丝配发光天使光环光翼",
+      "prop": "左手垂提冲锋铳械",
+      "pose": "右手比出剪刀手、开朗俏皮站立",
+      "sceneUsage": "龙门主线、喧闹法则与企鹅物流日常行动",
+      "shortLabel": "企鹅物流持铳",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_108_silent_1|g0": {
+      "outfit": "莱茵生命米白绿里羽毛剪裁医疗披风与圆眼镜（早期干员立绘）",
+      "prop": "右肩旁悬浮小型医疗无人机",
+      "pose": "右手轻推眼镜、冷静专业站立",
+      "sceneUsage": "早期孤岛风云、孤星与罗德岛日常医疗",
+      "shortLabel": "早期白羽医疗装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_130_doberm_ex|g0": {
+      "outfit": "深蓝露腰短袖轻便训练服与宽松长裤（无军帽鞭子）",
+      "prop": "腰间通讯器挂件",
+      "pose": "双臂自然垂放、利落干练站立",
+      "sceneUsage": "序章与第一章切城撤离及基地便装训练",
+      "shortLabel": "深蓝便装训练服",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_136_hsguma_ns_1|g0": {
+      "outfit": "全黑无袖紧身皮背心、战术长裤与腰系黑色外套（无般若盾）",
+      "prop": "无",
+      "pose": "微俯侧身、爽朗随和便装站姿",
+      "sceneUsage": "脱去警用重盾后的私下饮酒、休整与日常交流",
+      "shortLabel": "黑背心无盾便装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_145_prove_1|g0": {
+      "outfit": "深紫紧身天灾信使轻甲短衣配超大蓬松紫狼尾",
+      "prop": "右手举持紫色重型手弩",
+      "pose": "右手举弩左手叉腰、飒爽开朗站立",
+      "sceneUsage": "火蓝之心与天灾信使野外调查日常",
+      "shortLabel": "紫紧身装持重弩",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_195_glassb_2|g0": {
+      "outfit": "乌萨斯学院贝雷帽、米黄衬衫百褶裙外披棕蓝大披肩",
+      "prop": "双手捧持摊开的厚重精装古籍",
+      "pose": "低眉捧书研读、文静站立",
+      "sceneUsage": "乌萨斯的孩子们校园日常与学生会回忆",
+      "shortLabel": "学院披肩捧书",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_2005_weiyw_1|g0": {
+      "outfit": "龙门总督赤金刺绣长衫外披黑金大衣与白围巾",
+      "prop": "右手执长烟斗",
+      "pose": "左手背腰、右手举烟斗气定神闲站立",
+      "sceneUsage": "龙门政务会谈、炎国高层博弈与威严登场",
+      "shortLabel": "总督红金长衫",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_204_platnm_1|g0": {
+      "outfit": "卡西米尔无胄盟纯白露腰短裙轻甲与黑丝",
+      "prop": "左手持漆黑大型反曲弓与背箭筒",
+      "pose": "微侧执弓、淡漠轻盈站立",
+      "sceneUsage": "玛莉娅·临光、长夜临光暗杀任务与日常对话",
+      "shortLabel": "白轻甲持黑弓",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_264_mountain_1|g0": {
+      "outfit": "曼斯菲尔德黑战术背心、深红囚犯/工装长裤与肩披红布",
+      "prop": "右手铁链镣铐拳套",
+      "pose": "魁梧挺拔、双拳微握沉稳正面站立",
+      "sceneUsage": "孤岛风云越狱作战与日常绅士交谈",
+      "shortLabel": "红裤肩披拳套",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_308_swire_1|g0": {
+      "outfit": "龙门近卫局黑橙长风衣、黑色短裙与贝雷帽",
+      "prop": "右手提手提箱、头顶伴飞小型战术无人机",
+      "pose": "左手轻扶领口、高傲俏皮大小姐立姿",
+      "sceneUsage": "第五六章龙门近卫局指挥与多索雷斯日常",
+      "shortLabel": "黑橙风衣贝雷帽",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_325_bison_1|g0": {
+      "outfit": "白橙休闲连帽夹克、深灰长裤与球鞋",
+      "prop": "左手大号圆盾与背后行军大背包雨伞",
+      "pose": "微侧护盾、认真可靠少年立姿",
+      "sceneUsage": "龙门喧闹法则企鹅物流随行与日常对话",
+      "shortLabel": "白夹克背包持盾",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_345_folnic_1|g0": {
+      "outfit": "罗德岛白色医疗实验大褂、黑短裤与蓝医用手套",
+      "prop": "背后展开白色大型药剂喷射医疗箱装置",
+      "pose": "右手轻按衣襟、干练严谨站立",
+      "sceneUsage": "沃伦姆德调查、罗德岛医疗救治与对话",
+      "shortLabel": "白大褂医疗装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_358_lisa_1|g0": {
+      "outfit": "淡紫白蕾丝连衣裙外披白色短斗篷与九条蓬松狐尾",
+      "prop": "双手斜抱金色星辉长法杖",
+      "pose": "乖巧端正正面执杖站立",
+      "sceneUsage": "沃伦姆德的薄暮、玛莉娅·临光与日常互动",
+      "shortLabel": "紫白斗篷九尾",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_411_tomimi_1|g0": {
+      "outfit": "黑灰连帽部落长袍短裙与绑带短靴",
+      "prop": "右手持巨大环形民族法杖",
+      "pose": "双手轻合胸前、羞怯乖巧站立",
+      "sceneUsage": "密林悍将归来、理想城与日常互动场景",
+      "shortLabel": "黑帽部落袍持杖",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_416_zumama_1|g0": {
+      "outfit": "明黄短外套、比基尼运动内搭与机械护腿",
+      "prop": "左臂巨型机械防爆盾与背后重型工业机械臂",
+      "pose": "手扶重盾、豪爽自信站立",
+      "sceneUsage": "萨尔贡密林与杜林理想城机械工程作战场景",
+      "shortLabel": "明黄机甲持盾",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_455_nothing_1|g0": {
+      "outfit": "炎国蓝白宽袖长衫、礼帽与眼镜（早期干员立绘）",
+      "prop": "手持白折扇与腰挎行囊佩剑",
+      "pose": "右手执扇横胸、儒雅机警站立",
+      "sceneUsage": "画中人炎国旅途与江湖偶遇场景",
+      "shortLabel": "画中人执扇长衫",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    },
+    "char_456_ash_1|g0": {
+      "outfit": "全黑特种反恐战术紧身作战服、棒球帽与墨镜",
+      "prop": "胸前手持突击步枪与右腿挂副武器",
+      "pose": "高度专业戒备、双手持枪站立",
+      "sceneUsage": "源石尘行动与水晶箭行动彩虹小队作战",
+      "shortLabel": "全黑特种步枪装",
+      "reviewStatus": "auto",
+      "source": "mvp3-visual"
+    }
+  }
+}
