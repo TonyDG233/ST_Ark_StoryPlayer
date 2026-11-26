@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""正式表情语义表构建器：汇总已锁库表情批次 + 4D groupState + 人工覆盖 → data/generated/face_emotions.json (schemaVersion 3)。
+
+严格对齐 src/core/data/catalogs.ts 中的 FaceEmotionsFileSchema（全部 .strict() 校验）：
+- 确定性输出（按 packId / groupIndex / item.id / missing.id 排序，不含易变时间戳）；
+- 严禁写入任何官方台词正文；
+- 合并优先级：data/overrides/face_emotions.override.json (人工 verified) > 批次 merged/*.json；
+- 4D groupState 取自 data/overrides/character_states.json["groups"]（outfit/prop/pose/sceneUsage/shortLabel 必填非空）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+from typing import Any, Mapping
+
+CORE_EMOTIONS: frozenset[str] = frozenset(
+    {
+        "微笑",
+        "开心",
+        "害羞",
+        "平静",
+        "沉思",
+        "疑惑",
+        "严肃",
+        "生气",
+        "惊讶",
+        "担忧",
+        "无奈",
+        "悲伤",
+        "痛苦",
+    }
+)
+EYE_STATES: frozenset[str] = frozenset({"open", "closed", "narrowed", "wide", "occluded"})
+MOUTH_STATES: frozenset[str] = frozenset({"closed", "talking", "smile", "frown", "open_wide", "occluded"})
+EVIDENCE_SOURCES: frozenset[str] = frozenset(
+    {
+        "visual",
+        "script",
+        "alias",
+        "ref",
+        "visual+script",
+        "visual+alias",
+        "visual+ref",
+        "visual+ref+script",
+        "visual+script+alias",
+        "visual+ref+script+alias",
+        "human",
+    }
+)
+FOUR_D_FIELDS: tuple[str, ...] = ("outfit", "prop", "pose", "sceneUsage", "shortLabel")
+DEFAULT_FACE_BATCHES: tuple[str, ...] = ("b1_verify_3packs", "b2_top30", "b3_s1", "b3_s2")
+
+
+def _load_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _clean_item(raw: Mapping[str, Any], override: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    merged: dict[str, Any] = dict(raw)
+    if isinstance(override, Mapping):
+        merged.update(override)
+
+    item_id = str(merged.get("id") or "").strip()
+    face_occluded = bool(merged.get("faceOccluded", False))
+    core_emotion = None if face_occluded else merged.get("coreEmotion")
+    if isinstance(core_emotion, str):
+        core_emotion = core_emotion.strip()
+
+    nuance_tags = [str(t).strip() for t in (merged.get("nuanceTags") or []) if str(t).strip()][:4]
+    usage_contexts = [str(u).strip() for u in (merged.get("usageContexts") or []) if str(u).strip()][:2]
+    eyes = str(merged.get("eyes") or "").strip()
+    mouth = str(merged.get("mouth") or "").strip()
+    evidence = str(merged.get("evidenceSource") or "").strip()
+    confidence = round(float(merged.get("confidence", 0.0)), 4)
+    visual_cue = str(merged.get("visualCue") or "").strip()
+
+    out: dict[str, Any] = {
+        "id": item_id,
+        "coreEmotion": core_emotion,
+        "faceOccluded": face_occluded,
+        "nuanceTags": nuance_tags,
+        "eyes": eyes,
+        "mouth": mouth,
+        "usageContexts": usage_contexts,
+        "evidenceSource": evidence,
+        "confidence": confidence,
+        "visualCue": visual_cue,
+    }
+    rev = merged.get("reviewStatus")
+    if rev in ("auto", "verified"):
+        out["reviewStatus"] = rev
+    inh = merged.get("inheritedFromGroup")
+    if isinstance(inh, int) and not isinstance(inh, bool) and inh >= 0:
+        out["inheritedFromGroup"] = inh
+    return out
+
+
+def _clean_group_state(raw_state: Mapping[str, Any] | None) -> dict[str, str]:
+    if not isinstance(raw_state, Mapping):
+        return {}
+    return {field: str(raw_state.get(field) or "").strip() for field in FOUR_D_FIELDS}
+
+
+def validate_face_emotions_doc(doc: Mapping[str, Any]) -> list[str]:
+    """逐字段执行与 src/core/data/catalogs.ts FaceEmotionsFileSchema (v3) 等价的严格校验。"""
+    errors: list[str] = []
+    allowed_root = {"schemaVersion", "sourceVersion", "faces", "missing"}
+    extra_root = set(doc.keys()) - allowed_root
+    if extra_root:
+        errors.append(f"root 存在多余字段: {sorted(extra_root)}")
+    if doc.get("schemaVersion") != 3:
+        errors.append(f"schemaVersion 必须为 3，当前={doc.get('schemaVersion')}")
+
+    sv = doc.get("sourceVersion")
+    if not isinstance(sv, Mapping):
+        errors.append("缺少 sourceVersion 对象")
+    else:
+        if not isinstance(sv.get("portraitLayoutsSchema"), int) or sv["portraitLayoutsSchema"] <= 0:
+            errors.append("sourceVersion.portraitLayoutsSchema 必须为正整数")
+        if not isinstance(sv.get("hubsSha256"), str) or not sv["hubsSha256"]:
+            errors.append("sourceVersion.hubsSha256 必须为非空字符串")
+        extra_sv = set(sv.keys()) - {"portraitLayoutsSchema", "hubsSha256", "prts"}
+        if extra_sv:
+            errors.append(f"sourceVersion 存在多余字段: {sorted(extra_sv)}")
+        if "prts" in sv:
+            prts = sv["prts"]
+            if not isinstance(prts, Mapping):
+                errors.append("sourceVersion.prts 必须为对象")
+            else:
+                extra_p = set(prts.keys()) - {"latestId", "clientVersion", "resVersion"}
+                if extra_p:
+                    errors.append(f"sourceVersion.prts 多余字段: {sorted(extra_p)}")
+                if not isinstance(prts.get("latestId"), int) or prts["latestId"] < 0:
+                    errors.append("sourceVersion.prts.latestId 必须为非负整数")
+                if not isinstance(prts.get("resVersion"), str) or not prts["resVersion"]:
+                    errors.append("sourceVersion.prts.resVersion 必须为非空字符串")
+
+    faces = doc.get("faces")
+    if not isinstance(faces, Mapping):
+        errors.append("faces 必须为字典")
+        return errors
+
+    for pack_id, pack_obj in faces.items():
+        if not isinstance(pack_obj, Mapping) or set(pack_obj.keys()) != {"groups"}:
+            errors.append(f"{pack_id}: pack 对象必须仅包含 groups 字段")
+            continue
+        groups = pack_obj.get("groups")
+        if not isinstance(groups, list) or not groups:
+            errors.append(f"{pack_id}: groups 必须为非空数组")
+            continue
+        for g in groups:
+            if not isinstance(g, Mapping) or set(g.keys()) != {"groupIndex", "items", "state"}:
+                errors.append(f"{pack_id}: group 必须仅包含 groupIndex/items/state")
+                continue
+            gi = g.get("groupIndex")
+            if not isinstance(gi, int) or isinstance(gi, bool) or gi < 0:
+                errors.append(f"{pack_id}: 非法 groupIndex={gi}")
+            st = g.get("state")
+            if not isinstance(st, Mapping) or set(st.keys()) != set(FOUR_D_FIELDS):
+                errors.append(f"{pack_id}|g{gi}: state 必须严格包含 {FOUR_D_FIELDS}")
+            else:
+                for f in FOUR_D_FIELDS:
+                    if not isinstance(st.get(f), str) or not st[f].strip():
+                        errors.append(f"{pack_id}|g{gi}: state.{f} 不能为空")
+            items = g.get("items")
+            if not isinstance(items, list):
+                errors.append(f"{pack_id}|g{gi}: items 必须为数组")
+                continue
+            for it in items:
+                if not isinstance(it, Mapping):
+                    errors.append(f"{pack_id}|g{gi}: item 非对象")
+                    continue
+                extra_it = set(it.keys()) - {
+                    "id",
+                    "coreEmotion",
+                    "faceOccluded",
+                    "nuanceTags",
+                    "eyes",
+                    "mouth",
+                    "usageContexts",
+                    "evidenceSource",
+                    "confidence",
+                    "visualCue",
+                    "reviewStatus",
+                    "inheritedFromGroup",
+                }
+                if extra_it:
+                    errors.append(f"{it.get('id')}: 存在多余字段 {sorted(extra_it)}")
+                iid = it.get("id")
+                if not isinstance(iid, str) or not iid:
+                    errors.append(f"{pack_id}|g{gi}: 缺少 id")
+                occ = it.get("faceOccluded")
+                ce = it.get("coreEmotion")
+                if not isinstance(occ, bool):
+                    errors.append(f"{iid}: faceOccluded 必须为布尔值")
+                elif occ and ce is not None:
+                    errors.append(f"{iid}: faceOccluded=true 时 coreEmotion 必须为 null")
+                elif not occ and ce not in CORE_EMOTIONS:
+                    errors.append(f"{iid}: 非法 coreEmotion={ce}")
+                nt = it.get("nuanceTags")
+                if not isinstance(nt, list) or not (2 <= len(nt) <= 4) or any(not isinstance(x, str) or not x for x in nt):
+                    errors.append(f"{iid}: nuanceTags 需 2..4 个非空字符串")
+                if it.get("eyes") not in EYE_STATES:
+                    errors.append(f"{iid}: 非法 eyes={it.get('eyes')}")
+                if it.get("mouth") not in MOUTH_STATES:
+                    errors.append(f"{iid}: 非法 mouth={it.get('mouth')}")
+                uc = it.get("usageContexts")
+                if not isinstance(uc, list) or not (1 <= len(uc) <= 2) or any(not isinstance(x, str) or not x for x in uc):
+                    errors.append(f"{iid}: usageContexts 需 1..2 个非空字符串")
+                if it.get("evidenceSource") not in EVIDENCE_SOURCES:
+                    errors.append(f"{iid}: 非法 evidenceSource={it.get('evidenceSource')}")
+                conf = it.get("confidence")
+                if not isinstance(conf, (int, float)) or isinstance(conf, bool) or not (0.7 <= float(conf) <= 1.0):
+                    errors.append(f"{iid}: confidence 必须在 [0.7, 1.0]，当前={conf}")
+                if not isinstance(it.get("visualCue"), str) or not it["visualCue"].strip():
+                    errors.append(f"{iid}: visualCue 不能为空")
+                if "reviewStatus" in it and it["reviewStatus"] not in ("auto", "verified"):
+                    errors.append(f"{iid}: 非法 reviewStatus={it['reviewStatus']}")
+                if "inheritedFromGroup" in it:
+                    inh = it["inheritedFromGroup"]
+                    if not isinstance(inh, int) or isinstance(inh, bool) or inh < 0:
+                        errors.append(f"{iid}: 非法 inheritedFromGroup={inh}")
+
+    missing = doc.get("missing")
+    if not isinstance(missing, list):
+        errors.append("missing 必须为数组")
+    else:
+        for m in missing:
+            if not isinstance(m, Mapping) or set(m.keys()) != {"id", "reason"}:
+                errors.append(f"missing 条目字段非法: {m}")
+            elif not m.get("id") or not m.get("reason"):
+                errors.append(f"missing 条目 id/reason 不能为空: {m}")
+
+    return errors
+
+
+def build_face_emotions_document(
+    *,
+    repo_root: Path,
+    batches: tuple[str, ...] = DEFAULT_FACE_BATCHES,
+    tagging_root: Path | None = None,
+) -> tuple[dict[str, Any], dict[str, int]]:
+    layouts_doc = _load_json(repo_root / "data" / "generated" / "portrait_layouts.json")
+    char_cat_path = repo_root / "data" / "generated" / "character_catalog.json"
+    char_cat = _load_json(char_cat_path) if char_cat_path.is_file() else {"characters": {}, "sourceVersion": {}}
+    states_path = repo_root / "data" / "overrides" / "character_states.json"
+    states_doc = _load_json(states_path) if states_path.is_file() else {"groups": {}}
+    face_ov_path = repo_root / "data" / "overrides" / "face_emotions.override.json"
+    face_ov_items: dict[str, Any] = (
+        (_load_json(face_ov_path) or {}).get("items", {}) if face_ov_path.is_file() else {}
+    )
+
+    t_root = tagging_root if tagging_root is not None else (repo_root / "reference" / "tagging_tasks" / "portrait_face")
+    group_states: dict[str, Any] = states_doc.get("groups") or {}
+
+    # 按批次顺序汇总全部 merged/*.json（同 pack+group 后续批次覆盖前序，保持确定性）
+    packs_map: dict[str, dict[int, list[dict[str, Any]]]] = {}
+    for bname in batches:
+        mdir = t_root / bname / "merged"
+        if not mdir.is_dir():
+            continue
+        for fp in sorted(mdir.glob("*.json"), key=lambda p: p.name):
+            raw_doc = _load_json(fp)
+            pack_id = str(raw_doc.get("pack") or "").strip()
+            gi = int(raw_doc.get("groupIndex", 0))
+            if not pack_id:
+                continue
+            cleaned_items = [
+                _clean_item(it, face_ov_items.get(str(it.get("id") or "")))
+                for it in (raw_doc.get("items") or [])
+            ]
+            cleaned_items.sort(key=lambda x: x["id"])
+            packs_map.setdefault(pack_id, {})[gi] = cleaned_items
+
+    faces: dict[str, dict[str, Any]] = {}
+    total_groups = 0
+    total_items = 0
+    overridden_items = 0
+    for pack_id in sorted(packs_map.keys()):
+        groups_list: list[dict[str, Any]] = []
+        for gi in sorted(packs_map[pack_id].keys()):
+            gkey = f"{pack_id}|g{gi}"
+            st = _clean_group_state(group_states.get(gkey))
+            items = packs_map[pack_id][gi]
+            for it in items:
+                if it["id"] in face_ov_items:
+                    overridden_items += 1
+            groups_list.append({"groupIndex": gi, "items": items, "state": st})
+            total_groups += 1
+            total_items += len(items)
+        faces[pack_id] = {"groups": groups_list}
+
+    # 构建 missing 清单（portrait_layouts 中尚未进入 faces 的包）
+    portraits = layouts_doc.get("portraits") or {}
+    chars = char_cat.get("characters") or {}
+    missing: list[dict[str, str]] = []
+    for pid in sorted(portraits.keys()):
+        if pid in faces:
+            continue
+        ce = chars.get(pid) or {}
+        pl = portraits[pid] or {}
+        sprites = pl.get("sprites") or []
+        if ce.get("nonCharacter"):
+            reason = "non_character"
+        elif pl.get("availability") == "online-only" or (
+            sprites and all(s.get("availability") == "online-only" for s in sprites)
+        ):
+            reason = "online_only_not_downloaded"
+        elif len(sprites) <= 1:
+            reason = "single_sprite_no_face_diff"
+        else:
+            reason = "pending_long_tail_batch"
+        missing.append({"id": pid, "reason": reason})
+
+    # 组装严格 sourceVersion
+    pl_sv = layouts_doc.get("sourceVersion") or {}
+    source_version: dict[str, Any] = {
+        "portraitLayoutsSchema": int(layouts_doc.get("schemaVersion") or 2),
+        "hubsSha256": str(pl_sv.get("hubsSha256") or ""),
+    }
+    prts_raw = (char_cat.get("sourceVersion") or {}).get("prts") or pl_sv.get("online")
+    if isinstance(prts_raw, Mapping) and prts_raw.get("resVersion") is not None and prts_raw.get("latestId") is not None:
+        prts_obj: dict[str, Any] = {
+            "latestId": int(prts_raw["latestId"]),
+            "resVersion": str(prts_raw["resVersion"]),
+        }
+        if isinstance(prts_raw.get("clientVersion"), str) and prts_raw["clientVersion"]:
+            prts_obj["clientVersion"] = prts_raw["clientVersion"]
+        source_version["prts"] = prts_obj
+
+    doc: dict[str, Any] = {
+        "schemaVersion": 3,
+        "sourceVersion": source_version,
+        "faces": faces,
+        "missing": missing,
+    }
+    errors = validate_face_emotions_doc(doc)
+    if errors:
+        raise ValueError(
+            f"face_emotions.json v3 严格校验失败（共 {len(errors)} 处）：\n"
+            + "\n".join(errors[:25])
+        )
+    return doc, {
+        "packs": len(faces),
+        "groups": total_groups,
+        "items": total_items,
+        "missing": len(missing),
+        "overriddenItems": overridden_items,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="构建正式表情语义表 data/generated/face_emotions.json (schemaVersion 3)")
+    parser.add_argument("--repo-root", default=".")
+    parser.add_argument("--batches", nargs="+", default=list(DEFAULT_FACE_BATCHES))
+    parser.add_argument("--out", default="data/generated/face_emotions.json")
+    args = parser.parse_args(argv)
+
+    repo_root = Path(args.repo_root).resolve()
+    doc, stats = build_face_emotions_document(repo_root=repo_root, batches=tuple(args.batches))
+    out_path = Path(args.out)
+    if not out_path.is_absolute():
+        out_path = repo_root / out_path
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+    out_path.write_text(text, encoding="utf-8")
+    print(
+        f"[build-face-emotions] schemaVersion=3 packs={stats['packs']} groups={stats['groups']} "
+        f"items={stats['items']} missing={stats['missing']} overridden={stats['overriddenItems']} "
+        f"bytes={len(text.encode('utf-8'))} -> {out_path}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
