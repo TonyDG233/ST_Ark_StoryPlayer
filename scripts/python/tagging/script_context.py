@@ -39,13 +39,47 @@ from arkpipe.story_scan import (  # noqa: E402
     read_text,
     strip_commands,
 )
-from tagging.face_batches import (  # noqa: E402
-    EMOTIONS,
-    EVIDENCE_SOURCES,
-    EYE_STATES,
-    MOUTH_STATES,
-    STATE_DIMENSIONS,
-)
+try:
+    from tagging.face_batches import (  # noqa: E402
+        EMOTIONS,
+        EVIDENCE_SOURCES,
+        EYE_STATES,
+        MOUTH_STATES,
+        STATE_DIMENSIONS,
+    )
+except ModuleNotFoundError:  # 纯文本环境（未安装 Pillow）回退到 §13 锁定枚举
+    EMOTIONS = (
+        "微笑",
+        "开心",
+        "害羞",
+        "平静",
+        "沉思",
+        "疑惑",
+        "严肃",
+        "生气",
+        "惊讶",
+        "担忧",
+        "无奈",
+        "悲伤",
+        "痛苦",
+    )
+    EVIDENCE_SOURCES = (
+        "visual",
+        "script",
+        "alias",
+        "ref",
+        "visual+script",
+        "visual+alias",
+        "visual+ref",
+        "visual+ref+script",
+        "visual+script+alias",
+        "visual+ref+script+alias",
+        "human",
+    )
+    EYE_STATES = ("open", "closed", "narrowed", "wide", "occluded")
+    MOUTH_STATES = ("closed", "talking", "smile", "frown", "open_wide", "occluded")
+    STATE_DIMENSIONS = ("outfit", "prop", "pose", "sceneUsage", "shortLabel")
+from tagging.story_titles import resolve_story_meta  # noqa: E402
 
 DEFAULT_STORIES = Path("reference/game_assets/1_stories")
 DEFAULT_LAYOUT = Path("data/generated/portrait_layouts.json")
@@ -609,28 +643,154 @@ class ScriptContext:
             "entries": entries,
         }
 
-    def background_context(self, bg_id: str, *, max_entries: int = MAX_ENTRIES) -> dict[str, Any]:
+    def _documents_from_files(
+        self, files: Sequence[Path], target: str
+    ) -> list[StoryDoc]:
+        docs: list[StoryDoc] = []
+        key = target.lower()
+        for path in files:
+            if not path.is_file():
+                continue
+            text = read_text(path)
+            if key not in text.lower():
+                continue
+            docs.append(parse_story(path, self.stories_root))
+        return docs
+
+    @staticmethod
+    def _following_scene_lines(
+        doc: StoryDoc,
+        start_index: int,
+        *,
+        target_bg: str | None = None,
+        max_lines: int = 8,
+        scan_limit: int = 40,
+    ) -> tuple[list[str], list[str], list[str]]:
+        """提取 [Background]/[Image] 设置后的紧邻下文情景（4–8 行有效对白/旁白摘要）与共现角色。
+
+        遇到下一次切换为不同背景时提前截止，避免串场。
+        返回 ``(raw_dialogues, formatted_scene_lines, cooccurring_packs)``。
+        """
+        raw_texts: list[str] = []
+        formatted: list[str] = []
+        packs: list[str] = []
+        end = min(len(doc.lines), start_index + 1 + scan_limit)
+        for item in doc.lines[start_index + 1 : end]:
+            if target_bg and item.backgrounds and target_bg not in item.backgrounds:
+                break
+            if item.speaker_pack and item.speaker_pack not in packs:
+                packs.append(item.speaker_pack)
+            for ref in item.refs:
+                if ref.pack and ref.pack not in packs:
+                    packs.append(ref.pack)
+            if item.dialogue:
+                snippet = item.dialogue.strip()
+                if len(snippet) > 90:
+                    snippet = snippet[:90] + "…"
+                raw_texts.append(item.dialogue)
+                prefix = f"[{item.speaker}] " if item.speaker else "[旁白] "
+                formatted.append(f"{prefix}{snippet}")
+                if len(formatted) >= max_lines:
+                    break
+        return raw_texts, formatted, packs
+
+    def background_context(
+        self,
+        bg_id: str,
+        *,
+        max_entries: int = MAX_ENTRIES,
+        candidate_files: Sequence[Path] | None = None,
+        char_names: Mapping[str, str] | None = None,
+        char_token_names: Mapping[str, str] | None = None,
+    ) -> dict[str, Any]:
         target = normalize_id(bg_id)
+        docs = (
+            self._documents_from_files(candidate_files, target)
+            if candidate_files is not None
+            else self._documents_for(target)
+        )
+        info_briefs = self.stories_root / "info_briefs"
+        briefs_root = info_briefs if info_briefs.is_dir() else None
+
         entries: list[dict[str, Any]] = []
-        for doc in self._documents_for(target):
+        story_counter: Counter[str] = Counter()
+        char_counter: Counter[str] = Counter()
+        bgm_counter: Counter[str] = Counter()
+        region_counter: Counter[str] = Counter()
+        seen_stories: set[str] = set()
+
+        for doc in docs:
+            meta = resolve_story_meta(
+                doc.rel_path,
+                info_briefs_root=briefs_root,
+                char_name_by_token=char_token_names,
+            )
+            st_title = meta["storyTitle"] or doc.chapter
+            if meta["activityRegion"]:
+                region_counter[meta["activityRegion"]] += 1
+
             for line in doc.lines:
                 if target not in line.backgrounds:
                     continue
+                story_counter[st_title] += 1
+                bgm_key = self._nearby_bgm(doc, line.index, BG_CLUE_LINES)
+                if bgm_key:
+                    bgm_counter[bgm_key] += 1
+                raw_texts, scene_lines, co_packs = self._following_scene_lines(
+                    doc, line.index, target_bg=target, max_lines=8
+                )
+                co_names: list[str] = []
+                for pk in co_packs:
+                    label = (char_names or {}).get(pk.lower()) or pk
+                    char_counter[label] += 1
+                    if label not in co_names:
+                        co_names.append(label)
+
                 if len(entries) >= max_entries:
                     continue
-                window = doc.lines[line.index + 1 : line.index + 1 + BG_CLUE_LINES]
-                texts = [item.dialogue for item in window if item.dialogue][:8]
+                # 优先跨不同剧情抽样，同一剧情内避免重复刷屏
+                if doc.rel_path in seen_stories and len(docs) > max_entries:
+                    continue
+                seen_stories.add(doc.rel_path)
+
+                bgm_meta = self._bgm_entry(bgm_key) if bgm_key else None
+                bgm_dn = (
+                    bgm_meta.get("displayName")
+                    if isinstance(bgm_meta, Mapping) and isinstance(bgm_meta.get("displayName"), str)
+                    else None
+                )
                 entry = {
                     "chapter": doc.chapter,
                     "story": doc.rel_path,
+                    "storyTitle": st_title,
+                    "stageTitle": meta["stageTitle"],
+                    "activityRegion": meta["activityRegion"],
+                    "brief": meta["brief"],
                     "line": line.index + 1,
-                    "bgm": self._nearby_bgm(doc, line.index, BG_CLUE_LINES),
-                    "lines": texts,
-                    **_classify_clues(texts),
+                    "bgm": bgm_key,
+                    "bgmDisplayName": bgm_dn,
+                    "cooccurringCharacters": co_names[:8],
+                    "lines": raw_texts[:8],
+                    "followingSceneLines": scene_lines[:8],
+                    **_classify_clues(raw_texts),
                 }
                 if entry not in entries:
                     entries.append(entry)
-        return {"id": target, "entries": entries}
+
+        top_bgms = []
+        for k, cnt in bgm_counter.most_common(5):
+            bm = self._bgm_entry(k) or {}
+            dn = bm.get("displayName") if isinstance(bm.get("displayName"), str) else None
+            top_bgms.append({"key": k, "displayName": dn, "count": cnt})
+
+        return {
+            "id": target,
+            "topStories": [{"title": k, "count": c} for k, c in story_counter.most_common(5)],
+            "topCharacters": [{"name": k, "count": c} for k, c in char_counter.most_common(8)],
+            "topBgms": top_bgms,
+            "inferredRegions": [k for k, _c in region_counter.most_common(3)],
+            "entries": entries,
+        }
 
     def bgm_context(self, bgm_key: str, *, max_entries: int = MAX_ENTRIES) -> dict[str, Any]:
         target = _clean_bgm(bgm_key)
@@ -773,10 +933,24 @@ class ScriptContext:
             },
         }
 
-    def cg_context(self, cg_id: str, *, max_entries: int = MAX_ENTRIES) -> dict[str, Any]:
+    def cg_context(
+        self,
+        cg_id: str,
+        *,
+        max_entries: int = MAX_ENTRIES,
+        candidate_files: Sequence[Path] | None = None,
+    ) -> dict[str, Any]:
         target = normalize_id(cg_id)
+        docs = (
+            self._documents_from_files(candidate_files, target)
+            if candidate_files is not None
+            else self._documents_for(target)
+        )
+        info_briefs = self.stories_root / "info_briefs"
+        briefs_root = info_briefs if info_briefs.is_dir() else None
         entries: list[dict[str, Any]] = []
-        for doc in self._documents_for(target):
+        for doc in docs:
+            meta = resolve_story_meta(doc.rel_path, info_briefs_root=briefs_root)
             for line in doc.lines:
                 if target not in line.cgs:
                     continue
@@ -792,14 +966,22 @@ class ScriptContext:
                     for ref in item.refs:
                         if ref.pack not in actors:
                             actors.append(ref.pack)
+                _raw_after, following_lines, _after_packs = self._following_scene_lines(
+                    doc, line.index, max_lines=6
+                )
                 entry = {
                     "chapter": doc.chapter,
                     "story": doc.rel_path,
+                    "storyTitle": meta["storyTitle"],
+                    "stageTitle": meta["stageTitle"],
+                    "activityRegion": meta["activityRegion"],
+                    "brief": meta["brief"],
                     "line": line.index + 1,
                     "background": self._current_background(doc, line.index),
                     "bgm": self._current_bgm(doc, line.index),
                     "presentCharacters": actors[:10],
                     "sceneLines": [item.dialogue for item in window if item.dialogue][:10],
+                    "followingSceneLines": following_lines[:6],
                 }
                 if entry not in entries:
                     entries.append(entry)

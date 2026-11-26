@@ -1,0 +1,2538 @@
+{
+  "21_g3_victoria_street_d": {
+    "label": "维多利亚·雾日古典广场街·白",
+    "summary": "浅雾弥漫的维多利亚古典商业广场与宽阔石街，立有白色雕像、长椅与红砖商厦。",
+    "region": "维多利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "维多利亚",
+      "广场",
+      "雕像",
+      "街道",
+      "欧式建筑",
+      "室外",
+      "白天"
+    ]
+  },
+  "21_g7_decisivebattlealley_d": {
+    "label": "维多利亚·欧式砖石小巷·白",
+    "summary": "维多利亚城镇白昼石板街道，两侧砖石商铺与路桩整齐排列，远处雾气淡白。",
+    "region": "维多利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "维多利亚",
+      "街道",
+      "小巷",
+      "石板路",
+      "城镇",
+      "室外",
+      "白天"
+    ]
+  },
+  "21_g9_rhodes_xqoffice": {
+    "label": "罗德岛·暖阳外勤办公室·白",
+    "summary": "午后阳光透过百叶窗照进的整洁办公室内景，大木桌、文件柜、白板与资料箱齐全。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "办公室",
+      "书桌",
+      "情报室",
+      "档案",
+      "室内",
+      "白天"
+    ]
+  },
+  "24_g10_manorhouse": {
+    "label": "谢拉格·喀兰庄园大阶梯厅·白",
+    "summary": "冷灰庄重的谢拉格希瓦艾什庄园宽阔门厅，对称木质双扶手大阶梯正对高大落地雾窗。",
+    "region": "谢拉格",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "谢拉格",
+      "庄园",
+      "大厅",
+      "楼梯",
+      "银灰",
+      "豪宅",
+      "室内"
+    ]
+  },
+  "24_g11_snowylane": {
+    "label": "谢拉格·雪岭湖畔木屋巷·白",
+    "summary": "晴空下覆满白雪的谢拉格山地小镇巷道，蓝柱木屋、湖湾与远处巍峨雪峰相映成趣。",
+    "region": "谢拉格",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "谢拉格",
+      "雪景",
+      "街道",
+      "小镇",
+      "木屋",
+      "雪山",
+      "室外",
+      "白天"
+    ]
+  },
+  "24_g12_mountpath": {
+    "label": "谢拉格·圣山积雪险道·白",
+    "summary": "云雾缭绕的谢拉格皑皑雪山险峻山道，覆雪悬崖旁可见披袍旅人沿雪坡列队前行。",
+    "region": "谢拉格",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "谢拉格",
+      "雪山",
+      "山道",
+      "悬崖",
+      "朝圣",
+      "室外",
+      "白天"
+    ]
+  },
+  "24_g1_snowyforest": {
+    "label": "谢拉格·晴空雪峰针叶林·白",
+    "summary": "蔚蓝晴空下巍峨壮丽的谢拉格主雪峰，厚雪草坡与深绿针叶林交错延展。",
+    "region": "谢拉格",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "谢拉格",
+      "雪山",
+      "雪林",
+      "雪原",
+      "晴空",
+      "室外",
+      "白天"
+    ]
+  },
+  "24_g3_mainhall": {
+    "label": "谢拉格·三族议事圣山大殿·白",
+    "summary": "古朴庄严的谢拉格传统木石议事大殿，镂空花格窗透进清光，正中设红垫主座与长凳。",
+    "region": "谢拉格",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "谢拉格",
+      "大殿",
+      "议事厅",
+      "神殿",
+      "曼珠院",
+      "室内"
+    ]
+  },
+  "24_g5_guestroom": {
+    "label": "谢拉格·木雕格窗客房·白",
+    "summary": "谢拉格传统深木雕花内饰客房，几何纹饰白格窗透进清冷山间天光，陈设古朴。",
+    "region": "谢拉格",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "谢拉格",
+      "客房",
+      "卧室",
+      "木屋",
+      "室内",
+      "白天"
+    ]
+  },
+  "24_g8_nobleroom": {
+    "label": "谢拉格·石砌壁炉贵族厅·白",
+    "summary": "深色木墙与高大石砌壁炉构成的谢拉格贵族宅邸大厅，冷光透过高窗照亮木地板。",
+    "region": "谢拉格",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "谢拉格",
+      "庄园",
+      "客厅",
+      "壁炉",
+      "贵族",
+      "室内",
+      "白天"
+    ]
+  },
+  "25_g04_yaninn": {
+    "label": "炎国·暖灯木梁客栈酒楼·白",
+    "summary": "古色古香的炎国两层木构客栈大堂，垂挂众多竹编暖光灯笼，八仙桌长凳整齐摆放。",
+    "region": "炎国",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "炎国",
+      "尚蜀",
+      "客栈",
+      "酒楼",
+      "茶馆",
+      "灯笼",
+      "室内"
+    ]
+  },
+  "25_g06_mountainroad_d": {
+    "label": "炎国·雪雾松林山道·白",
+    "summary": "积雪与山岚笼罩的炎国尚蜀青石阶山道，木质护栏外可见苍翠覆雪峭壁与奇松。",
+    "region": "炎国",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "炎国",
+      "尚蜀",
+      "雪山",
+      "山道",
+      "台阶",
+      "雾凇",
+      "室外",
+      "白天"
+    ]
+  },
+  "25_g08_pavilion": {
+    "label": "炎国·雪崖绝顶观云凉亭·白",
+    "summary": "覆雪绝壁之巅矗立着一座飞檐古亭，苍松探崖、云海翻涌，尽显炎国山水气韵。",
+    "region": "炎国",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "炎国",
+      "尚蜀",
+      "山顶",
+      "凉亭",
+      "雪山",
+      "云海",
+      "室外",
+      "白天"
+    ]
+  },
+  "25_g11_yanroom": {
+    "label": "炎国·雅致木构大堂·白",
+    "summary": "宽敞明亮的炎国新中式木构大堂，雕花木门、书法匾额、茶座与光滑木地板相映。",
+    "region": "炎国",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "炎国",
+      "客栈",
+      "大厅",
+      "中式室内",
+      "茶室",
+      "室内",
+      "白天"
+    ]
+  },
+  "25_mini02_victoria_street_n": {
+    "label": "维多利亚·寂静砖石小巷·夜",
+    "summary": "深蓝夜色下的维多利亚城镇石板小巷，两侧老式砖房商铺亮起微弱窗灯。",
+    "region": "维多利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "维多利亚",
+      "街道",
+      "小巷",
+      "石板路",
+      "夜色",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "26_g10_laterano_roof": {
+    "label": "拉特兰·圣城晴空露台·白",
+    "summary": "晴朗蓝天下的拉特兰高处白石观景露台，远眺洁白现代圣城建筑群与标志性圣像尖塔。",
+    "region": "拉特兰",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "拉特兰",
+      "露台",
+      "天台",
+      "圣城",
+      "白石建筑",
+      "室外",
+      "白天"
+    ]
+  },
+  "26_g11_laterano_alley": {
+    "label": "拉特兰·洁白圣城回廊巷·白",
+    "summary": "阳光洒满的拉特兰洁白石砌拱门巷道，蓝白帷幔、洁净地砖与远处高耸圣城塔尖相映。",
+    "region": "拉特兰",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "拉特兰",
+      "小巷",
+      "走廊",
+      "白石建筑",
+      "拱门",
+      "室外",
+      "白天"
+    ]
+  },
+  "26_g12_laterano_office": {
+    "label": "拉特兰·公证所暖光办公室·白",
+    "summary": "采光充足的拉特兰现代办公室，白桌配复古打字机、咖啡机、橙色隔断与百叶玻璃墙。",
+    "region": "拉特兰",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "拉特兰",
+      "公证所",
+      "办公室",
+      "打字机",
+      "文书",
+      "室内",
+      "白天"
+    ]
+  },
+  "26_g5_laterano_chapelout": {
+    "label": "拉特兰·野花草坡安魂教堂·白",
+    "summary": "开满白色野花的开阔绿草坡上，矗立着拉特兰古老斑驳的白石安魂教堂与十字环高塔。",
+    "region": "拉特兰",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "拉特兰",
+      "教堂",
+      "草地",
+      "野花",
+      "荒废圣堂",
+      "郊外",
+      "室外",
+      "白天"
+    ]
+  },
+  "26_g8_laterano_dwelling": {
+    "label": "拉特兰·白拱门雅致民居·白",
+    "summary": "拉特兰标志性白墙拱形客厅，皮质沙发、兽皮地毯、书架与明亮落地日光温馨雅致。",
+    "region": "拉特兰",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "拉特兰",
+      "民居",
+      "客厅",
+      "公寓",
+      "拱门",
+      "沙发",
+      "室内",
+      "白天"
+    ]
+  },
+  "26_g9_laterano_street": {
+    "label": "拉特兰·晴空石砖圣城广场·白",
+    "summary": "晴朗蓝天白云下的拉特兰宽阔石板大道广场，欧式米白建筑、圣像喷泉与远塔相映。",
+    "region": "拉特兰",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "拉特兰",
+      "广场",
+      "街道",
+      "白石建筑",
+      "圣城",
+      "室外",
+      "白天"
+    ]
+  },
+  "27_g16_lighthouse_street": {
+    "label": "伊比利亚·白墙海滨古镇巷·白",
+    "summary": "阳光照耀的伊比利亚海滨白墙小镇街巷，斑驳石拱门、爬藤植物与蓝白建筑清新而孤寂。",
+    "region": "伊比利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "伊比利亚",
+      "格兰法洛",
+      "小镇",
+      "白墙",
+      "拱门",
+      "街道",
+      "室外",
+      "白天"
+    ]
+  },
+  "27_g17_lighthouse_alley": {
+    "label": "伊比利亚·白墙花丛窄石巷·白",
+    "summary": "阳光斜照的伊比利亚海滨小镇斑驳石墙窄巷，巷口点缀深蓝紫绣球花丛与旧石板路。",
+    "region": "伊比利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "伊比利亚",
+      "格兰法洛",
+      "小巷",
+      "小镇",
+      "白墙",
+      "室外",
+      "白天"
+    ]
+  },
+  "27_g19_lighthouse_front": {
+    "label": "伊比利亚·狂涛阴云巨灯塔·夜",
+    "summary": "漆黑风暴阴云下巍然屹立于海岸礁石上的伊比利亚巨型灯塔，汹涌白浪拍打高耸塔基。",
+    "region": "伊比利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "伊比利亚",
+      "灯塔",
+      "海岸",
+      "巨浪",
+      "风暴",
+      "礁石",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "27_g24_cloudy_sea": {
+    "label": "伊比利亚·阴云苍茫海面·白",
+    "summary": "厚重铅云压顶的苍茫辽阔大海，云隙透出一束清冷天光照亮起伏波涛。",
+    "region": "伊比利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "伊比利亚",
+      "大海",
+      "海面",
+      "阴云",
+      "丁达尔光",
+      "室外",
+      "白天"
+    ]
+  },
+  "27_g26_dusk_wild": {
+    "label": "荒野·阴云金草丘陵·昏",
+    "summary": "铅灰云层下风吹起伏的金黄枯草坡与连绵山地，黄昏苍茫辽阔。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dusk",
+    "keywords": [
+      "荒野",
+      "丘陵",
+      "草原",
+      "荒原",
+      "阴云",
+      "室外",
+      "黄昏"
+    ]
+  },
+  "27_g7_subway": {
+    "label": "维多利亚·幽暗工业竖井·夜",
+    "summary": "深邃阴暗的巨型工业地下设施与交错铁梯，下方隐现昏红炉光与潮湿水雾。",
+    "region": "维多利亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "维多利亚",
+      "伦蒂尼姆",
+      "地下",
+      "工厂",
+      "钢架阶梯",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "27_g9_lightinduarea_street_d": {
+    "label": "维多利亚·红砖工业区天桥·白",
+    "summary": "维多利亚轻工业区白昼宽阔街道，厚重钢铁桁架天桥横跨红砖老厂房与空旷路面。",
+    "region": "维多利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "维多利亚",
+      "伦蒂尼姆",
+      "工业区",
+      "厂房",
+      "铁桥",
+      "街道",
+      "室外",
+      "白天"
+    ]
+  },
+  "28_g2_slumstreets": {
+    "label": "莱塔尼亚·夕照区彩墙窄巷·白",
+    "summary": "维谢海姆感染者聚居区斑驳彩墙欧式窄巷，橙黄与灰白旧屋夹着鹅卵石小路。",
+    "region": "莱塔尼亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "莱塔尼亚",
+      "维谢海姆",
+      "夕照区",
+      "街道",
+      "小巷",
+      "旧城",
+      "室外",
+      "白天"
+    ]
+  },
+  "29_g2_edgeofbase": {
+    "label": "哥伦比亚·阴云荒原基地外·白",
+    "summary": "阴郁铅云下的哥伦比亚荒野科研基地铁丝网围栏大门，远方可见信号铁塔与低矮丘陵。",
+    "region": "哥伦比亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "哥伦比亚",
+      "基地",
+      "铁丝网",
+      "哨站",
+      "荒原",
+      "室外",
+      "白天"
+    ]
+  },
+  "29_g3_cottage": {
+    "label": "哥伦比亚·简陋科研杂物室·夜",
+    "summary": "水泥灰墙与顶灯照亮的简陋工作室兼小屋，堆有老式电脑、文件柜、货架与纸箱。",
+    "region": "哥伦比亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "哥伦比亚",
+      "工作室",
+      "仓库",
+      "小屋",
+      "杂物间",
+      "室内"
+    ]
+  },
+  "29_g4_corridor": {
+    "label": "哥伦比亚·莱茵白色实验廊·白",
+    "summary": "洁净明亮的莱茵生命科技走廊，大面积白色灯顶、透明玻璃幕墙与精密科研舱室相接。",
+    "region": "哥伦比亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "哥伦比亚",
+      "莱茵生命",
+      "走廊",
+      "实验室",
+      "科研",
+      "室内",
+      "白天"
+    ]
+  },
+  "29_g6_mainstreet": {
+    "label": "哥伦比亚·特里蒙现代主街·白",
+    "summary": "阴天白昼下的哥伦比亚现代都市宽阔主干道，极简几何白灰摩天楼与宽敞石材广场林立。",
+    "region": "哥伦比亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "哥伦比亚",
+      "特里蒙",
+      "街道",
+      "商业区",
+      "摩天楼",
+      "室外",
+      "白天"
+    ]
+  },
+  "29_g7_mainstreet_n": {
+    "label": "哥伦比亚·现代摩登主街·夜",
+    "summary": "哥伦比亚现代都市宽阔夜景主干道，简洁几何玻璃高楼与暖白景观灯映照宽敞广场。",
+    "region": "哥伦比亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "哥伦比亚",
+      "特里蒙",
+      "街道",
+      "摩天楼",
+      "商业区",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "29_g8_alley_n": {
+    "label": "哥伦比亚·冷峻现代后街·夜",
+    "summary": "哥伦比亚大都市夜间僻静后街，冷灰穿孔金属墙与摩天高楼夹道，路灯幽暗冷清。",
+    "region": "哥伦比亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "哥伦比亚",
+      "特里蒙",
+      "小巷",
+      "后街",
+      "现代建筑",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "29_g9_headquarter": {
+    "label": "哥伦比亚·莱茵生态大堂·白",
+    "summary": "极具未来感的莱茵生命总部纯白流线型大堂，室内植有巨树绿地与宽阔旋转阶梯。",
+    "region": "哥伦比亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "哥伦比亚",
+      "莱茵生命",
+      "总部",
+      "大厅",
+      "绿植",
+      "现代建筑",
+      "室内",
+      "白天"
+    ]
+  },
+  "31_g3_mini12_farmland": {
+    "label": "乡村·辽阔金黄麦田农庄·白",
+    "summary": "广袤平坦的金黄麦浪田野，远方地平线散落低矮农舍、电线杆与晴朗流云。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "农田",
+      "麦田",
+      "田野",
+      "乡村",
+      "农庄",
+      "室外",
+      "白天"
+    ]
+  },
+  "32_g1_lentiavenue": {
+    "label": "维多利亚·阴天伦蒂尼姆大道·白",
+    "summary": "阴云笼罩的维多利亚首都伦蒂尼姆宽阔欧式石砌大道，路边设临时路障，远方巨塔林立。",
+    "region": "维多利亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "维多利亚",
+      "伦蒂尼姆",
+      "街道",
+      "大道",
+      "路障",
+      "欧式建筑",
+      "室外",
+      "白天"
+    ]
+  },
+  "32_g3_school_indoor": {
+    "label": "维多利亚·古典绿灯教室书屋·白",
+    "summary": "古典欧式学院室内教室与阅览室，翠绿吊灯、黑板、深木长桌与菱格地砖典雅书香。",
+    "region": "维多利亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "维多利亚",
+      "教室",
+      "学校",
+      "图书馆",
+      "书桌",
+      "室内",
+      "白天"
+    ]
+  },
+  "33_g10_smallrestaurant": {
+    "label": "叙拉古·雨窗意式小餐馆·白",
+    "summary": "黑白色格子地砖与大落地雨窗的叙拉古街角意式小餐馆，木质餐桌椅简朴典雅。",
+    "region": "叙拉古",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "叙拉古",
+      "餐馆",
+      "小餐厅",
+      "咖啡馆",
+      "酒馆",
+      "室内",
+      "白天"
+    ]
+  },
+  "33_g11_mansionhall": {
+    "label": "叙拉古·黑帮豪宅厅堂·夜",
+    "summary": "古典华贵的叙拉古家族宅邸大厅，深木书架、壁炉、吊灯与中央绿呢台球桌尽显威严。",
+    "region": "叙拉古",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "叙拉古",
+      "豪宅",
+      "客厅",
+      "台球桌",
+      "家族宅邸",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "33_g2_srcalley": {
+    "label": "叙拉古·阴雨石板窄巷·白",
+    "summary": "瓢泼阴雨笼罩的叙拉古意式老街窄巷，灰暗石墙夹道，积水路面冷峻压抑。",
+    "region": "叙拉古",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "叙拉古",
+      "沃尔西尼",
+      "雨巷",
+      "小巷",
+      "石板路",
+      "室外",
+      "白天"
+    ]
+  },
+  "33_g4_srctheater": {
+    "label": "叙拉古·鎏金古典歌剧院·夜",
+    "summary": "雕花鎏金装饰的叙拉古华丽歌剧院与宴会厅，红幕舞台立有钢琴，厅内摆有圆桌红椅。",
+    "region": "叙拉古",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "叙拉古",
+      "剧院",
+      "歌剧院",
+      "舞台",
+      "宴会",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "33_g5_srcpark": {
+    "label": "叙拉古·阴雨铁栅喷泉公园·白",
+    "summary": "细雨朦胧的叙拉古古典园林公园，铁艺围栏、长椅与喷泉倒映在湿润石径上。",
+    "region": "叙拉古",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "叙拉古",
+      "公园",
+      "喷泉",
+      "雨景",
+      "长椅",
+      "室外",
+      "白天"
+    ]
+  },
+  "33_g7_reception": {
+    "label": "叙拉古·真皮沙发会客室·夜",
+    "summary": "暖灯映照的古典欧式会客室，深色真皮沙发围拢茶几，四周立有满墙书柜与油画。",
+    "region": "叙拉古",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "叙拉古",
+      "会客室",
+      "客厅",
+      "皮沙发",
+      "书柜",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "33_g8_srcroom": {
+    "label": "叙拉古·暗灯简朴公寓卧室·夜",
+    "summary": "昏暗冷清的叙拉古普通公寓卧室，几盏青白小台灯照亮铁床、木桌与衣柜。",
+    "region": "叙拉古",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "叙拉古",
+      "卧室",
+      "公寓",
+      "房间",
+      "台灯",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "34_g10_tent_inside": {
+    "label": "荒野·暖炉野营帐篷内·夜",
+    "summary": "白布大帐篷内部，中央铁皮火炉燃起温暖红光，四周堆放物资木箱与折叠露营椅。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "帐篷",
+      "营地",
+      "火炉",
+      "野营",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "34_g9_tent": {
+    "label": "荒野·林间暖灯宿营帐篷·夜",
+    "summary": "静谧夜林间搭起的两顶大型帆布营帐，帐内透出温暖橘黄灯光，旁挂手提马灯。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "帐篷",
+      "营地",
+      "宿营",
+      "森林",
+      "营火",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "35_g11_yumendesert": {
+    "label": "炎国·玉门枯木大漠·昏",
+    "summary": "夕阳晚霞映照天际的炎国玉门关外荒凉大漠，风沙漫地，枯树与丹霞峭壁耸立。",
+    "region": "炎国",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dusk",
+    "keywords": [
+      "炎国",
+      "玉门",
+      "沙漠",
+      "荒漠",
+      "枯树",
+      "室外",
+      "黄昏"
+    ]
+  },
+  "35_g13_yanlivingroom": {
+    "label": "炎国·典雅新中式会客厅·白",
+    "summary": "清雅简洁的炎国现代中式客厅，长条原木茶桌、落地格栅窗与青石地砖沉稳大方。",
+    "region": "炎国",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "炎国",
+      "客厅",
+      "茶室",
+      "木桌",
+      "新中式",
+      "室内",
+      "白天"
+    ]
+  },
+  "35_mini01_villagevacancy": {
+    "label": "炎国·黄土山村空旷晒场·白",
+    "summary": "群山环抱下的炎国西北偏远黄土村落空地，土墙、陶缸与苍劲枯树映衬清冷天光。",
+    "region": "炎国",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "炎国",
+      "山村",
+      "村庄",
+      "空地",
+      "枯树",
+      "室外",
+      "白天"
+    ]
+  },
+  "36_ulkroom": {
+    "label": "都市·粉彩潮流直播卧室·白",
+    "summary": "色彩明亮的二次元风格主播房间，摆有白色电竞椅、直播麦克风、电脑、补光灯与毛绒玩偶。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "直播间",
+      "卧室",
+      "电脑桌",
+      "电竞椅",
+      "少女房",
+      "室内",
+      "白天"
+    ]
+  },
+  "37_g9_airshipdockcorridor": {
+    "label": "维多利亚·暗钢飞艇船坞廊·夜",
+    "summary": "厚重暗色铆钉钢铁拱顶的飞艇船坞内部通道，粗大管线与尽头微光散发强烈工业压迫感。",
+    "region": "维多利亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "维多利亚",
+      "飞艇",
+      "船坞",
+      "走廊",
+      "工业",
+      "军舰",
+      "室内"
+    ]
+  },
+  "38_g13_trimountlivingroom": {
+    "label": "哥伦比亚·暖阳极简现代客厅·白",
+    "summary": "明亮开阔的哥伦比亚高档现代公寓大客厅，大片阳光洒在抛光地面与深棕转角皮沙发上。",
+    "region": "哥伦比亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "哥伦比亚",
+      "特里蒙",
+      "客厅",
+      "豪宅",
+      "现代公寓",
+      "沙发",
+      "室内",
+      "白天"
+    ]
+  },
+  "38_g5_rhinelab_indoor": {
+    "label": "哥伦比亚·莱茵生命实验大厅·白",
+    "summary": "宽敞明亮的莱茵生命核心实验室内景，透明玻璃幕墙印有标识，配精密控制台与观察舱。",
+    "region": "哥伦比亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "哥伦比亚",
+      "莱茵生命",
+      "实验室",
+      "科研室",
+      "玻璃隔断",
+      "室内",
+      "白天"
+    ]
+  },
+  "40_g1_blackforest": {
+    "label": "萨米·幽暗阴郁黑森林·夜",
+    "summary": "光线晦暗的萨米深邃黑森林，密布粗壮深褐树干与枯草乱枝，透出荒蛮神秘压迫感。",
+    "region": "萨米",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "萨米",
+      "黑森林",
+      "森林",
+      "树林",
+      "阴暗",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "40_g2_glacier": {
+    "label": "萨米·皑皑无尽冰原雪岭·白",
+    "summary": "漫无边际的萨米极北纯白冰原与积雪山脉，寒风枯草间辽阔静谧。",
+    "region": "萨米",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "萨米",
+      "冰原",
+      "雪原",
+      "雪山",
+      "极地",
+      "室外",
+      "白天"
+    ]
+  },
+  "41_g1_siestacommercialstreet_d": {
+    "label": "汐斯塔·缤纷海滨冲浪商街·白",
+    "summary": "蓝天艳阳下的汐斯塔木栈道商业街，明艳红绿商铺摆满彩色冲浪板，洋溢热带活力。",
+    "region": "汐斯塔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "汐斯塔",
+      "商业街",
+      "海滨",
+      "冲浪板",
+      "度假城",
+      "室外",
+      "白天"
+    ]
+  },
+  "42_g3_diner": {
+    "label": "哥伦比亚·复古美式快餐店·夜",
+    "summary": "铁皮吊顶、不锈钢长吧台与复古卡座的哥伦比亚拓荒城镇美式餐馆，灯火冷清。",
+    "region": "哥伦比亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "哥伦比亚",
+      "快餐店",
+      "餐厅",
+      "吧台",
+      "复古",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "44_g5_spiralstairs": {
+    "label": "莱塔尼亚·高塔石砌旋转梯·白",
+    "summary": "莱塔尼亚金塔内部宏伟的哥特石砌旋转阶梯，蓝白地毯、壁灯与窄长彩窗庄严典雅。",
+    "region": "莱塔尼亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "莱塔尼亚",
+      "高塔",
+      "旋转楼梯",
+      "宫殿",
+      "哥特",
+      "室内",
+      "白天"
+    ]
+  },
+  "44_g6_towerterrace": {
+    "label": "莱塔尼亚·哥特雕花高塔露台·昏",
+    "summary": "高耸典雅的莱塔尼亚双塔哥特雕花石栏观景露台，暮色下摆有古典扶手椅与暖色台灯。",
+    "region": "莱塔尼亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dusk",
+    "keywords": [
+      "莱塔尼亚",
+      "露台",
+      "高塔",
+      "哥特",
+      "拱廊",
+      "黄昏",
+      "室外"
+    ]
+  },
+  "45_g9_underkjerastastue": {
+    "label": "谢拉格·耶拉冈德圣像广场·白",
+    "summary": "晴朗蓝天下的谢拉格雪山宏大石板广场，脚手架环绕高耸的巨大岩雕圣像底座与雪坡木屋。",
+    "region": "谢拉格",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "谢拉格",
+      "圣像",
+      "广场",
+      "雪山",
+      "阶梯",
+      "木屋",
+      "室外",
+      "白天"
+    ]
+  },
+  "46_g4_rmbtwild_d": {
+    "label": "雷姆必拓·源石巨簇红土荒野·白",
+    "summary": "晴朗白昼下的雷姆必拓广袤荒原，奇特纺锤树与远方刺破天际的巨型黑色源石晶簇相望。",
+    "region": "雷姆必拓",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "雷姆必拓",
+      "荒野",
+      "源石晶簇",
+      "猴面包树",
+      "旷野",
+      "室外",
+      "白天"
+    ]
+  },
+  "46_g6_rmbtmine": {
+    "label": "雷姆必拓·幽暗拱形矿道·夜",
+    "summary": "深邃阴暗的巨型拱形地下采矿隧道，一侧架设采掘设备，地面布满碎石与车辙。",
+    "region": "雷姆必拓",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "雷姆必拓",
+      "矿井",
+      "矿洞",
+      "地下隧道",
+      "工业",
+      "室内"
+    ]
+  },
+  "49_g1_kazdelroom": {
+    "label": "卡兹戴尔·破旧木板暗室·夜",
+    "summary": "昏暗破败的卡兹戴尔木板铁皮简陋居室，散落木桌、破床与杂物，仅小窗透入微光。",
+    "region": "卡兹戴尔",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "卡兹戴尔",
+      "房间",
+      "棚屋",
+      "破旧室内",
+      "木屋",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "49_g2_kazdelstreet_d": {
+    "label": "卡兹戴尔·铁皮尖塔旧街·白",
+    "summary": "重工业与尖刺棚屋交织的卡兹戴尔城镇白昼街道，远方矗立发光的巨型熔炉高塔。",
+    "region": "卡兹戴尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "卡兹戴尔",
+      "街道",
+      "市集",
+      "废土城镇",
+      "飞空艇",
+      "室外",
+      "白天"
+    ]
+  },
+  "52_mini01_katzdalesquare_d": {
+    "label": "卡兹戴尔·魂灵熔炉广场·白",
+    "summary": "卡兹戴尔城中宽阔露天广场，中央耸立燃着暗红炉火的黑色尖刺魂灵熔炉，四周设长凳。",
+    "region": "卡兹戴尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "卡兹戴尔",
+      "广场",
+      "熔炉",
+      "萨卡兹",
+      "纪念塔",
+      "室外",
+      "白天"
+    ]
+  },
+  "56_g2_newvolsiniistreet_n": {
+    "label": "叙拉古·暖灯新沃尔西尼街·夜",
+    "summary": "新沃尔西尼灯火温暖的夜间大道，哥特尖顶建筑、彩旗与露天餐座点缀宽阔马路。",
+    "region": "叙拉古",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "叙拉古",
+      "新沃尔西尼",
+      "街道",
+      "商业街",
+      "庆典",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "58_g1_yusrestaurant": {
+    "label": "炎国·百灶暖阳私房菜馆·白",
+    "summary": "阳光洒入的炎国百灶木构私房菜馆，白布方桌、木凳、酒坛与红福字充满市井烟火气。",
+    "region": "炎国",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "炎国",
+      "百灶",
+      "餐馆",
+      "酒楼",
+      "方桌",
+      "室内",
+      "白天"
+    ]
+  },
+  "61_g2_baptismlobby": {
+    "label": "拉特兰·纯白育婴圣堂大厅·白",
+    "summary": "纯白宏伟的拉特兰育婴圣堂哥特式大厅，螺旋石柱、洁净大理石地面与高悬吊灯圣洁明亮。",
+    "region": "拉特兰",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "拉特兰",
+      "教堂",
+      "圣堂",
+      "大厅",
+      "纯白建筑",
+      "室内",
+      "白天"
+    ]
+  },
+  "66_g12_deitygrypherburgmeeting": {
+    "label": "乌萨斯·圣骏堡帝国议会厅·白",
+    "summary": "肃穆宏伟的乌萨斯圣骏堡阶梯式帝国大议会厅，高墙悬挂金色双头鹰纹章与水晶吊灯。",
+    "region": "乌萨斯",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "乌萨斯",
+      "圣骏堡",
+      "议会厅",
+      "会议室",
+      "礼堂",
+      "宫殿",
+      "室内"
+    ]
+  },
+  "72_g1_sjbstreet_d": {
+    "label": "乌萨斯·雪日葱顶帝国广场·白",
+    "summary": "大雪覆盖的乌萨斯帝国大都市宽阔街道广场，远方雾气中耸立宏伟洋葱顶宫殿群。",
+    "region": "乌萨斯",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "乌萨斯",
+      "圣骏堡",
+      "广场",
+      "雪景",
+      "街道",
+      "洋葱顶",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_20_g02": {
+    "label": "玻利瓦尔·彩色海滨街区·白",
+    "summary": "晴朗烈日下色彩缤纷的多索雷斯海滨度假街道，粉蓝橙色楼房与棕榈树映衬阳光。",
+    "region": "玻利瓦尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "玻利瓦尔",
+      "多索雷斯",
+      "街道",
+      "度假城",
+      "棕榈树",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_23_g01": {
+    "label": "卡西米尔·骑士竞技场馆·夜",
+    "summary": "巨型环形骑士竞技场中央赛区，四周巨幕霓虹与强光灯带照亮布满战痕的赛场草地。",
+    "region": "卡西米尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "卡西米尔",
+      "竞技场",
+      "赛场",
+      "看台",
+      "大骑士领",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_23_g03": {
+    "label": "卡西米尔·商业联合会大堂·白",
+    "summary": "气势恢宏的卡西米尔商业联合会总部玻璃大堂，高悬 GCC 巨幅旗帜与扶梯，冷峻现代。",
+    "region": "卡西米尔",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "卡西米尔",
+      "商业联合会",
+      "大堂",
+      "摩天楼",
+      "总部",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_23_g05": {
+    "label": "卡西米尔·霓虹雨夜街道·夜",
+    "summary": "大骑士领现代商业街道夜景，潮湿路面反射两侧发光霓虹广告牌，深邃冷峻。",
+    "region": "卡西米尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "卡西米尔",
+      "街道",
+      "霓虹",
+      "雨夜",
+      "商业街",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_23_g07": {
+    "label": "卡西米尔·摩天霓虹主街·夜",
+    "summary": "卡西米尔大骑士领夜晚宽阔主街，摩天大厦外墙布满缤纷电子广告牌与流光灯影。",
+    "region": "卡西米尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "卡西米尔",
+      "大骑士领",
+      "街道",
+      "摩天楼",
+      "霓虹",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_23_g08": {
+    "label": "卡西米尔·特锦赛竞技场·夜",
+    "summary": "从解说席俯瞰卡西米尔大骑士领沙土竞技赛场，环形巨幕与赛场灯光彻夜通明。",
+    "region": "卡西米尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "卡西米尔",
+      "竞技场",
+      "赛场",
+      "特锦赛",
+      "大骑士领",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_23_g09": {
+    "label": "卡西米尔·极简现代豪宅厅·白",
+    "summary": "挑高几何斜面天花配橙色低矮沙发与黑色壁炉的现代极简会客厅，采光明亮阔绰。",
+    "region": "卡西米尔",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "卡西米尔",
+      "会客室",
+      "豪宅",
+      "现代客厅",
+      "沙发",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_23_g10": {
+    "label": "卡西米尔·下城区贫民巷·白",
+    "summary": "卡西米尔大骑士领阴郁杂乱的下城区贫民巷道，锈蚀铁梯、杂物堆与霓虹暗门交错。",
+    "region": "卡西米尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "卡西米尔",
+      "贫民窟",
+      "下城区",
+      "废墟巷道",
+      "铁梯",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_arena_1": {
+    "label": "卡西米尔·晴空骑士竞技场·白",
+    "summary": "蓝天彩带飘扬的白昼骑士竞技赛场，四周阶梯看台环绕宽阔长方形对战场地。",
+    "region": "卡西米尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "卡西米尔",
+      "竞技场",
+      "赛场",
+      "彩旗",
+      "晴空",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_arena_2": {
+    "label": "卡西米尔·灯光室内竞技馆·夜",
+    "summary": "从高处观众看台俯瞰卡西米尔室内骑士竞技馆，中央巨型悬屏与强聚光灯照亮赛台。",
+    "region": "卡西米尔",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "卡西米尔",
+      "竞技场",
+      "赛场",
+      "聚光灯",
+      "看台",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_bar_1": {
+    "label": "都市·暖光酒廊酒吧·夜",
+    "summary": "暖黄色灯光映照满墙酒柜的现代酒廊，前景摆有深色皮质沙发与茶几，适合密谈小酌。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "酒吧",
+      "酒馆",
+      "吧台",
+      "沙发",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_barracks": {
+    "label": "荒野·迷雾野战营地·白",
+    "summary": "灰雾笼罩的临时野战营地，前景散落沙袋与铁塔残骸，远方搭有军绿色营帐与信号塔。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "营地",
+      "军营",
+      "帐篷",
+      "前线",
+      "废墟",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_battlefield": {
+    "label": "荒野·焦土断壁战场·昏",
+    "summary": "残阳阴云下的战后焦土废墟，遍布弹坑、木拒马、歪斜电杆与坍塌混凝土残骸。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dusk",
+    "keywords": [
+      "战场",
+      "废墟",
+      "焦土",
+      "拒马",
+      "断壁",
+      "室外",
+      "黄昏"
+    ]
+  },
+  "bg_bridge": {
+    "label": "罗德岛·舰桥指挥室·白",
+    "summary": "罗德岛主舰桥指挥区，多层金属走道配蓝色全息监视屏，大落地窗外可见白昼天色。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "舰桥",
+      "指挥室",
+      "控制室",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_canteen": {
+    "label": "罗德岛·本舰干员食堂·白",
+    "summary": "宽敞明亮的罗德岛本舰餐厅，黄灰地面配金属格栅吊顶与整齐餐桌椅，充满日常气息。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "食堂",
+      "餐厅",
+      "日常",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_cave_2": {
+    "label": "荒野·幽暗岩窟洞穴·夜",
+    "summary": "深邃阴暗的天然岩石洞穴内部，洞窟深处泛出苍白微光，地面湿滑伴随微弱荧光点。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "洞穴",
+      "岩窟",
+      "山洞",
+      "地下",
+      "秘境",
+      "室内"
+    ]
+  },
+  "bg_caveentrance": {
+    "label": "荒野·洞口远眺晴林·白",
+    "summary": "从阴凉天然岩洞内部向外望去，洞外是阳光灿烂、白鸟飞掠的翠绿树林。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "洞口",
+      "山洞",
+      "洞穴",
+      "岩壁",
+      "森林",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_chercen_2": {
+    "label": "乌萨斯·硝烟火海切城街头·白",
+    "summary": "浓烟滚滚、烈焰燃烧的战乱切尔诺伯格中心街道，废弃黄色出租车横停在满目疮痍的路面。",
+    "region": "乌萨斯",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "乌萨斯",
+      "切尔诺伯格",
+      "战场",
+      "火场",
+      "废墟",
+      "街道",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_cherunder_2": {
+    "label": "乌萨斯·阴暗地下通道·夜",
+    "summary": "昏暗破败的混凝土地下行车通道，斑驳立柱夹道，地面漆有褪色白色导向箭头。",
+    "region": "乌萨斯",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "乌萨斯",
+      "切尔诺伯格",
+      "地下通道",
+      "隧道",
+      "车库",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_coldforest": {
+    "label": "荒野·冷雾幽暗寒林·夜",
+    "summary": "蓝冷雾气弥漫的幽暗针叶寒林，地面覆有霜雪与暗影，氛围阴冷寂静。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "寒林",
+      "森林",
+      "迷雾",
+      "雪林",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_corridor": {
+    "label": "罗德岛·本舰金属走廊·白",
+    "summary": "印有罗德岛徽标的现代金属走廊，两侧设有蓝光终端屏幕与管线，照明清晰。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "走廊",
+      "舰船通道",
+      "科技",
+      "室内",
+      "日常"
+    ]
+  },
+  "bg_corridor_2": {
+    "label": "罗德岛·未完工旧舰走廊·白",
+    "summary": "略显简陋且覆盖塑料防尘布的早期罗德岛金属走廊，保留工业舱室厚重质感。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "走廊",
+      "巴别塔",
+      "舰船",
+      "改造区",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_county_1": {
+    "label": "乡村·红瓦农舍村道·白",
+    "summary": "晴朗白昼下的欧式风格宁静村庄，红瓦木构农舍错落分布于绿坡与石板乡道两侧。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "乡村",
+      "村庄",
+      "农舍",
+      "乡道",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_courtyard": {
+    "label": "卡西米尔·荒废欧式庭院·白",
+    "summary": "临光家旧宅风格的老旧欧式拱廊庭院，青苔爬满石阶与玻璃花房，静谧沧桑。",
+    "region": "卡西米尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "卡西米尔",
+      "庭院",
+      "花园",
+      "庄园",
+      "拱廊",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_deluxeroom": {
+    "label": "都市·挑高壁炉豪华套房·夜",
+    "summary": "挑高复式现代奢华会客厅，长条火炉燃着暖焰，柔软沙发、落地灯与二层书廊格调高雅。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "豪宅",
+      "套房",
+      "客厅",
+      "壁炉",
+      "现代复式",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_desert_1": {
+    "label": "荒野·赤土荒漠戈壁·白",
+    "summary": "晴空下辽阔干燥的赤褐色荒漠与砂石戈壁，远处扬起沙尘与低矮山丘。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "荒漠",
+      "戈壁",
+      "荒野",
+      "沙尘",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_desert_3": {
+    "label": "荒野·烈日巨岩红峡谷·白",
+    "summary": "蓝天白云下巍然耸立的巨型红褐色风化岩山与辽阔沙尘戈壁荒原。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "荒漠",
+      "巨岩",
+      "峡谷",
+      "戈壁",
+      "晴空",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_deserttownd": {
+    "label": "萨尔贡·红布遮阳沙漠小镇·白",
+    "summary": "烈日晴空下的萨尔贡沙漠绿洲土坯小镇市集，暗红遮阳布横跨拱廊土楼与香料摊位。",
+    "region": "萨尔贡",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "萨尔贡",
+      "沙漠小镇",
+      "市集",
+      "土楼",
+      "穹顶",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_forest": {
+    "label": "荒野·日光翠绿密林·白",
+    "summary": "阳光透过高大树冠洒落在青翠草地与灌木上的茂密森林，清幽自然。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "森林",
+      "树林",
+      "林间",
+      "草地",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_hotel": {
+    "label": "都市·现代酒店客房·白",
+    "summary": "落地窗透进明亮日光的现代酒店大床房，木质吊顶配吊扇、床头暖灯与简约家具。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "酒店",
+      "旅馆",
+      "客房",
+      "卧室",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_ibbar": {
+    "label": "伊比利亚·昏暗海港酒馆·夜",
+    "summary": "雾气弥漫的昏暗木梁旧酒馆，零星蜡烛照亮破旧木桌长椅，氛围阴沉压抑。",
+    "region": "伊比利亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "伊比利亚",
+      "酒馆",
+      "酒吧",
+      "烛光",
+      "木屋",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_ibindoor": {
+    "label": "伊比利亚·阴冷荒废水泥屋·白",
+    "summary": "潮湿灰暗的伊比利亚破旧水泥房，仅摆有简陋木桌与破损铁床，冷白光线从铁窗透入。",
+    "region": "伊比利亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "伊比利亚",
+      "破旧房间",
+      "废屋",
+      "简陋室内",
+      "阴冷",
+      "室内"
+    ]
+  },
+  "bg_iceforest_1": {
+    "label": "荒野·风雪漫天针叶雪林·白",
+    "summary": "大雪纷飞的深冬寒带针叶林，粗壮树干与枯枝被厚重积雪掩埋，能见度偏低。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "雪林",
+      "暴风雪",
+      "森林",
+      "寒冬",
+      "积雪",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_iceforest_2": {
+    "label": "荒野·晴冷积雪幽静林地·白",
+    "summary": "雪后初霁的清冷白雪林地，厚雪覆盖林下岩石与倒木，冷冽微光穿透林间雾气。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "雪林",
+      "森林",
+      "雪地",
+      "林地",
+      "寒冬",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_indoor": {
+    "label": "炎国·月夜镂窗茶室·夜",
+    "summary": "透过中式圆月花窗望向清冷月夜下的雕花木构雅室，方桌茶具伴随微弱烛火。",
+    "region": "炎国",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "炎国",
+      "茶室",
+      "中式房间",
+      "月夜",
+      "月亮门",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_indoor4": {
+    "label": "乡村·天窗灶火土坯小屋·白",
+    "summary": "简陋温暖的乡村土坯民居室内，阳光从屋顶天窗斜射而下，炉火旁放有木梯、陶罐与地毯。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "土屋",
+      "民居",
+      "小屋",
+      "壁炉",
+      "天窗",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_indoor_2": {
+    "label": "都市·废弃破窗工厂仓库·白",
+    "summary": "荒废破旧的混凝土厂房与仓库内部，白昼光线透过高格铁窗斜照在空旷水泥地面。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "废弃工厂",
+      "仓库",
+      "破屋",
+      "工业室内",
+      "阳光",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_indoor_u": {
+    "label": "乌萨斯·破旧木板老屋·白",
+    "summary": "墙皮剥落的破旧老式房间，木板地面上摆有旧沙发与木柜，单灯泡垂吊，窗外透入天光。",
+    "region": "乌萨斯",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "乌萨斯",
+      "破旧房间",
+      "民居",
+      "老屋",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_infirmary": {
+    "label": "罗德岛·本舰医疗室·白",
+    "summary": "冷蓝色调的现代医疗舱室，中央配有精密病床、机械无影灯与生命体征监护屏。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "医疗室",
+      "病房",
+      "手术台",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_jungle_1": {
+    "label": "萨尔贡·晨雾热带雨林·白",
+    "summary": "晨光与薄雾穿透高大垂藤乔木的萨尔贡茂密热带雨林，林下蕨草繁茂湿润。",
+    "region": "萨尔贡",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "萨尔贡",
+      "雨林",
+      "丛林",
+      "森林",
+      "热带",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_jungleentrance": {
+    "label": "萨尔贡·阳光溪流密林入口·白",
+    "summary": "明亮日光穿透苍翠雨林拱形巨木洒在林间浅溪上的萨尔贡热带密林入口。",
+    "region": "萨尔贡",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "萨尔贡",
+      "雨林",
+      "丛林",
+      "溪流",
+      "林间",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_kxstreet": {
+    "label": "卡西米尔·阴云霓虹大道·夜",
+    "summary": "卡西米尔大骑士领阴郁城市主干道，高耸商厦大屏广告闪耀，雨后路面暗红反光。",
+    "region": "卡西米尔",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "卡西米尔",
+      "大骑士领",
+      "摩天楼",
+      "街道",
+      "霓虹",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_laccolith": {
+    "label": "荒野·丹霞台地峡谷·白",
+    "summary": "广袤红褐色荒漠台地与陡峭悬崖峡谷，高空阴云翻涌，地势苍凉辽阔。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "峡谷",
+      "台地",
+      "荒漠",
+      "红岩",
+      "荒野",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_landscape": {
+    "label": "炎国·水墨烟雨画境亭台·白",
+    "summary": "写意水墨画风格的炎国古典建筑与枯枝烟云，云雾缭绕山石瓦顶，意境空灵。",
+    "region": "炎国",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "炎国",
+      "水墨",
+      "画中世界",
+      "亭台",
+      "古建",
+      "山水",
+      "室外"
+    ]
+  },
+  "bg_light": {
+    "label": "意象·纯白柔和强光·白",
+    "summary": "纯白柔焦强光与边缘微弱棱镜光斑组成的抽象画面，常用于回忆、苏醒或异象过场。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "强光",
+      "白光",
+      "光晕",
+      "梦境",
+      "回忆",
+      "意象"
+    ]
+  },
+  "bg_lmstreet_1": {
+    "label": "龙门·繁华霓虹雨夜街·夜",
+    "summary": "龙门夜间繁华主街，高楼林立、中文霓虹招牌林立，湿润柏油路面反射多彩灯火。",
+    "region": "龙门",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "龙门",
+      "街道",
+      "霓虹",
+      "商业街",
+      "雨夜",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_lmstreet_2": {
+    "label": "龙门·涂鸦潮湿后巷·夜",
+    "summary": "阴暗潮湿的龙门城市后巷，斑驳砖墙绘有涂鸦，路边堆着垃圾袋与积水反光。",
+    "region": "龙门",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "龙门",
+      "贫民窟",
+      "小巷",
+      "后巷",
+      "涂鸦",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_ltalley": {
+    "label": "莱塔尼亚·石桥雾气旧巷·昏",
+    "summary": "薄雾与昏黄路灯映照的莱塔尼亚欧式木筋墙老街窄巷，深处有栏杆石桥与木梯。",
+    "region": "莱塔尼亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dusk",
+    "keywords": [
+      "莱塔尼亚",
+      "沃伦姆德",
+      "小巷",
+      "石桥",
+      "老街",
+      "室外",
+      "黄昏"
+    ]
+  },
+  "bg_ltroom": {
+    "label": "莱塔尼亚·贵族钢琴沙龙·夜",
+    "summary": "华丽水晶吊灯照亮的深木色高挑客厅，摆有三角钢琴、留声机与书架，典雅静谧。",
+    "region": "莱塔尼亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "莱塔尼亚",
+      "沙龙",
+      "大厅",
+      "钢琴",
+      "贵族宅邸",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_ltstreet1": {
+    "label": "莱塔尼亚·阴云沃伦姆德广场·白",
+    "summary": "厚重阴云压顶的莱塔尼亚城镇沃伦姆德中心广场，哥特教堂尖塔与古典欧式楼群肃穆阴沉。",
+    "region": "莱塔尼亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "莱塔尼亚",
+      "沃伦姆德",
+      "广场",
+      "街道",
+      "尖塔",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_ltstrongpoint": {
+    "label": "莱塔尼亚·雾林老旧木屋据点·白",
+    "summary": "薄雾笼罩的莱塔尼亚郊外破旧尖顶木屋聚落，歪斜围栏与荒草烘托紧张对峙氛围。",
+    "region": "莱塔尼亚",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "莱塔尼亚",
+      "沃伦姆德",
+      "村落",
+      "木屋",
+      "据点",
+      "郊外",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_lungmen_b": {
+    "label": "龙门·晨曦旧城窄街·晨",
+    "summary": "晨光穿透高楼缝隙洒入的龙门老旧居民区窄街，电线杆、空调外机与自行车富有市井感。",
+    "region": "龙门",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dawn",
+    "keywords": [
+      "龙门",
+      "街道",
+      "老街",
+      "筒子楼",
+      "清晨",
+      "室外",
+      "黎明"
+    ]
+  },
+  "bg_lungmen_o": {
+    "label": "龙门·金纹雕龙长官办公室·夜",
+    "summary": "龙门总督府标志性豪华办公室，暖金色顶灯照耀黑底金线盘龙壁画，威严庄重。",
+    "region": "龙门",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "龙门",
+      "近卫局",
+      "办公室",
+      "魏彦吾",
+      "中式装饰",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_lungmencommand": {
+    "label": "龙门·冷光近卫局指挥室·夜",
+    "summary": "冷蓝幽暗的龙门近卫局战术指挥中心，中央悬挂多块发光情报屏幕与电脑控制台。",
+    "region": "龙门",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "龙门",
+      "近卫局",
+      "指挥室",
+      "监控室",
+      "控制中心",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_manorindoor": {
+    "label": "维多利亚·贵族宴会餐厅·夜",
+    "summary": "维多利亚古典庄园豪华长桌宴会厅，多盏水晶吊灯与银烛台照亮洁白桌布与雕花木墙。",
+    "region": "维多利亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "维多利亚",
+      "庄园",
+      "宴会厅",
+      "餐厅",
+      "贵族",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_nearllivingroom": {
+    "label": "卡西米尔·临光宅明净客厅·白",
+    "summary": "典雅清冷的浅色调欧式贵族宅邸客厅，落地纱帘透入天光，配古典沙发、壁炉与拱饰墙。",
+    "region": "卡西米尔",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "卡西米尔",
+      "临光家",
+      "客厅",
+      "豪宅",
+      "沙发",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_offce": {
+    "label": "都市·百叶窗旧办公室·白",
+    "summary": "怀旧风格的木质办公室，阳光透过百叶窗投下条纹光影，室内有大木桌、台灯与资料板。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "办公室",
+      "书桌",
+      "百叶窗",
+      "侦探所",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_outcounty": {
+    "label": "乡村·晴空绿野田园·白",
+    "summary": "蓝天白云下的明媚乡野草场，前景有枯树与木栅栏，远方连绵青山与阳光草坡。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "郊外",
+      "田园",
+      "草地",
+      "山丘",
+      "乡村",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_rhodescom": {
+    "label": "罗德岛·暗调战术指挥室·夜",
+    "summary": "昏暗冷色调的罗德岛战术指挥中心，巨型地图战术屏亮起蓝白光芒，桌面铺满线缆设备。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "罗德岛",
+      "指挥室",
+      "战术室",
+      "情报室",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_rhodesroom": {
+    "label": "罗德岛·暖灯被炉宿舍·白",
+    "summary": "温馨舒适的罗德岛干员宿舍客厅，中央铺有暖黄色被炉桌，配吧台、书架与游戏机。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "宿舍",
+      "活动室",
+      "休息室",
+      "温馨",
+      "室内"
+    ]
+  },
+  "bg_ri_1": {
+    "label": "罗德岛·塑料帘隔离病房·白",
+    "summary": "半透明塑料隔帘后的罗德岛隔离医疗舱，内置病床与多台监视屏幕，氛围肃穆紧张。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "隔离病房",
+      "医疗室",
+      "病床",
+      "监护仪",
+      "室内"
+    ]
+  },
+  "bg_room_2": {
+    "label": "罗德岛·干员宿舍舱室·白",
+    "summary": "简洁深灰科技风舰船单人舱室，配有圆角舷窗、电脑书桌与休息卧铺，窗外为白昼。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "宿舍",
+      "舱室",
+      "房间",
+      "室内",
+      "休息"
+    ]
+  },
+  "bg_snow_2": {
+    "label": "乌萨斯·阴云冻土雪原·白",
+    "summary": "灰白阴云下的寒冷荒凉冻土雪原，积雪覆盖岩地与远处孤立哨站及低矮雪山。",
+    "region": "乌萨斯",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "乌萨斯",
+      "雪原",
+      "冰原",
+      "冻土",
+      "雪山",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_snowconutryinside": {
+    "label": "乡村·烛光昏暗木屋·夜",
+    "summary": "光线昏暗的陈旧木质小屋室内，木桌与墙架上点着白色蜡烛并堆放陶盘器皿。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "木屋",
+      "农舍",
+      "烛光",
+      "简陋室内",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_sportsbar": {
+    "label": "卡西米尔·昏暗赛事酒吧·夜",
+    "summary": "挂有骑士徽章与多块赛事转播屏的昏暗木质酒吧，暖灯酒架与高脚凳充满江湖气。",
+    "region": "卡西米尔",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "卡西米尔",
+      "酒吧",
+      "酒馆",
+      "吧台",
+      "荧幕",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_storehouse": {
+    "label": "都市·破顶废弃空旷仓库·白",
+    "summary": "残破空荡的废弃混凝土大仓库，顶部坍塌破洞与侧窗透入尘埃光柱，散落少量货箱。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "仓库",
+      "废墟",
+      "废弃厂房",
+      "空旷室内",
+      "破洞",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_towerinside": {
+    "label": "乡村·昏暗杂物阁楼·夜",
+    "summary": "光线极暗的木梁阁楼与杂物室，仅有缝隙透入微弱冷光，堆满箱笼与木板。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "阁楼",
+      "木棚",
+      "杂物间",
+      "藏身处",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_trainingcom": {
+    "label": "罗德岛·室内战术训练场·白",
+    "summary": "高大开阔的浅灰混凝土室内训练场，顶部为网格采光顶，地面划有黄色安全标线与坡道。",
+    "region": "罗德岛",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "罗德岛",
+      "训练室",
+      "训练场",
+      "演习",
+      "室内",
+      "白天"
+    ]
+  },
+  "bg_undergroud_u_2": {
+    "label": "地下·漆黑塌方暗道·夜",
+    "summary": "极度昏暗的塌方地下通道或废弃地室，顶部裂缝透出微弱烟尘与冷光。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "地下",
+      "暗道",
+      "废墟",
+      "坍塌",
+      "黑暗",
+      "室内"
+    ]
+  },
+  "bg_undergroundf": {
+    "label": "哥伦比亚·监狱地下车间·白",
+    "summary": "成排长工作台与荧光灯管构成的哥伦比亚监狱地下加工厂，金属铁网隔断冰冷压抑。",
+    "region": "哥伦比亚",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "哥伦比亚",
+      "曼斯菲尔德",
+      "监狱",
+      "工厂",
+      "车间",
+      "地下",
+      "室内"
+    ]
+  },
+  "bg_village": {
+    "label": "萨尔贡·雨林水上吊脚村·白",
+    "summary": "晴朗蓝天白云下的萨尔贡雨林河畔水村，木质码头与临水高脚木屋倒映碧波。",
+    "region": "萨尔贡",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "萨尔贡",
+      "水乡",
+      "村庄",
+      "吊脚楼",
+      "木码头",
+      "热带",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_village_2": {
+    "label": "萨尔贡·雨林铁皮村落·白",
+    "summary": "阳光晴空下隐匿在茂密丛林间的阿卡胡拉铁皮棚屋村落，前景杂草与废旧车辆并存。",
+    "region": "萨尔贡",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "day",
+    "keywords": [
+      "萨尔贡",
+      "部族",
+      "村庄",
+      "铁皮屋",
+      "丛林",
+      "室外",
+      "白天"
+    ]
+  },
+  "bg_warehouse": {
+    "label": "都市·昏暗货架仓库·夜",
+    "summary": "光线微弱的高架金属货架室内仓库，通道两侧堆满纸箱与物资，气氛隐蔽压抑。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "night",
+    "keywords": [
+      "仓库",
+      "货架",
+      "库房",
+      "储藏室",
+      "室内",
+      "夜晚"
+    ]
+  },
+  "bg_wild_a": {
+    "label": "荒野·沙雾乱石荒坡·昏",
+    "summary": "漫天灰黄尘雾笼罩的乱石杂草荒坡，散落废弃杂物，远方天际隐现模糊建筑轮廓。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dusk",
+    "keywords": [
+      "荒野",
+      "荒坡",
+      "沙雾",
+      "废墟",
+      "室外",
+      "黄昏"
+    ]
+  },
+  "bg_wild_m": {
+    "label": "荒野·残阳林坡废墟·昏",
+    "summary": "薄雾与暖色余晖笼罩的荒野林坡，前景岩石间散落废旧家电与残垣，远方隐现巨构。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dusk",
+    "keywords": [
+      "荒野",
+      "山林",
+      "废墟",
+      "黄昏",
+      "薄雾",
+      "室外"
+    ]
+  },
+  "bg_wilderness_m": {
+    "label": "荒野·残雪霞光荒原·晨",
+    "summary": "朝霞微曦下的苍茫残雪荒原，地平线远端隐约可见移动城市轮廓。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "dawn",
+    "keywords": [
+      "荒野",
+      "荒原",
+      "残雪",
+      "朝霞",
+      "远城",
+      "室外",
+      "黎明"
+    ]
+  },
+  "bg_wilderness_n": {
+    "label": "荒野·繁星广袤寒原·夜",
+    "summary": "满天繁星笼罩下的漆黑辽阔荒原与远山剪影，清冷寂静，适合夜间赶路或宿营。",
+    "region": "通用",
+    "setting": "outdoor",
+    "indoor": false,
+    "timeOfDay": "night",
+    "keywords": [
+      "荒野",
+      "星空",
+      "夜空",
+      "荒原",
+      "郊外",
+      "室外",
+      "夜晚"
+    ]
+  },
+  "bg_windows": {
+    "label": "都市·破败爬藤旧窗室·白",
+    "summary": "斑驳剥落的昏暗旧室中一扇爬满藤蔓的玻璃窗，窗外阴白朦胧，具强烈回忆感。",
+    "region": "通用",
+    "setting": "indoor",
+    "indoor": true,
+    "timeOfDay": "day",
+    "keywords": [
+      "废屋",
+      "旧室",
+      "窗户",
+      "破旧房间",
+      "回忆",
+      "室内",
+      "白天"
+    ]
+  }
+}
