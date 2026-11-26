@@ -247,7 +247,11 @@ function renderFilterBar() {
     const row1 = el('div', 'filter-row');
     const sel = el('select');
     for (const [val, txt] of [
-      ['unmapped', '仅未映射 (unmapped)'],
+      ['unmapped', '全部未映射 (unmapped)'],
+      ['class_a', 'A 类：强线索 / PRTS 候选'],
+      ['top100', '优先队列：Top-100 高频'],
+      ['top200', '优先队列：Top-200 高频'],
+      ['class_b', 'B 类：§1.6 复用 / 疑似非立绘'],
       ['overridden', '已人工覆盖'],
       ['all', '全部角色包'],
     ]) {
@@ -481,7 +485,9 @@ function renderQueue() {
     let pillCls = item.reviewed ? 'pill ok' : 'pill';
 
     if (state.tab === 'names') {
-      title = item.packId;
+      const hint = item.reviewHint;
+      const rankPrefix = hint?.rank ? `#${hint.rank} ` : '';
+      title = `${rankPrefix}${item.packId}`;
       const topSpk = (item.observedSpeakers || [])
         .slice(0, 2)
         .map((o) => `${o.name}(${o.count})`)
@@ -490,6 +496,16 @@ function renderQueue() {
       if (item.override?.name) pillTxt = item.override.name;
       else if (item.override?.generic) pillTxt = '通用';
       else if (item.override?.nonCharacter) pillTxt = '非立绘';
+      else if (hint?.candidateClass === 'A_prts_verified') {
+        pillTxt = `A·${hint.suggestedName || 'PRTS'}`;
+        pillCls = 'pill accent';
+      } else if (hint?.candidateClass === 'A_strong_clue') {
+        pillTxt = 'A·强线索';
+        pillCls = 'pill accent';
+      } else if (hint?.candidateClass === 'B_non_character_or_creature_suspect') {
+        pillTxt = 'B·疑非人';
+        pillCls = 'pill warn';
+      }
     } else if (state.tab === 'states') {
       title = item.title;
       const cnt = item.mode === 'entities' ? `${item.packs.length} 包` : `${item.groups.length} 组`;
@@ -581,6 +597,22 @@ async function renderNameItem(item, stageBody, editorBody) {
     }
   }
   ev.append(spkWrap);
+  const hint = item.reviewHint;
+  if (hint) {
+    const hLine = el(
+      'div',
+      'muted',
+      `[${hint.candidateClass}] 排名 #${hint.rank} (${hint.priorityTier}) · 剧情：${(hint.topStories || []).join(' / ') || '无'} · ${hint.evidenceNote || ''}`,
+    );
+    ev.append(hLine);
+    if (hint.prtsUrl) {
+      const link = el('a', 'tag-chip', `PRTS 核验参考 → ${hint.suggestedName || ''}`);
+      link.href = hint.prtsUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      ev.append(link);
+    }
+  }
   ev.append(el('div', 'muted', `出场章节样例：${(item.chaptersSample || []).join(' , ') || '无'}`));
   ev.append(el('div', 'muted', `差分命名样例：${(item.spriteSample || []).join(' , ') || '无'}`));
   stageBody.append(ev);
@@ -687,6 +719,27 @@ async function renderNameItem(item, stageBody, editorBody) {
   state.activeSaveFn = saveFn;
 
   const actions = el('div', 'actions-row');
+  if (hint && hint.candidateClass !== 'already_overridden') {
+    const applyBtn = el('button', 'btn', '一键填入候选建议（仍需人工核图保存）');
+    applyBtn.type = 'button';
+    applyBtn.addEventListener('click', () => {
+      decision = hint.suggestedDecision || 'named';
+      if (hint.suggestedName) nameInput.value = hint.suggestedName;
+      if (Array.isArray(hint.suggestedAliases) && hint.suggestedAliases.length > 0) {
+        aliasesInput.value = hint.suggestedAliases.join(', ');
+      }
+      if (hint.suggestedEntityId) entityInput.value = hint.suggestedEntityId;
+      if (hint.suggestedPackRole) roleSel.value = hint.suggestedPackRole;
+      if (hint.suggestedStateLabel) stateLabelInput.value = hint.suggestedStateLabel;
+      if (Array.isArray(hint.suggestedArchetypeTags) && hint.suggestedArchetypeTags.length > 0) {
+        archetypeInput.value = hint.suggestedArchetypeTags.join(', ');
+      }
+      if (hint.suggestedAssetKind) assetKindSel.value = hint.suggestedAssetKind;
+      syncDecisionUI();
+      setStatus(`已将候选建议填入表单（${hint.candidateClass}），请核验立绘后保存`, 'info');
+    });
+    actions.append(applyBtn);
+  }
   const saveBtn = el('button', 'btn btn-primary', '保存并标 verified (Ctrl+S)');
   saveBtn.type = 'button';
   saveBtn.addEventListener('click', saveFn);

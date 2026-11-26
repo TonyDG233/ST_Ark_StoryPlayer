@@ -161,6 +161,7 @@ class CalibratorStore:
         self.repo_root = Path(repo_root).resolve()
         self.generated_dir = self.repo_root / "data" / "generated"
         self.overrides_dir = self.repo_root / "data" / "overrides"
+        self.checks_dir = self.repo_root / "data" / "checks"
         self.assets_dir = self.repo_root / "reference" / "game_assets"
         self.tagging_root = (
             Path(tagging_root).resolve()
@@ -444,6 +445,10 @@ class CalibratorStore:
         raw.setdefault("uncertain", [])
         return raw
 
+    def _unmapped_review_queue(self) -> dict[str, Any]:
+        raw = self._cached_json(self.checks_dir / "unmapped_review_queue.json")
+        return raw if isinstance(raw, dict) else {"items": {}, "summary": {}}
+
     def get_names(
         self,
         *,
@@ -459,12 +464,26 @@ class CalibratorStore:
         ov_doc = self._load_name_overrides()
         ov_names: dict[str, Any] = ov_doc.get("names", {})
         reviewed_map = self._load_progress().get("reviewed", {}).get("names", {})
+        queue_items: dict[str, Any] = self._unmapped_review_queue().get("items", {})
 
         q = query.strip().lower()
         rows: list[dict[str, Any]] = []
         for pack_id, entry in chars.items():
             status = entry.get("nameStatus", "unmapped")
+            hint = queue_items.get(pack_id)
+            hclass = str((hint or {}).get("candidateClass") or "")
+            hrank = int((hint or {}).get("rank") or 999999)
             if scope == "unmapped" and status != "unmapped":
+                continue
+            if scope == "class_a" and not (
+                status == "unmapped" and hclass in ("A_prts_verified", "A_strong_clue")
+            ):
+                continue
+            if scope == "class_b" and not (status == "unmapped" and hclass.startswith("B_")):
+                continue
+            if scope == "top100" and not (status == "unmapped" and hrank <= 100):
+                continue
+            if scope == "top200" and not (status == "unmapped" and hrank <= 200):
                 continue
             if scope == "overridden" and pack_id not in ov_names:
                 continue
@@ -480,6 +499,8 @@ class CalibratorStore:
                         str(entry.get("canonicalName") or ""),
                         " ".join(o.get("name", "") for o in obs[:8]),
                         str((ov_names.get(pack_id) or {}).get("name") or ""),
+                        str((hint or {}).get("suggestedName") or ""),
+                        " ".join((hint or {}).get("topStories") or []),
                     ]
                 ).lower()
                 if q not in hay:
@@ -503,6 +524,7 @@ class CalibratorStore:
                     "spriteCount": len(entry.get("sprites") or []),
                     "spriteSample": [s.get("name") for s in (entry.get("sprites") or [])[:6]],
                     "override": ov_names.get(pack_id),
+                    "reviewHint": hint,
                     "reviewed": is_rev,
                 }
             )
