@@ -2292,6 +2292,220 @@
   color: #8f96a6;
 }
 
+/* ===== 移动端自适应整体字号与触控放大（抵消 1280×720 舞台在手机屏缩放到 ~0.55x 导致的过小字体） ===== */
+.ark-player[data-ark-mobile="true"] .ark-sp-hud {
+  padding: 22px 36px 0 28px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-hud-btn {
+  width: 54px;
+  height: 54px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-hud-btn svg {
+  width: 36px;
+  height: 36px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-hud-actions {
+  gap: 28px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-prev,
+.ark-player[data-ark-mobile="true"] .ark-sp-exit,
+.ark-player[data-ark-mobile="true"] .ark-sp-skip {
+  font-size: 24px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-skip svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-auto {
+  min-width: 140px;
+  font-size: 26px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-speaker {
+  font-size: calc(var(--ark-sp-story-name-size) + 4px);
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-text {
+  font-size: calc(var(--ark-sp-story-font-size) + 5px);
+  line-height: calc(var(--ark-sp-story-line-height) + 7px);
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-progress {
+  font-size: 16px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-settings {
+  top: 76px;
+  left: 28px;
+  width: 640px;
+  max-height: calc(100% - 92px);
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-settings-body {
+  padding: 18px 22px 24px;
+  gap: 14px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-settings-pane {
+  gap: 14px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-section {
+  gap: 12px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-drawer-head {
+  padding: 18px 22px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-drawer-head h2 {
+  font-size: 26px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-drawer-tip,
+.ark-player[data-ark-mobile="true"] .ark-sp-log-mode-btn,
+.ark-player[data-ark-mobile="true"] .ark-sp-drawer-action,
+.ark-player[data-ark-mobile="true"] .ark-sp-rail-confirm,
+.ark-player[data-ark-mobile="true"] .ark-sp-rail-confirm-ok,
+.ark-player[data-ark-mobile="true"] .ark-sp-rail-confirm-cancel {
+  font-size: 18px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-drawer-close {
+  padding: 8px 18px;
+  font-size: 20px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-tabs {
+  padding: 0 22px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-tab {
+  padding: 13px 8px 12px;
+  font-size: 20px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-heading {
+  font-size: 20px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-row,
+.ark-player[data-ark-mobile="true"] .ark-sp-set-slider {
+  gap: 8px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-label {
+  font-size: 19px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-btns {
+  gap: 8px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-btns button {
+  padding: 10px 12px;
+  font-size: 19px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-input {
+  padding: 10px 12px;
+  font-size: 19px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-action {
+  padding: 10px 14px;
+  font-size: 19px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-hint {
+  font-size: 17px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-set-note {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-diag-actions .ark-sp-set-action {
+  padding: 9px 12px;
+  font-size: 17px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-diag-card {
+  padding: 12px 14px;
+  gap: 6px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-diag-card-title,
+.ark-player[data-ark-mobile="true"] .ark-sp-diag-row {
+  font-size: 17px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-diag-row code,
+.ark-player[data-ark-mobile="true"] .ark-sp-diag-logs,
+.ark-player[data-ark-mobile="true"] .ark-sp-diag-filter-btn {
+  font-size: 16px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-history-btn {
+  grid-template-columns: 200px 1fr;
+  font-size: 23px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-tavern-head {
+  font-size: 18px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-tavern-mesid,
+.ark-player[data-ark-mobile="true"] .ark-sp-tavern-tag {
+  font-size: 16px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-tavern-text {
+  font-size: 21px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-floor-rail {
+  width: 148px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-floor-rail-title,
+.ark-player[data-ark-mobile="true"] .ark-sp-floor-rail-btn {
+  font-size: 16px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-floor-rail-who,
+.ark-player[data-ark-mobile="true"] .ark-sp-floor-rail-empty {
+  font-size: 15px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-choice {
+  min-height: 64px;
+  font-size: 24px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-choice-send {
+  min-width: 112px;
+  min-height: 64px;
+  font-size: 20px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-composer-input {
+  font-size: 21px;
+}
+
+.ark-player[data-ark-mobile="true"] .ark-sp-composer-send,
+.ark-player[data-ark-mobile="true"] .ark-sp-end span,
+.ark-player[data-ark-mobile="true"] .ark-sp-end-btn {
+  font-size: 20px;
+}
+
 /* ===== SillyTavern 全屏覆盖层与高隔离最新楼层底栏快捷入口（与 ST_Ark_StatusBar 零冲突） ===== */
 /* 纯黑不透明底 + 显式视口尺寸（100dvw/100dvh），彻底杜绝底层聊天正文透出与移动端 html{transform;height:0} 塌缩 */
 .ark-player {

@@ -384,6 +384,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
       emotionMap: bundle.emotionMap,
       resolvePortrait: bundle.resolvePortraitRef,
       matchSpeakerToPortrait: bundle.matchSpeakerToPortrait,
+      resolvePortraitEntity: (id) => bundle.packMeta[id]?.entityId ?? null,
       ...(initialActors ? { initialActors } : {}),
       silentMissingEmotionMap: true,
     });

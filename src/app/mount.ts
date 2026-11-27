@@ -438,9 +438,16 @@ export function createStExtensionRuntime(
     if (disposed) return;
     if (root.hidden) {
       root.removeAttribute('data-ark-force-landscape');
+      root.removeAttribute('data-ark-mobile');
       return;
     }
     const { width, height } = readViewportSize();
+    const isMobile = isMobileViewport(width, height, win);
+    if (isMobile) {
+      root.setAttribute('data-ark-mobile', 'true');
+    } else {
+      root.removeAttribute('data-ark-mobile');
+    }
     const autoLandscape = controller.getPreferences().mobileAutoLandscape;
     const shouldForce = autoLandscape && isMobilePortraitViewport(width, height);
     if (shouldForce) {

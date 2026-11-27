@@ -1012,9 +1012,10 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
       rt.root.requestFullscreen = reqFs;
       document.exitFullscreen = exitFs;
 
-      // 1. PC 端打开剧场：默认不自动调用 requestFullscreen，显示纯图形 SVG 按钮（无汉字）
+      // 1. PC 端打开剧场：默认不自动调用 requestFullscreen，显示纯图形 SVG 按钮（无汉字），不挂移动端放大属性
       rt.open();
       expect(reqFs).not.toHaveBeenCalled();
+      expect(rt.root.getAttribute('data-ark-mobile')).toBeNull();
       const fsBtn = rt.root.querySelector<HTMLButtonElement>('.ark-sp-fullscreen');
       expect(fsBtn).not.toBeNull();
       expect(fsBtn?.hidden).toBe(false);
@@ -1033,13 +1034,21 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
       expect(fsBtn?.getAttribute('aria-label')).toBe('进入全屏');
       expect(fsBtn?.dataset.fullscreen).toBe('false');
 
-      // 3. 移动端（390×844）打开剧场：自动静默尝试原生全屏，并自动隐藏该图标按钮
+      // 3. 移动端（390×844）打开剧场：自动静默尝试原生全屏，自动隐藏该图标按钮，并挂载 data-ark-mobile 放大整套字体
       rt.close();
       setWinSize(390, 844);
       rt.open();
       expect(reqFs).toHaveBeenCalledTimes(2);
       expect(fsBtn?.hidden).toBe(true);
       expect(rt.root.getAttribute('data-ark-force-landscape')).toBe('true');
+      expect(rt.root.getAttribute('data-ark-mobile')).toBe('true');
+
+      // 4. 移动端物理横屏（844×390）同样保持 data-ark-mobile 放大整套字体（不再强旋 90°）
+      rt.close();
+      setWinSize(844, 390);
+      rt.open();
+      expect(rt.root.getAttribute('data-ark-force-landscape')).toBeNull();
+      expect(rt.root.getAttribute('data-ark-mobile')).toBe('true');
 
       rt.dispose();
     } finally {

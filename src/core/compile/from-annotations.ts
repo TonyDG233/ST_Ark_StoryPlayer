@@ -35,6 +35,8 @@ export interface CompileAnnotationsInput {
   resolvePortrait?: (rawRef: string) => string | null;
   /** 可选说话人与在场立绘匹配器：防止角色立绘在场发言时被误设为 focus="none" 压暗。 */
   matchSpeakerToPortrait?: (speaker: string, portraitId: string) => boolean;
+  /** 可选立绘所属实体解析器：用于同屏同角色防分身去重（不同形态包同属一 entityId 时自动清退旧槽）。 */
+  resolvePortraitEntity?: (portraitId: string) => string | null;
   /** 上一楼遗留的在场立绘（用于跨楼 stage.set 硬切场清退与同场发言焦点纠偏）。 */
   initialActors?: readonly InitialStageActor[];
   /**
@@ -142,6 +144,7 @@ interface CompileContext {
   emotionMap: EmotionMap | undefined;
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
+  resolvePortraitEntity: ((portraitId: string) => string | null) | undefined;
   silentMissingEmotionMap: boolean;
   maxBeatChars: number;
   scratchpadNote: string | null;
@@ -400,6 +403,37 @@ function processText(
   }
 }
 
+/** 同屏同角色防分身：导演模式提供 resolvePortraitEntity 时，若目标立绘（或同 entityId 的其他形态）已在另一槽位在场，自动先清退旧槽。 */
+function evictDuplicateActorSlots(
+  context: CompileContext,
+  slice: number,
+  targetSlot: 0 | 1 | 2 | 3,
+  portraitId: string,
+): void {
+  if (context.resolvePortraitEntity === undefined) {
+    return;
+  }
+  const targetLower = portraitId.toLowerCase();
+  const targetEntity = context.resolvePortraitEntity(portraitId);
+  for (const [otherSlot, otherPortraitId] of [...context.activeActors.entries()]) {
+    if (otherSlot === targetSlot) {
+      continue;
+    }
+    const samePack = otherPortraitId.toLowerCase() === targetLower;
+    const sameEntity =
+      !samePack &&
+      targetEntity !== null &&
+      context.resolvePortraitEntity?.(otherPortraitId) === targetEntity;
+    if (samePack || sameEntity) {
+      pushOp(context, slice, { op: 'actor.exit', slot: otherSlot });
+      context.activeActors.delete(otherSlot);
+      context.infos.push(
+        `slice ${slice}：同角色 "${portraitId}" 已在 slot ${otherSlot}（${otherPortraitId}）在场，已自动清退旧槽防分身`,
+      );
+    }
+  }
+}
+
 function processEnterActor(
   context: CompileContext,
   slice: number,
@@ -421,6 +455,7 @@ function processEnterActor(
     expr === undefined
       ? { op: 'actor.enter', slot, portraitId }
       : { op: 'actor.enter', slot, portraitId, expr };
+  evictDuplicateActorSlots(context, slice, slot, portraitId);
   pushOp(context, slice, op);
   context.activeActors.set(slot, portraitId);
 }
@@ -466,6 +501,9 @@ function processPoseActor(
     ...(portraitId === undefined ? {} : { portraitId }),
     ...(expr === undefined ? {} : { expr }),
   };
+  if (portraitId !== undefined) {
+    evictDuplicateActorSlots(context, slice, slot, portraitId);
+  }
   pushOp(context, slice, op);
   if (portraitId !== undefined) {
     context.activeActors.set(slot, portraitId);
@@ -1275,6 +1313,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     emotionMap: input.emotionMap,
     resolvePortrait: input.resolvePortrait,
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
+    resolvePortraitEntity: input.resolvePortraitEntity,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
     maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,
     scratchpadNote: null,

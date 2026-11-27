@@ -981,4 +981,35 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     );
     expect(compiled.warnings.some((w) => w.includes('d_fake_hallucinated_sfx'))).toBe(true);
   });
+
+  it('同角色防分身硬兜底：同一 portraitId 或同 entityId 不同形态包不得同时占据两个槽位，自动清退旧槽', () => {
+    const compiled = compileFromAnnotations({
+      jsonl: [
+        JSON.stringify({
+          slice: 1,
+          op: 'stage.set',
+          payload: {
+            background: 'bg_rhodesroom',
+            actors: [
+              { action: 'enter', slot: 0, portraitId: 'avg_226_weed_1' },
+              { action: 'enter', slot: 2, portraitId: 'avg_1020_reed2_1' },
+            ],
+            text: '洞口外落石轰鸣。',
+          },
+        }),
+      ].join('\n'),
+      allowedAssets: {
+        backgrounds: ['bg_rhodesroom'],
+        portraits: ['avg_226_weed_1', 'avg_1020_reed2_1'],
+        bgms: [],
+      },
+      resolvePortraitEntity: (id) =>
+        id === 'avg_226_weed_1' || id === 'avg_1020_reed2_1' ? 'char_261_sddrag' : null,
+    });
+
+    const endState = stageAt(compiled.script.ops, compiled.script.ops.length - 1);
+    expect(endState.actors[0]).toBeNull();
+    expect(endState.actors[2]?.portraitId).toBe('avg_1020_reed2_1');
+    expect(compiled.infos.some((msg) => msg.includes('防分身'))).toBe(true);
+  });
 });

@@ -321,6 +321,7 @@ export function compileCachedFloorJsonl(options: {
     emotionMap: options.catalogs.bundle.emotionMap,
     resolvePortrait: options.catalogs.bundle.resolvePortraitRef,
     matchSpeakerToPortrait: options.catalogs.bundle.matchSpeakerToPortrait,
+    resolvePortraitEntity: (id) => options.catalogs.bundle.packMeta[id]?.entityId ?? null,
     ...(options.previousStage?.actors ? { initialActors: options.previousStage.actors } : {}),
     silentMissingEmotionMap: true,
   });
