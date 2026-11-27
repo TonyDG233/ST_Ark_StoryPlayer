@@ -103,20 +103,30 @@ export async function getDirectorBundleAndIndexes(rootDir) {
         });
         bundle = expanded.bundle;
       } else {
-        const [rawChars, rawBgs, rawBgms, rawCgs, rawLayouts, rawFaceEmotions, rawBgSemantics] =
-          await Promise.all([
-            readFile(path.join(genDir, 'character_catalog.json'), 'utf8').then(JSON.parse),
-            readFile(path.join(genDir, 'background_catalog.json'), 'utf8').then(JSON.parse),
-            readFile(path.join(genDir, 'bgm_catalog.json'), 'utf8').then(JSON.parse),
-            readOptionalJson(path.join(genDir, 'cg_catalog.json')),
-            readOptionalJson(path.join(genDir, 'portrait_layouts.json')),
-            readOptionalJson(path.join(genDir, 'face_emotions.json')),
-            readOptionalJson(path.join(genDir, 'background_semantics.json')),
-          ]);
+        const [
+          rawChars,
+          rawBgs,
+          rawBgms,
+          rawSfx,
+          rawCgs,
+          rawLayouts,
+          rawFaceEmotions,
+          rawBgSemantics,
+        ] = await Promise.all([
+          readFile(path.join(genDir, 'character_catalog.json'), 'utf8').then(JSON.parse),
+          readFile(path.join(genDir, 'background_catalog.json'), 'utf8').then(JSON.parse),
+          readFile(path.join(genDir, 'bgm_catalog.json'), 'utf8').then(JSON.parse),
+          readOptionalJson(path.join(genDir, 'sfx_catalog.json')),
+          readOptionalJson(path.join(genDir, 'cg_catalog.json')),
+          readOptionalJson(path.join(genDir, 'portrait_layouts.json')),
+          readOptionalJson(path.join(genDir, 'face_emotions.json')),
+          readOptionalJson(path.join(genDir, 'background_semantics.json')),
+        ]);
 
         const characters = core.parseCharacterCatalogFile(rawChars);
         const backgrounds = core.parseBackgroundCatalogFile(rawBgs);
         const bgms = core.parseBgmCatalogFile(rawBgms);
+        const sfx = rawSfx ? core.parseSfxCatalogFile(rawSfx) : null;
         const cgs = rawCgs ? core.parseCgCatalogFile(rawCgs) : null;
         const portraitLayouts = rawLayouts ? core.parsePortraitLayoutsFile(rawLayouts) : null;
         const faceEmotions = core.tryParseFaceEmotionsFile(rawFaceEmotions);
@@ -126,6 +136,7 @@ export async function getDirectorBundleAndIndexes(rootDir) {
           characters,
           backgrounds,
           bgms,
+          sfx,
           cgs,
           portraitLayouts,
           faceEmotions,

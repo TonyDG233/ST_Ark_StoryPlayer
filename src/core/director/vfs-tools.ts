@@ -236,9 +236,19 @@ export function buildDirectorVfs(options: {
       );
     }
     files['/catalog/bgm.tsv'] = bgmRows.join('\n');
+
+    // 4. /catalog/sfx.tsv（tiered 渐进式披露模式挂载全量音效草稿，按频次降序）
+    if (options.bundle.sfx.length > 0) {
+      const sfxRows: string[] = ['key\tcategory\tdurSec\tfreq'];
+      for (const sfx of options.bundle.sfx) {
+        const durSec = (sfx.durationMs / 1000).toFixed(1);
+        sfxRows.push(`${sfx.key}\t${sfx.category}\t${durSec}\t${sfx.frequency}`);
+      }
+      files['/catalog/sfx.tsv'] = sfxRows.join('\n');
+    }
   }
 
-  // 4. /docs/effectors.md
+  // 5. /docs/effectors.md
   files['/docs/effectors.md'] = FULL_EFFECTOR_PLAYBOOK_MD;
 
   // 5. /chat/*（严格只读，包含 /chat/schema + /chat/index + 最近最多 24 条前序楼层完整行视图）
@@ -271,7 +281,12 @@ export function buildDirectorVfs(options: {
   files['/chat/index'] = indexRows.join('\n');
 
   const catalogEntries = includeCatalog
-    ? ['/catalog/characters.tsv', '/catalog/backgrounds.tsv', '/catalog/bgm.tsv']
+    ? [
+        '/catalog/characters.tsv',
+        '/catalog/backgrounds.tsv',
+        '/catalog/bgm.tsv',
+        ...(options.bundle.sfx.length > 0 ? ['/catalog/sfx.tsv'] : []),
+      ]
     : [];
   const directories: Record<string, readonly string[]> = {
     '/': includeCatalog ? ['/chat', '/catalog', '/docs'] : ['/chat', '/docs'],

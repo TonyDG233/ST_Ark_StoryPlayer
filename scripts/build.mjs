@@ -91,12 +91,13 @@ async function readOptionalBuffer(filePath) {
  * 剔除 chapters/observedSpeakers/本地路径等离线审计字段，仅保留导演索引、立绘几何与 PRTS 在线规则。
  */
 async function buildRuntimeCatalogPackage(version) {
-  const [charDoc, bgDoc, bgSemDoc, bgmDoc, layoutDoc, statesOverride, namesOverride] =
+  const [charDoc, bgDoc, bgSemDoc, bgmDoc, sfxDoc, layoutDoc, statesOverride, namesOverride] =
     await Promise.all([
       readOptionalJson(path.join(generatedDir, 'character_catalog.json')),
       readOptionalJson(path.join(generatedDir, 'background_catalog.json')),
       readOptionalJson(path.join(generatedDir, 'background_semantics.json')),
       readOptionalJson(path.join(generatedDir, 'bgm_catalog.json')),
+      readOptionalJson(path.join(generatedDir, 'sfx_catalog.json')),
       readOptionalJson(path.join(generatedDir, 'portrait_layouts.json')),
       readOptionalJson(path.join(overridesDir, 'character_states.json')),
       readOptionalJson(path.join(overridesDir, 'character_names.json')),
@@ -289,6 +290,30 @@ async function buildRuntimeCatalogPackage(version) {
     }
   }
 
+  const sfx = [];
+  if (sfxDoc?.sfx && typeof sfxDoc.sfx === 'object') {
+    for (const [k, entry] of Object.entries(sfxDoc.sfx).sort(([a], [b]) =>
+      a < b ? -1 : a > b ? 1 : 0,
+    )) {
+      if (!entry?.online) continue;
+      const single = typeof entry.online.single === 'string' ? entry.online.single : undefined;
+      const loop = typeof entry.online.loop === 'string' ? entry.online.loop : undefined;
+      const intro = typeof entry.online.intro === 'string' ? entry.online.intro : undefined;
+      if (!single && !loop && !intro) continue;
+      const freq =
+        typeof entry.frequency === 'number' ? entry.frequency : Number(entry.frequency?.key ?? 0);
+      const dur = Number(entry.durationMs ?? 0);
+      sfx.push({
+        k,
+        freq,
+        dur,
+        ...(single ? { single } : {}),
+        ...(loop ? { loop } : {}),
+        ...(intro ? { intro } : {}),
+      });
+    }
+  }
+
   return {
     schemaVersion: 1,
     version,
@@ -302,12 +327,15 @@ async function buildRuntimeCatalogPackage(version) {
       bgmTemplate:
         bgmDoc?.onlineRules?.bgm ?? 'https://torappu.prts.wiki/assets/audio/{resource}.mp3',
       sfxTemplate:
-        bgmDoc?.onlineRules?.sfx ?? 'https://torappu.prts.wiki/assets/audio/{resource}.mp3',
+        sfxDoc?.onlineRules?.sfx ??
+        bgmDoc?.onlineRules?.sfx ??
+        'https://torappu.prts.wiki/assets/audio/{resource}.mp3',
     },
     characters,
     portraits,
     backgrounds,
     bgms,
+    sfx,
   };
 }
 

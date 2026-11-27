@@ -15,6 +15,8 @@ import type {
   CharacterEntitySummary,
   CharacterPackMeta,
   DirectorCatalogBundle,
+  SfxCategory,
+  SfxMeta,
 } from './catalog-adapter';
 import { DEFAULT_DIRECTOR_PROMPTS, joinPromptLines, renderPromptTemplate } from './default-prompts';
 import { COMPACT_EFFECTOR_PLAYBOOK } from './effector-playbook';
@@ -47,6 +49,7 @@ export interface CompactIndexLimits {
   readonly maxCharacters?: number;
   readonly maxBackgrounds?: number;
   readonly maxBgms?: number;
+  readonly maxSfx?: number;
 }
 
 export interface CompactIndexStats {
@@ -55,16 +58,19 @@ export interface CompactIndexStats {
   readonly characterPacks: number;
   readonly backgrounds: number;
   readonly bgms: number;
+  readonly sfx: number;
   readonly chars: {
     readonly characters: number;
     readonly backgrounds: number;
     readonly bgms: number;
+    readonly sfx: number;
     readonly total: number;
   };
   readonly estimatedTokens: {
     readonly characters: number;
     readonly backgrounds: number;
     readonly bgms: number;
+    readonly sfx: number;
     readonly total: number;
   };
 }
@@ -74,6 +80,7 @@ export interface CompactDirectorIndex {
   readonly charactersSection: string;
   readonly backgroundsSection: string;
   readonly bgmsSection: string;
+  readonly sfxSection: string;
   readonly text: string;
   readonly stats: CompactIndexStats;
 }
@@ -121,6 +128,25 @@ const DEFAULT_TIERED_LIMITS: Required<CompactIndexLimits> = {
   maxCharacters: 200,
   maxBackgrounds: 200,
   maxBgms: 120,
+  maxSfx: 120,
+};
+
+const SFX_CATEGORY_ORDER: readonly SfxCategory[] = [
+  'env',
+  'move',
+  'door_obj',
+  'combat',
+  'alert_fx',
+  'other',
+];
+
+const SFX_CATEGORY_LABELS: Readonly<Record<SfxCategory, string>> = {
+  env: '环境/氛围',
+  move: '脚步/动作',
+  door_obj: '门窗/物件/通讯',
+  combat: '战斗/武器/爆炸',
+  alert_fx: '警报/心跳/转场',
+  other: '其他音效',
 };
 
 function compareAsc(left: string, right: string): number {
@@ -234,6 +260,28 @@ function formatGroupedBgms(items: readonly BgmMeta[]): string {
   return lines.join('\n');
 }
 
+function formatGroupedSfx(items: readonly SfxMeta[]): string {
+  const byCategory = new Map<SfxCategory, SfxMeta[]>();
+  for (const item of items) {
+    const list = byCategory.get(item.category) ?? [];
+    list.push(item);
+    byCategory.set(item.category, list);
+  }
+  const lines: string[] = [];
+  for (const cat of SFX_CATEGORY_ORDER) {
+    const list = byCategory.get(cat);
+    if (list === undefined || list.length === 0) continue;
+    const sorted = [...list].sort((a, b) => compareAsc(a.key, b.key));
+    const entries = sorted.map((sfx) =>
+      sfx.category === 'env' || sfx.durationMs >= 5000
+        ? `${sfx.key}(${Math.max(1, Math.round(sfx.durationMs / 1000))}s)`
+        : sfx.key,
+    );
+    lines.push(`[${SFX_CATEGORY_LABELS[cat]}] ${entries.join(', ')}`);
+  }
+  return lines.join('\n');
+}
+
 /**
  * 构建 100% 字节序确定的紧凑索引文本（`tiered` 分级高频 / `full` 全量前缀缓存）。
  */
@@ -252,6 +300,8 @@ export function buildCompactDirectorIndex(
       : (limits.maxBackgrounds ?? DEFAULT_TIERED_LIMITS.maxBackgrounds);
   const maxBgms =
     mode === 'full' ? bundle.bgms.length : (limits.maxBgms ?? DEFAULT_TIERED_LIMITS.maxBgms);
+  const maxSfx =
+    mode === 'full' ? bundle.sfx.length : (limits.maxSfx ?? DEFAULT_TIERED_LIMITS.maxSfx);
 
   // 先按频次截取 Top-N，再按固定字典序排列，确保每次运行字节逐字一致以命中 KV Cache。
   const pickedEntities = bundle.entities
@@ -259,6 +309,7 @@ export function buildCompactDirectorIndex(
     .sort((a, b) => compareAsc(a.entityId, b.entityId));
   const pickedBackgrounds = bundle.backgrounds.slice(0, maxBackgrounds);
   const pickedBgms = bundle.bgms.slice(0, maxBgms);
+  const pickedSfx = bundle.sfx.slice(0, maxSfx);
 
   let packCount = 0;
   const charLines = pickedEntities.map((entity) => {
@@ -269,17 +320,27 @@ export function buildCompactDirectorIndex(
   const charactersSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.characters}\n${charLines.join('\n')}`;
   const backgroundsSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.backgrounds}\n${formatGroupedBackgrounds(pickedBackgrounds)}`;
   const bgmsSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.bgms}\n${formatGroupedBgms(pickedBgms)}`;
-  const text = `${charactersSection}\n\n${backgroundsSection}\n\n${bgmsSection}`;
+  const sfxSection =
+    pickedSfx.length > 0
+      ? `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.sfx}\n${formatGroupedSfx(pickedSfx)}`
+      : '';
+  const sections = [charactersSection, backgroundsSection, bgmsSection];
+  if (sfxSection.length > 0) {
+    sections.push(sfxSection);
+  }
+  const text = sections.join('\n\n');
 
   const charTokens = estimateDeepSeekTokens(charactersSection);
   const bgTokens = estimateDeepSeekTokens(backgroundsSection);
   const bgmTokens = estimateDeepSeekTokens(bgmsSection);
+  const sfxTokens = sfxSection.length > 0 ? estimateDeepSeekTokens(sfxSection) : 0;
 
   return {
     mode,
     charactersSection,
     backgroundsSection,
     bgmsSection,
+    sfxSection,
     text,
     stats: {
       mode,
@@ -287,17 +348,20 @@ export function buildCompactDirectorIndex(
       characterPacks: packCount,
       backgrounds: pickedBackgrounds.length,
       bgms: pickedBgms.length,
+      sfx: pickedSfx.length,
       chars: {
         characters: charactersSection.length,
         backgrounds: backgroundsSection.length,
         bgms: bgmsSection.length,
+        sfx: sfxSection.length,
         total: text.length,
       },
       estimatedTokens: {
         characters: charTokens,
         backgrounds: bgTokens,
         bgms: bgmTokens,
-        total: charTokens + bgTokens + bgmTokens,
+        sfx: sfxTokens,
+        total: charTokens + bgTokens + bgmTokens + sfxTokens,
       },
     },
   };

@@ -19,6 +19,8 @@ import type {
   CoreEmotion,
   FaceEmotionsFile,
   PortraitLayoutsFile,
+  SfxCatalogEntry,
+  SfxCatalogFile,
 } from '../data/catalogs';
 import type { BackgroundEntry, BgmEntry, CgEntry, CharacterEntry, DirectorIndex } from './types';
 
@@ -26,6 +28,7 @@ export interface DirectorCatalogSources {
   readonly characters: CharacterCatalogFile;
   readonly backgrounds: BackgroundCatalogFile;
   readonly bgms: BgmCatalogFile;
+  readonly sfx?: SfxCatalogFile | null;
   readonly cgs?: CgCatalogFile | null;
   readonly portraitLayouts?: PortraitLayoutsFile | null;
   readonly faceEmotions?: FaceEmotionsFile | null;
@@ -74,6 +77,16 @@ export interface BgmMeta {
   readonly frequency: number;
 }
 
+export type SfxCategory = 'env' | 'move' | 'door_obj' | 'combat' | 'alert_fx' | 'other';
+
+export interface SfxMeta {
+  readonly key: string;
+  readonly category: SfxCategory;
+  readonly durationMs: number;
+  readonly frequency: number;
+  readonly isLoop: boolean;
+}
+
 export interface DirectorCatalogBundle {
   readonly index: DirectorIndex;
   readonly allowedAssets: AllowedAssets;
@@ -83,12 +96,14 @@ export interface DirectorCatalogBundle {
   readonly packMeta: Readonly<Record<string, CharacterPackMeta>>;
   readonly backgrounds: readonly BackgroundMeta[];
   readonly bgms: readonly BgmMeta[];
+  readonly sfx: readonly SfxMeta[];
   readonly stats: {
     readonly characterPacks: number;
     readonly mappedEntities: number;
     readonly dedupedDuplicatePacks: number;
     readonly sceneBackgrounds: number;
     readonly bgmTracks: number;
+    readonly sfxTracks: number;
     readonly faceTaggedPacks: number;
     readonly semanticTaggedBackgrounds: number;
   };
@@ -421,6 +436,51 @@ export function deriveBgmSemantics(key: string, entry: BgmCatalogEntry): BgmMeta
   };
 }
 
+export function deriveSfxMeta(key: string, entry: SfxCatalogEntry): SfxMeta {
+  const lower = key.toLowerCase();
+  const isLoop = /loop/u.test(lower) || entry.online?.loop !== undefined;
+  let category: SfxCategory = 'other';
+  if (
+    isLoop ||
+    /amb|rain|wind|blizzard|snowstorm|storm|thunder|beach|ocean|sea|wave|river|forest|night|firestorm|crowd|city|street|cafe|bar|engine|ship|train|bird|cricket|waterfall|desert|harbor|clock/u.test(
+      lower,
+    ) ||
+    entry.durationMs >= 7000
+  ) {
+    category = 'env';
+  } else if (
+    /walk|run|footstep|step|cloth|cloak|bodyfall|jump|slide|crawl|horse|hoof/u.test(lower)
+  ) {
+    category = 'move';
+  } else if (
+    /door|knock|lock|key|glass|bottle|paper|book|pen|chair|table|cup|phone|radio|transmission|keyboard|computer|switch|button|elevator|camera|photo|coin|lighter|match/u.test(
+      lower,
+    )
+  ) {
+    category = 'door_obj';
+  } else if (
+    /sword|blade|knife|slash|cut|gun|shot|rifle|pistol|arrow|bow|spear|shield|punch|hit|kick|fight|battle|explo|bomb|cannon|flame|magic|originium|arts|laser|electric|shock|smash|crash|break|ballista|armor|weapon/u.test(
+      lower,
+    )
+  ) {
+    category = 'combat';
+  } else if (
+    /alarm|alert|siren|beep|glitch|static|flashback|heartbeat|breath|gasp|bell|chime|whistle|horn|earthquake|rumble|ring|signal|device/u.test(
+      lower,
+    )
+  ) {
+    category = 'alert_fx';
+  }
+
+  return {
+    key,
+    category,
+    durationMs: entry.durationMs,
+    frequency: entry.frequency.key,
+    isLoop,
+  };
+}
+
 function buildEmotionMapFromFaceEmotions(
   faceEmotions: FaceEmotionsFile | null | undefined,
 ): Record<string, Record<string, string>> {
@@ -709,6 +769,29 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     b.frequency !== a.frequency ? b.frequency - a.frequency : compareAsc(a.key, b.key),
   );
 
+  // SFX 草稿目录（可选；仅纳入带 online 可播链的条目，按频次降序供渐进式披露 VFS 检索）
+  const sfxMeta: SfxMeta[] = [];
+  const allSfxKeys: string[] = [];
+  if (sources.sfx !== null && sources.sfx !== undefined) {
+    for (const key of Object.keys(sources.sfx.sfx).sort(compareAsc)) {
+      const entry = sources.sfx.sfx[key];
+      if (entry === undefined) continue;
+      if (
+        entry.online === null ||
+        (entry.online.single === undefined &&
+          entry.online.loop === undefined &&
+          entry.online.intro === undefined)
+      ) {
+        continue;
+      }
+      allSfxKeys.push(key);
+      sfxMeta.push(deriveSfxMeta(key, entry));
+    }
+  }
+  sfxMeta.sort((a, b) =>
+    b.frequency !== a.frequency ? b.frequency - a.frequency : compareAsc(a.key, b.key),
+  );
+
   // CG 目录（可选）
   const indexCgs: CgEntry[] = [];
   if (sources.cgs !== null && sources.cgs !== undefined) {
@@ -817,6 +900,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       backgrounds: allBgIds,
       portraits: allPackIds,
       bgms: allBgmKeys,
+      ...(allSfxKeys.length > 0 ? { sfx: allSfxKeys } : {}),
     },
     emotionMap,
     defaultSprites,
@@ -824,12 +908,14 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     packMeta,
     backgrounds: backgroundsMeta,
     bgms: bgmsMeta,
+    sfx: sfxMeta,
     stats: {
       characterPacks: allPackIds.length,
       mappedEntities: entities.length,
       dedupedDuplicatePacks,
       sceneBackgrounds: backgroundsMeta.length,
       bgmTracks: bgmsMeta.length,
+      sfxTracks: sfxMeta.length,
       faceTaggedPacks: Object.keys(emotionMap).length,
       semanticTaggedBackgrounds,
     },

@@ -3,6 +3,7 @@ import {
   type LoadedRuntimeCatalogs,
   runBrowserDirectorFloor,
 } from '../../src/adapters/browser-director';
+import { createCatalogAssetResolver } from '../../src/adapters/catalog-asset-resolver';
 import {
   clearPrtsWikiMemoryCache,
   derivePrtsSearchHints,
@@ -852,5 +853,130 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(result.modelTurns).toBe(2);
     expect(result.toolCallCount).toBe(2);
     expect(result.playableScript.ops.some((op) => op.op === 'text.say')).toBe(true);
+  });
+
+  it('非语义化音效草稿双模式对齐：full 全量进字典不挂 /catalog，tiered 高频截断并挂载 /catalog/sfx.tsv 供渐进披露，含白名单与在线 URL 解析', () => {
+    const pkgWithSfx: RuntimeCatalogPackage = {
+      ...TEST_PKG,
+      sfx: [
+        {
+          k: 'd_amb_blizzard',
+          freq: 36,
+          dur: 14323,
+          single: 'https://torappu.prts.wiki/assets/audio/avg/d_amb_blizzard.mp3',
+        },
+        {
+          k: 'd_gen_thunders_amb',
+          freq: 140,
+          dur: 12300,
+          single: 'https://torappu.prts.wiki/assets/audio/avg/d_gen_thunders_amb.mp3',
+        },
+        {
+          k: 'd_gen_walk_n',
+          freq: 5766,
+          dur: 2100,
+          single: 'https://torappu.prts.wiki/assets/audio/avg/d_gen_walk_n.mp3',
+        },
+      ],
+    };
+
+    const expanded = expandRuntimeCatalogPackage(pkgWithSfx);
+    expect(expanded.bundle.stats.sfxTracks).toBe(3);
+    expect(expanded.bundle.sfx.map((s) => s.key)).toEqual([
+      'd_gen_walk_n',
+      'd_gen_thunders_amb',
+      'd_amb_blizzard',
+    ]);
+
+    // 1. full 模式：全量分类内联进 System Prompt，且 VFS 不挂载冗余 /catalog
+    const fullIndex = buildCompactDirectorIndex(expanded.bundle, 'full');
+    expect(fullIndex.stats.sfx).toBe(3);
+    expect(fullIndex.sfxSection).toContain('[环境/氛围]');
+    expect(fullIndex.sfxSection).toContain('d_amb_blizzard(14s)');
+    expect(fullIndex.sfxSection).toContain('d_gen_walk_n');
+
+    const fullVfs = buildDirectorVfs({
+      bundle: expanded.bundle,
+      includeCatalogTsv: false,
+    });
+    const fullState = createVfsToolExecutionState();
+    const lsFullRoot = runVfsTool('vfs_ls', { path: '/' }, fullVfs, fullState);
+    expect(lsFullRoot.ok).toBe(true);
+    if (lsFullRoot.ok) {
+      expect((lsFullRoot.result as { entries: string[] }).entries).toEqual(['/chat', '/docs']);
+    }
+    fullVfs.dispose();
+
+    // 2. tiered 渐进式披露模式：System Prompt 仅截断高频 Top-N，长尾通过 /catalog/sfx.tsv 按需 vfs_grep 披露
+    const tieredIndex = buildCompactDirectorIndex(expanded.bundle, 'tiered', { maxSfx: 1 });
+    expect(tieredIndex.stats.sfx).toBe(1);
+    expect(tieredIndex.sfxSection).toContain('d_gen_walk_n');
+    expect(tieredIndex.sfxSection).not.toContain('d_amb_blizzard');
+
+    const tieredVfs = buildDirectorVfs({
+      bundle: expanded.bundle,
+      includeCatalogTsv: true,
+    });
+    const tieredState = createVfsToolExecutionState();
+    const lsCatalog = runVfsTool('vfs_ls', { path: '/catalog' }, tieredVfs, tieredState);
+    expect(lsCatalog.ok).toBe(true);
+    if (lsCatalog.ok) {
+      expect((lsCatalog.result as { entries: string[] }).entries).toContain('/catalog/sfx.tsv');
+    }
+
+    const grepEnv = runVfsTool(
+      'vfs_grep',
+      { path: '/catalog/sfx.tsv', pattern: 'env' },
+      tieredVfs,
+      tieredState,
+    );
+    expect(grepEnv.ok).toBe(true);
+    if (grepEnv.ok) {
+      const serialized = JSON.stringify(grepEnv.result);
+      expect(serialized).toContain('d_gen_thunders_amb');
+      expect(serialized).toContain('d_amb_blizzard');
+      expect(serialized).not.toContain('d_gen_walk_n');
+    }
+    tieredVfs.dispose();
+
+    // 3. 在线解析器可精确解析 PRTS SFX URL
+    const resolver = createCatalogAssetResolver({
+      backgrounds: expanded.backgrounds,
+      bgm: expanded.bgms,
+      sfx: expanded.sfx,
+      portraitLayouts: expanded.portraitLayouts,
+    });
+    expect(resolver.resolve('d_amb_blizzard', 'sfx')).toBe(
+      'https://torappu.prts.wiki/assets/audio/avg/d_amb_blizzard.mp3',
+    );
+
+    // 4. 编译器白名单：合法 SFX 规范化通过，编造的幻觉 SFX 拦截降级
+    const compiled = compileFromAnnotations({
+      jsonl: [
+        JSON.stringify({
+          slice: 1,
+          op: 'stage.set',
+          payload: {
+            background: 'bg_rhodesroom',
+            sfx: 'D_AMB_BLIZZARD',
+            text: '暴风雪拍打着装甲外墙。',
+          },
+        }),
+        JSON.stringify({
+          slice: 2,
+          op: 'stage.patch',
+          payload: {
+            sfx: 'd_fake_hallucinated_sfx',
+            text: '屋内的灯光闪了一下。',
+          },
+        }),
+      ].join('\n'),
+      allowedAssets: expanded.bundle.allowedAssets,
+    });
+    expect(compiled.script.ops).toContainEqual({ op: 'audio.sfx', key: 'd_amb_blizzard' });
+    expect(compiled.script.ops.some((op) => op.op === 'audio.sfx' && op.key.includes('fake'))).toBe(
+      false,
+    );
+    expect(compiled.warnings.some((w) => w.includes('d_fake_hallucinated_sfx'))).toBe(true);
   });
 });

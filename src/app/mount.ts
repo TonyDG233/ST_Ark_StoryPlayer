@@ -957,6 +957,7 @@ export function createStExtensionRuntime(
           activeCatalogResolver = createCatalogAssetResolver({
             backgrounds: loaded.backgrounds,
             bgm: loaded.bgms,
+            sfx: loaded.sfx,
             portraitLayouts: loaded.portraitLayouts,
             allowPrtsTemplateFallback: true,
           });
@@ -968,6 +969,7 @@ export function createStExtensionRuntime(
             bgs: loaded.bundle.stats.sceneBackgrounds,
             bgSemantics: loaded.bundle.stats.semanticTaggedBackgrounds,
             bgms: loaded.bundle.stats.bgmTracks,
+            sfx: loaded.bundle.stats.sfxTracks,
           });
           return loaded;
         })

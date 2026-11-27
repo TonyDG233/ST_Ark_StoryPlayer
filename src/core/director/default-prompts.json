@@ -29,7 +29,7 @@
       "stage.* 的 payload 允许字段：",
       "- background: string（场景背景 ID，仅在开场定场或 stage.set 换场时设置）",
       "- bgm: string（BGM 曲目 key，仅在切曲或开场时设置）",
-      "- sfx: string（可选瞬时音效 key）",
+      "- sfx: string（可选音效/环境声 key，仅使用音效字典或检索结果中的真实 key，严禁盲猜编造）",
       "- location: { \"title\": string, \"subtitle\"?: string }（《明日方舟》原版左下角三层菱形地点/时间报幕卡，仅在开场定场或切换地点/时间时使用，自动极速入场并在停留后错峰淡出，绝不阻塞后续演出）",
       "- bgeffect: { \"name\": \"rain\" | \"snow\" | \"embers\" | \"dust\" | \"fog\" | \"sparkles\" | \"none\" }",
       "- effect: { \"name\": \"slash\" | \"spark\" | \"glitch\" }",
@@ -63,14 +63,14 @@
     "toolPolicy": {
       "full": [
         "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互（含多轮工具调用）。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标，不要为了省轮次而盲猜：",
-        "- 当前模式已内置全量规范角色与全量 1,081 场景背景静态字典，无需重复检索本地角色/背景表；",
+        "- 当前模式已内置全量规范角色、全量 1,081 场景背景、全量 BGM 与全量非语义化音效草稿静态字典，无需重复检索本地资产表；",
         "- 遇到前文指代、伏笔回溯、角色衣着/形态确认，或需要查阅详版特效参数手册（/docs/effectors.md）时，请大胆使用 vfs_grep(\"/chat\", ...)、分窗 vfs_read（可先读 /chat/schema 了解目录结构）主动核实；",
         "- BGM 字典目前尚未全部完成中文情绪打标：切曲时严禁仅凭裸英文片段盲猜曲风，凡对候选英文 BGM key 的实际氛围或所属活动不确定时，请主动调用 search_prts_wiki 核验（结果会自动本地持久化缓存，二次零耗时复用）。一旦确认曲目真实氛围且契合剧情节奏，完全鼓励富有表现力的反差配乐（例如在废墟、对峙或紧张场景中，遇到角色突然插科打诨、荒诞转折或滑稽互动时，大胆切换轻快/荒诞曲制造戏剧张力）。",
         "- 严禁凭空编造字典外 ID。"
       ],
       "tiered": [
         "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互（含多轮工具调用）。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标，不要为了省轮次而盲猜：",
-        "- 若正文出现未收录在下方高频字典中的角色、场景背景或 BGM，请主动使用 vfs_grep（检索 /catalog/*.tsv）或 search_characters / search_backgrounds / search_bgm 确认真实 ID；",
+        "- 若正文出现未收录在下方高频字典中的角色、场景背景、BGM 或音效/环境声，请主动使用 vfs_grep（检索 /catalog/*.tsv，其中 /catalog/sfx.tsv 含全量音效与 env/move/door_obj/combat/alert_fx 分类及秒数）或 search_characters / search_backgrounds / search_bgm 确认真实 ID；",
         "- 遇到前文指代、伏笔回溯、角色衣着/形态确认，或需要查阅详版特效参数手册（/docs/effectors.md）时，请大胆使用 vfs_grep(\"/chat\", ...)、分窗 vfs_read（可先读 /chat/schema 了解目录结构）主动核实；",
         "- BGM 字典目前尚未全部完成中文情绪打标：切曲时严禁仅凭裸英文片段盲猜曲风，凡对候选英文 BGM key 的实际氛围或所属活动不确定时，请主动调用 search_prts_wiki 核验（结果会自动本地持久化缓存，二次零耗时复用）。一旦确认曲目真实氛围且契合剧情节奏，完全鼓励富有表现力的反差配乐（例如在废墟、对峙或紧张场景中，遇到角色突然插科打诨、荒诞转折或滑稽互动时，大胆切换轻快/荒诞曲制造戏剧张力）。",
         "- 严禁凭空编造字典外 ID。"
@@ -82,7 +82,7 @@
       "## 效果器演出手册（善用多样镜头语言，打造精准而有层次的视觉小说电影感）",
       "- background：全屏 16:9 场景底图。开场定场或明确转场时用 stage.set 设置；同场推进必须用 stage.patch 并省略 background。",
       "- location：{title, subtitle?}：《明日方舟》原版左下角三层菱形地点/时间报幕卡（如 {\"title\":\"卡西米尔监正会总部\",\"subtitle\":\"1101年11月\"}）。开场定场或明确切换地点/时间时使用，自动极速入场并在停留后错峰淡出；严禁在同一拍的 text 对话框中机械重复完全相同的地点名。",
-      "- bgm / sfx：bgm 在开场或情绪/戏剧节奏转折时切曲；切曲前对未打标英文 BGM key 不确定时，主动调用 search_prts_wiki 核验（本地自动缓存复用），绝不盲猜；确认真实曲风后，既可顺应氛围也可大胆使用反差配乐（如严肃场景遇插科打诨/荒诞转折切轻快曲）增强表现力。sfx 用于脚步/开门/武器碰撞等瞬时听觉点缀。",
+      "- bgm / sfx：bgm 在开场或情绪/戏剧节奏转折时切曲；切曲前对未打标英文 BGM key 不确定时，主动调用 search_prts_wiki 核验（本地自动缓存复用），绝不盲猜；确认真实曲风后，既可顺应氛围也可大胆使用反差配乐（如严肃场景遇插科打诨/荒诞转折切轻快曲）增强表现力。sfx 用于脚步/开门/通讯/武器碰撞或雷雨人群等环境声点缀，仅选用音效字典（tiered 模式可额外用 vfs_grep 查 /catalog/sfx.tsv）中的真实 key，严禁编造。",
       "- actors + focus：slot 站位固定为单人=1(中)、双人=0(左)&2(右)、三人=0/1/2；发言人只要立绘仍在场就必须设为 focus（严禁在发言人仍在场时输出 focus=\"none\" 导致其变黑；画外音/回忆耳语/离场独白必须先 exit 或用 stage.set 清场）。角色未换装/战损时沿用当前 packId，避免无故反复 exit 再 enter。",
       "- cameraShake：{amplitude: 8..32, durationMs: 180..450}。用于爆炸/重击/惊雷/剧烈撞击或惊愕瞬间，贴合动作力度，避免普通平淡对话无故震屏。",
       "- flash：{color: \"#ffffff\"|\"#cc2222\", durationMs: 120..220}。刀光/炮火/闪电/闪回用闪白，受创用闪红；避免连续两拍强闪刺眼。",
@@ -100,7 +100,7 @@
       "- **background**：仅使用词典（tiered 模式亦可检索 `/catalog/backgrounds.tsv`）中的真实 ID。硬切场务必用 `stage.set`，推荐组合：`fade(out, 300ms)` → 下一拍 `stage.set` 设新 `background` + `location` + `fade(in, 350ms)`。",
       "- **location**：`{\"title\": \"地点主标题\", \"subtitle\": \"时间或二级地点（可选）\"}`，渲染原版左下角三层菱形渐隐细线地点卡（180ms 极速入场 → 稳态停留 → 菱形先消/文字慢溶退场，尾段自动非阻塞衔接到首句对白）。使用 `location` 报幕时，勿在同拍 `text` 中机械重复地点名。",
       "- **bgm**：开场定调或情绪/节奏转折时切曲。遇到未标明中文氛围的英文 BGM key 时，主动调用 `search_prts_wiki` 核验曲目所属活动与真实风格（结果自动缓存）；确认真实曲风后，完全鼓励结合剧情做反差配乐（例如紧张或废墟桥段中遇到角色突发吐槽、滑稽互动时切轻快/荒诞曲制造戏剧反差）。",
-      "- **sfx**：用于瞬时拟声点缀（枪声、金属碰撞、警报、脚步、雨雷）。",
+      "- **sfx**：用于瞬时拟声点缀（枪声、金属碰撞、警报、脚步、开关门、通讯）或短时环境氛围声（雷雨、风雪、海滩、人群）；仅使用音效字典（tiered 模式亦可按英文词根或 `env/move/door_obj/combat/alert_fx` 检索 `/catalog/sfx.tsv`）中的真实 key，严禁编造。",
       "",
       "## 2. 角色立绘与焦点（actors / focus）",
       "- **槽位规范**：单人出场用 `slot: 1`；两人对话用 `slot: 0`（左）与 `slot: 2`（右）；三人同屏用 `0 / 1 / 2`。",
@@ -130,7 +130,8 @@
   "indexHeaders": {
     "characters": "## 角色立绘字典（格式：角色名: packId[状态]）",
     "backgrounds": "## 场景背景字典（按地域/主题分组，格式：bgId(中文标签)）",
-    "bgms": "## BGM 曲目字典（按情绪分组）"
+    "bgms": "## BGM 曲目字典（按情绪分组）",
+    "sfx": "## 音效草稿字典（按分类分组，英文原键；括号秒数为长时/环境声）"
   },
   "userPrompt": {
     "emptySnapshot": "背景: 无 | BGM: 无 | 在场角色: 无",
@@ -158,13 +159,13 @@
   },
   "tools": {
     "vfs_ls": {
-      "description": "列出只读虚拟文件目录内容。可用目录：/、/chat、/docs（tiered 模式下额外挂载 /catalog）。",
+      "description": "列出只读虚拟文件目录内容。可用目录：/、/chat、/docs（tiered 模式下额外挂载 /catalog，含 characters/backgrounds/bgm/sfx.tsv）。",
       "params": {
         "path": "目录路径，如 \"/\"、\"/chat\"、\"/docs\"（tiered 模式含 \"/catalog\"）"
       }
     },
     "vfs_read": {
-      "description": "分窗读取虚拟文件内容（如 /chat/schema、/chat/index、/chat/floor_<N>.txt 或 /docs/effectors.md）。单次返回受行数与 1600 字符硬上限保护，支持按 nextStartLine 续读。",
+      "description": "分窗读取虚拟文件内容（如 /chat/schema、/chat/index、/chat/floor_<N>.txt、/docs/effectors.md，tiered 模式另含 /catalog/*.tsv）。单次返回受行数与 1600 字符硬上限保护，支持按 nextStartLine 续读。",
       "params": {
         "path": "虚拟文件路径，如 \"/chat/floor_5.txt\"、\"/chat/schema\" 或 \"/docs/effectors.md\"",
         "startLine": "起始行号（从 1 开始，默认 1）",
@@ -172,9 +173,9 @@
       }
     },
     "vfs_grep": {
-      "description": "按关键词或正则跨楼检索聊天记录（/chat）或检索资产表（/catalog/*.tsv），支持携带上下行语境并严格限长。",
+      "description": "按关键词或正则跨楼检索聊天记录（/chat）或检索资产表（tiered 模式下支持 /catalog/characters.tsv、backgrounds.tsv、bgm.tsv、sfx.tsv），支持携带上下行语境并严格限长。",
       "params": {
-        "path": "目标文件或目录路径，如 \"/chat\"、\"/chat/floor_5.txt\" 或 \"/catalog/backgrounds.tsv\"",
+        "path": "目标文件或目录路径，如 \"/chat\"、\"/chat/floor_5.txt\" 或 \"/catalog/sfx.tsv\"",
         "pattern": "关键词（空格分隔多项表示同时匹配）或简单正则模式（大小写不敏感）",
         "limit": "最多返回条数（默认 8，上限 15）",
         "contextLines": "每条命中前后附带上下文行数（默认 0，最多 2）"

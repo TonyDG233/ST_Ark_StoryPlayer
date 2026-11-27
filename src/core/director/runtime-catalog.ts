@@ -17,6 +17,8 @@ import type {
   PortraitLayoutPack,
   PortraitLayoutsFile,
   PortraitSprite,
+  SfxCatalogEntry,
+  SfxCatalogFile,
 } from '../data/catalogs';
 import { buildDirectorCatalogBundle, type DirectorCatalogBundle } from './catalog-adapter';
 
@@ -101,6 +103,15 @@ export interface CompactRuntimeBgm {
   readonly single?: string;
 }
 
+export interface CompactRuntimeSfx {
+  readonly k: string;
+  readonly freq: number;
+  readonly dur: number;
+  readonly single?: string;
+  readonly loop?: string;
+  readonly intro?: string;
+}
+
 export interface RuntimeCatalogPackage {
   readonly schemaVersion: 1;
   readonly version: string;
@@ -115,6 +126,7 @@ export interface RuntimeCatalogPackage {
   readonly portraits: Readonly<Record<string, CompactRuntimePortraitPack>>;
   readonly backgrounds: readonly CompactRuntimeBackground[];
   readonly bgms: readonly CompactRuntimeBgm[];
+  readonly sfx?: readonly CompactRuntimeSfx[];
 }
 
 export interface ExpandedRuntimeCatalogs {
@@ -122,6 +134,7 @@ export interface ExpandedRuntimeCatalogs {
   readonly portraitLayouts: PortraitLayoutsFile;
   readonly backgrounds: BackgroundCatalogFile;
   readonly bgms: BgmCatalogFile;
+  readonly sfx: SfxCatalogFile;
 }
 
 export function isRuntimeCatalogPackage(input: unknown): input is RuntimeCatalogPackage {
@@ -326,10 +339,59 @@ export function expandRuntimeCatalogPackage(
     portraits: portraitsMap,
   };
 
+  const sfxMap: Record<string, SfxCatalogEntry> = {};
+  for (const item of pkg.sfx ?? []) {
+    const online =
+      item.single !== undefined || item.loop !== undefined || item.intro !== undefined
+        ? {
+            ...(item.single === undefined ? {} : { single: item.single }),
+            ...(item.loop === undefined ? {} : { loop: item.loop }),
+            ...(item.intro === undefined ? {} : { intro: item.intro }),
+          }
+        : null;
+    sfxMap[item.k] = {
+      key: item.k,
+      kind: 'sfx',
+      availability: 'online-only',
+      online,
+      bytes: 0,
+      path: item.k,
+      container: null,
+      pathId: null,
+      durationMs: item.dur,
+      durationSource: 'runtime-bundle',
+      frequency: { key: item.freq, intro: 0, loop: 0 },
+      intro: null,
+      loop: null,
+      variants: [],
+      chapters: [],
+    };
+  }
+  const sfxFile: SfxCatalogFile = {
+    schemaVersion: 1,
+    sfx: sfxMap,
+    missing: [],
+    onlineRules: {
+      bgm: pkg.onlineRules.bgmTemplate,
+      sfx: pkg.onlineRules.sfxTemplate,
+      source: 'runtime-bundle',
+    },
+    sourceVersion: {
+      audioBytes: 0,
+      audioFileCount: Object.keys(sfxMap).length,
+      avgMaterialsEntries: 0,
+      containerIndexEntries: 0,
+      duplicateStemCount: 0,
+      storyFileCount: 0,
+      commands: { playMusic: 0, playSound: 0, stopMusic: 0, stopSound: 0 },
+    },
+  };
+
   const bundle = buildDirectorCatalogBundle({
     characters: charactersFile,
     backgrounds: backgroundsFile,
     bgms: bgmsFile,
+    sfx: sfxFile,
     portraitLayouts,
     faceEmotions: extras?.faceEmotions ?? null,
     backgroundSemantics: extras?.backgroundSemantics ?? null,
@@ -340,5 +402,6 @@ export function expandRuntimeCatalogPackage(
     portraitLayouts,
     backgrounds: backgroundsFile,
     bgms: bgmsFile,
+    sfx: sfxFile,
   };
 }

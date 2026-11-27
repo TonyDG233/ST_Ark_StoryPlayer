@@ -14,6 +14,8 @@ export interface AllowedAssets {
   backgrounds: readonly string[];
   portraits: readonly string[];
   bgms: readonly string[];
+  /** 可选音效白名单（提供且非空时校验并规范化 sfx key，拦截幻觉 ID；留空则保持兼容透传）。 */
+  sfx?: readonly string[];
 }
 
 export interface EmotionMap {
@@ -136,6 +138,7 @@ interface CompileContext {
   backgrounds: ReadonlySet<string>;
   portraits: ReadonlySet<string>;
   bgms: ReadonlySet<string>;
+  sfxByLower: ReadonlyMap<string, string>;
   emotionMap: EmotionMap | undefined;
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
@@ -296,6 +299,15 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
   const key = asNonEmptyString(raw);
   if (key === undefined) {
     degrade(context, `slice ${slice}：sfx 值非法，已丢弃`);
+    return;
+  }
+  if (context.sfxByLower.size > 0) {
+    const canonical = context.sfxByLower.get(key.trim().toLowerCase());
+    if (canonical === undefined) {
+      degrade(context, `slice ${slice}：SFX id "${key}" 不在白名单，已丢弃`);
+      return;
+    }
+    pushOp(context, slice, { op: 'audio.sfx', key: canonical });
     return;
   }
   pushOp(context, slice, { op: 'audio.sfx', key });
@@ -1244,6 +1256,13 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
       }
     }
   }
+  const sfxByLower = new Map<string, string>();
+  for (const sfxKey of input.allowedAssets.sfx ?? []) {
+    const trimmed = sfxKey.trim();
+    if (trimmed.length > 0 && !sfxByLower.has(trimmed.toLowerCase())) {
+      sfxByLower.set(trimmed.toLowerCase(), trimmed);
+    }
+  }
   const context: CompileContext = {
     ops: [],
     warnings: [...parsed.warnings],
@@ -1252,6 +1271,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     backgrounds: new Set(input.allowedAssets.backgrounds),
     portraits: new Set(input.allowedAssets.portraits),
     bgms: new Set(input.allowedAssets.bgms),
+    sfxByLower,
     emotionMap: input.emotionMap,
     resolvePortrait: input.resolvePortrait,
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
