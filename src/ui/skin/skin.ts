@@ -144,6 +144,7 @@ export interface AvgSkinOptions {
   readonly onHistoryJump?: (index: number) => void;
   readonly onReplay?: () => void;
   readonly onExit?: () => void;
+  readonly onToggleFullscreen?: () => void;
   readonly onSendReply?: (text: string) => void | Promise<void>;
   readonly onPreferencesChange?: (next: SkinPreferences) => void;
   readonly extensionSettings?: SkinExtensionSettings;
@@ -183,6 +184,7 @@ export interface AvgSkin {
   setComposerValue(value: string, focus?: boolean): void;
   setPreferences(prefs: SkinPreferences): void;
   setExtensionSettings(next: SkinExtensionSettings): void;
+  setFullscreenState(active: boolean, visible?: boolean): void;
   setVisible(visible: boolean): void;
   dispose(): void;
 }
@@ -191,7 +193,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function createIconSvg(
   doc: Document,
-  kind: 'setting' | 'history' | 'hide' | 'skip',
+  kind: 'setting' | 'history' | 'hide' | 'skip' | 'fullscreen-enter' | 'fullscreen-exit',
 ): SVGSVGElement {
   const svg = doc.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -222,6 +224,10 @@ function createIconSvg(
     add('path', { d: 'M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z' });
     add('circle', { cx: '12', cy: '12', r: '2.8' });
     add('path', { d: 'M3.5 20.5 20.5 3.5' });
+  } else if (kind === 'fullscreen-enter') {
+    add('path', { d: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5' });
+  } else if (kind === 'fullscreen-exit') {
+    add('path', { d: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' });
   } else {
     add('path', { d: 'M5 6l6 6-6 6M13 6l6 6-6 6' });
   }
@@ -354,6 +360,23 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   });
 
   hudActions.append(prev, auto, skip);
+
+  let fullscreenBtn: HTMLButtonElement | null = null;
+  if (options.onToggleFullscreen !== undefined) {
+    fullscreenBtn = doc.createElement('button');
+    fullscreenBtn.type = 'button';
+    fullscreenBtn.className = 'ark-sp-fullscreen';
+    fullscreenBtn.dataset.icon = 'fullscreen';
+    fullscreenBtn.setAttribute('aria-label', '进入全屏');
+    fullscreenBtn.setAttribute('aria-pressed', 'false');
+    fullscreenBtn.title = '进入全屏';
+    fullscreenBtn.appendChild(createIconSvg(doc, 'fullscreen-enter'));
+    fullscreenBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      options.onToggleFullscreen?.();
+    });
+    hudActions.appendChild(fullscreenBtn);
+  }
 
   if (options.onExit !== undefined) {
     const exitBtn = doc.createElement('button');
@@ -1864,6 +1887,21 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     }
   }
 
+  function setFullscreenState(active: boolean, visible = true): void {
+    if (fullscreenBtn === null) {
+      return;
+    }
+    fullscreenBtn.hidden = !visible;
+    const label = active ? '退出全屏' : '进入全屏';
+    fullscreenBtn.setAttribute('aria-label', label);
+    fullscreenBtn.setAttribute('aria-pressed', String(active));
+    fullscreenBtn.title = label;
+    fullscreenBtn.dataset.fullscreen = active ? 'true' : 'false';
+    fullscreenBtn.replaceChildren(
+      createIconSvg(doc, active ? 'fullscreen-exit' : 'fullscreen-enter'),
+    );
+  }
+
   function setVisible(visible: boolean): void {
     element.hidden = !visible;
   }
@@ -1905,6 +1943,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     setComposerValue,
     setPreferences,
     setExtensionSettings,
+    setFullscreenState,
     setVisible,
     dispose,
   };

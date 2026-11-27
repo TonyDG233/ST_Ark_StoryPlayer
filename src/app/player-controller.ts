@@ -51,6 +51,7 @@ export interface StoryPlayerControllerOptions {
   readonly onRedirectActiveFloor?: () => void;
   readonly onOverlayChange?: (mode: SkinOverlayMode) => void;
   readonly onExit?: () => void;
+  readonly onToggleFullscreen?: () => void;
   readonly onSendReply?: (text: string) => void | Promise<void>;
   readonly onPreferencesChange?: (prefs: SkinPreferences) => void;
   readonly onStateChange?: (snapshot: StoryPlayerSnapshot) => void;
@@ -885,6 +886,9 @@ export function createStoryPlayerController(
       void controller.replay();
     },
     ...(options.onExit === undefined ? {} : { onExit: options.onExit }),
+    ...(options.onToggleFullscreen === undefined
+      ? {}
+      : { onToggleFullscreen: options.onToggleFullscreen }),
     ...(options.onSendReply === undefined ? {} : { onSendReply: options.onSendReply }),
     ...(options.extensionSettings === undefined
       ? {}

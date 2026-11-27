@@ -103,6 +103,7 @@ export {
   createStExtensionRuntime,
   getMountedExtensionRuntime,
   isMobilePortraitViewport,
+  isMobileViewport,
   mountStage,
   type PlayFloorOptions,
   type PlayFloorResult,

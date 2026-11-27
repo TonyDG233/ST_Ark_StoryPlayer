@@ -73,6 +73,34 @@ export function isMobilePortraitViewport(width: number, height: number): boolean
   );
 }
 
+/**
+ * 判断当前是否属于移动端视口（用于区分 PC 与移动端全屏策略）：
+ * - 竖屏窄屏（如 390×844）或手机横屏短边视口（长边 ≤ 1000 且短边 ≤ 600，如 844×390）；
+ * - 或粗指针触屏设备（pointer: coarse）且长边 ≤ 1024；
+ * - 标准 PC 浏览器窗口（如 1280×720 / 1440×900 / 1920×1080）返回 false，默认仅展开页面内全屏浮层。
+ */
+export function isMobileViewport(width: number, height: number, win?: Window | null): boolean {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return false;
+  }
+  if (isMobilePortraitViewport(width, height)) {
+    return true;
+  }
+  const longEdge = Math.max(width, height);
+  const shortEdge = Math.min(width, height);
+  if (longEdge <= 1000 && shortEdge <= 600) {
+    return true;
+  }
+  try {
+    if (win?.matchMedia?.('(pointer: coarse)')?.matches === true && longEdge <= 1024) {
+      return true;
+    }
+  } catch {
+    // 忽略 matchMedia 异常
+  }
+  return false;
+}
+
 export interface StExtensionRuntimeOptions {
   readonly doc?: Document;
   readonly win?: Window | null;
@@ -398,6 +426,14 @@ export function createStExtensionRuntime(
     return { width, height };
   }
 
+  function syncFullscreenButtonUi(): void {
+    if (disposed) return;
+    const { width, height } = readViewportSize();
+    const isMobile = isMobileViewport(width, height, win);
+    const active = doc.fullscreenElement === root;
+    controller.skin.setFullscreenState(active, !isMobile);
+  }
+
   function syncOrientationLayout(): void {
     if (disposed) return;
     if (root.hidden) {
@@ -412,12 +448,37 @@ export function createStExtensionRuntime(
     } else {
       root.removeAttribute('data-ark-force-landscape');
     }
+    syncFullscreenButtonUi();
     frame.fit();
+  }
+
+  function toggleBrowserFullscreen(): void {
+    if (disposed) return;
+    try {
+      if (doc.fullscreenElement === root) {
+        if (typeof doc.exitFullscreen === 'function') {
+          void Promise.resolve(doc.exitFullscreen()).catch(() => {
+            // 忽略退出全屏异常
+          });
+        }
+      } else {
+        const reqFs = root.requestFullscreen as (() => Promise<void> | void) | undefined;
+        if (typeof reqFs === 'function') {
+          void Promise.resolve(reqFs.call(root)).catch(() => {
+            // 浏览器策略拒绝全屏时静默回退页面内全屏
+          });
+        }
+      }
+    } catch {
+      // 忽略全屏 API 不可用
+    }
+    syncFullscreenButtonUi();
   }
 
   function tryEnterMobileNativeLandscape(): void {
     const { width, height } = readViewportSize();
-    if (Math.min(width, height) > 1000 || !controller.getPreferences().mobileAutoLandscape) {
+    // 仅移动端自动静默尝试浏览器全屏 + 方向锁；PC 端默认只展开页面内全屏浮层，由顶栏图标按钮按需切换浏览器全屏
+    if (!isMobileViewport(width, height, win) || !controller.getPreferences().mobileAutoLandscape) {
       return;
     }
     try {
@@ -835,6 +896,7 @@ export function createStExtensionRuntime(
     onPreferencesChange: () => {
       syncOrientationLayout();
     },
+    onToggleFullscreen: () => toggleBrowserFullscreen(),
     onExit: () => close(),
     onSendReply: async (replyText) => {
       const trimmed = replyText.trim();
@@ -1388,6 +1450,15 @@ export function createStExtensionRuntime(
   const onViewportLayoutChange = (): void => {
     syncOrientationLayout();
   };
+  const onFullscreenChange = (): void => {
+    syncFullscreenButtonUi();
+    frame.fit();
+  };
+  try {
+    doc.addEventListener('fullscreenchange', onFullscreenChange);
+  } catch {
+    // 忽略只读文档事件受限
+  }
   if (win !== null) {
     try {
       win.addEventListener('resize', onViewportLayoutChange);
@@ -1445,6 +1516,11 @@ export function createStExtensionRuntime(
       clearAutoTriggerTimer();
       inFlightDirects.clear();
       directingMesIds.clear();
+      try {
+        doc.removeEventListener('fullscreenchange', onFullscreenChange);
+      } catch {
+        // 忽略解绑异常
+      }
       if (win !== null) {
         try {
           win.removeEventListener('resize', onViewportLayoutChange);

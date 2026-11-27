@@ -975,4 +975,79 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
     expect(rt.controller.getSnapshot().text).toContain('第二幕无缝衔接台词');
     rt.dispose();
   });
+
+  it('PC 端默认仅展开页面全屏浮层（不自动 requestFullscreen），提供纯 SVG 图标按需切换全屏；移动端自动尝试原生全屏并隐藏该图标', () => {
+    const originalInnerW = window.innerWidth;
+    const originalInnerH = window.innerHeight;
+    const setWinSize = (w: number, h: number): void => {
+      Object.defineProperty(window, 'innerWidth', { value: w, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: h, configurable: true });
+    };
+
+    try {
+      setWinSize(1440, 900);
+      const rt = createStExtensionRuntime({
+        doc: document,
+        win: window,
+        instant: true,
+        cache: createFloorDirectorCache({ indexedDB: null }),
+        reinstall: true,
+      });
+
+      let fsEl: Element | null = null;
+      Object.defineProperty(document, 'fullscreenElement', {
+        get: () => fsEl,
+        configurable: true,
+      });
+      const reqFs = vi.fn(() => {
+        fsEl = rt.root;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      });
+      const exitFs = vi.fn(() => {
+        fsEl = null;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      });
+      rt.root.requestFullscreen = reqFs;
+      document.exitFullscreen = exitFs;
+
+      // 1. PC 端打开剧场：默认不自动调用 requestFullscreen，显示纯图形 SVG 按钮（无汉字）
+      rt.open();
+      expect(reqFs).not.toHaveBeenCalled();
+      const fsBtn = rt.root.querySelector<HTMLButtonElement>('.ark-sp-fullscreen');
+      expect(fsBtn).not.toBeNull();
+      expect(fsBtn?.hidden).toBe(false);
+      expect(fsBtn?.textContent?.trim()).toBe('');
+      expect(fsBtn?.querySelector('svg')).not.toBeNull();
+      expect(fsBtn?.getAttribute('aria-label')).toBe('进入全屏');
+
+      // 2. 点击 SVG 图标按钮进入浏览器全屏，再点击退出
+      fsBtn?.click();
+      expect(reqFs).toHaveBeenCalledTimes(1);
+      expect(fsBtn?.getAttribute('aria-label')).toBe('退出全屏');
+      expect(fsBtn?.dataset.fullscreen).toBe('true');
+
+      fsBtn?.click();
+      expect(exitFs).toHaveBeenCalledTimes(1);
+      expect(fsBtn?.getAttribute('aria-label')).toBe('进入全屏');
+      expect(fsBtn?.dataset.fullscreen).toBe('false');
+
+      // 3. 移动端（390×844）打开剧场：自动静默尝试原生全屏，并自动隐藏该图标按钮
+      rt.close();
+      setWinSize(390, 844);
+      rt.open();
+      expect(reqFs).toHaveBeenCalledTimes(2);
+      expect(fsBtn?.hidden).toBe(true);
+      expect(rt.root.getAttribute('data-ark-force-landscape')).toBe('true');
+
+      rt.dispose();
+    } finally {
+      setWinSize(originalInnerW, originalInnerH);
+      Object.defineProperty(document, 'fullscreenElement', {
+        value: null,
+        configurable: true,
+      });
+    }
+  });
 });

@@ -1019,6 +1019,47 @@
   display: block;
 }
 
+/* PC 端纯图形全屏切换按钮（移动端自动隐藏，无汉字，沿用顶栏纯白极简风格） */
+.ark-sp-skin .ark-sp-fullscreen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(244, 244, 246, 0.88);
+  pointer-events: auto;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+  transition:
+    color 140ms ease,
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.ark-sp-skin .ark-sp-fullscreen[hidden] {
+  display: none;
+}
+
+.ark-sp-skin .ark-sp-fullscreen:hover:enabled {
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.ark-sp-skin .ark-sp-fullscreen[data-fullscreen="true"] {
+  color: var(--ark-sp-accent);
+}
+
+.ark-sp-skin .ark-sp-fullscreen svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
 /* 底部双栏对白栏（由全舞台 .ark-sp-vignette 托底，无生硬方框） */
 .ark-sp-caption {
   position: absolute;
