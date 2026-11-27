@@ -112,27 +112,32 @@ export async function generateDirectorPromptPreview() {
     variables: SYNTHETIC_SAMPLE_VARIABLES,
   });
 
-  const toolsJson = JSON.stringify(mod.DIRECTOR_OPENAI_TOOLS, null, 2);
-  const toolsTokens = mod.estimateDeepSeekTokens(toolsJson);
+  const fullTools = mod.getDirectorToolsForMode('full', { enablePrtsWikiSearch: true });
+  const tieredTools = mod.getDirectorToolsForMode('tiered', { enablePrtsWikiSearch: true });
+  const fullToolsJson = JSON.stringify(fullTools, null, 2);
+  const tieredToolsJson = JSON.stringify(tieredTools, null, 2);
+  const fullToolsTokens = mod.estimateDeepSeekTokens(fullToolsJson);
+  const tieredToolsTokens = mod.estimateDeepSeekTokens(tieredToolsJson);
   const playbookTokens = mod.estimateDeepSeekTokens(mod.COMPACT_EFFECTOR_PLAYBOOK);
-  const rulesOnlyTokens =
-    tieredPrompt.estimatedSystemTokens - tieredIndex.stats.estimatedTokens.total;
+  const rulesOnlyTokens = fullPrompt.estimatedSystemTokens - fullIndex.stats.estimatedTokens.total;
 
   const summary = {
     version: runtimePkg.version,
     catalogStats: expanded.bundle.stats,
     tiered: {
       systemTokens: tieredPrompt.estimatedSystemTokens,
-      rulesAndPlaybookTokens: rulesOnlyTokens,
+      rulesAndPlaybookTokens:
+        tieredPrompt.estimatedSystemTokens - tieredIndex.stats.estimatedTokens.total,
       playbookTokens,
       indexTokens: tieredIndex.stats.estimatedTokens.total,
       charactersTokens: tieredIndex.stats.estimatedTokens.characters,
       backgroundsTokens: tieredIndex.stats.estimatedTokens.backgrounds,
       bgmsTokens: tieredIndex.stats.estimatedTokens.bgms,
-      toolsTokens,
+      toolsTokens: tieredToolsTokens,
+      toolCount: tieredTools.length,
       userTokens: tieredPrompt.estimatedUserTokens,
       totalWithToolsTokens:
-        tieredPrompt.estimatedSystemTokens + toolsTokens + tieredPrompt.estimatedUserTokens,
+        tieredPrompt.estimatedSystemTokens + tieredToolsTokens + tieredPrompt.estimatedUserTokens,
       entities: tieredIndex.stats.characterEntities,
       packs: tieredIndex.stats.characterPacks,
       backgrounds: tieredIndex.stats.backgrounds,
@@ -140,50 +145,58 @@ export async function generateDirectorPromptPreview() {
     },
     full: {
       systemTokens: fullPrompt.estimatedSystemTokens,
+      rulesAndPlaybookTokens: rulesOnlyTokens,
+      playbookTokens,
       indexTokens: fullIndex.stats.estimatedTokens.total,
+      charactersTokens: fullIndex.stats.estimatedTokens.characters,
+      backgroundsTokens: fullIndex.stats.estimatedTokens.backgrounds,
+      bgmsTokens: fullIndex.stats.estimatedTokens.bgms,
+      toolsTokens: fullToolsTokens,
+      toolCount: fullTools.length,
       userTokens: fullPrompt.estimatedUserTokens,
-      totalTokens: fullPrompt.estimatedSystemTokens + fullPrompt.estimatedUserTokens,
+      totalWithToolsTokens:
+        fullPrompt.estimatedSystemTokens + fullToolsTokens + fullPrompt.estimatedUserTokens,
       entities: fullIndex.stats.characterEntities,
       packs: fullIndex.stats.characterPacks,
       backgrounds: fullIndex.stats.backgrounds,
       bgms: fullIndex.stats.bgms,
     },
     pretag: {
-      blockCount: tieredPrompt.pretag.blocks.length,
-      hints: tieredPrompt.pretag.blocks.map((b) => `${b.id}:${b.hint}`),
-      statusClues: tieredPrompt.pretag.statusClues,
-      detectedChoices: tieredPrompt.pretag.detectedChoices,
+      blockCount: fullPrompt.pretag.blocks.length,
+      hints: fullPrompt.pretag.blocks.map((b) => `${b.id}:${b.hint}`),
+      statusClues: fullPrompt.pretag.statusClues,
+      detectedChoices: fullPrompt.pretag.detectedChoices,
     },
   };
 
   const docLines = [
     '================================================================================',
-    `ARK STORY PLAYER DIRECTOR PROMPT PREVIEW (v${runtimePkg.version} · Harness v2)`,
+    `ARK STORY PLAYER DIRECTOR PROMPT PREVIEW (v${runtimePkg.version} · Harness v2.1)`,
     '声明：本文件仅使用纯合成脱敏样例，绝不含真实角色卡设定正文或官方剧情原文。',
     '================================================================================',
     '',
     '## 一、目录覆盖与 Token 统计摘要',
     `- 全量目录统计：规范实体=${summary.catalogStats.mappedEntities} | 立绘包=${summary.catalogStats.characterPacks} | 已过滤视觉重复包=${summary.catalogStats.dedupedDuplicatePacks} | 场景背景=${summary.catalogStats.sceneBackgrounds}（语义覆盖=${summary.catalogStats.semanticTaggedBackgrounds}） | BGM=${summary.catalogStats.bgmTracks} | 表情已标包=${summary.catalogStats.faceTaggedPacks}`,
-    `- [tiered 默认模式] System=${summary.tiered.systemTokens} tok（规则+效果器手册=${summary.tiered.rulesAndPlaybookTokens} [其中手册=${summary.tiered.playbookTokens}] + 紧凑字典=${summary.tiered.indexTokens} [角色=${summary.tiered.charactersTokens} / 背景=${summary.tiered.backgroundsTokens} / BGM=${summary.tiered.bgmsTokens}]） | Tools=${summary.tiered.toolsTokens} tok | User=${summary.tiered.userTokens} tok | 合计=${summary.tiered.totalWithToolsTokens} tok`,
-    `- [tiered 字典覆盖] 实体=${summary.tiered.entities} | 代表立绘包=${summary.tiered.packs} | 背景=${summary.tiered.backgrounds} | BGM=${summary.tiered.bgms}`,
-    `- [full 全量模式]   System=${summary.full.systemTokens} tok（全量字典=${summary.full.indexTokens}） | User=${summary.full.userTokens} tok | 合计=${summary.full.totalTokens} tok`,
+    `- [full 默认模式]   System=${summary.full.systemTokens} tok（规则+效果器手册=${summary.full.rulesAndPlaybookTokens} [其中手册=${summary.full.playbookTokens}] + 全量字典=${summary.full.indexTokens} [角色=${summary.full.charactersTokens} / 背景=${summary.full.backgroundsTokens} / BGM=${summary.full.bgmsTokens}]） | Tools(${summary.full.toolCount})=${summary.full.toolsTokens} tok | User=${summary.full.userTokens} tok | 合计=${summary.full.totalWithToolsTokens} tok`,
     `- [full 字典覆盖]   实体=${summary.full.entities} | 代表立绘包=${summary.full.packs} | 背景=${summary.full.backgrounds} | BGM=${summary.full.bgms}`,
+    `- [tiered 可选模式] System=${summary.tiered.systemTokens} tok（精简字典=${summary.tiered.indexTokens} [角色=${summary.tiered.charactersTokens} / 背景=${summary.tiered.backgroundsTokens} / BGM=${summary.tiered.bgmsTokens}]） | Tools(${summary.tiered.toolCount})=${summary.tiered.toolsTokens} tok | User=${summary.tiered.userTokens} tok | 合计=${summary.tiered.totalWithToolsTokens} tok`,
+    `- [tiered 字典覆盖] 实体=${summary.tiered.entities} | 代表立绘包=${summary.tiered.packs} | 背景=${summary.tiered.backgrounds} | BGM=${summary.tiered.bgms}`,
     `- [预分类器输出]    区块数=${summary.pretag.blockCount}（${summary.pretag.hints.join(', ')}） | 提取线索=${summary.pretag.statusClues.length} 条 | 检测选项=${summary.pretag.detectedChoices.length} 项`,
     '',
     '================================================================================',
-    '## 二、SYSTEM PROMPT（tiered 默认模式 · 100% 静态前缀保 DeepSeek KV Cache）',
+    '## 二、SYSTEM PROMPT（full 默认模式 · 100% 静态前缀保 DeepSeek KV Cache）',
     '================================================================================',
-    tieredPrompt.system,
+    fullPrompt.system,
     '',
     '================================================================================',
-    '## 三、OPENAI TOOLS DEFINITION（VFS 类文件检索 + 兼容语义检索）',
+    '## 三、OPENAI TOOLS DEFINITION（full 默认：VFS 聊天/文档检索 + PRTS Wiki 在线检索）',
     '================================================================================',
-    toolsJson,
+    fullToolsJson,
     '',
     '================================================================================',
     '## 四、USER PROMPT（动态段：快照 + 近用资产 + 记事板 + 状态线索 + 预标区块）',
     '================================================================================',
-    tieredPrompt.user,
+    fullPrompt.user,
     '',
   ];
 
@@ -199,7 +212,7 @@ if (isCli) {
   generateDirectorPromptPreview()
     .then(({ summary }) => {
       console.log(
-        `[prompt:dump] ok -> reference/prompt_preview/director_prompt_preview.txt | tiered=${summary.tiered.totalWithToolsTokens} tok (sys=${summary.tiered.systemTokens}, tools=${summary.tiered.toolsTokens}, user=${summary.tiered.userTokens}) | full=${summary.full.totalTokens} tok | dedupedPacks=${summary.catalogStats.dedupedDuplicatePacks} | bgSemantics=${summary.catalogStats.semanticTaggedBackgrounds}/${summary.catalogStats.sceneBackgrounds}`,
+        `[prompt:dump] ok -> reference/prompt_preview/director_prompt_preview.txt | full=${summary.full.totalWithToolsTokens} tok (sys=${summary.full.systemTokens}, tools=${summary.full.toolsTokens}, user=${summary.full.userTokens}) | tiered=${summary.tiered.totalWithToolsTokens} tok | dedupedPacks=${summary.catalogStats.dedupedDuplicatePacks} | bgSemantics=${summary.catalogStats.semanticTaggedBackgrounds}/${summary.catalogStats.sceneBackgrounds}`,
       );
     })
     .catch((err) => {

@@ -85,35 +85,53 @@ export async function getDirectorBundleAndIndexes(rootDir) {
   if (bundleCachePromise === null) {
     bundleCachePromise = (async () => {
       const core = await loadCoreModule(rootDir);
+      const distDir = path.join(rootDir, 'dist');
       const genDir = path.join(rootDir, 'data', 'generated');
-      const [rawChars, rawBgs, rawBgms, rawCgs, rawLayouts, rawFaceEmotions, rawBgSemantics] =
-        await Promise.all([
-          readFile(path.join(genDir, 'character_catalog.json'), 'utf8').then(JSON.parse),
-          readFile(path.join(genDir, 'background_catalog.json'), 'utf8').then(JSON.parse),
-          readFile(path.join(genDir, 'bgm_catalog.json'), 'utf8').then(JSON.parse),
-          readOptionalJson(path.join(genDir, 'cg_catalog.json')),
-          readOptionalJson(path.join(genDir, 'portrait_layouts.json')),
-          readOptionalJson(path.join(genDir, 'face_emotions.json')),
-          readOptionalJson(path.join(genDir, 'background_semantics.json')),
-        ]);
 
-      const characters = core.parseCharacterCatalogFile(rawChars);
-      const backgrounds = core.parseBackgroundCatalogFile(rawBgs);
-      const bgms = core.parseBgmCatalogFile(rawBgms);
-      const cgs = rawCgs ? core.parseCgCatalogFile(rawCgs) : null;
-      const portraitLayouts = rawLayouts ? core.parsePortraitLayoutsFile(rawLayouts) : null;
-      const faceEmotions = core.tryParseFaceEmotionsFile(rawFaceEmotions);
-      const backgroundSemantics = core.tryParseBackgroundSemanticsFile(rawBgSemantics);
+      // 优先复用生产构建生成的 dist/runtime-catalogs.json（含旁路去重 + groups.sceneUsage + 1,081 背景全集）
+      const [runtimePkg, distBgSem, distFaceEmotions] = await Promise.all([
+        readOptionalJson(path.join(distDir, 'runtime-catalogs.json')),
+        readOptionalJson(path.join(distDir, 'background_semantics.json')),
+        readOptionalJson(path.join(distDir, 'face_emotions.json')),
+      ]);
 
-      const bundle = core.buildDirectorCatalogBundle({
-        characters,
-        backgrounds,
-        bgms,
-        cgs,
-        portraitLayouts,
-        faceEmotions,
-        backgroundSemantics,
-      });
+      let bundle = null;
+      if (runtimePkg && core.isRuntimeCatalogPackage(runtimePkg)) {
+        const expanded = core.expandRuntimeCatalogPackage(runtimePkg, {
+          backgroundSemantics: core.tryParseBackgroundSemanticsFile(distBgSem),
+          faceEmotions: core.tryParseFaceEmotionsFile(distFaceEmotions),
+        });
+        bundle = expanded.bundle;
+      } else {
+        const [rawChars, rawBgs, rawBgms, rawCgs, rawLayouts, rawFaceEmotions, rawBgSemantics] =
+          await Promise.all([
+            readFile(path.join(genDir, 'character_catalog.json'), 'utf8').then(JSON.parse),
+            readFile(path.join(genDir, 'background_catalog.json'), 'utf8').then(JSON.parse),
+            readFile(path.join(genDir, 'bgm_catalog.json'), 'utf8').then(JSON.parse),
+            readOptionalJson(path.join(genDir, 'cg_catalog.json')),
+            readOptionalJson(path.join(genDir, 'portrait_layouts.json')),
+            readOptionalJson(path.join(genDir, 'face_emotions.json')),
+            readOptionalJson(path.join(genDir, 'background_semantics.json')),
+          ]);
+
+        const characters = core.parseCharacterCatalogFile(rawChars);
+        const backgrounds = core.parseBackgroundCatalogFile(rawBgs);
+        const bgms = core.parseBgmCatalogFile(rawBgms);
+        const cgs = rawCgs ? core.parseCgCatalogFile(rawCgs) : null;
+        const portraitLayouts = rawLayouts ? core.parsePortraitLayoutsFile(rawLayouts) : null;
+        const faceEmotions = core.tryParseFaceEmotionsFile(rawFaceEmotions);
+        const backgroundSemantics = core.tryParseBackgroundSemanticsFile(rawBgSemantics);
+
+        bundle = core.buildDirectorCatalogBundle({
+          characters,
+          backgrounds,
+          bgms,
+          cgs,
+          portraitLayouts,
+          faceEmotions,
+          backgroundSemantics,
+        });
+      }
 
       const tiered = core.buildCompactDirectorIndex(bundle, 'tiered');
       const full = core.buildCompactDirectorIndex(bundle, 'full');
@@ -238,7 +256,7 @@ export async function getDirectorMeta(rootDir) {
 }
 
 export async function getCompactIndexPreview(rootDir, mode) {
-  const selectedMode = mode === 'full' ? 'full' : 'tiered';
+  const selectedMode = mode === 'tiered' ? 'tiered' : 'full';
   const { indexes, core } = await getDirectorBundleAndIndexes(rootDir);
   const compact = indexes[selectedMode];
   const prompt = core.buildDirectorFloorPrompt({
@@ -264,7 +282,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
   if (prose.length === 0) {
     throw new Error('prose 不能为空');
   }
-  const mode = requestBody?.mode === 'full' ? 'full' : 'tiered';
+  const mode = requestBody?.mode === 'tiered' ? 'tiered' : 'full';
   const previousStage =
     requestBody?.previousStage && typeof requestBody.previousStage === 'object'
       ? requestBody.previousStage
@@ -287,9 +305,19 @@ export async function runDirectorFloor(rootDir, requestBody) {
     typeof requestBody?.model === 'string' && requestBody.model.trim().length > 0
       ? requestBody.model.trim()
       : envCfg.model;
-  const maxToolTurns = core.clampMaxToolTurns(
-    typeof requestBody?.maxToolTurns === 'number' ? requestBody.maxToolTurns : 3,
+  const maxAgentTurns = core.clampMaxAgentTurns(
+    typeof requestBody?.maxAgentTurns === 'number'
+      ? requestBody.maxAgentTurns
+      : typeof requestBody?.maxToolTurns === 'number'
+        ? requestBody.maxToolTurns
+        : core.DEFAULT_MAX_AGENT_TURNS,
   );
+  const maxContextTokens = core.clampMaxContextTokens(
+    typeof requestBody?.maxContextTokens === 'number'
+      ? requestBody.maxContextTokens
+      : core.DEFAULT_MAX_CONTEXT_TOKENS,
+  );
+  const enablePrtsWikiSearch = requestBody?.enablePrtsWikiSearch !== false;
   const temperature = typeof requestBody?.temperature === 'number' ? requestBody.temperature : 0.2;
 
   const endpoint = normalizeEndpoint(apiBase);
@@ -305,7 +333,17 @@ export async function runDirectorFloor(rootDir, requestBody) {
     compactIndex,
     prose,
     previousStage,
+    directorScratchpad:
+      typeof requestBody?.directorScratchpad === 'string' ? requestBody.directorScratchpad : null,
   });
+
+  const vfs = core.buildDirectorVfs({
+    bundle,
+    includeCatalogTsv: mode === 'tiered',
+    recentFloors: Array.isArray(requestBody?.recentFloors) ? requestBody.recentFloors : [],
+  });
+  const vfsState = core.createVfsToolExecutionState();
+  const availableTools = core.getDirectorToolsForMode(mode, { enablePrtsWikiSearch });
 
   const messages = [
     { role: 'system', content: floorPrompt.system },
@@ -320,93 +358,11 @@ export async function runDirectorFloor(rootDir, requestBody) {
     cacheMissTokens: 0,
   };
 
-  let loopState = core.nextAfterModel(core.INITIAL_DIRECTOR_STATE, false, maxToolTurns);
   let rawContent = '';
   let modelTurns = 0;
-
-  // 受控微 Agent 循环：full 模式禁用工具单轮直出；tiered 模式最多 maxToolTurns(2-3) 轮
-  while (loopState.phase !== 'final') {
-    const allowTools = mode === 'tiered' && loopState.turn < maxToolTurns - 1;
-    const data = await callOpenAiChat({
-      endpoint,
-      apiKey,
-      model,
-      messages,
-      tools: allowTools ? core.DIRECTOR_OPENAI_TOOLS : undefined,
-      temperature,
-    });
-    modelTurns += 1;
-    addUsage(usage, data.usage);
-
-    const assistantMsg = data.choices[0]?.message ?? {};
-    const toolCalls = Array.isArray(assistantMsg.tool_calls) ? assistantMsg.tool_calls : [];
-    const hasTools = allowTools && toolCalls.length > 0;
-    rawContent = typeof assistantMsg.content === 'string' ? assistantMsg.content : '';
-
-    loopState = core.nextAfterModel(loopState, hasTools, maxToolTurns);
-    trace.push({
-      step: `model_turn_${modelTurns}`,
-      hasToolCalls: hasTools,
-      toolCallCount: toolCalls.length,
-      phaseAfter: loopState.phase,
-    });
-
-    if (loopState.phase !== 'tool_calls') {
-      break;
-    }
-
-    messages.push({
-      role: 'assistant',
-      content: assistantMsg.content ?? null,
-      tool_calls: toolCalls,
-    });
-
-    let okCount = 0;
-    let failCount = 0;
-    for (const tc of toolCalls) {
-      const fnName = tc?.function?.name ?? '';
-      let parsedArgs = {};
-      try {
-        parsedArgs =
-          typeof tc?.function?.arguments === 'string' && tc.function.arguments.trim().length > 0
-            ? JSON.parse(tc.function.arguments)
-            : {};
-      } catch {
-        parsedArgs = null;
-      }
-      const outcome = core.runTool(fnName, parsedArgs, {
-        index: bundle.index,
-        context: { history: [], memory: [] },
-      });
-      if (outcome.ok) {
-        okCount += 1;
-      } else {
-        failCount += 1;
-      }
-      trace.push({
-        step: 'tool_call',
-        name: fnName,
-        args: parsedArgs,
-        ok: outcome.ok,
-        hits: outcome.ok && Array.isArray(outcome.result) ? outcome.result.length : 0,
-      });
-      messages.push({
-        role: 'tool',
-        tool_call_id: tc.id ?? `call_${trace.length}`,
-        content: JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error }),
-      });
-    }
-
-    loopState = core.nextAfterTools(loopState, okCount, failCount);
-    loopState = core.nextAfterModel(loopState, false, maxToolTurns);
-    if (loopState.turn >= maxToolTurns - 1) {
-      messages.push({
-        role: 'user',
-        content:
-          '工具检索已完成。请立即仅输出最终单行 JSONL 舞台标注（每行一个 JSON 对象，勿再调用工具）。',
-      });
-    }
-  }
+  let finalJsonl = '';
+  let compiled = null;
+  let repaired = false;
 
   const compileOnce = (text) =>
     core.compileFromAnnotations({
@@ -417,38 +373,153 @@ export async function runDirectorFloor(rootDir, requestBody) {
       silentMissingEmotionMap: true,
     });
 
-  let finalJsonl = stripCodeFence(rawContent);
-  let compiled = compileOnce(finalJsonl);
-  let repaired = false;
+  const estimateMessagesTokens = () => {
+    let total = 0;
+    for (const msg of messages) {
+      if (typeof msg.content === 'string') {
+        total += core.estimateDeepSeekTokens(msg.content);
+      }
+    }
+    return total;
+  };
 
-  // 格式自修复硬上限：最多 1 轮
-  if (compiled.stats.accepted === 0 || compiled.script.ops.length === 0) {
-    repaired = true;
-    const hint =
-      compiled.repairHint ??
-      core.buildRepairHint(1, [
-        ...bundle.allowedAssets.backgrounds.slice(0, 2),
-        ...bundle.allowedAssets.portraits.slice(0, 1),
-      ]);
-    messages.push({ role: 'assistant', content: rawContent || '(空输出)' });
-    messages.push({
-      role: 'user',
-      content: `${hint}\n请严格只输出 JSONL，每行一个 JSON 对象，包含整数 slice、op("stage.set"|"stage.patch") 与 payload。`,
-    });
-    const repairData = await callOpenAiChat({
-      endpoint,
-      apiKey,
-      model,
-      messages,
-      tools: undefined,
-      temperature: 0.1,
-    });
-    modelTurns += 1;
-    addUsage(usage, repairData.usage);
-    const repairedText = repairData.choices[0]?.message?.content ?? '';
-    trace.push({ step: 'format_repair', attempted: true });
-    finalJsonl = stripCodeFence(repairedText);
+  try {
+    // 软上下文预算控制 + 显式工具轮次上限（full 模式保留 VFS /chat+/docs + search_prts_wiki）
+    for (let turn = 0; turn < maxAgentTurns; turn += 1) {
+      const nearBudget = estimateMessagesTokens() >= Math.floor(maxContextTokens * 0.85);
+      const isLastTurn = turn >= maxAgentTurns - 1;
+      const allowTools = availableTools.length > 0 && !isLastTurn && !nearBudget;
+      const data = await callOpenAiChat({
+        endpoint,
+        apiKey,
+        model,
+        messages,
+        tools: allowTools ? availableTools : undefined,
+        temperature,
+      });
+      modelTurns += 1;
+      addUsage(usage, data.usage);
+
+      const assistantMsg = data.choices[0]?.message ?? {};
+      const toolCalls = Array.isArray(assistantMsg.tool_calls) ? assistantMsg.tool_calls : [];
+      const hasTools = allowTools && toolCalls.length > 0;
+      rawContent = typeof assistantMsg.content === 'string' ? assistantMsg.content : '';
+
+      trace.push({
+        step: `model_turn_${modelTurns}`,
+        hasToolCalls: hasTools,
+        toolCallCount: toolCalls.length,
+        phaseAfter: hasTools ? 'tool_calls' : 'final',
+      });
+
+      if (!hasTools) {
+        break;
+      }
+
+      messages.push({
+        role: 'assistant',
+        content: assistantMsg.content ?? null,
+        tool_calls: toolCalls,
+      });
+
+      for (const tc of toolCalls) {
+        const fnName = tc?.function?.name ?? '';
+        let parsedArgs = {};
+        try {
+          parsedArgs =
+            typeof tc?.function?.arguments === 'string' && tc.function.arguments.trim().length > 0
+              ? JSON.parse(tc.function.arguments)
+              : {};
+        } catch {
+          parsedArgs = null;
+        }
+
+        let outcome;
+        if (fnName === 'search_prts_wiki') {
+          const rec =
+            parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)
+              ? parsedArgs
+              : {};
+          const res = await core.searchPrtsWiki({
+            query: typeof rec.query === 'string' ? rec.query : '',
+            assetKey: typeof rec.assetKey === 'string' ? rec.assetKey : undefined,
+            limit: typeof rec.limit === 'number' ? rec.limit : 3,
+            indexedDB: null,
+          });
+          outcome = { ok: true, result: res };
+        } else if (core.isVfsToolName(fnName)) {
+          outcome = core.runVfsTool(fnName, parsedArgs, vfs, vfsState);
+        } else {
+          outcome = core.runTool(fnName, parsedArgs, {
+            index: bundle.index,
+            context: { history: [], memory: [] },
+          });
+        }
+
+        const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
+        const capped =
+          serialized.length > 2_000 ? `${serialized.slice(0, 1_960)}... [truncated]` : serialized;
+
+        trace.push({
+          step: 'tool_call',
+          name: fnName,
+          args: parsedArgs,
+          ok: outcome.ok,
+          hits: outcome.ok && Array.isArray(outcome.result) ? outcome.result.length : 0,
+        });
+        messages.push({
+          role: 'tool',
+          tool_call_id: tc.id ?? `call_${trace.length}`,
+          content: capped,
+        });
+      }
+
+      const nextNearBudget = estimateMessagesTokens() >= Math.floor(maxContextTokens * 0.85);
+      if (turn + 1 >= maxAgentTurns - 1 || nextNearBudget) {
+        messages.push({
+          role: 'user',
+          content:
+            '工具检索已达本楼上限或上下文预算阈值。请立即仅输出最终单行 JSONL 舞台标注（每行一个 JSON 对象，勿再调用工具）。',
+        });
+      }
+    }
+
+    finalJsonl = stripCodeFence(rawContent);
     compiled = compileOnce(finalJsonl);
+
+    // 格式自修复硬上限：最多 1 轮
+    if (compiled.stats.accepted === 0 || compiled.script.ops.length === 0) {
+      repaired = true;
+      const hint =
+        compiled.repairHint ??
+        core.buildRepairHint(1, [
+          ...bundle.allowedAssets.backgrounds.slice(0, 2),
+          ...bundle.allowedAssets.portraits.slice(0, 1),
+        ]);
+      messages.push({ role: 'assistant', content: rawContent || '(空输出)' });
+      messages.push({
+        role: 'user',
+        content: `${hint}\n请严格只输出 JSONL，每行一个 JSON 对象，包含整数 slice、op("stage.set"|"stage.patch") 与 payload。`,
+      });
+      const repairData = await callOpenAiChat({
+        endpoint,
+        apiKey,
+        model,
+        messages,
+        tools: undefined,
+        temperature: 0.1,
+      });
+      modelTurns += 1;
+      addUsage(usage, repairData.usage);
+      const repairedText = repairData.choices[0]?.message?.content ?? '';
+      trace.push({ step: 'format_repair', attempted: true });
+      finalJsonl = stripCodeFence(repairedText);
+      compiled = compileOnce(finalJsonl);
+    }
+  } finally {
+    // 单楼完成后立刻释放临时 VFS 虚拟文件与会话消息数组，杜绝常驻内存膨胀
+    vfs.dispose();
+    messages.length = 0;
   }
 
   // 计算本楼播完后的压缩舞台快照（继承上一楼未改动状态），供下一楼无缝接力

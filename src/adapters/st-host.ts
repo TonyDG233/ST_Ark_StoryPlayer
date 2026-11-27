@@ -7,7 +7,13 @@
  *   绝不进入 `.mes_text` 内部（与 `ST_Ark_StatusBar` / 状态栏 / 正则 UI 100% 和平共处），并配合酒馆助手原生 `Ark播放器` 按钮。
  */
 
-import type { CompactIndexMode } from '../core/director/compact-index';
+import {
+  type CompactIndexMode,
+  clampMaxAgentTurns,
+  clampMaxContextTokens,
+  DEFAULT_MAX_AGENT_TURNS,
+  DEFAULT_MAX_CONTEXT_TOKENS,
+} from '../core/director/compact-index';
 import type { StChatMessageLite, StContext, StEventOnReturn, StToastrLite } from '../types/st-host';
 import { hashFloorText } from './director-cache';
 import type { RuntimeLogger } from './runtime-logger';
@@ -16,6 +22,88 @@ export const ST_EXTENSION_SETTINGS_KEY = 'st_ark_story_player';
 export const ST_LOCAL_SETTINGS_STORAGE_KEY = 'ark-sp:extension-settings:v1';
 export const MAX_EXTENSION_SETTINGS_BYTES = 8 * 1024;
 export const TAVERN_HELPER_MAIN_BUTTON_NAME = 'Ark播放器';
+export const API_KEY_OBFUSCATION_PREFIX = 'obf:v1:';
+
+const API_KEY_OBF_SALT = 'ark-sp:st-key-guard:v1:rhodes';
+
+function encodeUtf8Bytes(input: string): Uint8Array {
+  if (typeof TextEncoder !== 'undefined') {
+    return new TextEncoder().encode(input);
+  }
+  const out = new Uint8Array(input.length);
+  for (let i = 0; i < input.length; i += 1) {
+    out[i] = input.charCodeAt(i) & 0xff;
+  }
+  return out;
+}
+
+function decodeUtf8Bytes(bytes: Uint8Array): string {
+  if (typeof TextDecoder !== 'undefined') {
+    return new TextDecoder().decode(bytes);
+  }
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    out += String.fromCharCode(bytes[i] ?? 0);
+  }
+  return out;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i] ?? 0);
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const binary = atob(b64);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    out[i] = binary.charCodeAt(i);
+  }
+  return out;
+}
+
+function xorWithSalt(bytes: Uint8Array): Uint8Array {
+  const saltBytes = encodeUtf8Bytes(API_KEY_OBF_SALT);
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 1) {
+    const s = saltBytes[i % saltBytes.length] ?? 0x5a;
+    out[i] = (bytes[i] ?? 0) ^ s ^ ((i * 31) & 0xff);
+  }
+  return out;
+}
+
+/** 写入存储前对 API Key 做可逆混淆（带 `obf:v1:` 前缀），防止其他插件遍历 extension_settings 直接扫到明文。 */
+export function obfuscateApiKey(rawKey: string): string {
+  const trimmed = rawKey.trim();
+  if (trimmed.length === 0) return '';
+  if (trimmed.startsWith(API_KEY_OBFUSCATION_PREFIX)) {
+    return trimmed;
+  }
+  try {
+    const xored = xorWithSalt(encodeUtf8Bytes(trimmed));
+    return `${API_KEY_OBFUSCATION_PREFIX}${bytesToBase64(xored)}`;
+  } catch {
+    return trimmed;
+  }
+}
+
+/** 还原混淆后的 API Key；兼容读取历史明文密钥。 */
+export function deobfuscateApiKey(storedKey: string): string {
+  const trimmed = storedKey.trim();
+  if (trimmed.length === 0) return '';
+  if (!trimmed.startsWith(API_KEY_OBFUSCATION_PREFIX)) {
+    return trimmed;
+  }
+  try {
+    const payload = trimmed.slice(API_KEY_OBFUSCATION_PREFIX.length);
+    return decodeUtf8Bytes(xorWithSalt(base64ToBytes(payload))).trim();
+  } catch {
+    return '';
+  }
+}
 
 export type DirectorTriggerMode = 'manual' | 'auto_prefetch' | 'auto_play';
 
@@ -25,6 +113,9 @@ export interface ArkExtensionSettings {
   readonly apiKey: string;
   readonly indexMode: CompactIndexMode;
   readonly maxToolTurns: 1 | 2 | 3;
+  readonly maxAgentTurns: number;
+  readonly maxContextTokens: number;
+  readonly enablePrtsWikiSearch: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
   readonly triggerMode: DirectorTriggerMode;
@@ -36,8 +127,11 @@ export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
   apiBase: 'https://api.deepseek.com/v1',
   model: 'deepseek-chat',
   apiKey: '',
-  indexMode: 'tiered',
+  indexMode: 'full',
   maxToolTurns: 3,
+  maxAgentTurns: DEFAULT_MAX_AGENT_TURNS,
+  maxContextTokens: DEFAULT_MAX_CONTEXT_TOKENS,
+  enablePrtsWikiSearch: true,
   prtsOnlineAssets: true,
   bindUserMacro: true,
   triggerMode: 'manual',
@@ -182,10 +276,20 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     typeof obj.model === 'string' && obj.model.trim().length > 0
       ? obj.model.trim()
       : DEFAULT_ARK_EXTENSION_SETTINGS.model;
-  const apiKey = typeof obj.apiKey === 'string' ? obj.apiKey.trim() : '';
-  const indexMode: CompactIndexMode = obj.indexMode === 'full' ? 'full' : 'tiered';
+  const apiKey = typeof obj.apiKey === 'string' ? deobfuscateApiKey(obj.apiKey) : '';
+  const indexMode: CompactIndexMode = obj.indexMode === 'tiered' ? 'tiered' : 'full';
   const rawTurns = typeof obj.maxToolTurns === 'number' ? Math.trunc(obj.maxToolTurns) : 3;
   const maxToolTurns: 1 | 2 | 3 = rawTurns <= 1 ? 1 : rawTurns === 2 ? 2 : 3;
+  const maxAgentTurns = clampMaxAgentTurns(
+    typeof obj.maxAgentTurns === 'number' ? obj.maxAgentTurns : undefined,
+  );
+  const maxContextTokens = clampMaxContextTokens(
+    typeof obj.maxContextTokens === 'number' ? obj.maxContextTokens : undefined,
+  );
+  const enablePrtsWikiSearch =
+    typeof obj.enablePrtsWikiSearch === 'boolean'
+      ? obj.enablePrtsWikiSearch
+      : DEFAULT_ARK_EXTENSION_SETTINGS.enablePrtsWikiSearch;
   const prtsOnlineAssets =
     typeof obj.prtsOnlineAssets === 'boolean'
       ? obj.prtsOnlineAssets
@@ -211,6 +315,9 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     apiKey,
     indexMode,
     maxToolTurns,
+    maxAgentTurns,
+    maxContextTokens,
+    enablePrtsWikiSearch,
     prtsOnlineAssets,
     bindUserMacro,
     triggerMode,
@@ -219,12 +326,34 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
   };
 }
 
+function toPersistedSettingsPayload(settings: ArkExtensionSettings): ArkExtensionSettings {
+  return {
+    ...settings,
+    apiKey: obfuscateApiKey(settings.apiKey),
+  };
+}
+
 export function readStExtensionSettings(win?: Window | null): ArkExtensionSettings {
   const ctx = getStContext(win);
   if (ctx?.extensionSettings && typeof ctx.extensionSettings === 'object') {
     const raw = ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY];
     if (raw !== undefined) {
-      return normalizeExtensionSettings(raw);
+      const normalized = normalizeExtensionSettings(raw);
+      // 若检测到旧版明文 apiKey，静默原地迁移为 obf:v1:... 混淆存储
+      const rawObj = raw as Record<string, unknown>;
+      if (
+        typeof rawObj?.apiKey === 'string' &&
+        rawObj.apiKey.trim().length > 0 &&
+        !rawObj.apiKey.trim().startsWith(API_KEY_OBFUSCATION_PREFIX)
+      ) {
+        ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = toPersistedSettingsPayload(normalized);
+        try {
+          ctx.saveSettingsDebounced?.();
+        } catch {
+          // 忽略迁移保存异常
+        }
+      }
+      return normalized;
     }
   }
   const target = win ?? (typeof window !== 'undefined' ? window : null);
@@ -247,14 +376,15 @@ export function writeStExtensionSettings(
     ...readStExtensionSettings(win),
     ...next,
   });
-  const serialized = JSON.stringify(merged);
+  const persisted = toPersistedSettingsPayload(merged);
+  const serialized = JSON.stringify(persisted);
   if (serialized.length > MAX_EXTENSION_SETTINGS_BYTES) {
     throw new Error(`扩展设置超过 ${MAX_EXTENSION_SETTINGS_BYTES} 字节轻量红线`);
   }
 
   const ctx = getStContext(win);
   if (ctx?.extensionSettings && typeof ctx.extensionSettings === 'object') {
-    ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = { ...merged };
+    ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = { ...persisted };
     try {
       ctx.saveSettingsDebounced?.();
     } catch {

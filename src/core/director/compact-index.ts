@@ -18,7 +18,27 @@ import type {
 } from './catalog-adapter';
 import { COMPACT_EFFECTOR_PLAYBOOK } from './effector-playbook';
 import type { CustomDirectorPromptProfile } from './runtime-catalog';
-import { VFS_OPENAI_TOOLS } from './vfs-tools';
+import { PRTS_WIKI_OPENAI_TOOL, VFS_OPENAI_TOOLS } from './vfs-tools';
+
+export const DEFAULT_MAX_AGENT_TURNS = 15;
+export const MAX_ALLOWED_AGENT_TURNS = 30;
+export const DEFAULT_MAX_CONTEXT_TOKENS = 400_000;
+export const MIN_CONTEXT_TOKENS = 8_000;
+export const MAX_ALLOWED_CONTEXT_TOKENS = 1_000_000;
+
+export function clampMaxAgentTurns(raw?: number): number {
+  if (raw === undefined || !Number.isFinite(raw)) {
+    return DEFAULT_MAX_AGENT_TURNS;
+  }
+  return Math.min(MAX_ALLOWED_AGENT_TURNS, Math.max(1, Math.trunc(raw)));
+}
+
+export function clampMaxContextTokens(raw?: number): number {
+  if (raw === undefined || !Number.isFinite(raw)) {
+    return DEFAULT_MAX_CONTEXT_TOKENS;
+  }
+  return Math.min(MAX_ALLOWED_CONTEXT_TOKENS, Math.max(MIN_CONTEXT_TOKENS, Math.trunc(raw)));
+}
 
 export type CompactIndexMode = 'tiered' | 'full';
 
@@ -178,7 +198,14 @@ function formatGroupedBackgrounds(items: readonly BackgroundMeta[]): string {
   for (const region of regionNames) {
     const list = byRegion.get(region) ?? [];
     const sorted = [...list].sort((a, b) => compareAsc(a.id, b.id));
-    const entries = sorted.map((bg) => `${bg.id}(${bg.label})`);
+    const entries = sorted.map((bg) => {
+      const settingTag = bg.indoor === true ? '室内·' : bg.indoor === false ? '室外·' : '';
+      const cleanLabel =
+        settingTag.length > 0 && (bg.label.startsWith('室内') || bg.label.startsWith('室外'))
+          ? bg.label
+          : `${settingTag}${bg.label}`;
+      return `${bg.id}(${cleanLabel})`;
+    });
     lines.push(`[${region}] ${entries.join('; ')}`);
   }
   return lines.join('\n');
@@ -323,8 +350,8 @@ function buildStaticSystemRules(mode: CompactIndexMode): string {
   const emotions = CORE_EMOTION_NAMES.join('、');
   const toolPolicy =
     mode === 'tiered'
-      ? '若正文出现未收录在下方高频字典中的角色、场景背景或 BGM，请优先使用 vfs_grep（检索 /catalog/characters.tsv、/catalog/backgrounds.tsv、/catalog/bgm.tsv）或 search_characters / search_backgrounds / search_bgm 确认真实 ID；仅在上一楼快照与记事板仍不足以确认人物指代或前文地点时，才可调用 vfs_read 读取 /chat/floor_<N>.txt（单楼最多 1 次）。总工具调用 ≤ 3 轮，严禁凭空编造 ID。'
-      : '当前为全量静态索引模式：请直接从下方全量字典挑选真实 ID，一次性输出最终 JSONL，不要调用工具，严禁编造字典外的 ID。';
+      ? '常规楼层尽量在 0–3 轮内直接输出最终 JSONL 以保持流畅体验；若正文出现未收录在下方高频字典中的角色、场景背景或 BGM，请使用 vfs_grep（检索 /catalog/*.tsv）或 search_characters / search_backgrounds / search_bgm 确认真实 ID；遇复杂跨楼指代时可用 vfs_grep("/chat", ...) + 分窗 vfs_read 回查前文（可先读 /chat/schema 了解结构）；遇未标明氛围的 BGM/素材可调用 search_prts_wiki 辅助查验。严禁凭空编造字典外 ID。'
+      : '当前为全量静态索引模式（角色与全量 1,081 场景背景均已完整收录于下方字典）：常规楼层请尽量 0–3 轮内直接输出最终 JSONL，不要重复搜索本地资产；仅在遇复杂跨楼指代/伏笔时用 vfs_grep("/chat", ...) + 分窗 vfs_read 查阅前文（可先读 /chat/schema），或对未打标 BGM 调用 search_prts_wiki 查验活动与氛围。严禁凭空编造字典外 ID。';
 
   return [
     '你是《明日方舟》视觉小说旁路舞台导演。你的任务是将输入的单楼层剧情正文拆分为节奏自然的演出节拍，并只输出严格 JSONL（每行一个 JSON 对象，不包裹 markdown 代码块、不输出任何解释文字）。',
@@ -429,9 +456,8 @@ export function buildDirectorFloorPrompt(options: {
   };
 }
 
-/** OpenAI Chat Completions 兼容工具定义（Agent 原生类文件检索 VFS + 兼容语义检索）。 */
-export const DIRECTOR_OPENAI_TOOLS: readonly OpenAiToolDefinition[] = [
-  ...VFS_OPENAI_TOOLS,
+/** 兼容语义检索工具（仅 tiered 模式注入；full 模式已内置全量静态字典无需重复检索）。 */
+const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
   {
     type: 'function',
     function: {
@@ -485,3 +511,25 @@ export const DIRECTOR_OPENAI_TOOLS: readonly OpenAiToolDefinition[] = [
     },
   },
 ];
+
+/** 按索引模式与开关动态组装工具列表：`full` 保留 VFS（/chat & /docs）+ PRTS Wiki；`tiered` 额外包含本地目录检索。 */
+export function getDirectorToolsForMode(
+  mode: CompactIndexMode,
+  options?: { readonly enablePrtsWikiSearch?: boolean },
+): readonly OpenAiToolDefinition[] {
+  const withWiki = options?.enablePrtsWikiSearch !== false;
+  const base: OpenAiToolDefinition[] = [...VFS_OPENAI_TOOLS];
+  if (withWiki) {
+    base.push(PRTS_WIKI_OPENAI_TOOL);
+  }
+  if (mode === 'tiered') {
+    base.push(...LEGACY_CATALOG_SEARCH_TOOLS);
+  }
+  return base;
+}
+
+/** 默认全量工具定义（`tiered` + PRTS Wiki，保持向后导出兼容）。 */
+export const DIRECTOR_OPENAI_TOOLS: readonly OpenAiToolDefinition[] = getDirectorToolsForMode(
+  'tiered',
+  { enablePrtsWikiSearch: true },
+);

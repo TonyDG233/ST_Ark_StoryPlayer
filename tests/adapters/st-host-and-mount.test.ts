@@ -4,6 +4,11 @@ import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadRuntimeDirectorCatalogs } from '../../src/adapters/browser-director';
 import {
+  buildArkChatBundle,
+  createIndexedDbChatArchiveBackend,
+  isValidArkChatBundle,
+} from '../../src/adapters/chat-archive-persistence';
+import {
   buildFloorCacheKey,
   createFloorDirectorCache,
   hashFloorText,
@@ -15,9 +20,12 @@ import {
   sanitizeLogString,
 } from '../../src/adapters/runtime-logger';
 import {
+  API_KEY_OBFUSCATION_PREFIX,
   attachStLatestFloorButton,
   DEFAULT_ARK_EXTENSION_SETTINGS,
+  deobfuscateApiKey,
   MAX_EXTENSION_SETTINGS_BYTES,
+  obfuscateApiKey,
   readRawStChatId,
   readStChatFloors,
   readStChatIdentity,
@@ -168,7 +176,11 @@ describe('st-host 只读适配、最新楼层高隔离底栏入口与真实事�
       {
         apiBase: 'http://127.0.0.1:8787/v1',
         model: 'deepseek-chat',
+        apiKey: 'sk-test-secret-key-9999',
         indexMode: 'full',
+        maxAgentTurns: 18,
+        maxContextTokens: 256000,
+        enablePrtsWikiSearch: true,
         prtsOnlineAssets: false,
         triggerMode: 'auto_prefetch',
         showBootToast: false,
@@ -177,13 +189,96 @@ describe('st-host 只读适配、最新楼层高隔离底栏入口与真实事�
     );
 
     expect(saved.indexMode).toBe('full');
+    expect(saved.maxAgentTurns).toBe(18);
+    expect(saved.maxContextTokens).toBe(256000);
+    expect(saved.apiKey).toBe('sk-test-secret-key-9999');
     expect(saved.triggerMode).toBe('auto_prefetch');
     expect(saved.showBootToast).toBe(false);
     expect(saveSpy).toHaveBeenCalledTimes(1);
+    const persistedRaw = extensionSettings[ST_EXTENSION_SETTINGS_KEY] as Record<string, unknown>;
+    expect(typeof persistedRaw.apiKey).toBe('string');
+    expect(String(persistedRaw.apiKey).startsWith(API_KEY_OBFUSCATION_PREFIX)).toBe(true);
+    expect(String(persistedRaw.apiKey)).not.toContain('sk-test-secret-key-9999');
+    expect(deobfuscateApiKey(obfuscateApiKey('sk-abc123'))).toBe('sk-abc123');
+    expect(readStExtensionSettings(window).apiKey).toBe('sk-test-secret-key-9999');
+
+    // 旧版明文 apiKey 自动迁移为 obf:v1:
+    extensionSettings[ST_EXTENSION_SETTINGS_KEY] = {
+      ...persistedRaw,
+      apiKey: 'sk-legacy-plaintext-key',
+    };
+    const migrated = readStExtensionSettings(window);
+    expect(migrated.apiKey).toBe('sk-legacy-plaintext-key');
+    expect(
+      String(
+        (extensionSettings[ST_EXTENSION_SETTINGS_KEY] as Record<string, unknown>).apiKey,
+      ).startsWith(API_KEY_OBFUSCATION_PREFIX),
+    ).toBe(true);
     expect(JSON.stringify(extensionSettings[ST_EXTENSION_SETTINGS_KEY]).length).toBeLessThan(
       MAX_EXTENSION_SETTINGS_BYTES,
     );
     expect(readStHostNames(window)).toEqual({ userName: '陈博士', charName: '凯尔希' });
+  });
+
+  it('聊天演出存档契约（ChatArchiveStorageBackend）：导出/校验/导入跨楼层 ArkChatBundle 闭环', async () => {
+    const cache = createFloorDirectorCache({ indexedDB: null });
+    const archive = createIndexedDbChatArchiveBackend(cache);
+    expect(archive.kind).toBe('indexeddb');
+    const bundle = buildArkChatBundle({
+      chatIdentity: 'st:0:archive-test',
+      characterName: '凯尔希',
+      userName: '博士',
+      indexMode: 'full',
+      messages: [
+        {
+          chatIdentity: 'st:0:archive-test',
+          mesId: 0,
+          swipeId: 0,
+          isUser: true,
+          isSystem: false,
+          speakerName: '博士',
+          text: '测试开场',
+          contentHash: 'h0',
+        },
+        {
+          chatIdentity: 'st:0:archive-test',
+          mesId: 1,
+          swipeId: 0,
+          isUser: false,
+          isSystem: false,
+          speakerName: '凯尔希',
+          text: '存档验证',
+          contentHash: 'h1',
+        },
+      ],
+      renderedFloors: [
+        normalizeFloorCacheEntry({
+          key: 'k1',
+          chatIdentity: 'st:0:archive-test',
+          mesId: 1,
+          swipeId: 0,
+          contentHash: 'h1',
+          mode: 'full',
+          jsonl: '{"slice":1,"op":"stage.set","payload":{"text":"存档验证"}}',
+          nextStageSnapshot: { backgroundId: 'bg_rhodesroom', bgmKey: null, actors: [] },
+          directorScratchpad: '【场景】罗德岛测试',
+          warnings: [],
+          infos: [],
+          updatedAt: '2026-11-27T00:00:00Z',
+        }),
+      ],
+    });
+    expect(isValidArkChatBundle(bundle)).toBe(true);
+    await archive.saveBundle(bundle);
+    const loaded = await archive.loadBundle('st:0:archive-test');
+    expect(loaded?.renderedFloors).toHaveLength(1);
+    expect(loaded?.renderedFloors[0]?.jsonl).toContain('存档验证');
+    expect(loaded?.agentContext.latestScratchpad).toBe('【场景】罗德岛测试');
+    const exportedJson = archive.exportBundleJson(bundle);
+    const imported = await archive.importBundleJson(exportedJson);
+    expect(imported.meta.chatIdentity).toBe('st:0:archive-test');
+    expect(await archive.deleteBundle('st:0:archive-test')).toBe(1);
+    expect(await archive.loadBundle('st:0:archive-test')).toBeNull();
   });
 
   it('仅在最新 AI 楼层的 .mes_text 外部挂载高隔离底栏，清空 .mes_text（模拟 ST_Ark_StatusBar 开局 UI）不会破坏按钮', () => {

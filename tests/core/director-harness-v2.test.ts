@@ -1,11 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  clearPrtsWikiMemoryCache,
+  derivePrtsSearchHints,
+  searchPrtsWiki,
+} from '../../src/adapters/prts-wiki-search';
 import { compileFromAnnotations } from '../../src/core/compile/from-annotations';
 import { pretagFloorMessage } from '../../src/core/director/block-pretagger';
 import { buildDirectorCatalogBundle } from '../../src/core/director/catalog-adapter';
 import {
   buildCompactDirectorIndex,
   buildDirectorFloorPrompt,
+  clampMaxAgentTurns,
+  clampMaxContextTokens,
+  DEFAULT_MAX_AGENT_TURNS,
+  DEFAULT_MAX_CONTEXT_TOKENS,
   DIRECTOR_OPENAI_TOOLS,
+  getDirectorToolsForMode,
 } from '../../src/core/director/compact-index';
 import {
   COMPACT_EFFECTOR_PLAYBOOK,
@@ -232,19 +242,27 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(bgHits[0]?.id).toBe('bg_vic_street_n');
     expect(bgHits[0]?.label).toBe('维多利亚雾雨夜街');
 
-    // VFS 工具检索 + 聊天楼层硬限 1 次
+    // VFS 工具检索：无单楼 1 次僵硬限制，支持 /chat/schema、按上下文行正则 grep、分窗翻页与 dispose 释放
+    const longFloorLines = Array.from({ length: 65 }, (_, i) => `第${i + 1}行：舰桥常规监测日志。`);
+    longFloorLines[48] = '第49行：凯尔希提到「维多利亚三号观测站」出现异常源石脉冲。';
     const vfs = buildDirectorVfs({
       bundle,
       currentMesId: 5,
       recentFloors: [
         { mesId: 3, isUser: true, speaker: '博士', text: '我们刚才在哪？' },
-        { mesId: 4, isUser: false, speaker: '凯尔希', text: '罗德岛三号医疗舱。' },
+        { mesId: 4, isUser: false, speaker: '凯尔希', text: longFloorLines.join('\n') },
       ],
     });
     const state = createVfsToolExecutionState();
 
     const lsRoot = runVfsTool('vfs_ls', { path: '/' }, vfs, state);
     expect(lsRoot.ok).toBe(true);
+
+    const readSchema = runVfsTool('vfs_read', { path: '/chat/schema' }, vfs, state);
+    expect(readSchema.ok).toBe(true);
+    if (readSchema.ok) {
+      expect(JSON.stringify(readSchema.result)).toContain('vfs_grep');
+    }
 
     const grepBg = runVfsTool(
       'vfs_grep',
@@ -257,6 +275,18 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       expect(JSON.stringify(grepBg.result)).toContain('bg_vic_street_n');
     }
 
+    // 跨楼正则 + 上下文行检索
+    const grepChat = runVfsTool(
+      'vfs_grep',
+      { path: '/chat', pattern: '观测站|异常源石', regex: true, contextLines: 1 },
+      vfs,
+      state,
+    );
+    expect(grepChat.ok).toBe(true);
+    if (grepChat.ok) {
+      expect(JSON.stringify(grepChat.result)).toContain('维多利亚三号观测站');
+    }
+
     const readDocs = runVfsTool(
       'vfs_read',
       { path: '/docs/effectors.md', lineCount: 10 },
@@ -266,19 +296,110 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(readDocs.ok).toBe(true);
     expect(FULL_EFFECTOR_PLAYBOOK_MD).toContain('/docs/effectors.md');
 
-    const readFloor1 = runVfsTool('vfs_read', { path: '/chat/floor_4.txt' }, vfs, state);
+    // 分窗读取长楼层（单次限 40 行，支持多次翻页读取而不报 1 次上限错误）
+    const readFloor1 = runVfsTool(
+      'vfs_read',
+      { path: '/chat/floor_4.txt', startLine: 1, lineCount: 40 },
+      vfs,
+      state,
+    );
     expect(readFloor1.ok).toBe(true);
-    // 第二次读聊天楼层必须被硬限拦截！
-    const readFloor2 = runVfsTool('vfs_read', { path: '/chat/floor_3.txt' }, vfs, state);
-    expect(readFloor2.ok).toBe(false);
+    if (readFloor1.ok) {
+      const payload = readFloor1.result as { hasMore?: boolean; nextStartLine?: number };
+      expect(payload.hasMore).toBe(true);
+      expect(payload.nextStartLine).toBe(41);
+    }
+    const readFloor2 = runVfsTool(
+      'vfs_read',
+      { path: '/chat/floor_4.txt', startLine: 41, lineCount: 40 },
+      vfs,
+      state,
+    );
+    expect(readFloor2.ok).toBe(true);
+    if (readFloor2.ok) {
+      expect(JSON.stringify(readFloor2.result)).toContain('维多利亚三号观测站');
+    }
 
-    // 确认统一工具清单包含 VFS 三件套
-    const toolNames = DIRECTOR_OPENAI_TOOLS.map((t) => t.function.name);
-    expect(toolNames).toContain('vfs_ls');
-    expect(toolNames).toContain('vfs_read');
-    expect(toolNames).toContain('vfs_grep');
+    // 执行完毕 dispose() 立即释放虚拟文件内容
+    vfs.dispose();
+    const afterDispose = runVfsTool('vfs_read', { path: '/chat/floor_4.txt' }, vfs, state);
+    expect(afterDispose.ok).toBe(false);
+
+    // full 模式保留 VFS + search_prts_wiki（4 个工具），tiered 模式含全套 7 个工具
+    const fullTools = getDirectorToolsForMode('full', { enablePrtsWikiSearch: true }).map(
+      (t) => t.function.name,
+    );
+    expect(fullTools).toEqual(['vfs_ls', 'vfs_read', 'vfs_grep', 'search_prts_wiki']);
+    const tieredTools = getDirectorToolsForMode('tiered', { enablePrtsWikiSearch: true }).map(
+      (t) => t.function.name,
+    );
+    expect(tieredTools).toHaveLength(7);
+    expect(DIRECTOR_OPENAI_TOOLS).toHaveLength(7);
+
+    // 预算钳位校验
+    expect(DEFAULT_MAX_AGENT_TURNS).toBe(15);
+    expect(DEFAULT_MAX_CONTEXT_TOKENS).toBe(400_000);
+    expect(clampMaxAgentTurns(99)).toBe(30);
+    expect(clampMaxContextTokens(500)).toBe(8_000);
 
     // 确认空 bundle 仍可安全构图
     expect(buildDirectorCatalogBundle).toBeTypeOf('function');
+  });
+
+  it('searchPrtsWiki 智能拆键、持久化缓存命中（0ms 二次复用）且超时/断网优雅降级', async () => {
+    clearPrtsWikiMemoryCache();
+    expect(derivePrtsSearchHints('m_bat_act17side_01')).toContain('act17side');
+
+    const mockFetch = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          query: {
+            search: [
+              {
+                title: '愚人号/音乐',
+                snippet: '包含 <span class="searchmatch">act17side</span> 战斗曲目说明。',
+              },
+            ],
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+
+    const first = await searchPrtsWiki({
+      query: '愚人号 战斗音乐',
+      assetKey: 'm_bat_act17side_01',
+      fetchImpl: mockFetch as unknown as typeof fetch,
+      indexedDB: null,
+    });
+    expect(first.unavailable).not.toBe(true);
+    expect(first.cached).toBe(false);
+    expect(first.hits[0]?.title).toBe('愚人号/音乐');
+    expect(first.hits[0]?.snippet).not.toContain('<span');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    // 第二次查询直接走缓存，不重复请求网络
+    const second = await searchPrtsWiki({
+      query: '愚人号 战斗音乐',
+      assetKey: 'm_bat_act17side_01',
+      fetchImpl: mockFetch as unknown as typeof fetch,
+      indexedDB: null,
+    });
+    expect(second.unavailable).not.toBe(true);
+    expect(second.cached).toBe(true);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    // 断网异常不抛出，优雅返回降级结果
+    clearPrtsWikiMemoryCache();
+    const failFetch = vi.fn(async () => {
+      throw new Error('network down');
+    });
+    const degraded = await searchPrtsWiki({
+      query: '不存在的测试词条',
+      fetchImpl: failFetch as unknown as typeof fetch,
+      indexedDB: null,
+    });
+    expect(degraded.unavailable).toBe(true);
+    expect(degraded.hits).toEqual([]);
   });
 });

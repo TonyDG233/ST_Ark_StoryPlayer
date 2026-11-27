@@ -51,6 +51,9 @@ export interface SkinExtensionSettings {
   readonly apiKey: string;
   readonly indexMode: 'tiered' | 'full';
   readonly maxToolTurns: 1 | 2 | 3;
+  readonly maxAgentTurns?: number;
+  readonly maxContextTokens?: number;
+  readonly enablePrtsWikiSearch?: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
   readonly triggerMode?: 'manual' | 'auto_prefetch' | 'auto_play';
@@ -1058,11 +1061,20 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     const modeRow = makeChoiceRow<'tiered' | 'full'>(
       '索引模式',
       [
+        { value: 'full', label: '全量缓存 (full·默认)' },
         { value: 'tiered', label: '分级+工具 (tiered)' },
-        { value: 'full', label: '全量缓存 (full)' },
       ],
-      () => currentExtSettings?.indexMode ?? 'tiered',
+      () => currentExtSettings?.indexMode ?? 'full',
       (indexMode) => emitExtSettings({ indexMode }),
+    );
+    const prtsWikiRow = makeChoiceRow<'on' | 'off'>(
+      'PRTS Wiki 未标素材检索',
+      [
+        { value: 'on', label: '开启' },
+        { value: 'off', label: '关闭' },
+      ],
+      () => (currentExtSettings?.enablePrtsWikiSearch !== false ? 'on' : 'off'),
+      (val) => emitExtSettings({ enablePrtsWikiSearch: val === 'on' }),
     );
     const prtsRow = makeChoiceRow<'on' | 'off'>(
       'PRTS 线上资产',
@@ -1101,7 +1113,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       (val) => emitExtSettings({ debugLogs: val === 'on' }),
     );
 
-    for (const item of [triggerRow, modeRow, prtsRow, macroRow, toastRow, debugRow]) {
+    for (const item of [triggerRow, modeRow, prtsWikiRow, prtsRow, macroRow, toastRow, debugRow]) {
       extSection.appendChild(item.row);
       extSyncers.push(item.sync);
     }
@@ -1157,12 +1169,38 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       (model) => emitExtSettings({ model: model || 'deepseek-chat' }),
     );
     makeTextField(
-      'API Key（仅存轻量配置/内存）',
+      'API Key（写入全局设置时自动混淆存储）',
       'apiKey',
       'password',
       'sk-...（本地代理可留空）',
       () => currentExtSettings?.apiKey ?? '',
       (apiKey) => emitExtSettings({ apiKey }),
+    );
+    makeTextField(
+      '最大 Agent 调用轮次（1–30，默认 15）',
+      'maxAgentTurns',
+      'text',
+      '15',
+      () => String(currentExtSettings?.maxAgentTurns ?? 15),
+      (raw) => {
+        const parsed = Number.parseInt(raw, 10);
+        if (Number.isFinite(parsed)) {
+          emitExtSettings({ maxAgentTurns: Math.min(30, Math.max(1, parsed)) });
+        }
+      },
+    );
+    makeTextField(
+      '上下文预算上限 Tokens（默认 400000，需不超模型服务端上限）',
+      'maxContextTokens',
+      'text',
+      '400000',
+      () => String(currentExtSettings?.maxContextTokens ?? 400000),
+      (raw) => {
+        const parsed = Number.parseInt(raw, 10);
+        if (Number.isFinite(parsed)) {
+          emitExtSettings({ maxContextTokens: Math.min(1000000, Math.max(8000, parsed)) });
+        }
+      },
     );
 
     if (options.onClearDirectorCache !== undefined) {

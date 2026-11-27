@@ -13,16 +13,13 @@ import {
   type CompactDirectorIndex,
   type CompactIndexMode,
   type CompressedStageSnapshot,
-  DIRECTOR_OPENAI_TOOLS,
+  clampMaxAgentTurns,
+  clampMaxContextTokens,
+  estimateDeepSeekTokens,
   extractCompressedStageSnapshot,
+  getDirectorToolsForMode,
   type RecentAssetsContext,
 } from '../core/director/compact-index';
-import {
-  clampMaxToolTurns,
-  INITIAL_DIRECTOR_STATE,
-  nextAfterModel,
-  nextAfterTools,
-} from '../core/director/loop';
 import { buildRepairHint } from '../core/director/prompt';
 import {
   type ExpandedRuntimeCatalogs,
@@ -40,6 +37,7 @@ import {
 } from '../core/director/vfs-tools';
 import type { StageOp, StageScript } from '../core/ir/schema';
 import { stageAt } from '../core/stage/stage-at';
+import { searchPrtsWiki } from './prts-wiki-search';
 import type { ArkExtensionSettings } from './st-host';
 
 export interface EmbeddedRuntimeAssets {
@@ -356,7 +354,11 @@ export async function runBrowserDirectorFloor(options: {
   }
 
   const mode = settings.indexMode;
-  const maxToolTurns = clampMaxToolTurns(settings.maxToolTurns);
+  const maxAgentTurns = clampMaxAgentTurns(settings.maxAgentTurns);
+  const maxContextTokens = clampMaxContextTokens(settings.maxContextTokens);
+  const activeTools = getDirectorToolsForMode(mode, {
+    enablePrtsWikiSearch: settings.enablePrtsWikiSearch,
+  });
   const compactIndex = catalogs.compactIndexes[mode];
   const floorPrompt = buildDirectorFloorPrompt({
     compactIndex,
@@ -371,6 +373,7 @@ export async function runBrowserDirectorFloor(options: {
     bundle: catalogs.bundle,
     ...(options.recentFloors === undefined ? {} : { recentFloors: options.recentFloors }),
     ...(options.currentMesId === undefined ? {} : { currentMesId: options.currentMesId }),
+    includeCatalogTsv: mode === 'tiered',
   });
   const vfsState = createVfsToolExecutionState();
 
@@ -383,6 +386,7 @@ export async function runBrowserDirectorFloor(options: {
   let completionTokens = 0;
   let totalTokens = 0;
   let cacheHitTokens = 0;
+  let approxContextTokens = floorPrompt.estimatedSystemTokens + floorPrompt.estimatedUserTokens;
 
   async function callChat(withTools: boolean, temperature = 0.2): Promise<OpenAiChatResponse> {
     const resp = await fetchImpl(endpoint, {
@@ -397,7 +401,7 @@ export async function runBrowserDirectorFloor(options: {
         model: settings.model,
         messages,
         temperature,
-        ...(withTools ? { tools: DIRECTOR_OPENAI_TOOLS, tool_choice: 'auto' } : {}),
+        ...(withTools && activeTools.length > 0 ? { tools: activeTools, tool_choice: 'auto' } : {}),
       }),
     });
     const text = await resp.text();
@@ -426,122 +430,149 @@ export async function runBrowserDirectorFloor(options: {
     return parsed;
   }
 
-  let loopState = nextAfterModel(INITIAL_DIRECTOR_STATE, false, maxToolTurns);
   let rawContent = '';
   let modelTurns = 0;
 
-  while (loopState.phase !== 'final') {
-    const allowTools = mode === 'tiered' && loopState.turn < maxToolTurns - 1;
-    const data = await callChat(allowTools);
-    modelTurns += 1;
+  try {
+    while (modelTurns < maxAgentTurns) {
+      const nearBudget = approxContextTokens >= Math.floor(maxContextTokens * 0.85);
+      const allowTools = activeTools.length > 0 && modelTurns < maxAgentTurns - 1 && !nearBudget;
+      const data = await callChat(allowTools);
+      modelTurns += 1;
 
-    const msg = data.choices?.[0]?.message ?? {};
-    const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
-    const hasTools = allowTools && toolCalls.length > 0;
-    rawContent = typeof msg.content === 'string' ? msg.content : '';
+      const msg = data.choices?.[0]?.message ?? {};
+      const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
+      const hasTools = allowTools && toolCalls.length > 0;
+      rawContent = typeof msg.content === 'string' ? msg.content : '';
+      approxContextTokens += estimateDeepSeekTokens(rawContent);
 
-    loopState = nextAfterModel(loopState, hasTools, maxToolTurns);
-    if (loopState.phase !== 'tool_calls') {
-      break;
-    }
-
-    messages.push({
-      role: 'assistant',
-      content: msg.content ?? null,
-      tool_calls: toolCalls,
-    });
-
-    let okCount = 0;
-    let failCount = 0;
-    for (let i = 0; i < toolCalls.length; i += 1) {
-      const tc = toolCalls[i];
-      const fnName = tc?.function?.name ?? '';
-      let parsedArgs: unknown = {};
-      try {
-        const rawArgs = tc?.function?.arguments ?? '';
-        parsedArgs = rawArgs.trim().length > 0 ? JSON.parse(rawArgs) : {};
-      } catch {
-        parsedArgs = null;
+      if (!hasTools) {
+        break;
       }
-      const outcome = isVfsToolName(fnName)
-        ? runVfsTool(fnName, parsedArgs, vfs, vfsState)
-        : runTool(fnName as Parameters<typeof runTool>[0], parsedArgs, {
+
+      messages.push({
+        role: 'assistant',
+        content: msg.content ?? null,
+        tool_calls: toolCalls,
+      });
+
+      for (let i = 0; i < toolCalls.length; i += 1) {
+        const tc = toolCalls[i];
+        const fnName = tc?.function?.name ?? '';
+        let parsedArgs: unknown = {};
+        try {
+          const rawArgs = tc?.function?.arguments ?? '';
+          parsedArgs = rawArgs.trim().length > 0 ? JSON.parse(rawArgs) : {};
+        } catch {
+          parsedArgs = null;
+        }
+
+        let outcome: { ok: true; result: unknown } | { ok: false; error: string };
+        if (fnName === 'search_prts_wiki') {
+          if (!settings.enablePrtsWikiSearch) {
+            outcome = { ok: false, error: '用户已关闭 PRTS Wiki 联网检索' };
+          } else {
+            const argObj =
+              parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)
+                ? (parsedArgs as Record<string, unknown>)
+                : {};
+            const wikiRes = await searchPrtsWiki({
+              query: typeof argObj.query === 'string' ? argObj.query : '',
+              ...(typeof argObj.assetKey === 'string' ? { assetKey: argObj.assetKey } : {}),
+              ...(typeof argObj.limit === 'number' ? { limit: argObj.limit } : {}),
+              fetchImpl,
+            });
+            outcome = { ok: true, result: wikiRes };
+          }
+        } else if (isVfsToolName(fnName)) {
+          outcome = runVfsTool(fnName, parsedArgs, vfs, vfsState);
+        } else {
+          outcome = runTool(fnName as Parameters<typeof runTool>[0], parsedArgs, {
             index: catalogs.bundle.index,
             context: { history: [], memory: [] },
           });
-      if (outcome.ok) okCount += 1;
-      else failCount += 1;
-      messages.push({
-        role: 'tool',
-        tool_call_id: tc?.id ?? `call_${modelTurns}_${i}`,
-        content: JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error }),
-      });
+        }
+
+        const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
+        approxContextTokens += estimateDeepSeekTokens(serialized);
+        messages.push({
+          role: 'tool',
+          tool_call_id: tc?.id ?? `call_${modelTurns}_${i}`,
+          content: serialized,
+        });
+      }
+
+      if (
+        modelTurns >= maxAgentTurns - 1 ||
+        approxContextTokens >= Math.floor(maxContextTokens * 0.85)
+      ) {
+        messages.push({
+          role: 'user',
+          content:
+            '已接近本轮 Agent 轮次或上下文预算上限，请立即收口并仅输出最终单行 JSONL 舞台标注（勿再调用工具）。',
+        });
+      }
     }
 
-    loopState = nextAfterTools(loopState, okCount, failCount);
-    loopState = nextAfterModel(loopState, false, maxToolTurns);
-    if (loopState.turn >= maxToolTurns - 1) {
-      messages.push({
-        role: 'user',
-        content: '工具检索已完成，请立即输出最终单行 JSONL 舞台标注（勿再调用工具）。',
-      });
-    }
-  }
-
-  let finalJsonl = stripCodeFence(rawContent);
-  let compiled = compileFromAnnotations({
-    jsonl: finalJsonl,
-    allowedAssets: catalogs.bundle.allowedAssets,
-    emotionMap: catalogs.bundle.emotionMap,
-    resolvePortrait: catalogs.bundle.resolvePortraitRef,
-    silentMissingEmotionMap: true,
-  });
-  let repaired = false;
-
-  if (compiled.stats.accepted === 0 || compiled.script.ops.length === 0) {
-    repaired = true;
-    const hint =
-      compiled.repairHint ??
-      buildRepairHint(1, [
-        ...catalogs.bundle.allowedAssets.backgrounds.slice(0, 2),
-        ...catalogs.bundle.allowedAssets.portraits.slice(0, 1),
-      ]);
-    messages.push({ role: 'assistant', content: rawContent || '(空输出)' });
-    messages.push({
-      role: 'user',
-      content: `${hint}\n请严格只输出单行 JSONL，每行包含整数 slice、op 与 payload。`,
-    });
-    const repairData = await callChat(false, 0.1);
-    modelTurns += 1;
-    finalJsonl = stripCodeFence(repairData.choices?.[0]?.message?.content ?? '');
-    compiled = compileFromAnnotations({
+    let finalJsonl = stripCodeFence(rawContent);
+    let compiled = compileFromAnnotations({
       jsonl: finalJsonl,
       allowedAssets: catalogs.bundle.allowedAssets,
       emotionMap: catalogs.bundle.emotionMap,
       resolvePortrait: catalogs.bundle.resolvePortraitRef,
       silentMissingEmotionMap: true,
     });
+    let repaired = false;
+
+    if (compiled.stats.accepted === 0 || compiled.script.ops.length === 0) {
+      repaired = true;
+      const hint =
+        compiled.repairHint ??
+        buildRepairHint(1, [
+          ...catalogs.bundle.allowedAssets.backgrounds.slice(0, 2),
+          ...catalogs.bundle.allowedAssets.portraits.slice(0, 1),
+        ]);
+      messages.push({ role: 'assistant', content: rawContent || '(空输出)' });
+      messages.push({
+        role: 'user',
+        content: `${hint}\n请严格只输出单行 JSONL，每行包含整数 slice、op 与 payload。`,
+      });
+      const repairData = await callChat(false, 0.1);
+      modelTurns += 1;
+      finalJsonl = stripCodeFence(repairData.choices?.[0]?.message?.content ?? '');
+      compiled = compileFromAnnotations({
+        jsonl: finalJsonl,
+        allowedAssets: catalogs.bundle.allowedAssets,
+        emotionMap: catalogs.bundle.emotionMap,
+        resolvePortrait: catalogs.bundle.resolvePortraitRef,
+        silentMissingEmotionMap: true,
+      });
+    }
+
+    const seedOps = buildSeedOpsFromSnapshot(options.previousStage);
+    const combinedOps: StageOp[] = [...seedOps, ...compiled.script.ops];
+    const endState = stageAt(combinedOps, combinedOps.length - 1);
+    const nextStageSnapshot = extractCompressedStageSnapshot(endState, catalogs.bundle);
+
+    return {
+      mode,
+      model: settings.model,
+      modelTurns,
+      repaired,
+      jsonl: finalJsonl,
+      script: compiled.script,
+      seedOps,
+      playableScript: { irVersion: 1, source: 'annotations', ops: combinedOps },
+      nextStageSnapshot,
+      scratchpadNote: compiled.scratchpadNote,
+      warnings: compiled.warnings,
+      infos: compiled.infos,
+      usage: { promptTokens, completionTokens, totalTokens, cacheHitTokens },
+      latencyMs: Date.now() - startedAt,
+    };
+  } finally {
+    // 导演流程结束（含异常/取消）立刻释放临时聊天 VFS 与大字符串引用，防止酒馆内存累积
+    vfs.dispose();
+    messages.length = 0;
   }
-
-  const seedOps = buildSeedOpsFromSnapshot(options.previousStage);
-  const combinedOps: StageOp[] = [...seedOps, ...compiled.script.ops];
-  const endState = stageAt(combinedOps, combinedOps.length - 1);
-  const nextStageSnapshot = extractCompressedStageSnapshot(endState, catalogs.bundle);
-
-  return {
-    mode,
-    model: settings.model,
-    modelTurns,
-    repaired,
-    jsonl: finalJsonl,
-    script: compiled.script,
-    seedOps,
-    playableScript: { irVersion: 1, source: 'annotations', ops: combinedOps },
-    nextStageSnapshot,
-    scratchpadNote: compiled.scratchpadNote,
-    warnings: compiled.warnings,
-    infos: compiled.infos,
-    usage: { promptTokens, completionTokens, totalTokens, cacheHitTokens },
-    latencyMs: Date.now() - startedAt,
-  };
 }

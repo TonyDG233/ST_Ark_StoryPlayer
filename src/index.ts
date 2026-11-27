@@ -18,6 +18,15 @@ export {
   createCatalogAssetResolver,
 } from './adapters/catalog-asset-resolver';
 export {
+  ARK_CHAT_BUNDLE_SCHEMA_VERSION,
+  type ArkChatBundle,
+  buildArkChatBundle,
+  type ChatArchiveStorageBackend,
+  createIndexedDbChatArchiveBackend,
+  isValidArkChatBundle,
+  type TavernFileArchiveAdapterHooks,
+} from './adapters/chat-archive-persistence';
+export {
   buildFloorCacheKey,
   createFloorDirectorCache,
   DEFAULT_MAX_CACHE_BYTES,
@@ -31,6 +40,15 @@ export {
   type UsedAssetsSummary,
 } from './adapters/director-cache';
 export {
+  clearPrtsWikiMemoryCache,
+  derivePrtsSearchHints,
+  type PrtsWikiCacheEntry,
+  type PrtsWikiHit,
+  type PrtsWikiSearchOptions,
+  type PrtsWikiSearchResult,
+  searchPrtsWiki,
+} from './adapters/prts-wiki-search';
+export {
   createRuntimeLogger,
   formatRuntimeLogLine,
   type RuntimeLogEntry,
@@ -42,10 +60,12 @@ export {
   sanitizeLogString,
 } from './adapters/runtime-logger';
 export {
+  API_KEY_OBFUSCATION_PREFIX,
   type ArkExtensionSettings,
   attachStLatestFloorButton,
   DEFAULT_ARK_EXTENSION_SETTINGS,
   type DirectorTriggerMode,
+  deobfuscateApiKey,
   type FloorMessageSnapshot,
   findLatestAiFloorId,
   getStContext,
@@ -53,6 +73,7 @@ export {
   type LatestFloorButtonVisualState,
   MAX_EXTENSION_SETTINGS_BYTES,
   normalizeExtensionSettings,
+  obfuscateApiKey,
   readRawStChatId,
   readStChatFloors,
   readStChatIdentity,
@@ -138,11 +159,19 @@ export {
   type CompactIndexStats,
   type CompressedStageActor,
   type CompressedStageSnapshot,
+  clampMaxAgentTurns,
+  clampMaxContextTokens,
+  DEFAULT_MAX_AGENT_TURNS,
+  DEFAULT_MAX_CONTEXT_TOKENS,
   DIRECTOR_OPENAI_TOOLS,
   type DirectorFloorPrompt,
   estimateDeepSeekTokens,
   extractCompressedStageSnapshot,
   formatCompressedStageSnapshot,
+  getDirectorToolsForMode,
+  MAX_ALLOWED_AGENT_TURNS,
+  MAX_ALLOWED_CONTEXT_TOKENS,
+  MIN_CONTEXT_TOKENS,
   type RecentAssetsContext,
 } from './core/director/compact-index';
 export {
@@ -173,6 +202,7 @@ export {
   createVfsToolExecutionState,
   type DirectorVfs,
   isVfsToolName,
+  PRTS_WIKI_OPENAI_TOOL,
   runVfsTool,
   VFS_OPENAI_TOOLS,
   type VfsChatFloorInput,

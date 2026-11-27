@@ -256,9 +256,11 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
       await page.waitForFunction(() => window.__ARK_LOCAL_HOST__ !== undefined);
       await page.evaluate(() => window.__ARK_LOCAL_HOST__?.ready);
 
-      // 打开「AI 导演台」抽屉并填入本地 mock 端点与示例正文
+      // 打开「AI 导演台」抽屉：默认选中 full 模式；先切至 tiered 测试全套 7 工具调用
       await page.locator('#director-toggle').click();
       await expect(page.locator('#tab-pane-director')).toBeVisible();
+      await expect(page.locator('#director-mode')).toHaveValue('full');
+      await page.locator('#director-mode').selectOption('tiered');
       await page.locator('#director-api-base').fill(mock.baseUrl);
       await page.locator('#director-model').fill('deepseek-chat-mock');
       await page.locator('#director-sample').click();
@@ -272,8 +274,8 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
         { timeout: 10_000 },
       );
 
-      // 验证工具调用确实命中了真实目录数据（Batch 2 扩展为 VFS 3 工具 + 兼容 3 语义检索工具 = 6 工具）
-      expect(mock.requests[0]?.tools?.length).toBe(6);
+      // 验证工具调用确实命中了真实目录数据（tiered 模式含 VFS 3 工具 + PRTS Wiki 1 工具 + 兼容 3 语义检索工具 = 7 工具）
+      expect(mock.requests[0]?.tools?.length).toBe(7);
       const toolMsgs = mock.requests[1]?.messages.filter((m) => m.role === 'tool') ?? [];
       expect(toolMsgs.length).toBe(2);
       expect(toolMsgs[0]?.content).toContain('avg_003_kalts_1');
@@ -325,11 +327,13 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
         { timeout: 10_000 },
       );
 
-      expect(mock.requests[3]?.tools).toBeUndefined();
+      // full 模式保留 4 个轻量工具（vfs_ls / vfs_read / vfs_grep / search_prts_wiki）
+      expect(mock.requests[3]?.tools?.length).toBe(4);
       expect(mock.requests[4]?.messages.some((m) => (m.content ?? '').includes('修复提示'))).toBe(
         true,
       );
       await expect(page.locator('#director-metrics')).toContainText('含1次自修');
+      await expect(page.locator('#director-cost-summary')).toContainText('会话累计（3 次）');
       expect(jsErrors).toEqual([]);
     } finally {
       await mock.close();

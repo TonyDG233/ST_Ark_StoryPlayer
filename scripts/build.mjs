@@ -91,16 +91,18 @@ async function readOptionalBuffer(filePath) {
  * 剔除 chapters/observedSpeakers/本地路径等离线审计字段，仅保留导演索引、立绘几何与 PRTS 在线规则。
  */
 async function buildRuntimeCatalogPackage(version) {
-  const [charDoc, bgDoc, bgmDoc, layoutDoc, statesOverride, namesOverride] = await Promise.all([
-    readOptionalJson(path.join(generatedDir, 'character_catalog.json')),
-    readOptionalJson(path.join(generatedDir, 'background_catalog.json')),
-    readOptionalJson(path.join(generatedDir, 'bgm_catalog.json')),
-    readOptionalJson(path.join(generatedDir, 'portrait_layouts.json')),
-    readOptionalJson(path.join(overridesDir, 'character_states.json')),
-    readOptionalJson(path.join(overridesDir, 'character_names.json')),
-  ]);
+  const [charDoc, bgDoc, bgSemDoc, bgmDoc, layoutDoc, statesOverride, namesOverride] =
+    await Promise.all([
+      readOptionalJson(path.join(generatedDir, 'character_catalog.json')),
+      readOptionalJson(path.join(generatedDir, 'background_catalog.json')),
+      readOptionalJson(path.join(generatedDir, 'background_semantics.json')),
+      readOptionalJson(path.join(generatedDir, 'bgm_catalog.json')),
+      readOptionalJson(path.join(generatedDir, 'portrait_layouts.json')),
+      readOptionalJson(path.join(overridesDir, 'character_states.json')),
+      readOptionalJson(path.join(overridesDir, 'character_names.json')),
+    ]);
 
-  // 旁路只读合流：按 packId 聚合 character_states.json 中的 groups[].shortLabel
+  // 旁路只读合流：按 packId 聚合 character_states.json 中的 groups[].shortLabel + 精简 sceneUsage
   const groupLabelsByPack = new Map();
   if (statesOverride?.groups && typeof statesOverride.groups === 'object') {
     for (const [groupKey, groupVal] of Object.entries(statesOverride.groups).sort(([a], [b]) =>
@@ -109,10 +111,21 @@ async function buildRuntimeCatalogPackage(version) {
       const pipe = groupKey.indexOf('|');
       const packId = pipe > 0 ? groupKey.slice(0, pipe) : groupKey;
       const shortLabel = typeof groupVal?.shortLabel === 'string' ? groupVal.shortLabel.trim() : '';
-      if (shortLabel.length === 0) continue;
+      const rawUsage =
+        typeof groupVal?.sceneUsage === 'string'
+          ? groupVal.sceneUsage.replace(/\s+/gu, '').trim()
+          : '';
+      const conciseUsage = rawUsage.length > 14 ? `${rawUsage.slice(0, 14)}` : rawUsage;
+      const combined =
+        shortLabel.length > 0
+          ? conciseUsage.length > 0 && !conciseUsage.includes(shortLabel)
+            ? `${shortLabel}(${conciseUsage})`
+            : shortLabel
+          : conciseUsage;
+      if (combined.length === 0) continue;
       const list = groupLabelsByPack.get(packId) ?? [];
-      if (!list.includes(shortLabel)) {
-        list.push(shortLabel);
+      if (!list.includes(combined)) {
+        list.push(combined);
         groupLabelsByPack.set(packId, list);
       }
     }
@@ -227,11 +240,14 @@ async function buildRuntimeCatalogPackage(version) {
   }
 
   const backgrounds = [];
+  const bgSemMap =
+    bgSemDoc && typeof bgSemDoc === 'object' && !Array.isArray(bgSemDoc) ? bgSemDoc : {};
   if (bgDoc?.backgrounds && typeof bgDoc.backgrounds === 'object') {
     for (const [id, entry] of Object.entries(bgDoc.backgrounds).sort(([a], [b]) =>
       a < b ? -1 : a > b ? 1 : 0,
     )) {
-      if (entry?.kind !== 'scene') continue;
+      const hasSem = Object.hasOwn(bgSemMap, id);
+      if (entry?.kind !== 'scene' && !(entry?.kind === 'unknown' && hasSem)) continue;
       backgrounds.push({
         id,
         ...(entry.group ? { grp: entry.group } : {}),
@@ -515,7 +531,7 @@ async function runOnce() {
     const { generateDirectorPromptPreview } = await import(dumpUrl);
     const { summary } = await generateDirectorPromptPreview();
     console.log(
-      `[ark] prompt preview ok -> reference/prompt_preview/director_prompt_preview.txt (tiered=${summary.tiered.totalWithToolsTokens} tok, full=${summary.full.totalTokens} tok, deduped=${summary.catalogStats.dedupedDuplicatePacks})`,
+      `[ark] prompt preview ok -> reference/prompt_preview/director_prompt_preview.txt (full=${summary.full.totalWithToolsTokens} tok, tiered=${summary.tiered.totalWithToolsTokens} tok, deduped=${summary.catalogStats.dedupedDuplicatePacks}, bgs=${summary.catalogStats.semanticTaggedBackgrounds}/${summary.catalogStats.sceneBackgrounds})`,
     );
   } catch (error) {
     console.warn(

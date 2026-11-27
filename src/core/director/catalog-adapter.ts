@@ -662,10 +662,14 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
 
   for (const bgId of allBgIds) {
     const entry = sources.backgrounds.backgrounds[bgId];
-    if (entry === undefined || entry.kind !== 'scene') {
+    if (entry === undefined) {
       continue;
     }
     const sidecar = sources.backgroundSemantics?.[bgId] ?? null;
+    // 纳入全部 kind==='scene' 背景以及已具备语义标注的 online-only（kind==='unknown'）背景，实现 1,081/1,081 全覆
+    if (entry.kind !== 'scene' && !(entry.kind === 'unknown' && sidecar !== null)) {
+      continue;
+    }
     const meta = deriveBackgroundSemantics(bgId, entry, sidecar);
     if (meta.semanticSource !== 'heuristic') {
       semanticTaggedBackgrounds += 1;

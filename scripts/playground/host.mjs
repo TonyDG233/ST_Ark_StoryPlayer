@@ -37,6 +37,11 @@ const directorSampleBtn = document.getElementById('director-sample');
 const directorClearSnapBtn = document.getElementById('director-clear-snap');
 const directorPrevStageEl = document.getElementById('director-prev-stage');
 const directorMetricsEl = document.getElementById('director-metrics');
+const directorCostSummaryEl = document.getElementById('director-cost-summary');
+const directorCostResetBtn = document.getElementById('director-cost-reset');
+const priceCacheHitEl = document.getElementById('price-cache-hit');
+const priceCacheMissEl = document.getElementById('price-cache-miss');
+const priceOutputEl = document.getElementById('price-output');
 const directorJsonlOutEl = document.getElementById('director-jsonl-out');
 const directorReplayJsonlBtn = document.getElementById('director-replay-jsonl');
 const directorTraceEl = document.getElementById('director-trace');
@@ -50,6 +55,57 @@ let showcaseItems = [];
 let directorMeta = null;
 let activePanelTab = 'debug';
 let lastDirectorResult = null;
+const directorCostSession = {
+  runs: 0,
+  promptTokens: 0,
+  cacheHitTokens: 0,
+  cacheMissTokens: 0,
+  completionTokens: 0,
+  totalCostCny: 0,
+  lastCostCny: 0,
+  lastUsageEstimated: false,
+};
+
+function readDirectorUnitPrices() {
+  const num = (el, fallback) => {
+    const v = Number(el?.value);
+    return Number.isFinite(v) && v >= 0 ? v : fallback;
+  };
+  return {
+    hitPerMillion: num(priceCacheHitEl, 0.2),
+    missPerMillion: num(priceCacheMissEl, 2.0),
+    outputPerMillion: num(priceOutputEl, 3.0),
+  };
+}
+
+function computeRunCostCny(usage) {
+  const prices = readDirectorUnitPrices();
+  const hit = Number(usage?.cacheHitTokens ?? 0);
+  const miss = Number(
+    usage?.cacheMissTokens ?? Math.max(0, Number(usage?.promptTokens ?? 0) - hit),
+  );
+  const out = Number(usage?.completionTokens ?? 0);
+  return (
+    (hit * prices.hitPerMillion + miss * prices.missPerMillion + out * prices.outputPerMillion) /
+    1_000_000
+  );
+}
+
+function renderDirectorCostSummary(lastUsage = null) {
+  if (!directorCostSummaryEl) return;
+  const hitRate =
+    directorCostSession.promptTokens > 0
+      ? ((directorCostSession.cacheHitTokens / directorCostSession.promptTokens) * 100).toFixed(1)
+      : '0.0';
+  const lastNote = directorCostSession.lastUsageEstimated ? '(估算)' : '';
+  const lastLine = lastUsage
+    ? `本次${lastNote}：¥${directorCostSession.lastCostCny.toFixed(5)}（命中 ${lastUsage.cacheHitTokens ?? 0} / 未中 ${lastUsage.cacheMissTokens ?? 0} / 输出 ${lastUsage.completionTokens ?? 0}）`
+    : `本次：¥${directorCostSession.lastCostCny.toFixed(5)}`;
+  const totalLine =
+    `会话累计（${directorCostSession.runs} 次）：¥${directorCostSession.totalCostCny.toFixed(5)} ` +
+    `| 命中率 ${hitRate}%（Prompt ${directorCostSession.promptTokens} / 输出 ${directorCostSession.completionTokens}）`;
+  directorCostSummaryEl.textContent = `${lastLine}\n${totalLine}`;
+}
 const DIRECTOR_SAMPLE_PROSE =
   '罗德岛舰桥的灯光微微偏冷。凯尔希站在战术屏幕前审阅最新的源石活性曲线，眉头微蹙。“前线的监测数据已经传回来了，博士。”\n' +
   '阿米娅快步走近，眼神坚定却带着一丝担忧：“博士，如果这次的异常波动和维多利亚前线有关，我们必须尽早做好部署。”\n' +
@@ -145,8 +201,11 @@ let extSettings =
         apiBase: 'https://api.deepseek.com/v1',
         model: 'deepseek-chat',
         apiKey: '',
-        indexMode: 'tiered',
+        indexMode: 'full',
         maxToolTurns: 3,
+        maxAgentTurns: 15,
+        maxContextTokens: 400000,
+        enablePrtsWikiSearch: true,
         prtsOnlineAssets: true,
         bindUserMacro: true,
       };
@@ -621,7 +680,7 @@ function updateDirectorIndexBadge() {
   if (!directorIndexBadgeEl || !directorMeta) {
     return;
   }
-  const mode = directorModeEl?.value === 'full' ? 'full' : 'tiered';
+  const mode = directorModeEl?.value === 'tiered' ? 'tiered' : 'full';
   const idx = directorMeta.indexStats?.[mode];
   const cat = directorMeta.catalogStats;
   if (!idx || !cat) {
@@ -667,7 +726,7 @@ async function initDirectorMeta() {
 }
 
 async function runDirector(payload = {}, options = {}) {
-  const mode = payload.mode ?? (directorModeEl?.value === 'full' ? 'full' : 'tiered');
+  const mode = payload.mode ?? (directorModeEl?.value === 'tiered' ? 'tiered' : 'full');
   const prose = typeof payload.prose === 'string' ? payload.prose : (directorProseEl?.value ?? '');
   const apiBase =
     typeof payload.apiBase === 'string' ? payload.apiBase : (directorApiBaseEl?.value ?? '');
@@ -729,6 +788,42 @@ async function runDirector(payload = {}, options = {}) {
         `模式=${data.mode} · 耗时=${data.latencyMs}ms · 轮次=${data.modelTurns}${data.repaired ? '(含1次自修)' : ''} · ops=${data.script?.ops?.length ?? 0}\n` +
         `Prompt=${u.promptTokens ?? 0} tok（KV 缓存命中 ${u.cacheHitTokens ?? 0} / ${u.cacheHitRate ?? 0}%）· 输出=${u.completionTokens ?? 0} tok\n` +
         `warnings=${data.warnings?.length ?? 0} · infos=${data.infos?.length ?? 0}`;
+    }
+    {
+      const rawU = data.usage ?? {};
+      const hasExactUsage =
+        Number(rawU.promptTokens ?? 0) > 0 || Number(rawU.completionTokens ?? 0) > 0;
+      const effectiveUsage = hasExactUsage
+        ? {
+            promptTokens: Number(rawU.promptTokens ?? 0),
+            cacheHitTokens: Number(rawU.cacheHitTokens ?? 0),
+            cacheMissTokens: Number(
+              rawU.cacheMissTokens ??
+                Math.max(0, Number(rawU.promptTokens ?? 0) - Number(rawU.cacheHitTokens ?? 0)),
+            ),
+            completionTokens: Number(rawU.completionTokens ?? 0),
+          }
+        : {
+            promptTokens:
+              Number(rawU.estimatedSystemTokens ?? 0) + Number(rawU.estimatedUserTokens ?? 0),
+            cacheHitTokens: 0,
+            cacheMissTokens:
+              Number(rawU.estimatedSystemTokens ?? 0) + Number(rawU.estimatedUserTokens ?? 0),
+            completionTokens:
+              typeof player.estimateDeepSeekTokens === 'function'
+                ? player.estimateDeepSeekTokens(data.jsonl ?? '')
+                : Math.ceil((data.jsonl ?? '').length * 0.6),
+          };
+      const runCost = computeRunCostCny(effectiveUsage);
+      directorCostSession.runs += 1;
+      directorCostSession.promptTokens += effectiveUsage.promptTokens;
+      directorCostSession.cacheHitTokens += effectiveUsage.cacheHitTokens;
+      directorCostSession.cacheMissTokens += effectiveUsage.cacheMissTokens;
+      directorCostSession.completionTokens += effectiveUsage.completionTokens;
+      directorCostSession.lastCostCny = runCost;
+      directorCostSession.totalCostCny += runCost;
+      directorCostSession.lastUsageEstimated = !hasExactUsage;
+      renderDirectorCostSummary(effectiveUsage);
     }
     if (directorTraceEl) {
       directorTraceEl.textContent = JSON.stringify(
@@ -794,6 +889,27 @@ panelToggleBtn.addEventListener('click', () => {
 });
 
 directorModeEl?.addEventListener('change', () => updateDirectorIndexBadge());
+
+directorCostResetBtn?.addEventListener('click', () => {
+  directorCostSession.runs = 0;
+  directorCostSession.promptTokens = 0;
+  directorCostSession.cacheHitTokens = 0;
+  directorCostSession.cacheMissTokens = 0;
+  directorCostSession.completionTokens = 0;
+  directorCostSession.totalCostCny = 0;
+  directorCostSession.lastCostCny = 0;
+  directorCostSession.lastUsageEstimated = false;
+  renderDirectorCostSummary(null);
+});
+
+for (const priceInput of [priceCacheHitEl, priceCacheMissEl, priceOutputEl]) {
+  priceInput?.addEventListener('change', () => {
+    if (lastDirectorResult?.usage) {
+      directorCostSession.lastCostCny = computeRunCostCny(lastDirectorResult.usage);
+    }
+    renderDirectorCostSummary(lastDirectorResult?.usage ?? null);
+  });
+}
 
 directorSampleBtn?.addEventListener('click', () => {
   if (directorProseEl) {

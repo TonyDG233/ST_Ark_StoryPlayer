@@ -237,8 +237,8 @@
           <div class="host-field-grid">
             <label for="director-mode">索引模式</label>
             <select id="director-mode" class="host-select">
-              <option value="tiered" selected>tiered · 分级直出 + 工具兜底（默认）</option>
-              <option value="full">full · 全量前缀缓存直出（零 Tool Call）</option>
+              <option value="full" selected>full · 全量前缀缓存直出 + VFS/PRTS 按需检索（默认）</option>
+              <option value="tiered">tiered · 分级精简字典 + 全套检索工具</option>
             </select>
 
             <label for="director-api-base">API Base</label>
@@ -292,6 +292,18 @@
           ></textarea>
 
           <div class="host-badge" id="director-metrics">尚未运行导演调度。</div>
+          <div class="host-badge" id="director-cost-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+              <strong style="color:#ffcf28;">DeepSeek 实时成本追踪（¥ / 百万 Token）</strong>
+              <button type="button" class="host-btn" id="director-cost-reset" style="padding:2px 6px;font-size:11px;">重置累计</button>
+            </div>
+            <div class="host-row" style="margin-bottom:5px;">
+              <label style="font-size:11px;">命中 <input id="price-cache-hit" class="host-input" type="number" step="0.05" min="0" value="0.2" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
+              <label style="font-size:11px;">未中 <input id="price-cache-miss" class="host-input" type="number" step="0.1" min="0" value="2.0" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
+              <label style="font-size:11px;">输出 <input id="price-output" class="host-input" type="number" step="0.1" min="0" value="3.0" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
+            </div>
+            <div id="director-cost-summary" style="white-space:pre-wrap;">本次：¥0.0000 | 会话累计：0 次 · ¥0.0000</div>
+          </div>
           <label for="director-jsonl-out">导演产出 JSONL（可直接微调后重播）</label>
           <textarea id="director-jsonl-out" style="min-height: 110px" spellcheck="false"></textarea>
           <div class="host-row">

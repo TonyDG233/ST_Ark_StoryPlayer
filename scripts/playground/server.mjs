@@ -249,8 +249,66 @@ const catalogCache = new Map();
 const dirFileCache = new Map();
 const alphaLru = new Map();
 const inflightOnlineFetches = new Map();
+const prtsWikiSearchCache = new Map();
 let characterDirsMap = null;
 let storiesIndexCache = null;
+
+async function handlePrtsWikiSearchProxy(response, query, rawLimit) {
+  const cleanQuery = String(query ?? '').trim();
+  if (cleanQuery.length === 0) {
+    sendJson(response, 400, { ok: false, error: 'query 不能为空', hits: [] });
+    return;
+  }
+  const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(1, Math.floor(rawLimit)), 5) : 3;
+  const cacheKey = `${cleanQuery.toLowerCase()}|${limit}`;
+  const cached = prtsWikiSearchCache.get(cacheKey);
+  if (cached !== undefined) {
+    sendJson(response, 200, { ok: true, query: cleanQuery, cached: true, hits: cached });
+    return;
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5_000);
+  try {
+    const url = `https://prts.wiki/api.php?action=query&list=search&format=json&utf8=1&srlimit=${limit}&srsearch=${encodeURIComponent(cleanQuery)}`;
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'ST-Ark-StoryPlayer-LocalPreview/0.1' },
+    });
+    if (!res.ok) {
+      sendJson(response, 200, { ok: false, error: `PRTS Wiki HTTP ${res.status}`, hits: [] });
+      return;
+    }
+    const payload = await res.json();
+    const rawList = Array.isArray(payload?.query?.search) ? payload.query.search : [];
+    const hits = rawList.slice(0, limit).map((item) => ({
+      title: String(item?.title ?? ''),
+      snippet: String(item?.snippet ?? '')
+        .replace(/<[^>]+>/gu, '')
+        .replace(/&quot;/gu, '"')
+        .replace(/&amp;/gu, '&')
+        .replace(/&lt;/gu, '<')
+        .replace(/&gt;/gu, '>')
+        .replace(/\s+/gu, ' ')
+        .trim()
+        .slice(0, 180),
+      url: `https://prts.wiki/w/${encodeURIComponent(String(item?.title ?? '').replace(/\s+/gu, '_'))}`,
+    }));
+    if (prtsWikiSearchCache.size > 128) {
+      const oldest = prtsWikiSearchCache.keys().next().value;
+      if (oldest !== undefined) prtsWikiSearchCache.delete(oldest);
+    }
+    prtsWikiSearchCache.set(cacheKey, hits);
+    sendJson(response, 200, { ok: true, query: cleanQuery, cached: false, hits });
+  } catch (error) {
+    sendJson(response, 200, {
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+      hits: [],
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function encodePathSegments(raw) {
   return raw
@@ -1122,8 +1180,15 @@ function createHandler(getVersion) {
       }
 
       if (pathname === '/api/director/index') {
-        const mode = requestUrl.searchParams.get('mode') === 'full' ? 'full' : 'tiered';
+        const mode = requestUrl.searchParams.get('mode') === 'tiered' ? 'tiered' : 'full';
         sendJson(response, 200, await getCompactIndexPreview(ROOT_DIR, mode));
+        return;
+      }
+
+      if (pathname === '/api/prts-wiki/search') {
+        const q = requestUrl.searchParams.get('q') ?? '';
+        const limit = Number(requestUrl.searchParams.get('limit') ?? 3);
+        await handlePrtsWikiSearchProxy(response, q, limit);
         return;
       }
 

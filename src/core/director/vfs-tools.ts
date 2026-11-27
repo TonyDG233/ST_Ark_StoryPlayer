@@ -1,13 +1,15 @@
 /**
- * Agent 原生类文件只读检索工具（Spec v2 §4.4，纯内存、零磁盘 IO、确定性排序）：
+ * Agent 原生类文件只读检索工具（Spec v2 升级版，纯内存、零磁盘 IO、及时释放）：
  * - 虚拟只读文件系统挂载：
- *   - `/chat/index`                当前聊天楼层索引清单
- *   - `/chat/floor_<N>.txt`        单楼经预分类截断后的只读文本（硬限每楼 ≤ 260 字，单次导演最多读 1 次聊天楼层）
+ *   - `/chat/schema`               说明聊天楼层结构、预标区块与高效检索策略
+ *   - `/chat/index`                当前聊天楼层索引清单（支持按楼定位）
+ *   - `/chat/floor_<N>.txt`        单楼完整结构化文本（取消僵化的单次限次，改用输出限长 + 分窗读取）
  *   - `/catalog/characters.tsv`    全量去重角色实体与多形态立绘包表
- *   - `/catalog/backgrounds.tsv`   全量场景背景语义表（1,081 完整标签与关键词）
- *   - `/catalog/bgm.tsv`           全量 BGM 情绪与强度表
+ *   - `/catalog/backgrounds.tsv`   全量 1,081 场景背景语义表
+ *   - `/catalog/bgm.tsv`           全量 BGM 曲目表
  *   - `/docs/effectors.md`         全效果器详版参数手册
- * - 提供 `vfs_ls` / `vfs_read` / `vfs_grep` 三个通用 OpenAI Tool 及硬防膨胀执行器。
+ * - 严格控制每次工具返回体量，防止万字长楼撑爆上下文；
+ * - 提供 `dispose()` 在单次导演结束（含异常/取消）后立即清空临时聊天快照与大字符串引用，防止内存滞留。
  */
 
 import type { DirectorCatalogBundle } from './catalog-adapter';
@@ -23,16 +25,19 @@ export interface VfsChatFloorInput {
 export interface DirectorVfs {
   readonly files: Readonly<Record<string, string>>;
   readonly directories: Readonly<Record<string, readonly string[]>>;
+  dispose(): void;
 }
 
 export interface VfsToolExecutionState {
-  chatFloorReads: number;
+  toolCalls: number;
+  chatReadCalls: number;
+  totalOutputChars: number;
 }
 
 export interface VfsOpenAiToolDefinition {
   readonly type: 'function';
   readonly function: {
-    readonly name: 'vfs_ls' | 'vfs_read' | 'vfs_grep';
+    readonly name: 'vfs_ls' | 'vfs_read' | 'vfs_grep' | 'search_prts_wiki';
     readonly description: string;
     readonly parameters: Record<string, unknown>;
   };
@@ -42,13 +47,26 @@ export type VfsToolRunResult =
   | { readonly ok: true; readonly result: unknown }
   | { readonly ok: false; readonly error: string };
 
-const MAX_CHAT_FLOOR_CHARS = 260;
-const MAX_CHAT_READ_CALLS_PER_RUN = 1;
-const MAX_CHAT_READ_TOTAL_CHARS = 900;
 const MAX_READ_LINES = 40;
-const MAX_READ_CHARS = 1800;
+const MAX_READ_CHARS = 1600;
 const DEFAULT_GREP_LIMIT = 8;
 const MAX_GREP_LIMIT = 15;
+const MAX_GREP_HIT_CHARS = 180;
+const MAX_GREP_TOTAL_CHARS = 1800;
+const MAX_CHAT_FLOORS_MOUNTED = 24;
+
+const CHAT_SCHEMA_DOC = [
+  '# /chat 虚拟聊天目录结构与检索指南',
+  '',
+  '## 1. 目录结构',
+  '- `/chat/index`：列出当前楼层之前最近最多 24 条消息的索引表（`mesId | role | speaker | chars | preview`）。',
+  '- `/chat/floor_<N>.txt`：第 N 楼的原文行视图（单楼可能长达数千至上万字，已剔除 `<style>`/`<script>`/注释）。',
+  '',
+  '## 2. 推荐检索策略（避免一次读入万字长楼）',
+  '1. 先用 `vfs_grep({ path: "/chat", pattern: "<人物名/地点/关键词>", contextLines: 1 })` 跨楼精准定位命中行号；',
+  '2. 如需补全某段上下文，再按命中行号调用 `vfs_read({ path: "/chat/floor_<N>.txt", startLine: <行号>, lineCount: 20 })` 分窗读取；',
+  '3. 若 `[上一楼舞台快照]` 与 `[导演记事板]` 已足够清晰，直接输出 JSONL，无需多轮翻查。',
+].join('\n');
 
 export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
   {
@@ -74,13 +92,14 @@ export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
     function: {
       name: 'vfs_read',
       description:
-        '分页读取虚拟文件内容（如 /docs/effectors.md、/chat/index 或 /chat/floor_<N>.txt）。注意：读取 /chat/floor_* 每楼最多调用 1 次且自动截断。',
+        '分窗读取虚拟文件内容（如 /chat/schema、/chat/index、/chat/floor_<N>.txt 或 /docs/effectors.md）。单次返回受行数与 1600 字符硬上限保护，支持按 nextStartLine 续读。',
       parameters: {
         type: 'object',
         properties: {
           path: {
             type: 'string',
-            description: '虚拟文件路径，如 "/chat/floor_5.txt" 或 "/docs/effectors.md"',
+            description:
+              '虚拟文件路径，如 "/chat/floor_5.txt"、"/chat/schema" 或 "/docs/effectors.md"',
           },
           startLine: {
             type: 'integer',
@@ -104,24 +123,30 @@ export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
     function: {
       name: 'vfs_grep',
       description:
-        '按关键词在全量资产表（/catalog/characters.tsv、/catalog/backgrounds.tsv、/catalog/bgm.tsv）或近邻聊天（/chat）中快速检索匹配行。',
+        '按关键词或正则跨楼检索聊天记录（/chat）或检索资产表（/catalog/*.tsv），支持携带上下行语境并严格限长。',
       parameters: {
         type: 'object',
         properties: {
           path: {
             type: 'string',
             description:
-              '目标文件或目录路径，如 "/catalog/characters.tsv"、"/catalog/backgrounds.tsv"、"/catalog/bgm.tsv" 或 "/chat"',
+              '目标文件或目录路径，如 "/chat"、"/chat/floor_5.txt" 或 "/catalog/backgrounds.tsv"',
           },
           pattern: {
             type: 'string',
-            description: '检索关键词（空格分隔多个关键词表示同时匹配，大小写不敏感）',
+            description: '关键词（空格分隔多项表示同时匹配）或简单正则模式（大小写不敏感）',
           },
           limit: {
             type: 'integer',
             minimum: 1,
             maximum: 15,
             description: '最多返回条数（默认 8，上限 15）',
+          },
+          contextLines: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 2,
+            description: '每条命中前后附带上下文行数（默认 0，最多 2）',
           },
         },
         required: ['path', 'pattern'],
@@ -131,14 +156,43 @@ export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
   },
 ];
 
-function truncateFloorExcerpt(raw: string, maxChars: number): string {
-  const compact = raw.replace(/\s+/gu, ' ').trim();
-  if (compact.length <= maxChars) {
-    return compact;
-  }
-  const head = Math.floor(maxChars * 0.65);
-  const tail = Math.max(20, maxChars - head - 5);
-  return `${compact.slice(0, head)} ... ${compact.slice(-tail)}`;
+export const PRTS_WIKI_OPENAI_TOOL: VfsOpenAiToolDefinition = {
+  type: 'function',
+  function: {
+    name: 'search_prts_wiki',
+    description:
+      '只读联网检索 PRTS Wiki，用于查验尚未完成本地打标的 BGM 曲目（如传入 assetKey="m_sys_act1mainss"）或其他未验证素材的所属活动、氛围情绪与适用场景。结果已持久化缓存且严格截断。',
+    parameters: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: '中文或英文检索词，如活动名、曲目名或 BGM 内部键',
+        },
+        assetKey: {
+          type: 'string',
+          description: '可选素材内部键（如 m_bat_act17side_01），用于精准缓存与自动提炼活动关键词',
+        },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 3,
+          description: '最多返回条数（默认 3，上限 3）',
+        },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+  },
+};
+
+function sanitizeChatFloorForVfs(raw: string): string {
+  return raw
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/giu, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/giu, '')
+    .replace(/<!--[\s\S]*?-->/gu, '')
+    .replace(/\r\n?/gu, '\n')
+    .trim();
 }
 
 function normalizeVfsPath(raw: string): string {
@@ -148,56 +202,61 @@ function normalizeVfsPath(raw: string): string {
   return withLead.endsWith('/') ? withLead.slice(0, -1) : withLead;
 }
 
-/** 基于内存目录与可选前序聊天楼层，零 IO 构建确定性只读 VFS。 */
+/** 基于内存目录与可选前序聊天楼层，零 IO 构建确定性只读 VFS；用毕必须调用 `dispose()` 释放大字符串。 */
 export function buildDirectorVfs(options: {
   readonly bundle: DirectorCatalogBundle;
   readonly recentFloors?: readonly VfsChatFloorInput[];
   readonly currentMesId?: number | null;
+  /** full 模式下资产全量已在 System Prompt 中，可跳过冗余 TSV 装配进一步省内存。 */
+  readonly includeCatalogTsv?: boolean;
 }): DirectorVfs {
   const files: Record<string, string> = {};
+  const includeCatalog = options.includeCatalogTsv !== false;
 
-  // 1. /catalog/characters.tsv（已过滤 visualDuplicateOf 冗余包）
-  const charRows: string[] = ['entityId\tname\tpackId\tstateLabel\taliases'];
-  for (const entity of options.bundle.entities) {
-    const aliasText = entity.aliases.slice(0, 6).join(',');
-    for (const pack of entity.packs) {
-      if (pack.visualDuplicateOf !== undefined) {
-        continue;
+  if (includeCatalog) {
+    // 1. /catalog/characters.tsv（已过滤 visualDuplicateOf 冗余包）
+    const charRows: string[] = ['entityId\tname\tpackId\tstateLabel\taliases'];
+    for (const entity of options.bundle.entities) {
+      const aliasText = entity.aliases.slice(0, 6).join(',');
+      for (const pack of entity.packs) {
+        if (pack.visualDuplicateOf !== undefined) {
+          continue;
+        }
+        charRows.push(
+          `${entity.entityId}\t${entity.name}\t${pack.packId}\t${pack.stateLabel}\t${aliasText}`,
+        );
       }
-      charRows.push(
-        `${entity.entityId}\t${entity.name}\t${pack.packId}\t${pack.stateLabel}\t${aliasText}`,
+    }
+    files['/catalog/characters.tsv'] = charRows.join('\n');
+
+    // 2. /catalog/backgrounds.tsv（全量 1,081 语义标签与关键词）
+    const bgRows: string[] = ['id\tregion\tsetting\ttime\tlabel\tkeywords'];
+    for (const bg of options.bundle.backgrounds) {
+      const setting = bg.indoor === true ? 'indoor' : bg.indoor === false ? 'outdoor' : '';
+      const kw = bg.keywords
+        .filter((k) => k !== bg.id)
+        .slice(0, 8)
+        .join(',');
+      bgRows.push(
+        `${bg.id}\t${bg.region ?? ''}\t${setting}\t${bg.timeOfDay ?? ''}\t${bg.label}\t${kw}`,
       );
     }
-  }
-  files['/catalog/characters.tsv'] = charRows.join('\n');
+    files['/catalog/backgrounds.tsv'] = bgRows.join('\n');
 
-  // 2. /catalog/backgrounds.tsv（全量 1,081 语义标签与关键词）
-  const bgRows: string[] = ['id\tregion\tsetting\ttime\tlabel\tkeywords'];
-  for (const bg of options.bundle.backgrounds) {
-    const setting = bg.indoor === true ? 'indoor' : bg.indoor === false ? 'outdoor' : '';
-    const kw = bg.keywords
-      .filter((k) => k !== bg.id)
-      .slice(0, 8)
-      .join(',');
-    bgRows.push(
-      `${bg.id}\t${bg.region ?? ''}\t${setting}\t${bg.timeOfDay ?? ''}\t${bg.label}\t${kw}`,
-    );
+    // 3. /catalog/bgm.tsv
+    const bgmRows: string[] = ['key\tmood\tregion\tintensity\tdisplayName'];
+    for (const bgm of options.bundle.bgms) {
+      bgmRows.push(
+        `${bgm.key}\t${bgm.mood.slice(0, 5).join(',')}\t${bgm.region ?? ''}\t${bgm.intensity}\t${bgm.displayName ?? ''}`,
+      );
+    }
+    files['/catalog/bgm.tsv'] = bgmRows.join('\n');
   }
-  files['/catalog/backgrounds.tsv'] = bgRows.join('\n');
-
-  // 3. /catalog/bgm.tsv
-  const bgmRows: string[] = ['key\tmood\tregion\tintensity\tdisplayName'];
-  for (const bgm of options.bundle.bgms) {
-    bgmRows.push(
-      `${bgm.key}\t${bgm.mood.slice(0, 5).join(',')}\t${bgm.region ?? ''}\t${bgm.intensity}\t${bgm.displayName ?? ''}`,
-    );
-  }
-  files['/catalog/bgm.tsv'] = bgmRows.join('\n');
 
   // 4. /docs/effectors.md
   files['/docs/effectors.md'] = FULL_EFFECTOR_PLAYBOOK_MD;
 
-  // 5. /chat/*（严格只读，仅包含 currentMesId 之前的最近 10 楼）
+  // 5. /chat/*（严格只读，包含 /chat/schema + /chat/index + 最近最多 24 条前序楼层完整行视图）
   const priorFloors = (options.recentFloors ?? [])
     .filter(
       (f) =>
@@ -205,38 +264,78 @@ export function buildDirectorVfs(options: {
         options.currentMesId === null ||
         f.mesId < options.currentMesId,
     )
-    .slice(-10);
+    .slice(-MAX_CHAT_FLOORS_MOUNTED);
 
-  const chatEntries: string[] = ['/chat/index'];
-  const indexRows: string[] = ['mesId\trole\tspeaker\tchars\texcerpt'];
+  files['/chat/schema'] = CHAT_SCHEMA_DOC;
+  const chatEntries: string[] = ['/chat/schema', '/chat/index'];
+  const indexRows: string[] = ['mesId\trole\tspeaker\tchars\tlines\tpreview'];
+
   for (const floor of priorFloors) {
     const role = floor.isUser ? 'user' : 'assistant';
-    const path = `/chat/floor_${floor.mesId}.txt`;
-    const excerpt = truncateFloorExcerpt(floor.text, MAX_CHAT_FLOOR_CHARS);
-    files[path] = `#${floor.mesId} [${role}] ${floor.speaker}\n${excerpt}`;
-    chatEntries.push(path);
+    const filePath = `/chat/floor_${floor.mesId}.txt`;
+    const body = sanitizeChatFloorForVfs(floor.text);
+    const fullContent = `#${floor.mesId} [${role}] ${floor.speaker}\n${body}`;
+    files[filePath] = fullContent;
+    chatEntries.push(filePath);
+    const lineCount = fullContent.split('\n').length;
+    const preview = body.replace(/\s+/gu, ' ').slice(0, 56);
     indexRows.push(
-      `${floor.mesId}\t${role}\t${floor.speaker}\t${floor.text.length}\t${excerpt.slice(0, 48)}`,
+      `${floor.mesId}\t${role}\t${floor.speaker}\t${body.length}\t${lineCount}\t${preview}`,
     );
   }
   files['/chat/index'] = indexRows.join('\n');
 
+  const catalogEntries = includeCatalog
+    ? ['/catalog/characters.tsv', '/catalog/backgrounds.tsv', '/catalog/bgm.tsv']
+    : [];
   const directories: Record<string, readonly string[]> = {
-    '/': ['/chat', '/catalog', '/docs'],
+    '/': includeCatalog ? ['/chat', '/catalog', '/docs'] : ['/chat', '/docs'],
     '/chat': chatEntries,
-    '/catalog': ['/catalog/characters.tsv', '/catalog/backgrounds.tsv', '/catalog/bgm.tsv'],
+    ...(includeCatalog ? { '/catalog': catalogEntries } : {}),
     '/docs': ['/docs/effectors.md'],
   };
 
-  return { files, directories };
+  return {
+    files,
+    directories,
+    dispose() {
+      for (const key of Object.keys(files)) {
+        delete files[key];
+      }
+      for (const key of Object.keys(directories)) {
+        delete directories[key];
+      }
+    },
+  };
 }
 
 export function createVfsToolExecutionState(): VfsToolExecutionState {
-  return { chatFloorReads: 0 };
+  return { toolCalls: 0, chatReadCalls: 0, totalOutputChars: 0 };
 }
 
 export function isVfsToolName(name: string): name is 'vfs_ls' | 'vfs_read' | 'vfs_grep' {
   return name === 'vfs_ls' || name === 'vfs_read' || name === 'vfs_grep';
+}
+
+function buildLineMatcher(rawPattern: string): (line: string) => boolean {
+  // 优先尝试多关键词 AND 匹配；若含明确正则元字符则安全编译 RegExp
+  const hasRegexMeta = /[|*+?()[\]^$]/u.test(rawPattern);
+  if (hasRegexMeta) {
+    try {
+      const re = new RegExp(rawPattern, 'iu');
+      return (line) => re.test(line);
+    } catch {
+      // 非法正则回退字面关键词匹配
+    }
+  }
+  const tokens = rawPattern
+    .toLowerCase()
+    .split(/\s+/u)
+    .filter((t) => t.length > 0);
+  return (line) => {
+    const lower = line.toLowerCase();
+    return tokens.every((tok) => lower.includes(tok));
+  };
 }
 
 export function runVfsTool(
@@ -249,6 +348,7 @@ export function runVfsTool(
     return { ok: false, error: '工具参数必须为 JSON 对象' };
   }
   const args = rawArgs as Record<string, unknown>;
+  state.toolCalls += 1;
 
   if (name === 'vfs_ls') {
     const target = normalizeVfsPath(typeof args.path === 'string' ? args.path : '/');
@@ -256,7 +356,7 @@ export function runVfsTool(
     if (entries === undefined) {
       return {
         ok: false,
-        error: `目录不存在：${target}（可用目录：/、/chat、/catalog、/docs）`,
+        error: `目录不存在：${target}（可用目录：${Object.keys(vfs.directories).join('、')}）`,
       };
     }
     return { ok: true, result: { path: target, entries } };
@@ -268,15 +368,8 @@ export function runVfsTool(
     if (content === undefined) {
       return { ok: false, error: `文件不存在：${target}` };
     }
-    const isChatFloor = /^\/chat\/floor_\d+\.txt$/u.test(target);
-    if (isChatFloor) {
-      if (state.chatFloorReads >= MAX_CHAT_READ_CALLS_PER_RUN) {
-        return {
-          ok: false,
-          error: `已达单楼聊天历史读取上限（${MAX_CHAT_READ_CALLS_PER_RUN} 次），请基于已有上下文直接输出 JSONL`,
-        };
-      }
-      state.chatFloorReads += 1;
+    if (/^\/chat\/floor_\d+\.txt$/u.test(target)) {
+      state.chatReadCalls += 1;
     }
 
     const lines = content.split('\n');
@@ -290,20 +383,26 @@ export function runVfsTool(
         : 25;
     const lineCount = Math.min(reqCount, MAX_READ_LINES);
     const sliced = lines.slice(startLine - 1, startLine - 1 + lineCount);
-    const charCap = isChatFloor ? MAX_CHAT_READ_TOTAL_CHARS : MAX_READ_CHARS;
+
     let body = sliced.join('\n');
-    let truncated = startLine - 1 + lineCount < lines.length;
-    if (body.length > charCap) {
-      body = `${body.slice(0, charCap)}…(已截断)`;
+    let actualLines = sliced.length;
+    let truncated = startLine - 1 + actualLines < lines.length;
+    if (body.length > MAX_READ_CHARS) {
+      body = `${body.slice(0, MAX_READ_CHARS)}…(单次输出已限长截断)`;
       truncated = true;
+      actualLines = Math.max(1, body.split('\n').length - 1);
     }
+    state.totalOutputChars += body.length;
+    const nextStartLine = truncated ? startLine + actualLines : null;
+
     return {
       ok: true,
       result: {
         path: target,
         startLine,
         totalLines: lines.length,
-        truncated,
+        hasMore: truncated,
+        ...(nextStartLine === null ? {} : { nextStartLine }),
         content: body,
       },
     };
@@ -315,49 +414,64 @@ export function runVfsTool(
   if (rawPattern.length === 0) {
     return { ok: false, error: 'pattern 不能为空' };
   }
-  const tokens = rawPattern
-    .toLowerCase()
-    .split(/\s+/u)
-    .filter((t) => t.length > 0);
+  const matcher = buildLineMatcher(rawPattern);
   const rawLimit =
     typeof args.limit === 'number' && Number.isFinite(args.limit)
       ? Math.trunc(args.limit)
       : DEFAULT_GREP_LIMIT;
   const limit = Math.max(1, Math.min(rawLimit, MAX_GREP_LIMIT));
+  const rawCtx =
+    typeof args.contextLines === 'number' && Number.isFinite(args.contextLines)
+      ? Math.trunc(args.contextLines)
+      : 0;
+  const contextLines = Math.max(0, Math.min(rawCtx, 2));
 
   let candidatePaths: string[] = [];
   if (vfs.files[target] !== undefined) {
     candidatePaths = [target];
   } else if (vfs.directories[target] !== undefined) {
-    candidatePaths = vfs.directories[target].filter((p) => vfs.files[p] !== undefined);
+    // 检索 /chat 时跳过 schema/index 噪声，优先检索真实楼层（由新到旧）
+    candidatePaths = vfs.directories[target]
+      .filter((p) => vfs.files[p] !== undefined && p !== '/chat/schema' && p !== '/chat/index')
+      .reverse();
   } else {
     return { ok: false, error: `检索路径不存在：${target}` };
   }
 
   const matches: Array<{ path: string; line: number; text: string }> = [];
+  let accChars = 0;
+  let truncated = false;
+
   for (const filePath of candidatePaths) {
     const content = vfs.files[filePath] ?? '';
     const lines = content.split('\n');
     for (let i = 0; i < lines.length; i += 1) {
       const lineText = lines[i] ?? '';
-      // 跳过 TSV 表头行
       if (i === 0 && filePath.endsWith('.tsv')) continue;
-      const lower = lineText.toLowerCase();
-      if (tokens.every((tok) => lower.includes(tok))) {
-        matches.push({
-          path: filePath,
-          line: i + 1,
-          text: lineText.length > 220 ? `${lineText.slice(0, 220)}…` : lineText,
-        });
-        if (matches.length >= limit) {
-          return {
-            ok: true,
-            result: { path: target, pattern: rawPattern, matches, truncated: true },
-          };
-        }
+      if (!matcher(lineText)) continue;
+
+      const start = Math.max(0, i - contextLines);
+      const end = Math.min(lines.length - 1, i + contextLines);
+      const snippetRaw = contextLines > 0 ? lines.slice(start, end + 1).join(' | ') : lineText;
+      const snippet =
+        snippetRaw.length > MAX_GREP_HIT_CHARS
+          ? `${snippetRaw.slice(0, MAX_GREP_HIT_CHARS)}…`
+          : snippetRaw;
+
+      if (accChars + snippet.length > MAX_GREP_TOTAL_CHARS && matches.length > 0) {
+        truncated = true;
+        break;
+      }
+      matches.push({ path: filePath, line: i + 1, text: snippet });
+      accChars += snippet.length;
+      if (matches.length >= limit) {
+        truncated = true;
+        break;
       }
     }
+    if (truncated) break;
   }
 
-  return { ok: true, result: { path: target, pattern: rawPattern, matches, truncated: false } };
+  state.totalOutputChars += accChars;
+  return { ok: true, result: { path: target, pattern: rawPattern, matches, truncated } };
 }
