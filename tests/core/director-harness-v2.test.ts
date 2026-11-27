@@ -1,9 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  type LoadedRuntimeCatalogs,
+  runBrowserDirectorFloor,
+} from '../../src/adapters/browser-director';
+import {
   clearPrtsWikiMemoryCache,
   derivePrtsSearchHints,
   searchPrtsWiki,
 } from '../../src/adapters/prts-wiki-search';
+import { DEFAULT_ARK_EXTENSION_SETTINGS } from '../../src/adapters/st-host';
 import {
   compileFromAnnotations,
   stripMatchingOuterQuotes,
@@ -442,5 +447,262 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     });
     expect(degraded.unavailable).toBe(true);
     expect(degraded.hits).toEqual([]);
+  });
+
+  it('stage.set 硬切场自动清退旧立绘/暗幕/环境粒子，stage.patch 同场保留；subtitle/sticker 单拍自动回收', () => {
+    const expanded = expandRuntimeCatalogPackage(TEST_PKG);
+    const jsonl = [
+      JSON.stringify({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          bgeffect: { name: 'rain' },
+          curtain: { alpha: 0.35 },
+          actors: [{ action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1' }],
+          subtitle: '罗德岛本舰 · 指挥室',
+        },
+      }),
+      JSON.stringify({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          sticker: '午夜 02:10',
+          speaker: '凯尔希',
+          text: '监控读数没有异常。',
+        },
+      }),
+      JSON.stringify({
+        slice: 3,
+        op: 'stage.patch',
+        payload: {
+          text: '她合上了终端。',
+        },
+      }),
+      // 硬切场：切换到维多利亚夜街且未声明旧立绘，必须自动清退 slot 1、暗幕与雨粒
+      JSON.stringify({
+        slice: 4,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_vic_street_n',
+          subtitle: '维多利亚 · 幻境街巷',
+          text: '潮湿的石板路映出微光。',
+        },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: expanded.bundle.allowedAssets,
+      resolvePortrait: expanded.bundle.resolvePortraitRef,
+      matchSpeakerToPortrait: expanded.bundle.matchSpeakerToPortrait,
+      initialActors: [{ slot: 0, portraitId: 'char_007_closre_1' }],
+    });
+
+    // slice 1 的 stage.set 应清退跨楼遗留的 slot 0
+    expect(res.script.ops[0]).toEqual({ op: 'actor.exit', slot: 0 });
+    // slice 2 开始前自动清掉 slice 1 的单拍 subtitle
+    const subNullIdx = res.script.ops.findIndex(
+      (op) => op.op === 'text.subtitle' && op.text === null,
+    );
+    const sayIdx = res.script.ops.findIndex((op) => op.op === 'text.say');
+    expect(subNullIdx).toBeGreaterThan(0);
+    expect(subNullIdx).toBeLessThan(sayIdx);
+    // slice 3 开始前自动清掉 slice 2 的单拍 sticker
+    const stickerClearIdx = res.script.ops.findIndex((op) => op.op === 'text.stickerClear');
+    expect(stickerClearIdx).toBeGreaterThan(sayIdx);
+    // slice 4 硬切场自动清退 slot 1、关闭 curtain 与 bgeffect，并在同拍 text 前清理报幕 subtitle
+    const slice4Start = res.sliceToOpRange[4]?.start ?? -1;
+    const slice4Ops = res.script.ops.slice(slice4Start);
+    expect(slice4Ops).toContainEqual({ op: 'actor.exit', slot: 1 });
+    expect(slice4Ops).toContainEqual({ op: 'stage.bgEffect', name: null });
+    expect(slice4Ops.some((op) => op.op === 'screen.curtain' && op.alpha === 0)).toBe(true);
+    const slice4SubIdx = slice4Ops.findIndex(
+      (op) => op.op === 'text.subtitle' && op.text === '维多利亚 · 幻境街巷',
+    );
+    const slice4ClearSubIdx = slice4Ops.findIndex(
+      (op, idx) => idx > slice4SubIdx && op.op === 'text.subtitle' && op.text === null,
+    );
+    const slice4NarrateIdx = slice4Ops.findIndex((op) => op.op === 'text.narrate');
+    expect(slice4SubIdx).toBeGreaterThanOrEqual(0);
+    expect(slice4ClearSubIdx).toBeGreaterThan(slice4SubIdx);
+    expect(slice4NarrateIdx).toBeGreaterThan(slice4ClearSubIdx);
+  });
+
+  it('在场发言人防变黑双保险：立绘仍在场时自动纠正 focus="none" 与漏设焦点，离场画外音保留 none', () => {
+    const expanded = expandRuntimeCatalogPackage(TEST_PKG);
+    const jsonl = [
+      JSON.stringify({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          actors: [
+            { action: 'enter', slot: 0, portraitId: 'char_007_closre_1' },
+            { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' },
+          ],
+          focus: 'none',
+          speaker: '凯尔希',
+          text: '这台终端的权限已经移交给你了。',
+        },
+      }),
+      JSON.stringify({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          // 漏设 focus，当前焦点仍在 slot 2，可露希尔在 slot 0 发言 → 自动补全焦点至 slot 0
+          speaker: '可露希尔',
+          text: '放心交给我吧，博士！',
+        },
+      }),
+      JSON.stringify({
+        slice: 3,
+        op: 'stage.patch',
+        payload: {
+          // 离场画外音（不在场角色）允许 focus="none"
+          focus: 'none',
+          speaker: '未知广播',
+          text: '全体干员请注意，即将进入航道切换。',
+        },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: expanded.bundle.allowedAssets,
+      resolvePortrait: expanded.bundle.resolvePortraitRef,
+      matchSpeakerToPortrait: expanded.bundle.matchSpeakerToPortrait,
+    });
+
+    const focusOps = res.script.ops.filter((op) => op.op === 'actor.focus');
+    expect(focusOps).toEqual([
+      { op: 'actor.focus', slots: [2], dimOthers: true },
+      { op: 'actor.focus', slots: [0], dimOthers: true },
+      { op: 'actor.focus', slots: [], dimOthers: true },
+    ]);
+    expect(res.infos.some((msg) => msg.includes('自动纠正 focus="none"'))).toBe(true);
+    expect(res.infos.some((msg) => msg.includes('自动补全焦点'))).toBe(true);
+  });
+
+  it('full 模式正确透传 4 工具且支持多轮 Agent 调用（绝不被误锁为单轮）', async () => {
+    clearPrtsWikiMemoryCache();
+    const expanded = expandRuntimeCatalogPackage(TEST_PKG);
+    const catalogs: LoadedRuntimeCatalogs = {
+      ...expanded,
+      compactIndexes: {
+        tiered: buildCompactDirectorIndex(expanded.bundle, 'tiered'),
+        full: buildCompactDirectorIndex(expanded.bundle, 'full'),
+      },
+      baseUrl: 'embedded://',
+      source: 'embedded',
+    };
+
+    const recordedRequests: Array<{ tools?: Array<{ function?: { name?: string } }> }> = [];
+    let chatTurn = 0;
+    const mockFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('prts.wiki/api.php')) {
+        return new Response(
+          JSON.stringify({
+            query: {
+              search: [{ title: '孤星/音乐', snippet: '肃穆深沉的废墟背景音乐。' }],
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      const body = JSON.parse(String(init?.body ?? '{}')) as {
+        tools?: Array<{ function?: { name?: string } }>;
+      };
+      recordedRequests.push(body);
+      chatTurn += 1;
+      if (chatTurn === 1) {
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  role: 'assistant',
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: 'tc_1',
+                      type: 'function',
+                      function: {
+                        name: 'search_prts_wiki',
+                        arguments: JSON.stringify({ query: '孤星 音乐', assetKey: 'm_dia_rhodes' }),
+                      },
+                    },
+                    {
+                      id: 'tc_2',
+                      type: 'function',
+                      function: {
+                        name: 'vfs_read',
+                        arguments: JSON.stringify({ path: '/chat/schema' }),
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            usage: { prompt_tokens: 1000, completion_tokens: 40, total_tokens: 1040 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: JSON.stringify({
+                  slice: 1,
+                  op: 'stage.set',
+                  payload: {
+                    background: 'bg_rhodesroom',
+                    bgm: 'm_dia_rhodes',
+                    speaker: '凯尔希',
+                    text: '监测数据已确认。',
+                  },
+                }),
+              },
+            },
+          ],
+          usage: {
+            prompt_tokens: 1200,
+            completion_tokens: 60,
+            total_tokens: 1260,
+            prompt_cache_hit_tokens: 1000,
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+
+    const result = await runBrowserDirectorFloor({
+      prose: '凯尔希说道：“监测数据已确认。”',
+      catalogs,
+      settings: {
+        ...DEFAULT_ARK_EXTENSION_SETTINGS,
+        apiBase: 'http://127.0.0.1:9999/v1',
+        indexMode: 'full',
+        maxAgentTurns: 15,
+        enablePrtsWikiSearch: true,
+      },
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+
+    expect(recordedRequests).toHaveLength(2);
+    expect(recordedRequests[0]?.tools?.map((t) => t.function?.name)).toEqual([
+      'vfs_ls',
+      'vfs_read',
+      'vfs_grep',
+      'search_prts_wiki',
+    ]);
+    expect(result.mode).toBe('full');
+    expect(result.modelTurns).toBe(2);
+    expect(result.toolCallCount).toBe(2);
+    expect(result.playableScript.ops.some((op) => op.op === 'text.say')).toBe(true);
   });
 });

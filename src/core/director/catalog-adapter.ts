@@ -93,6 +93,7 @@ export interface DirectorCatalogBundle {
     readonly semanticTaggedBackgrounds: number;
   };
   resolvePortraitRef(rawRef: string): string | null;
+  matchSpeakerToPortrait(speaker: string, portraitId: string): boolean;
 }
 
 const ROLE_PRIORITY: Readonly<Record<CharacterCatalogEntry['packRole'], number>> = {
@@ -766,6 +767,45 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     return entity.defaultPackId;
   }
 
+  const entityById = new Map<string, CharacterEntitySummary>(
+    entities.map((entity) => [entity.entityId, entity]),
+  );
+
+  function matchSpeakerToPortrait(speaker: string, portraitId: string): boolean {
+    const rawSpeaker = speaker.trim();
+    if (rawSpeaker.length === 0 || portraitId.trim().length === 0) {
+      return false;
+    }
+    const canonicalPack = packIdByLower.get(portraitId.trim().toLowerCase()) ?? portraitId.trim();
+    const meta = packMeta[canonicalPack];
+    if (meta === undefined) {
+      return false;
+    }
+    const baseSpeaker = rawSpeaker.replace(/[（(][^）)]*[）)]\s*$/u, '').trim();
+    const candidates = dedupeStrings([rawSpeaker, baseSpeaker]).map(normalizeLookup);
+    const entity = entityById.get(meta.entityId);
+    const metaName = normalizeLookup(meta.name);
+    const entityName = entity ? normalizeLookup(entity.name) : '';
+    const aliasSet = new Set((entity?.aliases ?? []).map(normalizeLookup));
+    for (const candidate of candidates) {
+      if (candidate.length === 0) continue;
+      if (candidate === metaName || (entityName.length > 0 && candidate === entityName)) {
+        return true;
+      }
+      if (aliasSet.has(candidate)) {
+        return true;
+      }
+      const resolved = resolvePortraitRef(candidate);
+      if (resolved !== null) {
+        const resolvedMeta = packMeta[resolved];
+        if (resolvedMeta !== undefined && resolvedMeta.entityId === meta.entityId) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   return {
     index: {
       characters: indexCharacters,
@@ -794,5 +834,6 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       semanticTaggedBackgrounds,
     },
     resolvePortraitRef,
+    matchSpeakerToPortrait,
   };
 }

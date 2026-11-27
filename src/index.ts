@@ -88,6 +88,7 @@ export {
   type StHostEventHandlers,
   type StHostEventSubscription,
   type StLatestFloorButtonHandle,
+  sendStHostChatMessage,
   showHostToast,
   subscribeStHostEvents,
   TAVERN_HELPER_MAIN_BUTTON_NAME,

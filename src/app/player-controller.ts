@@ -51,6 +51,7 @@ export interface StoryPlayerControllerOptions {
   readonly onRedirectActiveFloor?: () => void;
   readonly onOverlayChange?: (mode: SkinOverlayMode) => void;
   readonly onExit?: () => void;
+  readonly onSendReply?: (text: string) => void | Promise<void>;
   readonly onStateChange?: (snapshot: StoryPlayerSnapshot) => void;
 }
 
@@ -464,6 +465,26 @@ export function createStoryPlayerController(
     return references.includes(activeDecisionValue);
   }
 
+  /** 判断某条 flow.decision 是否位于脚本终态（其后不再有分支 Predicate 或后续叙事/对话指令）。 */
+  function isTerminalDecisionOp(opIndex: number): boolean {
+    for (let i = opIndex + 1; i < script.ops.length; i += 1) {
+      const next = script.ops[i];
+      if (next === undefined) continue;
+      if (
+        next.op === 'flow.predicate' ||
+        next.op === 'flow.decision' ||
+        next.op === 'text.say' ||
+        next.op === 'text.narrate' ||
+        next.op === 'text.multiline' ||
+        next.op === 'text.subtitle' ||
+        next.op === 'ui.popup'
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   async function stepUntilStop(token: number, skipMode: boolean): Promise<void> {
     phase = 'playing';
     syncUi();
@@ -538,6 +559,7 @@ export function createStoryPlayerController(
         auto = false;
         clearAutoTimer();
         clearTypeTimer();
+        const terminal = isTerminalDecisionOp(cursor);
         if (skipMode) {
           // 跳过遇到未选 Decision 停靠，先把截止到此处的舞台状态渲染到位。
           const snapState = stageAt(executedOps, executedOps.length - 1);
@@ -559,10 +581,11 @@ export function createStoryPlayerController(
           }
         }
         pendingDecision = op;
-        phase = 'waiting_decision';
+        phase = terminal ? 'ended' : 'waiting_decision';
         skin.setDecision({
           options: op.options.map((opt) => expand(opt)),
           values: op.values,
+          ...(terminal ? { terminal: true } : {}),
         });
         syncUi();
         return;
@@ -852,6 +875,7 @@ export function createStoryPlayerController(
       void controller.replay();
     },
     ...(options.onExit === undefined ? {} : { onExit: options.onExit }),
+    ...(options.onSendReply === undefined ? {} : { onSendReply: options.onSendReply }),
     ...(options.extensionSettings === undefined
       ? {}
       : { extensionSettings: options.extensionSettings }),
@@ -1091,7 +1115,11 @@ export function createStoryPlayerController(
       controller.setAuto(!auto);
     },
     async choose(index) {
-      if (disposed || phase !== 'waiting_decision' || pendingDecision === null) {
+      if (
+        disposed ||
+        pendingDecision === null ||
+        (phase !== 'waiting_decision' && phase !== 'ended')
+      ) {
         return;
       }
       const value = pendingDecision.values[index];

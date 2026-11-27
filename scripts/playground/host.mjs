@@ -859,6 +859,9 @@ async function runDirector(payload = {}, options = {}) {
         model,
         ...(apiKey ? { apiKey } : {}),
         ...(loadedLocalRecentFloors.length > 0 ? { recentFloors: loadedLocalRecentFloors } : {}),
+        ...(typeof payload.maxAgentTurns === 'number'
+          ? { maxAgentTurns: payload.maxAgentTurns }
+          : {}),
         ...(typeof payload.maxToolTurns === 'number' ? { maxToolTurns: payload.maxToolTurns } : {}),
       }),
     });

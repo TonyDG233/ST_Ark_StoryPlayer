@@ -43,6 +43,8 @@ export interface SkinHistoryItem {
 export interface SkinDecisionState {
   readonly options: readonly string[];
   readonly values: readonly string[];
+  /** 为 true 时表示楼层终态玩家回复选项（与剧场内输入框及收尾条共存，支持点选填入 + 右侧一键发送）。 */
+  readonly terminal?: boolean;
 }
 
 export interface SkinExtensionSettings {
@@ -140,6 +142,7 @@ export interface AvgSkinOptions {
   readonly onHistoryJump?: (index: number) => void;
   readonly onReplay?: () => void;
   readonly onExit?: () => void;
+  readonly onSendReply?: (text: string) => void | Promise<void>;
   readonly onPreferencesChange?: (next: SkinPreferences) => void;
   readonly extensionSettings?: SkinExtensionSettings;
   readonly onExtensionSettingsChange?: (next: SkinExtensionSettings) => void;
@@ -173,6 +176,9 @@ export interface AvgSkin {
   getOverlay(): SkinOverlayMode;
   setHiddenUi(hidden: boolean): void;
   setEnded(ended: boolean): void;
+  setInlineComposerEnabled(enabled: boolean): void;
+  setComposerBusy(busy: boolean, statusLabel?: string): void;
+  setComposerValue(value: string, focus?: boolean): void;
   setPreferences(prefs: SkinPreferences): void;
   setExtensionSettings(next: SkinExtensionSettings): void;
   setVisible(visible: boolean): void;
@@ -402,11 +408,116 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   choicesWrap.className = 'ark-sp-choices';
   branch.append(branchHint, choicesWrap);
 
+  // ===== 终态底栏坞（内嵌轻量输入框 + 终态收尾条，三区域零遮挡共存） =====
+  let inlineComposerEnabled = false;
+  let composerCollapsed = false;
+  let composerBusy = false;
+  let isEnded = false;
+  let currentDecision: SkinDecisionState | null = null;
+
+  const endDock = doc.createElement('div');
+  endDock.className = 'ark-sp-end-dock';
+  endDock.hidden = true;
+
+  const inlineComposer = doc.createElement('section');
+  inlineComposer.className = 'ark-sp-inline-composer';
+  inlineComposer.setAttribute('aria-label', '剧场内快捷输入');
+  inlineComposer.hidden = true;
+  inlineComposer.addEventListener('click', (event) => {
+    event.stopPropagation();
+  });
+
+  const composerHead = doc.createElement('div');
+  composerHead.className = 'ark-sp-composer-head';
+
+  const composerLabel = doc.createElement('span');
+  composerLabel.className = 'ark-sp-composer-label';
+  composerLabel.textContent = '继续交互 · 直接输入下一步行动或台词';
+
+  const composerToggleBtn = doc.createElement('button');
+  composerToggleBtn.type = 'button';
+  composerToggleBtn.className = 'ark-sp-composer-toggle';
+  composerToggleBtn.textContent = '收起输入';
+  composerToggleBtn.setAttribute('aria-expanded', 'true');
+
+  composerHead.append(composerLabel, composerToggleBtn);
+
+  const composerRow = doc.createElement('div');
+  composerRow.className = 'ark-sp-composer-row';
+
+  const composerInput = doc.createElement('textarea');
+  composerInput.className = 'ark-sp-composer-input';
+  composerInput.rows = 2;
+  composerInput.placeholder = '输入你的行动或台词…（Ctrl+Enter 发送）';
+  composerInput.setAttribute('aria-label', '剧场内回复输入框');
+
+  const composerSendBtn = doc.createElement('button');
+  composerSendBtn.type = 'button';
+  composerSendBtn.className = 'ark-sp-composer-send';
+  composerSendBtn.textContent = '发送';
+  composerSendBtn.setAttribute('aria-label', '发送回复到酒馆');
+
+  composerRow.append(composerInput, composerSendBtn);
+  inlineComposer.append(composerHead, composerRow);
+
+  function syncComposerUi(): void {
+    const showComposer = isEnded && inlineComposerEnabled && options.onSendReply !== undefined;
+    inlineComposer.hidden = !showComposer;
+    endDock.hidden = !isEnded;
+    element.toggleAttribute('data-ended', isEnded);
+    element.toggleAttribute('data-has-composer', showComposer);
+    composerRow.hidden = composerCollapsed;
+    inlineComposer.toggleAttribute('data-collapsed', composerCollapsed);
+    composerToggleBtn.textContent = composerCollapsed ? '展开输入' : '收起输入';
+    composerToggleBtn.setAttribute('aria-expanded', String(!composerCollapsed));
+    composerInput.disabled = composerBusy;
+    composerSendBtn.disabled = composerBusy;
+    if (!composerBusy) {
+      composerSendBtn.textContent = '发送';
+    }
+  }
+
+  function submitReplyText(raw: string): void {
+    if (composerBusy || options.onSendReply === undefined) {
+      return;
+    }
+    const textVal = raw.trim();
+    if (textVal.length === 0) {
+      composerInput.focus();
+      return;
+    }
+    composerInput.value = '';
+    void options.onSendReply(textVal);
+  }
+
+  composerToggleBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    composerCollapsed = !composerCollapsed;
+    syncComposerUi();
+    if (!composerCollapsed) {
+      composerInput.focus();
+    }
+  });
+
+  composerSendBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    submitReplyText(composerInput.value);
+  });
+
+  composerInput.addEventListener('keydown', (event) => {
+    event.stopPropagation();
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      submitReplyText(composerInput.value);
+    }
+  });
+
   // ===== 终态收尾条 =====
   const endBar = doc.createElement('div');
   endBar.className = 'ark-sp-end';
   endBar.hidden = true;
   const endText = doc.createElement('span');
+  endText.className = 'ark-sp-end-label';
   endText.textContent = '本段已读完';
   const replayBtn = doc.createElement('button');
   replayBtn.type = 'button';
@@ -425,6 +536,18 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     options.onHistory?.();
   });
   endBar.append(endText, replayBtn, endLogBtn);
+  if (options.onExit !== undefined) {
+    const endExitBtn = doc.createElement('button');
+    endExitBtn.type = 'button';
+    endExitBtn.className = 'ark-sp-end-btn ark-sp-end-exit';
+    endExitBtn.textContent = '退出剧场';
+    endExitBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      options.onExit?.();
+    });
+    endBar.appendChild(endExitBtn);
+  }
+  endDock.append(inlineComposer, endBar);
 
   // ===== 纯画面恢复按钮 =====
   const restoreBtn = doc.createElement('button');
@@ -1485,7 +1608,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     hud,
     branch,
     caption,
-    endBar,
+    endDock,
     progress,
     restoreBtn,
     historyPanel,
@@ -1544,13 +1667,22 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   }
 
   function setDecision(decision: SkinDecisionState | null): void {
+    currentDecision = decision;
     choicesWrap.replaceChildren();
     if (decision === null || decision.options.length === 0) {
       branch.hidden = true;
+      branch.removeAttribute('data-terminal');
       element.removeAttribute('data-choosing');
       return;
     }
+    const useComposerBridge =
+      decision.terminal === true && inlineComposerEnabled && options.onSendReply !== undefined;
     element.setAttribute('data-choosing', '');
+    branch.toggleAttribute('data-terminal', decision.terminal === true);
+    branchHint.textContent = useComposerBridge
+      ? '— 选择回复（点击填入输入框 · 右侧按钮一键发送） —'
+      : '— 做出选择 —';
+
     decision.options.forEach((opt, index) => {
       const btn = doc.createElement('button');
       btn.type = 'button';
@@ -1563,11 +1695,46 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       textSpan.className = 'ark-sp-choice-text';
       renderRichText(doc, textSpan, opt);
       btn.append(keyBadge, textSpan);
-      btn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        options.onChoose?.(index, decision.values[index] ?? String(index + 1));
-      });
-      choicesWrap.appendChild(btn);
+
+      if (useComposerBridge) {
+        const row = doc.createElement('div');
+        row.className = 'ark-sp-choice-row';
+        btn.title = '点击填入下方输入框以编辑或发送';
+        btn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          composerCollapsed = false;
+          syncComposerUi();
+          composerInput.value = opt;
+          composerInput.focus();
+          try {
+            composerInput.setSelectionRange(opt.length, opt.length);
+          } catch {
+            // 忽略非标准 DOM 环境的 setSelectionRange 差异
+          }
+        });
+
+        const quickSend = doc.createElement('button');
+        quickSend.type = 'button';
+        quickSend.className = 'ark-sp-choice-send';
+        quickSend.dataset.choiceIndex = String(index);
+        quickSend.textContent = '发送 ▸';
+        quickSend.title = '一键发送该选项';
+        quickSend.setAttribute('aria-label', `一键发送：${opt}`);
+        quickSend.disabled = composerBusy;
+        quickSend.addEventListener('click', (event) => {
+          event.stopPropagation();
+          submitReplyText(opt);
+        });
+
+        row.append(btn, quickSend);
+        choicesWrap.appendChild(row);
+      } else {
+        btn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          options.onChoose?.(index, decision.values[index] ?? String(index + 1));
+        });
+        choicesWrap.appendChild(btn);
+      }
     });
     branch.hidden = false;
   }
@@ -1639,7 +1806,37 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   }
 
   function setEnded(ended: boolean): void {
+    isEnded = ended;
     endBar.hidden = !ended;
+    syncComposerUi();
+  }
+
+  function setInlineComposerEnabled(enabled: boolean): void {
+    inlineComposerEnabled = enabled;
+    syncComposerUi();
+    if (currentDecision !== null) {
+      setDecision(currentDecision);
+    }
+  }
+
+  function setComposerBusy(busy: boolean, statusLabel?: string): void {
+    composerBusy = busy;
+    composerSendBtn.textContent = busy ? (statusLabel ?? '等待中…') : '发送';
+    syncComposerUi();
+    for (const btn of Array.from(
+      choicesWrap.querySelectorAll<HTMLButtonElement>('.ark-sp-choice-send'),
+    )) {
+      btn.disabled = busy;
+    }
+  }
+
+  function setComposerValue(value: string, focus = false): void {
+    composerInput.value = value;
+    if (focus) {
+      composerCollapsed = false;
+      syncComposerUi();
+      composerInput.focus();
+    }
   }
 
   function setPreferences(prefs: SkinPreferences): void {
@@ -1691,6 +1888,9 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     getOverlay,
     setHiddenUi,
     setEnded,
+    setInlineComposerEnabled,
+    setComposerBusy,
+    setComposerValue,
     setPreferences,
     setExtensionSettings,
     setVisible,

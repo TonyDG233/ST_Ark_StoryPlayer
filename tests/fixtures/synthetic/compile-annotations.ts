@@ -99,17 +99,17 @@ export function makeCompileAnnotationsJsonl(): string {
     },
     {
       slice: 8,
-      op: 'stage.set',
+      op: 'stage.patch',
       payload: { cameraShake: { amplitude: 20, durationMs: 200 } },
     },
     {
       slice: 9,
-      op: 'stage.set',
+      op: 'stage.patch',
       payload: { flash: { color: '#ffffff', durationMs: 100 } },
     },
     {
       slice: 10,
-      op: 'stage.set',
+      op: 'stage.patch',
       payload: { fade: { direction: 'out', color: '#000000', durationMs: 150 } },
     },
     { slice: 11, op: 'stage.set', payload: { background: 'bg-hallucinated' } },
@@ -121,7 +121,7 @@ export function makeCompileAnnotationsJsonl(): string {
     },
     {
       slice: 14,
-      op: 'stage.set',
+      op: 'stage.patch',
       payload: {
         actors: [
           { action: 'enter', slot: 3, portraitId: 'p-03', emotion: '担忧' },

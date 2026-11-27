@@ -403,4 +403,168 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
     expect((landscapeBoxes.frame?.width ?? 0) > 400).toBe(true);
     expect((landscapeBoxes.frame?.height ?? 0) > 200).toBe(true);
   });
+
+  test('演出终态三区域共存（Decision 选项 + 剧场内输入框 + 底部重播/LOG/退出条）零重叠且经原生 #send_textarea/#send_but 发送', async ({
+    page,
+  }) => {
+    const jsErrors: string[] = [];
+    page.on('pageerror', (err) => jsErrors.push(err.message));
+
+    const server: Server = createServer((req, res) => {
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        });
+        res.end();
+        return;
+      }
+      const chunks: Buffer[] = [];
+      req.on('data', (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+      req.on('end', () => {
+        const jsonl = [
+          JSON.stringify({
+            slice: 1,
+            op: 'stage.set',
+            payload: {
+              background: 'bg_rhodesroom',
+              actors: [{ action: 'enter', slot: 1, portraitId: 'char_002_amiya_1' }],
+              focus: 1,
+              speaker: '阿米娅',
+              text: '博士，前方有两条路线，您决定先去哪边？',
+              decision: {
+                options: [
+                  '立刻前往指挥室查看源石雷达',
+                  '先去医疗部确认干员状态',
+                  '保持原地警戒并联系凯尔希',
+                ],
+              },
+            },
+          }),
+        ].join('\n');
+        const body = Buffer.from(
+          JSON.stringify({
+            id: 'end-state-mock',
+            choices: [{ message: { role: 'assistant', content: jsonl } }],
+            usage: { prompt_tokens: 1000, completion_tokens: 80, total_tokens: 1080 },
+          }),
+          'utf8',
+        );
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Content-Length': body.length,
+        });
+        res.end(body);
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+    const addr = server.address();
+    const apiBase = `http://127.0.0.1:${typeof addr === 'object' && addr !== null ? addr.port : 0}/v1`;
+
+    try {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto('/st-mock');
+
+      await page.evaluate(async (base) => {
+        const rt = (
+          window as unknown as {
+            ArkStoryPlayer: {
+              getMountedExtensionRuntime: () => {
+                cache: { clearAll: () => Promise<number> };
+                updateSettings: (p: Record<string, unknown>) => unknown;
+              };
+            };
+          }
+        ).ArkStoryPlayer.getMountedExtensionRuntime();
+        await rt.cache.clearAll();
+        rt.updateSettings({
+          apiBase: base,
+          model: 'deepseek-chat',
+          indexMode: 'full',
+          prtsOnlineAssets: false,
+          bindUserMacro: true,
+        });
+      }, apiBase);
+
+      // 播放最新 AI 楼（#2）：第一次点击补全打字机，第二次点击推进到终态（Decision + 内嵌输入框 + 底部重播/LOG/退出条）
+      await page.locator('.mes[mesid="2"] .ark-sp-latest-floor-btn').click();
+      await expect(page.locator('#ark-story-player-root')).toBeVisible();
+      await expect(page.locator('#ark-story-player-root .ark-sp-speaker')).toHaveText('阿米娅');
+      await page.locator('#ark-story-player-root .ark-sp-hit').click();
+      await page.locator('#ark-story-player-root .ark-sp-hit').click();
+
+      const branch = page.locator('#ark-story-player-root .ark-sp-branch');
+      const composer = page.locator('#ark-story-player-root .ark-sp-inline-composer');
+      const endBar = page.locator('#ark-story-player-root .ark-sp-end');
+      await expect(branch).toBeVisible();
+      await expect(composer).toBeVisible();
+      await expect(endBar).toBeVisible();
+      await expect(endBar).toContainText('重播');
+      await expect(endBar).toContainText('LOG 回顾');
+      await expect(endBar).toContainText('退出剧场');
+
+      const assertNoOverlap = async (label: string) => {
+        const bBox = await branch.boundingBox();
+        const cBox = await composer.boundingBox();
+        const eBox = await endBar.boundingBox();
+        expect(bBox, `${label}: branch visible`).not.toBeNull();
+        expect(cBox, `${label}: composer visible`).not.toBeNull();
+        expect(eBox, `${label}: endBar visible`).not.toBeNull();
+        if (bBox && cBox && eBox) {
+          expect(bBox.y + bBox.height, `${label}: branch above composer`).toBeLessThanOrEqual(
+            cBox.y + 1,
+          );
+          expect(cBox.y + cBox.height, `${label}: composer above endBar`).toBeLessThanOrEqual(
+            eBox.y + 1,
+          );
+        }
+      };
+
+      await assertNoOverlap('desktop-1280x800');
+      await page.screenshot({
+        path: path.join(SNAPSHOT_DIR, 'batch3-end-state-composer-desktop.png'),
+      });
+
+      // 移动端竖屏 & 横屏零重叠校验
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(150);
+      await assertNoOverlap('mobile-390x844');
+      await page.screenshot({
+        path: path.join(SNAPSHOT_DIR, 'batch3-end-state-composer-mobile.png'),
+      });
+
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForTimeout(150);
+      await assertNoOverlap('mobile-844x390');
+
+      // 切回桌面验证交互：1) 点击选项正文仅填入输入框不自动发送；2) 编辑后点发送走 #send_textarea + #send_but
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(100);
+      await page.locator('#ark-story-player-root .ark-sp-choice').first().click();
+      const input = page.locator('#ark-story-player-root .ark-sp-composer-input');
+      await expect(input).toHaveValue('立刻前往指挥室查看源石雷达');
+      const sentBefore = await page.evaluate(
+        () => (window as unknown as { __ST_SENT_MESSAGES__: string[] }).__ST_SENT_MESSAGES__.length,
+      );
+      expect(sentBefore).toBe(0);
+
+      // 编辑后点击「发送」触发原生桥接
+      await input.fill('先前往指挥室查看源石雷达，并让凯尔希同步接入。');
+      await page.locator('#ark-story-player-root .ark-sp-composer-send').click();
+      await expect(page.locator('#ark-story-player-root .ark-sp-status-banner')).toContainText(
+        '等待回复中',
+      );
+      const bridgeState = await page.evaluate(() => ({
+        sent: (window as unknown as { __ST_SENT_MESSAGES__: string[] }).__ST_SENT_MESSAGES__,
+        inputEvents: (window as unknown as { __ST_INPUT_EVENTS__: number }).__ST_INPUT_EVENTS__,
+      }));
+      expect(bridgeState.sent).toEqual(['先前往指挥室查看源石雷达，并让凯尔希同步接入。']);
+      expect(bridgeState.inputEvents).toBeGreaterThanOrEqual(1);
+      expect(jsErrors).toEqual([]);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
 });

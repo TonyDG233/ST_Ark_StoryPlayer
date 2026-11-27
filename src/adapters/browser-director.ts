@@ -315,6 +315,8 @@ export function compileCachedFloorJsonl(options: {
     allowedAssets: options.catalogs.bundle.allowedAssets,
     emotionMap: options.catalogs.bundle.emotionMap,
     resolvePortrait: options.catalogs.bundle.resolvePortraitRef,
+    matchSpeakerToPortrait: options.catalogs.bundle.matchSpeakerToPortrait,
+    ...(options.previousStage?.actors ? { initialActors: options.previousStage.actors } : {}),
     silentMissingEmotionMap: true,
   });
   const seedOps = buildSeedOpsFromSnapshot(options.previousStage);
@@ -587,11 +589,14 @@ export async function runBrowserDirectorFloor(options: {
     }
 
     let finalJsonl = stripCodeFence(rawContent);
+    const initialActors = options.previousStage?.actors;
     let compiled = compileFromAnnotations({
       jsonl: finalJsonl,
       allowedAssets: catalogs.bundle.allowedAssets,
       emotionMap: catalogs.bundle.emotionMap,
       resolvePortrait: catalogs.bundle.resolvePortraitRef,
+      matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
+      ...(initialActors ? { initialActors } : {}),
       silentMissingEmotionMap: true,
     });
     let repaired = false;
@@ -629,6 +634,8 @@ export async function runBrowserDirectorFloor(options: {
         allowedAssets: catalogs.bundle.allowedAssets,
         emotionMap: catalogs.bundle.emotionMap,
         resolvePortrait: catalogs.bundle.resolvePortraitRef,
+        matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
+        ...(initialActors ? { initialActors } : {}),
         silentMissingEmotionMap: true,
       });
     }

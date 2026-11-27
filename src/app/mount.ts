@@ -41,6 +41,7 @@ import {
   resolveHostEnvironment,
   type StHostEventSubscription,
   type StLatestFloorButtonHandle,
+  sendStHostChatMessage,
   showHostToast,
   subscribeStHostEvents,
   TAVERN_HELPER_MAIN_BUTTON_NAME,
@@ -81,12 +82,24 @@ export interface StExtensionRuntimeOptions {
   readonly reinstall?: boolean;
   /** 自动触发防抖时长（毫秒，默认 350ms）。 */
   readonly triggerDebounceMs?: number;
+  /** 可选自定义回复发送桥（测试或非 ST 宿主覆盖默认 `#send_textarea` + `#send_but`）。 */
+  readonly onSendReply?: (
+    text: string,
+  ) =>
+    | { readonly ok: boolean; readonly reason?: string }
+    | Promise<{ readonly ok: boolean; readonly reason?: string }>;
 }
 
 export interface PlayFloorOptions {
   readonly forceRedirect?: boolean;
   readonly openStage?: boolean;
-  readonly source?: 'manual' | 'script-button' | 'rail-jump' | 'auto_prefetch' | 'auto_play';
+  readonly source?:
+    | 'manual'
+    | 'script-button'
+    | 'rail-jump'
+    | 'auto_prefetch'
+    | 'auto_play'
+    | 'inline-reply';
 }
 
 export interface PlayFloorResult {
@@ -264,6 +277,8 @@ export function createStExtensionRuntime(
   let disposed = false;
   let activeMesId: number | null = null;
   let isGenerating = false;
+  let pendingInlineSend = false;
+  let pendingInlineSendBaselineMesId: number | null = null;
   let autoTriggerTimer: ReturnType<typeof setTimeout> | null = null;
   let lastDirectorMetrics: LastDirectorMetrics | null = null;
 
@@ -360,6 +375,9 @@ export function createStExtensionRuntime(
 
   function close(): void {
     if (disposed) return;
+    pendingInlineSend = false;
+    pendingInlineSendBaselineMesId = null;
+    controller.skin.setComposerBusy(false);
     hideStatus();
     controller.setAuto(false);
     controller.setOverlay('none');
@@ -367,6 +385,46 @@ export function createStExtensionRuntime(
     controller.renderer.getAudio().stopSfx(undefined, 0);
     controller.skin.setVisible(false);
     root.hidden = true;
+  }
+
+  function syncInlineComposerAvailability(): void {
+    if (disposed) return;
+    const latestAiId = findLatestAiFloorId({ win, doc });
+    const hasHostBridge =
+      options.onSendReply !== undefined ||
+      (doc.querySelector('#send_textarea') !== null && doc.querySelector('#send_but') !== null);
+    const enabled =
+      activeMesId !== null && latestAiId !== null && activeMesId === latestAiId && hasHostBridge;
+    controller.skin.setInlineComposerEnabled(enabled);
+  }
+
+  function tryResumeAfterInlineSend(reason: string, hintedMesId?: number | null): boolean {
+    if (disposed || !pendingInlineSend || root.hidden) {
+      return false;
+    }
+    const targetId = hintedMesId ?? findLatestAiFloorId({ win, doc });
+    if (targetId === null) {
+      return false;
+    }
+    if (pendingInlineSendBaselineMesId !== null && targetId <= pendingInlineSendBaselineMesId) {
+      return false;
+    }
+    const floor = readStFloorMessage(targetId, { win, doc });
+    if (floor === null || floor.isUser || floor.isSystem) {
+      return false;
+    }
+    pendingInlineSend = false;
+    pendingInlineSendBaselineMesId = null;
+    controller.skin.setComposerBusy(false);
+    showStatus('回复已送达，正在导演下一幕…', false);
+    logger.info('event', '剧场内发送后收到新 AI 回复，无缝衔接下一幕', {
+      reason,
+      mesId: floor.mesId,
+    });
+    void playFloor(floor.mesId, { openStage: true, source: 'inline-reply' }).catch(() => {
+      // 错误已通过状态栏与日志呈现
+    });
+    return true;
   }
 
   async function buildChatLogContext(): Promise<SkinChatLogContext> {
@@ -665,6 +723,23 @@ export function createStExtensionRuntime(
       }
     },
     onExit: () => close(),
+    onSendReply: async (replyText) => {
+      const trimmed = replyText.trim();
+      if (trimmed.length === 0) return;
+      const sendRes =
+        options.onSendReply !== undefined
+          ? await options.onSendReply(trimmed)
+          : sendStHostChatMessage(trimmed, { doc, win, logger });
+      if (!sendRes.ok) {
+        logger.warn('host', '剧场内发送回复失败', { reason: sendRes.reason ?? 'unknown' });
+        showStatus(`发送失败：${sendRes.reason ?? '未找到酒馆发送入口'}`, false);
+        return;
+      }
+      pendingInlineSend = true;
+      pendingInlineSendBaselineMesId = findLatestAiFloorId({ win, doc }) ?? activeMesId;
+      controller.skin.setComposerBusy(true, '等待回复中…');
+      showStatus('已发送指令，等待回复中…', false);
+    },
   });
 
   // 默认整体隐藏（与 tests/smoke.test.ts 初始不可见契约保持 100% 一致）
@@ -782,6 +857,7 @@ export function createStExtensionRuntime(
           });
           activeMesId = floor.mesId;
           hideStatus();
+          syncInlineComposerAvailability();
           await controller.load(compiled.playableScript, { startImmediately: true });
           await syncChatLogContextToSkin();
         }
@@ -827,6 +903,7 @@ export function createStExtensionRuntime(
           if (openStage) {
             activeMesId = floor.mesId;
             hideStatus();
+            syncInlineComposerAvailability();
             await controller.load(compiled.playableScript, { startImmediately: true });
             await syncChatLogContextToSkin();
           }
@@ -954,6 +1031,7 @@ export function createStExtensionRuntime(
         if (openStage) {
           activeMesId = floor.mesId;
           hideStatus();
+          syncInlineComposerAvailability();
           await controller.load(result.playableScript, { startImmediately: true });
           await syncChatLogContextToSkin();
         }
@@ -1089,8 +1167,12 @@ export function createStExtensionRuntime(
       handlers: {
         onChatChanged: () => {
           isGenerating = false;
+          pendingInlineSend = false;
+          pendingInlineSendBaselineMesId = null;
+          controller.skin.setComposerBusy(false);
           clearAutoTriggerTimer();
           activeMesId = null;
+          syncInlineComposerAvailability();
           logger.info('event', '检测到聊天切换', { chatIdentity: readStChatIdentity(win) });
           latestFloorButton?.refresh();
           void syncLatestFloorCacheVisualState();
@@ -1099,10 +1181,19 @@ export function createStExtensionRuntime(
         onGenerationStarted: () => {
           isGenerating = true;
           clearAutoTriggerTimer();
+          if (pendingInlineSend && !root.hidden) {
+            showStatus('等待回复中…', false);
+          }
           logger.debug('event', '宿主开始生成回复');
         },
         onGenerationStopped: () => {
           isGenerating = false;
+          if (pendingInlineSend) {
+            pendingInlineSend = false;
+            pendingInlineSendBaselineMesId = null;
+            controller.skin.setComposerBusy(false);
+            hideStatus();
+          }
           clearAutoTriggerTimer();
           logger.info('event', '用户中止生成，跳过自动导演');
           latestFloorButton?.refresh();
@@ -1114,14 +1205,18 @@ export function createStExtensionRuntime(
           logger.debug('event', '宿主生成结束', { mesId: mesId ?? 'latest' });
           latestFloorButton?.refresh();
           void syncLatestFloorCacheVisualState();
-          scheduleAutoTriggerCheck('GENERATION_ENDED', mesId);
+          syncInlineComposerAvailability();
+          if (!tryResumeAfterInlineSend('GENERATION_ENDED', mesId)) {
+            scheduleAutoTriggerCheck('GENERATION_ENDED', mesId);
+          }
         },
         onMessageReceived: (arg) => {
           const mesId = parseMesIdArg(arg);
           logger.debug('event', '收到新消息事件', { mesId: mesId ?? 'latest' });
           latestFloorButton?.refresh();
           void syncLatestFloorCacheVisualState();
-          if (!isGenerating) {
+          syncInlineComposerAvailability();
+          if (!isGenerating && !tryResumeAfterInlineSend('MESSAGE_RECEIVED', mesId)) {
             scheduleAutoTriggerCheck('MESSAGE_RECEIVED', mesId);
           }
         },
@@ -1129,7 +1224,8 @@ export function createStExtensionRuntime(
           const mesId = parseMesIdArg(arg);
           latestFloorButton?.refresh();
           void syncLatestFloorCacheVisualState();
-          if (!isGenerating) {
+          syncInlineComposerAvailability();
+          if (!isGenerating && !tryResumeAfterInlineSend('CHARACTER_MESSAGE_RENDERED', mesId)) {
             scheduleAutoTriggerCheck('CHARACTER_MESSAGE_RENDERED', mesId);
           }
         },

@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 const DEFAULT_API_BASE = 'https://api.deepseek.com/v1';
 const DEFAULT_MODEL = 'deepseek-chat';
-const REQUEST_TIMEOUT_MS = 90_000;
+const REQUEST_TIMEOUT_MS = 240_000;
 
 let coreModulePromise = null;
 let bundleCachePromise = null;
@@ -364,12 +364,15 @@ export async function runDirectorFloor(rootDir, requestBody) {
   let compiled = null;
   let repaired = false;
 
+  const initialActors = Array.isArray(previousStage?.actors) ? previousStage.actors : undefined;
   const compileOnce = (text) =>
     core.compileFromAnnotations({
       jsonl: stripCodeFence(text),
       allowedAssets: bundle.allowedAssets,
       emotionMap: bundle.emotionMap,
       resolvePortrait: bundle.resolvePortraitRef,
+      matchSpeakerToPortrait: bundle.matchSpeakerToPortrait,
+      ...(initialActors ? { initialActors } : {}),
       silentMissingEmotionMap: true,
     });
 

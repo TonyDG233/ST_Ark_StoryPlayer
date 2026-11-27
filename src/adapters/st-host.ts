@@ -607,6 +607,43 @@ export function findLatestAiFloorId(options?: {
   return null;
 }
 
+/**
+ * 经由 SillyTavern 原生输入框（`#send_textarea` + `#send_but`）提交用户显式发送的回复：
+ * - 严格仅在用户主动点击发送或按 Ctrl/Cmd+Enter 时调用，绝不自动发送；
+ * - 完整派发冒泡 `input` / `change` 事件并点击原生 `#send_but`，确保 `ST_Ark_StatusBar` 的
+ *   `SendInterceptor` 及酒馆全部原生发送/预设钩子 100% 正常触发。
+ */
+export function sendStHostChatMessage(
+  rawText: string,
+  options?: {
+    readonly doc?: Document | null;
+    readonly win?: Window | null;
+    readonly logger?: RuntimeLogger;
+  },
+): { readonly ok: boolean; readonly reason?: string } {
+  const text = rawText.trim();
+  if (text.length === 0) {
+    return { ok: false, reason: '输入内容为空' };
+  }
+  const doc = options?.doc ?? (typeof document !== 'undefined' ? document : null);
+  const win = options?.win ?? doc?.defaultView ?? (typeof window !== 'undefined' ? window : null);
+  if (doc === null) {
+    return { ok: false, reason: '当前环境不可访问宿主文档' };
+  }
+  const textarea = doc.querySelector<HTMLTextAreaElement>('#send_textarea');
+  const sendBtn = doc.querySelector<HTMLElement>('#send_but');
+  if (textarea === null || sendBtn === null) {
+    return { ok: false, reason: '未找到酒馆原生输入框（#send_textarea / #send_but）' };
+  }
+  const EventCtor = (win as (Window & { Event?: typeof Event }) | null)?.Event ?? Event;
+  textarea.value = text;
+  textarea.dispatchEvent(new EventCtor('input', { bubbles: true }));
+  textarea.dispatchEvent(new EventCtor('change', { bubbles: true }));
+  sendBtn.click();
+  options?.logger?.info('host', '已通过酒馆原生发送链路提交指令', { chars: text.length });
+  return { ok: true };
+}
+
 /** Feature-detect 调用宿主 `toastr` 轻量提示，缺失时安全静默。 */
 export function showHostToast(
   level: 'info' | 'success' | 'warning' | 'error',

@@ -36,6 +36,7 @@ import {
   registerTavernHelperScriptButton,
   resolveHostEnvironment,
   ST_EXTENSION_SETTINGS_KEY,
+  sendStHostChatMessage,
   subscribeStHostEvents,
   TAVERN_HELPER_MAIN_BUTTON_NAME,
   writeStExtensionSettings,
@@ -830,5 +831,148 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
     expect(document.getElementById('ark-story-player-root')).toBeNull();
     expect(document.querySelectorAll('.ark-sp-latest-floor-dock')).toHaveLength(0);
     expect((window as unknown as Record<string, unknown>)[ARK_HOST_RUNTIME_KEY]).toBeUndefined();
+  });
+
+  it('sendStHostChatMessage 完整触发 #send_textarea input/change 与 #send_but 点击，剧场内发送后自动衔接下一幕', async () => {
+    document.body.innerHTML = `
+      <div id="chat">
+        <div class="mes" mesid="0" is_user="true"><div class="mes_block"><div class="mes_text">开场</div></div></div>
+        <div class="mes" mesid="1" is_user="false"><div class="mes_block"><div class="mes_text">第一幕正文</div></div></div>
+      </div>
+      <textarea id="send_textarea"></textarea>
+      <button id="send_but" type="button">发送</button>
+    `;
+
+    const inputSpy = vi.fn();
+    const changeSpy = vi.fn();
+    const sentTexts: string[] = [];
+    const textarea = document.getElementById('send_textarea') as HTMLTextAreaElement;
+    const sendBtn = document.getElementById('send_but') as HTMLButtonElement;
+    textarea.addEventListener('input', inputSpy);
+    textarea.addEventListener('change', changeSpy);
+    sendBtn.addEventListener('click', () => {
+      sentTexts.push(textarea.value);
+    });
+
+    // 空文本拒绝发送
+    expect(sendStHostChatMessage('   ', { doc: document, win: window }).ok).toBe(false);
+    expect(sentTexts).toHaveLength(0);
+
+    // 正常发送完整触发原生事件链
+    const res = sendStHostChatMessage('前往医疗部查看干员状态', { doc: document, win: window });
+    expect(res.ok).toBe(true);
+    expect(inputSpy).toHaveBeenCalledTimes(1);
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+    expect(sentTexts).toEqual(['前往医疗部查看干员状态']);
+
+    // 组合根闭环：在剧场终态通过内嵌输入框发送 → GENERATION_ENDED 到来自动无缝进入 #3 下一幕
+    const listeners = new Map<string, Set<(...args: unknown[]) => void>>();
+    const chatList = [
+      { name: '博士', is_user: true, mes: '开场', swipe_id: 0 },
+      { name: '阿米娅', is_user: false, mes: '第一幕正文', swipe_id: 0 },
+    ];
+    window.SillyTavern = {
+      getCurrentChatId: () => 'inline-loop-chat',
+      getContext: () => ({
+        characters: [{ name: '阿米娅' }],
+        characterId: 0,
+        name1: '博士',
+        name2: '阿米娅',
+        chatId: 'inline-loop-chat',
+        chat: chatList,
+        eventSource: {
+          on(ev, fn) {
+            const s = listeners.get(ev) ?? new Set();
+            s.add(fn);
+            listeners.set(ev, s);
+          },
+          removeListener(ev, fn) {
+            listeners.get(ev)?.delete(fn);
+          },
+        },
+        eventTypes: {
+          GENERATION_STARTED: 'generation_started',
+          GENERATION_ENDED: 'generation_ended',
+          GENERATION_STOPPED: 'generation_stopped',
+        },
+        extensionSettings: {},
+      }),
+    };
+
+    const gzB64 = gzipSync(Buffer.from(JSON.stringify(SAMPLE_RUNTIME_PKG), 'utf8')).toString(
+      'base64',
+    );
+    let apiCalls = 0;
+    const mockFetch = vi.fn(async () => {
+      apiCalls += 1;
+      const text = apiCalls === 1 ? '第一幕台词。' : '第二幕无缝衔接台词！';
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: JSON.stringify({
+                  slice: 1,
+                  op: 'stage.set',
+                  payload: {
+                    background: 'bg_rhodesroom',
+                    speaker: '阿米娅',
+                    text,
+                    ...(apiCalls === 1
+                      ? { decision: { options: ['查看舰桥日志', '直接出发'] } }
+                      : {}),
+                  },
+                }),
+              },
+            },
+          ],
+          usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+
+    const rt = createStExtensionRuntime({
+      doc: document,
+      win: window,
+      instant: true,
+      cache: createFloorDirectorCache({ indexedDB: null }),
+      embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
+      fetchImpl: mockFetch as unknown as typeof fetch,
+      reinstall: true,
+    });
+    rt.updateSettings({
+      apiBase: 'http://127.0.0.1:9999/v1',
+      indexMode: 'full',
+      prtsOnlineAssets: false,
+    });
+
+    await rt.playFloor(1, { openStage: true });
+    await rt.controller.advance();
+    expect(rt.controller.getSnapshot().phase).toBe('ended');
+    const composer = rt.root.querySelector<HTMLElement>('.ark-sp-inline-composer');
+    expect(composer?.hidden).toBe(false);
+
+    // 点选右侧一键发送按钮，不离开剧场
+    const quickSend = rt.root.querySelector<HTMLButtonElement>('.ark-sp-choice-send');
+    expect(quickSend).not.toBeNull();
+    quickSend?.click();
+    expect(sentTexts[sentTexts.length - 1]).toBe('查看舰桥日志');
+    expect(rt.isOpen()).toBe(true);
+
+    // 模拟宿主生成用户消息 #2 与 AI 新回复 #3，并派发 GENERATION_ENDED
+    chatList.push(
+      { name: '博士', is_user: true, mes: '查看舰桥日志', swipe_id: 0 },
+      { name: '阿米娅', is_user: false, mes: '第二幕正文', swipe_id: 0 },
+    );
+    for (const fn of listeners.get('generation_ended') ?? []) {
+      fn(3);
+    }
+    await vi.waitFor(() => {
+      expect(rt.getActiveMesId()).toBe(3);
+    });
+    expect(rt.controller.getSnapshot().text).toContain('第二幕无缝衔接台词');
+    rt.dispose();
   });
 });

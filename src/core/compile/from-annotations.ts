@@ -19,12 +19,21 @@ export interface EmotionMap {
   readonly [portraitId: string]: Readonly<Record<string, string>>;
 }
 
+export interface InitialStageActor {
+  readonly slot: 0 | 1 | 2 | 3;
+  readonly portraitId: string;
+}
+
 export interface CompileAnnotationsInput {
   jsonl: string;
   allowedAssets: AllowedAssets;
   emotionMap?: EmotionMap;
   /** 可选角色引用解析器：把「角色名」「角色名#状态」或大小写不敏感 packId 解析为规范 portraitId。 */
   resolvePortrait?: (rawRef: string) => string | null;
+  /** 可选说话人与在场立绘匹配器：防止角色立绘在场发言时被误设为 focus="none" 压暗。 */
+  matchSpeakerToPortrait?: (speaker: string, portraitId: string) => boolean;
+  /** 上一楼遗留的在场立绘（用于跨楼 stage.set 硬切场清退与同场发言焦点纠偏）。 */
+  initialActors?: readonly InitialStageActor[];
   /**
    * 为 true 时（导演管线解耦模式）：某角色包尚未完成 face_emotions 打标，
    * 仅记结构化 info 并静默回退标准基准立绘，不计入 degraded 也不产生污染性 warning。
@@ -119,9 +128,16 @@ interface CompileContext {
   bgms: ReadonlySet<string>;
   emotionMap: EmotionMap | undefined;
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
+  matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
   silentMissingEmotionMap: boolean;
   maxBeatChars: number;
   scratchpadNote: string | null;
+  activeActors: Map<0 | 1 | 2 | 3, string>;
+  lastFocusedSlots: readonly (0 | 1 | 2 | 3)[] | null;
+  activeSubtitle: boolean;
+  activeSticker: boolean;
+  activeCurtain: boolean;
+  activeBgEffect: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -382,6 +398,7 @@ function processEnterActor(
       ? { op: 'actor.enter', slot, portraitId }
       : { op: 'actor.enter', slot, portraitId, expr };
   pushOp(context, slice, op);
+  context.activeActors.set(slot, portraitId);
 }
 
 function processPoseActor(
@@ -409,12 +426,13 @@ function processPoseActor(
   }
 
   let expr: string | undefined;
-  // 立绘已降级时情绪必然无法查表；不重复计数。
+  // 立绘已降级时情绪必然无法查表；不重复计数。若省略 portraitId，优先复用当前槽位在场立绘。
   if (item.emotion !== undefined && !portraitDropped) {
-    if (portraitId === undefined) {
+    const effectivePortraitId = portraitId ?? context.activeActors.get(slot);
+    if (effectivePortraitId === undefined) {
       degrade(context, `slice ${slice}：pose 缺少 portraitId，无法解析情绪，未设置 expr`);
     } else {
-      expr = resolveActorEmotion(context, slice, portraitId, item);
+      expr = resolveActorEmotion(context, slice, effectivePortraitId, item);
     }
   }
 
@@ -425,6 +443,9 @@ function processPoseActor(
     ...(expr === undefined ? {} : { expr }),
   };
   pushOp(context, slice, op);
+  if (portraitId !== undefined) {
+    context.activeActors.set(slot, portraitId);
+  }
 }
 
 function processExitActor(
@@ -445,6 +466,7 @@ function processExitActor(
   const op: StageOp =
     fadeMs === undefined ? { op: 'actor.exit', slot } : { op: 'actor.exit', slot, fadeMs };
   pushOp(context, slice, op);
+  context.activeActors.delete(slot);
 }
 
 function processActor(context: CompileContext, slice: number, index: number, raw: unknown): void {
@@ -558,7 +580,11 @@ function processFade(context: CompileContext, slice: number, raw: unknown): void
   pushOp(context, slice, op);
 }
 
-function processFocus(context: CompileContext, slice: number, raw: unknown): void {
+function processFocus(
+  context: CompileContext,
+  slice: number,
+  raw: unknown,
+): { opIndex: number; slots: readonly (0 | 1 | 2 | 3)[] } | null {
   let slots: (0 | 1 | 2 | 3)[] | null = null;
   if (raw === null) {
     slots = [];
@@ -592,9 +618,12 @@ function processFocus(context: CompileContext, slice: number, raw: unknown): voi
   }
   if (slots === null) {
     degrade(context, `slice ${slice}：focus 值非法，已丢弃`);
-    return;
+    return null;
   }
+  const opIndex = context.ops.length;
   pushOp(context, slice, { op: 'actor.focus', slots, dimOthers: true });
+  context.lastFocusedSlots = slots;
+  return { opIndex, slots };
 }
 
 function processBgEffect(context: CompileContext, slice: number, raw: unknown): void {
@@ -607,10 +636,12 @@ function processBgEffect(context: CompileContext, slice: number, raw: unknown): 
   const lower = rawName.trim().toLowerCase();
   if (lower === 'none' || lower === 'clear' || lower === 'off') {
     pushOp(context, slice, { op: 'stage.bgEffect', name: null });
+    context.activeBgEffect = false;
     return;
   }
   const mapped = BG_EFFECT_NAME_MAP[lower] ?? rawName.trim();
   pushOp(context, slice, { op: 'stage.bgEffect', name: mapped });
+  context.activeBgEffect = true;
 }
 
 function processScreenEffect(context: CompileContext, slice: number, raw: unknown): void {
@@ -622,12 +653,10 @@ function processScreenEffect(context: CompileContext, slice: number, raw: unknow
   }
   const lower = rawName.trim().toLowerCase();
   const mapped = SCREEN_EFFECT_NAME_MAP[lower] ?? rawName.trim();
-  const durationMs = isRecord(raw) ? asFiniteNumber(raw.durationMs) : undefined;
   pushOp(context, slice, {
     op: 'stage.effect',
     name: mapped,
     layer: 1,
-    ...(durationMs !== undefined && durationMs > 0 ? { durationMs } : {}),
   });
 }
 
@@ -647,9 +676,10 @@ function processCurtain(context: CompileContext, slice: number, raw: unknown): v
     alpha,
     fadeMs: 250,
   });
+  context.activeCurtain = alpha > 0;
 }
 
-function processSubtitle(context: CompileContext, slice: number, raw: unknown): void {
+function processSubtitle(context: CompileContext, slice: number, raw: unknown): boolean {
   const text =
     typeof raw === 'string'
       ? asNonEmptyString(raw)
@@ -658,12 +688,15 @@ function processSubtitle(context: CompileContext, slice: number, raw: unknown): 
         : undefined;
   if (text === undefined) {
     pushOp(context, slice, { op: 'text.subtitle', text: null });
-    return;
+    context.activeSubtitle = false;
+    return false;
   }
   pushOp(context, slice, { op: 'text.subtitle', text, alignment: 'center', delayMs: 24 });
+  context.activeSubtitle = true;
+  return true;
 }
 
-function processSticker(context: CompileContext, slice: number, raw: unknown): void {
+function processSticker(context: CompileContext, slice: number, raw: unknown): boolean {
   const text =
     typeof raw === 'string'
       ? asNonEmptyString(raw)
@@ -672,7 +705,8 @@ function processSticker(context: CompileContext, slice: number, raw: unknown): v
         : undefined;
   if (text === undefined) {
     pushOp(context, slice, { op: 'text.stickerClear' });
-    return;
+    context.activeSticker = false;
+    return false;
   }
   const id = (isRecord(raw) ? asNonEmptyString(raw.id) : undefined) ?? 'director_sticker';
   pushOp(context, slice, {
@@ -682,6 +716,8 @@ function processSticker(context: CompileContext, slice: number, raw: unknown): v
     alignment: 'center',
     delayMs: 24,
   });
+  context.activeSticker = true;
+  return true;
 }
 
 function processDecision(context: CompileContext, slice: number, raw: unknown): void {
@@ -705,16 +741,134 @@ function processDecision(context: CompileContext, slice: number, raw: unknown): 
   pushOp(context, slice, { op: 'flow.decision', options, values });
 }
 
+function hasResettableStageSetPayload(
+  context: CompileContext,
+  payload: Record<string, unknown>,
+): boolean {
+  if (payload.background !== undefined) {
+    const id = asNonEmptyString(payload.background);
+    if (id !== undefined && context.backgrounds.has(id)) return true;
+  }
+  if (payload.bgm !== undefined) {
+    const key = asNonEmptyString(payload.bgm);
+    if (key !== undefined && context.bgms.has(key)) return true;
+  }
+  if (asNonEmptyString(payload.sfx) !== undefined) return true;
+  if (asNonEmptyString(payload.text) !== undefined) return true;
+  if (payload.subtitle !== undefined || payload.sticker !== undefined) return true;
+  if (
+    payload.bgeffect !== undefined ||
+    payload.effect !== undefined ||
+    payload.curtain !== undefined ||
+    payload.cameraShake !== undefined ||
+    payload.flash !== undefined ||
+    payload.fade !== undefined ||
+    payload.decision !== undefined
+  ) {
+    return true;
+  }
+  if (Array.isArray(payload.actors)) {
+    for (const item of payload.actors) {
+      if (!isRecord(item)) continue;
+      const slot = toSlot(asFiniteNumber(item.slot));
+      if (slot === undefined) continue;
+      if (item.action === 'exit') return true;
+      if (item.action === 'pose') return true;
+      if (item.action === 'enter') {
+        const rawId = asNonEmptyString(item.portraitId);
+        if (rawId !== undefined) {
+          if (context.portraits.has(rawId)) return true;
+          const resolved = context.resolvePortrait?.(rawId) ?? null;
+          if (resolved !== null && context.portraits.has(resolved)) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function collectDeclaredActorSlots(payload: Record<string, unknown>): Set<0 | 1 | 2 | 3> {
+  const slots = new Set<0 | 1 | 2 | 3>();
+  if (!Array.isArray(payload.actors)) {
+    return slots;
+  }
+  for (const item of payload.actors) {
+    if (!isRecord(item)) continue;
+    if (item.action !== 'enter' && item.action !== 'pose' && item.action !== 'exit') continue;
+    const slot = toSlot(asFiniteNumber(item.slot));
+    if (slot !== undefined) {
+      slots.add(slot);
+    }
+  }
+  return slots;
+}
+
+function findMatchingActiveSlot(
+  context: CompileContext,
+  speaker: string,
+): 0 | 1 | 2 | 3 | undefined {
+  for (const [slot, portraitId] of context.activeActors.entries()) {
+    if (context.matchSpeakerToPortrait?.(speaker, portraitId)) {
+      return slot;
+    }
+    const resolved = context.resolvePortrait?.(speaker);
+    if (resolved !== null && resolved !== undefined && resolved === portraitId) {
+      return slot;
+    }
+  }
+  return undefined;
+}
+
 function processStagePayload(
   context: CompileContext,
   slice: number,
   payload: Record<string, unknown>,
+  isHardSceneReset: boolean,
 ): void {
   for (const key of Object.keys(payload)) {
     if (!STAGE_PAYLOAD_KEYS.has(key)) {
       context.warnings.push(`slice ${slice}：未知 payload 键 "${key}" 已忽略`);
     }
   }
+
+  // 单拍过场报幕（subtitle / sticker）在推进到下一节拍或硬切场时自动淡出回收，绝不常驻卡死屏幕。
+  if (context.activeSubtitle && payload.subtitle === undefined) {
+    pushOp(context, slice, { op: 'text.subtitle', text: null });
+    context.activeSubtitle = false;
+  }
+  if (context.activeSticker && payload.sticker === undefined) {
+    pushOp(context, slice, { op: 'text.stickerClear' });
+    context.activeSticker = false;
+  }
+
+  // stage.set 硬切场语义：自动清退上一场景遗留的未声明旧立绘、暗幕与环境粒子。
+  if (isHardSceneReset && hasResettableStageSetPayload(context, payload)) {
+    const declaredSlots = collectDeclaredActorSlots(payload);
+    for (const slot of [0, 1, 2, 3] as const) {
+      if (context.activeActors.has(slot) && !declaredSlots.has(slot)) {
+        pushOp(context, slice, { op: 'actor.exit', slot });
+        context.activeActors.delete(slot);
+        context.infos.push(`slice ${slice}：stage.set 切场自动清退未声明旧立绘 slot ${slot}`);
+      }
+    }
+    if (context.activeCurtain && payload.curtain === undefined) {
+      pushOp(context, slice, {
+        op: 'screen.curtain',
+        direction: 0,
+        fillFrom: 0,
+        fillTo: 0,
+        alpha: 0,
+        fadeMs: 250,
+      });
+      context.activeCurtain = false;
+    }
+    if (context.activeBgEffect && payload.bgeffect === undefined) {
+      pushOp(context, slice, { op: 'stage.bgEffect', name: null });
+      context.activeBgEffect = false;
+    }
+    context.lastFocusedSlots = null;
+  }
+
   if (payload.background !== undefined) {
     processBackground(context, slice, payload.background);
   }
@@ -730,9 +884,8 @@ function processStagePayload(
   if (payload.actors !== undefined) {
     processActors(context, slice, payload.actors);
   }
-  if (payload.focus !== undefined) {
-    processFocus(context, slice, payload.focus);
-  }
+  const explicitFocus =
+    payload.focus !== undefined ? processFocus(context, slice, payload.focus) : null;
   if (payload.effect !== undefined) {
     processScreenEffect(context, slice, payload.effect);
   }
@@ -748,13 +901,46 @@ function processStagePayload(
   if (payload.fade !== undefined) {
     processFade(context, slice, payload.fade);
   }
-  if (payload.subtitle !== undefined) {
-    processSubtitle(context, slice, payload.subtitle);
-  }
+  const emittedSubtitle =
+    payload.subtitle !== undefined ? processSubtitle(context, slice, payload.subtitle) : false;
   if (payload.sticker !== undefined) {
     processSticker(context, slice, payload.sticker);
   }
-  if (payload.text !== undefined) {
+
+  // 防“在场发言人变黑”确定性纠偏：若发言人对应立绘仍在场，严禁被 focus="none" 或漏设焦点压暗。
+  if (payload.text !== undefined && asNonEmptyString(payload.text) !== undefined) {
+    const speaker = asNonEmptyString(payload.speaker);
+    if (speaker !== undefined) {
+      const matchedSlot = findMatchingActiveSlot(context, speaker);
+      if (matchedSlot !== undefined) {
+        if (explicitFocus !== null && explicitFocus.slots.length === 0) {
+          context.ops[explicitFocus.opIndex] = {
+            op: 'actor.focus',
+            slots: [matchedSlot],
+            dimOthers: true,
+          };
+          context.lastFocusedSlots = [matchedSlot];
+          context.infos.push(
+            `slice ${slice}：发言人 "${speaker}" 立绘仍在 slot ${matchedSlot} 在场，已自动纠正 focus="none" 为 slot ${matchedSlot}`,
+          );
+        } else if (
+          payload.focus === undefined &&
+          context.lastFocusedSlots !== null &&
+          !context.lastFocusedSlots.includes(matchedSlot)
+        ) {
+          pushOp(context, slice, { op: 'actor.focus', slots: [matchedSlot], dimOthers: true });
+          context.lastFocusedSlots = [matchedSlot];
+          context.infos.push(
+            `slice ${slice}：发言人 "${speaker}" 立绘在 slot ${matchedSlot} 在场，已自动补全焦点防止变暗`,
+          );
+        }
+      }
+    }
+    // 若同一拍同时包含 subtitle 报幕与正文 text，先停靠展示报幕，推进正文前自动清掉报幕防常驻遮挡。
+    if (emittedSubtitle && context.activeSubtitle) {
+      pushOp(context, slice, { op: 'text.subtitle', text: null });
+      context.activeSubtitle = false;
+    }
     processText(context, slice, payload);
   } else if (payload.speaker !== undefined) {
     context.warnings.push(`slice ${slice}：speaker 缺少 text，已忽略`);
@@ -768,6 +954,21 @@ function processClear(context: CompileContext, slice: number): void {
   for (const slot of [0, 1, 2, 3] as const) {
     pushOp(context, slice, { op: 'actor.exit', slot });
   }
+  context.activeActors.clear();
+  context.lastFocusedSlots = null;
+  if (context.activeSubtitle) {
+    pushOp(context, slice, { op: 'text.subtitle', text: null });
+    context.activeSubtitle = false;
+  }
+  if (context.activeSticker) {
+    pushOp(context, slice, { op: 'text.stickerClear' });
+    context.activeSticker = false;
+  }
+  if (context.activeBgEffect) {
+    pushOp(context, slice, { op: 'stage.bgEffect', name: null });
+    context.activeBgEffect = false;
+  }
+  context.activeCurtain = false;
   pushOp(context, slice, { op: 'screen.fade', direction: 'out', durationMs: 0 });
 }
 
@@ -787,8 +988,10 @@ function processScratchpad(
 function processAnnotation(annotation: SliceAnnotation, context: CompileContext): void {
   switch (annotation.op) {
     case 'stage.set':
+      processStagePayload(context, annotation.slice, annotation.payload, true);
+      return;
     case 'stage.patch':
-      processStagePayload(context, annotation.slice, annotation.payload);
+      processStagePayload(context, annotation.slice, annotation.payload, false);
       return;
     case 'stage.clear':
       processClear(context, annotation.slice);
@@ -818,6 +1021,14 @@ function buildRepairHint(rejected: number, allowed: AllowedAssets): string {
 /** 把旁路 JSONL 编译为 IR；同输入的序列化结果逐字节稳定。 */
 export function compileFromAnnotations(input: CompileAnnotationsInput): CompileAnnotationsResult {
   const parsed = parseAnnotationJsonl(input.jsonl);
+  const initialActors = new Map<0 | 1 | 2 | 3, string>();
+  if (input.initialActors !== undefined) {
+    for (const actor of input.initialActors) {
+      if (actor.portraitId.trim().length > 0) {
+        initialActors.set(actor.slot, actor.portraitId);
+      }
+    }
+  }
   const context: CompileContext = {
     ops: [],
     warnings: [...parsed.warnings],
@@ -828,9 +1039,16 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     bgms: new Set(input.allowedAssets.bgms),
     emotionMap: input.emotionMap,
     resolvePortrait: input.resolvePortrait,
+    matchSpeakerToPortrait: input.matchSpeakerToPortrait,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
     maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,
     scratchpadNote: null,
+    activeActors: initialActors,
+    lastFocusedSlots: null,
+    activeSubtitle: false,
+    activeSticker: false,
+    activeCurtain: false,
+    activeBgEffect: false,
   };
   const sliceToOpRange: Record<number, SliceOpRange> = {};
   const offset = input.startSlice ?? 0;
