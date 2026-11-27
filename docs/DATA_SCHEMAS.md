@@ -10,8 +10,9 @@
 | `portrait_layouts.json` | 已生成 | 1,865 个立绘包 / 14,500 个 sprite | 10,787,785 | 468,038 | 2 |
 | `character_catalog.json` | 已生成 | 1,808 个角色包 + `missing[]` 6 | 5,136,280 | 210,938 | 8 |
 | `alter_groups.json` | 已生成 | 38 组（37 alter + 1 patch） | 44,571 | 2,028 | 3 |
-| `face_emotions.json` | **pending，尚未生成** | 0 | 不存在 | — | 计划 3 |
+| `face_emotions.json` | 已生成（首批 153 包） | 153 包 / 195 组 / 2,100 差分 + `missing[]` 1,712 | 1,676,526 | — | 3 |
 | `background_catalog.json` | 已生成 | 1,085 条 + `missing[]` 69 | 810,222 | 21,971 | 1 |
+| `background_semantics.json` | 已生成（全量 100% 覆盖） | 1,081 / 1,081 非纯色背景（含 100 online-only） | — | — | 1 |
 | `bgm_catalog.json` | 已生成 | 295 个基名 | 180,769 | 5,201 | 1 |
 | `sfx_catalog.json` | 已生成 | 1,338 条 + `missing[]` 248 | 1,628,011 | 59,050 | 1 |
 | `cg_catalog.json` | 已生成 | 1,888 条 + `missing[]` 11 | 861,585 | 33,000 | 1 |
@@ -524,8 +525,9 @@ prts: { latestId, clientVersion, resVersion }
 
 ### 6.3 幂等与覆盖
 
-- 尚未生成，因此没有当前字节/条目数，也没有覆盖行为。
-- 计划沿用其他 builder 的确定性规则：键排序、`indent=2`、末尾换行、无时间戳；同一输入重复运行字节一致；全量覆盖目标文件。
+- **当前已生成首批 153 包**（`047613c`，`schemaVersion: 3`，195 组 / 2,100 条差分 / 1,712 missing，1,676,526 字节，两次构建 sha256 一致）；剩余 950 个可标包后续按高频分批渐进补齐。
+- 沿用其他 builder 的确定性规则：键排序、`indent=2`、末尾换行、无时间戳；同一输入重复运行字节一致；全量覆盖目标文件。
+- **旁路人工补丁只读叠加（构建期消费）**：主线 `scripts/build.mjs` 在构建运行时压缩目录时只读叠加 `data/overrides/character_states.json`（362 包覆盖、130 `visualDuplicateOf` 视觉去重、195 组 `shortLabel`）与 `data/overrides/character_names.json`（506 条核验人名/别称），绝不回写 `data/overrides/`；同时全量嵌入 `data/generated/background_semantics.json`（1,081 / 1,081 非纯色背景中文语义）。
 
 ## 7. `background_catalog.json`
 

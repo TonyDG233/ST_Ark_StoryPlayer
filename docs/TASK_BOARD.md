@@ -6,14 +6,17 @@
 
 ## 0. 当前阶段
 
-Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）为当前 UI 主线断点**；数据线三批已全部重聚合通过、待人工抽检：B1 `b1_verify_3packs`（3 包 / 29 条，mean 0.8886）、B2 `b2_top30`（30 包 / 398 条，mean 0.8752）、B3 `b3_s1`（60 包 / 832 条，mean 0.8718）；三批页校验 0 FAIL、imageIssues 0、failed_packs 0、needs_review 0、`coreEmotion==null` 0。schema v5（per-sprite 证据下限 + `imageIssues` 豁免）、`character_catalog` schema 8（20 包名称补丁：6 具名 + 13 通用 + 1 非立绘 `avg_6d5_1`）与 76 包 legacy 重建 + 5 包证据下限定向重标均已落盘；`b3_s2` 未启动。
+**阶段①–⑤ 初始可行实现（MVP 全闭环）已全部落地并完成真实 SillyTavern 零扣费实机复测**：
+
+- **数据打标旁路（WSL2 已停机待命，MVP + 长尾 1 全量完成）**：四 Tab 本地审查台已上线（`c9b3dfa`/`29c8cf3`）；Step A 完成 **362** 包多形态覆盖与 **130** 个视觉同图去重（`f75008e`/`e27af65`）；Step B 完成 **506** 条人名覆盖（484 视觉精标初稿 + 22 人工 `verified`，`962f1b0`/`0fb4a9c`）；Step C 补齐 **1,081 / 1,081** 全量非纯色背景中文语义（覆盖率 100.00%，含 100 张 online-only，`d0fee04`）；`face_emotions.json` v3 封装首批 **153 包 / 195 组 / 2,100 差分**（`047613c`）。
+- **UI / 剧情演出主线（Windows 主线，最新基线 `ebd18ed`）**：50 原语 IR、SillyTavern 原生扩展 + 酒馆助手单体自包含包（同源 iframe 穿透）、Batch 1–3 运行可用性与 Agentic Harness v2（默认 `full` 模式、15 轮 / 400K、PRTS 在线查证缓存、`default-prompts.json` 单一提示词真源）、1:1 原版地点跳转动效（`LocationBanner`）、PC 页面全屏 + 纯 SVG 全屏图标与移动端自动 90° 横屏、ST 全局 CSS 隔离及导演三人 ±100px 外扩均已交付通过全门禁（44 文件 / 561 单测、15/15 E2E）。
 
 ## 1. 双轨总览
 
 | 轨道 | 当前状态 | 下一步 | 写入边界 |
 | --- | --- | --- | --- |
-| 数据打标旁路 | B1/B2/B3 三批均已重聚合全绿待人工抽检：B1 10 页 / 3 组 / 29 条（mean 0.8886）、B2 107 页 / 38 组 / 398 差分（mean 0.8752）、B3 s1 253 页 / 76 组 / 832 差分（mean 0.8718）；三批 0 FAIL / imageIssues 0 / failed_packs 0 / needs_review 0；11 格规范小样本已复验 | 人工抽检 B1/B2/B3 `merged/` → 冻结表情表；`b3_s2` 待用户指令 | 只写 `reference/tagging_tasks/`、`data/overrides/`、`data/checks/` |
-| UI / 剧情演出主线 | M5a-1 为 WIP checkpoint，HUD/布局缺陷未修 | 先修 UI 破损 → 接入表情/背景索引 → M5 酒馆装配 | 只读 `data/`；不改打标脚本 |
+| 数据打标旁路（WSL2） | **MVP 全量 + 全量 1,081 背景语义已交付**（`face_emotions.json` v3 首批 153 包、Step A 362 包 / 130 去重、Step B 506 人名、Step C 1,081/1,081 背景 100% 覆盖），已停机待命 | 长尾队列优先：**BGM 情景打标**（`bgm_semantics.json`）→ CG 情景 → SFX 锚点 → 剩余 950 包表情；日常互通写 `reference/agent_bridge/sidecar_status.md` | 只写 `reference/tagging_tasks/`、`reference/agent_bridge/sidecar_status.md`、`data/overrides/`、`data/checks/`（**不写 `docs/TASK_BOARD.md`**） |
+| UI / 剧情演出主线（Windows） | **阶段⑤ MVP 全闭环已收口并完成真机复测**（`2a0f2d8` → `ebd18ed`，全门禁 + 实机三视口/零污染/三人外扩验收通过） | 待用户审阅并手动 `git push`；下一阶段接入旁路 BGM/CG 语义并视素材体量按需触发渐进式披露 | 只读 `data/`，只写 `src/` / `docs/` / `reference/agent_bridge/mainline_status.md`，统一在里程碑维护 `docs/TASK_BOARD.md` |
 
 ## 2. 数据打标旁路
 
@@ -35,6 +38,12 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - [x] 聚合弱证据子栏持久化：`aggregate_face_batch.py` 新增 `weakEvidence`（review 子栏 + report JSON）；`export_weak_evidence.py` 产出 `reference/tagging_tasks/portrait_face/reports/weak_evidence_existing.md`（B1 1 / B2 3 / B3 s1 51，合计 55，B3 含 7 条继承）。
 - [x] 名称补丁与核名规范：`avg_npc_298_1` → 宁辞秋；`avg_npc_2321_1` 目视终审为米格鲁（成年/精英干员形态，并入 `char_122_beagle`，本轮未重建 catalog）；规范 `docs/specs/portrait_face_tagging_spec.md` 升 v1.1，新增 §1.6「不确定角色必出图人工终审」，预览图 `reports/unmapped_review_b3_s2.png`。回归：`pytest scripts/python/tests` 412 passed。
 - [x] 历史批次归档：`reference/tagging_work/` → `reference/_deprecated_tagging_work_202611/`（只追溯，不再写入）。
+- [x] **旁路 MVP 全量交付（对照 `reference/tagging_tasks/reports/pipeline_progress.json`）**：
+  - Stage 1 四 Tab 统一人工审查台（`scripts/calibrator/`，`c9b3dfa` + 热修 `29c8cf3`）；
+  - Step A 多形态与视觉去重（`f75008e` + 返工 `e27af65`）：`data/overrides/character_states.json` 覆盖 **362** 包、识别 **130** 个视觉同图冗余包（`visualDuplicateOf`）、158 真差异包全量并排目视重审、**195** 组 4D `groupState`（0 validate errors）；
+  - Step B 核名全覆盖（`962f1b0` + 升级 `0fb4a9c`）：`data/overrides/character_names.json` 覆盖 **506** 条（484 条视觉精标初稿 + 22 条已有人工 `verified`）；
+  - MVP4 表情总表封装（`047613c`）：`data/generated/face_emotions.json`（schemaVersion 3，首批 **153** 包 / **195** 组 / **2,100** 条差分 / 1,712 missing，1,676,526 字节，两次构建 sha256 一致）；
+  - Step C 全量背景语义（`6999a25` → `9821b16` → `5754fcc` → `4f147f1` → `a95ab84` → `2433794` → `d0fee04`）：`data/generated/background_semantics.json` 覆盖 **1,081 / 1,081** 非纯色背景（含 100 张 online-only，全语料引用覆盖率 **100.00%**，0 Zod errors）。
 
 ### 2.2 进行中
 
@@ -83,46 +92,52 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - [x] `ba0e143` **阶段④ Batch 4.1（高频动效 + WebAudio 真实音频引擎）**：立绘 `posfrom/posto`/`afrom/ato`/`action`、`CharacterAction`（`move/jump/shake/zoom/exit`）、`BackgroundTween`/`ImageTween`、`CameraEffect`（`Grayscale`/`Colorinverse`/`Chaos` 仅作用于相机层）、WebAudio 样本级 `intro→loop` 定时衔接 + 跨曲淡入淡出 + 命名声道并发混音（取消 `MAX_SFX=2`）+ 主/脚本音量分离 + `server.mjs` `story_variables.json` `$key` 展开。
 - [x] `6dcfab4` **阶段④ Batch 4.2（高频叙事排版与过场演出）**：`Subtitle`（居中字幕 + 安全富文本 DOM 渲染）、`Sticker`/`StickerClear`（多槽并发贴字）、`Curtain`（八向/四角 45° 电影黑边 + 20px 羽化）、`ShowItem`/`HideItem`（32px 相框与 cutin 裁切窗）、`Multiline`（续写累积合并 LOG）、`Dialog(head)`/`PopupDialog` 通讯头像弹窗与本地 `/api/assets/item/`、`/api/assets/avatar/` 代理。
 - [x] `530edc0` **阶段④ Batch 4.3（长尾演出特效 + 6 章高复杂度真实剧本回归）**：`Focusout` 景深高斯模糊、`CharacterCutin` 特写切入条、`Interlude` 多通道画中画、`CgItem`/`HideCgItem`、`ImageRotate`、`LargeBg`/`LargeBgTween`、`AnimText`/`AnimTextClean`、`Theater`/`Label`/`Warp` 与 84 条战斗宿主/23 条笔误指令静默跳过；6 章跨时期真实高复杂度剧本端到端零报错回归通过。
-- [x] **阶段④ Batch 4.4（`bgeffect`/`effect` 粒子摸底与轻量 Canvas 2D 程序化特效引擎）**：全语料 2,829 次调用摸底归档至 `docs/research/avg_effects_catalog.md`；零依赖 Canvas 2D 双画布程序化引擎（`src/ui/effects.ts`，`.ark-sp-fx-bg` 背景之上/立绘之下 + `.ark-sp-fx-fg` 立绘之上/UI 之下）覆盖雨/雪/暴风雪/余烬/烟雾/风沙/光束/眼睑/干扰/速度线/大气遮罩/火花打击/刀光斩击/雷电魔法/表情符号 14 类原型（高频覆盖 80%+），冷门专属 Prefab 优雅记 `[info]` 诊断。
+- [x] **阶段④ Batch 4.4（`bgeffect`/`effect` 粒子摸底与轻量 Canvas 2D 程序化特效引擎）**：全语料 2,829 次调用摸底归档至 `docs/research/avg_effects_catalog.md`；零依赖 Canvas 2D 双画布程序化引擎（`src/ui/effects.ts`，`.ark-sp-fx-bg` 背景之上/立绘之下 + `.ark-sp-fx-fg` 立绘之上/UI 之下）覆盖雨/雪/暴风雪/余烬/烟雾/风沙/光束/眼睑/干扰/速度线/大气遮罩/火花打击/刀光斩击/雷电魔法/表情符号 14 类原型（高频覆盖 80%+），冷门专属 Prefab 优雅记 `[info]` 诊断（`1ea8ed7`）。
+- [x] **阶段⑤ MVP 全闭环（酒馆挂载 + 单体包 + Batch 1–3 可用性与 Harness v2 + 真机收口）**：
+  - `2a0f2d8` **Spec v2 & Batch 1**：`RuntimeLogger` 脱敏日志、三 Tab 设置抽屉（运行诊断）、`Ark播放器` 原生脚本按钮 + 仅最新 AI 楼底栏高隔离入口（与 `ST_Ark_StatusBar` 零冲突）、IndexedDB v2 + 双模式聊天记录（方舟记录 / 酒馆原消息）+ 防误触跨楼纵栏；
+  - `31c3724` + `c613c60` **UI 精修 & Batch 2（Harness v2）**：设置抽屉分段下划线与暗色滚动条、拼接 CG 去 `<1px` 缝、两段式非破坏区块预标（`block-pretagger.ts`）、长文防滚动条确定性裁切器（`beat-splitter.ts`）、效果器手册与 `director.scratchpad`、虚拟只读 `vfs_ls/read/grep`、只读合流旁路 1,081 背景 / 130 去重 / 506 人名、`pnpm prompt:dump`；
+  - `4ff72f4` + `cb53a24` + `c2c42b1` **Agentic 上下文、在线查证与 Batch 3 实测修复**：默认切 `full` 模式（`maxAgentTurns=15`、`maxContextTokens=400K`）、取消单楼读 1 次死限 + 流程后主动释放内存、新增 `search_prts_wiki` 在线查证缓存、API Key `obf:v1:` 混淆、脱敏 `scripts/st-live/`（`st:live:dump` / `st:live:verify`）与 Playground 真实会话选择器、确定性剥离成对引号、分级 Agent 轨迹、`stage.set` 硬切场自动清退、在场发言人防变黑纠偏、终态三区域共存（Decision + 剧场内输入框 + 底部条）；
+  - `11a35ff` + `b823035` + `ebd18ed` **Prompt 单一真源 + 1:1 地点动效 + 真机三项收尾与 PC/移动端全屏策略**：全仓默认提示词统一收口为 `src/core/director/default-prompts.json`（消除 6 处历史矛盾）、1:1 复刻原版左下角地点跳转报幕（`LocationBanner` / `ui.location`：宽边扩散菱形波纹 + 哑光银灰实心菱形 + 白点→四格风车→垂直罗盘指针 + 8 帧并排对比）、移动端纯黑 `#000000` + 自动 90° 横屏全屏（`播放设置` 可关）、PC 端默认页面全屏 + 顶栏纯 SVG 全屏图标、ST 全局 CSS 作用域硬隔离 + `fonts.loli.net` 镜像、导演三人同屏 ±100px 自动外扩（`340/640/940`）。
 
 ### 3.2 进行中
 
-- [ ] **阶段⑤ / M5 酒馆装配与 M6 目标卡生态适配**：基于当前独立可运行的正式播放器本体与全量 49 原语演出运行时，推进酒馆消息旁路接入、世界书受控管理与目标卡开箱适配。
+- [ ] **阶段⑤ 收尾验收与后续迭代准备**：核心文档与双 Agent 免冲突通信区 `reference/agent_bridge/` 对齐；下一阶段接入旁路 BGM/CG 语义并持续迭代目标卡生态体验。
 
 ### 3.3 阻塞 / 风险
 
-- **表情数据未冻结**：`face_emotions.json` pending，渲染侧已在 `catalogs.ts` 预留 v3 可选契约与优雅降级。
-- **背景语义缺口**：69 条背景 missing、100 条仅在线；地点词映射留到 M6。
+- **BGM / CG 情景语义待旁路补标**：当前 `bgm_semantics.json`、`cg_semantics.json` 排在旁路长尾队列（已通过 `reference/agent_bridge/mainline_status.md` 挂单 P0/P1），在此之前导演可通过 `search_prts_wiki` 兜底查证。
+- **剩余立绘表情渐进补齐**：`face_emotions.json` 已覆盖首批 153 个高频包，剩余 950 包缺失时由渲染层与编译器优雅降级，不阻塞播放。
 
 ### 3.4 下一步勾选清单
 
-- [x] 阶段①：对齐 §12 数据契约 + 13 情绪 + 极薄本地预览服务（直载 `dist/` + `[alpha]` 实时合成）+ Playwright CLI 真机实拍（`c5d7653`）。
+- [x] 阶段①：对齐 §12 数据契约 + 13 情绪 + 极薄本地预览服务 + Playwright CLI 真机实拍（`c5d7653`）。
 - [x] 阶段②：盘点真实剧本全指令清单，逐条核验现有后端可用度（`docs/research/avg_commands_and_runtime_audit.md`）。
-- [x] 阶段③：Ranana 极简画布 + 0.3.9 核心交互 + 真源坐标/分层 + M5a-1 全量修复与真图验收（待人工 `pnpm preview` 终审）。
-- [x] 阶段④：全部 4 批次（4.1 动效+WebAudio / 4.2 叙事排版+过场 / 4.3 长尾特效+6 章回归 / 4.4 Canvas 2D 程序化粒子引擎）全部交付并过全量门禁与真图实拍验收。
-- [ ] 下一步：推进 M5 酒馆装配 / M6 目标卡适配 / M7 在线按需（含上线前统一 UI 审美微调）。
+- [x] 阶段③：Ranana 极简画布 + 0.3.9 核心交互 + 真源坐标/分层 + M5a-1 全量修复与真图验收（`29fee6d`）。
+- [x] 阶段④：全部 4 批次（4.1 动效+WebAudio / 4.2 叙事排版+过场 / 4.3 长尾特效+6 章回归 / 4.4 Canvas 2D 程序化粒子引擎）全部交付验收（`1ea8ed7`）。
+- [x] 阶段⑤（MVP 全闭环）：SillyTavern 原生扩展 + 酒馆助手单体包 + Spec v2 Batch 1–3 + Prompt 单真源 + 1:1 地点动效 + PC/移动端全屏与样式隔离 + 三人外扩全部落地并过真机零扣费复测（`ebd18ed`）。
+- [ ] 下一阶段：接入旁路 `bgm_semantics.json` / `cg_semantics.json`、世界书可控管理扩展口与大资产触发后的 Skill 化渐进披露。
 
 ## 4. 里程碑对照
 
 | 里程碑 | 状态 | 证据 |
 | --- | --- | --- |
-| M0 契约与骨架 | 已提交 | `98ff5c7` |
-| M1 纯逻辑层 | 已提交 | `98ff5c7` |
-| M2 编译层 + 导演 | 已提交 | `67f0684` |
-| M3 渲染内核 | 已提交 | `67f0684` |
-| M4 离线数据管线 | 已提交 | `2929d5f` + `e8223be` |
-| M5a AVG 皮肤/挂载 | WIP，破损待修 | `add2c14` |
-| M5 酒馆适配 | 未开始 | — |
-| M6 目标卡适配 | 未开始 | — |
-| M7 在线按需 | 未开始 | — |
-| M8 回归发布 | 未开始 | — |
+| M0 契约与骨架 | 已完成 | `98ff5c7` |
+| M1 纯逻辑层 | 已完成 | `98ff5c7` |
+| M2 编译层 + 导演 | 已完成 | `67f0684` → `11a35ff` |
+| M3 渲染内核（50 原语） | 已完成 | `67f0684` → `b823035` |
+| M4 离线数据管线 + 旁路 MVP + 全量背景 | 已完成 | `2929d5f` / `e8223be` / `047613c` / `d0fee04` |
+| M5a AVG 皮肤/挂载 + 1:1 地点动效 + 全屏/隔离 | 已完成 | `29fee6d` → `ebd18ed` |
+| M5 酒馆/酒馆助手双形态零侵入适配 | 已完成 | `2a0f2d8` → `ebd18ed` |
+| M6 目标卡非破坏预标与生态共存 | 已完成（MVP） | `c613c60` / `4ff72f4` / `cb53a24` / `c2c42b1` |
+| M7 在线按需（PRTS + 缓存 + 查证） | 已完成 | `4ff72f4` / `cb53a24` |
+| M8 回归与发布准备 | 进行中 | 全门禁 561 单测 + 15/15 E2E + 真机零扣费复测通过 |
 
 ## 5. 认领与交接
 
-- 新会话先读：`AGENTS.md` → 本文件 → `docs/BLUEPRINT.md` → 领域文档（`docs/specs/ASSET_TAGGING_ROADMAP.md` / `docs/architecture/ARCHITECTURE_BLUEPRINT.md` / `docs/DATA_SCHEMAS.md`）。
-- 认领：在 §2.4 / §3.4 勾选并写明会话标识；只改自己轨道目录，跨轨需求先用 `data/overrides/` 或提出问题，不直接改对方文件。
+- 新会话先读：`AGENTS.md` → 本文件 → `docs/BLUEPRINT.md` → `reference/agent_bridge/`（`mainline_status.md` / `sidecar_status.md`）→ 领域文档。
+- **双 Agent 单写者约定**：日常状态互通统一读写 gitignored 的 `reference/agent_bridge/`（主线只写 `mainline_status.md`，WSL2 旁路只写 `sidecar_status.md` 与 `pipeline_progress.json`）；**`docs/TASK_BOARD.md` 由 Windows 主线在阶段里程碑统一同步维护**，彻底杜绝双线写冲突。
 - 交接：更新 §6，附提交哈希/文件路径/门禁结果；不写无证据的「已完成」。
-- **下会话起步二选一（不并行）**：① 继续 `b3_s2` 60 包（复用 `build_face_batch.py --batch-name b3_s2`，先 coverage/selfcheck 再开跑）；② 冻结 bg Schema，启动 MVP 背景小批（只写 `reference/tagging_tasks/background/`、`data/overrides/` 草稿与 `data/checks/`）。
+- **下阶段优先队列**：WSL2 旁路优先补齐 `bgm_semantics.json` / `cg_semantics.json` 并写 `reference/agent_bridge/sidecar_status.md`；Windows 主线待旁路产出后只读合流并推进世界书可控管理扩展口。
 
 ## 6. 变更记录（追加）
 
@@ -184,4 +199,25 @@ Phase 3 进行中：M0–M4 已交付，**M5a-1（AVG 皮肤 + 酒馆挂载）�
 - 2026-11-26（UI 主线阶段④ Batch 4.4 Worker，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，严格隔离旁路）：
   - **全语料特效摸底与归档**：扫描 5,614 份 `1_stories` 脚本（`bgeffect` 1,737 次 / 159 具名；`effect` 1,092 次 / 89 具名）并排查 PRTS Widget 与 `4_visual_assets/effects/`，脱敏归档至 `docs/research/avg_effects_catalog.md`。
   - **IR 与零依赖 Canvas 2D 粒子引擎**：`src/core/ir/schema.ts` 新增 `stage.bgEffect`/`stage.effect`（全系统达 49 原语）；`src/core/compile/from-dsl.ts` 与 `src/core/stage/stage-at.ts` 完整支持具名启用、坐标/旋转/层号提取、空参清除与快照恢复；新增 `src/ui/effects.ts` 实现 14 类程序化原型（`rain`/`snow`/`embers`/`smoke`/`dust`/`glitch`/`eyelid`/`speedline`/`light`/`mask`/`spark`/`slash`/`magic`/`emoji`）、双画布严格分层（`.ark-sp-fx-bg` `z=8` 与 `.ark-sp-fx-fg` `z=26`，均位于 `.ark-sp-camera` 内不遮挡 HUD/对白）、确定性截屏帧与冷门专属 Prefab `[info]` 优雅降级；无任何画布像素读回 API。
-  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 140 files + tsc + guard ok 286 files）；`pnpm test --run` 38 文件 / 516 用例全绿（含新增 `tests/ui/effects.test.ts`）；`pnpm build` verify ok；`pnpm e2e` 全套 5 passed（29.0s），实拍 3 张真图（`stage4-4-effects-{weather,combat,glitch}.png`）均目视确认粒子清晰、图层未遮挡 UI；3 份高频特效真实章节（`level_main_14-10_beg`、`level_act44side_07_end`、`level_act41side_08_beg`）零报错回归。
+  - **门禁与实拍验收**：`pnpm check` exit 0（Biome 140 files + tsc + guard ok 286 files）；`pnpm test --run` 38 文件 / 516 用例全绿（含新增 `tests/ui/effects.test.ts`）；`pnpm build` verify ok；`pnpm e2e` 全套 5 passed（29.0s），实拍 3 张真图（`stage4-4-effects-{weather,combat,glitch}.png`）均目视确认粒子清晰、图层未遮挡 UI；3 份高频特效真实章节（`level_main_14-10_beg`、`level_act44side_07_end`、`level_act41side_08_beg`）零报错回归；已精确提交为 `1ea8ed7`。
+- 2026-11-26（UI 主线 17 章实测缺陷修复 + 全语料意图回归审计 + 全景演示双检台，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，严格隔离旁路）：
+  - **7 项实测缺陷与 4 类隐藏意图漏洞全面修复**：
+    - 宏替换：`src/core/text/macros.ts`（`{@nickname}`/`{@Nickname}`/`{@nbs}` + `{{user}}`/`{{char}}`/自定义宏表）贯通全文本表面；
+    - 统一富文本与安全打字机：`src/core/text/rich-text.ts` + `src/ui/rich-text-dom.ts`（零 `innerHTML`，支持 `<color>`/`<b>`/`<i>`/`<size>` 与未闭合容错），主对白/LOG/Decision/Subtitle/Sticker/Popup/AnimText 全面接入，分页按纯可见长度计算、打字机绝不暴露 XML 标签；
+    - `Sticker` 真源语义：`parse-story.ts` 反转义 `\n`/`\t`/`\"`、`overlay-text.ts` 与 `stage-at.ts` 对齐 `StickerView.ts` 实现同 `id` + `multi !== false` 坐标继承、多行追加与仅对新增片段逐字打字；
+    - `verticalbg`/`largebg`/`gridbg` 客户端拼图几何：`schema.ts`/`from-dsl.ts`/`stage-extras.ts` 完整实现 PC 2.7.71 `LargeBackgroundPanel` 三套拼图、pivot 与 `POSITION_INIT_FUNCTION`（实测 `66_i18_4..1` 与 `38_g17_2..1` 100% 满幅零黑屏）及 `largebgtween` 缩放；
+    - `Blocker` 零 1px 漏边与防丢帧：`.ark-sp-overlay`/`.ark-sp-blocker` 外扩 `inset: -2px` + `.ark-sp-camera`/`.ark-sp-cg` `overflow: hidden` + `setBlocker` 强制 reflow 修复 32,353 次 `fadetime=0` 后继渐黑动画丢失；
+    - 纯过场蒙太奇中断与全状态快照：`transitions.ts`/`stage-renderer.ts` 新增 `cancelPendingWaits()`，`stage-at.ts`/`applySnapshot()` 补齐 `largeBg`/`imageRotate`/`focusout`/`cgItem`/`cutin`/`interlude`/`animText` 14 层零残留还原；
+    - PRTS Wiki 线上回退与按需缓存：发版侧新增 `src/adapters/catalog-asset-resolver.ts` + `AudioController` 跨域自动降级 `<audio>`；本地预览 `scripts/playground/server.mjs` 按需拉取并缓存到 gitignored `reference/online_cache/`（实测成功缓存 `$m_sys_act1mainss_intro`/`_loop` 等 12 首 BGM，同源返回零 CORS）；
+    - 本地预览升级与全景演示双检台：`scripts/playground/showcase-presets.mjs` 提供 10 大类全演出效果演示集 + 顶栏一键巡检与预期提示；`/api/stories/list` 自动过滤短桩并按主线置顶分组；`stripPrtsWikitextWrapper` 自动剥离 PRTS Wiki `{{剧情模拟器|...|文本数据=...}}` 模板外壳。
+  - **知识持久化**：5,614 份全语料意图审计结论脱敏写入 `docs/research/avg_commands_and_runtime_audit.md` §5。
+  - **门禁与双检实拍**：`pnpm check` exit 0（Biome 148 files + tsc + guard ok 295 files）；`pnpm test --run` 40 文件 / 528 用例全绿（含新增 `macros-and-richtext.test.ts`、`sticker-and-largebg.test.ts`）；`pnpm build` verify ok；`pnpm e2e` 全套 8/8 passed（含 `showcase-and-17-01.spec.ts`），10 张实拍真图（`showcase-17-01-{sticker,verticalbg}.png`、`showcase-01..08-*.png`）均已目视检查通过。
+- 2026-11-27（双线里程碑汇总 & 阶段⑤ MVP 全闭环收口，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`）：
+  - **WSL2 旁路进度汇总（据 `reference/tagging_tasks/reports/pipeline_progress.json`）**：四 Tab 本地审查台（`c9b3dfa`/`29c8cf3`）；Step A 完成 362 包多形态与 130 视觉去重 / 195 组 4D `groupState`（`f75008e`/`e27af65`）；Step B 完成 506 条核名（484 视觉初稿 + 22 人工 `verified`，`962f1b0`/`0fb4a9c`）；MVP4 生成 `face_emotions.json` v3 首批 153 包 / 195 组 / 2,100 条差分（`047613c`）；Step C 完成全量 1,081 / 1,081 非纯色背景中文语义 100% 覆盖（`d0fee04`）。
+  - **Windows 主线阶段⑤ MVP 全闭环（`2a0f2d8` → `ebd18ed`）**：
+    - `2a0f2d8` Spec v2 & Batch 1：酒馆可观测性、`Ark播放器` + 最新 AI 楼高隔离底栏（与 `ST_Ark_StatusBar` 零冲突）、三 Tab 诊断、IndexedDB v2 与双模式 LOG + 防误触纵栏；
+    - `31c3724` + `c613c60` UI 精修 & Batch 2 Harness v2：非破坏区块预标、长文确定性裁切、效果器手册与记事板、`vfs_ls/read/grep`、只读合流旁路新资产与 `pnpm prompt:dump`；
+    - `4ff72f4` + `cb53a24` + `c2c42b1` Agentic 上下文 & Batch 3 实测修复：默认 `full` 模式（15 轮 / 400K）、`search_prts_wiki` 在线查证缓存、密钥 `obf:v1:` 混淆、脱敏 `scripts/st-live/`（`st:live:dump` / `st:live:verify`）、成对引号剥离、分级 Agent 轨迹、硬切场清退、在场发言人防变黑纠偏与终态三区交互闭环；
+    - `11a35ff` + `b823035` + `ebd18ed` 收尾交付：全仓默认提示词收口至唯一真源 `src/core/director/default-prompts.json`（消除 6 处历史矛盾）、1:1 复刻原版左下角地点跳转动效（`LocationBanner` / `ui.location` + 8 帧并排对比）、移动端纯黑 `#000000` + 自动 90° 横屏全屏（`播放设置` 可关）、PC 端默认页面全屏 + 顶栏纯 SVG 全屏图标、SillyTavern 全局 CSS 作用域隔离与导演三人同屏 ±100px 自动外扩（`340/640/940`）。
+  - **双 Agent 通信机制与核心文档对齐**：初始化 gitignored 通信区 `reference/agent_bridge/{README,mainline_status,sidecar_status}.md`，在 `AGENTS.md` 正式登记 `reference/agent_bridge/` 互通规则与 `docs/TASK_BOARD.md` 单写者制，并同步刷新 `README.md`、`docs/DATA_SCHEMAS.md` 与 `docs/specs/st_runtime_usability_and_harness_spec.md`。
+  - **门禁**：主线 Biome 0 报错、`pnpm typecheck` 通过、`pnpm guard`（355 files ok）、`pnpm test --run` 44 文件 / 561 单测全绿、`pnpm build` verify ok、`pnpm e2e` 15/15 通过、零扣费真实 SillyTavern 三视口复测通过。

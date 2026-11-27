@@ -11,20 +11,25 @@ SillyTavern 零侵入《明日方舟》视觉小说剧情播放器插件——**
 
 ## 当前阶段状态
 
-**M0–M3 已提交**：Phase 1 骨架（`e1cf6f2`）、Phase 2 调研/蓝图（`64026d9`）、M0 契约 + M1 纯逻辑（`98ff5c7`）、M2 双模编译层 + M3 原生渲染内核（`67f0684`）。
+**阶段①–⑤ 初始可行实现（MVP 全闭环）已全部落地并通过真机实测**：
 
-**M4 已完成待提交**：离线数据管线（`story_stats` / `build_index` / `verify_index` / `convert_webp`）、256px 拼图与本地校对台（`scripts/calibrator/`）、本地演练台（`scripts/playground/`，含真实案例 阿米娅@切尔诺伯格）。
-
-**M5–M7 未开始**：M5 酒馆装配与双层持久化、M6 目标卡映射、M7 在线按需。正式产品 UI 仍待前端阶段落地。
+- **演出引擎与画布**：49 原语 IR（`src/core/ir/schema.ts`）、客户端真源 `440/640/840` 站位（导演三人同屏自动外扩 ±100px 至 `340/640/940`）、`m→l→r` 叠放、WebAudio 样本级 `intro→loop` 混音、Canvas 2D 程序化粒子/打击特效、1:1 复刻原版左下角地点跳转报幕动效（`LocationBanner`：宽边扩散菱形波纹 + 哑光银灰中菱 + 中心白点→四格风车→垂直罗盘指针）。
+- **SillyTavern / 酒馆助手零侵入运行态**：支持原生扩展（`dist/index.js`）与酒馆助手单体自包含脚本（`dist/tavernhelper/ark-story-player.tavernhelper.json`，同源 iframe 穿透），提供输入栏原生 `Ark播放器` 按钮 + 仅最新 AI 楼底栏高隔离入口（与 `ST_Ark_StatusBar` 零冲突）、三 Tab 设置抽屉（播放设置 / AI 导演配置 / 运行诊断）、双模式聊天记录（方舟记录 / 酒馆原消息）+ 防误触跨楼纵栏、演出终态剧场内回复直发；PC 端默认页面全屏 + 顶栏纯 SVG 图标按需切换浏览器全屏，移动端自动纯黑全屏 + 方向锁 + 90° CSS 横屏兜底，并对 SillyTavern 全局 CSS 做作用域硬隔离。
+- **Agentic 导演 Harness v2**：全仓默认提示词统一收口为单一 JSON 真源 [`src/core/director/default-prompts.json`](./src/core/director/default-prompts.json)；默认 `full` 全量索引模式（内置 1,081/1,081 全量背景语义、362 多形态与 130 视觉去重、506 核验人名，支持 `maxAgentTurns=15` 与 `400K` 上下文上限），配备 `vfs_ls/read/grep` 虚拟只读检索、`search_prts_wiki` 在线查证缓存、两段式非破坏区块预标、长文防溢出确定性裁切器与导演记事板（IndexedDB v2）；API Key 经 `obf:v1:` 可逆混淆存储。
 
 ```powershell
-pnpm install     # 安装依赖
-pnpm dev         # esbuild watch（可选 ST_EXT_DIR 直连扩展目录）
-pnpm build       # 构建 dist/ 双产物
-pnpm typecheck   # tsc 严格类型检查
-pnpm test        # Vitest 单元测试（已内建 run；`pnpm test --run` 等价，只是重复传参）
-pnpm check       # Biome + tsc + 资产守卫聚合检查
-pnpm guard       # 资产守卫：拦截官方素材 / 真实角色卡 / reference 泄漏
+pnpm install       # 安装依赖
+pnpm dev           # esbuild watch（可选 ST_EXT_DIR 直连扩展目录）
+pnpm build         # 构建 dist/ 原生扩展 + 酒馆助手单体包，并生成 prompt 预览
+pnpm prompt:dump   # 生成完整脱敏导演请求预览至 reference/prompt_preview/
+pnpm preview       # 启动本地独立演练台（含本地真实会话只读调试与 AI 导演台）
+pnpm typecheck     # tsc 严格类型检查
+pnpm test          # Vitest 单元测试（已内建 run）
+pnpm check         # Biome + tsc + 资产守卫聚合检查
+pnpm guard         # 资产守卫：拦截官方素材 / 真实角色卡 / reference 泄漏
+pnpm e2e           # Playwright 15 项全量端到端回归
+pnpm st:live:dump  # 从本机酒馆只读导出脱敏测试会话至 reference/local_chats/
+pnpm st:live:verify # 零扣费更新本机酒馆脚本并执行全视口实拍与 DOM/CSS 诊断
 ```
 
 ## 技术栈

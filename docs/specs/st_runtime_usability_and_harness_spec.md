@@ -1,7 +1,7 @@
 # SillyTavern / 酒馆助手真实运行可用性与导演 Harness 改造规范（v2）
 
-> 文档状态：v2 已定稿（吸收全部 6 项核心拍板修订与 `ST_Ark_StatusBar` 只读共存体检；Batch 1 本轮同步实施，Batch 2 / Batch 3 方案待审阅后顺次推进）  
-> 基线提交：`9390c9c`（阶段⑤ 酒馆助手单体自包含打包与同源 iframe 穿透）  
+> 文档状态：v2.1 已全部落地并完成真机验收（Batch 1–3、Prompt 单一 JSON 真源、1:1 原版地点动效、PC/移动端全屏与样式隔离、导演三人自动外扩均已实现）  
+> 最新基线：从 `2a0f2d8`（Batch 1）连续推进至 `b823035`、`ebd18ed`  
 > 适用范围：SillyTavern 原生扩展（`dist/index.js`）与酒馆助手 / JS-Slash-Runner 单体脚本（`dist/tavernhelper/ark-story-player.tavernhelper.json`）  
 > 脱敏声明：本文仅记录接口契约、结构标签类型、共存边界与统计口径，**不含**任何角色卡世界书/设定正文、旧插件私有内容、官方剧情原文或本机绝对路径。
 
@@ -232,12 +232,20 @@ flowchart LR
 | `/catalog/bgm.tsv` | 全量 BGM 曲目氛围与强度表 | `grep` 按情绪/强度查曲目 |
 | `/docs/effectors.md` | 详细效果器参数手册（未来扩展更多效果器时可按需 `read`） | 按需查阅复杂效果器组合 |
 
-**3 个 Agent 原生工具签名**（均受 `maxToolTurns ≤ 3` 与单次返回字符硬上限保护）：
-1. `vfs_ls({ path })` — 列出虚拟目录项；
-2. `vfs_read({ path, startLine?, lineCount? })` — 分页读取指定虚拟文件（`/chat/floor_*` 硬限单楼查询最多 1 次、总字符 ≤ 900 字，防止上下文膨胀）；
-3. `vfs_grep({ path, pattern, limit? })` — 按关键词/正则在目录或近 10 楼聊天中快速检索命中行（`limit` 默认 8、硬上限 15）。
+**4 个 Agent 原生工具签名**（均按默认 `full` 索引模式开放，设置项支持自定义 `maxAgentTurns` 默认 15 轮与 `maxContextTokens` 默认 400K；不再硬锁“每楼仅读 1 次”，改由单次输出字符硬上限与流程结束主动清空 VFS 快照防内存累积）：
+1. `vfs_ls({ path })` — 列出虚拟目录项（`/chat`、`/docs`；`tiered` 模式额外挂载 `/catalog`）；
+2. `vfs_read({ path, startLine?, lineCount? })` — 分页读取 `/chat/schema`、`/chat/index`、`/chat/floor_<N>.txt`、`/docs/effectors.md` 等虚拟文件；
+3. `vfs_grep({ path, pattern, limit? })` — 按关键词/正则跨楼或检索目录命中片段与上下文；
+4. `search_prts_wiki({ query, assetKey? })` — 在线只读查证未打标 BGM 曲风/干员别称/背景语义，自动写内存+本地缓存二次零耗时复用。
 
-> **平滑兼容策略**：现有 `search_characters` / `search_backgrounds` / `search_bgm` 可作为 `vfs_grep` 的语法糖或在 Batch 2 统一收敛为 `vfs_*` 三件套（通过 `pnpm prompt:dump` 实际跑真模型 A/B 对比选最优收敛形态）。
+> **全仓提示词唯一真源**：所有系统提示词、效果器手册、工具描述、运行时收敛与格式自修复模板均已统一收口至 `src/core/director/default-prompts.json`（多行按 `string[]` 存，附 `_map` 消费映射），并移除所有“省轮次”抑制措辞、显式注入 `maxAgentTurns`、取消一刀切配乐禁令改为鼓励查证后的反差配乐。`pnpm prompt:dump` 预览头部同步标注该真源路径。
+
+### 4.8 演出与宿主交互收口增强（Batch 3 实测后落地）
+
+- **舞台状态机确定性护栏**：`stage.set` 硬切场自动清退未声明旧立绘/暗幕/环境粒子/地点卡；在场发言人防变黑自动纠偏 `focus="none"`；导演三人同屏（`slot 0/1/2`）自动水平外扩 `±100px`（`340/640/940`）并于退出三人态平滑收回 `440/840`；带 `speaker` 对白确定性剥离首尾匹配成对引号。
+- **1:1 原版地点/时间跳转报幕（`LocationBanner` / `ui.location`）**：左下角无硬框四层结构（宽边扩散菱形波纹 + 外框白线 + 哑光银灰实心菱形 + 中心三段微动效白点→2×2四格风车→垂直罗盘指针），支持 `location: { title, subtitle? }` 与旧版地点型 `subtitle` 自动升级。
+- **PC/移动端差异化全屏与宿主 CSS 硬隔离**：PC 端打开剧场默认铺满页面并由顶栏纯 SVG 图标 `.ark-sp-fullscreen` 按需切换浏览器全屏；移动端纯黑防透底（`#000000`）+ 静默尝试原生全屏/方向锁 + `.ark-player-viewport` 90° 自动横屏兜底（`播放设置` 可关）；`.ark-player` / `.ark-sp-skin` 采用 `(0,1,0)` 作用域重置与 `fonts.loli.net` 字体镜像阻断 SillyTavern 全局 CSS 污染。
+- **实机验证与会话调试工具链**：受追踪脱敏脚本收敛至 `scripts/st-live/`，通过 `pnpm st:live:dump` 导出会话供 Playground 本地反复调试、通过 `pnpm st:live:verify` 默认硬拦截外发 LLM 请求实现严格零扣费实机热更新与全视口复拍。
 
 ### 4.5 渐进式披露的条件触发策略（遵循用户补充拍板）
 

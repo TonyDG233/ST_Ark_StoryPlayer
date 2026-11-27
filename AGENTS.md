@@ -12,8 +12,9 @@
 | 6 | `docs/ASSET_PIPELINE_SPEC.md` | 资产管线规格（只读勘探结论） |
 | 7 | `docs/specs/portrait_face_tagging_spec.md` | 表情打标施工与校验规范 |
 | 8 | `docs/specs/ui_canvas_and_hud_spec.md` | 舞台画布视觉与 UI 交互对齐规范（Ranana + 0.3.9 + 真源） |
-| 9 | `docs/research/avg_commands_and_runtime_audit.md` | AVG 全指令盘点、客户端二进制真源参数与现有运行时核验 |
-| 10 | `docs/research/*.md` | PRTS / 目标卡 / 生态适配 / 模板调研 |
+| 9 | `docs/specs/st_runtime_usability_and_harness_spec.md` | SillyTavern/酒馆助手可用性、双模式 LOG、Agentic Harness v2 与共存规范 |
+| 10 | `docs/research/avg_commands_and_runtime_audit.md` | AVG 全指令盘点、客户端二进制真源参数与现有运行时核验 |
+| 11 | `docs/research/*.md` | PRTS / 目标卡 / 生态适配 / 模板调研 |
 | — | `docs/archive/` | 历史与归档；`docs/reviews/` 为内部审计（已 gitignore） |
 
 ## 标准开工指南
@@ -27,8 +28,11 @@
 
 ## 双线并行与写入隔离（硬规则）
 
-- **数据打标旁路**只写：`reference/tagging_tasks/<资产域>/<批次>/`（任务包/结果/报告，永不入库）、`data/overrides/*.json`（人工补丁）、`data/checks/*.json`（机器报告）。**严禁**改 `src/`（含 `src/ui/`）、`scripts/` 里的 UI/管线代码与 `dist/`。
-- **UI / 剧情演出主线**只**读** `data/generated/*.json` 与 `data/overrides/*.json`；**严禁**改打标脚本、任务包与 `data/overrides/`，严禁把打标中间产物塞进 `src/` 或 `dist/`。
+- **双 Agent 日常免冲突通信区（硬规矩）**：Windows 主线 Agent 与 WSL2 旁路 Agent 的日常状态互通、交接留言与契约对账，**统一读写已 gitignore 的 `reference/agent_bridge/`**（主线只写 `mainline_status.md`，旁路只写 `sidecar_status.md`，互读对方文件，绝不入库、零 Git 锁冲突）。
+- **`docs/TASK_BOARD.md` 单写者制（硬规矩）**：WSL2 旁路只写自己的 `reference/tagging_tasks/reports/pipeline_progress.json` 与 `reference/agent_bridge/sidecar_status.md`，**不得直接改写 `docs/TASK_BOARD.md`**；由 Windows 主线在每个阶段里程碑统一汇总双线进度同步回 `docs/TASK_BOARD.md`。
+- **数据打标旁路**只写：`reference/tagging_tasks/<资产域>/<批次>/`（任务包/结果/报告，永不入库）、`reference/agent_bridge/sidecar_status.md`、`data/overrides/*.json`（人工补丁）、`data/checks/*.json`（机器报告）。**严禁**改 `src/`（含 `src/ui/`）、`scripts/` 里的 UI/管线代码与 `dist/`。
+- **UI / 剧情演出主线**只**读** `data/generated/*.json` 与 `data/overrides/*.json`，只写 `reference/agent_bridge/mainline_status.md`；**严禁**改打标脚本、任务包与 `data/overrides/`，严禁把打标中间产物塞进 `src/` 或 `dist/`。
+- **导演默认提示词唯一真源**：全仓导演规则、效果器手册、工具描述与运行时收敛/自修文案统一收口在 `src/core/director/default-prompts.json`（多行按 `string[]` 存），由 `pnpm prompt:dump` 输出拼装预览 `reference/prompt_preview/director_prompt_preview.txt`。
 - **共享契约**（`DATA_SCHEMAS.md` §13、IR schema、`data/generated` 字段）变更必须先在 `docs/TASK_BOARD.md` 记录并升版本；冻结后两侧只按新版本读，不各自改语义。
 - 历史批次 `reference/_deprecated_tagging_work_202611/` 只追溯、不再写入。
 
