@@ -137,7 +137,14 @@
 - 新会话先读：`AGENTS.md` → 本文件 → `docs/BLUEPRINT.md` → `reference/agent_bridge/`（`mainline_status.md` / `sidecar_status.md`）→ 领域文档。
 - **双 Agent 单写者约定**：日常状态互通统一读写 gitignored 的 `reference/agent_bridge/`（主线只写 `mainline_status.md`，WSL2 旁路只写 `sidecar_status.md` 与 `pipeline_progress.json`）；**`docs/TASK_BOARD.md` 由 Windows 主线在阶段里程碑统一同步维护**，彻底杜绝双线写冲突。
 - 交接：更新 §6，附提交哈希/文件路径/门禁结果；不写无证据的「已完成」。
-- **下阶段优先队列**：WSL2 旁路优先补齐 `bgm_semantics.json` / `cg_semantics.json` 并写 `reference/agent_bridge/sidecar_status.md`；Windows 主线待旁路产出后只读合流并推进世界书可控管理扩展口。
+- **下阶段优先队列**：
+  1. **P0（旁路）**：补齐 `bgm_semantics.json` / `cg_semantics.json` 并写 `reference/agent_bridge/sidecar_status.md`；
+  2. **P1（旁路 · 跨名/幼名/称号/`?`尾缀多形态立绘自动化归并）**：当前 `build_character_catalog.py` 仅按「`baseCharId` + 精确同名」聚出 220 个多包实体，导致 `avg_npc_1121_1(薇薇安)` / `avg_npc_215_1(烛骑士)` → `char_4098_vvana(薇薇安娜)`、`avg_421_laplum_1(拉菲艾拉)` → 羽毛笔、以及 7 个末尾带 `?` 变体包（`能天使?`/`德克萨斯?`/`阿米娅?`/`Mon3tr?`/`娜斯提?`/`刻俄柏?`/`银灰?`）未并入本体。建议按 4 层可脚本化管线批量产出候选并写入 `data/overrides/character_entities.json`（主线 `build.mjs` 已全量合流，零代码改动生效）：
+     - **L1 确定性清洗**：剥离尾缀 `?`/`？`/引号归并 `?` 包；解析 `avg_<数字>_*` 干员编号段对齐 `char_<数字>_*`；
+     - **L2 本地剧情信号**：扫描 `observedSpeakers` 跨包交叉命中（如 `avg_4098_vvana_1` 自身 `observedSpeakers` 已含 `"薇薇安": 3`）+ 同活动章节子串/前缀匹配；
+     - **L3 PRTS MediaWiki 只读元数据 API**：用 `list=imageusage` / `prop=images` 反查干员词条「剧情立绘」挂载的 `Avg_npc_*` 文件归属，辅以 `redirects` 查询称号/本名重定向（只读元数据、严禁抓媒体/正文）；
+     - **L4 拼图快审落盘**：复用 `_compose_pose_grid.mjs` 左右拼图剔除同名异人/亲属误命中后写入 `character_entities.json`（`merges` + `packOverrides`）并重建 catalog。
+  3. **主线**：待旁路产出后只读合流；后续体验优化含同楼断点续播（按 `chatIdentity + mesId` 记 `lastBeatIndex`）与世界书可控管理扩展口。
 
 ## 6. 变更记录（追加）
 
@@ -221,3 +228,8 @@
     - `11a35ff` + `b823035` + `ebd18ed` 收尾交付：全仓默认提示词收口至唯一真源 `src/core/director/default-prompts.json`（消除 6 处历史矛盾）、1:1 复刻原版左下角地点跳转动效（`LocationBanner` / `ui.location` + 8 帧并排对比）、移动端纯黑 `#000000` + 自动 90° 横屏全屏（`播放设置` 可关）、PC 端默认页面全屏 + 顶栏纯 SVG 全屏图标、SillyTavern 全局 CSS 作用域隔离与导演三人同屏 ±100px 自动外扩（`340/640/940`）。
   - **双 Agent 通信机制与核心文档对齐**：初始化 gitignored 通信区 `reference/agent_bridge/{README,mainline_status,sidecar_status}.md`，在 `AGENTS.md` 正式登记 `reference/agent_bridge/` 互通规则与 `docs/TASK_BOARD.md` 单写者制，并同步刷新 `README.md`、`docs/DATA_SCHEMAS.md` 与 `docs/specs/st_runtime_usability_and_harness_spec.md`。
   - **门禁**：主线 Biome 0 报错、`pnpm typecheck` 通过、`pnpm guard`（355 files ok）、`pnpm test --run` 44 文件 / 561 单测全绿、`pnpm build` verify ok、`pnpm e2e` 15/15 通过、零扣费真实 SillyTavern 三视口复测通过。
+- 2026-11-27（内测反馈微调与看板补充，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`）：
+  - `3e4ab42`：将 1,337 条 PRTS 可播非语义化 SFX 草稿纳入双模式导演目录（`full` 全量分组内联、`tiered` Top 120 + `/catalog/sfx.tsv` 渐进披露）、编译器白名单与在线解析。
+  - `b571655`：`default-prompts.json` 温和鼓励主角台词在 `speaker` 填入 `{{user}}` 宏，并修齐 `mount.ts` `resolveMacros()` 的 `user`/`char` 键名。
+  - `211748c`：默认索引模式切为 `tiered`（15 轮），设置抽屉与 Playground 新增计费/反代说明小字并实现 `full(1轮) ↔ tiered(15轮)` 自动联动；补充跨段后置归属防错位提醒与 `full` 少轮次弱约束；`build.mjs` 补齐 `data/overrides/character_entities.json` 只读合流（三份 `character_*.json` overrides 全量贯通）。
+  - 本次文档补充：登记「跨名/幼名/称号/`?`尾缀多形态立绘 4 层脚本化归并方案」至 §5 下阶段优先队列与 `reference/agent_bridge/mainline_status.md`，供后续旁路 Agent 接续执行。
