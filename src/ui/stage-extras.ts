@@ -292,12 +292,21 @@ export function createStageExtrasLayer(options: {
       let pivotX = STORY_WIDTH / 2;
       let pivotY = STORY_HEIGHT / 2;
 
+      // 非整数视口缩放下，为相邻拼接图块的内接缝边追加 2px 底层微重叠出血，
+      // 后续图块以更高 zIndex 精准贴齐逻辑坐标，彻底消除亚像素舍入产生的 <1px 黑缝且不改变外框与滚屏坐标。
+      const TILE_SEAM_BLEED_PX = 2;
+
       const makeTile = (
         id: string,
         left: number,
         top: number,
         width: number,
         height: number,
+        options?: {
+          readonly bleedRight?: number;
+          readonly bleedBottom?: number;
+          readonly zIndex?: number;
+        },
       ): void => {
         const url = loader.resolveUrl(id, 'background');
         if (url === null) {
@@ -308,8 +317,11 @@ export function createStageExtrasLayer(options: {
         tile.dataset.tileId = id;
         tile.style.left = `${left}px`;
         tile.style.top = `${top}px`;
-        tile.style.width = `${width}px`;
-        tile.style.height = `${height}px`;
+        tile.style.width = `${width + (options?.bleedRight ?? 0)}px`;
+        tile.style.height = `${height + (options?.bleedBottom ?? 0)}px`;
+        if (options?.zIndex !== undefined) {
+          tile.style.zIndex = String(options.zIndex);
+        }
         tile.style.backgroundImage = `url("${url.replace(/\\/gu, '\\\\').replace(/"/gu, '\\"')}")`;
         largeBgStrip.appendChild(tile);
       };
@@ -323,7 +335,11 @@ export function createStageExtrasLayer(options: {
             continue;
           }
           const tileH = solidHeights[i] ?? solidHeights[0] ?? STORY_HEIGHT;
-          makeTile(id, 0, offsetY, tileW, tileH);
+          const isLast = i === op.images.length - 1;
+          makeTile(id, 0, offsetY, tileW, tileH, {
+            bleedBottom: isLast ? 0 : TILE_SEAM_BLEED_PX,
+            zIndex: i + 1,
+          });
           offsetY += tileH;
         }
         // 对齐客户端 `_ExecuteVerticalBG`：pivot 始终取前两块高度之和的一半。
@@ -334,9 +350,11 @@ export function createStageExtrasLayer(options: {
       } else if (layout === 'grid') {
         let offsetY = 0;
         let maxRowWidth = 0;
+        const totalRows = Math.ceil(op.images.length / 2);
         for (let i = 0; i < op.images.length; i += 2) {
           const rowIndex = Math.floor(i / 2);
           const rowH = solidHeights[rowIndex] ?? solidHeights[0] ?? STORY_HEIGHT;
+          const isLastRow = rowIndex === totalRows - 1;
           let offsetX = 0;
           for (let col = 0; col < 2 && i + col < op.images.length; col += 1) {
             const id = op.images[i + col];
@@ -344,7 +362,12 @@ export function createStageExtrasLayer(options: {
               continue;
             }
             const colW = solidWidths[col] ?? solidWidths[0] ?? STORY_WIDTH / 2;
-            makeTile(id, offsetX, offsetY, colW, rowH);
+            const hasRightNeighbor = col === 0 && i + 1 < op.images.length;
+            makeTile(id, offsetX, offsetY, colW, rowH, {
+              bleedRight: hasRightNeighbor ? TILE_SEAM_BLEED_PX : 0,
+              bleedBottom: isLastRow ? 0 : TILE_SEAM_BLEED_PX,
+              zIndex: i + col + 1,
+            });
             offsetX += colW;
           }
           maxRowWidth = Math.max(maxRowWidth, offsetX);
@@ -361,7 +384,11 @@ export function createStageExtrasLayer(options: {
             continue;
           }
           const tileW = solidWidths[i] ?? solidWidths[0] ?? STORY_WIDTH;
-          makeTile(id, offsetX, 0, tileW, tileH);
+          const isLast = i === op.images.length - 1;
+          makeTile(id, offsetX, 0, tileW, tileH, {
+            bleedRight: isLast ? 0 : TILE_SEAM_BLEED_PX,
+            zIndex: i + 1,
+          });
           offsetX += tileW;
         }
         const w0 = solidWidths[0] ?? STORY_WIDTH;

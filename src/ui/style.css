@@ -748,13 +748,12 @@
 .ark-sp-skip {
   font-size: 18px;
   letter-spacing: 0.06em;
-  padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(14, 14, 18, 0.45);
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
 }
 
 .ark-sp-skip:hover:enabled {
-  border-color: var(--ark-sp-accent);
   color: var(--ark-sp-accent);
 }
 
@@ -970,36 +969,82 @@
   line-height: 1.35;
 }
 
-/* 终态收尾条 */
+/* 终态收尾条（放大移动端触控热区 + 现代克制微滑入淡现动效） */
+@keyframes ark-sp-slide-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ark-sp-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ark-sp-banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 .ark-sp-end {
   position: absolute;
   z-index: 7;
-  right: 46px;
-  bottom: 196px;
+  right: 42px;
+  bottom: 192px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 12px 18px;
+  gap: 14px;
+  padding: 14px 20px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-left: 3px solid var(--ark-sp-accent);
-  background: rgba(16, 16, 20, 0.94);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+  background: rgba(16, 16, 20, 0.95);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.76);
   pointer-events: auto;
+  animation: ark-sp-slide-up-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ark-sp-end span {
-  color: #cfcfd6;
-  font-size: 14px;
+  color: #d6d8e0;
+  font-size: 16px;
+  font-weight: 500;
   letter-spacing: 0.06em;
   margin-right: 4px;
 }
 
 .ark-sp-end-btn {
-  padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 102px;
+  padding: 8px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
   background: #242429;
-  color: #f0f0f2;
-  font-size: 14px;
+  color: #f2f2f5;
+  font-size: 16px;
+  font-weight: 600;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .ark-sp-end-btn:hover {
@@ -1141,6 +1186,7 @@
     rgba(10, 10, 14, 0.95)
   );
   pointer-events: auto;
+  animation: ark-sp-drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ark-sp-history-body {
@@ -1168,6 +1214,7 @@
   background: rgba(34, 28, 12, 0.94);
   color: #fff2c2;
   font-size: 14px;
+  animation: ark-sp-slide-up-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ark-sp-rail-confirm[hidden] {
@@ -1422,7 +1469,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 侧边设置抽屉 */
+/* 侧边设置抽屉（固定头部 + 轻量下划线三页签 + 独立滚动内容区 + 统一暗色细滚动条） */
 .ark-sp-settings {
   position: absolute;
   top: 66px;
@@ -1432,21 +1479,68 @@
   max-height: calc(100% - 86px);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-left: 3px solid var(--ark-sp-accent);
   background: rgba(20, 20, 24, 0.96);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78);
   pointer-events: auto;
+  animation: ark-sp-drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ark-sp-settings .ark-sp-drawer-head {
+  flex: none;
 }
 
 .ark-sp-settings-body {
   flex: 1;
   min-height: 0;
-  padding: 12px 18px 14px;
+  padding: 16px 18px 18px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) rgba(14, 14, 18, 0.72);
+}
+
+/* 统一抽屉/日志区自定义暗色细滚动条 */
+.ark-sp-settings-body::-webkit-scrollbar,
+.ark-sp-diag-logs::-webkit-scrollbar,
+.ark-sp-history-list::-webkit-scrollbar,
+.ark-sp-tavern-list::-webkit-scrollbar,
+.ark-sp-floor-rail-list::-webkit-scrollbar,
+.ark-sp-text::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ark-sp-settings-body::-webkit-scrollbar-track,
+.ark-sp-diag-logs::-webkit-scrollbar-track,
+.ark-sp-history-list::-webkit-scrollbar-track,
+.ark-sp-tavern-list::-webkit-scrollbar-track,
+.ark-sp-floor-rail-list::-webkit-scrollbar-track,
+.ark-sp-text::-webkit-scrollbar-track {
+  background: rgba(14, 14, 18, 0.72);
+}
+
+.ark-sp-settings-body::-webkit-scrollbar-thumb,
+.ark-sp-diag-logs::-webkit-scrollbar-thumb,
+.ark-sp-history-list::-webkit-scrollbar-thumb,
+.ark-sp-tavern-list::-webkit-scrollbar-thumb,
+.ark-sp-floor-rail-list::-webkit-scrollbar-thumb,
+.ark-sp-text::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.26);
+  border-radius: 3px;
+}
+
+.ark-sp-settings-body::-webkit-scrollbar-thumb:hover,
+.ark-sp-diag-logs::-webkit-scrollbar-thumb:hover,
+.ark-sp-history-list::-webkit-scrollbar-thumb:hover,
+.ark-sp-tavern-list::-webkit-scrollbar-thumb:hover,
+.ark-sp-floor-rail-list::-webkit-scrollbar-thumb:hover,
+.ark-sp-text::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 207, 40, 0.55);
 }
 
 .ark-sp-set-row,
@@ -1501,26 +1595,39 @@
 }
 
 .ark-sp-set-tabs {
+  flex: none;
   display: flex;
-  gap: 6px;
-  padding: 10px 18px 0;
+  gap: 0;
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 14, 18, 0.96);
 }
 
 .ark-sp-set-tab {
   flex: 1;
-  padding: 6px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: #232329;
-  color: #c8c8d0;
+  padding: 10px 6px 9px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #9ca2b0;
   font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.ark-sp-set-tab:hover {
+  color: #f0f2f8;
 }
 
 .ark-sp-set-tab.ark-sp-set-on {
-  border-color: var(--ark-sp-accent);
-  background: rgba(255, 207, 40, 0.18);
+  border-bottom-color: var(--ark-sp-accent);
+  background: transparent;
   color: var(--ark-sp-accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .ark-sp-settings-pane {
@@ -1646,6 +1753,8 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) rgba(14, 14, 18, 0.72);
 }
 
 .ark-sp-diag-log-item {
@@ -1695,6 +1804,7 @@
   color: #f3f4f8;
   font-size: 13px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  animation: ark-sp-banner-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ark-sp-status-banner[hidden] {
@@ -1787,6 +1897,15 @@
   display: none;
 }
 
+.ark-sp-skin[data-ui-motion-off] .ark-sp-end,
+.ark-sp-skin[data-ui-motion-off] .ark-sp-settings,
+.ark-sp-skin[data-ui-motion-off] .ark-sp-history,
+.ark-sp-skin[data-ui-motion-off] .ark-sp-rail-confirm,
+.ark-sp-skin[data-ui-motion-off] .ark-sp-choice {
+  animation: none;
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ark-sp-camera,
   .ark-sp-bg-a,
@@ -1799,6 +1918,11 @@
     transition: none;
   }
 
+  .ark-sp-end,
+  .ark-sp-settings,
+  .ark-sp-history,
+  .ark-sp-rail-confirm,
+  .ark-sp-status-banner,
   .ark-sp-caption[data-done] .ark-sp-advance::after {
     animation: none;
   }

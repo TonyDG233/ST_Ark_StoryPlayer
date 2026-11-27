@@ -17,6 +17,7 @@ export interface SkinPreferences {
   readonly bgmVolume: number;
   readonly sfxVolume: number;
   readonly showProgress: boolean;
+  readonly uiMotion: boolean;
 }
 
 export const DEFAULT_SKIN_PREFERENCES: SkinPreferences = {
@@ -29,6 +30,7 @@ export const DEFAULT_SKIN_PREFERENCES: SkinPreferences = {
   bgmVolume: 0.8,
   sfxVolume: 0.8,
   showProgress: true,
+  uiMotion: true,
 };
 
 export interface SkinHistoryItem {
@@ -898,6 +900,15 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     () => (currentPrefs.showProgress ? 'on' : 'off'),
     (val) => emitPrefs({ showProgress: val === 'on' }),
   );
+  const motionRow = makeChoiceRow<'on' | 'off'>(
+    '界面动效',
+    [
+      { value: 'on', label: '开启' },
+      { value: 'off', label: '关闭' },
+    ],
+    () => (currentPrefs.uiMotion ? 'on' : 'off'),
+    (val) => emitPrefs({ uiMotion: val === 'on' }),
+  );
 
   for (const item of [
     fontRow,
@@ -907,6 +918,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     autoRow,
     audioMuteRow,
     progressRow,
+    motionRow,
   ]) {
     playbackPane.appendChild(item.row);
     settingSyncers.push(item.sync);
@@ -1333,6 +1345,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       `${prefs.fontSize + prefs.lineSpace}px`,
     );
     progress.hidden = !prefs.showProgress;
+    element.toggleAttribute('data-ui-motion-off', !prefs.uiMotion);
   }
 
   element.append(

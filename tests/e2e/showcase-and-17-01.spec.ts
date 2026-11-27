@@ -6,16 +6,12 @@ import './host-types';
 
 const SNAPSHOT_DIR = path.resolve(process.cwd(), 'reference', 'e2e_snapshots');
 
-/** 纯 Node PNG 解码器（仅用于 E2E 验证非整数视口截图四边及全画面零亮缝，零浏览器端读回）。 */
-function decodePngRgbMax(
-  pngBuf: Buffer,
-  excludeRect?: { x: number; y: number; width: number; height: number } | null,
-): {
+function decodePngRaw(pngBuf: Buffer): {
   width: number;
   height: number;
-  maxAllRgb: number;
-  maxBorderRgb: number;
-  maxBottomEdgeRgb: number;
+  bpp: number;
+  stride: number;
+  recon: Buffer;
 } {
   const width = pngBuf.readUInt32BE(16);
   const height = pngBuf.readUInt32BE(20);
@@ -58,6 +54,21 @@ function decodePngRgbMax(
       recon[outStart + x] = val;
     }
   }
+  return { width, height, bpp, stride, recon };
+}
+
+/** 纯 Node PNG 解码器（仅用于 E2E 验证非整数视口截图四边及全画面零亮缝，零浏览器端读回）。 */
+function decodePngRgbMax(
+  pngBuf: Buffer,
+  excludeRect?: { x: number; y: number; width: number; height: number } | null,
+): {
+  width: number;
+  height: number;
+  maxAllRgb: number;
+  maxBorderRgb: number;
+  maxBottomEdgeRgb: number;
+} {
+  const { width, height, bpp, stride, recon } = decodePngRaw(pngBuf);
   let maxAllRgb = 0;
   let maxBorderRgb = 0;
   let maxBottomEdgeRgb = 0;
@@ -481,6 +492,81 @@ test.describe('全景演出演示集与 17 章真实剧本（level_spst_17-01）
       expect(check.maxBorderRgb).toBeLessThanOrEqual(2);
       expect(check.maxBottomEdgeRgb).toBeLessThanOrEqual(2);
     }
+
+    // 1.5 非整数视口(1366×768)下验证 verticalbg 拼图接缝处零 <1px 黑线 + 顶栏跳过无边框 + 放大结束条 + 界面动效开关
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/?preset=interactive&instant=1');
+    await page.waitForFunction(() => window.__ARK_LOCAL_HOST__ !== undefined);
+    await page.evaluate(() => window.__ARK_LOCAL_HOST__?.ready);
+    await page.evaluate(() => {
+      const solidBg =
+        'data:image/svg+xml;utf8,' +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360"><rect width="1280" height="360" fill="#e6ecf5"/></svg>',
+        );
+      window.__ARK_LOCAL_HOST__?.playDsl(
+        [
+          '[VerticalBg(imagegroup="bg_rhodesroom/bg_rhodesroom", solidwidth="1280", solidheight="360/360", x=0, y=180, fadetime=0)]',
+          '[name="测试"]结束态与拼图接缝验证。',
+        ].join('\n'),
+        'tile-seam-check',
+        { instant: true },
+      );
+      const tiles = document.querySelectorAll<HTMLElement>('.ark-sp-large-bg-tile');
+      for (const tile of tiles) {
+        tile.style.backgroundImage = `url("${solidBg}")`;
+      }
+      // 隐藏 HUD 检查中间拼图接缝行（y=360px 逻辑坐标处）严禁出现黑缝
+      const hideBtn = document.querySelector<HTMLButtonElement>(
+        '#stage-host .ark-sp-hud-btn[data-icon="hide"]',
+      );
+      hideBtn?.click();
+    });
+    await page.waitForTimeout(80);
+    const tileShot = await page.locator('#stage-host .ark-sp-frame').screenshot({
+      path: path.join(SNAPSHOT_DIR, 'ui-polish-tile-seam-1366x768.png'),
+    });
+    const tilePng = decodePngRaw(tileShot);
+    const midY = Math.floor(tilePng.height / 2);
+    let minSeamLuma = 255;
+    for (let y = Math.max(0, midY - 4); y <= Math.min(tilePng.height - 1, midY + 4); y += 1) {
+      for (let x = Math.floor(tilePng.width * 0.2); x < Math.floor(tilePng.width * 0.8); x += 4) {
+        const idx = y * tilePng.stride + x * tilePng.bpp;
+        const r = tilePng.recon[idx] ?? 0;
+        const g = tilePng.recon[idx + 1] ?? 0;
+        const b = tilePng.recon[idx + 2] ?? 0;
+        const luma = Math.min(r, g, b);
+        if (luma < minSeamLuma) minSeamLuma = luma;
+      }
+    }
+    // 亮灰底拼图接缝附近所有像素亮度必须保持高亮，彻底零黑缝！
+    expect(minSeamLuma).toBeGreaterThan(200);
+
+    // 恢复界面并校验：顶栏跳过无边框、推进到终态后底部结束条按钮 >= 40px、界面动效开关可用
+    await page.locator('#stage-host .ark-sp-restore').click();
+    const skipBorderWidth = await page
+      .locator('#stage-host .ark-sp-skip')
+      .evaluate((el) => getComputedStyle(el).borderTopWidth);
+    expect(skipBorderWidth).toBe('0px');
+
+    await page.locator('#stage-host .ark-sp-hit').click();
+    await expect(page.locator('#stage-host .ark-sp-end')).toBeVisible();
+    const endBtnBox = await page.locator('#stage-host .ark-sp-end-primary').boundingBox();
+    expect(endBtnBox).not.toBeNull();
+    if (endBtnBox !== null) {
+      expect(endBtnBox.height).toBeGreaterThanOrEqual(40);
+    }
+
+    await page.locator('#stage-host .ark-sp-hud-btn[data-icon="setting"]').click();
+    await expect(page.locator('#stage-host .ark-sp-settings')).toBeVisible();
+    const motionRowOff = page
+      .locator('#stage-host .ark-sp-set-row', { hasText: '界面动效' })
+      .locator('button', { hasText: '关闭' });
+    await motionRowOff.click();
+    await expect(page.locator('#stage-host .ark-sp-skin')).toHaveAttribute(
+      'data-ui-motion-off',
+      '',
+    );
 
     // 2. 非 instant 模式下验证 17-01 多行 Sticker 后续行逐字打字 + 开启自动播放跨行不卡停
     await page.setViewportSize({ width: 1280, height: 800 });

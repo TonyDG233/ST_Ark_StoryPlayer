@@ -150,6 +150,11 @@ describe('StageExtrasLayer verticalbg 客户端真源拼图几何', () => {
     expect(tiles[1]?.style.top).toBe('720px');
     expect(tiles[2]?.style.top).toBe('1440px');
     expect(tiles[3]?.style.top).toBe('2160px');
+    // 内接缝出血 2px 消除亚像素黑缝，末块不外扩，滚屏变换坐标严格不变
+    expect(tiles[0]?.style.height).toBe('722px');
+    expect(tiles[1]?.style.height).toBe('722px');
+    expect(tiles[2]?.style.height).toBe('722px');
+    expect(tiles[3]?.style.height).toBe('720px');
     expect(strip?.style.transform).toBe('translate3d(0px, -1200px, 0)');
 
     await extras.applyLargeBgTween(
@@ -157,6 +162,29 @@ describe('StageExtrasLayer verticalbg 客户端真源拼图几何', () => {
       true,
     );
     expect(strip?.style.transform).toBe('translate3d(0px, 0px, 0)');
+
+    // 横向与 2x2 网格拼图同样在内接缝边施加 2px 出血，外边界不膨胀
+    await extras.applyLargeBg(
+      {
+        op: 'stage.largeBg',
+        images: ['g0', 'g1', 'g2', 'g3'],
+        layout: 'grid',
+        solidWidths: [640, 640],
+        solidHeights: [360, 360],
+        fadeMs: 0,
+      },
+      true,
+    );
+    const gridTiles = extras.largeBgEl.querySelectorAll<HTMLElement>('.ark-sp-large-bg-tile');
+    expect(gridTiles).toHaveLength(4);
+    expect(gridTiles[0]?.style.width).toBe('642px');
+    expect(gridTiles[0]?.style.height).toBe('362px');
+    expect(gridTiles[1]?.style.width).toBe('640px');
+    expect(gridTiles[1]?.style.height).toBe('362px');
+    expect(gridTiles[2]?.style.width).toBe('642px');
+    expect(gridTiles[2]?.style.height).toBe('360px');
+    expect(gridTiles[3]?.style.width).toBe('640px');
+    expect(gridTiles[3]?.style.height).toBe('360px');
     extras.dispose();
   });
 });

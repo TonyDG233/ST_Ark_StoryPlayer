@@ -166,6 +166,9 @@ function readStoredPreferences(
     if (typeof rec.showProgress === 'boolean') {
       (out as { showProgress: boolean }).showProgress = rec.showProgress;
     }
+    if (typeof rec.uiMotion === 'boolean') {
+      (out as { uiMotion: boolean }).uiMotion = rec.uiMotion;
+    }
     return out;
   } catch {
     return {};
