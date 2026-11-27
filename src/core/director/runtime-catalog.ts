@@ -58,6 +58,9 @@ export interface CompactRuntimePortraitSprite {
   readonly rw?: number;
   readonly rh?: number;
   readonly f?: readonly [number, number, number, number];
+  readonly ib?: boolean;
+  readonly gi?: number;
+  readonly fr?: boolean;
   readonly wb?: boolean;
 }
 
@@ -290,8 +293,10 @@ export function expandRuntimeCatalogPackage(
       ...(s.rw === undefined ? {} : { rawWidth: s.rw }),
       ...(s.rh === undefined ? {} : { rawHeight: s.rh }),
       ...(s.f === undefined ? {} : { face: [s.f[0], s.f[1], s.f[2], s.f[3]] }),
+      ...(s.ib === undefined ? {} : { isBody: s.ib }),
+      ...(s.gi === undefined ? {} : { groupIndex: s.gi }),
       ...(s.wb === undefined ? {} : { isWholeBody: s.wb }),
-      ...(s.f !== undefined ? { geometrySource: 'face-rect' as const } : {}),
+      ...(s.fr === true ? { geometrySource: 'face-rect' as const } : {}),
     }));
     portraitsMap[packId] = {
       bodySprite: p.b ?? null,

@@ -271,6 +271,15 @@
 
           <div class="host-badge" id="director-index-badge">正在读取索引与 Token 预算…</div>
 
+          <div class="host-badge" id="director-local-chat-box">
+            <div style="font-weight:600;color:#ffcf28;margin-bottom:4px;">本地真实会话（reference/local_chats/）</div>
+            <div class="host-row">
+              <select id="local-chat-file" class="host-select" style="flex:1;min-width:120px;"></select>
+              <select id="local-chat-floor" class="host-select" style="flex:1;min-width:120px;"></select>
+              <button type="button" class="host-btn" id="local-chat-load">载入楼层</button>
+            </div>
+          </div>
+
           <label for="director-prose">当前楼层正文（按楼层无状态导演，绝不拼接历史聊天）</label>
           <textarea
             id="director-prose"

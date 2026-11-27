@@ -98,6 +98,7 @@ export interface SpriteLayer {
   readonly element: HTMLElement;
   apply(ops: readonly StageOp[], options?: { instant?: boolean }): Promise<SpriteApplyResult>;
   focus(slots: readonly SlotIndex[], dimOthers?: boolean): void;
+  setPortraitLayouts(next?: PortraitLayoutTable): void;
   clearAll(): void;
   getSlots(): readonly SpriteSlotSnapshot[];
   dispose(): void;
@@ -181,7 +182,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   const { doc, loader } = options;
   const canvasFactory = options.canvasFactory ?? createDefaultCanvasFactory(doc);
   const meta: SpriteMeta = options.spriteMeta ?? {};
-  const portraitLayouts = options.portraitLayouts;
+  let portraitLayouts = options.portraitLayouts;
   const slotMemory = options.slotMemory ?? false;
   const defaultInstant = options.instant ?? false;
   const clock = options.clock ?? createTimerClock(doc);
@@ -812,6 +813,12 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
         state.dimmed = dimOthers && !state.focused;
         state.element.classList.toggle('ark-sp-focus', state.focused);
         state.element.classList.toggle('ark-sp-dim', state.dimmed);
+        applyLayout(state);
+      }
+    },
+    setPortraitLayouts(next) {
+      portraitLayouts = next;
+      for (const state of slots) {
         applyLayout(state);
       }
     },

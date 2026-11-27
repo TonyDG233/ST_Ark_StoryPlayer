@@ -273,13 +273,70 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
   pushOp(context, slice, { op: 'audio.sfx', key });
 }
 
+const OUTER_QUOTE_PAIRS: readonly (readonly [string, string])[] = [
+  ['“', '”'],
+  ['"', '"'],
+  ['「', '」'],
+  ['『', '』'],
+];
+
+/**
+ * 确定性剥离带 speaker 台词的最外层成对引号：
+ * 严格校验首引号与末引号为同一对匹配引号（中间不可提前闭合），
+ * 防止误剥形如 `“台词A”动作描写“台词B”` 的混合句。
+ */
+export function stripMatchingOuterQuotes(raw: string): string {
+  const text = raw.trim();
+  if (text.length < 2) {
+    return text;
+  }
+  const first = text[0];
+  const last = text[text.length - 1];
+  const pair = OUTER_QUOTE_PAIRS.find(([open, close]) => open === first && close === last);
+  if (pair === undefined) {
+    return text;
+  }
+  const [open, close] = pair;
+  if (open === close) {
+    // 相同引号（如英文双引号 "..."）：中间只要再出现同类引号即视作多段引用，绝不剥离
+    for (let i = 1; i < text.length - 1; i += 1) {
+      if (text[i] === close) {
+        return text;
+      }
+    }
+    const inner = text.slice(1, -1).trim();
+    return inner.length > 0 ? inner : text;
+  }
+  // 成对异形引号（如 “...” / 「...」）：按深度计数确保直到末字符才归零
+  let depth = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === open) {
+      depth += 1;
+    } else if (ch === close) {
+      depth -= 1;
+      if (depth === 0 && i < text.length - 1) {
+        return text;
+      }
+      if (depth < 0) {
+        return text;
+      }
+    }
+  }
+  if (depth !== 0) {
+    return text;
+  }
+  const inner = text.slice(1, -1).trim();
+  return inner.length > 0 ? inner : text;
+}
+
 function processText(
   context: CompileContext,
   slice: number,
   payload: Record<string, unknown>,
 ): void {
-  const text = asNonEmptyString(payload.text);
-  if (text === undefined) {
+  const rawText = asNonEmptyString(payload.text);
+  if (rawText === undefined) {
     degrade(context, `slice ${slice}：text 非法（应为非空字符串），已丢弃`);
     return;
   }
@@ -287,6 +344,7 @@ function processText(
   if (speaker === undefined && payload.speaker !== undefined) {
     degrade(context, `slice ${slice}：speaker 非法，已按旁白处理`);
   }
+  const text = speaker === undefined ? rawText : stripMatchingOuterQuotes(rawText);
   const chunks = splitOverflowBeatText(text, context.maxBeatChars);
   if (chunks.length > 1) {
     context.infos.push(
@@ -502,20 +560,24 @@ function processFade(context: CompileContext, slice: number, raw: unknown): void
 
 function processFocus(context: CompileContext, slice: number, raw: unknown): void {
   let slots: (0 | 1 | 2 | 3)[] | null = null;
-  if (typeof raw === 'number') {
+  if (raw === null) {
+    slots = [];
+  } else if (typeof raw === 'number') {
     const single = toSlot(asFiniteNumber(raw));
     slots = single === undefined ? null : [single];
   } else if (typeof raw === 'string') {
     const lowered = raw.trim().toLowerCase();
-    if (lowered === 'l' || lowered === 'left') {
+    if (lowered === 'l' || lowered === 'left' || lowered === '0') {
       slots = [0];
-    } else if (lowered === 'm' || lowered === 'mid' || lowered === 'center') {
+    } else if (lowered === 'm' || lowered === 'mid' || lowered === 'center' || lowered === '1') {
       slots = [1];
-    } else if (lowered === 'r' || lowered === 'right') {
+    } else if (lowered === 'r' || lowered === 'right' || lowered === '2') {
       slots = [2];
+    } else if (lowered === '3') {
+      slots = [3];
     } else if (lowered === 'all') {
       slots = [0, 1, 2];
-    } else if (lowered === 'none') {
+    } else if (lowered === 'none' || lowered === 'null') {
       slots = [];
     }
   } else if (Array.isArray(raw)) {

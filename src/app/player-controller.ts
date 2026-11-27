@@ -89,6 +89,7 @@ export interface StoryPlayerController {
   setPreferences(prefs: Partial<SkinPreferences>): void;
   getPreferences(): SkinPreferences;
   setMacros(macros?: MacroContext): void;
+  setPortraitLayouts(layouts?: PortraitLayoutTable): void;
   getSnapshot(): StoryPlayerSnapshot;
   dispose(): void;
 }
@@ -1154,6 +1155,9 @@ export function createStoryPlayerController(
     setMacros(next) {
       activeMacros = next;
       renderer.setMacros(next);
+    },
+    setPortraitLayouts(next) {
+      renderer.setPortraitLayouts(next);
     },
     getSnapshot,
     dispose() {

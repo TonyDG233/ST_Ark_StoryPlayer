@@ -73,11 +73,28 @@ export interface SkinDiagnosticLogLine {
   readonly text: string;
 }
 
+export interface SkinDirectorTraceSummary {
+  readonly mesId: number | null;
+  readonly ts: string;
+  readonly model: string;
+  readonly mode: string;
+  readonly modelTurns: number;
+  readonly toolCallCount: number;
+  readonly latencyMs: number;
+  readonly promptTokens: number;
+  readonly cacheHitTokens: number;
+  readonly repaired: boolean;
+  readonly toolSummary: readonly string[];
+  readonly userPromptPreview?: string;
+  readonly finalJsonlPreview?: string;
+}
+
 export interface SkinDiagnosticsSnapshot {
   readonly environment: readonly SkinDiagnosticMetric[];
   readonly catalogs: readonly SkinDiagnosticMetric[];
   readonly director: readonly SkinDiagnosticMetric[];
   readonly logs: readonly SkinDiagnosticLogLine[];
+  readonly traces?: readonly SkinDirectorTraceSummary[];
   readonly reportText: string;
 }
 
@@ -1265,13 +1282,62 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     const diagCards = doc.createElement('div');
     diagCards.className = 'ark-sp-diag-cards';
 
+    // 日志分级筛选栏（全部 / INFO+ / WARN+ / DEBUG）
+    let activeLogFilter: 'all' | 'info' | 'warn' | 'debug' = 'all';
+    const diagFilterBar = doc.createElement('div');
+    diagFilterBar.className = 'ark-sp-diag-filters';
+    const filterButtons: Array<{
+      readonly key: 'all' | 'info' | 'warn' | 'debug';
+      readonly btn: HTMLButtonElement;
+    }> = [];
+    for (const spec of [
+      { key: 'all' as const, label: '全部' },
+      { key: 'info' as const, label: 'INFO+' },
+      { key: 'warn' as const, label: 'WARN+' },
+      { key: 'debug' as const, label: 'DEBUG' },
+    ]) {
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = `ark-sp-diag-filter-btn${spec.key === 'all' ? ' ark-sp-set-on' : ''}`;
+      btn.dataset.arkLogFilter = spec.key;
+      btn.textContent = spec.label;
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        activeLogFilter = spec.key;
+        for (const item of filterButtons) {
+          item.btn.classList.toggle('ark-sp-set-on', item.key === activeLogFilter);
+        }
+        renderDiagnosticsPane?.();
+      });
+      diagFilterBar.appendChild(btn);
+      filterButtons.push({ key: spec.key, btn });
+    }
+
+    const diagTraceBox = doc.createElement('div');
+    diagTraceBox.className = 'ark-sp-diag-traces';
+
     const diagLogList = doc.createElement('ul');
     diagLogList.className = 'ark-sp-diag-logs';
     diagLogList.setAttribute('aria-label', '运行日志流');
 
-    diagSection.append(diagHeading, diagActionBar, diagStatusHint, diagCards, diagLogList);
+    diagSection.append(
+      diagHeading,
+      diagActionBar,
+      diagStatusHint,
+      diagCards,
+      diagTraceBox,
+      diagFilterBar,
+      diagLogList,
+    );
 
     let lastReportText = '';
+
+    function matchesLogFilter(level: SkinDiagnosticLogLine['level']): boolean {
+      if (activeLogFilter === 'all') return true;
+      if (activeLogFilter === 'debug') return level === 'debug';
+      if (activeLogFilter === 'warn') return level === 'warn' || level === 'error';
+      return level !== 'debug';
+    }
 
     function appendMetricGroup(title: string, metrics: readonly SkinDiagnosticMetric[]): void {
       if (metrics.length === 0) return;
@@ -1297,6 +1363,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     renderDiagnosticsPane = () => {
       if (options.onGetDiagnostics === undefined) {
         diagCards.replaceChildren();
+        diagTraceBox.replaceChildren();
         diagLogList.replaceChildren();
         diagStatusHint.textContent = '当前环境未挂载诊断数据源';
         return;
@@ -1309,19 +1376,46 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
           appendMetricGroup('目录与资产覆盖', snap.catalogs);
           appendMetricGroup('最近导演调度', snap.director);
 
+          diagTraceBox.replaceChildren();
+          const traces = snap.traces ?? [];
+          if (traces.length > 0) {
+            const card = doc.createElement('div');
+            card.className = 'ark-sp-diag-card';
+            const head = doc.createElement('div');
+            head.className = 'ark-sp-diag-card-title';
+            head.textContent = `最近 Agent 轨迹（最多保留 5 次 · 当前 ${traces.length} 次）`;
+            card.appendChild(head);
+            for (const tr of [...traces].reverse()) {
+              const row = doc.createElement('div');
+              row.className = 'ark-sp-diag-row';
+              const toolsText =
+                tr.toolSummary.length > 0 ? tr.toolSummary.join(', ') : '零工具直出';
+              const k = doc.createElement('span');
+              k.textContent = `#${tr.mesId ?? '?'} · ${tr.modelTurns}轮/${tr.toolCallCount}工具`;
+              const v = doc.createElement('code');
+              v.textContent = `${toolsText} · ${tr.latencyMs}ms`;
+              row.append(k, v);
+              card.appendChild(row);
+            }
+            diagTraceBox.appendChild(card);
+          }
+
           diagLogList.replaceChildren();
-          const recent = snap.logs.slice(-60).reverse();
+          const recent = snap.logs
+            .filter((item) => matchesLogFilter(item.level))
+            .slice(-80)
+            .reverse();
           if (recent.length === 0) {
             const li = doc.createElement('li');
             li.className = 'ark-sp-diag-log-item';
-            li.textContent = '暂无日志记录';
+            li.textContent = '当前筛选级别暂无日志记录';
             diagLogList.appendChild(li);
           } else {
             for (const item of recent) {
               const li = doc.createElement('li');
               li.className = 'ark-sp-diag-log-item';
               li.dataset.level = item.level;
-              li.textContent = `${item.ts.slice(11, 19)} [${item.stage}] ${item.text}`;
+              li.textContent = `${item.ts.slice(11, 19)} [${item.level.toUpperCase()}][${item.stage}] ${item.text}`;
               diagLogList.appendChild(li);
             }
           }

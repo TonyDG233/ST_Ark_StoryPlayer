@@ -3,6 +3,7 @@
 import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadRuntimeDirectorCatalogs } from '../../src/adapters/browser-director';
+import { createCatalogAssetResolver } from '../../src/adapters/catalog-asset-resolver';
 import {
   buildArkChatBundle,
   createIndexedDbChatArchiveBackend,
@@ -45,7 +46,11 @@ import {
   bootstrapSelfContained,
   createStExtensionRuntime,
 } from '../../src/app/mount';
-import type { RuntimeCatalogPackage } from '../../src/core/director/runtime-catalog';
+import {
+  expandRuntimeCatalogPackage,
+  type RuntimeCatalogPackage,
+} from '../../src/core/director/runtime-catalog';
+import { resolvePortraitRenderPlan } from '../../src/ui/stage-layout';
 
 const SAMPLE_RUNTIME_PKG: RuntimeCatalogPackage = {
   schemaVersion: 1,
@@ -121,6 +126,43 @@ describe('RuntimeLogger 脱敏结构化日志与环形缓冲', () => {
       logger.info('event', `msg-${i}`);
     }
     expect(logger.getEntries()).toHaveLength(25);
+
+    // 独立 Agent 轨迹环形缓冲：严格限制最近 5 次且自动脱敏凭证，不挤占轻量日志流
+    for (let i = 1; i <= 7; i += 1) {
+      logger.recordDirectorTrace({
+        mesId: i,
+        mode: 'full',
+        model: 'deepseek-chat',
+        modelTurns: 2,
+        toolCallCount: 1,
+        latencyMs: 500 + i,
+        promptTokens: 1000,
+        cacheHitTokens: 800,
+        completionTokens: 120,
+        repaired: false,
+        userPromptPreview: `floor ${i} with sk-leaked-secret999`,
+        finalJsonlPreview: '{"slice":1,"op":"stage.patch","payload":{"text":"ok"}}',
+        steps: [
+          {
+            turn: 1,
+            kind: 'tool_call',
+            toolName: 'vfs_grep',
+            argsPreview: '{"path":"/chat","pattern":"sk-secret123456"}',
+            durationMs: 4,
+            ok: true,
+            hits: 2,
+          },
+        ],
+      });
+    }
+    const traces = logger.getDirectorTraces();
+    expect(traces).toHaveLength(5);
+    expect(traces[0]?.mesId).toBe(3);
+    expect(traces[4]?.mesId).toBe(7);
+    expect(traces[4]?.userPromptPreview).not.toContain('sk-leaked-secret999');
+    expect(traces[4]?.steps[0]?.argsPreview).not.toContain('sk-secret123456');
+    expect(logger.getEntries()).toHaveLength(25);
+    expect(logger.formatReport(['Mode: test'])).toContain('最近 Agent 导演轨迹');
     expect(logger.formatReport(['Mode: test'])).toContain('Ark Story Player 诊断报告');
   });
 });
@@ -279,6 +321,82 @@ describe('st-host 只读适配、最新楼层高隔离底栏入口与真实事�
     expect(imported.meta.chatIdentity).toBe('st:0:archive-test');
     expect(await archive.deleteBundle('st:0:archive-test')).toBe(1);
     expect(await archive.loadBundle('st:0:archive-test')).toBeNull();
+  });
+
+  it('线上立绘 URL 解析与压缩立绘包还原：完整 onlineBase 不双重拼接、已编码 onlineName 不二次编码且 face-patch 语义完整', () => {
+    const pkg: RuntimeCatalogPackage = {
+      ...SAMPLE_RUNTIME_PKG,
+      portraits: {
+        avg_003_kalts_1: {
+          b: 'avg_003_kalts_1$1',
+          ob: 'https://torappu.prts.wiki/assets/avg/characters/avg_003_kalts_1/',
+          g: 'prts-pos-size',
+          px: 0,
+          py: 180,
+          sx: 890,
+          sy: 890,
+          sp: [
+            {
+              n: 'avg_003_kalts_1$1',
+              o: 'avg_003_kalts_1%241',
+              rw: 1280,
+              rh: 1280,
+              f: [551, 62, 687, 243],
+              ib: true,
+              gi: 0,
+            },
+            {
+              n: '2$1',
+              o: '2%241',
+              rw: 256,
+              rh: 256,
+              gi: 0,
+              fr: true,
+            },
+          ],
+        },
+      },
+    };
+    const expanded = expandRuntimeCatalogPackage(pkg);
+    const resolver = createCatalogAssetResolver({
+      portraitLayouts: expanded.portraitLayouts,
+      allowPrtsTemplateFallback: true,
+    });
+
+    // 1. 完整 onlineBase + 已编码 onlineName 绝不双重域名前缀、绝不二次编码 %2524
+    expect(resolver.resolve('avg_003_kalts_1/avg_003_kalts_1$1', 'portrait')).toBe(
+      'https://torappu.prts.wiki/assets/avg/characters/avg_003_kalts_1/avg_003_kalts_1%241.png',
+    );
+    expect(resolver.resolve('avg_003_kalts_1/2$1', 'portrait')).toBe(
+      'https://torappu.prts.wiki/assets/avg/characters/avg_003_kalts_1/2%241.png',
+    );
+
+    // 2. 无表情差分走基体 whole，小脸贴片 2$1 走 face-patch 合成（不再误拉伸整身）
+    const wholePlan = resolvePortraitRenderPlan(
+      'avg_003_kalts_1',
+      null,
+      expanded.portraitLayouts.portraits,
+    );
+    expect(wholePlan).toEqual({
+      mode: 'whole',
+      packId: 'avg_003_kalts_1',
+      sprite: 'avg_003_kalts_1$1',
+    });
+
+    const patchPlan = resolvePortraitRenderPlan(
+      'avg_003_kalts_1',
+      '2$1',
+      expanded.portraitLayouts.portraits,
+    );
+    expect(patchPlan).toEqual({
+      mode: 'face-patch',
+      packId: 'avg_003_kalts_1',
+      baseSprite: 'avg_003_kalts_1$1',
+      patchSprite: '2$1',
+      faceRect: [551, 62, 687, 243],
+      baseRawWidth: 1280,
+      baseRawHeight: 1280,
+    });
   });
 
   it('仅在最新 AI 楼层的 .mes_text 外部挂载高隔离底栏，清空 .mes_text（模拟 ST_Ark_StatusBar 开局 UI）不会破坏按钮', () => {

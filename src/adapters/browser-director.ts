@@ -38,6 +38,7 @@ import {
 import type { StageOp, StageScript } from '../core/ir/schema';
 import { stageAt } from '../core/stage/stage-at';
 import { searchPrtsWiki } from './prts-wiki-search';
+import type { DirectorTraceStep, RuntimeLogger } from './runtime-logger';
 import type { ArkExtensionSettings } from './st-host';
 
 export interface EmbeddedRuntimeAssets {
@@ -58,8 +59,11 @@ export interface BrowserDirectorRunResult {
   readonly mode: CompactIndexMode;
   readonly model: string;
   readonly modelTurns: number;
+  readonly toolCallCount: number;
   readonly repaired: boolean;
   readonly jsonl: string;
+  readonly userPrompt: string;
+  readonly trace: readonly DirectorTraceStep[];
   readonly script: StageScript;
   readonly seedOps: readonly StageOp[];
   readonly playableScript: StageScript;
@@ -338,6 +342,7 @@ export async function runBrowserDirectorFloor(options: {
   readonly recentFloors?: readonly VfsChatFloorInput[];
   readonly currentMesId?: number | null;
   readonly variables?: unknown;
+  readonly logger?: RuntimeLogger;
   readonly fetchImpl?: typeof fetch;
 }): Promise<BrowserDirectorRunResult> {
   const startedAt = Date.now();
@@ -432,12 +437,25 @@ export async function runBrowserDirectorFloor(options: {
 
   let rawContent = '';
   let modelTurns = 0;
+  let toolCallCount = 0;
+  const traceSteps: DirectorTraceStep[] = [];
+  const logger = options.logger;
+
+  logger?.debug('director', '已装配动态导演输入（仅动态 User Prompt，静态词典走 KV Cache）', {
+    mesId: options.currentMesId ?? -1,
+    mode,
+    tools: activeTools.map((t) => t.function.name).join(','),
+    estSysTok: floorPrompt.estimatedSystemTokens,
+    estUserTok: floorPrompt.estimatedUserTokens,
+  });
 
   try {
     while (modelTurns < maxAgentTurns) {
       const nearBudget = approxContextTokens >= Math.floor(maxContextTokens * 0.85);
       const allowTools = activeTools.length > 0 && modelTurns < maxAgentTurns - 1 && !nearBudget;
+      const turnStartedAt = Date.now();
       const data = await callChat(allowTools);
+      const turnDurationMs = Date.now() - turnStartedAt;
       modelTurns += 1;
 
       const msg = data.choices?.[0]?.message ?? {};
@@ -445,6 +463,19 @@ export async function runBrowserDirectorFloor(options: {
       const hasTools = allowTools && toolCalls.length > 0;
       rawContent = typeof msg.content === 'string' ? msg.content : '';
       approxContextTokens += estimateDeepSeekTokens(rawContent);
+
+      traceSteps.push({
+        turn: modelTurns,
+        kind: 'model_turn',
+        durationMs: turnDurationMs,
+        ...(rawContent.length > 0 ? { outputPreview: rawContent.slice(0, 400) } : {}),
+      });
+      logger?.debug('director', `Agent 第 ${modelTurns} 轮模型返回`, {
+        mesId: options.currentMesId ?? -1,
+        ms: turnDurationMs,
+        toolCalls: hasTools ? toolCalls.length : 0,
+        contentChars: rawContent.length,
+      });
 
       if (!hasTools) {
         break;
@@ -459,15 +490,18 @@ export async function runBrowserDirectorFloor(options: {
       for (let i = 0; i < toolCalls.length; i += 1) {
         const tc = toolCalls[i];
         const fnName = tc?.function?.name ?? '';
+        const rawArgs = tc?.function?.arguments ?? '';
         let parsedArgs: unknown = {};
         try {
-          const rawArgs = tc?.function?.arguments ?? '';
           parsedArgs = rawArgs.trim().length > 0 ? JSON.parse(rawArgs) : {};
         } catch {
           parsedArgs = null;
         }
 
+        const toolStartedAt = Date.now();
         let outcome: { ok: true; result: unknown } | { ok: false; error: string };
+        let cachedHit = false;
+        let hitsCount = 0;
         if (fnName === 'search_prts_wiki') {
           if (!settings.enablePrtsWikiSearch) {
             outcome = { ok: false, error: '用户已关闭 PRTS Wiki 联网检索' };
@@ -482,19 +516,57 @@ export async function runBrowserDirectorFloor(options: {
               ...(typeof argObj.limit === 'number' ? { limit: argObj.limit } : {}),
               fetchImpl,
             });
+            cachedHit = wikiRes.cached;
+            hitsCount = wikiRes.hits.length;
             outcome = { ok: true, result: wikiRes };
           }
         } else if (isVfsToolName(fnName)) {
           outcome = runVfsTool(fnName, parsedArgs, vfs, vfsState);
+          if (outcome.ok && outcome.result && typeof outcome.result === 'object') {
+            const r = outcome.result as {
+              hits?: unknown[];
+              entries?: unknown[];
+              lines?: unknown[];
+            };
+            hitsCount = r.hits?.length ?? r.entries?.length ?? r.lines?.length ?? 1;
+          }
         } else {
           outcome = runTool(fnName as Parameters<typeof runTool>[0], parsedArgs, {
             index: catalogs.bundle.index,
             context: { history: [], memory: [] },
           });
+          if (outcome.ok && Array.isArray(outcome.result)) {
+            hitsCount = outcome.result.length;
+          }
         }
+        const toolDurationMs = Date.now() - toolStartedAt;
+        toolCallCount += 1;
 
         const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
         approxContextTokens += estimateDeepSeekTokens(serialized);
+        traceSteps.push({
+          turn: modelTurns,
+          kind: 'tool_call',
+          toolName: fnName,
+          argsPreview: rawArgs.slice(0, 260),
+          durationMs: toolDurationMs,
+          ok: outcome.ok,
+          hits: hitsCount,
+          ...(cachedHit ? { cached: true } : {}),
+          resultPreview: serialized.slice(0, 360),
+        });
+        logger?.info('director', `Agent 工具调用：${fnName}`, {
+          mesId: options.currentMesId ?? -1,
+          turn: modelTurns,
+          ok: outcome.ok,
+          hits: hitsCount,
+          cached: cachedHit,
+          ms: toolDurationMs,
+        });
+        logger?.debug('director', `Agent 工具详情：${fnName}`, {
+          args: rawArgs.slice(0, 220),
+          result: serialized.slice(0, 240),
+        });
         messages.push({
           role: 'tool',
           tool_call_id: tc?.id ?? `call_${modelTurns}_${i}`,
@@ -537,9 +609,21 @@ export async function runBrowserDirectorFloor(options: {
         role: 'user',
         content: `${hint}\n请严格只输出单行 JSONL，每行包含整数 slice、op 与 payload。`,
       });
+      const repairStart = Date.now();
       const repairData = await callChat(false, 0.1);
+      const repairMs = Date.now() - repairStart;
       modelTurns += 1;
       finalJsonl = stripCodeFence(repairData.choices?.[0]?.message?.content ?? '');
+      traceSteps.push({
+        turn: modelTurns,
+        kind: 'format_repair',
+        durationMs: repairMs,
+        outputPreview: finalJsonl.slice(0, 400),
+      });
+      logger?.warn('director', '导演首次输出未解析出有效指令，已执行 1 次格式自修复', {
+        mesId: options.currentMesId ?? -1,
+        ms: repairMs,
+      });
       compiled = compileFromAnnotations({
         jsonl: finalJsonl,
         allowedAssets: catalogs.bundle.allowedAssets,
@@ -553,13 +637,34 @@ export async function runBrowserDirectorFloor(options: {
     const combinedOps: StageOp[] = [...seedOps, ...compiled.script.ops];
     const endState = stageAt(combinedOps, combinedOps.length - 1);
     const nextStageSnapshot = extractCompressedStageSnapshot(endState, catalogs.bundle);
+    const latencyMs = Date.now() - startedAt;
+
+    // 独立环形缓冲记录最近 3–5 次完整 Agent Trace（不进入 200 条轻量日志流，防大字符串常驻累积）
+    logger?.recordDirectorTrace({
+      mesId: options.currentMesId ?? null,
+      mode,
+      model: settings.model,
+      modelTurns,
+      toolCallCount,
+      latencyMs,
+      promptTokens,
+      cacheHitTokens,
+      completionTokens,
+      repaired,
+      userPromptPreview: floorPrompt.user,
+      finalJsonlPreview: finalJsonl,
+      steps: traceSteps,
+    });
 
     return {
       mode,
       model: settings.model,
       modelTurns,
+      toolCallCount,
       repaired,
       jsonl: finalJsonl,
+      userPrompt: floorPrompt.user,
+      trace: traceSteps,
       script: compiled.script,
       seedOps,
       playableScript: { irVersion: 1, source: 'annotations', ops: combinedOps },
@@ -568,7 +673,7 @@ export async function runBrowserDirectorFloor(options: {
       warnings: compiled.warnings,
       infos: compiled.infos,
       usage: { promptTokens, completionTokens, totalTokens, cacheHitTokens },
-      latencyMs: Date.now() - startedAt,
+      latencyMs,
     };
   } finally {
     // 导演流程结束（含异常/取消）立刻释放临时聊天 VFS 与大字符串引用，防止酒馆内存累积

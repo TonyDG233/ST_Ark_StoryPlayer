@@ -29,6 +29,8 @@
     "test:watch": "vitest",
     "e2e": "node scripts/e2e/run-playwright.mjs",
     "e2e:headed": "node scripts/e2e/run-playwright.mjs --headed",
+    "st:live:dump": "node scripts/st-live/dump-chat.mjs",
+    "st:live:verify": "node scripts/st-live/verify-live.mjs",
     "check": "biome check . && tsc -p tsconfig.json --noEmit && node scripts/guard/check-assets.mjs",
     "check:fix": "biome check --write .",
     "guard": "node scripts/guard/check-assets.mjs",

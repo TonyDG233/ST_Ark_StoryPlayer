@@ -44,10 +44,14 @@ function lookupCI<T>(record: Readonly<Record<string, T>> | undefined, key: strin
   return undefined;
 }
 
+function encodeSegmentIfNeeded(segment: string): string {
+  return /%[0-9a-fA-F]{2}/u.test(segment) ? segment : encodeURIComponent(segment);
+}
+
 function encodePathSegments(raw: string): string {
   return raw
     .split('/')
-    .map((part) => encodeURIComponent(part))
+    .map((part) => encodeSegmentIfNeeded(part))
     .join('/');
 }
 
@@ -130,10 +134,20 @@ export function createCatalogAssetResolver(sources: CatalogAssetResolverSources)
       if (!allowFallback && pack === undefined) {
         return null;
       }
+      // portrait_layouts.json 中 onlineBase 常为完整 URL 前缀（如 https://torappu.prts.wiki/assets/avg/characters/avg_003_kalts_1/），
+      // 须直接拼接已编码或待编码文件名，严禁再次套入 {pack} 模板造成双重域名与双重 %2524 编码。
+      if (/^https?:\/\//iu.test(onlinePack)) {
+        const base = onlinePack.replace(/\/+$/u, '');
+        const cleanName = onlineName.replace(/^\/+/u, '').replace(/\.png$/iu, '');
+        return `${base}/${encodePathSegments(cleanName)}.png`;
+      }
       const tpl =
         sources.portraitLayouts?.onlineRules?.portraitTemplate ??
         `${DEFAULT_PRTS_ORIGIN}/avg/characters/{pack}/{name}.png`;
-      return resolveTemplate(tpl, { pack: onlinePack, name: onlineName });
+      return resolveTemplate(tpl, {
+        pack: onlinePack.replace(/^\/+|\/+$/gu, ''),
+        name: onlineName.replace(/^\/+/u, '').replace(/\.png$/iu, ''),
+      });
     }
 
     if (kind === 'avatar') {

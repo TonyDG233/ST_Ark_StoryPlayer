@@ -22,6 +22,7 @@ const PLAYGROUND_DIR = path.join(ROOT_DIR, 'scripts', 'playground');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const GENERATED_DIR = path.join(ROOT_DIR, 'data', 'generated');
 const REF_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
+const LOCAL_CHATS_ROOT = path.join(ROOT_DIR, 'reference', 'local_chats');
 const ONLINE_CACHE_ROOT = path.join(ROOT_DIR, 'reference', 'online_cache');
 const CHARACTERS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'characters');
 const ITEMS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'items');
@@ -313,7 +314,7 @@ async function handlePrtsWikiSearchProxy(response, query, rawLimit) {
 function encodePathSegments(raw) {
   return raw
     .split('/')
-    .map((segment) => encodeURIComponent(segment))
+    .map((segment) => (/%[0-9a-fA-F]{2}/u.test(segment) ? segment : encodeURIComponent(segment)))
     .join('/');
 }
 
@@ -564,7 +565,15 @@ async function resolvePortraitOnlineUrl(packId, spriteName) {
         : null;
       const onlinePack = packHit.value?.onlineBase ?? packId.toLowerCase();
       const onlineName = spriteEntry?.onlineName ?? spriteName.toLowerCase();
-      return renderTemplate(tpl, { pack: onlinePack, name: onlineName });
+      if (/^https?:\/\//iu.test(onlinePack)) {
+        const base = onlinePack.replace(/\/+$/u, '');
+        const cleanName = onlineName.replace(/^\/+/u, '').replace(/\.png$/iu, '');
+        return `${base}/${encodePathSegments(cleanName)}.png`;
+      }
+      return renderTemplate(tpl, {
+        pack: onlinePack.replace(/^\/+|\/+$/gu, ''),
+        name: onlineName.replace(/^\/+/u, '').replace(/\.png$/iu, ''),
+      });
     }
     return renderTemplate(tpl, { pack: packId.toLowerCase(), name: spriteName.toLowerCase() });
   } catch {
@@ -1189,6 +1198,57 @@ function createHandler(getVersion) {
         const q = requestUrl.searchParams.get('q') ?? '';
         const limit = Number(requestUrl.searchParams.get('limit') ?? 3);
         await handlePrtsWikiSearchProxy(response, q, limit);
+        return;
+      }
+
+      if (pathname === '/api/local-chats/list') {
+        const items = [];
+        try {
+          const entries = await readdir(LOCAL_CHATS_ROOT, { withFileTypes: true });
+          for (const entry of entries) {
+            if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.json')) continue;
+            const full = path.join(LOCAL_CHATS_ROOT, entry.name);
+            try {
+              const parsed = JSON.parse(await readFile(full, 'utf8'));
+              items.push({
+                file: entry.name,
+                characterName: String(parsed?.characterName ?? ''),
+                chatId: String(parsed?.chatId ?? ''),
+                floorCount: Array.isArray(parsed?.floors) ? parsed.floors.length : 0,
+                openingSwipesCount: Array.isArray(parsed?.openingSwipes)
+                  ? parsed.openingSwipes.length
+                  : 0,
+                exportedAt: String(parsed?.exportedAt ?? ''),
+              });
+            } catch {
+              // 忽略无法解析的 JSON 文件
+            }
+          }
+          items.sort((a, b) => (a.file < b.file ? 1 : a.file > b.file ? -1 : 0));
+        } catch {
+          // 目录尚未创建时返回空列表
+        }
+        sendJson(response, 200, { items });
+        return;
+      }
+
+      if (pathname === '/api/local-chats/read') {
+        const file = (requestUrl.searchParams.get('file') ?? '').trim();
+        if (file.length === 0 || !file.toLowerCase().endsWith('.json')) {
+          sendJson(response, 400, { error: 'file 参数必须指向 .json 会话文件' });
+          return;
+        }
+        const abs = path.resolve(LOCAL_CHATS_ROOT, file);
+        if (!isInside(abs, LOCAL_CHATS_ROOT)) {
+          sendJson(response, 403, { error: 'forbidden' });
+          return;
+        }
+        if (!(await isFile(abs))) {
+          sendJson(response, 404, { error: `本地会话不存在：${file}` });
+          return;
+        }
+        const parsed = JSON.parse(await readFile(abs, 'utf8'));
+        sendJson(response, 200, { file, ...parsed });
         return;
       }
 

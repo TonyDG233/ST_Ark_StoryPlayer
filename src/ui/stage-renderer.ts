@@ -66,6 +66,7 @@ export interface StageRenderer {
   applyOp(op: StageOp, options?: { instant?: boolean }): Promise<readonly string[]>;
   applySnapshot(state: StageState): Promise<readonly string[]>;
   setMacros(next?: MacroContext): void;
+  setPortraitLayouts(next?: PortraitLayoutTable): void;
   setVignetteVisible(visible: boolean): void;
   setVignetteAlpha(alphaPercent: number): void;
   cancelPendingWaits(): void;
@@ -1135,6 +1136,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     },
     setMacros(next) {
       activeMacros = next;
+    },
+    setPortraitLayouts(next) {
+      spriteLayer.setPortraitLayouts(next);
     },
     setVignetteVisible(visible) {
       vignette.hidden = !visible;

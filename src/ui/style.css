@@ -1757,6 +1757,27 @@
   scrollbar-color: rgba(255, 255, 255, 0.28) rgba(14, 14, 18, 0.72);
 }
 
+.ark-sp-diag-filters {
+  display: flex;
+  gap: 5px;
+}
+
+.ark-sp-diag-filter-btn {
+  flex: 1;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #b7becb;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ark-sp-diag-filter-btn.ark-sp-set-on {
+  border-color: var(--ark-sp-accent);
+  background: rgba(255, 207, 40, 0.14);
+  color: #ffdf6b;
+}
+
 .ark-sp-diag-log-item {
   color: #d4d8e2;
   word-break: break-word;
@@ -1775,12 +1796,23 @@
 }
 
 /* ===== SillyTavern 全屏覆盖层与高隔离最新楼层底栏快捷入口（与 ST_Ark_StatusBar 零冲突） ===== */
+/* 显式采用视口尺寸（100dvw/100dvh），防止酒馆移动端 html{transform;height:0} 劫持 fixed 包含块导致高度塌缩为 0px */
 .ark-player {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 99990;
   background: rgba(0, 0, 0, 0.94);
   overflow: hidden;
+}
+
+@supports (height: 100dvh) {
+  .ark-player {
+    width: 100dvw;
+    height: 100dvh;
+  }
 }
 
 .ark-player[hidden] {

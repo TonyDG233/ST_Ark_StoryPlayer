@@ -4,7 +4,10 @@ import {
   derivePrtsSearchHints,
   searchPrtsWiki,
 } from '../../src/adapters/prts-wiki-search';
-import { compileFromAnnotations } from '../../src/core/compile/from-annotations';
+import {
+  compileFromAnnotations,
+  stripMatchingOuterQuotes,
+} from '../../src/core/compile/from-annotations';
 import { pretagFloorMessage } from '../../src/core/director/block-pretagger';
 import { buildDirectorCatalogBundle } from '../../src/core/director/catalog-adapter';
 import {
@@ -167,6 +170,44 @@ describe('Batch 2：长文防滚动条确定性裁切器（beat-splitter）与�
       true,
     );
     expect(res.scratchpadNote).toContain('罗德岛舰桥雨夜');
+  });
+
+  it('stripMatchingOuterQuotes 仅剥离首尾匹配成对引号，严禁误剥“台词A”动作描写“台词B”及旁白引号', () => {
+    expect(stripMatchingOuterQuotes('“博士，准备好了。”')).toBe('博士，准备好了。');
+    expect(stripMatchingOuterQuotes('"博士，准备好了。"')).toBe('博士，准备好了。');
+    expect(stripMatchingOuterQuotes('「确认收到。」')).toBe('确认收到。');
+    // 中间提前闭合：绝不误剥！
+    expect(stripMatchingOuterQuotes('“台词A”动作描写“台词B”')).toBe('“台词A”动作描写“台词B”');
+    expect(stripMatchingOuterQuotes('"Part A" action "Part B"')).toBe('"Part A" action "Part B"');
+    // 嵌套引号：外层首尾匹配且内部平衡，正确仅剥最外层
+    expect(stripMatchingOuterQuotes('“他说过‘不要回头’。”')).toBe('他说过‘不要回头’。');
+
+    const jsonl = [
+      JSON.stringify({
+        slice: 1,
+        op: 'stage.set',
+        payload: { speaker: '阿米娅', text: '“博士，前线信号恢复了。”' },
+      }),
+      JSON.stringify({
+        slice: 2,
+        op: 'stage.patch',
+        payload: { speaker: '阿米娅', text: '“台词A”动作描写“台词B”' },
+      }),
+      JSON.stringify({
+        slice: 3,
+        op: 'stage.patch',
+        payload: { text: '“旁白中的引用语”' },
+      }),
+    ].join('\n');
+    const compiled = compileFromAnnotations({
+      jsonl,
+      allowedAssets: { backgrounds: [], portraits: [], bgms: [] },
+    });
+    expect(compiled.script.ops).toEqual([
+      { op: 'text.say', speaker: '阿米娅', text: '博士，前线信号恢复了。' },
+      { op: 'text.say', speaker: '阿米娅', text: '“台词A”动作描写“台词B”' },
+      { op: 'text.narrate', text: '“旁白中的引用语”' },
+    ]);
   });
 });
 

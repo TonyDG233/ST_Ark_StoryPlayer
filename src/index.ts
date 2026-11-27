@@ -50,6 +50,8 @@ export {
 } from './adapters/prts-wiki-search';
 export {
   createRuntimeLogger,
+  type DirectorTraceRecord,
+  type DirectorTraceStep,
   formatRuntimeLogLine,
   type RuntimeLogEntry,
   type RuntimeLogger,
@@ -111,7 +113,11 @@ export {
   type StoryPlayerControllerOptions,
   type StoryPlayerSnapshot,
 } from './app/player-controller';
-export { compileFromAnnotations, EMOTION_NAMES } from './core/compile/from-annotations';
+export {
+  compileFromAnnotations,
+  EMOTION_NAMES,
+  stripMatchingOuterQuotes,
+} from './core/compile/from-annotations';
 export { compileFromDsl } from './core/compile/from-dsl';
 export {
   type BackgroundCatalogEntry,

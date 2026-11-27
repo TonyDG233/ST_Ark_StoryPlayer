@@ -30,12 +30,46 @@ export interface RuntimeLogEntry {
   readonly meta?: Readonly<Record<string, string | number | boolean>>;
 }
 
+export interface DirectorTraceStep {
+  readonly turn: number;
+  readonly kind: 'model_turn' | 'tool_call' | 'format_repair';
+  readonly toolName?: string;
+  readonly argsPreview?: string;
+  readonly durationMs?: number;
+  readonly ok?: boolean;
+  readonly hits?: number;
+  readonly cached?: boolean;
+  readonly resultPreview?: string;
+  readonly outputPreview?: string;
+}
+
+/** 单次导演调度完整 DEBUG 轨迹（独立于 200 条轻量日志缓冲，仅保留最近 3–5 次，全量脱敏）。 */
+export interface DirectorTraceRecord {
+  readonly id: number;
+  readonly ts: string;
+  readonly mesId: number | null;
+  readonly mode: string;
+  readonly model: string;
+  readonly modelTurns: number;
+  readonly toolCallCount: number;
+  readonly latencyMs: number;
+  readonly promptTokens: number;
+  readonly cacheHitTokens: number;
+  readonly completionTokens: number;
+  readonly repaired: boolean;
+  readonly userPromptPreview: string;
+  readonly finalJsonlPreview: string;
+  readonly steps: readonly DirectorTraceStep[];
+}
+
 export interface RuntimeLoggerOptions {
   readonly version: string;
   readonly scriptWin?: Window | null;
   readonly hostWin?: Window | null;
   readonly debug?: boolean;
   readonly maxEntries?: number;
+  /** DEBUG 导演轨迹环形缓冲上限（严格钳位在 3–5 条，默认 5 条，防止长时间跑团堆积大字符串）。 */
+  readonly maxTraces?: number;
   readonly onAppend?: (entry: RuntimeLogEntry) => void;
 }
 
@@ -51,6 +85,9 @@ export interface RuntimeLogger {
     message: string,
     meta?: RuntimeLogMeta,
   ): RuntimeLogEntry;
+  recordDirectorTrace(trace: Omit<DirectorTraceRecord, 'id' | 'ts'>): DirectorTraceRecord;
+  getDirectorTraces(): readonly DirectorTraceRecord[];
+  clearDirectorTraces(): void;
   setDebug(enabled: boolean): void;
   isDebug(): boolean;
   getEntries(): readonly RuntimeLogEntry[];
@@ -59,12 +96,15 @@ export interface RuntimeLogger {
 }
 
 const DEFAULT_MAX_ENTRIES = 200;
+const DEFAULT_MAX_TRACES = 5;
+const MAX_TRACE_TEXT_CHARS = 3200;
+const MAX_TRACE_STEP_PREVIEW_CHARS = 480;
 const SENSITIVE_KEY_RE =
   /(?:api[_-]?key|secret|(?:access|auth|refresh|session)[_-]?token|password|authorization|bearer)/iu;
 const SENSITIVE_VALUE_RE = /\b(?:sk-[A-Za-z0-9_-]{6,}|Bearer\s+[A-Za-z0-9._-]{6,})\b/gu;
 
-export function sanitizeLogString(raw: string): string {
-  return raw.replace(SENSITIVE_VALUE_RE, '***').slice(0, 320);
+export function sanitizeLogString(raw: string, maxChars = 320): string {
+  return raw.replace(SENSITIVE_VALUE_RE, '***').slice(0, maxChars);
 }
 
 export function sanitizeLogMeta(
@@ -129,9 +169,12 @@ function emitToConsole(win: Window | null | undefined, level: RuntimeLogLevel, l
 
 export function createRuntimeLogger(options: RuntimeLoggerOptions): RuntimeLogger {
   const maxEntries = Math.max(20, options.maxEntries ?? DEFAULT_MAX_ENTRIES);
+  const maxTraces = Math.min(5, Math.max(3, Math.trunc(options.maxTraces ?? DEFAULT_MAX_TRACES)));
   const buffer: RuntimeLogEntry[] = [];
+  const traces: DirectorTraceRecord[] = [];
   let debugEnabled = options.debug === true;
   let seq = 0;
+  let traceSeq = 0;
 
   function log(
     level: RuntimeLogLevel,
@@ -184,6 +227,53 @@ export function createRuntimeLogger(options: RuntimeLoggerOptions): RuntimeLogge
     warn: (stage, message, meta) => log('warn', stage, message, meta),
     error: (stage, message, meta) => log('error', stage, message, meta),
     log,
+    recordDirectorTrace(input) {
+      traceSeq += 1;
+      const cleanSteps: DirectorTraceStep[] = input.steps.map((step) => ({
+        turn: step.turn,
+        kind: step.kind,
+        ...(step.toolName === undefined ? {} : { toolName: sanitizeLogString(step.toolName, 80) }),
+        ...(step.argsPreview === undefined
+          ? {}
+          : { argsPreview: sanitizeLogString(step.argsPreview, MAX_TRACE_STEP_PREVIEW_CHARS) }),
+        ...(step.durationMs === undefined ? {} : { durationMs: step.durationMs }),
+        ...(step.ok === undefined ? {} : { ok: step.ok }),
+        ...(step.hits === undefined ? {} : { hits: step.hits }),
+        ...(step.cached === undefined ? {} : { cached: step.cached }),
+        ...(step.resultPreview === undefined
+          ? {}
+          : { resultPreview: sanitizeLogString(step.resultPreview, MAX_TRACE_STEP_PREVIEW_CHARS) }),
+        ...(step.outputPreview === undefined
+          ? {}
+          : { outputPreview: sanitizeLogString(step.outputPreview, MAX_TRACE_STEP_PREVIEW_CHARS) }),
+      }));
+      const record: DirectorTraceRecord = {
+        id: traceSeq,
+        ts: new Date().toISOString(),
+        mesId: input.mesId,
+        mode: sanitizeLogString(input.mode, 32),
+        model: sanitizeLogString(input.model, 80),
+        modelTurns: input.modelTurns,
+        toolCallCount: input.toolCallCount,
+        latencyMs: input.latencyMs,
+        promptTokens: input.promptTokens,
+        cacheHitTokens: input.cacheHitTokens,
+        completionTokens: input.completionTokens,
+        repaired: input.repaired,
+        userPromptPreview: sanitizeLogString(input.userPromptPreview, MAX_TRACE_TEXT_CHARS),
+        finalJsonlPreview: sanitizeLogString(input.finalJsonlPreview, MAX_TRACE_TEXT_CHARS),
+        steps: cleanSteps,
+      };
+      traces.push(record);
+      if (traces.length > maxTraces) {
+        traces.splice(0, traces.length - maxTraces);
+      }
+      return record;
+    },
+    getDirectorTraces: () => [...traces],
+    clearDirectorTraces() {
+      traces.length = 0;
+    },
     setDebug(enabled) {
       debugEnabled = enabled;
     },
@@ -193,8 +283,35 @@ export function createRuntimeLogger(options: RuntimeLoggerOptions): RuntimeLogge
       const lines: string[] = [
         `=== Ark Story Player 诊断报告 (v${options.version}) ===`,
         ...headerLines.map((line) => sanitizeLogString(line)),
-        '--- 最近运行日志 ---',
       ];
+      if (traces.length > 0) {
+        lines.push(`--- 最近 Agent 导演轨迹（保留最近 ${traces.length}/${maxTraces} 次）---`);
+        for (const tr of traces) {
+          const hitPct =
+            tr.promptTokens > 0 ? Math.round((tr.cacheHitTokens / tr.promptTokens) * 100) : 0;
+          lines.push(
+            `#${tr.mesId ?? '?'} [${tr.ts.slice(11, 23)}] model=${tr.model}(${tr.mode}) turns=${tr.modelTurns} tools=${tr.toolCallCount} ms=${tr.latencyMs} cache=${tr.cacheHitTokens}/${tr.promptTokens}(${hitPct}%) out=${tr.completionTokens} repaired=${tr.repaired}`,
+          );
+          for (const st of tr.steps) {
+            if (st.kind === 'tool_call') {
+              lines.push(
+                `  [T${st.turn} tool] ${st.toolName ?? '?'} ok=${String(st.ok)} ms=${st.durationMs ?? 0} hits=${st.hits ?? 0}${st.cached ? ' cached=true' : ''} args=${st.argsPreview ?? '{}'}`,
+              );
+            } else if (st.kind === 'format_repair') {
+              lines.push(`  [T${st.turn} repair] ms=${st.durationMs ?? 0}`);
+            } else {
+              lines.push(
+                `  [T${st.turn} model] ms=${st.durationMs ?? 0} out=${(st.outputPreview ?? '').slice(0, 120)}`,
+              );
+            }
+          }
+          if (debugEnabled) {
+            lines.push(`  [DEBUG userPrompt]\n${tr.userPromptPreview}`);
+            lines.push(`  [DEBUG finalJsonl]\n${tr.finalJsonlPreview}`);
+          }
+        }
+      }
+      lines.push('--- 最近运行日志 ---');
       for (const entry of buffer) {
         const timePart = entry.ts.slice(11, 23);
         const metaPart =
@@ -211,6 +328,7 @@ export function createRuntimeLogger(options: RuntimeLoggerOptions): RuntimeLogge
     },
     clear() {
       buffer.length = 0;
+      traces.length = 0;
     },
   };
 }

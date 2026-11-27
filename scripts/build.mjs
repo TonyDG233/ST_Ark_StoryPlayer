@@ -233,6 +233,9 @@ async function buildRuntimeCatalogPackage(version) {
           ...(typeof s.rawWidth === 'number' ? { rw: s.rawWidth } : {}),
           ...(typeof s.rawHeight === 'number' ? { rh: s.rawHeight } : {}),
           ...(Array.isArray(s.face) && s.face.length === 4 ? { f: s.face } : {}),
+          ...(s.isBody === true ? { ib: true } : {}),
+          ...(typeof s.groupIndex === 'number' ? { gi: s.groupIndex } : {}),
+          ...(s.geometrySource === 'face-rect' ? { fr: true } : {}),
           ...(s.isWholeBody ? { wb: true } : {}),
         })),
       };

@@ -389,6 +389,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
       const nearBudget = estimateMessagesTokens() >= Math.floor(maxContextTokens * 0.85);
       const isLastTurn = turn >= maxAgentTurns - 1;
       const allowTools = availableTools.length > 0 && !isLastTurn && !nearBudget;
+      const turnStart = Date.now();
       const data = await callOpenAiChat({
         endpoint,
         apiKey,
@@ -397,6 +398,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
         tools: allowTools ? availableTools : undefined,
         temperature,
       });
+      const turnDurationMs = Date.now() - turnStart;
       modelTurns += 1;
       addUsage(usage, data.usage);
 
@@ -407,9 +409,12 @@ export async function runDirectorFloor(rootDir, requestBody) {
 
       trace.push({
         step: `model_turn_${modelTurns}`,
+        turn: modelTurns,
+        durationMs: turnDurationMs,
         hasToolCalls: hasTools,
         toolCallCount: toolCalls.length,
         phaseAfter: hasTools ? 'tool_calls' : 'final',
+        ...(rawContent.length > 0 ? { outputPreview: rawContent.slice(0, 400) } : {}),
       });
 
       if (!hasTools) {
@@ -462,10 +467,12 @@ export async function runDirectorFloor(rootDir, requestBody) {
 
         trace.push({
           step: 'tool_call',
+          turn: modelTurns,
           name: fnName,
           args: parsedArgs,
           ok: outcome.ok,
           hits: outcome.ok && Array.isArray(outcome.result) ? outcome.result.length : 0,
+          resultPreview: capped.slice(0, 320),
         });
         messages.push({
           role: 'tool',
@@ -562,7 +569,9 @@ export async function runDirectorFloor(rootDir, requestBody) {
     model,
     repaired,
     modelTurns,
+    toolCallCount: trace.filter((item) => item.step === 'tool_call').length,
     jsonl: finalJsonl,
+    userPrompt: floorPrompt.user,
     script: compiled.script,
     seedOps,
     playableScript,

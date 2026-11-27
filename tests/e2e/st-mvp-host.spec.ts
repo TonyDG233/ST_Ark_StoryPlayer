@@ -345,4 +345,62 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
       await mockApi.close();
     }
   });
+
+  test('移动端宿主 html{transform;height:0} + body{position:fixed} 环境下全屏浮层绝不塌缩（390×844 / 844×390）', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/st-mock');
+
+    // 复现真实 SillyTavern 移动端（<=1000px）CSS 现场：html 挂 transform 且高度塌缩为 0px，body 为 position: fixed
+    await page.addStyleTag({
+      content: `
+        html { transform: matrix(1, 0, 0, 1, 0, 0) !important; height: 0px !important; }
+        body { position: fixed !important; overflow: hidden !important; width: 100vw !important; height: 100vh !important; }
+      `,
+    });
+
+    await page.evaluate(() => {
+      const rt = (
+        window as unknown as {
+          ArkStoryPlayer: {
+            getMountedExtensionRuntime: () => { openSettings: (tab?: string) => void };
+          };
+        }
+      ).ArkStoryPlayer.getMountedExtensionRuntime();
+      rt.openSettings('diagnostics');
+    });
+
+    const portraitBoxes = await page.evaluate(() => {
+      const root = document.getElementById('ark-story-player-root');
+      const frame = root?.querySelector('.ark-sp-frame');
+      const htmlRect = document.documentElement.getBoundingClientRect();
+      return {
+        htmlH: Math.round(htmlRect.height),
+        root: root?.getBoundingClientRect().toJSON() ?? null,
+        frame: frame?.getBoundingClientRect().toJSON() ?? null,
+      };
+    });
+    expect(portraitBoxes.htmlH).toBe(0);
+    expect(Math.round(portraitBoxes.root?.width ?? 0)).toBe(390);
+    expect(Math.round(portraitBoxes.root?.height ?? 0)).toBe(844);
+    expect((portraitBoxes.frame?.width ?? 0) > 200).toBe(true);
+    expect((portraitBoxes.frame?.height ?? 0) > 150).toBe(true);
+
+    // 切横屏 844×390 同样保持满视口且舞台可见
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(200);
+    const landscapeBoxes = await page.evaluate(() => {
+      const root = document.getElementById('ark-story-player-root');
+      const frame = root?.querySelector('.ark-sp-frame');
+      return {
+        root: root?.getBoundingClientRect().toJSON() ?? null,
+        frame: frame?.getBoundingClientRect().toJSON() ?? null,
+      };
+    });
+    expect(Math.round(landscapeBoxes.root?.width ?? 0)).toBe(844);
+    expect(Math.round(landscapeBoxes.root?.height ?? 0)).toBe(390);
+    expect((landscapeBoxes.frame?.width ?? 0) > 400).toBe(true);
+    expect((landscapeBoxes.frame?.height ?? 0) > 200).toBe(true);
+  });
 });

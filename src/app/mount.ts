@@ -571,14 +571,35 @@ export function createStExtensionRuntime(
       ...director.map((m) => `${m.label}: ${m.value}`),
     ];
 
+    const traces = logger.getDirectorTraces().map((tr) => ({
+      mesId: tr.mesId,
+      ts: tr.ts,
+      model: tr.model,
+      mode: tr.mode,
+      modelTurns: tr.modelTurns,
+      toolCallCount: tr.toolCallCount,
+      latencyMs: tr.latencyMs,
+      promptTokens: tr.promptTokens,
+      cacheHitTokens: tr.cacheHitTokens,
+      repaired: tr.repaired,
+      toolSummary: tr.steps
+        .filter((s) => s.kind === 'tool_call')
+        .map((s) => `${s.toolName ?? '?'}(${s.ok ? `hits=${s.hits ?? 0}` : 'err'})`),
+      userPromptPreview: tr.userPromptPreview,
+      finalJsonlPreview: tr.finalJsonlPreview,
+    }));
+
     return {
       environment,
       catalogs,
       director,
       logs,
+      traces,
       reportText: logger.formatReport(headerLines),
     };
   }
+
+  const seenRenderWarnings = new Set<string>();
 
   const controller = createStoryPlayerController({
     doc,
@@ -587,6 +608,14 @@ export function createStExtensionRuntime(
     instant: options.instant ?? false,
     macros: resolveMacros(),
     extensionSettings: settings,
+    onStateChange: (snapshot) => {
+      for (const w of snapshot.warnings) {
+        if (!seenRenderWarnings.has(w)) {
+          seenRenderWarnings.add(w);
+          logger.warn('ui', w);
+        }
+      }
+    },
     onExtensionSettingsChange: (next) => {
       settings = writeStExtensionSettings(next, win);
       logger.setDebug(settings.debugLogs);
@@ -674,6 +703,7 @@ export function createStExtensionRuntime(
       })
         .then((loaded) => {
           loadedCatalogs = loaded;
+          controller.setPortraitLayouts(loaded.portraitLayouts.portraits);
           activeCatalogResolver = createCatalogAssetResolver({
             backgrounds: loaded.backgrounds,
             bgm: loaded.bgms,
@@ -865,6 +895,7 @@ export function createStExtensionRuntime(
           recentFloors,
           currentMesId: floor.mesId,
           variables: floor.variables,
+          logger,
           ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
         });
 
@@ -911,6 +942,8 @@ export function createStExtensionRuntime(
         };
         logger.info('director', 'AI 导演调度完成并写入缓存', {
           mesId: floor.mesId,
+          turns: result.modelTurns,
+          tools: result.toolCallCount,
           ops: result.playableScript.ops.length,
           ms: result.latencyMs,
           promptTokens: result.usage.promptTokens,

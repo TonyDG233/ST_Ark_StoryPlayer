@@ -31,6 +31,9 @@ const directorApiBaseEl = document.getElementById('director-api-base');
 const directorModelEl = document.getElementById('director-model');
 const directorApiKeyEl = document.getElementById('director-api-key');
 const directorIndexBadgeEl = document.getElementById('director-index-badge');
+const localChatFileEl = document.getElementById('local-chat-file');
+const localChatFloorEl = document.getElementById('local-chat-floor');
+const localChatLoadBtn = document.getElementById('local-chat-load');
 const directorProseEl = document.getElementById('director-prose');
 const directorRunBtn = document.getElementById('director-run');
 const directorSampleBtn = document.getElementById('director-sample');
@@ -55,6 +58,8 @@ let showcaseItems = [];
 let directorMeta = null;
 let activePanelTab = 'debug';
 let lastDirectorResult = null;
+let loadedLocalChatDoc = null;
+let loadedLocalRecentFloors = [];
 const directorCostSession = {
   runs: 0,
   promptTokens: 0,
@@ -694,6 +699,95 @@ function updateDirectorIndexBadge() {
     `全库：已标表情 ${cat.faceTaggedPacks}/${cat.characterPacks} 包 · 背景语义 ${cat.semanticTaggedBackgrounds}/${cat.sceneBackgrounds} · ${envHint}`;
 }
 
+async function refreshLocalChatsList() {
+  if (!localChatFileEl) return;
+  try {
+    const resp = await fetch('/api/local-chats/list', { cache: 'no-store' });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    localChatFileEl.replaceChildren();
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent =
+      items.length > 0
+        ? `选择本地真实会话 (${items.length})…`
+        : '暂无本地导出会话 (pnpm st:live:dump)';
+    localChatFileEl.appendChild(ph);
+    for (const item of items) {
+      const opt = document.createElement('option');
+      opt.value = item.file;
+      opt.textContent = `${item.file} (${item.floorCount}楼)`;
+      localChatFileEl.appendChild(opt);
+    }
+  } catch {
+    // 忽略本地会话列表读取异常
+  }
+}
+
+async function selectLocalChatFile(fileName) {
+  loadedLocalChatDoc = null;
+  loadedLocalRecentFloors = [];
+  if (!localChatFloorEl) return;
+  localChatFloorEl.replaceChildren();
+  if (!fileName) return;
+  const resp = await fetch(`/api/local-chats/read?file=${encodeURIComponent(fileName)}`, {
+    cache: 'no-store',
+  });
+  if (!resp.ok) return;
+  loadedLocalChatDoc = await resp.json();
+  const floors = Array.isArray(loadedLocalChatDoc?.floors) ? loadedLocalChatDoc.floors : [];
+  for (const f of floors) {
+    const opt = document.createElement('option');
+    opt.value = `floor:${f.mesId}`;
+    opt.textContent = `#${f.mesId} ${f.isUser ? '[用户]' : '[AI]'} ${f.name || ''} (${String(f.mes ?? '').length}字)`;
+    localChatFloorEl.appendChild(opt);
+  }
+  const swipes = Array.isArray(loadedLocalChatDoc?.openingSwipes)
+    ? loadedLocalChatDoc.openingSwipes
+    : [];
+  for (const sw of swipes) {
+    const opt = document.createElement('option');
+    opt.value = `swipe:${sw.swipeId}`;
+    opt.textContent = `[开局 Swipe #${sw.swipeId}] (${String(sw.mes ?? '').length}字)`;
+    localChatFloorEl.appendChild(opt);
+  }
+}
+
+function loadSelectedLocalChatFloor() {
+  if (!loadedLocalChatDoc || !localChatFloorEl || !directorProseEl) return;
+  const val = localChatFloorEl.value;
+  if (val.startsWith('swipe:')) {
+    const sid = Number(val.slice('swipe:'.length));
+    const sw = (loadedLocalChatDoc.openingSwipes ?? []).find((s) => s.swipeId === sid);
+    if (sw) {
+      directorProseEl.value = sw.mes ?? '';
+      loadedLocalRecentFloors = [];
+      setStatus(`已载入本地开局 Swipe #${sid}（${String(sw.mes ?? '').length} 字）`);
+    }
+    return;
+  }
+  if (val.startsWith('floor:')) {
+    const mesId = Number(val.slice('floor:'.length));
+    const floors = Array.isArray(loadedLocalChatDoc.floors) ? loadedLocalChatDoc.floors : [];
+    const target = floors.find((f) => f.mesId === mesId);
+    if (target) {
+      directorProseEl.value = target.mes ?? '';
+      loadedLocalRecentFloors = floors
+        .filter((f) => f.mesId < mesId)
+        .map((f) => ({
+          mesId: f.mesId,
+          isUser: Boolean(f.isUser),
+          speaker: f.name || (f.isUser ? '博士' : '角色'),
+          text: String(f.mes ?? ''),
+        }));
+      setStatus(
+        `已载入本地楼层 #${mesId}（附带 ${loadedLocalRecentFloors.length} 层前文供 VFS 检索）`,
+      );
+    }
+  }
+}
+
 async function initDirectorMeta() {
   try {
     const resp = await fetch('/api/director/meta', { cache: 'no-store' });
@@ -764,6 +858,7 @@ async function runDirector(payload = {}, options = {}) {
         apiBase,
         model,
         ...(apiKey ? { apiKey } : {}),
+        ...(loadedLocalRecentFloors.length > 0 ? { recentFloors: loadedLocalRecentFloors } : {}),
         ...(typeof payload.maxToolTurns === 'number' ? { maxToolTurns: payload.maxToolTurns } : {}),
       }),
     });
@@ -828,10 +923,14 @@ async function runDirector(payload = {}, options = {}) {
     if (directorTraceEl) {
       directorTraceEl.textContent = JSON.stringify(
         {
+          modelTurns: data.modelTurns,
+          toolCallCount: data.toolCallCount ?? 0,
           trace: data.trace,
           warnings: data.warnings,
           infos: data.infos,
           nextStageSnapshot: data.nextStageSnapshot,
+          userPromptPreview:
+            typeof data.userPrompt === 'string' ? data.userPrompt.slice(0, 1400) : '',
         },
         null,
         2,
@@ -889,6 +988,14 @@ panelToggleBtn.addEventListener('click', () => {
 });
 
 directorModeEl?.addEventListener('change', () => updateDirectorIndexBadge());
+
+localChatFileEl?.addEventListener('change', () => {
+  void selectLocalChatFile(localChatFileEl.value);
+});
+
+localChatLoadBtn?.addEventListener('click', () => {
+  loadSelectedLocalChatFloor();
+});
 
 directorCostResetBtn?.addEventListener('click', () => {
   directorCostSession.runs = 0;
@@ -1032,7 +1139,12 @@ window.__ARK_LOCAL_HOST__ = {
 async function boot() {
   try {
     await initCatalogs();
-    await Promise.all([initShowcaseList(), refreshStories(), initDirectorMeta()]);
+    await Promise.all([
+      initShowcaseList(),
+      refreshStories(),
+      initDirectorMeta(),
+      refreshLocalChatsList(),
+    ]);
     const params = new URLSearchParams(window.location.search);
     const preset = params.get('preset') ?? 'interactive';
     const story = params.get('story');
