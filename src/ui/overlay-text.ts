@@ -112,7 +112,7 @@ export function createOverlayTextLayer(
   element.className = 'ark-sp-overlay-text';
 
   const subtitleEl = doc.createElement('div');
-  subtitleEl.className = 'ark-sp-subtitle ark-sp-location-banner';
+  subtitleEl.className = 'ark-sp-subtitle';
   subtitleEl.hidden = true;
 
   const stickersEl = doc.createElement('div');

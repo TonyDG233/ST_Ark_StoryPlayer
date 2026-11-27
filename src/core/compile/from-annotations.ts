@@ -6,6 +6,7 @@
 import type { SliceAnnotation } from '../../types/domain';
 import { parseAnnotationJsonl } from '../annotation/jsonl';
 import { CORE_EMOTION_NAMES, type CoreEmotion } from '../data/catalogs';
+import { DEFAULT_DIRECTOR_PROMPTS, renderPromptTemplate } from '../director/default-prompts';
 import { parseStageScript, type StageOp, StageOpSchema, type StageScript } from '../ir/schema';
 import { DEFAULT_MAX_BEAT_VISIBLE_CHARS, splitOverflowBeatText } from '../text/beat-splitter';
 
@@ -88,6 +89,7 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'background',
   'bgm',
   'sfx',
+  'location',
   'speaker',
   'text',
   'actors',
@@ -135,6 +137,7 @@ interface CompileContext {
   activeActors: Map<0 | 1 | 2 | 3, string>;
   lastFocusedSlots: readonly (0 | 1 | 2 | 3)[] | null;
   activeSubtitle: boolean;
+  activeLocation: boolean;
   activeSticker: boolean;
   activeCurtain: boolean;
   activeBgEffect: boolean;
@@ -679,6 +682,92 @@ function processCurtain(context: CompileContext, slice: number, raw: unknown): v
   context.activeCurtain = alpha > 0;
 }
 
+/** 将地点字符串按 `\n`、`·`、`|`、`｜` 拆为主/副双行，供 `location` 字段与旧版地点 `subtitle` 复用。 */
+function splitLocationTitleAndSubtitle(raw: string): { title: string; subtitle?: string } | null {
+  const cleaned = raw.trim();
+  if (cleaned.length === 0) {
+    return null;
+  }
+  const byNewline = cleaned
+    .split(/\r?\n/u)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  if (byNewline.length >= 2) {
+    const title = byNewline[0] ?? '';
+    const subtitle = byNewline.slice(1).join(' · ');
+    return { title, ...(subtitle.length > 0 ? { subtitle } : {}) };
+  }
+  const bySep = cleaned
+    .split(/\s*(?:·|•|\||｜|——|--)\s*/u)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  if (bySep.length >= 2) {
+    const title = bySep[0] ?? '';
+    const subtitle = bySep.slice(1).join(' · ');
+    return { title, ...(subtitle.length > 0 ? { subtitle } : {}) };
+  }
+  return { title: cleaned };
+}
+
+/** 识别旧版用作地点/时间切换报幕的 `subtitle`（含 `·` / `\n` / `|` 分隔且短于 44 字）。 */
+function tryParseLegacyLocationSubtitle(raw: string): { title: string; subtitle?: string } | null {
+  const cleaned = raw.trim();
+  if (cleaned.length === 0 || cleaned.length > 44) {
+    return null;
+  }
+  if (!/(?:\n|·|•|\||｜|——)/u.test(cleaned)) {
+    return null;
+  }
+  return splitLocationTitleAndSubtitle(cleaned);
+}
+
+function processLocation(context: CompileContext, slice: number, raw: unknown): boolean {
+  if (raw === null) {
+    pushOp(context, slice, { op: 'ui.location', title: null });
+    context.activeLocation = false;
+    return false;
+  }
+  if (typeof raw === 'string') {
+    const split = splitLocationTitleAndSubtitle(raw);
+    if (split === null) {
+      pushOp(context, slice, { op: 'ui.location', title: null });
+      context.activeLocation = false;
+      return false;
+    }
+    pushOp(context, slice, {
+      op: 'ui.location',
+      title: split.title,
+      ...(split.subtitle === undefined ? {} : { subtitle: split.subtitle }),
+    });
+    context.activeLocation = true;
+    return true;
+  }
+  if (isRecord(raw)) {
+    const title = asNonEmptyString(raw.title);
+    if (title === undefined) {
+      if (raw.title === null) {
+        pushOp(context, slice, { op: 'ui.location', title: null });
+        context.activeLocation = false;
+        return false;
+      }
+      degrade(context, `slice ${slice}：location 缺少有效 title，已丢弃`);
+      return false;
+    }
+    const subtitle = asNonEmptyString(raw.subtitle);
+    const durationMs = asFiniteNumber(raw.durationMs);
+    pushOp(context, slice, {
+      op: 'ui.location',
+      title: title.trim(),
+      ...(subtitle === undefined ? {} : { subtitle: subtitle.trim() }),
+      ...(durationMs !== undefined && durationMs > 0 ? { durationMs } : {}),
+    });
+    context.activeLocation = true;
+    return true;
+  }
+  degrade(context, `slice ${slice}：location 值非法，已丢弃`);
+  return false;
+}
+
 function processSubtitle(context: CompileContext, slice: number, raw: unknown): boolean {
   const text =
     typeof raw === 'string'
@@ -689,6 +778,16 @@ function processSubtitle(context: CompileContext, slice: number, raw: unknown): 
   if (text === undefined) {
     pushOp(context, slice, { op: 'text.subtitle', text: null });
     context.activeSubtitle = false;
+    return false;
+  }
+  const legacyLoc = tryParseLegacyLocationSubtitle(text);
+  if (legacyLoc !== null) {
+    pushOp(context, slice, {
+      op: 'ui.location',
+      title: legacyLoc.title,
+      ...(legacyLoc.subtitle === undefined ? {} : { subtitle: legacyLoc.subtitle }),
+    });
+    context.activeLocation = true;
     return false;
   }
   pushOp(context, slice, { op: 'text.subtitle', text, alignment: 'center', delayMs: 24 });
@@ -755,7 +854,13 @@ function hasResettableStageSetPayload(
   }
   if (asNonEmptyString(payload.sfx) !== undefined) return true;
   if (asNonEmptyString(payload.text) !== undefined) return true;
-  if (payload.subtitle !== undefined || payload.sticker !== undefined) return true;
+  if (
+    payload.subtitle !== undefined ||
+    payload.sticker !== undefined ||
+    payload.location !== undefined
+  ) {
+    return true;
+  }
   if (
     payload.bgeffect !== undefined ||
     payload.effect !== undefined ||
@@ -866,6 +971,10 @@ function processStagePayload(
       pushOp(context, slice, { op: 'stage.bgEffect', name: null });
       context.activeBgEffect = false;
     }
+    if (context.activeLocation && payload.location === undefined) {
+      pushOp(context, slice, { op: 'ui.location', title: null });
+      context.activeLocation = false;
+    }
     context.lastFocusedSlots = null;
   }
 
@@ -900,6 +1009,9 @@ function processStagePayload(
   }
   if (payload.fade !== undefined) {
     processFade(context, slice, payload.fade);
+  }
+  if (payload.location !== undefined) {
+    processLocation(context, slice, payload.location);
   }
   const emittedSubtitle =
     payload.subtitle !== undefined ? processSubtitle(context, slice, payload.subtitle) : false;
@@ -968,6 +1080,10 @@ function processClear(context: CompileContext, slice: number): void {
     pushOp(context, slice, { op: 'stage.bgEffect', name: null });
     context.activeBgEffect = false;
   }
+  if (context.activeLocation) {
+    pushOp(context, slice, { op: 'ui.location', title: null });
+    context.activeLocation = false;
+  }
   context.activeCurtain = false;
   pushOp(context, slice, { op: 'screen.fade', direction: 'out', durationMs: 0 });
 }
@@ -1011,11 +1127,11 @@ function sampleList(items: readonly string[]): string {
 }
 
 function buildRepairHint(rejected: number, allowed: AllowedAssets): string {
-  return (
-    `未收到任何有效标注（${rejected} 行被拒绝）。` +
-    '请只输出 JSONL：每行一个 JSON 对象，包含整数 slice 与 op。' +
-    `背景样例：${sampleList(allowed.backgrounds)}；立绘样例：${sampleList(allowed.portraits)}。`
-  );
+  return renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.compiler.noValidLinesRepairHintTemplate, {
+    rejected,
+    backgrounds: sampleList(allowed.backgrounds),
+    portraits: sampleList(allowed.portraits),
+  });
 }
 
 /** 把旁路 JSONL 编译为 IR；同输入的序列化结果逐字节稳定。 */
@@ -1046,6 +1162,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     activeActors: initialActors,
     lastFocusedSlots: null,
     activeSubtitle: false,
+    activeLocation: false,
     activeSticker: false,
     activeCurtain: false,
     activeBgEffect: false,

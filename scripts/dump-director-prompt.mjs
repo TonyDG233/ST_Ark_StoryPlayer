@@ -171,7 +171,8 @@ export async function generateDirectorPromptPreview() {
 
   const docLines = [
     '================================================================================',
-    `ARK STORY PLAYER DIRECTOR PROMPT PREVIEW (v${runtimePkg.version} · Harness v2.1)`,
+    `ARK STORY PLAYER DIRECTOR PROMPT PREVIEW (v${runtimePkg.version} · Harness v2.2)`,
+    '唯一默认提示词真源：src/core/director/default-prompts.json',
     '声明：本文件仅使用纯合成脱敏样例，绝不含真实角色卡设定正文或官方剧情原文。',
     '================================================================================',
     '',

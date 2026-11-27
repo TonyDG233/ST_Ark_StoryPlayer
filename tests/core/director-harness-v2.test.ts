@@ -25,6 +25,7 @@ import {
   DIRECTOR_OPENAI_TOOLS,
   getDirectorToolsForMode,
 } from '../../src/core/director/compact-index';
+import { DEFAULT_DIRECTOR_PROMPTS } from '../../src/core/director/default-prompts';
 import {
   COMPACT_EFFECTOR_PLAYBOOK,
   FULL_EFFECTOR_PLAYBOOK_MD,
@@ -449,7 +450,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(degraded.hits).toEqual([]);
   });
 
-  it('stage.set 硬切场自动清退旧立绘/暗幕/环境粒子，stage.patch 同场保留；subtitle/sticker 单拍自动回收', () => {
+  it('stage.set 硬切场自动清退旧立绘/暗幕/环境粒子/地点卡，stage.patch 同场保留；location 与旧版地点 subtitle 自动映射为 ui.location，普通 subtitle/sticker 单拍自动回收', () => {
     const expanded = expandRuntimeCatalogPackage(TEST_PKG);
     const jsonl = [
       JSON.stringify({
@@ -460,6 +461,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
           bgeffect: { name: 'rain' },
           curtain: { alpha: 0.35 },
           actors: [{ action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1' }],
+          // 旧版地点切换 subtitle：自动按 · 拆成主副双行驱动 ui.location
           subtitle: '罗德岛本舰 · 指挥室',
         },
       }),
@@ -479,13 +481,14 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
           text: '她合上了终端。',
         },
       }),
-      // 硬切场：切换到维多利亚夜街且未声明旧立绘，必须自动清退 slot 1、暗幕与雨粒
+      // 硬切场：结构化 location + 普通叙事 subtitle，自动清退旧立绘/暗幕/雨粒/旧地点卡
       JSON.stringify({
         slice: 4,
         op: 'stage.set',
         payload: {
           background: 'bg_vic_street_n',
-          subtitle: '维多利亚 · 幻境街巷',
+          location: { title: '卡西米尔监正会总部', subtitle: '1101年11月' },
+          subtitle: '雨声在长廊尽头渐渐远去。',
           text: '潮湿的石板路映出微光。',
         },
       }),
@@ -499,26 +502,30 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       initialActors: [{ slot: 0, portraitId: 'char_007_closre_1' }],
     });
 
-    // slice 1 的 stage.set 应清退跨楼遗留的 slot 0
+    // slice 1 的 stage.set 应清退跨楼遗留的 slot 0，并将旧版地点 subtitle 映射为 ui.location
     expect(res.script.ops[0]).toEqual({ op: 'actor.exit', slot: 0 });
-    // slice 2 开始前自动清掉 slice 1 的单拍 subtitle
-    const subNullIdx = res.script.ops.findIndex(
-      (op) => op.op === 'text.subtitle' && op.text === null,
-    );
+    expect(res.script.ops).toContainEqual({
+      op: 'ui.location',
+      title: '罗德岛本舰',
+      subtitle: '指挥室',
+    });
     const sayIdx = res.script.ops.findIndex((op) => op.op === 'text.say');
-    expect(subNullIdx).toBeGreaterThan(0);
-    expect(subNullIdx).toBeLessThan(sayIdx);
     // slice 3 开始前自动清掉 slice 2 的单拍 sticker
     const stickerClearIdx = res.script.ops.findIndex((op) => op.op === 'text.stickerClear');
     expect(stickerClearIdx).toBeGreaterThan(sayIdx);
-    // slice 4 硬切场自动清退 slot 1、关闭 curtain 与 bgeffect，并在同拍 text 前清理报幕 subtitle
+    // slice 4 硬切场自动清退 slot 1、关闭 curtain 与 bgeffect，发射结构化 ui.location，并在同拍 text 前清理叙事 subtitle
     const slice4Start = res.sliceToOpRange[4]?.start ?? -1;
     const slice4Ops = res.script.ops.slice(slice4Start);
     expect(slice4Ops).toContainEqual({ op: 'actor.exit', slot: 1 });
     expect(slice4Ops).toContainEqual({ op: 'stage.bgEffect', name: null });
+    expect(slice4Ops).toContainEqual({
+      op: 'ui.location',
+      title: '卡西米尔监正会总部',
+      subtitle: '1101年11月',
+    });
     expect(slice4Ops.some((op) => op.op === 'screen.curtain' && op.alpha === 0)).toBe(true);
     const slice4SubIdx = slice4Ops.findIndex(
-      (op) => op.op === 'text.subtitle' && op.text === '维多利亚 · 幻境街巷',
+      (op) => op.op === 'text.subtitle' && op.text === '雨声在长廊尽头渐渐远去。',
     );
     const slice4ClearSubIdx = slice4Ops.findIndex(
       (op, idx) => idx > slice4SubIdx && op.op === 'text.subtitle' && op.text === null,
@@ -527,6 +534,40 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(slice4SubIdx).toBeGreaterThanOrEqual(0);
     expect(slice4ClearSubIdx).toBeGreaterThan(slice4SubIdx);
     expect(slice4NarrateIdx).toBeGreaterThan(slice4ClearSubIdx);
+  });
+
+  it('default-prompts.json 唯一真源完整无矛盾：显式注入 maxAgentTurns、删除省轮次束缚并鼓励反差配乐', () => {
+    expect(DEFAULT_DIRECTOR_PROMPTS.schemaVersion).toBe(1);
+    expect(Object.keys(DEFAULT_DIRECTOR_PROMPTS._map).length).toBeGreaterThanOrEqual(10);
+    expect(Array.isArray(DEFAULT_DIRECTOR_PROMPTS.system.protocol)).toBe(true);
+    expect(Array.isArray(DEFAULT_DIRECTOR_PROMPTS.playbooks.compact)).toBe(true);
+
+    const expanded = expandRuntimeCatalogPackage(TEST_PKG);
+    const fullIdx = buildCompactDirectorIndex(expanded.bundle, 'full');
+    const tieredIdx = buildCompactDirectorIndex(expanded.bundle, 'tiered');
+
+    const fullPrompt = buildDirectorFloorPrompt({
+      compactIndex: fullIdx,
+      prose: '测试正文',
+      maxAgentTurns: 18,
+    });
+    const tieredPrompt = buildDirectorFloorPrompt({
+      compactIndex: tieredIdx,
+      prose: '测试正文',
+      maxAgentTurns: 22,
+    });
+
+    // 显式注入 maxAgentTurns
+    expect(fullPrompt.system).toContain('最高允许执行 18 轮 Agent 交互');
+    expect(tieredPrompt.system).toContain('最高允许执行 22 轮 Agent 交互');
+    // 解除省轮次束缚 + 删除一刀切 comedy 禁令 + 鼓励反差配乐
+    for (const sys of [fullPrompt.system, tieredPrompt.system]) {
+      expect(sys).not.toContain('0–3 轮');
+      expect(sys).not.toContain('无需多轮翻查');
+      expect(sys).not.toContain('错配 comedy');
+      expect(sys).toContain('反差配乐');
+      expect(sys).toContain('location');
+    }
   });
 
   it('在场发言人防变黑双保险：立绘仍在场时自动纠正 focus="none" 与漏设焦点，离场画外音保留 none', () => {

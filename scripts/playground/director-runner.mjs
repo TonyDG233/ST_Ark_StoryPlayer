@@ -333,6 +333,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
     compactIndex,
     prose,
     previousStage,
+    maxAgentTurns,
     directorScratchpad:
       typeof requestBody?.directorScratchpad === 'string' ? requestBody.directorScratchpad : null,
   });
@@ -488,8 +489,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
       if (turn + 1 >= maxAgentTurns - 1 || nextNearBudget) {
         messages.push({
           role: 'user',
-          content:
-            '工具检索已达本楼上限或上下文预算阈值。请立即仅输出最终单行 JSONL 舞台标注（每行一个 JSON 对象，勿再调用工具）。',
+          content: core.joinPromptLines(core.DEFAULT_DIRECTOR_PROMPTS.runtime.convergenceHint),
         });
       }
     }
@@ -509,7 +509,9 @@ export async function runDirectorFloor(rootDir, requestBody) {
       messages.push({ role: 'assistant', content: rawContent || '(空输出)' });
       messages.push({
         role: 'user',
-        content: `${hint}\n请严格只输出 JSONL，每行一个 JSON 对象，包含整数 slice、op("stage.set"|"stage.patch") 与 payload。`,
+        content: core.renderPromptTemplate(core.DEFAULT_DIRECTOR_PROMPTS.runtime.repairUserPrompt, {
+          hint,
+        }),
       });
       const repairData = await callOpenAiChat({
         endpoint,

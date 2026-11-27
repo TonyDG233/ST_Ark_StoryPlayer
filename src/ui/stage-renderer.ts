@@ -17,6 +17,7 @@ import { type CurtainLayer, createCurtainLayer } from './curtain';
 import { createEffectsLayer, type EffectsLayer } from './effects';
 import { createTimerClock, type TimerClock } from './internal/clock';
 import { prefersReducedMotion } from './internal/motion';
+import { createLocationBannerLayer, type LocationBannerLayer } from './location-banner';
 import { createOverlayTextLayer, type OverlayTextLayer } from './overlay-text';
 import { renderRichText } from './rich-text-dom';
 import { createShowItemLayer, type ShowItemLayer } from './show-item';
@@ -76,6 +77,7 @@ export interface StageRenderer {
   getAudio(): AudioController;
   getEffects(): EffectsLayer;
   getOverlayText(): OverlayTextLayer;
+  getLocationBanner(): LocationBannerLayer;
   dispose(): void;
 }
 
@@ -204,6 +206,11 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   commText.className = 'ark-sp-comm-text';
   comm.appendChild(commText);
 
+  const locationBannerLayer = createLocationBannerLayer(doc, {
+    clock,
+    reducedMotion: reduced,
+  });
+
   const blocker = doc.createElement('div');
   blocker.className = 'ark-sp-blocker';
 
@@ -214,6 +221,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     curtainLayer.element,
     vignette,
     overlayTextLayer.element,
+    locationBannerLayer.element,
     dialog,
     comm,
     blocker,
@@ -320,6 +328,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     }
     pendingWaitResolvers.clear();
     transitions.cancelPending();
+    locationBannerLayer.clear();
   }
 
   function expandText(raw: string): string {
@@ -747,6 +756,21 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         });
         return;
       }
+      case 'ui.location': {
+        if (op.title === null) {
+          locationBannerLayer.clear();
+          return;
+        }
+        await locationBannerLayer.show(
+          {
+            title: expandText(op.title),
+            ...(op.subtitle === undefined ? {} : { subtitle: expandText(op.subtitle) }),
+            ...(op.durationMs === undefined ? {} : { durationMs: op.durationMs }),
+          },
+          { instant: instantMode },
+        );
+        return;
+      }
       case 'ui.dialog': {
         dialogVisible = op.visible;
         if (op.variant === 'banner') {
@@ -862,6 +886,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     extras.reset(focusoutTargets);
     effects.clearAll();
     overlayTextLayer.clearAll();
+    locationBannerLayer.clear();
     spriteLayer.clearAll();
     cgToken += 1;
     cg.classList.remove('ark-sp-visible');
@@ -1164,6 +1189,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     getOverlayText() {
       return overlayTextLayer;
     },
+    getLocationBanner() {
+      return locationBannerLayer;
+    },
     dispose() {
       if (disposed) {
         return;
@@ -1182,6 +1210,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       extras.dispose();
       effects.dispose();
       overlayTextLayer.dispose();
+      locationBannerLayer.dispose();
       spriteLayer.dispose();
       root.remove();
     },

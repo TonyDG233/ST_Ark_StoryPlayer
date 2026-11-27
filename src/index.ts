@@ -182,6 +182,12 @@ export {
   type RecentAssetsContext,
 } from './core/director/compact-index';
 export {
+  DEFAULT_DIRECTOR_PROMPTS,
+  type DefaultDirectorPrompts,
+  joinPromptLines,
+  renderPromptTemplate,
+} from './core/director/default-prompts';
+export {
   COMPACT_EFFECTOR_PLAYBOOK,
   FULL_EFFECTOR_PLAYBOOK_MD,
 } from './core/director/effector-playbook';
@@ -242,6 +248,19 @@ export {
   unescapeStoryText,
 } from './core/text/rich-text';
 export { AssetLoader, domainOf } from './ui/asset-loader';
+export {
+  createLocationBannerLayer,
+  evaluateLocationBannerFrame,
+  LOCATION_BANNER_EMBLEM_EXIT_MS,
+  LOCATION_BANNER_ENTER_MS,
+  LOCATION_BANNER_NON_BLOCKING_TAIL_MS,
+  LOCATION_BANNER_STEADY_END_MS,
+  LOCATION_BANNER_TEXT_EXIT_MS,
+  LOCATION_BANNER_TOTAL_MS,
+  type LocationBannerFrame,
+  type LocationBannerLayer,
+  type LocationBannerShowInput,
+} from './ui/location-banner';
 export { createStageFrame } from './ui/skin/frame';
 export { createAvgSkin, DEFAULT_SKIN_PREFERENCES } from './ui/skin/skin';
 export {

@@ -13,6 +13,7 @@
  */
 
 import type { DirectorCatalogBundle } from './catalog-adapter';
+import { DEFAULT_DIRECTOR_PROMPTS, joinPromptLines } from './default-prompts';
 import { FULL_EFFECTOR_PLAYBOOK_MD } from './effector-playbook';
 
 export interface VfsChatFloorInput {
@@ -55,31 +56,20 @@ const MAX_GREP_HIT_CHARS = 180;
 const MAX_GREP_TOTAL_CHARS = 1800;
 const MAX_CHAT_FLOORS_MOUNTED = 24;
 
-const CHAT_SCHEMA_DOC = [
-  '# /chat 虚拟聊天目录结构与检索指南',
-  '',
-  '## 1. 目录结构',
-  '- `/chat/index`：列出当前楼层之前最近最多 24 条消息的索引表（`mesId | role | speaker | chars | preview`）。',
-  '- `/chat/floor_<N>.txt`：第 N 楼的原文行视图（单楼可能长达数千至上万字，已剔除 `<style>`/`<script>`/注释）。',
-  '',
-  '## 2. 推荐检索策略（避免一次读入万字长楼）',
-  '1. 先用 `vfs_grep({ path: "/chat", pattern: "<人物名/地点/关键词>", contextLines: 1 })` 跨楼精准定位命中行号；',
-  '2. 如需补全某段上下文，再按命中行号调用 `vfs_read({ path: "/chat/floor_<N>.txt", startLine: <行号>, lineCount: 20 })` 分窗读取；',
-  '3. 若 `[上一楼舞台快照]` 与 `[导演记事板]` 已足够清晰，直接输出 JSONL，无需多轮翻查。',
-].join('\n');
+const CHAT_SCHEMA_DOC = joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.vfs.chatSchemaDoc);
 
 export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
   {
     type: 'function',
     function: {
       name: 'vfs_ls',
-      description: '列出只读虚拟文件目录内容。可用目录：/、/chat、/catalog、/docs。',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_ls.description,
       parameters: {
         type: 'object',
         properties: {
           path: {
             type: 'string',
-            description: '目录路径，如 "/"、"/chat"、"/catalog"、"/docs"',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_ls.params.path,
           },
         },
         required: ['path'],
@@ -91,26 +81,24 @@ export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
     type: 'function',
     function: {
       name: 'vfs_read',
-      description:
-        '分窗读取虚拟文件内容（如 /chat/schema、/chat/index、/chat/floor_<N>.txt 或 /docs/effectors.md）。单次返回受行数与 1600 字符硬上限保护，支持按 nextStartLine 续读。',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_read.description,
       parameters: {
         type: 'object',
         properties: {
           path: {
             type: 'string',
-            description:
-              '虚拟文件路径，如 "/chat/floor_5.txt"、"/chat/schema" 或 "/docs/effectors.md"',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_read.params.path,
           },
           startLine: {
             type: 'integer',
             minimum: 1,
-            description: '起始行号（从 1 开始，默认 1）',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_read.params.startLine,
           },
           lineCount: {
             type: 'integer',
             minimum: 1,
             maximum: 40,
-            description: '读取行数（默认 25，上限 40）',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_read.params.lineCount,
           },
         },
         required: ['path'],
@@ -122,31 +110,29 @@ export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
     type: 'function',
     function: {
       name: 'vfs_grep',
-      description:
-        '按关键词或正则跨楼检索聊天记录（/chat）或检索资产表（/catalog/*.tsv），支持携带上下行语境并严格限长。',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_grep.description,
       parameters: {
         type: 'object',
         properties: {
           path: {
             type: 'string',
-            description:
-              '目标文件或目录路径，如 "/chat"、"/chat/floor_5.txt" 或 "/catalog/backgrounds.tsv"',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_grep.params.path,
           },
           pattern: {
             type: 'string',
-            description: '关键词（空格分隔多项表示同时匹配）或简单正则模式（大小写不敏感）',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_grep.params.pattern,
           },
           limit: {
             type: 'integer',
             minimum: 1,
             maximum: 15,
-            description: '最多返回条数（默认 8，上限 15）',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_grep.params.limit,
           },
           contextLines: {
             type: 'integer',
             minimum: 0,
             maximum: 2,
-            description: '每条命中前后附带上下文行数（默认 0，最多 2）',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_grep.params.contextLines,
           },
         },
         required: ['path', 'pattern'],
@@ -160,24 +146,23 @@ export const PRTS_WIKI_OPENAI_TOOL: VfsOpenAiToolDefinition = {
   type: 'function',
   function: {
     name: 'search_prts_wiki',
-    description:
-      '只读联网检索 PRTS Wiki，用于查验尚未完成本地打标的 BGM 曲目（如传入 assetKey="m_sys_act1mainss"）或其他未验证素材的所属活动、氛围情绪与适用场景。结果已持久化缓存且严格截断。',
+    description: DEFAULT_DIRECTOR_PROMPTS.tools.search_prts_wiki.description,
     parameters: {
       type: 'object',
       properties: {
         query: {
           type: 'string',
-          description: '中文或英文检索词，如活动名、曲目名或 BGM 内部键',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_prts_wiki.params.query,
         },
         assetKey: {
           type: 'string',
-          description: '可选素材内部键（如 m_bat_act17side_01），用于精准缓存与自动提炼活动关键词',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_prts_wiki.params.assetKey,
         },
         limit: {
           type: 'integer',
           minimum: 1,
           maximum: 3,
-          description: '最多返回条数（默认 3，上限 3）',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_prts_wiki.params.limit,
         },
       },
       required: ['query'],

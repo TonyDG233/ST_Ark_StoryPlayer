@@ -20,6 +20,11 @@ import {
   getDirectorToolsForMode,
   type RecentAssetsContext,
 } from '../core/director/compact-index';
+import {
+  DEFAULT_DIRECTOR_PROMPTS,
+  joinPromptLines,
+  renderPromptTemplate,
+} from '../core/director/default-prompts';
 import { buildRepairHint } from '../core/director/prompt';
 import {
   type ExpandedRuntimeCatalogs,
@@ -374,6 +379,7 @@ export async function runBrowserDirectorFloor(options: {
     recentAssets: options.recentAssets ?? null,
     directorScratchpad: options.directorScratchpad ?? null,
     variables: options.variables,
+    maxAgentTurns,
   });
 
   const vfs = buildDirectorVfs({
@@ -582,8 +588,7 @@ export async function runBrowserDirectorFloor(options: {
       ) {
         messages.push({
           role: 'user',
-          content:
-            '已接近本轮 Agent 轮次或上下文预算上限，请立即收口并仅输出最终单行 JSONL 舞台标注（勿再调用工具）。',
+          content: joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.runtime.convergenceHint),
         });
       }
     }
@@ -612,7 +617,7 @@ export async function runBrowserDirectorFloor(options: {
       messages.push({ role: 'assistant', content: rawContent || '(空输出)' });
       messages.push({
         role: 'user',
-        content: `${hint}\n请严格只输出单行 JSONL，每行包含整数 slice、op 与 payload。`,
+        content: renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.runtime.repairUserPrompt, { hint }),
       });
       const repairStart = Date.now();
       const repairData = await callChat(false, 0.1);

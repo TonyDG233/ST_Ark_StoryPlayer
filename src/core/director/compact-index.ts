@@ -16,6 +16,7 @@ import type {
   CharacterPackMeta,
   DirectorCatalogBundle,
 } from './catalog-adapter';
+import { DEFAULT_DIRECTOR_PROMPTS, joinPromptLines, renderPromptTemplate } from './default-prompts';
 import { COMPACT_EFFECTOR_PLAYBOOK } from './effector-playbook';
 import type { CustomDirectorPromptProfile } from './runtime-catalog';
 import { PRTS_WIKI_OPENAI_TOOL, VFS_OPENAI_TOOLS } from './vfs-tools';
@@ -265,9 +266,9 @@ export function buildCompactDirectorIndex(
     return formatCharacterLine(entity);
   });
 
-  const charactersSection = `## 角色立绘字典（格式：角色名: packId[状态]）\n${charLines.join('\n')}`;
-  const backgroundsSection = `## 场景背景字典（按地域/主题分组，格式：bgId(中文标签)）\n${formatGroupedBackgrounds(pickedBackgrounds)}`;
-  const bgmsSection = `## BGM 曲目字典（按情绪分组）\n${formatGroupedBgms(pickedBgms)}`;
+  const charactersSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.characters}\n${charLines.join('\n')}`;
+  const backgroundsSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.backgrounds}\n${formatGroupedBackgrounds(pickedBackgrounds)}`;
+  const bgmsSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.bgms}\n${formatGroupedBgms(pickedBgms)}`;
   const text = `${charactersSection}\n\n${backgroundsSection}\n\n${bgmsSection}`;
 
   const charTokens = estimateDeepSeekTokens(charactersSection);
@@ -329,7 +330,7 @@ export function extractCompressedStageSnapshot(
 /** 将上一楼压缩舞台快照格式化为极薄单段提示（<=150 tokens）。 */
 export function formatCompressedStageSnapshot(snapshot?: CompressedStageSnapshot | null): string {
   if (snapshot === undefined || snapshot === null) {
-    return '背景: 无 | BGM: 无 | 在场角色: 无';
+    return DEFAULT_DIRECTOR_PROMPTS.userPrompt.emptySnapshot;
   }
   const bg = snapshot.backgroundId ?? '无';
   const bgm = snapshot.bgmKey ?? '无';
@@ -343,56 +344,31 @@ export function formatCompressedStageSnapshot(snapshot?: CompressedStageSnapshot
             return `slot${a.slot}=${a.portraitId}${label ? `(${label})` : ''}`;
           })
           .join(', ');
-  return `背景: ${bg} | BGM: ${bgm} | 在场角色: ${actorsText}`;
+  return renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.userPrompt.snapshotTemplate, {
+    bg,
+    bgm,
+    actors: actorsText,
+  });
 }
 
-function buildStaticSystemRules(mode: CompactIndexMode): string {
+function buildStaticSystemRules(mode: CompactIndexMode, maxAgentTurns: number): string {
   const emotions = CORE_EMOTION_NAMES.join('、');
-  const toolPolicy =
+  const clampedTurns = clampMaxAgentTurns(maxAgentTurns);
+  const toolPolicy = renderPromptTemplate(
     mode === 'tiered'
-      ? '常规楼层尽量在 0–3 轮内直接输出最终 JSONL 以保持流畅体验；若正文出现未收录在下方高频字典中的角色、场景背景或 BGM，请使用 vfs_grep（检索 /catalog/*.tsv）或 search_characters / search_backgrounds / search_bgm 确认真实 ID；遇复杂跨楼指代时可用 vfs_grep("/chat", ...) + 分窗 vfs_read 回查前文（可先读 /chat/schema 了解结构）。注意：BGM 字典目前尚未全部完成情绪打标，每当你需要切换 BGM 且对候选英文 key 的实际氛围/所属活动没有把握时，请主动调用 search_prts_wiki 查验（结果会自动本地缓存，二次零耗时复用），切忌盲猜导致给严肃/废墟场景错配轻快搞笑曲目。严禁凭空编造字典外 ID。'
-      : '当前为全量静态索引模式（角色与全量 1,081 场景背景均已完整收录于下方字典），但仍开放 /chat、/docs/effectors.md 检索与 search_prts_wiki 联网工具：无需重复搜索本地角色/背景字典；遇复杂跨楼指代/伏笔时用 vfs_grep("/chat", ...) + 分窗 vfs_read 查阅前文（可先读 /chat/schema）。特别注意：BGM 字典目前尚未全部完成中文情绪打标，每当你需要切换 BGM 且对候选英文 key 的实际氛围/所属活动不确定时，请主动调用 search_prts_wiki 核验（结果会本地持久化缓存，二次零耗时复用），切忌仅凭英文片段盲猜给严肃/废墟场景错配 comedy 等违和曲目。严禁凭空编造字典外 ID。';
+      ? DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.tiered
+      : DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.full,
+    { maxAgentTurns: clampedTurns },
+  );
 
   return [
-    '你是《明日方舟》视觉小说旁路舞台导演。你的任务是将输入的单楼层剧情正文拆分为节奏自然的演出节拍，并只输出严格 JSONL（每行一个 JSON 对象，不包裹 markdown 代码块、不输出任何解释文字）。',
+    joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.roleIntro),
     '',
-    '## 输出 JSONL 协议（严格区分 stage.set 与 stage.patch）',
-    '每行格式：{"slice": <正整数递增>, "op": "stage.set" | "stage.patch" | "stage.clear" | "director.scratchpad", "payload": { ... }}',
-    '- **stage.set（硬切场 / 重置场景）**：仅用于开场定场或切换到新地点/新时间/梦境/回忆时。执行 stage.set 会自动清空上一场景遗留的 subtitle / sticker / curtain / bgeffect，以及未在本次 actors 中显式声明的所有旧立绘！若同一批人物连贯走入相邻场景，请在 stage.set 的 actors 中显式声明出场，或同场使用 stage.patch。',
-    '- **stage.patch（同场增量更新）**：同一场景内推进对话、旁白、立绘表情/焦点变化、震屏/闪光等，保留当前背景、在场立绘与环境粒子，仅更新变化字段。',
-    'stage.* 的 payload 允许字段：',
-    '- background: string（场景背景 ID，仅在开场定场或 stage.set 换场时设置）',
-    '- bgm: string（BGM 曲目 key，仅在切曲或开场时设置）',
-    '- sfx: string（可选瞬时音效 key）',
-    '- bgeffect: { "name": "rain" | "snow" | "embers" | "dust" | "fog" | "sparkles" | "none" }',
-    '- effect: { "name": "slash" | "spark" | "glitch", "durationMs"?: 160..420 }',
-    '- curtain: { "alpha": 0..0.65 }',
-    '- actors: Array<{ "action": "enter" | "pose" | "exit", "slot": 0 | 1 | 2, "portraitId"?: string, "emotion"?: string }>',
-    '  - 站位规则：单人用 slot=1（中），双人用 slot=0（左）与 slot=2（右），三人用 0/1/2。',
-    `  - emotion 只能取 13 核心情绪之一：${emotions}。`,
-    '- focus: 0 | 1 | 2 | "all" | "none"（当前发言焦点槽位，非焦点自动变暗；**严禁在发言角色立绘仍在场时输出 focus="none"**，若为画外音/回忆耳语/离场独白，必须先将该角色 exit 或用 stage.set 清场）',
-    '- cameraShake: { "amplitude": 8..32, "durationMs": 180..450 }',
-    '- flash: { "color": "#ffffff" | "#cc2222", "durationMs": 120..220 }',
-    '- fade: { "direction": "in" | "out", "color": "#000000", "durationMs": 250..600 }',
-    '- subtitle / sticker: string（单拍短暂地点/时间报幕或极短浮字，推进至下一拍或下一次 stage.set 时自动淡出回收；**使用 subtitle 做地点/时间报幕时，严禁在同一拍的 text 对话框中机械重复完全相同的地点名**）',
-    '- speaker: string（说话人显示名；旁白/动作描写必须省略 speaker）',
-    '- text: string（该节拍的台词或旁白正文，保持原意忠实，不要凭空续写剧情；带 speaker 的口语台词禁止保留外层双引号）',
-    '- decision: { "options": string[] }（仅当原文确有玩家选项块时，在终拍输出 2-6 个选项）',
-    'director.scratchpad 控制帧（可选，置于末行）：',
-    '- {"slice": <n>, "op": "director.scratchpad", "payload": {"note": "【场景时间】... 【在场与近期角色】... 【导演备忘】..."}}（≤ 300 字，供下一楼无状态延续）',
+    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.protocol, { emotions }),
     '',
     COMPACT_EFFECTOR_PLAYBOOK,
     '',
-    '## 节拍切分、对话旁白分离、区块裁定与检索约束',
-    '1. 防对话框溢出与节拍粒度：每拍 text 舒适长度建议 40–90 字（上限不超过 100 字）。遇到大段环境描写、心理独白或长发言，必须主动按语义/句读拆成多条连续节拍，绝不把整段数百字塞进单个对话框。',
-    '2. 严格分离人物口语与动作描写（视觉小说铁律）：',
-    '   - 凡人物动作、神态、手势、走位、内心独白或环境描写，必须作为独立旁白帧输出（省略 speaker，切忌把动作描写挂在人物 speaker 名下）。',
-    '   - 仅当角色真正开口说话时才设置 speaker（同时把对应立绘槽位设为 focus；严禁在发言人立绘仍在场时设 focus="none"），且 text 中必须剥离外层中/英文双引号（如“…”/"..."），只保留纯口语内容。',
-    '   - 若原文同一句混合了「动作 + “台词” + 续接动作」（如“阿米娅抬起头：‘博士，准备好了。’她按下了确认键。”），必须拆为 2–3 条独立连续节拍（旁白动作帧 → 纯口语对白帧 → 旁白动作帧）。',
-    '3. 两段式区块最终裁定：若输入附带脚本预标注的 [BLOCK ... hint=...] 标记，请由你做最终定音——只将真正属于剧情叙事/对话的区块演成 text；思考链（probable_cot）与状态栏/变量元信息（probable_status）严禁朗读成旁白，但可吸收其地点/时间/人物状态作为选图参考；若出现玩家选项块（probable_choices），将其原意转为终拍 decision。',
-    '4. 切场清场与多状态连贯性：切到新地点/新时间/幻境时务必使用 stage.set 重置旧立绘与过场元素；同场推进务必使用 stage.patch 并省略 background 与 bgm；若正文无换装/战损/回忆线索，在场角色默认继承上一楼快照与导演记事板中的 packId。',
-    `5. 资产与历史检索策略：${toolPolicy}`,
-    '6. 只读旁路铁律：绝不修改或指令改写宿主对话内容，只输出舞台 JSONL。',
+    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.pacingAndRules, { toolPolicy }),
   ].join('\n');
 }
 
@@ -406,10 +382,15 @@ export function buildDirectorFloorPrompt(options: {
   readonly recentAssets?: RecentAssetsContext | null;
   readonly directorScratchpad?: string | null;
   readonly variables?: unknown;
+  /** 显式注入 System Prompt 的本楼最高 Agent 交互轮次上限（默认 15）。 */
+  readonly maxAgentTurns?: number;
   /** 预留给后续阶段的自定义提示词扩展口（当前默认不启用）。 */
   readonly customPromptProfile?: CustomDirectorPromptProfile | null;
 }): DirectorFloorPrompt {
-  const baseRules = buildStaticSystemRules(options.compactIndex.mode);
+  const baseRules = buildStaticSystemRules(
+    options.compactIndex.mode,
+    options.maxAgentTurns ?? DEFAULT_MAX_AGENT_TURNS,
+  );
   const extraRules = options.customPromptProfile?.extraRulesAppend?.trim();
   const rules =
     extraRules !== undefined && extraRules.length > 0 ? `${baseRules}\n\n${extraRules}` : baseRules;
@@ -417,8 +398,9 @@ export function buildDirectorFloorPrompt(options: {
 
   const pretag = pretagFloorMessage(options.prose, options.variables);
   const snapshotText = formatCompressedStageSnapshot(options.previousStage);
+  const up = DEFAULT_DIRECTOR_PROMPTS.userPrompt;
 
-  const userLines: string[] = [`[上一楼舞台快照] ${snapshotText}`];
+  const userLines: string[] = [`${up.previousStagePrefix} ${snapshotText}`];
 
   if (options.recentAssets !== undefined && options.recentAssets !== null) {
     const parts: string[] = [];
@@ -429,11 +411,11 @@ export function buildDirectorFloorPrompt(options: {
       parts.push(`角色包: ${options.recentAssets.portraitPacks.slice(0, 5).join(', ')}`);
     }
     if (parts.length > 0) {
-      userLines.push(`[近期已用资产] ${parts.join(' | ')}`);
+      userLines.push(`${up.recentAssetsPrefix} ${parts.join(' | ')}`);
     }
     if (options.recentAssets.lastLineExcerpt) {
       const who = options.recentAssets.lastSpeaker ? `${options.recentAssets.lastSpeaker}: ` : '';
-      userLines.push(`[上一楼末句锚点] ${who}${options.recentAssets.lastLineExcerpt}`);
+      userLines.push(`${up.lastLineAnchorPrefix} ${who}${options.recentAssets.lastLineExcerpt}`);
     }
   }
 
@@ -441,14 +423,14 @@ export function buildDirectorFloorPrompt(options: {
     typeof options.directorScratchpad === 'string' &&
     options.directorScratchpad.trim().length > 0
   ) {
-    userLines.push(`[导演记事板] ${options.directorScratchpad.trim().slice(0, 320)}`);
+    userLines.push(`${up.scratchpadPrefix} ${options.directorScratchpad.trim().slice(0, 320)}`);
   }
 
   if (pretag.statusClues.length > 0) {
-    userLines.push(`[状态栏场景线索] ${pretag.statusClues.join(' | ')}`);
+    userLines.push(`${up.statusCluesPrefix} ${pretag.statusClues.join(' | ')}`);
   }
 
-  userLines.push('[当前楼层正文]', pretag.formattedForDirector);
+  userLines.push(up.currentFloorHeader, pretag.formattedForDirector);
   const user = userLines.join('\n');
 
   return {
@@ -468,11 +450,14 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
     type: 'function',
     function: {
       name: 'search_characters',
-      description: '按角色中文名、别称或立绘 ID 检索全量去重角色立绘包及其形态标签。',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.search_characters.description,
       parameters: {
         type: 'object',
         properties: {
-          query: { type: 'string', description: '角色名、别称或关键词' },
+          query: {
+            type: 'string',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_characters.params.query,
+          },
         },
         required: ['query'],
         additionalProperties: false,
@@ -483,16 +468,23 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
     type: 'function',
     function: {
       name: 'search_backgrounds',
-      description: '按地域、室内/室外或场景关键词检索全量 1,081 场景背景 ID 与中文画面标签。',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.search_backgrounds.description,
       parameters: {
         type: 'object',
         properties: {
-          region: { type: 'string', description: '地域名，如 罗德岛、龙门、维多利亚、卡兹戴尔' },
-          setting: { type: 'string', enum: ['indoor', 'outdoor'], description: '室内或室外' },
+          region: {
+            type: 'string',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_backgrounds.params.region,
+          },
+          setting: {
+            type: 'string',
+            enum: ['indoor', 'outdoor'],
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_backgrounds.params.setting,
+          },
           keywords: {
             type: 'array',
             items: { type: 'string' },
-            description: '场景关键词数组，如 ["街道", "夜晚", "废墟"]',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_backgrounds.params.keywords,
           },
         },
         additionalProperties: false,
@@ -503,13 +495,23 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
     type: 'function',
     function: {
       name: 'search_bgm',
-      description: '按氛围情绪、地域与强度（1-3）检索全量 BGM key。',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.search_bgm.description,
       parameters: {
         type: 'object',
         properties: {
-          mood: { type: 'string', description: '情绪词，如 战斗、紧张、日常、悲伤、悬疑、平静' },
-          region: { type: 'string', description: '可选地域名' },
-          intensity: { type: 'integer', enum: [1, 2, 3], description: '强度 1(舒缓)-3(激烈)' },
+          mood: {
+            type: 'string',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_bgm.params.mood,
+          },
+          region: {
+            type: 'string',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_bgm.params.region,
+          },
+          intensity: {
+            type: 'integer',
+            enum: [1, 2, 3],
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_bgm.params.intensity,
+          },
         },
         required: ['mood'],
         additionalProperties: false,

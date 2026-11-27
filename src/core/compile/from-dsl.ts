@@ -2106,6 +2106,19 @@ function mapCommand(cmd: DslCommand, context: CompileContext): MapOutcome {
     return { kind: 'none' };
   }
   if (cmd.name === 'header') {
+    const title = firstString(args, ['title', 'location']);
+    if (title !== undefined) {
+      const subtitle = firstString(args, ['subtitle', 'time', 'sub']);
+      return {
+        kind: 'op',
+        op: {
+          op: 'ui.location',
+          title: unescapeStoryText(title),
+          ...(subtitle === undefined ? {} : { subtitle: unescapeStoryText(subtitle) }),
+        },
+        mapped: 'mapped',
+      };
+    }
     return { kind: 'none' };
   }
   if (

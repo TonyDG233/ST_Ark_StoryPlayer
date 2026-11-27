@@ -565,6 +565,10 @@ function applyOp(state: StageState, op: StageOp): void {
       };
       return;
     }
+    case 'ui.location': {
+      // 地点/时间跳转报幕为短暂非阻塞过场动效，不在历史快照回跳时反复重播。
+      return;
+    }
     case 'audio.bgm': {
       if (isNonEmptyString(op.key)) {
         state.audio.bgm = op.key;

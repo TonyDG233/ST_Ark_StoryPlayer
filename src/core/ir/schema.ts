@@ -43,6 +43,7 @@ export const STAGE_OP_NAMES = [
   'text.anim',
   'ui.dialog',
   'ui.popup',
+  'ui.location',
   'audio.bgm',
   'audio.bgmVolume',
   'audio.stopBgm',
@@ -484,6 +485,14 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       x: z.number().optional(),
       y: z.number().optional(),
       style: NonEmptyIdentifierSchema.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('ui.location'),
+      title: NonEmptyStringSchema.nullable(),
+      subtitle: NonEmptyStringSchema.optional(),
+      durationMs: NonNegativeNumberSchema.optional(),
     })
     .strict(),
   z

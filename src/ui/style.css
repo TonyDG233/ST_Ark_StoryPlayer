@@ -239,6 +239,141 @@
   display: none;
 }
 
+/* 《明日方舟》原版左下角三层菱形地点/时间跳转报幕卡（1280×720 坐标：外菱形左顶点 x=54px，垂直中心 y=555px） */
+.ark-sp-loc-banner {
+  position: absolute;
+  left: 54px;
+  top: 555px;
+  transform: translateY(-50%);
+  z-index: 43;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ark-sp-loc-banner[hidden] {
+  display: none;
+}
+
+/* 无硬黑框底衬：仅铺极柔无边界暗色渐隐背光 */
+.ark-sp-loc-glow {
+  position: absolute;
+  left: -40px;
+  right: -68px;
+  top: -42px;
+  bottom: -42px;
+  background: radial-gradient(
+    ellipse 66% 62% at 34% 50%,
+    rgba(0, 0, 0, 0.4) 0%,
+    rgba(0, 0, 0, 0.2) 52%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* Layer 1：左侧三层同心旋转 45° 菱形徽标（外对角线 72px / 中 55px / 核 17px） */
+.ark-sp-loc-emblem {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+
+.ark-sp-loc-diamond {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%) rotate(45deg);
+  will-change: transform, opacity;
+}
+
+.ark-sp-loc-diamond-outer {
+  width: 51px;
+  height: 51px;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: transparent;
+}
+
+.ark-sp-loc-diamond-mid {
+  width: 39px;
+  height: 39px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(18, 22, 26, 0.58);
+}
+
+.ark-sp-loc-diamond-core {
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+}
+
+/* Layer 2–4：右侧 3px 呼吸缝 + 1px 渐隐细线 + 主副双行标题 */
+.ark-sp-loc-content {
+  position: relative;
+  margin-left: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: max-content;
+}
+
+.ark-sp-loc-title {
+  padding-left: 13px;
+  margin-bottom: 7px;
+  color: #ffffff;
+  font-family: var(--ark-sp-font-story);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.ark-sp-loc-line {
+  width: calc(100% + 48px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.35) 72%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.ark-sp-loc-subtitle {
+  padding-left: 13px;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--ark-sp-font-story);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.ark-sp-loc-subtitle[hidden] {
+  display: none;
+}
+
+/* 单行模式：主标题居中对齐菱形中心，细线置于下方 6px */
+.ark-sp-loc-banner[data-single-line] .ark-sp-loc-content {
+  transform: translateY(4px);
+}
+
+.ark-sp-loc-banner[data-single-line] .ark-sp-loc-title {
+  margin-bottom: 6px;
+}
+
 .ark-sp-popup {
   position: absolute;
   width: 420px;

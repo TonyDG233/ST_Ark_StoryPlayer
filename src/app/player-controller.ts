@@ -749,7 +749,13 @@ export function createStoryPlayerController(
   }
 
   async function advanceInternal(fromAuto: boolean): Promise<void> {
-    if (disposed || phase === 'idle' || phase === 'playing' || phase === 'waiting_decision') {
+    if (disposed || phase === 'idle' || phase === 'waiting_decision') {
+      return;
+    }
+    if (phase === 'playing') {
+      if (!fromAuto && !theaterMode && renderer.getLocationBanner().isActive()) {
+        renderer.getLocationBanner().fastForwardExit();
+      }
       return;
     }
     if (!fromAuto && theaterMode) {
@@ -900,6 +906,7 @@ export function createStoryPlayerController(
     onPreferencesChange: (next) => {
       prefs = { ...next };
       renderer.setVignetteAlpha(prefs.dialogAlpha);
+      renderer.getLocationBanner().setReducedMotion(reduced || !prefs.uiMotion);
       applyAudioPreferences();
       persistPreferences();
       if (phase === 'waiting_input' && !typing) {
@@ -912,6 +919,7 @@ export function createStoryPlayerController(
   skin.setVisible(true);
   skin.setPreferences(prefs);
   renderer.setVignetteAlpha(prefs.dialogAlpha);
+  renderer.getLocationBanner().setReducedMotion(reduced || !prefs.uiMotion);
   applyAudioPreferences();
   container.appendChild(skin.element);
 
@@ -1173,6 +1181,7 @@ export function createStoryPlayerController(
       prefs = { ...prefs, ...patch };
       skin.setPreferences(prefs);
       renderer.setVignetteAlpha(prefs.dialogAlpha);
+      renderer.getLocationBanner().setReducedMotion(reduced || !prefs.uiMotion);
       applyAudioPreferences();
       persistPreferences();
       syncUi();

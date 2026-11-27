@@ -128,6 +128,8 @@ export function makeStageOp(name: StageOpName): StageOp {
       return { op: name, variant: 'normal', visible: true };
     case 'ui.popup':
       return { op: name, head: 'avatar_amiya', text: '弹窗通讯。' };
+    case 'ui.location':
+      return { op: name, title: '罗德岛本舰', subtitle: '核心控制室' };
     case 'audio.bgm':
       return { op: name, key: 'bgm-synthetic', fadeMs: 500 };
     case 'audio.bgmVolume':

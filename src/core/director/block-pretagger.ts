@@ -6,6 +6,8 @@
  *   连同从 MVU 变量与状态块提炼的轻量场景线索一并交给导演 AI 做最终裁定。
  */
 
+import { DEFAULT_DIRECTOR_PROMPTS, renderPromptTemplate } from './default-prompts';
+
 export type PretagBlockHint =
   | 'probable_prose'
   | 'probable_cot'
@@ -328,14 +330,22 @@ export function pretagFloorMessage(rawText: string, variables?: unknown): Pretag
     let display = trimmed;
     let truncated = false;
     if (hint === 'probable_cot' && display.length > MAX_COT_PREVIEW_CHARS) {
-      display = `${display.slice(0, MAX_COT_PREVIEW_CHARS)}…（思考链已折叠，共 ${trimmed.length} 字）`;
+      display =
+        display.slice(0, MAX_COT_PREVIEW_CHARS) +
+        renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.pretag.cotFoldSuffix, {
+          chars: trimmed.length,
+        });
       truncated = true;
     } else if (hint === 'probable_status') {
       statusTexts.push(trimmed);
       const plain = stripHtmlTagsLight(trimmed);
       display = plain.length > 0 ? plain : trimmed;
       if (display.length > MAX_STATUS_PREVIEW_CHARS) {
-        display = `${display.slice(0, MAX_STATUS_PREVIEW_CHARS)}…（状态块已折叠，共 ${trimmed.length} 字）`;
+        display =
+          display.slice(0, MAX_STATUS_PREVIEW_CHARS) +
+          renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.pretag.statusFoldSuffix, {
+            chars: trimmed.length,
+          });
         truncated = true;
       }
     }
@@ -430,12 +440,8 @@ export function pretagFloorMessage(rawText: string, variables?: unknown): Pretag
   if (!hasMixedBlocks) {
     formattedForDirector = blocks[0]?.text ?? cleaned;
   } else {
-    const hintLabels: Readonly<Record<PretagBlockHint, string>> = {
-      probable_prose: '正文候选',
-      probable_cot: '疑似思考链·通常不朗读',
-      probable_status: '疑似状态栏/元信息·仅作场景参考',
-      probable_choices: '疑似玩家选项·可转 decision',
-    };
+    const hintLabels: Readonly<Record<PretagBlockHint, string>> =
+      DEFAULT_DIRECTOR_PROMPTS.pretag.hintLabels;
     formattedForDirector = blocks
       .map((b) => {
         const tagInfo = b.tagName !== null ? ` tag=<${b.tagName}>` : '';

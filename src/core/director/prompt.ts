@@ -3,6 +3,7 @@
  * 提示词只描述检索与只读约束，绝不要求写入宿主状态。
  */
 
+import { DEFAULT_DIRECTOR_PROMPTS, joinPromptLines, renderPromptTemplate } from './default-prompts';
 import { MAX_TOOL_TURNS, type ToolName } from './types';
 
 export { MAX_TOOL_TURNS };
@@ -30,9 +31,7 @@ const TOOL_NAMES: readonly ToolName[] = [
   'query_context',
 ];
 
-const GEAR_ZERO_SYSTEM =
-  '你是旁路舞台导演。当前为 Gear 0：不进行任何检索，仅输出单行 JSONL 标注。' +
-  '每行一个 JSON 对象，不得调用工具；只读旁路，不得修改或写入宿主状态。';
+const GEAR_ZERO_SYSTEM = joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.legacyPrompt.gearZeroSystem);
 
 function sortedUnique(values: readonly string[]): string[] {
   return [...new Set(values)].sort();
@@ -44,25 +43,22 @@ function formatAllowed(values: readonly string[]): string {
 }
 
 function buildGearOneSystem(input: DirectorPromptInput): string {
-  const lines = [
-    '你是旁路舞台导演，为当前楼层产出单行 JSONL 舞台标注。',
-    '检索策略：先调用工具确认角色、背景、BGM、CG 的候选 id，再给出最终标注。',
-  ];
+  const lp = DEFAULT_DIRECTOR_PROMPTS.legacyPrompt;
+  const lines = [lp.gearOneIntro, lp.gearOneStrategy];
   const allowed = input.allowedAssets;
   if (allowed !== undefined) {
     lines.push(
-      `可用素材白名单：背景 ${formatAllowed(allowed.backgrounds)}；` +
-        `立绘 ${formatAllowed(allowed.portraits)}；BGM ${formatAllowed(allowed.bgms)}。`,
+      renderPromptTemplate(lp.gearOneAllowedTemplate, {
+        backgrounds: formatAllowed(allowed.backgrounds),
+        portraits: formatAllowed(allowed.portraits),
+        bgms: formatAllowed(allowed.bgms),
+      }),
     );
   }
-  lines.push(
-    allowed !== undefined
-      ? '只允许引用工具返回的 id 或上述白名单中的 id；不得虚构 id。'
-      : '只允许引用工具返回的 id；不得虚构 id。',
-  );
-  lines.push('只读约束：不得修改或写入宿主状态，不得改写宿主消息。');
+  lines.push(allowed !== undefined ? lp.gearOneWhitelistWithAllowed : lp.gearOneWhitelistOnlyTools);
+  lines.push(lp.gearOneReadonly);
   if (input.hasToolResults) {
-    lines.push('当前已有工具结果，最终标注只能引用工具结果中出现过的 id。');
+    lines.push(lp.gearOneHasToolResults);
   }
   return lines.join('\n');
 }
@@ -79,8 +75,9 @@ export function buildDirectorPrompt(input: DirectorPromptInput): DirectorPrompt 
       system,
       toolNames: [],
       userHint:
-        `工具调用轮次已用尽（上限 ${MAX_TOOL_TURNS}），必须收敛为单行 JSONL 标注。` +
-        buildRepairHint(1),
+        renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.legacyPrompt.toolTurnsExhaustedTemplate, {
+          maxTurns: MAX_TOOL_TURNS,
+        }) + buildRepairHint(1),
     };
   }
   return { system, toolNames: [...TOOL_NAMES], userHint: null };
@@ -91,10 +88,11 @@ export function buildRepairHint(attempt: number, allowed?: readonly string[]): s
   if (attempt <= 0) {
     return '';
   }
+  const lp = DEFAULT_DIRECTOR_PROMPTS.legacyPrompt;
   const picks = (allowed ?? []).slice(0, 3);
-  const allowedText = picks.length > 0 ? `允许引用：${picks.join('、')}。` : '';
-  return (
-    `修复提示（第 ${attempt} 次）：上次输出无法解析或未引用有效 id。` +
-    `请仅输出单行 JSONL 标注。${allowedText}`
-  );
+  const allowedText =
+    picks.length > 0
+      ? renderPromptTemplate(lp.repairHintAllowedPrefix, { items: picks.join('、') })
+      : '';
+  return renderPromptTemplate(lp.repairHintTemplate, { attempt, allowedText });
 }
