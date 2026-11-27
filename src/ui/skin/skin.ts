@@ -18,6 +18,7 @@ export interface SkinPreferences {
   readonly sfxVolume: number;
   readonly showProgress: boolean;
   readonly uiMotion: boolean;
+  readonly mobileAutoLandscape: boolean;
 }
 
 export const DEFAULT_SKIN_PREFERENCES: SkinPreferences = {
@@ -31,6 +32,7 @@ export const DEFAULT_SKIN_PREFERENCES: SkinPreferences = {
   sfxVolume: 0.8,
   showProgress: true,
   uiMotion: true,
+  mobileAutoLandscape: true,
 };
 
 export interface SkinHistoryItem {
@@ -1052,6 +1054,15 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     () => (currentPrefs.uiMotion ? 'on' : 'off'),
     (val) => emitPrefs({ uiMotion: val === 'on' }),
   );
+  const mobileLandscapeRow = makeChoiceRow<'on' | 'off'>(
+    '移动端自动横屏',
+    [
+      { value: 'on', label: '开启' },
+      { value: 'off', label: '关闭' },
+    ],
+    () => (currentPrefs.mobileAutoLandscape ? 'on' : 'off'),
+    (val) => emitPrefs({ mobileAutoLandscape: val === 'on' }),
+  );
 
   for (const item of [
     fontRow,
@@ -1062,6 +1073,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     audioMuteRow,
     progressRow,
     motionRow,
+    mobileLandscapeRow,
   ]) {
     playbackPane.appendChild(item.row);
     settingSyncers.push(item.sync);

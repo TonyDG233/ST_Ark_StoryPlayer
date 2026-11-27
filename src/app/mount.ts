@@ -62,6 +62,17 @@ import { createStoryPlayerController, type StoryPlayerController } from './playe
 export const ARK_PLAYER_STYLE_ID = 'ark-story-player-style';
 export const ARK_HOST_RUNTIME_KEY = '__ARK_STORY_PLAYER_RUNTIME__';
 
+/** 判断视口是否处于移动端竖屏状态（窄屏且高大于宽，需要启用自动 90° 横屏全屏兜底）。 */
+export function isMobilePortraitViewport(width: number, height: number): boolean {
+  return (
+    Number.isFinite(width) &&
+    Number.isFinite(height) &&
+    width > 0 &&
+    height > width &&
+    width <= 1000
+  );
+}
+
 export interface StExtensionRuntimeOptions {
   readonly doc?: Document;
   readonly win?: Window | null;
@@ -317,6 +328,10 @@ export function createStExtensionRuntime(
   root.hidden = true;
   doc.body.appendChild(root);
 
+  const viewportEl = doc.createElement('div');
+  viewportEl.className = 'ark-player-viewport';
+  root.appendChild(viewportEl);
+
   const statusBanner = doc.createElement('div');
   statusBanner.className = 'ark-sp-status-banner';
   statusBanner.hidden = true;
@@ -332,9 +347,9 @@ export function createStExtensionRuntime(
   statusCloseBtn.className = 'ark-sp-status-btn';
   statusCloseBtn.textContent = '关闭';
   statusBanner.append(statusText, statusSettingsBtn, statusCloseBtn);
-  root.appendChild(statusBanner);
+  viewportEl.appendChild(statusBanner);
 
-  const frame = createStageFrame({ doc, container: root });
+  const frame = createStageFrame({ doc, container: viewportEl });
   const assetLoader = new AssetLoader({
     doc,
     resolver: dynamicResolver,
@@ -366,11 +381,104 @@ export function createStExtensionRuntime(
     statusBanner.hidden = true;
   }
 
+  function readViewportSize(): { readonly width: number; readonly height: number } {
+    const vv = win?.visualViewport;
+    const width =
+      vv && vv.width > 0
+        ? vv.width
+        : win && win.innerWidth > 0
+          ? win.innerWidth
+          : doc.documentElement?.clientWidth || root.clientWidth || 0;
+    const height =
+      vv && vv.height > 0
+        ? vv.height
+        : win && win.innerHeight > 0
+          ? win.innerHeight
+          : doc.documentElement?.clientHeight || root.clientHeight || 0;
+    return { width, height };
+  }
+
+  function syncOrientationLayout(): void {
+    if (disposed) return;
+    if (root.hidden) {
+      root.removeAttribute('data-ark-force-landscape');
+      return;
+    }
+    const { width, height } = readViewportSize();
+    const autoLandscape = controller.getPreferences().mobileAutoLandscape;
+    const shouldForce = autoLandscape && isMobilePortraitViewport(width, height);
+    if (shouldForce) {
+      root.setAttribute('data-ark-force-landscape', 'true');
+    } else {
+      root.removeAttribute('data-ark-force-landscape');
+    }
+    frame.fit();
+  }
+
+  function tryEnterMobileNativeLandscape(): void {
+    const { width, height } = readViewportSize();
+    if (Math.min(width, height) > 1000 || !controller.getPreferences().mobileAutoLandscape) {
+      return;
+    }
+    try {
+      const reqFs = root.requestFullscreen as (() => Promise<void> | void) | undefined;
+      if (typeof reqFs === 'function' && doc.fullscreenElement !== root) {
+        void Promise.resolve(reqFs.call(root)).catch(() => {
+          // 移动端或非手势场景被浏览器拒绝时静默回退 CSS 90° 横屏兜底
+        });
+      }
+    } catch {
+      // 忽略全屏 API 不支持
+    }
+    try {
+      const orientation = (
+        win?.screen as
+          | (Screen & {
+              orientation?: {
+                lock?: (mode: string) => Promise<void>;
+                unlock?: () => void;
+              };
+            })
+          | undefined
+      )?.orientation;
+      if (typeof orientation?.lock === 'function') {
+        void Promise.resolve(orientation.lock('landscape')).catch(() => {
+          // iOS Safari / 桌面浏览器不支持方向锁定时静默回退 CSS 90° 横屏兜底
+        });
+      }
+    } catch {
+      // 忽略方向锁不支持
+    }
+  }
+
+  function releaseNativeFullscreenAndOrientation(): void {
+    try {
+      const orientation = (
+        win?.screen as (Screen & { orientation?: { unlock?: () => void } }) | undefined
+      )?.orientation;
+      if (typeof orientation?.unlock === 'function') {
+        orientation.unlock();
+      }
+    } catch {
+      // 忽略解锁失败
+    }
+    try {
+      if (doc.fullscreenElement === root && typeof doc.exitFullscreen === 'function') {
+        void Promise.resolve(doc.exitFullscreen()).catch(() => {
+          // 忽略退出全屏异常
+        });
+      }
+    } catch {
+      // 忽略退出全屏异常
+    }
+  }
+
   function open(): void {
     if (disposed) return;
     root.hidden = false;
     controller.skin.setVisible(true);
-    frame.fit();
+    tryEnterMobileNativeLandscape();
+    syncOrientationLayout();
   }
 
   function close(): void {
@@ -384,7 +492,9 @@ export function createStExtensionRuntime(
     controller.renderer.getAudio().stopBgm(0);
     controller.renderer.getAudio().stopSfx(undefined, 0);
     controller.skin.setVisible(false);
+    root.removeAttribute('data-ark-force-landscape');
     root.hidden = true;
+    releaseNativeFullscreenAndOrientation();
   }
 
   function syncInlineComposerAvailability(): void {
@@ -721,6 +831,9 @@ export function createStExtensionRuntime(
       } else if (mode === 'settings') {
         controller.skin.refreshDiagnostics();
       }
+    },
+    onPreferencesChange: () => {
+      syncOrientationLayout();
     },
     onExit: () => close(),
     onSendReply: async (replyText) => {
@@ -1272,6 +1385,19 @@ export function createStExtensionRuntime(
     });
   }
 
+  const onViewportLayoutChange = (): void => {
+    syncOrientationLayout();
+  };
+  if (win !== null) {
+    try {
+      win.addEventListener('resize', onViewportLayoutChange);
+      win.addEventListener('orientationchange', onViewportLayoutChange);
+      win.visualViewport?.addEventListener('resize', onViewportLayoutChange);
+    } catch {
+      // 忽略只读窗口事件绑定受限
+    }
+  }
+
   const onIframeUnload = (): void => {
     logger.info('teardown', '收到 iframe 卸载事件，执行宿主资源清理');
     runtime.dispose();
@@ -1319,6 +1445,16 @@ export function createStExtensionRuntime(
       clearAutoTriggerTimer();
       inFlightDirects.clear();
       directingMesIds.clear();
+      if (win !== null) {
+        try {
+          win.removeEventListener('resize', onViewportLayoutChange);
+          win.removeEventListener('orientationchange', onViewportLayoutChange);
+          win.visualViewport?.removeEventListener('resize', onViewportLayoutChange);
+        } catch {
+          // 忽略解绑异常
+        }
+      }
+      releaseNativeFullscreenAndOrientation();
       if (inIframe && scriptWin !== null) {
         try {
           scriptWin.removeEventListener('pagehide', onIframeUnload);

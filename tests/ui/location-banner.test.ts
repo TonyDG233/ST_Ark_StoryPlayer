@@ -32,7 +32,24 @@ describe('原版地点/时间跳转动效（LocationBanner）时间轴与组件�
     expect(t100.outerScale).toBeGreaterThan(0.92);
     expect(t100.lineScaleX).toBeGreaterThan(0.5);
 
-    // 180ms → 3560ms：全层静止全亮
+    // 180ms → 3560ms：全层全亮，期间宽边波纹大幅外扩渐隐 + 中心完成白菱→四格风车→罗盘指针三段演化
+    const t320 = evaluateLocationBannerFrame(320);
+    expect(t320.rippleOpacity).toBeGreaterThan(0.5);
+    expect(t320.rippleScale).toBeGreaterThan(0.7);
+    expect(t320.coreGridOpacity).toBe(1);
+    expect(t320.coreGridRotateDeg).toBeGreaterThan(45);
+    expect(t320.coreNeedleOpacity).toBe(0);
+
+    const t680 = evaluateLocationBannerFrame(680);
+    expect(t680.rippleOpacity).toBeGreaterThan(0.3);
+    expect(t680.rippleScale).toBeGreaterThan(t320.rippleScale);
+    expect(t680.coreGridOpacity).toBe(0);
+    expect(t680.coreNeedleOpacity).toBe(1);
+
+    const t3200 = evaluateLocationBannerFrame(3200);
+    expect(t3200.rippleOpacity).toBe(0);
+    expect(t3200.coreNeedleOpacity).toBe(1);
+
     for (const ms of [LOCATION_BANNER_ENTER_MS, 1500, LOCATION_BANNER_STEADY_END_MS]) {
       const f = evaluateLocationBannerFrame(ms);
       expect(f.midCoreOpacity).toBe(1);

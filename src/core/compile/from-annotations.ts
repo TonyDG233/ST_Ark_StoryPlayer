@@ -63,6 +63,14 @@ export interface CompileAnnotationsResult {
 
 export const EMOTION_NAMES = CORE_EMOTION_NAMES;
 
+/**
+ * 导演侧三人同屏（slot 0/1/2 全部在场）时左右外扩偏移量（px，1280×720 基准）。
+ * 对齐原版客户端与 Playground `multi` 预设 `posto="±100,0"`：
+ * - 双人（slot 0 + slot 2）保持原版 440 / 840（间距 400px）；
+ * - 三人（slot 0 + slot 1 + slot 2）自动外扩至 340 / 640 / 940（相邻间距 300px，L–R 600px），杜绝居中严重遮挡。
+ */
+export const DIRECTOR_THREE_ACTOR_SPREAD_X = 100;
+
 const EMOTIONS: ReadonlySet<string> = new Set(EMOTION_NAMES);
 
 /**
@@ -135,6 +143,7 @@ interface CompileContext {
   maxBeatChars: number;
   scratchpadNote: string | null;
   activeActors: Map<0 | 1 | 2 | 3, string>;
+  threeActorSpreadActive: boolean;
   lastFocusedSlots: readonly (0 | 1 | 2 | 3)[] | null;
   activeSubtitle: boolean;
   activeLocation: boolean;
@@ -990,9 +999,19 @@ function processStagePayload(
   if (payload.bgeffect !== undefined) {
     processBgEffect(context, slice, payload.bgeffect);
   }
+  const prevSlot0Active = context.activeActors.has(0);
+  const prevSlot2Active = context.activeActors.has(2);
+  const actorsStartOpIdx = context.ops.length;
   if (payload.actors !== undefined) {
     processActors(context, slice, payload.actors);
   }
+  syncThreeActorHorizontalSpread(
+    context,
+    slice,
+    actorsStartOpIdx,
+    prevSlot0Active,
+    prevSlot2Active,
+  );
   const explicitFocus =
     payload.focus !== undefined ? processFocus(context, slice, payload.focus) : null;
   if (payload.effect !== undefined) {
@@ -1062,11 +1081,91 @@ function processStagePayload(
   }
 }
 
+function syncThreeActorHorizontalSpread(
+  context: CompileContext,
+  slice: number,
+  actorsStartOpIdx: number,
+  prevSlot0Active: boolean,
+  prevSlot2Active: boolean,
+): void {
+  const isThreeActorNow =
+    context.activeActors.has(0) && context.activeActors.has(1) && context.activeActors.has(2);
+
+  let enteredSlot0InSlice = false;
+  let enteredSlot2InSlice = false;
+  for (let i = actorsStartOpIdx; i < context.ops.length; i += 1) {
+    const op = context.ops[i];
+    if (op?.op !== 'actor.enter') continue;
+    if (op.slot === 0) enteredSlot0InSlice = true;
+    if (op.slot === 2) enteredSlot2InSlice = true;
+  }
+
+  if (isThreeActorNow) {
+    // 同拍新登场的左/右槽直接带 ±100px 终态坐标，避免先落 440/840 再跳动。
+    for (let i = actorsStartOpIdx; i < context.ops.length; i += 1) {
+      const op = context.ops[i];
+      if (op?.op !== 'actor.enter' || op.x !== undefined) continue;
+      if (op.slot === 0) {
+        context.ops[i] = { ...op, x: -DIRECTOR_THREE_ACTOR_SPREAD_X };
+      } else if (op.slot === 2) {
+        context.ops[i] = { ...op, x: DIRECTOR_THREE_ACTOR_SPREAD_X };
+      }
+    }
+    // 若左/右槽在更早楼层/节拍已以双人位（x=0）在场，则平滑外移至 ±100px 给中间角色腾位。
+    if (!context.threeActorSpreadActive) {
+      if (prevSlot0Active && !enteredSlot0InSlice) {
+        pushOp(context, slice, {
+          op: 'actor.action',
+          slot: 0,
+          action: 'move',
+          x: -DIRECTOR_THREE_ACTOR_SPREAD_X,
+          durationMs: 240,
+        });
+      }
+      if (prevSlot2Active && !enteredSlot2InSlice) {
+        pushOp(context, slice, {
+          op: 'actor.action',
+          slot: 2,
+          action: 'move',
+          x: DIRECTOR_THREE_ACTOR_SPREAD_X,
+          durationMs: 240,
+        });
+      }
+    }
+    context.threeActorSpreadActive = true;
+    return;
+  }
+
+  if (context.threeActorSpreadActive) {
+    // 退出三人态（如中槽离场恢复双人对话）时，保留在场的左/右槽平滑收回 440/840 标准双人位。
+    if (context.activeActors.has(0) && !enteredSlot0InSlice) {
+      pushOp(context, slice, {
+        op: 'actor.action',
+        slot: 0,
+        action: 'move',
+        x: 0,
+        durationMs: 240,
+      });
+    }
+    if (context.activeActors.has(2) && !enteredSlot2InSlice) {
+      pushOp(context, slice, {
+        op: 'actor.action',
+        slot: 2,
+        action: 'move',
+        x: 0,
+        durationMs: 240,
+      });
+    }
+    context.threeActorSpreadActive = false;
+  }
+}
+
 function processClear(context: CompileContext, slice: number): void {
   for (const slot of [0, 1, 2, 3] as const) {
     pushOp(context, slice, { op: 'actor.exit', slot });
   }
   context.activeActors.clear();
+  context.threeActorSpreadActive = false;
   context.lastFocusedSlots = null;
   if (context.activeSubtitle) {
     pushOp(context, slice, { op: 'text.subtitle', text: null });
@@ -1160,6 +1259,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,
     scratchpadNote: null,
     activeActors: initialActors,
+    threeActorSpreadActive: initialActors.has(0) && initialActors.has(1) && initialActors.has(2),
     lastFocusedSlots: null,
     activeSubtitle: false,
     activeLocation: false,

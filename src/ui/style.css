@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap");
+@import url("https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap");
 
 :root {
   --ark-sp-stage-bg: #05070a;
@@ -260,25 +260,25 @@
 /* 无硬黑框底衬：仅铺极柔无边界暗色渐隐背光 */
 .ark-sp-loc-glow {
   position: absolute;
-  left: -40px;
-  right: -68px;
-  top: -42px;
-  bottom: -42px;
+  left: -52px;
+  right: -88px;
+  top: -54px;
+  bottom: -54px;
   background: radial-gradient(
-    ellipse 66% 62% at 34% 50%,
-    rgba(0, 0, 0, 0.4) 0%,
-    rgba(0, 0, 0, 0.2) 52%,
+    ellipse 64% 58% at 32% 50%,
+    rgba(0, 0, 0, 0.44) 0%,
+    rgba(0, 0, 0, 0.24) 50%,
     rgba(0, 0, 0, 0) 100%
   );
   pointer-events: none;
 }
 
-/* Layer 1：左侧三层同心旋转 45° 菱形徽标（外对角线 72px / 中 55px / 核 17px） */
+/* Layer 1：左侧同心菱形徽标（宽边外扩波纹 + 外框白线 + 实心灰菱 + 中心三段微动效） */
 .ark-sp-loc-emblem {
   position: relative;
   flex: none;
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
 }
 
 .ark-sp-loc-diamond {
@@ -290,24 +290,81 @@
   will-change: transform, opacity;
 }
 
+/* 向外扩散的宽边菱形波纹 */
+.ark-sp-loc-ripple {
+  width: 116px;
+  height: 116px;
+  border: 8px solid rgba(255, 255, 255, 0.46);
+  background: transparent;
+  pointer-events: none;
+}
+
 .ark-sp-loc-diamond-outer {
-  width: 51px;
-  height: 51px;
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  width: 54px;
+  height: 54px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
   background: transparent;
 }
 
+/* 中层实心银灰菱形（哑光中灰，非黑色，确保白色中心图标锐利突出） */
 .ark-sp-loc-diamond-mid {
   width: 39px;
   height: 39px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(18, 22, 26, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: linear-gradient(135deg, rgba(160, 166, 174, 0.92) 0%, rgba(126, 132, 140, 0.92) 100%);
+}
+
+.ark-sp-loc-core {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .ark-sp-loc-diamond-core {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   background: #ffffff;
+}
+
+/* 中心阶段 2：2×2 四格白菱形风车 */
+.ark-sp-loc-core-grid {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  grid-template-columns: repeat(2, 7.5px);
+  grid-template-rows: repeat(2, 7.5px);
+  gap: 2.5px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  will-change: transform, opacity;
+}
+
+.ark-sp-loc-core-cell {
+  display: block;
+  width: 7.5px;
+  height: 7.5px;
+  background: #ffffff;
+}
+
+/* 中心阶段 3：原版垂直罗盘指针 */
+.ark-sp-loc-core-needle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+
+.ark-sp-loc-core-needle svg {
+  display: block;
+  width: 22px;
+  height: 34px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28));
 }
 
 /* Layer 2–4：右侧 3px 呼吸缝 + 1px 渐隐细线 + 主副双行标题 */
@@ -321,15 +378,15 @@
 }
 
 .ark-sp-loc-title {
-  padding-left: 13px;
-  margin-bottom: 7px;
+  padding-left: 16px;
+  margin-bottom: 4px;
   color: #ffffff;
   font-family: var(--ark-sp-font-story);
-  font-size: 27px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.05em;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.62);
   white-space: nowrap;
   will-change: transform, opacity;
 }
@@ -339,8 +396,8 @@
   height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.75) 0%,
-    rgba(255, 255, 255, 0.35) 72%,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.2) 68%,
     rgba(255, 255, 255, 0) 100%
   );
   transform-origin: left center;
@@ -348,15 +405,15 @@
 }
 
 .ark-sp-loc-subtitle {
-  padding-left: 13px;
-  margin-top: 6px;
-  color: rgba(255, 255, 255, 0.85);
+  padding-left: 16px;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.92);
   font-family: var(--ark-sp-font-story);
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  line-height: 1.22;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.62);
   white-space: nowrap;
   will-change: transform, opacity;
 }
@@ -742,25 +799,75 @@
 }
 
 /* ===== 正式 AVG 皮肤（Ranana 极简画布 × 明日方舟深炭黑 + #ffcf28） ===== */
+/* 宿主 CSS 隔离防线：以 (0,1,0) 限定作用域压过酒馆全局 body/button/input/header/nav 规则，同时不抢占内部各组件类样式 */
+.ark-player,
+.ark-sp-skin {
+  box-sizing: border-box;
+  color: var(--ark-sp-text);
+  font-family: var(--ark-sp-font-story);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ark-player :where(*, *::before, *::after),
+.ark-sp-skin :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
 .ark-sp-skin {
   position: absolute;
   inset: 0;
   z-index: 50;
-  color: var(--ark-sp-text);
-  font-family: var(--ark-sp-font-story);
-  font-weight: 500;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-:where(.ark-sp-skin button) {
+.ark-player :where(header, nav, h2, h3, ol, ul, li, p),
+.ark-sp-skin :where(header, nav, h2, h3, ol, ul, li, p) {
+  margin: 0;
+  padding: 0;
+  font-family: var(--ark-sp-font-story);
+  font-style: normal;
+  text-shadow: none;
+}
+
+.ark-player :where(button),
+.ark-sp-skin :where(button) {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0;
   color: inherit;
-  font: inherit;
+  font-family: var(--ark-sp-font-story);
+  font-size: inherit;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: inherit;
+  text-transform: none;
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow: none;
   border: 0;
   border-radius: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.ark-player :where(input, textarea, select),
+.ark-sp-skin :where(input, textarea, select) {
+  margin: 0;
+  font-family: var(--ark-sp-font-story);
+  font-style: normal;
+  line-height: 1.45;
+  box-shadow: none;
 }
 
 .ark-sp-skin button:disabled {
@@ -786,7 +893,7 @@
 }
 
 /* 顶部极简单顶栏 */
-.ark-sp-hud {
+.ark-sp-skin .ark-sp-hud {
   position: absolute;
   top: 0;
   right: 0;
@@ -799,19 +906,23 @@
   pointer-events: none;
 }
 
-.ark-sp-hud-left {
+.ark-sp-skin .ark-sp-hud-left {
   display: flex;
   align-items: center;
   gap: 28px;
 }
 
-.ark-sp-hud-btn {
+.ark-sp-skin .ark-sp-hud-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 42px;
   height: 42px;
+  margin: 0;
   padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
   color: rgba(255, 255, 255, 0.86);
   opacity: 0.84;
   pointer-events: auto;
@@ -822,32 +933,42 @@
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
 }
 
-.ark-sp-hud-btn:hover {
+.ark-sp-skin .ark-sp-hud-btn:hover {
   opacity: 1;
   color: #ffffff;
   transform: scale(1.06);
 }
 
-.ark-sp-hud-btn svg {
+.ark-sp-skin .ark-sp-hud-btn svg {
   width: 28px;
   height: 28px;
   display: block;
 }
 
-.ark-sp-hud-actions {
+.ark-sp-skin .ark-sp-hud-actions {
   display: flex;
   align-items: center;
   gap: 26px;
 }
 
-.ark-sp-prev,
-.ark-sp-auto,
-.ark-sp-skip,
-.ark-sp-exit {
+.ark-sp-skin .ark-sp-prev,
+.ark-sp-skin .ark-sp-auto,
+.ark-sp-skin .ark-sp-skip,
+.ark-sp-skin .ark-sp-exit {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin: 0;
   padding: 4px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--ark-sp-font-story);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.25;
+  text-transform: none;
   color: rgba(244, 244, 246, 0.92);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   pointer-events: auto;
@@ -856,31 +977,31 @@
     opacity 140ms ease;
 }
 
-.ark-sp-prev:hover:enabled,
-.ark-sp-auto:hover:enabled,
-.ark-sp-skip:hover:enabled,
-.ark-sp-exit:hover:enabled {
+.ark-sp-skin .ark-sp-prev:hover:enabled,
+.ark-sp-skin .ark-sp-auto:hover:enabled,
+.ark-sp-skin .ark-sp-skip:hover:enabled,
+.ark-sp-skin .ark-sp-exit:hover:enabled {
   color: #ffffff;
 }
 
-.ark-sp-prev,
-.ark-sp-exit {
+.ark-sp-skin .ark-sp-prev,
+.ark-sp-skin .ark-sp-exit {
   font-size: 18px;
   letter-spacing: 0.04em;
 }
 
-.ark-sp-auto {
+.ark-sp-skin .ark-sp-auto {
   min-width: 112px;
   justify-content: center;
   font-size: 20px;
   letter-spacing: 0.04em;
 }
 
-.ark-sp-auto[aria-pressed="true"] {
+.ark-sp-skin .ark-sp-auto[aria-pressed="true"] {
   color: var(--ark-sp-accent);
 }
 
-.ark-sp-skip {
+.ark-sp-skin .ark-sp-skip {
   font-size: 18px;
   letter-spacing: 0.06em;
   padding: 6px 4px;
@@ -888,11 +1009,11 @@
   background: transparent;
 }
 
-.ark-sp-skip:hover:enabled {
+.ark-sp-skin .ark-sp-skip:hover:enabled {
   color: var(--ark-sp-accent);
 }
 
-.ark-sp-skip svg {
+.ark-sp-skin .ark-sp-skip svg {
   width: 18px;
   height: 18px;
   display: block;
@@ -2124,7 +2245,7 @@
 }
 
 /* ===== SillyTavern 全屏覆盖层与高隔离最新楼层底栏快捷入口（与 ST_Ark_StatusBar 零冲突） ===== */
-/* 显式采用视口尺寸（100dvw/100dvh），防止酒馆移动端 html{transform;height:0} 劫持 fixed 包含块导致高度塌缩为 0px */
+/* 纯黑不透明底 + 显式视口尺寸（100dvw/100dvh），彻底杜绝底层聊天正文透出与移动端 html{transform;height:0} 塌缩 */
 .ark-player {
   position: fixed;
   top: 0;
@@ -2132,7 +2253,7 @@
   width: 100vw;
   height: 100vh;
   z-index: 99990;
-  background: rgba(0, 0, 0, 0.94);
+  background: #000000;
   overflow: hidden;
 }
 
@@ -2140,6 +2261,33 @@
   .ark-player {
     width: 100dvw;
     height: 100dvh;
+  }
+}
+
+.ark-player-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000000;
+}
+
+/* 移动端竖屏自动 90° 横屏全屏兜底：旋转内层视口容器，既免疫 :fullscreen UA !important 覆盖，也免疫 html{height:0} */
+.ark-player[data-ark-force-landscape="true"] > .ark-player-viewport {
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  height: 100vw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
+
+@supports (height: 100dvh) {
+  .ark-player[data-ark-force-landscape="true"] > .ark-player-viewport {
+    width: 100dvh;
+    height: 100dvw;
   }
 }
 

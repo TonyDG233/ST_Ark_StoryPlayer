@@ -7,6 +7,8 @@ import { defineConfig } from '@playwright/test';
  *   保留给全局 `agent-browser` 使用；`1223` 与同机项目共享，零下载、零硬编码绝对路径）；
  * - 统一使用 `channel: 'chromium'`，截图与临时结果落在 gitignored 的 `reference/e2e_snapshots/`。
  */
+const E2E_PORT = Number(process.env.ARK_E2E_PORT ?? '14179');
+
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'reference/e2e_snapshots/results',
@@ -17,7 +19,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4179',
+    baseURL: `http://127.0.0.1:${E2E_PORT}`,
     browserName: 'chromium',
     channel: 'chromium',
     viewport: { width: 1280, height: 720 },
@@ -25,8 +27,8 @@ export default defineConfig({
     screenshot: 'off',
   },
   webServer: {
-    command: 'node scripts/playground/server.mjs --ci --host 127.0.0.1 --port 4179',
-    url: 'http://127.0.0.1:4179/api/health',
+    command: `node scripts/playground/server.mjs --ci --host 127.0.0.1 --port ${E2E_PORT}`,
+    url: `http://127.0.0.1:${E2E_PORT}/api/health`,
     reuseExistingServer: false,
     timeout: 15_000,
   },

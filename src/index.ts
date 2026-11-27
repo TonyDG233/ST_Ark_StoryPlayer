@@ -102,6 +102,7 @@ export {
   captureExtensionScriptBaseUrl,
   createStExtensionRuntime,
   getMountedExtensionRuntime,
+  isMobilePortraitViewport,
   mountStage,
   type PlayFloorOptions,
   type PlayFloorResult,
@@ -116,6 +117,7 @@ export {
 } from './app/player-controller';
 export {
   compileFromAnnotations,
+  DIRECTOR_THREE_ACTOR_SPREAD_X,
   EMOTION_NAMES,
   stripMatchingOuterQuotes,
 } from './core/compile/from-annotations';

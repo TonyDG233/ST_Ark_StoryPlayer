@@ -346,7 +346,7 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
     }
   });
 
-  test('移动端宿主 html{transform;height:0} + body{position:fixed} 环境下全屏浮层绝不塌缩（390×844 / 844×390）', async ({
+  test('移动端宿主 html{transform;height:0} + body{position:fixed} 环境下自动 90° 横屏全屏防窄条透字，切物理横屏无缝退出（390×844 / 844×390）', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -357,6 +357,7 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
       content: `
         html { transform: matrix(1, 0, 0, 1, 0, 0) !important; height: 0px !important; }
         body { position: fixed !important; overflow: hidden !important; width: 100vw !important; height: 100vh !important; }
+        button { font-family: Georgia, serif; font-weight: 900; border: 4px solid red; background: yellow; }
       `,
     });
 
@@ -368,40 +369,85 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
           };
         }
       ).ArkStoryPlayer.getMountedExtensionRuntime();
-      rt.openSettings('diagnostics');
+      rt.openSettings('playback');
     });
 
     const portraitBoxes = await page.evaluate(() => {
       const root = document.getElementById('ark-story-player-root');
       const frame = root?.querySelector('.ark-sp-frame');
+      const autoBtn = root?.querySelector('.ark-sp-auto');
       const htmlRect = document.documentElement.getBoundingClientRect();
       return {
         htmlH: Math.round(htmlRect.height),
+        forceLandscape: root?.getAttribute('data-ark-force-landscape') ?? null,
+        rootBg: root ? getComputedStyle(root).backgroundColor : '',
         root: root?.getBoundingClientRect().toJSON() ?? null,
         frame: frame?.getBoundingClientRect().toJSON() ?? null,
+        autoBtnBg: autoBtn ? getComputedStyle(autoBtn).backgroundColor : '',
+        autoBtnBorder: autoBtn ? getComputedStyle(autoBtn).borderTopWidth : '',
+        autoBtnWeight: autoBtn ? getComputedStyle(autoBtn).fontWeight : '',
       };
     });
     expect(portraitBoxes.htmlH).toBe(0);
+    // 1. 纯黑不透明底防透字 + 自动 90° 强制横屏全屏（390×844 下旋转后舞台铺满约 390×693，不再缩成 219px 窄条）
+    expect(portraitBoxes.rootBg).toBe('rgb(0, 0, 0)');
+    expect(portraitBoxes.forceLandscape).toBe('true');
     expect(Math.round(portraitBoxes.root?.width ?? 0)).toBe(390);
     expect(Math.round(portraitBoxes.root?.height ?? 0)).toBe(844);
-    expect((portraitBoxes.frame?.width ?? 0) > 200).toBe(true);
-    expect((portraitBoxes.frame?.height ?? 0) > 150).toBe(true);
+    expect((portraitBoxes.frame?.width ?? 0) > 350).toBe(true);
+    expect((portraitBoxes.frame?.height ?? 0) > 600).toBe(true);
+    // 2. 宿主全局 button 污染被隔离（绝不渗入红边框/黄底/900 粗体）
+    expect(portraitBoxes.autoBtnBg).toBe('rgba(0, 0, 0, 0)');
+    expect(portraitBoxes.autoBtnBorder).toBe('0px');
+    expect(portraitBoxes.autoBtnWeight).toBe('500');
 
-    // 切横屏 844×390 同样保持满视口且舞台可见
+    // 3. 在播放设置中关闭「移动端自动横屏」后立刻退出强制旋转，再重新开启恢复旋转
+    await page.evaluate(() => {
+      const rt = (
+        window as unknown as {
+          ArkStoryPlayer: {
+            getMountedExtensionRuntime: () => {
+              controller: { setPreferences: (p: { mobileAutoLandscape: boolean }) => void };
+            };
+          };
+        }
+      ).ArkStoryPlayer.getMountedExtensionRuntime();
+      rt.controller.setPreferences({ mobileAutoLandscape: false });
+    });
+    const disabledForce = await page.evaluate(() =>
+      document.getElementById('ark-story-player-root')?.getAttribute('data-ark-force-landscape'),
+    );
+    expect(disabledForce).toBeNull();
+    await page.evaluate(() => {
+      const rt = (
+        window as unknown as {
+          ArkStoryPlayer: {
+            getMountedExtensionRuntime: () => {
+              controller: { setPreferences: (p: { mobileAutoLandscape: boolean }) => void };
+            };
+          };
+        }
+      ).ArkStoryPlayer.getMountedExtensionRuntime();
+      rt.controller.setPreferences({ mobileAutoLandscape: true });
+    });
+
+    // 4. 切物理横屏 844×390 时自动退出旋转兜底，无缝衔接原生横屏
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForTimeout(200);
     const landscapeBoxes = await page.evaluate(() => {
       const root = document.getElementById('ark-story-player-root');
       const frame = root?.querySelector('.ark-sp-frame');
       return {
+        forceLandscape: root?.getAttribute('data-ark-force-landscape') ?? null,
         root: root?.getBoundingClientRect().toJSON() ?? null,
         frame: frame?.getBoundingClientRect().toJSON() ?? null,
       };
     });
+    expect(landscapeBoxes.forceLandscape).toBeNull();
     expect(Math.round(landscapeBoxes.root?.width ?? 0)).toBe(844);
     expect(Math.round(landscapeBoxes.root?.height ?? 0)).toBe(390);
-    expect((landscapeBoxes.frame?.width ?? 0) > 400).toBe(true);
-    expect((landscapeBoxes.frame?.height ?? 0) > 200).toBe(true);
+    expect((landscapeBoxes.frame?.width ?? 0) > 600).toBe(true);
+    expect((landscapeBoxes.frame?.height ?? 0) > 350).toBe(true);
   });
 
   test('演出终态三区域共存（Decision 选项 + 剧场内输入框 + 底部重播/LOG/退出条）零重叠且经原生 #send_textarea/#send_but 发送', async ({
@@ -506,6 +552,12 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
       await expect(endBar).toContainText('退出剧场');
 
       const assertNoOverlap = async (label: string) => {
+        const rotated = await page.evaluate(
+          () =>
+            document
+              .getElementById('ark-story-player-root')
+              ?.getAttribute('data-ark-force-landscape') === 'true',
+        );
         const bBox = await branch.boundingBox();
         const cBox = await composer.boundingBox();
         const eBox = await endBar.boundingBox();
@@ -513,12 +565,24 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
         expect(cBox, `${label}: composer visible`).not.toBeNull();
         expect(eBox, `${label}: endBar visible`).not.toBeNull();
         if (bBox && cBox && eBox) {
-          expect(bBox.y + bBox.height, `${label}: branch above composer`).toBeLessThanOrEqual(
-            cBox.y + 1,
-          );
-          expect(cBox.y + cBox.height, `${label}: composer above endBar`).toBeLessThanOrEqual(
-            eBox.y + 1,
-          );
+          if (rotated) {
+            // 顺时针 90° 强制横屏下，舞台“自上而下”映射到屏幕“自右向左”
+            expect(
+              cBox.x + cBox.width,
+              `${label}: branch above composer (rotated)`,
+            ).toBeLessThanOrEqual(bBox.x + 1);
+            expect(
+              eBox.x + eBox.width,
+              `${label}: composer above endBar (rotated)`,
+            ).toBeLessThanOrEqual(cBox.x + 1);
+          } else {
+            expect(bBox.y + bBox.height, `${label}: branch above composer`).toBeLessThanOrEqual(
+              cBox.y + 1,
+            );
+            expect(cBox.y + cBox.height, `${label}: composer above endBar`).toBeLessThanOrEqual(
+              eBox.y + 1,
+            );
+          }
         }
       };
 

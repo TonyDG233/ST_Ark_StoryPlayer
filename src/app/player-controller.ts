@@ -52,6 +52,7 @@ export interface StoryPlayerControllerOptions {
   readonly onOverlayChange?: (mode: SkinOverlayMode) => void;
   readonly onExit?: () => void;
   readonly onSendReply?: (text: string) => void | Promise<void>;
+  readonly onPreferencesChange?: (prefs: SkinPreferences) => void;
   readonly onStateChange?: (snapshot: StoryPlayerSnapshot) => void;
 }
 
@@ -170,6 +171,9 @@ function readStoredPreferences(
     }
     if (typeof rec.uiMotion === 'boolean') {
       (out as { uiMotion: boolean }).uiMotion = rec.uiMotion;
+    }
+    if (typeof rec.mobileAutoLandscape === 'boolean') {
+      (out as { mobileAutoLandscape: boolean }).mobileAutoLandscape = rec.mobileAutoLandscape;
     }
     return out;
   } catch {
@@ -909,6 +913,7 @@ export function createStoryPlayerController(
       renderer.getLocationBanner().setReducedMotion(reduced || !prefs.uiMotion);
       applyAudioPreferences();
       persistPreferences();
+      options.onPreferencesChange?.({ ...prefs });
       if (phase === 'waiting_input' && !typing) {
         scheduleAutoAdvance();
       }
@@ -1184,6 +1189,7 @@ export function createStoryPlayerController(
       renderer.getLocationBanner().setReducedMotion(reduced || !prefs.uiMotion);
       applyAudioPreferences();
       persistPreferences();
+      options.onPreferencesChange?.({ ...prefs });
       syncUi();
     },
     getPreferences() {

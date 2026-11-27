@@ -26,6 +26,7 @@ function parseArgs(argv) {
     url: process.env.ST_LIVE_URL || 'http://127.0.0.1:8000',
     outDir: path.join(ROOT, 'reference', 'e2e_snapshots', 'st_live_verify'),
     installScript: true,
+    allowLlm: false,
     mesId: null,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -38,6 +39,8 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === '--no-install') {
       opts.installScript = false;
+    } else if (arg === '--allow-llm') {
+      opts.allowLlm = true;
     } else if (arg === '--mes-id' && argv[i + 1]) {
       const n = Number.parseInt(argv[i + 1], 10);
       if (Number.isInteger(n) && n >= 0) opts.mesId = n;
@@ -121,6 +124,8 @@ async function probeViewportDom(page, label) {
     return {
       tag,
       viewport: { w: window.innerWidth, h: window.innerHeight },
+      forceLandscape: root?.getAttribute('data-ark-force-landscape') ?? null,
+      rootBg: root ? getComputedStyle(root).backgroundColor : null,
       root: pick(root),
       frame: pick(frame),
       body: pick(document.body),
@@ -157,6 +162,14 @@ async function main() {
   const browser = await chromium.launch({ channel: 'chromium', headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
+
+  if (!opts.allowLlm) {
+    // 默认零扣费铁律：硬拦截任何外发 LLM /chat/completions 请求，确保实机验证 0 Token 消耗
+    await page.route('**/chat/completions**', (route) => {
+      logLine('LLM_BLOCKED', `已按零扣费模式拦截外发 LLM 请求：${route.request().url()}`);
+      return route.abort('blockedbyclient');
+    });
+  }
 
   page.on('pageerror', (err) => {
     report.pageErrors.push(err.message);
@@ -226,22 +239,101 @@ async function main() {
         return lastAi;
       }));
 
-    await page.evaluate(async (mesId) => {
-      const rt =
-        window.__ARK_STORY_PLAYER_RUNTIME__ || window.ArkStoryPlayerTavernHelper.getRuntime();
-      await rt.playFloor(mesId, { openStage: true, source: 'manual' });
-    }, targetMesId);
-    await page.waitForTimeout(1200);
+    if (opts.allowLlm) {
+      await page.evaluate(async (mesId) => {
+        const rt =
+          window.__ARK_STORY_PLAYER_RUNTIME__ || window.ArkStoryPlayerTavernHelper.getRuntime();
+        await rt.playFloor(mesId, { openStage: true, source: 'manual' });
+      }, targetMesId);
+    } else {
+      // 零扣费模式：写入精确命中的本地缓存条目，经由真实 rt.playFloor -> compileCachedFloorJsonl -> compileFromAnnotations
+      // 在真实酒馆中完整回放三人同屏（阿米娅 / 博士 / 凯尔希）并校验 340 / 640 / 940 水平间距与自动横屏。
+      await page.evaluate(async (mesId) => {
+        const rt =
+          window.__ARK_STORY_PLAYER_RUNTIME__ || window.ArkStoryPlayerTavernHelper.getRuntime();
+        const diag = await rt.getDiagnosticsSnapshot();
+        const chatIdentity =
+          diag?.environment?.find((m) => m.label === '聊天标识')?.value || 'st:char-unknown:active';
+        const ctx = window.SillyTavern?.getContext?.();
+        const chat = Array.isArray(ctx?.chat) ? ctx.chat : [];
+        const msg = chat[mesId];
+        const rawText = typeof msg?.mes === 'string' ? msg.mes.trim() : '';
+        const swipeId = typeof msg?.swipe_id === 'number' ? msg.swipe_id : 0;
+        const hashFnv = (text) => {
+          let hash = 0x811c9dc5;
+          for (let i = 0; i < text.length; i += 1) {
+            hash ^= text.charCodeAt(i);
+            hash = Math.imul(hash, 0x01000193);
+          }
+          return (hash >>> 0).toString(16).padStart(8, '0');
+        };
+        const contentHash = hashFnv(rawText);
+        const key = `${chatIdentity}::${mesId}::${swipeId}::${contentHash}`;
+        const sampleThreeActorJsonl = JSON.stringify({
+          slice: 1,
+          op: 'stage.set',
+          payload: {
+            background: 'bg_bridge',
+            actors: [
+              { action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' },
+              { action: 'enter', slot: 1, portraitId: 'avg_npc_048' },
+              { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' },
+            ],
+            focus: 'all',
+            speaker: '凯尔希',
+            text: '三人同屏站位已自动外扩至 340 / 640 / 940，顶栏按钮字体与本地演练台完全一致。',
+          },
+        });
+        const now = new Date().toISOString();
+        await rt.cache.put(
+          {
+            schemaVersion: 2,
+            key,
+            chatIdentity,
+            mesId,
+            swipeId,
+            contentHash,
+            mode: 'full',
+            jsonl: sampleThreeActorJsonl,
+            nextStageSnapshot: {
+              background: 'bg_bridge',
+              bgm: null,
+              actors: [
+                { slot: 0, portraitId: 'char_002_amiya_1' },
+                { slot: 1, portraitId: 'avg_npc_048' },
+                { slot: 2, portraitId: 'avg_003_kalts_1' },
+              ],
+            },
+            warnings: [],
+            infos: [],
+            createdAt: now,
+            updatedAt: now,
+          },
+          chatIdentity,
+        );
+        await rt.playFloor(mesId, { openStage: true, source: 'manual' });
+      }, targetMesId);
+    }
+    await page.waitForTimeout(1500);
 
     report.spritesAudit = await page.evaluate(() => {
       const root = document.getElementById('ark-story-player-root');
+      const stageEl = root?.querySelector('.ark-sp-stage');
+      const stageRect = stageEl?.getBoundingClientRect();
+      const scaleX = stageRect && stageRect.width > 0 ? stageRect.width / 1280 : 1;
       return Array.from(root?.querySelectorAll('.ark-sp-sprite.ark-sp-active') ?? []).map((el) => {
         const img = el.querySelector('img');
         const canvas = el.querySelector('canvas');
         const staticBox = el.querySelector('.ark-sp-sprite-static');
+        const r = el.getBoundingClientRect();
+        const centerX =
+          stageRect && scaleX > 0
+            ? Math.round((r.left + r.width / 2 - stageRect.left) / scaleX)
+            : null;
         return {
           slot: el.getAttribute('data-slot'),
           mediaType: img ? 'img' : canvas ? 'canvas' : staticBox ? 'static-fallback' : 'empty',
+          centerX,
           src: img?.src ?? null,
           naturalSize: img
             ? `${img.naturalWidth}x${img.naturalHeight}`
@@ -252,9 +344,89 @@ async function main() {
       });
     });
 
+    report.hudAudit = await page.evaluate(() => {
+      const root = document.getElementById('ark-story-player-root');
+      const pickBtn = (sel) => {
+        const el = root?.querySelector(sel);
+        if (!el) return null;
+        const cs = getComputedStyle(el);
+        return {
+          text: el.textContent?.trim() ?? '',
+          fontFamily: cs.fontFamily,
+          fontSize: cs.fontSize,
+          fontWeight: cs.fontWeight,
+          lineHeight: cs.lineHeight,
+          backgroundColor: cs.backgroundColor,
+          borderWidth: cs.borderTopWidth,
+        };
+      };
+      return {
+        rootBg: root ? getComputedStyle(root).backgroundColor : null,
+        prev: pickBtn('.ark-sp-prev'),
+        auto: pickBtn('.ark-sp-auto'),
+        skip: pickBtn('.ark-sp-skip'),
+        exit: pickBtn('.ark-sp-exit'),
+      };
+    });
+
     await page.screenshot({ path: path.join(opts.outDir, 'desktop_1440x900.png') });
     report.screenshots.push('desktop_1440x900.png');
     report.viewportProbes.push(await probeViewportDom(page, 'desktop_1440x900'));
+
+    // 零扣费实机验证 LocationBanner 在真实酒馆宿主 CSS 环境下的动效关键帧（320ms 四格风车 / 680ms 罗盘指针 + 宽边波纹）
+    const bannerProbe = await page.evaluate(() => {
+      const rt =
+        window.__ARK_STORY_PLAYER_RUNTIME__ || window.ArkStoryPlayerTavernHelper.getRuntime();
+      const loc = rt?.controller?.renderer?.getLocationBanner?.();
+      if (!loc) return null;
+      void loc.show({ title: '罗德岛本舰 · 舰桥', subtitle: '1101年11月' });
+      loc.seekForTest(320);
+      return true;
+    });
+    if (bannerProbe) {
+      await page.screenshot({ path: path.join(opts.outDir, 'desktop_location_banner_320ms.png') });
+      report.screenshots.push('desktop_location_banner_320ms.png');
+
+      report.locationBannerAudit = await page.evaluate(() => {
+        const rt =
+          window.__ARK_STORY_PLAYER_RUNTIME__ || window.ArkStoryPlayerTavernHelper.getRuntime();
+        const loc = rt?.controller?.renderer?.getLocationBanner?.();
+        loc?.seekForTest(680);
+        const root = document.getElementById('ark-story-player-root');
+        const bannerEl = root?.querySelector('.ark-sp-loc-banner');
+        const midEl = root?.querySelector('.ark-sp-loc-diamond-mid');
+        const rippleEl = root?.querySelector('.ark-sp-loc-ripple');
+        const needleEl = root?.querySelector('.ark-sp-loc-core-needle');
+        const titleEl = root?.querySelector('.ark-sp-loc-title');
+        const subEl = root?.querySelector('.ark-sp-loc-subtitle');
+        const bRect = bannerEl?.getBoundingClientRect();
+        return {
+          visible: Boolean(bannerEl && !bannerEl.hasAttribute('hidden')),
+          rect: bRect
+            ? {
+                x: Math.round(bRect.x),
+                y: Math.round(bRect.y),
+                w: Math.round(bRect.width),
+                h: Math.round(bRect.height),
+              }
+            : null,
+          midBg: midEl ? getComputedStyle(midEl).backgroundImage : '',
+          rippleOpacity: Number(rippleEl?.style.opacity ?? '0'),
+          needleOpacity: Number(needleEl?.style.opacity ?? '0'),
+          titleFontSize: titleEl ? getComputedStyle(titleEl).fontSize : '',
+          titleFontWeight: titleEl ? getComputedStyle(titleEl).fontWeight : '',
+          subtitleFontSize: subEl ? getComputedStyle(subEl).fontSize : '',
+        };
+      });
+      await page.screenshot({ path: path.join(opts.outDir, 'desktop_location_banner_680ms.png') });
+      report.screenshots.push('desktop_location_banner_680ms.png');
+
+      await page.evaluate(() => {
+        const rt =
+          window.__ARK_STORY_PLAYER_RUNTIME__ || window.ArkStoryPlayerTavernHelper.getRuntime();
+        rt?.controller?.renderer?.getLocationBanner?.().clear();
+      });
+    }
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(500);

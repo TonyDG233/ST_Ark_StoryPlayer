@@ -9,8 +9,10 @@ import {
   searchPrtsWiki,
 } from '../../src/adapters/prts-wiki-search';
 import { DEFAULT_ARK_EXTENSION_SETTINGS } from '../../src/adapters/st-host';
+import { isMobilePortraitViewport } from '../../src/app/mount';
 import {
   compileFromAnnotations,
+  DIRECTOR_THREE_ACTOR_SPREAD_X,
   stripMatchingOuterQuotes,
 } from '../../src/core/compile/from-annotations';
 import { pretagFloorMessage } from '../../src/core/director/block-pretagger';
@@ -40,7 +42,9 @@ import {
   createVfsToolExecutionState,
   runVfsTool,
 } from '../../src/core/director/vfs-tools';
+import { stageAt } from '../../src/core/stage/stage-at';
 import { splitOverflowBeatText } from '../../src/core/text/beat-splitter';
+import { computeActorBox, SLOT_POS } from '../../src/ui/stage-layout';
 
 const TEST_PKG: RuntimeCatalogPackage = {
   schemaVersion: 1,
@@ -623,6 +627,109 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     ]);
     expect(res.infos.some((msg) => msg.includes('自动纠正 focus="none"'))).toBe(true);
     expect(res.infos.some((msg) => msg.includes('自动补全焦点'))).toBe(true);
+  });
+
+  it('导演三人同屏自动外扩 ±100px（340/640/940）且退出三人态平滑收回双人 440/840，同步校验移动端竖屏判定', () => {
+    expect(isMobilePortraitViewport(390, 844)).toBe(true);
+    expect(isMobilePortraitViewport(844, 390)).toBe(false);
+    expect(isMobilePortraitViewport(1440, 900)).toBe(false);
+
+    const expanded = expandRuntimeCatalogPackage(TEST_PKG);
+    const jsonl = [
+      // 场景 1：双人先入场（slot 0 + slot 2 → 保持标准 440/840）
+      JSON.stringify({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          actors: [
+            { action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' },
+            { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' },
+          ],
+          focus: '0',
+          speaker: '阿米娅',
+          text: '博士马上就到舰桥。',
+        },
+      }),
+      // 场景 2：第三人进入中槽（slot 1）→ 已有左右槽平滑外移 ±100px，三人中心落 340/640/940
+      JSON.stringify({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          actors: [{ action: 'enter', slot: 1, portraitId: 'char_007_closre_1' }],
+          focus: '1',
+          speaker: '可露希尔',
+          text: '我也来凑个热闹！',
+        },
+      }),
+      // 场景 3：中槽退场恢复双人 → 左右槽平滑收回 x=0（440/840）
+      JSON.stringify({
+        slice: 3,
+        op: 'stage.patch',
+        payload: {
+          actors: [{ action: 'exit', slot: 1 }],
+          focus: '2',
+          speaker: '凯尔希',
+          text: '现在只剩我们两个人了。',
+        },
+      }),
+      // 场景 4：同拍三人直接同入 → enter 直接携带 x=±100
+      JSON.stringify({
+        slice: 4,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          actors: [
+            { action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' },
+            { action: 'enter', slot: 1, portraitId: 'char_007_closre_1' },
+            { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' },
+          ],
+          focus: 'all',
+          text: '三人同时站上舰桥。',
+        },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: {
+        ...expanded.bundle.allowedAssets,
+        portraits: [...expanded.bundle.allowedAssets.portraits, 'char_002_amiya_1'],
+      },
+    });
+
+    const s1End = (res.sliceToOpRange[1]?.end ?? 1) - 1;
+    const s2End = (res.sliceToOpRange[2]?.end ?? 1) - 1;
+    const s3End = (res.sliceToOpRange[3]?.end ?? 1) - 1;
+    const s4End = (res.sliceToOpRange[4]?.end ?? 1) - 1;
+
+    const st1 = stageAt(res.script.ops, s1End);
+    expect(st1.actors[0]?.x ?? 0).toBe(0);
+    expect(st1.actors[2]?.x ?? 0).toBe(0);
+
+    const st2 = stageAt(res.script.ops, s2End);
+    expect(st2.actors[0]?.x).toBe(-DIRECTOR_THREE_ACTOR_SPREAD_X);
+    expect(st2.actors[1]?.x ?? 0).toBe(0);
+    expect(st2.actors[2]?.x).toBe(DIRECTOR_THREE_ACTOR_SPREAD_X);
+
+    // 验证实际 1280×720 渲染几何中心严格为 340 / 640 / 940（相邻间距 300px）
+    const boxGeo = { size: { x: 1000, y: 1000 }, pos: { x: 0, y: 180 } };
+    const b0 = computeActorBox(boxGeo, SLOT_POS[0], { dx: st2.actors[0]?.x ?? 0 });
+    const b1 = computeActorBox(boxGeo, SLOT_POS[1], { dx: st2.actors[1]?.x ?? 0 });
+    const b2 = computeActorBox(boxGeo, SLOT_POS[2], { dx: st2.actors[2]?.x ?? 0 });
+    expect(b0.left + b0.width / 2).toBe(340);
+    expect(b1.left + b1.width / 2).toBe(640);
+    expect(b2.left + b2.width / 2).toBe(940);
+
+    const st3 = stageAt(res.script.ops, s3End);
+    expect(st3.actors[0]?.x).toBe(0);
+    expect(st3.actors[1]).toBeNull();
+    expect(st3.actors[2]?.x).toBe(0);
+
+    const st4 = stageAt(res.script.ops, s4End);
+    expect(st4.actors[0]?.x).toBe(-DIRECTOR_THREE_ACTOR_SPREAD_X);
+    expect(st4.actors[1]?.x ?? 0).toBe(0);
+    expect(st4.actors[2]?.x).toBe(DIRECTOR_THREE_ACTOR_SPREAD_X);
   });
 
   it('full 模式正确透传 4 工具且支持多轮 Agent 调用（绝不被误锁为单轮）', async () => {

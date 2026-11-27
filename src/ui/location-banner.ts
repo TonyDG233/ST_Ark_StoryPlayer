@@ -15,6 +15,7 @@ import { renderRichText } from './rich-text-dom';
 
 export const LOCATION_BANNER_ENTER_MS = 180;
 export const LOCATION_BANNER_OUTER_LAG_MS = 30;
+export const LOCATION_BANNER_RIPPLE_DURATION_MS = 3000;
 export const LOCATION_BANNER_STEADY_END_MS = 3560;
 export const LOCATION_BANNER_EMBLEM_EXIT_MS = 420;
 export const LOCATION_BANNER_TEXT_EXIT_MS = 800;
@@ -28,6 +29,15 @@ export interface LocationBannerFrame {
   readonly midCoreOpacity: number;
   readonly outerOpacity: number;
   readonly outerScale: number;
+  readonly rippleOpacity: number;
+  readonly rippleScale: number;
+  readonly coreDotOpacity: number;
+  readonly coreDotScale: number;
+  readonly coreGridOpacity: number;
+  readonly coreGridRotateDeg: number;
+  readonly coreGridScale: number;
+  readonly coreNeedleOpacity: number;
+  readonly coreNeedleScaleY: number;
   readonly lineOpacity: number;
   readonly lineScaleX: number;
   readonly textOpacity: number;
@@ -97,7 +107,94 @@ function smoothstep(x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** 纯函数时间轴求值器：按毫秒时间戳计算 4 层全部视觉属性，支持单测与精确截帧。 */
+function evaluateRippleAndCore(t: number): {
+  readonly rippleOpacity: number;
+  readonly rippleScale: number;
+  readonly coreDotOpacity: number;
+  readonly coreDotScale: number;
+  readonly coreGridOpacity: number;
+  readonly coreGridRotateDeg: number;
+  readonly coreGridScale: number;
+  readonly coreNeedleOpacity: number;
+  readonly coreNeedleScaleY: number;
+} {
+  // 宽边菱形波纹：0 → 3000ms 单次大幅减速外扩（起亮快、尾段柔和消散）
+  let rippleOpacity = 0;
+  let rippleScale = 0.5;
+  if (t > 0 && t < LOCATION_BANNER_RIPPLE_DURATION_MS) {
+    const rp = t / LOCATION_BANNER_RIPPLE_DURATION_MS;
+    const expandEase = 1 - (1 - rp) ** 3.2;
+    rippleScale = 0.5 + 0.88 * expandEase;
+    if (t <= 220) {
+      rippleOpacity = 0.86 * evalCubicBezierOut(t / 220);
+    } else {
+      const fadeP = (t - 220) / (LOCATION_BANNER_RIPPLE_DURATION_MS - 220);
+      rippleOpacity = 0.86 * (1 - fadeP) ** 1.55;
+    }
+  }
+
+  // 中心三段微动效：0→280ms 中心白点平滑放大 → 210→560ms 2×2 四格风车旋转 → 480ms+ 垂直罗盘指针定型
+  let coreDotOpacity = 0;
+  let coreDotScale = 0.18;
+  if (t > 0 && t < 280) {
+    if (t <= 210) {
+      const p = clamp01(t / 210);
+      coreDotScale = 0.18 + 0.78 * (p * p * (3 - 2 * p));
+      coreDotOpacity = 1;
+    } else {
+      const p = (t - 210) / 70;
+      coreDotScale = 0.96 + 0.12 * p;
+      coreDotOpacity = 1 - smoothstep(p);
+    }
+  }
+
+  let coreGridOpacity = 0;
+  let coreGridRotateDeg = 45;
+  let coreGridScale = 0.86;
+  if (t >= 210 && t < 560) {
+    const gp = (t - 210) / 350;
+    coreGridRotateDeg = 45 + 90 * evalCubicBezierOut(gp);
+    if (t < 280) {
+      const p = (t - 210) / 70;
+      coreGridOpacity = smoothstep(p);
+      coreGridScale = 0.84 + 0.18 * evalCubicBezierOut(p);
+    } else if (t <= 470) {
+      coreGridOpacity = 1;
+      coreGridScale = 1.02 - 0.04 * ((t - 280) / 190);
+    } else {
+      const p = (t - 470) / 90;
+      coreGridOpacity = 1 - smoothstep(p);
+      coreGridScale = 0.98 - 0.16 * p;
+    }
+  }
+
+  let coreNeedleOpacity = 0;
+  let coreNeedleScaleY = 0.55;
+  if (t >= 480) {
+    if (t < 620) {
+      const np = evalCubicBezierOut((t - 480) / 140);
+      coreNeedleOpacity = np;
+      coreNeedleScaleY = 0.55 + 0.45 * np;
+    } else {
+      coreNeedleOpacity = 1;
+      coreNeedleScaleY = 1;
+    }
+  }
+
+  return {
+    rippleOpacity,
+    rippleScale,
+    coreDotOpacity,
+    coreDotScale,
+    coreGridOpacity,
+    coreGridRotateDeg,
+    coreGridScale,
+    coreNeedleOpacity,
+    coreNeedleScaleY,
+  };
+}
+
+/** 纯函数时间轴求值器：按毫秒时间戳计算 4 层 + 宽边波纹 + 中心三段微动效，支持单测与精确截帧。 */
 export function evaluateLocationBannerFrame(
   rawElapsedMs: number,
   totalDurationMs = LOCATION_BANNER_TOTAL_MS,
@@ -114,6 +211,15 @@ export function evaluateLocationBannerFrame(
       midCoreOpacity: 0,
       outerOpacity: 0,
       outerScale: 0.86,
+      rippleOpacity: 0,
+      rippleScale: 0.5,
+      coreDotOpacity: 0,
+      coreDotScale: 0.25,
+      coreGridOpacity: 0,
+      coreGridRotateDeg: 45,
+      coreGridScale: 0.86,
+      coreNeedleOpacity: 0,
+      coreNeedleScaleY: 0.55,
       lineOpacity: 0,
       lineScaleX: 0,
       textOpacity: 0,
@@ -129,6 +235,15 @@ export function evaluateLocationBannerFrame(
       midCoreOpacity: 0,
       outerOpacity: 0,
       outerScale: 0.96,
+      rippleOpacity: 0,
+      rippleScale: 1.38,
+      coreDotOpacity: 0,
+      coreDotScale: 1,
+      coreGridOpacity: 0,
+      coreGridRotateDeg: 135,
+      coreGridScale: 0.82,
+      coreNeedleOpacity: 0,
+      coreNeedleScaleY: 1,
       lineOpacity: 0,
       lineScaleX: 1,
       textOpacity: 0,
@@ -136,9 +251,11 @@ export function evaluateLocationBannerFrame(
     };
   }
 
+  const extra = evaluateRippleAndCore(t);
+
   // 1. 极速入场（0 → 180ms）
   if (t < LOCATION_BANNER_ENTER_MS) {
-    // 中层暗菱 + 核心白菱 + 文字：0→100ms 极速跃升至 0.9，100→180ms 补满至 1.0
+    // 中层灰菱 + 中心徽标 + 文字：0→100ms 极速跃升至 0.9，100→180ms 补满至 1.0
     const rapidOpacity =
       t <= 100
         ? 0.9 * evalCubicBezierOut(t / 100)
@@ -156,6 +273,7 @@ export function evaluateLocationBannerFrame(
       midCoreOpacity: rapidOpacity,
       outerOpacity: outerEase,
       outerScale: 0.86 + 0.14 * outerEase,
+      ...extra,
       lineOpacity: outerEase,
       lineScaleX: outerEase,
       textOpacity: rapidOpacity,
@@ -163,7 +281,7 @@ export function evaluateLocationBannerFrame(
     };
   }
 
-  // 2. 稳定停留（180 → 3560ms）
+  // 2. 稳定停留（180 → 3560ms）：期间波纹持续外扩渐隐，中心完成四格风车→罗盘指针定型
   if (t <= LOCATION_BANNER_STEADY_END_MS) {
     return {
       visible: true,
@@ -172,6 +290,7 @@ export function evaluateLocationBannerFrame(
       midCoreOpacity: 1,
       outerOpacity: 1,
       outerScale: 1,
+      ...extra,
       lineOpacity: 1,
       lineScaleX: 1,
       textOpacity: 1,
@@ -193,6 +312,8 @@ export function evaluateLocationBannerFrame(
     midCoreOpacity: emblemAlpha,
     outerOpacity: emblemAlpha,
     outerScale: 1 - 0.04 * emblemP,
+    ...extra,
+    rippleOpacity: 0,
     lineOpacity: emblemAlpha,
     lineScaleX: 1,
     textOpacity: textAlpha,
@@ -218,6 +339,9 @@ export function createLocationBannerLayer(
   const emblemEl = doc.createElement('div');
   emblemEl.className = 'ark-sp-loc-emblem';
 
+  const rippleEl = doc.createElement('div');
+  rippleEl.className = 'ark-sp-loc-diamond ark-sp-loc-ripple';
+
   const outerEl = doc.createElement('div');
   outerEl.className = 'ark-sp-loc-diamond ark-sp-loc-diamond-outer';
 
@@ -225,9 +349,41 @@ export function createLocationBannerLayer(
   midEl.className = 'ark-sp-loc-diamond ark-sp-loc-diamond-mid';
 
   const coreEl = doc.createElement('div');
-  coreEl.className = 'ark-sp-loc-diamond ark-sp-loc-diamond-core';
+  coreEl.className = 'ark-sp-loc-core';
 
-  emblemEl.append(outerEl, midEl, coreEl);
+  const coreDotEl = doc.createElement('div');
+  coreDotEl.className = 'ark-sp-loc-diamond ark-sp-loc-diamond-core';
+
+  const coreGridEl = doc.createElement('div');
+  coreGridEl.className = 'ark-sp-loc-core-grid';
+  for (let i = 0; i < 4; i += 1) {
+    const cell = doc.createElement('span');
+    cell.className = 'ark-sp-loc-core-cell';
+    coreGridEl.appendChild(cell);
+  }
+
+  const coreNeedleEl = doc.createElement('div');
+  coreNeedleEl.className = 'ark-sp-loc-core-needle';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const needleSvg = doc.createElementNS(SVG_NS, 'svg');
+  needleSvg.setAttribute('viewBox', '0 0 24 36');
+  needleSvg.setAttribute('width', '24');
+  needleSvg.setAttribute('height', '36');
+  needleSvg.setAttribute('aria-hidden', 'true');
+  const leftHalf = doc.createElementNS(SVG_NS, 'polygon');
+  leftHalf.setAttribute('points', '12,2 5.5,18 12,34');
+  leftHalf.setAttribute('fill', '#ffffff');
+  const rightHalf = doc.createElementNS(SVG_NS, 'polygon');
+  rightHalf.setAttribute('points', '12,2 18.5,18 12,34');
+  rightHalf.setAttribute('fill', '#dfe4ea');
+  const centerSlit = doc.createElementNS(SVG_NS, 'polygon');
+  centerSlit.setAttribute('points', '12,5 13.3,18 12,31 10.7,18');
+  centerSlit.setAttribute('fill', 'rgba(84,90,98,0.78)');
+  needleSvg.append(leftHalf, rightHalf, centerSlit);
+  coreNeedleEl.appendChild(needleSvg);
+
+  coreEl.append(coreDotEl, coreGridEl, coreNeedleEl);
+  emblemEl.append(rippleEl, outerEl, midEl, coreEl);
 
   const contentEl = doc.createElement('div');
   contentEl.className = 'ark-sp-loc-content';
@@ -287,10 +443,17 @@ export function createLocationBannerLayer(
   function applyFrame(frame: LocationBannerFrame): void {
     element.hidden = !frame.visible;
     glowEl.style.opacity = frame.glowOpacity.toFixed(4);
+    rippleEl.style.opacity = frame.rippleOpacity.toFixed(4);
+    rippleEl.style.transform = `translate(-50%, -50%) rotate(45deg) scale(${frame.rippleScale.toFixed(4)})`;
     outerEl.style.opacity = frame.outerOpacity.toFixed(4);
     outerEl.style.transform = `translate(-50%, -50%) rotate(45deg) scale(${frame.outerScale.toFixed(4)})`;
     midEl.style.opacity = frame.midCoreOpacity.toFixed(4);
-    coreEl.style.opacity = frame.midCoreOpacity.toFixed(4);
+    coreDotEl.style.opacity = (frame.coreDotOpacity * frame.midCoreOpacity).toFixed(4);
+    coreDotEl.style.transform = `translate(-50%, -50%) rotate(45deg) scale(${frame.coreDotScale.toFixed(4)})`;
+    coreGridEl.style.opacity = (frame.coreGridOpacity * frame.midCoreOpacity).toFixed(4);
+    coreGridEl.style.transform = `translate(-50%, -50%) rotate(${frame.coreGridRotateDeg.toFixed(2)}deg) scale(${frame.coreGridScale.toFixed(4)})`;
+    coreNeedleEl.style.opacity = (frame.coreNeedleOpacity * frame.midCoreOpacity).toFixed(4);
+    coreNeedleEl.style.transform = `translate(-50%, -50%) scaleY(${frame.coreNeedleScaleY.toFixed(4)})`;
     lineEl.style.opacity = frame.lineOpacity.toFixed(4);
     lineEl.style.transform = `scaleX(${frame.lineScaleX.toFixed(4)})`;
     titleEl.style.opacity = frame.textOpacity.toFixed(4);
@@ -398,8 +561,8 @@ export function createLocationBannerLayer(
       elapsedMs = 0;
 
       if (reduced) {
-        // 减弱动效模式：无位移无渐变闪烁，短暂停留后立即干净回收且不阻塞。
-        applyFrame(evaluateLocationBannerFrame(LOCATION_BANNER_ENTER_MS, currentDurationMs));
+        // 减弱动效模式：无位移无波纹无风车闪烁，直接定格稳态罗盘指针，短暂停留后干净回收且不阻塞。
+        applyFrame(evaluateLocationBannerFrame(3100, currentDurationMs));
         timerId = clock.setTimeout(() => {
           timerId = null;
           clear();
