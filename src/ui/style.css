@@ -2176,6 +2176,13 @@
   min-height: 16px;
 }
 
+.ark-sp-set-note {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #9aa3b2;
+  margin-top: 2px;
+}
+
 /* 运行诊断 Tab */
 .ark-sp-diag-actions {
   display: flex;

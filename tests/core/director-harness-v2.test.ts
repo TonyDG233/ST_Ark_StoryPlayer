@@ -572,7 +572,9 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       expect(sys).not.toContain('错配 comedy');
       expect(sys).toContain('反差配乐');
       expect(sys).toContain('location');
+      expect(sys).toContain('跨段后置归属错位');
     }
+    expect(fullPrompt.system).toContain('优先单轮直出');
   });
 
   it('在场发言人防变黑双保险：立绘仍在场时自动纠正 focus="none" 与漏设焦点，离场画外音保留 none', () => {

@@ -127,7 +127,7 @@ export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
   apiBase: 'https://api.deepseek.com/v1',
   model: 'deepseek-chat',
   apiKey: '',
-  indexMode: 'full',
+  indexMode: 'tiered',
   maxToolTurns: 3,
   maxAgentTurns: DEFAULT_MAX_AGENT_TURNS,
   maxContextTokens: DEFAULT_MAX_CONTEXT_TOKENS,
@@ -277,11 +277,15 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
       ? obj.model.trim()
       : DEFAULT_ARK_EXTENSION_SETTINGS.model;
   const apiKey = typeof obj.apiKey === 'string' ? deobfuscateApiKey(obj.apiKey) : '';
-  const indexMode: CompactIndexMode = obj.indexMode === 'tiered' ? 'tiered' : 'full';
+  const indexMode: CompactIndexMode = obj.indexMode === 'full' ? 'full' : 'tiered';
   const rawTurns = typeof obj.maxToolTurns === 'number' ? Math.trunc(obj.maxToolTurns) : 3;
   const maxToolTurns: 1 | 2 | 3 = rawTurns <= 1 ? 1 : rawTurns === 2 ? 2 : 3;
   const maxAgentTurns = clampMaxAgentTurns(
-    typeof obj.maxAgentTurns === 'number' ? obj.maxAgentTurns : undefined,
+    typeof obj.maxAgentTurns === 'number'
+      ? obj.maxAgentTurns
+      : indexMode === 'full'
+        ? 1
+        : undefined,
   );
   const maxContextTokens = clampMaxContextTokens(
     typeof obj.maxContextTokens === 'number' ? obj.maxContextTokens : undefined,

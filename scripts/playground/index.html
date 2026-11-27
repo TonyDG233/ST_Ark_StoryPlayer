@@ -237,9 +237,12 @@
           <div class="host-field-grid">
             <label for="director-mode">索引模式</label>
             <select id="director-mode" class="host-select">
-              <option value="full" selected>full · 全量前缀缓存直出 + VFS/PRTS 按需检索（默认）</option>
-              <option value="tiered">tiered · 分级精简字典 + 全套检索工具</option>
+              <option value="tiered" selected>tiered · 分级精简字典 + 全套检索工具（默认）</option>
+              <option value="full">full · 全量静态字典直出（默认 1 轮，适合按次计额反代）</option>
             </select>
+            <div style="grid-column: 1 / -1; font-size: 11px; color: #9aa3b2; line-height: 1.4;">
+              按 Token 计费 API（如 DeepSeek 官方）优先选 tiered；按次数计额的反代优先选 full（切换时默认联动 1 轮直出 / tiered 恢复 15 轮）。
+            </div>
 
             <label for="director-api-base">API Base</label>
             <input

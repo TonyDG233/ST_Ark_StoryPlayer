@@ -91,17 +91,27 @@ async function readOptionalBuffer(filePath) {
  * 剔除 chapters/observedSpeakers/本地路径等离线审计字段，仅保留导演索引、立绘几何与 PRTS 在线规则。
  */
 async function buildRuntimeCatalogPackage(version) {
-  const [charDoc, bgDoc, bgSemDoc, bgmDoc, sfxDoc, layoutDoc, statesOverride, namesOverride] =
-    await Promise.all([
-      readOptionalJson(path.join(generatedDir, 'character_catalog.json')),
-      readOptionalJson(path.join(generatedDir, 'background_catalog.json')),
-      readOptionalJson(path.join(generatedDir, 'background_semantics.json')),
-      readOptionalJson(path.join(generatedDir, 'bgm_catalog.json')),
-      readOptionalJson(path.join(generatedDir, 'sfx_catalog.json')),
-      readOptionalJson(path.join(generatedDir, 'portrait_layouts.json')),
-      readOptionalJson(path.join(overridesDir, 'character_states.json')),
-      readOptionalJson(path.join(overridesDir, 'character_names.json')),
-    ]);
+  const [
+    charDoc,
+    bgDoc,
+    bgSemDoc,
+    bgmDoc,
+    sfxDoc,
+    layoutDoc,
+    entitiesOverride,
+    statesOverride,
+    namesOverride,
+  ] = await Promise.all([
+    readOptionalJson(path.join(generatedDir, 'character_catalog.json')),
+    readOptionalJson(path.join(generatedDir, 'background_catalog.json')),
+    readOptionalJson(path.join(generatedDir, 'background_semantics.json')),
+    readOptionalJson(path.join(generatedDir, 'bgm_catalog.json')),
+    readOptionalJson(path.join(generatedDir, 'sfx_catalog.json')),
+    readOptionalJson(path.join(generatedDir, 'portrait_layouts.json')),
+    readOptionalJson(path.join(overridesDir, 'character_entities.json')),
+    readOptionalJson(path.join(overridesDir, 'character_states.json')),
+    readOptionalJson(path.join(overridesDir, 'character_names.json')),
+  ]);
 
   // 旁路只读合流：按 packId 聚合 character_states.json 中的 groups[].shortLabel + 精简 sceneUsage
   const groupLabelsByPack = new Map();
@@ -133,6 +143,23 @@ async function buildRuntimeCatalogPackage(version) {
   }
   const statePacks =
     statesOverride?.packs && typeof statesOverride.packs === 'object' ? statesOverride.packs : {};
+  const entityPackOverrides =
+    entitiesOverride?.packOverrides && typeof entitiesOverride.packOverrides === 'object'
+      ? entitiesOverride.packOverrides
+      : {};
+  const entityMergeMap = new Map();
+  if (Array.isArray(entitiesOverride?.merges)) {
+    for (const item of entitiesOverride.merges) {
+      if (
+        typeof item?.fromEntityId === 'string' &&
+        item.fromEntityId.trim().length > 0 &&
+        typeof item?.entityId === 'string' &&
+        item.entityId.trim().length > 0
+      ) {
+        entityMergeMap.set(item.fromEntityId.trim(), item.entityId.trim());
+      }
+    }
+  }
   const verifiedNames =
     namesOverride?.names && typeof namesOverride.names === 'object' ? namesOverride.names : {};
 
@@ -143,6 +170,7 @@ async function buildRuntimeCatalogPackage(version) {
     )) {
       const nameOv = verifiedNames[id];
       const stateOv = statePacks[id];
+      const entityPackOv = entityPackOverrides[id];
       if (entry?.nonCharacter || nameOv?.nonCharacter === true) {
         continue;
       }
@@ -152,7 +180,7 @@ async function buildRuntimeCatalogPackage(version) {
       if ((entry?.nameStatus !== 'mapped' && !hasOverrideName) || isGeneric) {
         continue;
       }
-      const entityId =
+      const rawEntityId =
         (typeof stateOv?.entityId === 'string' && stateOv.entityId.trim().length > 0
           ? stateOv.entityId.trim()
           : undefined) ??
@@ -160,6 +188,7 @@ async function buildRuntimeCatalogPackage(version) {
         entry.baseCharId ??
         entry.charId ??
         id;
+      const entityId = entityMergeMap.get(rawEntityId) ?? rawEntityId;
       const name =
         (hasOverrideName ? nameOv.name.trim() : undefined) ??
         entry.canonicalName ??
@@ -176,12 +205,23 @@ async function buildRuntimeCatalogPackage(version) {
         (typeof stateOv?.packRole === 'string' && stateOv.packRole.trim().length > 0
           ? stateOv.packRole.trim()
           : undefined) ??
+        (typeof entityPackOv?.packRole === 'string' && entityPackOv.packRole.trim().length > 0
+          ? entityPackOv.packRole.trim()
+          : undefined) ??
         entry.packRole ??
         'story_default';
-      const stateLabel =
-        (typeof stateOv?.stateLabel === 'string' && stateOv.stateLabel.trim().length > 0
+      const rawStateOvLabel =
+        typeof stateOv?.stateLabel === 'string' && stateOv.stateLabel.trim().length > 0
           ? stateOv.stateLabel.trim()
-          : undefined) ??
+          : undefined;
+      const entityPackStateLabel =
+        typeof entityPackOv?.stateLabel === 'string' && entityPackOv.stateLabel.trim().length > 0
+          ? entityPackOv.stateLabel.trim()
+          : undefined;
+      const stateLabel =
+        (rawStateOvLabel !== undefined && rawStateOvLabel !== name ? rawStateOvLabel : undefined) ??
+        entityPackStateLabel ??
+        rawStateOvLabel ??
         (typeof entry.stateLabel === 'string' && entry.stateLabel.trim().length > 0
           ? entry.stateLabel.trim()
           : undefined);

@@ -1236,12 +1236,21 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     const modeRow = makeChoiceRow<'tiered' | 'full'>(
       '索引模式',
       [
-        { value: 'full', label: '全量缓存 (full·默认)' },
-        { value: 'tiered', label: '分级+工具 (tiered)' },
+        { value: 'tiered', label: '分级+工具 (tiered·默认)' },
+        { value: 'full', label: '全量直出 (full)' },
       ],
-      () => currentExtSettings?.indexMode ?? 'full',
-      (indexMode) => emitExtSettings({ indexMode }),
+      () => currentExtSettings?.indexMode ?? 'tiered',
+      (indexMode) =>
+        emitExtSettings({
+          indexMode,
+          maxAgentTurns: indexMode === 'full' ? 1 : 15,
+        }),
     );
+    const modeNote = doc.createElement('div');
+    modeNote.className = 'ark-sp-set-hint ark-sp-set-note';
+    modeNote.textContent =
+      'DeepSeek 官方等按 Token 计费 API 优先选「分级 (tiered)」，上下文更轻且注意力更稳；按调用次数计额的反代优先选「全量 (full)」，切换时默认调为 1 轮直出（切回分级自动恢复 15 轮，均可手动修改）。';
+    modeRow.row.appendChild(modeNote);
     const prtsWikiRow = makeChoiceRow<'on' | 'off'>(
       'PRTS Wiki 未标素材检索',
       [

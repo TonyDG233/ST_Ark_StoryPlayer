@@ -206,7 +206,7 @@ let extSettings =
         apiBase: 'https://api.deepseek.com/v1',
         model: 'deepseek-chat',
         apiKey: '',
-        indexMode: 'full',
+        indexMode: 'tiered',
         maxToolTurns: 3,
         maxAgentTurns: 15,
         maxContextTokens: 400000,
@@ -990,7 +990,19 @@ panelToggleBtn.addEventListener('click', () => {
   frame.fit();
 });
 
-directorModeEl?.addEventListener('change', () => updateDirectorIndexBadge());
+directorModeEl?.addEventListener('change', () => {
+  const nextMode = directorModeEl.value === 'full' ? 'full' : 'tiered';
+  extSettings = {
+    ...extSettings,
+    indexMode: nextMode,
+    maxAgentTurns: nextMode === 'full' ? 1 : 15,
+  };
+  if (typeof player.writeStExtensionSettings === 'function') {
+    extSettings = player.writeStExtensionSettings(extSettings, window);
+  }
+  controller?.setExtensionSettings(extSettings);
+  updateDirectorIndexBadge();
+});
 
 localChatFileEl?.addEventListener('change', () => {
   void selectLocalChatFile(localChatFileEl.value);
