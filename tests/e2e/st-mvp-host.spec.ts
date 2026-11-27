@@ -33,7 +33,8 @@ async function startMockDirectorApi(): Promise<{
       const idx = calls.length;
       calls.push(parsed);
       const userContent = parsed.messages[1]?.content ?? '';
-      const isKalts = userContent.includes('前线的监测数据已经传回来了');
+      const currentFloorProse = userContent.split('[当前楼层正文]')[1] ?? userContent;
+      const isKalts = currentFloorProse.includes('前线的监测数据已经传回来了');
       const jsonl = isKalts
         ? JSON.stringify({
             slice: 1,

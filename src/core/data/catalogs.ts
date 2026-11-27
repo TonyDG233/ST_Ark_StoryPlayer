@@ -262,6 +262,8 @@ export const CharacterCatalogEntrySchema = z
     packRole: CharacterPackRoleSchema,
     stateLabel: NonEmptyStringSchema.nullable(),
     visualDiff: z.string().nullable().optional(),
+    visualDuplicateOf: NonEmptyStringSchema.optional(),
+    groupLabels: z.array(NonEmptyStringSchema).optional(),
   })
   .strict();
 

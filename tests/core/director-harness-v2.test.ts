@@ -1,0 +1,284 @@
+import { describe, expect, it } from 'vitest';
+import { compileFromAnnotations } from '../../src/core/compile/from-annotations';
+import { pretagFloorMessage } from '../../src/core/director/block-pretagger';
+import { buildDirectorCatalogBundle } from '../../src/core/director/catalog-adapter';
+import {
+  buildCompactDirectorIndex,
+  buildDirectorFloorPrompt,
+  DIRECTOR_OPENAI_TOOLS,
+} from '../../src/core/director/compact-index';
+import {
+  COMPACT_EFFECTOR_PLAYBOOK,
+  FULL_EFFECTOR_PLAYBOOK_MD,
+} from '../../src/core/director/effector-playbook';
+import {
+  expandRuntimeCatalogPackage,
+  type RuntimeCatalogPackage,
+} from '../../src/core/director/runtime-catalog';
+import { searchBackgrounds } from '../../src/core/director/tools';
+import {
+  buildDirectorVfs,
+  createVfsToolExecutionState,
+  runVfsTool,
+} from '../../src/core/director/vfs-tools';
+import { splitOverflowBeatText } from '../../src/core/text/beat-splitter';
+
+const TEST_PKG: RuntimeCatalogPackage = {
+  schemaVersion: 1,
+  version: '0.1.0-test',
+  layoutScaleK: 0.72,
+  onlineRules: {
+    portraitTemplate: 'https://cdn.test/{pack}/{name}.png',
+    backgroundTemplate: 'https://cdn.test/bg/{id}.png',
+    bgmTemplate: 'https://cdn.test/bgm/{resource}.mp3',
+    sfxTemplate: 'https://cdn.test/sfx/{resource}.mp3',
+  },
+  characters: [
+    {
+      id: 'char_007_closre_1',
+      entityId: 'char_4228_closur',
+      name: '可露希尔',
+      role: 'story_default',
+      state: '常规',
+      groups: ['白大褂装', '工程背心'],
+      freq: 300,
+    },
+    {
+      id: 'avg_007_closre_1',
+      entityId: 'char_4228_closur',
+      name: '可露希尔',
+      role: 'early_npc',
+      state: '常规',
+      dupOf: 'char_007_closre_1',
+      freq: 50,
+    },
+    {
+      id: 'avg_003_kalts_1',
+      entityId: 'char_003_kalts',
+      name: '凯尔希',
+      role: 'story_default',
+      state: '常规',
+      freq: 420,
+    },
+  ],
+  portraits: {
+    char_007_closre_1: {
+      b: '1$1',
+      ob: 'char_007_closre_1',
+      g: 'bbox-k',
+      sp: [{ n: '1$1', wb: true }],
+    },
+    avg_007_closre_1: {
+      b: '1$1',
+      ob: 'avg_007_closre_1',
+      g: 'bbox-k',
+      sp: [{ n: '1$1', wb: true }],
+    },
+    avg_003_kalts_1: { b: '1$1', ob: 'avg_003_kalts_1', g: 'bbox-k', sp: [{ n: '1$1', wb: true }] },
+  },
+  backgrounds: [
+    { id: 'bg_rhodesroom', grp: 'avg_bkg_rhodes', freq: 200 },
+    { id: 'bg_vic_street_n', grp: 'avg_bkg_vic', freq: 120 },
+  ],
+  bgms: [{ k: 'm_dia_rhodes', dn: '罗德岛日常', freq: 100 }],
+};
+
+describe('Batch 2：长文防滚动条确定性裁切器（beat-splitter）与编译联动', () => {
+  it('短句原样返回；超长叙述按句读安全拆分且完整闭合/重开富文本标签不撕裂', () => {
+    expect(splitOverflowBeatText('简短对白。', 100)).toEqual(['简短对白。']);
+
+    const longRich =
+      '<color=#ffcf28>深夜的罗德岛舰桥只剩下战术终端的冷光，窗外细雨顺着装甲舷窗静静滑落，远方乌云低垂。' +
+      '凯尔希站在全息沙盘前，目光停留在维多利亚边境那道不断闪烁的红色警戒线上，神情沉静而严峻。' +
+      '“监测站的回传数据已经复核完毕，异常源石读数比昨夜抬升了三成，我们必须马上做出决断。”</color>';
+    const chunks = splitOverflowBeatText(longRich, 70);
+    expect(chunks.length).toBeGreaterThanOrEqual(2);
+    for (const chunk of chunks) {
+      const visible = chunk.replace(/<[^>]+>/gu, '');
+      expect(visible.length).toBeLessThanOrEqual(70);
+      expect(chunk.startsWith('<color=#ffcf28>')).toBe(true);
+      expect(chunk.endsWith('</color>')).toBe(true);
+    }
+    const rejoined = chunks.map((c) => c.replace(/<[^>]+>/gu, '')).join('');
+    expect(rejoined).toBe(longRich.replace(/<[^>]+>/gu, ''));
+  });
+
+  it('compileFromAnnotations 自动拆分超长 text 并保留 speaker、支持 decision/bgeffect 与 director.scratchpad', () => {
+    const longSpeech = `${'罗德岛舰桥的战术监测阵列正在全功率运转，请立刻复核外围航道信号。'.repeat(4)}`;
+    const jsonl = [
+      JSON.stringify({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          bgeffect: { name: 'rain' },
+          effect: { name: 'glitch', durationMs: 200 },
+          curtain: { alpha: 0.35 },
+          speaker: '凯尔希',
+          text: longSpeech,
+        },
+      }),
+      JSON.stringify({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          decision: { options: ['立刻出发', '暂缓观察'] },
+        },
+      }),
+      JSON.stringify({
+        slice: 3,
+        op: 'director.scratchpad',
+        payload: { note: '【场景时间】罗德岛舰桥雨夜 【在场】凯尔希' },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: {
+        backgrounds: ['bg_rhodesroom'],
+        portraits: ['avg_003_kalts_1'],
+        bgms: ['m_dia_rhodes'],
+      },
+      maxBeatChars: 80,
+    });
+
+    const sayOps = res.script.ops.filter((op) => op.op === 'text.say');
+    expect(sayOps.length).toBeGreaterThanOrEqual(2);
+    for (const op of sayOps) {
+      if (op.op === 'text.say') {
+        expect(op.speaker).toBe('凯尔希');
+        expect(op.text.length).toBeLessThanOrEqual(80);
+      }
+    }
+    expect(res.script.ops.some((op) => op.op === 'stage.bgEffect' && op.name === 'avg_rain')).toBe(
+      true,
+    );
+    expect(res.script.ops.some((op) => op.op === 'flow.decision' && op.options.length === 2)).toBe(
+      true,
+    );
+    expect(res.scratchpadNote).toContain('罗德岛舰桥雨夜');
+  });
+});
+
+describe('Batch 2：两段式非破坏区块预标（不强制 <content>）与选项/MVU 线索提取', () => {
+  it('不限定 <content>：裸文本、自定义标签、思考链、状态栏与玩家选项均准确分类而不误杀正文', () => {
+    const raw = [
+      '<think>内部思考链，不应朗读。</think>',
+      '<style>.card{color:red}</style>',
+      '<my_custom_story>窗外下着细雨。阿米娅看向屏幕：“博士，信号恢复了。”</my_custom_story>',
+      '<StatusPlaceHolderImpl/>',
+      '<current_event>地点：罗德岛指挥舱\n时间：深夜</current_event>',
+      '<options>\n1. 立刻查看频谱\n2. 先通知凯尔希\n</options>',
+    ].join('\n\n');
+
+    const res = pretagFloorMessage(raw, {
+      display_data: { present: ['阿米娅', '博士'] },
+    });
+    expect(res.formattedForDirector).not.toContain('.card{color:red}');
+    expect(res.blocks.some((b) => b.hint === 'probable_cot')).toBe(true);
+    expect(
+      res.blocks.some((b) => b.hint === 'probable_prose' && b.text.includes('信号恢复了')),
+    ).toBe(true);
+    expect(res.blocks.some((b) => b.hint === 'probable_status')).toBe(true);
+    expect(res.blocks.some((b) => b.hint === 'probable_choices')).toBe(true);
+    expect(res.detectedChoices).toEqual(['立刻查看频谱', '先通知凯尔希']);
+    expect(res.statusClues.join(' ')).toContain('罗德岛指挥舱');
+    expect(res.statusClues.join(' ')).toContain('阿米娅');
+  });
+});
+
+describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出 / VFS 工具与硬防爆上限', () => {
+  it('visualDuplicateOf 从导演字典与搜索中剔除，但 resolvePortraitRef 兼容映射至规范包；背景搜索返回中文 label', () => {
+    const expanded = expandRuntimeCatalogPackage(TEST_PKG, {
+      backgroundSemantics: {
+        bg_rhodesroom: {
+          label: '罗德岛指挥舱·战术终端',
+          region: '罗德岛',
+          indoor: true,
+          keywords: ['指挥舱', '终端'],
+        },
+        bg_vic_street_n: {
+          label: '维多利亚雾雨夜街',
+          region: '维多利亚',
+          indoor: false,
+          timeOfDay: 'night',
+          keywords: ['街道', '雨夜'],
+        },
+      },
+    });
+    const bundle = expanded.bundle;
+    expect(bundle.stats.dedupedDuplicatePacks).toBe(1);
+    expect(bundle.stats.semanticTaggedBackgrounds).toBe(2);
+
+    // 兼容旧剧本：重复 packId 仍解析到规范包
+    expect(bundle.resolvePortraitRef('avg_007_closre_1')).toBe('char_007_closre_1');
+
+    // 紧凑字典剔除重复包并融合 groups[].shortLabel，同时包含效果器手册
+    const index = buildCompactDirectorIndex(bundle, 'full');
+    expect(index.charactersSection).toContain('char_007_closre_1[常规·白大褂装/工程背心]');
+    expect(index.charactersSection).not.toContain('avg_007_closre_1');
+
+    const prompt = buildDirectorFloorPrompt({
+      compactIndex: index,
+      prose: '测试正文',
+      directorScratchpad: '【场景时间】罗德岛指挥舱',
+    });
+    expect(prompt.system).toContain(COMPACT_EFFECTOR_PLAYBOOK);
+    expect(prompt.system).toContain('40–90 字');
+    expect(prompt.user).toContain('[导演记事板] 【场景时间】罗德岛指挥舱');
+
+    // search_backgrounds 直接带回中文 label
+    const bgHits = searchBackgrounds({ region: '维多利亚' }, bundle.index);
+    expect(bgHits[0]?.id).toBe('bg_vic_street_n');
+    expect(bgHits[0]?.label).toBe('维多利亚雾雨夜街');
+
+    // VFS 工具检索 + 聊天楼层硬限 1 次
+    const vfs = buildDirectorVfs({
+      bundle,
+      currentMesId: 5,
+      recentFloors: [
+        { mesId: 3, isUser: true, speaker: '博士', text: '我们刚才在哪？' },
+        { mesId: 4, isUser: false, speaker: '凯尔希', text: '罗德岛三号医疗舱。' },
+      ],
+    });
+    const state = createVfsToolExecutionState();
+
+    const lsRoot = runVfsTool('vfs_ls', { path: '/' }, vfs, state);
+    expect(lsRoot.ok).toBe(true);
+
+    const grepBg = runVfsTool(
+      'vfs_grep',
+      { path: '/catalog/backgrounds.tsv', pattern: '维多利亚 雾雨' },
+      vfs,
+      state,
+    );
+    expect(grepBg.ok).toBe(true);
+    if (grepBg.ok) {
+      expect(JSON.stringify(grepBg.result)).toContain('bg_vic_street_n');
+    }
+
+    const readDocs = runVfsTool(
+      'vfs_read',
+      { path: '/docs/effectors.md', lineCount: 10 },
+      vfs,
+      state,
+    );
+    expect(readDocs.ok).toBe(true);
+    expect(FULL_EFFECTOR_PLAYBOOK_MD).toContain('/docs/effectors.md');
+
+    const readFloor1 = runVfsTool('vfs_read', { path: '/chat/floor_4.txt' }, vfs, state);
+    expect(readFloor1.ok).toBe(true);
+    // 第二次读聊天楼层必须被硬限拦截！
+    const readFloor2 = runVfsTool('vfs_read', { path: '/chat/floor_3.txt' }, vfs, state);
+    expect(readFloor2.ok).toBe(false);
+
+    // 确认统一工具清单包含 VFS 三件套
+    const toolNames = DIRECTOR_OPENAI_TOOLS.map((t) => t.function.name);
+    expect(toolNames).toContain('vfs_ls');
+    expect(toolNames).toContain('vfs_read');
+    expect(toolNames).toContain('vfs_grep');
+
+    // 确认空 bundle 仍可安全构图
+    expect(buildDirectorCatalogBundle).toBeTypeOf('function');
+  });
+});

@@ -15,8 +15,14 @@ export interface StoryStageState {
   readonly assets: Readonly<Record<string, string>>;
 }
 
-/** Phase 1 占位白名单。后续阶段可扩展，但必须保持确定性校验。 */
-export const SLICE_OPS = ['stage.set', 'stage.patch', 'stage.clear', 'meta.set'] as const;
+/** 标注操作白名单（包含舞台控制与 Batch 2 导演记事板控制帧）。 */
+export const SLICE_OPS = [
+  'stage.set',
+  'stage.patch',
+  'stage.clear',
+  'meta.set',
+  'director.scratchpad',
+] as const;
 
 /** 标注操作白名单（由 SLICE_OPS 派生，便于运行时校验）。 */
 export type SliceOp = (typeof SLICE_OPS)[number];

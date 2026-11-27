@@ -54,6 +54,8 @@ export interface FloorMessageSnapshot {
   readonly speakerName: string;
   readonly text: string;
   readonly contentHash: string;
+  /** 只读 MVU / 酒馆当前 Swipe 变量快照（供非破坏场景线索提取，绝不回写）。 */
+  readonly variables?: unknown;
 }
 
 export type LatestFloorButtonVisualState = 'idle' | 'cached' | 'directing';
@@ -356,6 +358,7 @@ function buildSnapshotFromChatItem(
   if (text.length === 0) {
     return null;
   }
+  const variables = Array.isArray(rawItem.variables) ? rawItem.variables[swipeId] : undefined;
   return {
     chatIdentity,
     mesId,
@@ -365,6 +368,7 @@ function buildSnapshotFromChatItem(
     speakerName: typeof rawItem.name === 'string' ? rawItem.name : '',
     text,
     contentHash: hashFloorText(text),
+    ...(variables === undefined ? {} : { variables }),
   };
 }
 

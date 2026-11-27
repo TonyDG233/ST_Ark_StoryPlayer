@@ -23,6 +23,7 @@ export interface CharacterHit {
 
 export interface BackgroundHit {
   id: string;
+  label?: string;
   region?: string;
   indoor?: boolean;
   timeOfDay?: BackgroundEntry['timeOfDay'];
@@ -155,6 +156,9 @@ export function searchCharacters(args: { query: string }, index: DirectorIndex):
 
 function toBackgroundHit(entry: BackgroundEntry, score: number): BackgroundHit {
   const hit: BackgroundHit = { id: entry.id, score };
+  if (entry.label !== undefined) {
+    hit.label = entry.label;
+  }
   if (entry.region !== undefined) {
     hit.region = entry.region;
   }

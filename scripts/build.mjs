@@ -20,6 +20,7 @@ import * as esbuild from 'esbuild';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(rootDir, 'dist');
 const generatedDir = path.join(rootDir, 'data', 'generated');
+const overridesDir = path.join(rootDir, 'data', 'overrides');
 const entryFile = path.join(rootDir, 'src', 'index.ts');
 const tavernHelperEntryFile = path.join(rootDir, 'src', 'tavernhelper-entry.ts');
 const styleFile = path.join(rootDir, 'src', 'ui', 'style.css');
@@ -90,26 +91,92 @@ async function readOptionalBuffer(filePath) {
  * 剔除 chapters/observedSpeakers/本地路径等离线审计字段，仅保留导演索引、立绘几何与 PRTS 在线规则。
  */
 async function buildRuntimeCatalogPackage(version) {
-  const [charDoc, bgDoc, bgmDoc, layoutDoc] = await Promise.all([
+  const [charDoc, bgDoc, bgmDoc, layoutDoc, statesOverride, namesOverride] = await Promise.all([
     readOptionalJson(path.join(generatedDir, 'character_catalog.json')),
     readOptionalJson(path.join(generatedDir, 'background_catalog.json')),
     readOptionalJson(path.join(generatedDir, 'bgm_catalog.json')),
     readOptionalJson(path.join(generatedDir, 'portrait_layouts.json')),
+    readOptionalJson(path.join(overridesDir, 'character_states.json')),
+    readOptionalJson(path.join(overridesDir, 'character_names.json')),
   ]);
+
+  // 旁路只读合流：按 packId 聚合 character_states.json 中的 groups[].shortLabel
+  const groupLabelsByPack = new Map();
+  if (statesOverride?.groups && typeof statesOverride.groups === 'object') {
+    for (const [groupKey, groupVal] of Object.entries(statesOverride.groups).sort(([a], [b]) =>
+      a < b ? -1 : a > b ? 1 : 0,
+    )) {
+      const pipe = groupKey.indexOf('|');
+      const packId = pipe > 0 ? groupKey.slice(0, pipe) : groupKey;
+      const shortLabel = typeof groupVal?.shortLabel === 'string' ? groupVal.shortLabel.trim() : '';
+      if (shortLabel.length === 0) continue;
+      const list = groupLabelsByPack.get(packId) ?? [];
+      if (!list.includes(shortLabel)) {
+        list.push(shortLabel);
+        groupLabelsByPack.set(packId, list);
+      }
+    }
+  }
+  const statePacks =
+    statesOverride?.packs && typeof statesOverride.packs === 'object' ? statesOverride.packs : {};
+  const verifiedNames =
+    namesOverride?.names && typeof namesOverride.names === 'object' ? namesOverride.names : {};
 
   const characters = [];
   if (charDoc?.characters && typeof charDoc.characters === 'object') {
     for (const [id, entry] of Object.entries(charDoc.characters).sort(([a], [b]) =>
       a < b ? -1 : a > b ? 1 : 0,
     )) {
-      if (entry?.nameStatus !== 'mapped' || entry.isGenericNpc || entry.nonCharacter) {
+      const nameOv = verifiedNames[id];
+      const stateOv = statePacks[id];
+      if (entry?.nonCharacter || nameOv?.nonCharacter === true) {
         continue;
       }
-      const entityId = entry.entityId ?? entry.baseCharId ?? entry.charId ?? id;
-      const name = entry.canonicalName ?? entry.name ?? id;
+      const isGeneric = entry?.isGenericNpc || nameOv?.generic === true;
+      const hasOverrideName =
+        typeof nameOv?.name === 'string' && nameOv.name.trim().length > 0 && !isGeneric;
+      if ((entry?.nameStatus !== 'mapped' && !hasOverrideName) || isGeneric) {
+        continue;
+      }
+      const entityId =
+        (typeof stateOv?.entityId === 'string' && stateOv.entityId.trim().length > 0
+          ? stateOv.entityId.trim()
+          : undefined) ??
+        entry.entityId ??
+        entry.baseCharId ??
+        entry.charId ??
+        id;
+      const name =
+        (hasOverrideName ? nameOv.name.trim() : undefined) ??
+        entry.canonicalName ??
+        entry.name ??
+        id;
       const aliases = [
-        ...new Set([...(entry.aliases ?? []), ...(entry.extraAliases ?? [])]),
+        ...new Set([
+          ...(entry.aliases ?? []),
+          ...(entry.extraAliases ?? []),
+          ...(Array.isArray(nameOv?.extraAliases) ? nameOv.extraAliases : []),
+        ]),
       ].filter((a) => typeof a === 'string' && a.trim().length > 0 && a !== name);
+      const role =
+        (typeof stateOv?.packRole === 'string' && stateOv.packRole.trim().length > 0
+          ? stateOv.packRole.trim()
+          : undefined) ??
+        entry.packRole ??
+        'story_default';
+      const stateLabel =
+        (typeof stateOv?.stateLabel === 'string' && stateOv.stateLabel.trim().length > 0
+          ? stateOv.stateLabel.trim()
+          : undefined) ??
+        (typeof entry.stateLabel === 'string' && entry.stateLabel.trim().length > 0
+          ? entry.stateLabel.trim()
+          : undefined);
+      const dupOf =
+        typeof stateOv?.visualDuplicateOf === 'string' &&
+        stateOv.visualDuplicateOf.trim().length > 0
+          ? stateOv.visualDuplicateOf.trim()
+          : undefined;
+      const groups = groupLabelsByPack.get(id);
       const layout = layoutDoc?.portraits?.[id];
       const defaultSprite =
         layout?.bodySprite ??
@@ -121,10 +188,10 @@ async function buildRuntimeCatalogPackage(version) {
         entityId,
         name,
         ...(aliases.length > 0 ? { aliases } : {}),
-        role: entry.packRole ?? 'story_default',
-        ...(typeof entry.stateLabel === 'string' && entry.stateLabel.length > 0
-          ? { state: entry.stateLabel }
-          : {}),
+        role,
+        ...(stateLabel ? { state: stateLabel } : {}),
+        ...(dupOf ? { dupOf } : {}),
+        ...(groups && groups.length > 0 ? { groups } : {}),
         freq: Number(entry.frequency ?? 0),
         ...(defaultSprite ? { defaultSprite } : {}),
       });
@@ -443,6 +510,18 @@ async function runOnce() {
   await esbuild.build(buildOptions(path.join(distDir, 'tavernhelper', 'index.js'), 'esm', version));
   await copyAssets(version);
   await verifyDist(version);
+  try {
+    const dumpUrl = pathToFileURL(path.join(rootDir, 'scripts', 'dump-director-prompt.mjs')).href;
+    const { generateDirectorPromptPreview } = await import(dumpUrl);
+    const { summary } = await generateDirectorPromptPreview();
+    console.log(
+      `[ark] prompt preview ok -> reference/prompt_preview/director_prompt_preview.txt (tiered=${summary.tiered.totalWithToolsTokens} tok, full=${summary.full.totalTokens} tok, deduped=${summary.catalogStats.dedupedDuplicatePacks})`,
+    );
+  } catch (error) {
+    console.warn(
+      `[ark] prompt preview skipped: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
   console.log('[ark] build ok -> dist/');
 }
 

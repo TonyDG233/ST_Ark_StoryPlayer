@@ -38,6 +38,8 @@ export interface CharacterPackMeta {
   readonly name: string;
   readonly packRole: CharacterCatalogEntry['packRole'];
   readonly stateLabel: string;
+  readonly visualDuplicateOf?: string;
+  readonly groupLabels?: readonly string[];
   readonly frequency: number;
   readonly hasFaceEmotions: boolean;
   readonly emotions: readonly CoreEmotion[];
@@ -84,6 +86,7 @@ export interface DirectorCatalogBundle {
   readonly stats: {
     readonly characterPacks: number;
     readonly mappedEntities: number;
+    readonly dedupedDuplicatePacks: number;
     readonly sceneBackgrounds: number;
     readonly bgmTracks: number;
     readonly faceTaggedPacks: number;
@@ -540,12 +543,20 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     const sortedPacks: CharacterPackMeta[] = entries
       .map(({ id, entry }) => {
         const ems = Object.keys(emotionMap[id] ?? {}) as CoreEmotion[];
+        const baseState = formatPackStateLabel(entry, hasPrimaryDefault);
+        const groupLabels = dedupeStrings(entry.groupLabels ?? []).filter((g) => g !== baseState);
+        const mergedStateLabel =
+          groupLabels.length > 0 ? `${baseState}·${groupLabels.slice(0, 3).join('/')}` : baseState;
         const meta: CharacterPackMeta = {
           packId: id,
           entityId,
           name: canonicalName,
           packRole: entry.packRole,
-          stateLabel: formatPackStateLabel(entry, hasPrimaryDefault),
+          stateLabel: mergedStateLabel,
+          ...(entry.visualDuplicateOf === undefined
+            ? {}
+            : { visualDuplicateOf: entry.visualDuplicateOf }),
+          ...(groupLabels.length === 0 ? {} : { groupLabels }),
           frequency: entry.frequency,
           hasFaceEmotions: ems.length > 0,
           emotions: ems,
@@ -554,6 +565,9 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         return meta;
       })
       .sort((a, b) => {
+        const aDup = a.visualDuplicateOf !== undefined ? 1 : 0;
+        const bDup = b.visualDuplicateOf !== undefined ? 1 : 0;
+        if (aDup !== bDup) return aDup - bDup;
         const rp = ROLE_PRIORITY[a.packRole] - ROLE_PRIORITY[b.packRole];
         if (rp !== 0) return rp;
         if (b.frequency !== a.frequency) return b.frequency - a.frequency;
@@ -613,11 +627,16 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     }
   }
 
-  // 构建 DirectorIndex.characters（包含所有已映射与通用包，供 search_characters 工具检索）
+  // 构建 DirectorIndex.characters（跳过 visualDuplicateOf 视觉重复包以防混淆，同时保留 alias 解析兼容旧剧本）
   const indexCharacters: CharacterEntry[] = [];
+  let dedupedDuplicatePacks = 0;
   for (const packId of allPackIds) {
     const entry = sources.characters.characters[packId];
     if (entry === undefined || entry.nonCharacter === true) continue;
+    if (entry.visualDuplicateOf !== undefined) {
+      dedupedDuplicatePacks += 1;
+      continue;
+    }
     const meta = packMeta[packId];
     const name = meta?.name ?? entry.canonicalName ?? entry.name ?? packId;
     const aliases = dedupeStrings([
@@ -654,6 +673,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     backgroundsMeta.push(meta);
     indexBackgrounds.push({
       id: meta.id,
+      label: meta.label,
       ...(meta.region === undefined ? {} : { region: meta.region }),
       ...(meta.indoor === undefined ? {} : { indoor: meta.indoor }),
       ...(meta.timeOfDay === undefined ? {} : { timeOfDay: meta.timeOfDay }),
@@ -706,6 +726,13 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     const lower = trimmed.toLowerCase();
     const directPack = packIdByLower.get(lower);
     if (directPack !== undefined) {
+      const dupTarget = packMeta[directPack]?.visualDuplicateOf;
+      if (dupTarget !== undefined) {
+        const canonical = packIdByLower.get(dupTarget.toLowerCase());
+        if (canonical !== undefined) {
+          return canonical;
+        }
+      }
       return directPack;
     }
 
@@ -756,6 +783,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     stats: {
       characterPacks: allPackIds.length,
       mappedEntities: entities.length,
+      dedupedDuplicatePacks,
       sceneBackgrounds: backgroundsMeta.length,
       bgmTracks: bgmsMeta.length,
       faceTaggedPacks: Object.keys(emotionMap).length,

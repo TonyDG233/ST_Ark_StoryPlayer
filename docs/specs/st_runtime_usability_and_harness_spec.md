@@ -184,8 +184,16 @@ flowchart LR
      - `hint="probable_prose"`：高自然语言密度正文候选（**绝不假设必须在 `<content>` 内**，裸文本、任意自定义标签包裹的正文均平等保留）。
 2. **AI 最终定音**：由导演综合区块提示与上下文裁定演出边界——即使某预设把正文放在非常见标签里也能准确演出；若存在状态栏/元信息块则只吸收其地点/时间/人物状态作为选图参考，绝不把状态栏朗读成旁白。
 3. **对话选项复用为播放器原生 `Decision`**：
-   - 扩展导演 JSONL 协议支持可选终拍 `decision: { options: string[], values?: string[] }`（或通过编译层映射为现有 `flow.decision` IR）；
-   - 当原消息末段包含玩家对话选项时，导演可将其原样保留为剧场 `Decision` 选项面板；用户点选后可选择「复制为回复 / 填入酒馆输入框（仅用户显式点击触发，遵守非侵入原则）」。
+   - 扩展导演 JSONL 协议支持可选终拍 `decision: { options: string[], values?: string[] }`（通过编译层映射为 `flow.decision` IR）；
+   - 当原消息末段包含玩家对话选项时，导演可将其原意保留为剧场 `Decision` 选项面板。
+
+#### 4.1.1 过长叙述 / 对话防滚动条双保险裁切
+
+- **第一道保险（Harness 提示词约束）**：在 100% 静态 System Prompt 中明确约束每拍 `text` 舒适长度为 **40–90 字**（上限 ≤ 100 字），要求导演遇到大段环境描写、心理独白或长发言时主动按语义/句读拆成多条连续节拍，严禁把整段数百字塞进单个对话框。
+- **第二道保险（TypeScript 确定性兜底裁切器 `src/core/text/beat-splitter.ts`）**：
+  - 在 `compileFromAnnotations` 编译 `text.say` / `text.narrate` 时，对可见纯文本超过安全阈值（默认 `100` 字）的节拍执行纯函数自动切片；
+  - 切点优先级：句末标点（`。！？…!?\n`，自动吸收紧随右引号/右括号 `”」』）`） → 次优分句标点（`；，、—：`） → 安全字数边界；
+  - 完整维护富文本标签栈（`<color=...>` / `<b>` / `<i>` 等），在切点处逆序闭合、在下段开头正序重开，绝不撕裂富文本标签，同时完整保留 `speaker` 与当前舞台立绘/背景状态，确保**哪怕模型偷懒输出超长段，对话框也永远不会被迫出现滚动条**。
 
 ### 4.2 全效果器提示词指导手册（Effector Playbook，修订项 #2）
 
@@ -267,4 +275,4 @@ flowchart LR
 | --- | --- | --- |
 | **Batch 1（本轮落地）** | `RuntimeLogger` + 3 Tab 设置抽屉（运行诊断）+ `Ark播放器` 脚本按钮 + 最新 AI 楼底栏高隔离按钮 + 真实 ST/TH 事件与并发锁 + IndexedDB v2（含 `directorScratchpad` 预留）+ LOG 双模式视图（方舟记录 / 酒馆原消息）+ 已渲染楼层防误触跳转纵栏 + `ST_Ark_StatusBar` 零冲突约束 | 主线 Biome、`pnpm typecheck`、`pnpm guard`、`pnpm test --run`、`pnpm build`、`pnpm e2e`（含最新楼底栏隔离、双模式 LOG、纵栏防误触确认、iframe 穿透重载与卸载清理），精准本地 commit |
 | **Batch 2（下一轮）** | 非破坏区块预标器 + AI 最终定音 + 选项复用 `Decision` + 全效果器提示词手册 + 导演可编辑记事板 + `vfs_ls/read/grep` 工具 + `pnpm prompt:dump` + 旁路 1,081 背景 / 130 去重 / 506 人名只读合流（渐进式披露仅留接口，待大资产触发） | 全门禁 + 导演单测 + 生成脱敏 `director_prompt_preview.txt` 审阅 + 本地实测验证 |
-| **Batch 3（收尾验真）** | 真实本机 SillyTavern + 真实方舟角色卡 Playwright 自动化实测：**桌面视口 + 移动端竖屏/横屏翻转**完整 UI 与触控验收 + 与 **`ST_Ark_StatusBar`（`Ark_UI`）同场启用共存验真** | 零 JS 报错、零 DOM 覆盖/遮挡冲突、零按钮失踪、横竖屏布局完整 |
+| **Batch 3（收尾验真）** | 真实本机 SillyTavern + 真实方舟角色卡 Playwright 自动化实测：**桌面视口 + 移动端竖屏/横屏翻转**完整 UI 与触控验收 + 与 **`ST_Ark_StatusBar`（`Ark_UI`）同场启用共存验真**；**必须实拍并交付「演出完成后等待用户输入/交互的停靠态界面」截图** | 零 JS 报错、零 DOM 覆盖/遮挡冲突、零按钮失踪、横竖屏布局完整、演出结束等待用户输入停靠态实拍验收 |

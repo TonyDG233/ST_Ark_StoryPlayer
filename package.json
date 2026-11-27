@@ -23,6 +23,7 @@
     "playground": "node scripts/playground/server.mjs",
     "calibrator": "node scripts/calibrator/serve.mjs",
     "build": "node scripts/build.mjs",
+    "prompt:dump": "node scripts/dump-director-prompt.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

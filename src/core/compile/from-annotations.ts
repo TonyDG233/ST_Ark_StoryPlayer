@@ -7,6 +7,7 @@ import type { SliceAnnotation } from '../../types/domain';
 import { parseAnnotationJsonl } from '../annotation/jsonl';
 import { CORE_EMOTION_NAMES, type CoreEmotion } from '../data/catalogs';
 import { parseStageScript, type StageOp, StageOpSchema, type StageScript } from '../ir/schema';
+import { DEFAULT_MAX_BEAT_VISIBLE_CHARS, splitOverflowBeatText } from '../text/beat-splitter';
 
 export interface AllowedAssets {
   backgrounds: readonly string[];
@@ -29,6 +30,8 @@ export interface CompileAnnotationsInput {
    * 仅记结构化 info 并静默回退标准基准立绘，不计入 degraded 也不产生污染性 warning。
    */
   silentMissingEmotionMap?: boolean;
+  /** 单条台词/旁白防滚动条最大可见字数（默认 100；传 0 禁用自动兜底裁切）。 */
+  maxBeatChars?: number;
   startSlice?: number;
 }
 
@@ -40,6 +43,8 @@ export interface SliceOpRange {
 export interface CompileAnnotationsResult {
   script: StageScript;
   sliceToOpRange: Record<number, SliceOpRange>;
+  /** 导演通过 `director.scratchpad` 控制帧产出的最新记事板摘要（不进入 StageScript）。 */
+  scratchpadNote: string | null;
   warnings: string[];
   infos: string[];
   repairHint: string | null;
@@ -81,7 +86,28 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'cameraShake',
   'flash',
   'fade',
+  'bgeffect',
+  'effect',
+  'curtain',
+  'subtitle',
+  'sticker',
+  'decision',
 ]);
+
+const BG_EFFECT_NAME_MAP: Readonly<Record<string, string>> = {
+  rain: 'avg_rain',
+  snow: 'avg_snow',
+  embers: 'avg_embers',
+  dust: 'avg_dust',
+  fog: 'avg_fog',
+  sparkles: 'avg_sparkles',
+};
+
+const SCREEN_EFFECT_NAME_MAP: Readonly<Record<string, string>> = {
+  slash: 'avg_slash',
+  spark: 'avg_spark',
+  glitch: 'avg_glitch',
+};
 
 interface CompileContext {
   ops: StageOp[];
@@ -94,6 +120,8 @@ interface CompileContext {
   emotionMap: EmotionMap | undefined;
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
   silentMissingEmotionMap: boolean;
+  maxBeatChars: number;
+  scratchpadNote: string | null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -256,14 +284,22 @@ function processText(
     return;
   }
   const speaker = asNonEmptyString(payload.speaker);
-  if (speaker === undefined) {
-    if (payload.speaker !== undefined) {
-      degrade(context, `slice ${slice}：speaker 非法，已按旁白处理`);
-    }
-    pushOp(context, slice, { op: 'text.narrate', text });
-    return;
+  if (speaker === undefined && payload.speaker !== undefined) {
+    degrade(context, `slice ${slice}：speaker 非法，已按旁白处理`);
   }
-  pushOp(context, slice, { op: 'text.say', speaker, text });
+  const chunks = splitOverflowBeatText(text, context.maxBeatChars);
+  if (chunks.length > 1) {
+    context.infos.push(
+      `slice ${slice}：单拍正文超长已确定性兜底拆分为 ${chunks.length} 条连续节拍`,
+    );
+  }
+  for (const chunk of chunks) {
+    if (speaker === undefined) {
+      pushOp(context, slice, { op: 'text.narrate', text: chunk });
+    } else {
+      pushOp(context, slice, { op: 'text.say', speaker, text: chunk });
+    }
+  }
 }
 
 function processEnterActor(
@@ -499,6 +535,114 @@ function processFocus(context: CompileContext, slice: number, raw: unknown): voi
   pushOp(context, slice, { op: 'actor.focus', slots, dimOthers: true });
 }
 
+function processBgEffect(context: CompileContext, slice: number, raw: unknown): void {
+  const rawName =
+    typeof raw === 'string' ? raw : isRecord(raw) ? asNonEmptyString(raw.name) : undefined;
+  if (rawName === undefined) {
+    degrade(context, `slice ${slice}：bgeffect 缺少 name，已丢弃`);
+    return;
+  }
+  const lower = rawName.trim().toLowerCase();
+  if (lower === 'none' || lower === 'clear' || lower === 'off') {
+    pushOp(context, slice, { op: 'stage.bgEffect', name: null });
+    return;
+  }
+  const mapped = BG_EFFECT_NAME_MAP[lower] ?? rawName.trim();
+  pushOp(context, slice, { op: 'stage.bgEffect', name: mapped });
+}
+
+function processScreenEffect(context: CompileContext, slice: number, raw: unknown): void {
+  const rawName =
+    typeof raw === 'string' ? raw : isRecord(raw) ? asNonEmptyString(raw.name) : undefined;
+  if (rawName === undefined) {
+    degrade(context, `slice ${slice}：effect 缺少 name，已丢弃`);
+    return;
+  }
+  const lower = rawName.trim().toLowerCase();
+  const mapped = SCREEN_EFFECT_NAME_MAP[lower] ?? rawName.trim();
+  const durationMs = isRecord(raw) ? asFiniteNumber(raw.durationMs) : undefined;
+  pushOp(context, slice, {
+    op: 'stage.effect',
+    name: mapped,
+    layer: 1,
+    ...(durationMs !== undefined && durationMs > 0 ? { durationMs } : {}),
+  });
+}
+
+function processCurtain(context: CompileContext, slice: number, raw: unknown): void {
+  const alpha =
+    typeof raw === 'number' ? raw : isRecord(raw) ? asFiniteNumber(raw.alpha) : undefined;
+  if (alpha === undefined || alpha < 0 || alpha > 1) {
+    degrade(context, `slice ${slice}：curtain.alpha 非法（应为 0..1），已丢弃`);
+    return;
+  }
+  const fillFrom = alpha > 0 ? 1 : 0;
+  pushOp(context, slice, {
+    op: 'screen.curtain',
+    direction: 0,
+    fillFrom,
+    fillTo: fillFrom,
+    alpha,
+    fadeMs: 250,
+  });
+}
+
+function processSubtitle(context: CompileContext, slice: number, raw: unknown): void {
+  const text =
+    typeof raw === 'string'
+      ? asNonEmptyString(raw)
+      : isRecord(raw)
+        ? asNonEmptyString(raw.text)
+        : undefined;
+  if (text === undefined) {
+    pushOp(context, slice, { op: 'text.subtitle', text: null });
+    return;
+  }
+  pushOp(context, slice, { op: 'text.subtitle', text, alignment: 'center', delayMs: 24 });
+}
+
+function processSticker(context: CompileContext, slice: number, raw: unknown): void {
+  const text =
+    typeof raw === 'string'
+      ? asNonEmptyString(raw)
+      : isRecord(raw)
+        ? asNonEmptyString(raw.text)
+        : undefined;
+  if (text === undefined) {
+    pushOp(context, slice, { op: 'text.stickerClear' });
+    return;
+  }
+  const id = (isRecord(raw) ? asNonEmptyString(raw.id) : undefined) ?? 'director_sticker';
+  pushOp(context, slice, {
+    op: 'text.sticker',
+    id,
+    text,
+    alignment: 'center',
+    delayMs: 24,
+  });
+}
+
+function processDecision(context: CompileContext, slice: number, raw: unknown): void {
+  if (!isRecord(raw) || !Array.isArray(raw.options)) {
+    degrade(context, `slice ${slice}：decision 缺少 options 数组，已丢弃`);
+    return;
+  }
+  const options = raw.options
+    .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    .map((item) => item.trim())
+    .slice(0, 6);
+  if (options.length === 0) {
+    degrade(context, `slice ${slice}：decision.options 为空，已丢弃`);
+    return;
+  }
+  const rawValues = Array.isArray(raw.values) ? raw.values : [];
+  const values = options.map((_opt, i) => {
+    const v = rawValues[i];
+    return typeof v === 'string' && v.trim().length > 0 ? v.trim() : String(i + 1);
+  });
+  pushOp(context, slice, { op: 'flow.decision', options, values });
+}
+
 function processStagePayload(
   context: CompileContext,
   slice: number,
@@ -518,11 +662,20 @@ function processStagePayload(
   if (payload.sfx !== undefined) {
     processSfx(context, slice, payload.sfx);
   }
+  if (payload.bgeffect !== undefined) {
+    processBgEffect(context, slice, payload.bgeffect);
+  }
   if (payload.actors !== undefined) {
     processActors(context, slice, payload.actors);
   }
   if (payload.focus !== undefined) {
     processFocus(context, slice, payload.focus);
+  }
+  if (payload.effect !== undefined) {
+    processScreenEffect(context, slice, payload.effect);
+  }
+  if (payload.curtain !== undefined) {
+    processCurtain(context, slice, payload.curtain);
   }
   if (payload.cameraShake !== undefined) {
     processCameraShake(context, slice, payload.cameraShake);
@@ -533,10 +686,19 @@ function processStagePayload(
   if (payload.fade !== undefined) {
     processFade(context, slice, payload.fade);
   }
+  if (payload.subtitle !== undefined) {
+    processSubtitle(context, slice, payload.subtitle);
+  }
+  if (payload.sticker !== undefined) {
+    processSticker(context, slice, payload.sticker);
+  }
   if (payload.text !== undefined) {
     processText(context, slice, payload);
   } else if (payload.speaker !== undefined) {
     context.warnings.push(`slice ${slice}：speaker 缺少 text，已忽略`);
+  }
+  if (payload.decision !== undefined) {
+    processDecision(context, slice, payload.decision);
   }
 }
 
@@ -547,6 +709,19 @@ function processClear(context: CompileContext, slice: number): void {
   pushOp(context, slice, { op: 'screen.fade', direction: 'out', durationMs: 0 });
 }
 
+function processScratchpad(
+  context: CompileContext,
+  slice: number,
+  payload: Record<string, unknown>,
+): void {
+  const note = asNonEmptyString(payload.note);
+  if (note === undefined) {
+    context.infos.push(`slice ${slice}：director.scratchpad 缺少有效 note，已忽略`);
+    return;
+  }
+  context.scratchpadNote = note.trim().slice(0, 400);
+}
+
 function processAnnotation(annotation: SliceAnnotation, context: CompileContext): void {
   switch (annotation.op) {
     case 'stage.set':
@@ -555,6 +730,9 @@ function processAnnotation(annotation: SliceAnnotation, context: CompileContext)
       return;
     case 'stage.clear':
       processClear(context, annotation.slice);
+      return;
+    case 'director.scratchpad':
+      processScratchpad(context, annotation.slice, annotation.payload);
       return;
     case 'meta.set':
       degrade(context, `slice ${annotation.slice}：meta.set 不产生 IR，已降级`);
@@ -589,6 +767,8 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     emotionMap: input.emotionMap,
     resolvePortrait: input.resolvePortrait,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
+    maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,
+    scratchpadNote: null,
   };
   const sliceToOpRange: Record<number, SliceOpRange> = {};
   const offset = input.startSlice ?? 0;
@@ -615,6 +795,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
   return {
     script,
     sliceToOpRange,
+    scratchpadNote: context.scratchpadNote,
     warnings: context.warnings,
     infos: context.infos,
     repairHint,

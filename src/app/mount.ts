@@ -825,11 +825,46 @@ export function createStExtensionRuntime(
           source,
         });
 
+        const allPriorCached = (await cache.listByChat(floor.chatIdentity)).filter(
+          (entry) => entry.mesId < floor.mesId,
+        );
+        const latestPrior = allPriorCached[allPriorCached.length - 1] ?? null;
+        const recentTwo = allPriorCached.slice(-2);
+        const recentAssets =
+          recentTwo.length > 0
+            ? {
+                backgrounds: [
+                  ...new Set(recentTwo.flatMap((e) => e.usedAssetsSummary?.backgrounds ?? [])),
+                ],
+                portraitPacks: [
+                  ...new Set(recentTwo.flatMap((e) => e.usedAssetsSummary?.portraitPacks ?? [])),
+                ],
+                ...(latestPrior?.usedAssetsSummary?.lastSpeaker === undefined
+                  ? {}
+                  : { lastSpeaker: latestPrior.usedAssetsSummary.lastSpeaker }),
+                ...(latestPrior?.usedAssetsSummary?.lastLineExcerpt === undefined
+                  ? {}
+                  : { lastLineExcerpt: latestPrior.usedAssetsSummary.lastLineExcerpt }),
+              }
+            : null;
+        const prevScratchpad = latestPrior?.directorScratchpad ?? null;
+        const recentFloors = readStChatFloors({ win, doc }).map((f) => ({
+          mesId: f.mesId,
+          isUser: f.isUser,
+          speaker: f.speakerName || (f.isUser ? '博士' : '角色'),
+          text: f.text,
+        }));
+
         const result: BrowserDirectorRunResult = await runBrowserDirectorFloor({
           prose: floor.text,
           catalogs,
           settings,
           previousStage,
+          recentAssets,
+          directorScratchpad: prevScratchpad,
+          recentFloors,
+          currentMesId: floor.mesId,
+          variables: floor.variables,
           ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
         });
 
@@ -838,6 +873,7 @@ export function createStExtensionRuntime(
           result.playableScript,
           result.nextStageSnapshot,
         );
+        const nextScratchpad = result.scratchpadNote ?? prevScratchpad;
         await cache.put(
           {
             schemaVersion: 2,
@@ -852,7 +888,7 @@ export function createStExtensionRuntime(
             endSnapshot: result.nextStageSnapshot,
             nextStageSnapshot: result.nextStageSnapshot,
             usedAssetsSummary,
-            directorScratchpad: null,
+            directorScratchpad: nextScratchpad,
             warnings: result.warnings,
             infos: result.infos,
             createdAt: nowIso,

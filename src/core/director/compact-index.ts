@@ -8,6 +8,7 @@
 
 import { CORE_EMOTION_NAMES } from '../data/catalogs';
 import type { StageState } from '../stage/stage-at';
+import { type PretaggedFloorResult, pretagFloorMessage } from './block-pretagger';
 import type {
   BackgroundMeta,
   BgmMeta,
@@ -15,6 +16,9 @@ import type {
   CharacterPackMeta,
   DirectorCatalogBundle,
 } from './catalog-adapter';
+import { COMPACT_EFFECTOR_PLAYBOOK } from './effector-playbook';
+import type { CustomDirectorPromptProfile } from './runtime-catalog';
+import { VFS_OPENAI_TOOLS } from './vfs-tools';
 
 export type CompactIndexMode = 'tiered' | 'full';
 
@@ -66,10 +70,18 @@ export interface CompressedStageSnapshot {
   readonly actors: readonly CompressedStageActor[];
 }
 
+export interface RecentAssetsContext {
+  readonly backgrounds?: readonly string[];
+  readonly portraitPacks?: readonly string[];
+  readonly lastSpeaker?: string;
+  readonly lastLineExcerpt?: string;
+}
+
 export interface DirectorFloorPrompt {
   readonly mode: CompactIndexMode;
   readonly system: string;
   readonly user: string;
+  readonly pretag: PretaggedFloorResult;
   readonly estimatedSystemTokens: number;
   readonly estimatedUserTokens: number;
   readonly indexStats: CompactIndexStats;
@@ -115,11 +127,13 @@ export function estimateDeepSeekTokens(text: string): number {
   return Math.ceil(cjk * 0.62 + other * 0.3);
 }
 
-/** 过滤同一角色下的冗余早期 NPC 重复包，仅保留主常规包 + 所有差异形态（异格/早年/换装/战损/伪装）。 */
+/** 过滤视觉重复包与冗余早期 NPC 重复包，仅保留主常规包 + 所有差异形态（异格/早年/换装/战损/伪装）。 */
 function pickRepresentativePacks(entity: CharacterEntitySummary): readonly CharacterPackMeta[] {
+  const nonDup = entity.packs.filter((p) => p.visualDuplicateOf === undefined);
+  const pool = nonDup.length > 0 ? nonDup : entity.packs;
   const picked: CharacterPackMeta[] = [];
   let hasRegular = false;
-  for (const pack of entity.packs) {
+  for (const pack of pool) {
     const isRegular =
       (pack.packRole === 'story_default' ||
         pack.packRole === 'operator' ||
@@ -134,7 +148,7 @@ function pickRepresentativePacks(entity: CharacterEntitySummary): readonly Chara
     }
     picked.push(pack);
   }
-  return picked.length > 0 ? picked : entity.packs.slice(0, 1);
+  return picked.length > 0 ? picked : pool.slice(0, 1);
 }
 
 function formatCharacterLine(entity: CharacterEntitySummary): string {
@@ -309,68 +323,120 @@ function buildStaticSystemRules(mode: CompactIndexMode): string {
   const emotions = CORE_EMOTION_NAMES.join('、');
   const toolPolicy =
     mode === 'tiered'
-      ? '若正文出现未收录在下方高频字典中的角色、场景背景或 BGM，请优先调用 search_characters / search_backgrounds / search_bgm 工具检索确认真实 ID（工具调用最多 2-3 轮），严禁凭空编造 ID。'
+      ? '若正文出现未收录在下方高频字典中的角色、场景背景或 BGM，请优先使用 vfs_grep（检索 /catalog/characters.tsv、/catalog/backgrounds.tsv、/catalog/bgm.tsv）或 search_characters / search_backgrounds / search_bgm 确认真实 ID；仅在上一楼快照与记事板仍不足以确认人物指代或前文地点时，才可调用 vfs_read 读取 /chat/floor_<N>.txt（单楼最多 1 次）。总工具调用 ≤ 3 轮，严禁凭空编造 ID。'
       : '当前为全量静态索引模式：请直接从下方全量字典挑选真实 ID，一次性输出最终 JSONL，不要调用工具，严禁编造字典外的 ID。';
 
   return [
     '你是《明日方舟》视觉小说旁路舞台导演。你的任务是将输入的单楼层剧情正文拆分为节奏自然的演出节拍，并只输出严格 JSONL（每行一个 JSON 对象，不包裹 markdown 代码块、不输出任何解释文字）。',
     '',
     '## 输出 JSONL 协议',
-    '每行格式：{"slice": <正整数递增>, "op": "stage.set" | "stage.patch" | "stage.clear", "payload": { ... }}',
-    'payload 允许字段：',
+    '每行格式：{"slice": <正整数递增>, "op": "stage.set" | "stage.patch" | "stage.clear" | "director.scratchpad", "payload": { ... }}',
+    'stage.* 的 payload 允许字段：',
     '- background: string（场景背景 ID，仅在换场或开场时设置）',
     '- bgm: string（BGM 曲目 key，仅在切曲或开场时设置）',
-    '- sfx: string（可选音效 key）',
+    '- sfx: string（可选瞬时音效 key）',
+    '- bgeffect: { "name": "rain" | "snow" | "embers" | "dust" | "fog" | "sparkles" | "none" }',
+    '- effect: { "name": "slash" | "spark" | "glitch", "durationMs"?: 160..420 }',
+    '- curtain: { "alpha": 0..0.65 }',
     '- actors: Array<{ "action": "enter" | "pose" | "exit", "slot": 0 | 1 | 2, "portraitId"?: string, "emotion"?: string }>',
     '  - 站位规则：单人用 slot=1（中），双人用 slot=0（左）与 slot=2（右），三人用 0/1/2。',
     `  - emotion 只能取 13 核心情绪之一：${emotions}。`,
     '- focus: 0 | 1 | 2 | "all" | "none"（当前发言焦点槽位，非焦点自动变暗）',
-    '- cameraShake: { "amplitude": 1..40, "durationMs": 150..600 }（仅在剧烈冲击/爆炸时使用）',
-    '- flash: { "color": "#ffffff", "durationMs": 100..300 }',
-    '- fade: { "direction": "in" | "out", "color": "#000000", "durationMs": 200..600 }',
+    '- cameraShake: { "amplitude": 8..32, "durationMs": 180..450 }',
+    '- flash: { "color": "#ffffff" | "#cc2222", "durationMs": 120..220 }',
+    '- fade: { "direction": "in" | "out", "color": "#000000", "durationMs": 250..600 }',
+    '- subtitle / sticker: string（短句过场报幕或浮字）',
     '- speaker: string（说话人显示名；旁白省略 speaker）',
     '- text: string（该节拍的台词或旁白正文，保持原意忠实，不要凭空续写剧情）',
+    '- decision: { "options": string[] }（仅当原文确有玩家选项块时，在终拍输出 2-6 个选项）',
+    'director.scratchpad 控制帧（可选，置于末行）：',
+    '- {"slice": <n>, "op": "director.scratchpad", "payload": {"note": "【场景时间】... 【在场与近期角色】... 【导演备忘】..."}}（≤ 300 字，供下一楼无状态延续）',
     '',
-    '## 状态连贯与检索约束',
-    '1. 多状态/异格/早年连贯性：若正文没有明确的时空跳跃、回忆、换装或战损线索，在场角色必须默认继承上一楼快照中的状态 packId；仅在正文出现明确状态切换线索时按字典切换对应状态 packId。',
-    '2. 背景与 BGM 连贯性：若正文未发生转场或情绪突变，可省略 background 与 bgm 以沿用上一楼舞台状态。',
-    `3. 资产检索策略：${toolPolicy}`,
-    '4. 只读旁路铁律：绝不修改或指令改写宿主对话内容，只输出舞台 JSONL。',
+    COMPACT_EFFECTOR_PLAYBOOK,
+    '',
+    '## 节拍切分、区块裁定与检索约束',
+    '1. 防对话框溢出与节拍粒度：每拍 text 舒适长度建议 40–90 字（上限不超过 100 字）。遇到大段环境描写、心理独白或长发言，必须主动按语义/句读拆成多条连续节拍，绝不把整段数百字塞进单个对话框。',
+    '2. 两段式区块最终裁定：若输入附带脚本预标注的 [BLOCK ... hint=...] 标记，请由你做最终定音——只将真正属于剧情叙事/对话的区块演成 text；思考链（probable_cot）与状态栏/变量元信息（probable_status）严禁朗读成旁白，但可吸收其地点/时间/人物状态作为选图参考；若出现玩家选项块（probable_choices），将其原意转为终拍 decision。',
+    '3. 多状态与背景连贯性：若正文没有明确的时空跳跃、回忆、换装或战损线索，在场角色必须默认继承上一楼快照与导演记事板中的状态 packId；未换场或未情绪突变时省略 background 与 bgm。',
+    `4. 资产与历史检索策略：${toolPolicy}`,
+    '5. 只读旁路铁律：绝不修改或指令改写宿主对话内容，只输出舞台 JSONL。',
   ].join('\n');
 }
 
 /**
- * 装配「100% 静态 System Prompt（KV Cache 友好）」+「极薄无状态 User Prompt」。
+ * 装配「100% 静态 System Prompt（KV Cache 友好）」+「极薄无状态 User Prompt（含记事板与非破坏预标区块）」。
  */
 export function buildDirectorFloorPrompt(options: {
   readonly compactIndex: CompactDirectorIndex;
   readonly prose: string;
   readonly previousStage?: CompressedStageSnapshot | null;
+  readonly recentAssets?: RecentAssetsContext | null;
+  readonly directorScratchpad?: string | null;
+  readonly variables?: unknown;
+  /** 预留给后续阶段的自定义提示词扩展口（当前默认不启用）。 */
+  readonly customPromptProfile?: CustomDirectorPromptProfile | null;
 }): DirectorFloorPrompt {
-  const rules = buildStaticSystemRules(options.compactIndex.mode);
+  const baseRules = buildStaticSystemRules(options.compactIndex.mode);
+  const extraRules = options.customPromptProfile?.extraRulesAppend?.trim();
+  const rules =
+    extraRules !== undefined && extraRules.length > 0 ? `${baseRules}\n\n${extraRules}` : baseRules;
   const system = `${rules}\n\n${options.compactIndex.text}`;
+
+  const pretag = pretagFloorMessage(options.prose, options.variables);
   const snapshotText = formatCompressedStageSnapshot(options.previousStage);
-  const user = [`[上一楼舞台快照] ${snapshotText}`, '[当前楼层正文]', options.prose.trim()].join(
-    '\n',
-  );
+
+  const userLines: string[] = [`[上一楼舞台快照] ${snapshotText}`];
+
+  if (options.recentAssets !== undefined && options.recentAssets !== null) {
+    const parts: string[] = [];
+    if (options.recentAssets.backgrounds && options.recentAssets.backgrounds.length > 0) {
+      parts.push(`背景: ${options.recentAssets.backgrounds.slice(0, 4).join(', ')}`);
+    }
+    if (options.recentAssets.portraitPacks && options.recentAssets.portraitPacks.length > 0) {
+      parts.push(`角色包: ${options.recentAssets.portraitPacks.slice(0, 5).join(', ')}`);
+    }
+    if (parts.length > 0) {
+      userLines.push(`[近期已用资产] ${parts.join(' | ')}`);
+    }
+    if (options.recentAssets.lastLineExcerpt) {
+      const who = options.recentAssets.lastSpeaker ? `${options.recentAssets.lastSpeaker}: ` : '';
+      userLines.push(`[上一楼末句锚点] ${who}${options.recentAssets.lastLineExcerpt}`);
+    }
+  }
+
+  if (
+    typeof options.directorScratchpad === 'string' &&
+    options.directorScratchpad.trim().length > 0
+  ) {
+    userLines.push(`[导演记事板] ${options.directorScratchpad.trim().slice(0, 320)}`);
+  }
+
+  if (pretag.statusClues.length > 0) {
+    userLines.push(`[状态栏场景线索] ${pretag.statusClues.join(' | ')}`);
+  }
+
+  userLines.push('[当前楼层正文]', pretag.formattedForDirector);
+  const user = userLines.join('\n');
 
   return {
     mode: options.compactIndex.mode,
     system,
     user,
+    pretag,
     estimatedSystemTokens: estimateDeepSeekTokens(system),
     estimatedUserTokens: estimateDeepSeekTokens(user),
     indexStats: options.compactIndex.stats,
   };
 }
 
-/** OpenAI Chat Completions 兼容工具定义（`tiered` 模式下传给 DeepSeek / 兼容 API）。 */
+/** OpenAI Chat Completions 兼容工具定义（Agent 原生类文件检索 VFS + 兼容语义检索）。 */
 export const DIRECTOR_OPENAI_TOOLS: readonly OpenAiToolDefinition[] = [
+  ...VFS_OPENAI_TOOLS,
   {
     type: 'function',
     function: {
       name: 'search_characters',
-      description: '按角色中文名、别称或立绘 ID 检索全量角色立绘包及其形态标签。',
+      description: '按角色中文名、别称或立绘 ID 检索全量去重角色立绘包及其形态标签。',
       parameters: {
         type: 'object',
         properties: {
@@ -385,7 +451,7 @@ export const DIRECTOR_OPENAI_TOOLS: readonly OpenAiToolDefinition[] = [
     type: 'function',
     function: {
       name: 'search_backgrounds',
-      description: '按地域、室内/室外或场景关键词检索全量背景 ID。',
+      description: '按地域、室内/室外或场景关键词检索全量 1,081 场景背景 ID 与中文画面标签。',
       parameters: {
         type: 'object',
         properties: {

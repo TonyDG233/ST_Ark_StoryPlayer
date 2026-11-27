@@ -111,6 +111,13 @@ export {
 } from './core/data/catalogs';
 export { parseSourceVersionFile } from './core/data/schema';
 export {
+  extractStatusSceneClues,
+  type PretagBlockHint,
+  type PretaggedBlock,
+  type PretaggedFloorResult,
+  pretagFloorMessage,
+} from './core/director/block-pretagger';
+export {
   type BackgroundMeta,
   type BgmMeta,
   buildDirectorCatalogBundle,
@@ -136,7 +143,12 @@ export {
   estimateDeepSeekTokens,
   extractCompressedStageSnapshot,
   formatCompressedStageSnapshot,
+  type RecentAssetsContext,
 } from './core/director/compact-index';
+export {
+  COMPACT_EFFECTOR_PLAYBOOK,
+  FULL_EFFECTOR_PLAYBOOK_MD,
+} from './core/director/effector-playbook';
 export {
   clampMaxToolTurns,
   type DirectorLoopState,
@@ -156,8 +168,24 @@ export {
   type RuntimeCatalogPackage,
 } from './core/director/runtime-catalog';
 export { runTool } from './core/director/tools';
+export {
+  buildDirectorVfs,
+  createVfsToolExecutionState,
+  type DirectorVfs,
+  isVfsToolName,
+  runVfsTool,
+  VFS_OPENAI_TOOLS,
+  type VfsChatFloorInput,
+  type VfsOpenAiToolDefinition,
+  type VfsToolExecutionState,
+  type VfsToolRunResult,
+} from './core/director/vfs-tools';
 export { stageAt } from './core/stage/stage-at';
 export { stripPrtsWikitextWrapper } from './core/story/parse-story';
+export {
+  DEFAULT_MAX_BEAT_VISIBLE_CHARS,
+  splitOverflowBeatText,
+} from './core/text/beat-splitter';
 export {
   DEFAULT_CHAR_NAME,
   DEFAULT_NICKNAME,

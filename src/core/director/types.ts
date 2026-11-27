@@ -13,6 +13,7 @@ export interface CharacterEntry {
 
 export interface BackgroundEntry {
   id: string;
+  label?: string;
   region?: string;
   indoor?: boolean;
   timeOfDay?: 'day' | 'night' | 'dusk' | 'dawn';

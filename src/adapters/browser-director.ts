@@ -15,6 +15,7 @@ import {
   type CompressedStageSnapshot,
   DIRECTOR_OPENAI_TOOLS,
   extractCompressedStageSnapshot,
+  type RecentAssetsContext,
 } from '../core/director/compact-index';
 import {
   clampMaxToolTurns,
@@ -30,6 +31,13 @@ import {
   type RuntimeCatalogPackage,
 } from '../core/director/runtime-catalog';
 import { runTool } from '../core/director/tools';
+import {
+  buildDirectorVfs,
+  createVfsToolExecutionState,
+  isVfsToolName,
+  runVfsTool,
+  type VfsChatFloorInput,
+} from '../core/director/vfs-tools';
 import type { StageOp, StageScript } from '../core/ir/schema';
 import { stageAt } from '../core/stage/stage-at';
 import type { ArkExtensionSettings } from './st-host';
@@ -58,6 +66,7 @@ export interface BrowserDirectorRunResult {
   readonly seedOps: readonly StageOp[];
   readonly playableScript: StageScript;
   readonly nextStageSnapshot: CompressedStageSnapshot;
+  readonly scratchpadNote: string | null;
   readonly warnings: readonly string[];
   readonly infos: readonly string[];
   readonly usage: {
@@ -295,6 +304,7 @@ export function compileCachedFloorJsonl(options: {
   readonly script: StageScript;
   readonly playableScript: StageScript;
   readonly nextStageSnapshot: CompressedStageSnapshot;
+  readonly scratchpadNote: string | null;
   readonly warnings: readonly string[];
   readonly infos: readonly string[];
 } {
@@ -313,17 +323,23 @@ export function compileCachedFloorJsonl(options: {
     script: compiled.script,
     playableScript: { irVersion: 1, source: 'annotations', ops: combinedOps },
     nextStageSnapshot,
+    scratchpadNote: compiled.scratchpadNote,
     warnings: compiled.warnings,
     infos: compiled.infos,
   };
 }
 
-/** 浏览器侧直连 OpenAI / DeepSeek 或自定义代理执行一次按楼层无状态导演调度。 */
+/** 浏览器侧直连 OpenAI / DeepSeek 或自定义代理执行一次按楼层无状态导演调度（Harness v2）。 */
 export async function runBrowserDirectorFloor(options: {
   readonly prose: string;
   readonly catalogs: LoadedRuntimeCatalogs;
   readonly settings: ArkExtensionSettings;
   readonly previousStage?: CompressedStageSnapshot | null;
+  readonly recentAssets?: RecentAssetsContext | null;
+  readonly directorScratchpad?: string | null;
+  readonly recentFloors?: readonly VfsChatFloorInput[];
+  readonly currentMesId?: number | null;
+  readonly variables?: unknown;
   readonly fetchImpl?: typeof fetch;
 }): Promise<BrowserDirectorRunResult> {
   const startedAt = Date.now();
@@ -346,7 +362,17 @@ export async function runBrowserDirectorFloor(options: {
     compactIndex,
     prose,
     previousStage: options.previousStage ?? null,
+    recentAssets: options.recentAssets ?? null,
+    directorScratchpad: options.directorScratchpad ?? null,
+    variables: options.variables,
   });
+
+  const vfs = buildDirectorVfs({
+    bundle: catalogs.bundle,
+    ...(options.recentFloors === undefined ? {} : { recentFloors: options.recentFloors }),
+    ...(options.currentMesId === undefined ? {} : { currentMesId: options.currentMesId }),
+  });
+  const vfsState = createVfsToolExecutionState();
 
   const messages: Array<Record<string, unknown>> = [
     { role: 'system', content: floorPrompt.system },
@@ -437,10 +463,12 @@ export async function runBrowserDirectorFloor(options: {
       } catch {
         parsedArgs = null;
       }
-      const outcome = runTool(fnName as Parameters<typeof runTool>[0], parsedArgs, {
-        index: catalogs.bundle.index,
-        context: { history: [], memory: [] },
-      });
+      const outcome = isVfsToolName(fnName)
+        ? runVfsTool(fnName, parsedArgs, vfs, vfsState)
+        : runTool(fnName as Parameters<typeof runTool>[0], parsedArgs, {
+            index: catalogs.bundle.index,
+            context: { history: [], memory: [] },
+          });
       if (outcome.ok) okCount += 1;
       else failCount += 1;
       messages.push({
@@ -510,6 +538,7 @@ export async function runBrowserDirectorFloor(options: {
     seedOps,
     playableScript: { irVersion: 1, source: 'annotations', ops: combinedOps },
     nextStageSnapshot,
+    scratchpadNote: compiled.scratchpadNote,
     warnings: compiled.warnings,
     infos: compiled.infos,
     usage: { promptTokens, completionTokens, totalTokens, cacheHitTokens },

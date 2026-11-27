@@ -272,8 +272,8 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
         { timeout: 10_000 },
       );
 
-      // 验证工具调用确实命中了真实目录数据
-      expect(mock.requests[0]?.tools?.length).toBe(3);
+      // 验证工具调用确实命中了真实目录数据（Batch 2 扩展为 VFS 3 工具 + 兼容 3 语义检索工具 = 6 工具）
+      expect(mock.requests[0]?.tools?.length).toBe(6);
       const toolMsgs = mock.requests[1]?.messages.filter((m) => m.role === 'tool') ?? [];
       expect(toolMsgs.length).toBe(2);
       expect(toolMsgs[0]?.content).toContain('avg_003_kalts_1');

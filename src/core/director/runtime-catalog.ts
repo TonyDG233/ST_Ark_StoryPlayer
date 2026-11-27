@@ -27,8 +27,29 @@ export interface CompactRuntimeCharacterPack {
   readonly aliases?: readonly string[];
   readonly role: CharacterCatalogEntry['packRole'];
   readonly state?: string;
+  /** 视觉重复包的规范指向（由 `character_states.json` 只读合流注入）。 */
+  readonly dupOf?: string;
+  /** 同包多套组精炼形态标签（由 `character_states.json` `groups[].shortLabel` 注入）。 */
+  readonly groups?: readonly string[];
   readonly freq: number;
   readonly defaultSprite?: string;
+}
+
+/** 预留给后续阶段的「用户自定义角色立绘导入/导出」扩展接口（当前仅留类型钩子，暂不实现 UI）。 */
+export interface CustomPortraitPackExtension {
+  readonly id: string;
+  readonly entityId: string;
+  readonly name: string;
+  readonly aliases?: readonly string[];
+  readonly stateLabel?: string;
+  readonly imageUrl?: string;
+}
+
+/** 预留给后续阶段的「用户自定义导演提示词导入/导出」扩展接口（当前仅留类型钩子，暂不实现 UI）。 */
+export interface CustomDirectorPromptProfile {
+  readonly profileId: string;
+  readonly label: string;
+  readonly extraRulesAppend?: string;
 }
 
 export interface CompactRuntimePortraitSprite {
@@ -164,6 +185,10 @@ export function expandRuntimeCatalogPackage(
       isGenericNpc: false,
       packRole: item.role,
       stateLabel: item.state ?? null,
+      ...(item.dupOf === undefined ? {} : { visualDuplicateOf: item.dupOf }),
+      ...(item.groups === undefined || item.groups.length === 0
+        ? {}
+        : { groupLabels: [...item.groups] }),
     };
 
     const existingEntity = entityMap[item.entityId];
