@@ -394,8 +394,8 @@ export function createStExtensionRuntime(
     return {
       ...(hostNames.userName === undefined
         ? {}
-        : { nickname: hostNames.userName, userName: hostNames.userName }),
-      ...(hostNames.charName === undefined ? {} : { charName: hostNames.charName }),
+        : { nickname: hostNames.userName, user: hostNames.userName }),
+      ...(hostNames.charName === undefined ? {} : { char: hostNames.charName }),
     };
   }
 
