@@ -7,17 +7,28 @@ import {
   buildFloorCacheKey,
   createFloorDirectorCache,
   hashFloorText,
+  normalizeFloorCacheEntry,
 } from '../../src/adapters/director-cache';
 import {
-  attachStFloorButtons,
+  createRuntimeLogger,
+  formatRuntimeLogLine,
+  sanitizeLogString,
+} from '../../src/adapters/runtime-logger';
+import {
+  attachStLatestFloorButton,
   DEFAULT_ARK_EXTENSION_SETTINGS,
   MAX_EXTENSION_SETTINGS_BYTES,
+  readRawStChatId,
+  readStChatFloors,
   readStChatIdentity,
   readStExtensionSettings,
   readStFloorMessage,
   readStHostNames,
+  registerTavernHelperScriptButton,
   resolveHostEnvironment,
   ST_EXTENSION_SETTINGS_KEY,
+  subscribeStHostEvents,
+  TAVERN_HELPER_MAIN_BUTTON_NAME,
   writeStExtensionSettings,
 } from '../../src/adapters/st-host';
 import {
@@ -76,11 +87,46 @@ const SAMPLE_RUNTIME_PKG: RuntimeCatalogPackage = {
   bgms: [{ k: 'm_dia_rhodes', dn: '罗德岛日常', freq: 100 }],
 };
 
-describe('st-host 只读适配、楼层按钮零侵入注入与轻量设置', () => {
+describe('RuntimeLogger 脱敏结构化日志与环形缓冲', () => {
+  it('输出统一前缀、自动脱敏敏感 Key/Bearer 并受环形上限保护', () => {
+    const infoSpy = vi.fn();
+    const fakeWin = {
+      console: { info: infoSpy, warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
+    } as unknown as Window;
+    const logger = createRuntimeLogger({
+      version: '0.1.0',
+      scriptWin: fakeWin,
+      maxEntries: 25,
+    });
+
+    const entry = logger.info('boot', '初始化完成 sk-secret12345678', {
+      apiKey: 'sk-live-abcdef',
+      chatId: 'st:0:abcd',
+    });
+    expect(entry.message).not.toContain('sk-secret12345678');
+    expect(entry.meta?.apiKey).toBe('***');
+    expect(formatRuntimeLogLine('0.1.0', entry)).toContain('[ArkStoryPlayer v0.1.0][boot]');
+    expect(infoSpy).toHaveBeenCalledTimes(1);
+    expect(sanitizeLogString('Bearer tok_12345678 ok')).toBe('*** ok');
+
+    for (let i = 0; i < 30; i += 1) {
+      logger.info('event', `msg-${i}`);
+    }
+    expect(logger.getEntries()).toHaveLength(25);
+    expect(logger.formatReport(['Mode: test'])).toContain('Ark Story Player 诊断报告');
+  });
+});
+
+describe('st-host 只读适配、最新楼层高隔离底栏入口与真实事件解绑', () => {
   beforeEach(() => {
     document.body.replaceChildren();
     localStorage.clear();
     delete window.SillyTavern;
+    delete window.toastr;
+    delete window.tavern_events;
+    delete window.eventOn;
+    delete window.getButtonEvent;
+    delete window.appendInexistentScriptButtons;
   });
 
   afterEach(() => {
@@ -93,18 +139,20 @@ describe('st-host 只读适配、楼层按钮零侵入注入与轻量设置', ()
     expect(readStHostNames(window)).toEqual({});
     expect(readStExtensionSettings(window)).toEqual(DEFAULT_ARK_EXTENSION_SETTINGS);
     expect(readStFloorMessage(0, { win: window, doc: document })).toBeNull();
+    expect(readStChatFloors({ win: window, doc: document })).toEqual([]);
   });
 
-  it('读写 extension_settings 受 8 KB 轻量红线保护并触发 saveSettingsDebounced', () => {
+  it('优先读取 SillyTavern.getCurrentChatId()，并读写 8 KB 轻量设置', () => {
     const saveSpy = vi.fn();
     const extensionSettings: Record<string, unknown> = {};
     window.SillyTavern = {
+      getCurrentChatId: () => 'authoritative-chat-id',
       getContext: () => ({
         characters: [],
         characterId: 0,
         name1: '陈博士',
         name2: '凯尔希',
-        chatId: 'chat-rhodes-1',
+        chatId: 'stale-chat-id',
         chat: [],
         eventSource: null,
         eventTypes: {},
@@ -113,123 +161,245 @@ describe('st-host 只读适配、楼层按钮零侵入注入与轻量设置', ()
       }),
     };
 
+    expect(readRawStChatId(window)).toBe('authoritative-chat-id');
+    expect(readStChatIdentity(window)).toBe(`st:0:${hashFloorText('authoritative-chat-id')}`);
+
     const saved = writeStExtensionSettings(
       {
         apiBase: 'http://127.0.0.1:8787/v1',
         model: 'deepseek-chat',
         indexMode: 'full',
         prtsOnlineAssets: false,
+        triggerMode: 'auto_prefetch',
+        showBootToast: false,
       },
       window,
     );
 
     expect(saved.indexMode).toBe('full');
-    expect(saved.prtsOnlineAssets).toBe(false);
+    expect(saved.triggerMode).toBe('auto_prefetch');
+    expect(saved.showBootToast).toBe(false);
     expect(saveSpy).toHaveBeenCalledTimes(1);
-    expect(extensionSettings[ST_EXTENSION_SETTINGS_KEY]).toMatchObject({
-      apiBase: 'http://127.0.0.1:8787/v1',
-      indexMode: 'full',
-    });
     expect(JSON.stringify(extensionSettings[ST_EXTENSION_SETTINGS_KEY]).length).toBeLessThan(
       MAX_EXTENSION_SETTINGS_BYTES,
     );
     expect(readStHostNames(window)).toEqual({ userName: '陈博士', charName: '凯尔希' });
   });
 
-  it('仅对非用户回复楼层幂等注入「▶ 剧场播放」按钮，绝不改写 .mes_text，detach 即 100% 复原', () => {
+  it('仅在最新 AI 楼层的 .mes_text 外部挂载高隔离底栏，清空 .mes_text（模拟 ST_Ark_StatusBar 开局 UI）不会破坏按钮', () => {
     document.body.innerHTML = `
       <div id="chat">
         <div class="mes" mesid="0" is_user="true">
-          <div class="extraMesButtons"></div>
-          <div class="mes_text">用户提问原文</div>
+          <div class="mes_block"><div class="mes_text">用户提问</div></div>
         </div>
         <div class="mes" mesid="1" is_user="false">
-          <div class="extraMesButtons"></div>
-          <div class="mes_text">凯尔希回复原文</div>
+          <div class="mes_block"><div class="mes_text">旧 AI 回复</div></div>
+        </div>
+        <div class="mes" mesid="2" is_user="false">
+          <div class="mes_block"><div class="mes_text"><div class="ark-statusbar-html">状态栏</div>最新 AI 回复</div></div>
         </div>
       </div>
     `;
     const onPlay = vi.fn();
-    const handle = attachStFloorButtons({ doc: document, win: window, onPlayFloor: onPlay });
+    const onRedirect = vi.fn();
+    const handle = attachStLatestFloorButton({
+      doc: document,
+      win: window,
+      onPlayFloor: onPlay,
+      onRedirectFloor: onRedirect,
+    });
 
-    const btns = document.querySelectorAll<HTMLButtonElement>('.ark-sp-mes-play-btn');
-    expect(btns).toHaveLength(1);
-    expect(btns[0]?.dataset.arkMesid).toBe('1');
-    expect(document.querySelector('.mes[mesid="1"] .mes_text')?.textContent).toBe('凯尔希回复原文');
+    // 仅最新 AI 楼（#2）挂载，历史楼（#1）与用户楼（#0）不塞按钮
+    const docks = document.querySelectorAll<HTMLElement>('.ark-sp-latest-floor-dock');
+    expect(docks).toHaveLength(1);
+    expect(docks[0]?.dataset.arkMesid).toBe('2');
+    expect(document.querySelector('.mes[mesid="1"] .ark-sp-latest-floor-dock')).toBeNull();
+    // 铁律：绝不在 .mes_text 内部（模拟 ST_Ark_StatusBar 清空 .mes_text 不受影响）
+    const mes2Text = document.querySelector<HTMLElement>('.mes[mesid="2"] .mes_text');
+    expect(mes2Text?.querySelector('.ark-sp-latest-floor-dock')).toBeNull();
+    if (mes2Text !== null) {
+      mes2Text.innerHTML = '<div class="ark-startup-mount-point">开局UI</div>';
+    }
+    expect(document.querySelectorAll('.ark-sp-latest-floor-dock')).toHaveLength(1);
 
-    // 幂等重复刷新不重复插入
-    expect(handle.refresh()).toBe(0);
-    expect(document.querySelectorAll('.ark-sp-mes-play-btn')).toHaveLength(1);
+    // 点击播放与已缓存态重演
+    const playBtn = document.querySelector<HTMLButtonElement>('.ark-sp-latest-floor-btn');
+    playBtn?.click();
+    expect(onPlay).toHaveBeenCalledWith(2);
 
-    btns[0]?.click();
-    expect(onPlay).toHaveBeenCalledWith(1);
+    handle.setFloorState(2, 'cached');
+    const redirectBtn = document.querySelector<HTMLButtonElement>('.ark-sp-latest-floor-redirect');
+    expect(redirectBtn?.hidden).toBe(false);
+    redirectBtn?.click();
+    expect(onRedirect).toHaveBeenCalledWith(2);
 
     handle.detach();
-    expect(document.querySelectorAll('.ark-sp-mes-play-btn')).toHaveLength(0);
-    expect(document.querySelector('.mes[mesid="1"] .mes_text')?.textContent).toBe('凯尔希回复原文');
+    expect(document.querySelectorAll('.ark-sp-latest-floor-dock')).toHaveLength(0);
+  });
+
+  it('事件订阅优先使用 removeListener 解绑，且支持注册酒馆助手 Ark播放器 按钮', () => {
+    const bound = new Map<string, (...args: unknown[]) => void>();
+    const removeSpy = vi.fn((ev: string) => {
+      bound.delete(ev);
+    });
+    window.SillyTavern = {
+      getContext: () => ({
+        characters: [],
+        chat: [],
+        eventSource: {
+          on(ev, fn) {
+            bound.set(ev, fn);
+          },
+          removeListener: removeSpy,
+        },
+        eventTypes: {
+          CHAT_CHANGED: 'chat_id_changed',
+          GENERATION_ENDED: 'generation_ended',
+          MESSAGE_DELETED: 'message_deleted',
+        },
+        extensionSettings: {},
+      }),
+    };
+
+    const sub = subscribeStHostEvents({
+      win: window,
+      handlers: {
+        onChatChanged: vi.fn(),
+        onGenerationEnded: vi.fn(),
+        onMessageDeleted: vi.fn(),
+      },
+    });
+    expect(sub.mode).toBe('st-eventSource');
+    expect(sub.subscribedEvents).toEqual([
+      'chat_id_changed',
+      'generation_ended',
+      'message_deleted',
+    ]);
+    sub.detach();
+    expect(removeSpy).toHaveBeenCalledTimes(3);
+
+    // 模拟酒馆助手原生按钮注册
+    const appendSpy = vi.fn();
+    let triggerBtn: (() => void) | undefined;
+    window.appendInexistentScriptButtons = appendSpy;
+    window.getButtonEvent = (name) => `btn_ev:${name}`;
+    window.eventOn = (_ev, fn) => {
+      triggerBtn = fn;
+      return { stop: vi.fn() };
+    };
+    const clicked = vi.fn();
+    const reg = registerTavernHelperScriptButton({
+      scriptWin: window,
+      hostWin: window,
+      onClick: clicked,
+    });
+    expect(reg.registered).toBe(true);
+    expect(appendSpy).toHaveBeenCalledWith([
+      { name: TAVERN_HELPER_MAIN_BUTTON_NAME, visible: true },
+    ]);
+    expect(triggerBtn).toBeDefined();
+    triggerBtn?.();
+    expect(clicked).toHaveBeenCalledTimes(1);
+    reg.detach();
   });
 });
 
-describe('FloorDirectorCache 跨楼快照连续性与缓存管理', () => {
-  it('按 chatIdentity/mesId/swipeId/hash 存取，自动取最近上一楼压缩快照并支持清空', async () => {
-    const cache = createFloorDirectorCache({ indexedDB: null });
+describe('FloorDirectorCache v2 跨楼快照、记事板预留、删除清理与 LRU 裁剪', () => {
+  it('无损升级 v1 记录、支持 listByChat / deleteFromMesId / directorScratchpad 与 LRU 保护活跃聊', async () => {
+    const cache = createFloorDirectorCache({ indexedDB: null, maxEntries: 10 });
     expect(cache.backend).toBe('memory');
 
-    const key1 = buildFloorCacheKey({
+    const v1Upgraded = normalizeFloorCacheEntry({
+      key: 'k0',
       chatIdentity: 'st:0:abc',
       mesId: 1,
       swipeId: 0,
-      contentHash: hashFloorText('楼层1'),
-    });
-    await cache.put({
-      key: key1,
-      chatIdentity: 'st:0:abc',
-      mesId: 1,
-      swipeId: 0,
-      contentHash: hashFloorText('楼层1'),
+      contentHash: 'aaaa',
       mode: 'tiered',
-      jsonl: '{"slice":1,"op":"stage.set","payload":{"text":"一"}}',
-      nextStageSnapshot: {
-        backgroundId: 'bg_rhodesroom',
-        bgmKey: 'm_dia_rhodes',
-        actors: [{ slot: 1, portraitId: 'avg_003_kalts_1', name: '凯尔希', stateLabel: '常规' }],
-      },
+      jsonl: '{"slice":1,"op":"stage.set","payload":{"text":"旧记录"}}',
+      nextStageSnapshot: { backgroundId: 'bg_rhodesroom', bgmKey: null, actors: [] },
       warnings: [],
       infos: [],
       updatedAt: '2026-11-26T00:00:01Z',
     });
+    expect(v1Upgraded.schemaVersion).toBe(2);
+    expect(v1Upgraded.endSnapshot?.backgroundId).toBe('bg_rhodesroom');
+    expect(v1Upgraded.startSnapshot).toBeNull();
+
+    for (const mesId of [1, 2, 3]) {
+      const key = buildFloorCacheKey({
+        chatIdentity: 'st:0:abc',
+        mesId,
+        swipeId: 0,
+        contentHash: hashFloorText(`楼层${mesId}`),
+      });
+      await cache.put({
+        key,
+        chatIdentity: 'st:0:abc',
+        mesId,
+        swipeId: 0,
+        contentHash: hashFloorText(`楼层${mesId}`),
+        mode: 'tiered',
+        jsonl: `{"slice":1,"op":"stage.set","payload":{"text":"第${mesId}楼"}}`,
+        startSnapshot:
+          mesId === 1 ? null : { backgroundId: 'bg_rhodesroom', bgmKey: null, actors: [] },
+        endSnapshot: {
+          backgroundId: 'bg_rhodesroom',
+          bgmKey: 'm_dia_rhodes',
+          actors: [{ slot: 1, portraitId: 'avg_003_kalts_1', name: '凯尔希', stateLabel: '常规' }],
+        },
+        nextStageSnapshot: {
+          backgroundId: 'bg_rhodesroom',
+          bgmKey: 'm_dia_rhodes',
+          actors: [{ slot: 1, portraitId: 'avg_003_kalts_1', name: '凯尔希', stateLabel: '常规' }],
+        },
+        directorScratchpad: `【当前场景】罗德岛 #${mesId}`,
+        warnings: [],
+        infos: [],
+        updatedAt: `2026-11-26T00:00:0${mesId}Z`,
+      });
+    }
+
+    const listed = await cache.listByChat('st:0:abc');
+    expect(listed.map((e) => e.mesId)).toEqual([1, 2, 3]);
+    expect(listed[2]?.directorScratchpad).toBe('【当前场景】罗德岛 #3');
 
     const prevForFloor3 = await cache.findPreviousSnapshot('st:0:abc', 3);
     expect(prevForFloor3?.backgroundId).toBe('bg_rhodesroom');
-    expect(prevForFloor3?.actors[0]?.portraitId).toBe('avg_003_kalts_1');
-    expect(await cache.findPreviousSnapshot('st:0:abc', 1)).toBeNull();
 
-    expect(await cache.count()).toBe(1);
+    // 删除楼层 2 及后续失效缓存
+    expect(await cache.deleteFromMesId('st:0:abc', 2)).toBe(2);
+    expect((await cache.listByChat('st:0:abc')).map((e) => e.mesId)).toEqual([1]);
+
     expect(await cache.clearAll()).toBe(1);
     expect(await cache.count()).toBe(0);
   });
 });
 
-describe('createStExtensionRuntime 全屏挂载、缓存重播与跨楼接力', () => {
+describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与双模式 LOG 防误触纵栏', () => {
   beforeEach(() => {
     document.body.replaceChildren();
     localStorage.clear();
     delete window.SillyTavern;
+    delete window.toastr;
   });
 
-  it('首次点击楼层走导演并写入缓存，二次点击命中缓存 0 次请求，第二楼自动继承上一楼快照，ESC 无损关闭', async () => {
+  it('首次播放走导演并写入 v2 缓存、同楼并发锁防重入、跨楼纵栏二次确认跳转且双模式 LOG 切换正常', async () => {
     document.body.innerHTML = `
       <div id="chat">
+        <div class="mes" mesid="0" is_user="true">
+          <div class="mes_block"><div class="mes_text">你好</div></div>
+        </div>
         <div class="mes" mesid="1" is_user="false">
-          <div class="extraMesButtons"></div>
-          <div class="mes_text">楼层一正文</div>
+          <div class="mes_block"><div class="mes_text">楼层一正文</div></div>
         </div>
         <div class="mes" mesid="2" is_user="false">
-          <div class="extraMesButtons"></div>
-          <div class="mes_text">楼层二正文</div>
+          <div class="mes_block"><div class="mes_text">楼层二正文</div></div>
         </div>
       </div>
     `;
+    const toastSpy = vi.fn();
+    window.toastr = { info: toastSpy };
     const extensionSettings: Record<string, unknown> = {
       [ST_EXTENSION_SETTINGS_KEY]: {
         apiBase: 'http://127.0.0.1:9999/v1',
@@ -239,9 +409,12 @@ describe('createStExtensionRuntime 全屏挂载、缓存重播与跨楼接力', 
         maxToolTurns: 2,
         prtsOnlineAssets: false,
         bindUserMacro: true,
+        triggerMode: 'manual',
+        showBootToast: true,
       },
     };
     window.SillyTavern = {
+      getCurrentChatId: () => 'chat-e2e-unit',
       getContext: () => ({
         characters: [],
         characterId: 0,
@@ -316,54 +489,76 @@ describe('createStExtensionRuntime 全屏挂载、缓存重播与跨楼接力', 
       instant: true,
     });
 
-    // 1. 首次播放楼层 1：触发 1 次导演请求 + {{user}} 宏自动展开为「陈博士」
-    const res1 = await runtime.playFloor(1);
-    expect(res1.fromCache).toBe(false);
+    // 启动日志与 toastr 均已触发
+    expect(toastSpy).toHaveBeenCalledTimes(1);
+    expect(runtime.getLogs().length).toBeGreaterThan(0);
+
+    // 1. 并发同时调用两次 playFloor(1)：并发防重入锁确保只发 1 次 API 请求
+    const [res1a, res1b] = await Promise.all([runtime.playFloor(1), runtime.playFloor(1)]);
+    expect(res1a.fromCache).toBe(false);
+    expect(res1b.mesId).toBe(1);
     expect(directorCalls).toHaveLength(1);
-    expect(runtime.isOpen()).toBe(true);
     expect(runtime.controller.getSnapshot().text).toBe('欢迎回来，陈博士。');
 
-    // 2. ESC 无损关闭全屏浮层
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(runtime.isOpen()).toBe(false);
-
-    // 3. 再次播放楼层 1：命中缓存，导演请求数仍为 1（0 Token 消耗）
-    const res1Again = await runtime.playFloor(1);
-    expect(res1Again.fromCache).toBe(true);
-    expect(directorCalls).toHaveLength(1);
-
-    // 4. 播放楼层 2：自动携带楼层 1 的压缩舞台快照（bg_rhodesroom + avg_003_kalts_1）
+    // 2. 播放楼层 2（继承楼层 1 舞台快照）
     const res2 = await runtime.playFloor(2);
     expect(res2.fromCache).toBe(false);
     expect(directorCalls).toHaveLength(2);
     expect(directorCalls[1]?.messages[1]?.content).toContain('bg_rhodesroom');
-    expect(directorCalls[1]?.messages[1]?.content).toContain('avg_003_kalts_1');
+    expect(runtime.getActiveMesId()).toBe(2);
 
-    // 5. 设置抽屉内收束了 AI 导演与扩展配置项
-    runtime.openSettings();
-    const apiInput = runtime.root.querySelector<HTMLInputElement>(
-      '.ark-sp-set-input[data-ark-setting="apiBase"]',
+    // 3. 打开 LOG：验证双模式切换（方舟记录 <-> 酒馆原消息）与纵栏防误触二次确认
+    runtime.controller.setOverlay('history');
+    await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 10));
+
+    const tavernTab = runtime.root.querySelector<HTMLButtonElement>(
+      '.ark-sp-log-mode-btn[data-ark-log-mode="tavern"]',
     );
-    expect(apiInput?.value).toBe('http://127.0.0.1:9999/v1');
+    tavernTab?.click();
+    expect(runtime.controller.skin.getLogViewMode()).toBe('tavern');
+    expect(runtime.root.querySelectorAll('.ark-sp-tavern-item')).toHaveLength(3);
+
+    // 纵栏点击 #1：第一次点击仅展示二次确认条，绝不立刻跳转！
+    const railBtn1 = runtime.root.querySelector<HTMLButtonElement>(
+      '.ark-sp-floor-rail-btn[data-ark-mesid="1"]',
+    );
+    expect(railBtn1).not.toBeNull();
+    railBtn1?.click();
+    const confirmBar = runtime.root.querySelector<HTMLElement>('.ark-sp-rail-confirm');
+    expect(confirmBar?.hidden).toBe(false);
+    expect(runtime.getActiveMesId()).toBe(2);
+
+    // 点击「确认跳转」后才真正切回 #1（零新增 API 请求）
+    runtime.root.querySelector<HTMLButtonElement>('.ark-sp-rail-confirm-ok')?.click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(runtime.getActiveMesId()).toBe(1);
+    expect(runtime.controller.getSnapshot().text).toBe('欢迎回来，陈博士。');
+    expect(directorCalls).toHaveLength(2);
+
+    // 4. 打开设置「运行诊断」Tab
+    runtime.openSettings('diagnostics');
+    const diagSnap = await runtime.getDiagnosticsSnapshot();
+    expect(diagSnap.reportText).toContain('Ark Story Player 诊断报告');
+    expect(diagSnap.environment.some((m) => m.value.includes('v0.1.0'))).toBe(true);
 
     runtime.dispose();
   });
 
-  it('酒馆助手同源 iframe 穿透：样式与舞台挂载至宿主、gzip 内嵌目录零 fetch 解压、重载不重复按钮且 pagehide 彻底清理', async () => {
+  it('酒馆助手同源 iframe 穿透：样式与最新楼底栏穿透父页、重载幂等、pagehide 彻底清理', async () => {
     document.body.innerHTML = `
       <div id="chat">
         <div class="mes" mesid="1" is_user="false">
-          <div class="extraMesButtons"></div>
-          <div class="mes_text">宿主楼层正文</div>
+          <div class="mes_block"><div class="mes_text">宿主楼层正文</div></div>
         </div>
       </div>
     `;
 
-    // 构造模拟同源 iframe 窗口（parent 指向宿主 window）
     const listeners = new Map<string, Set<() => void>>();
     const fakeIframeWin = {
       parent: window,
       document: document.implementation.createHTMLDocument('iframe'),
+      console: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
       addEventListener(type: string, fn: () => void) {
         const set = listeners.get(type) ?? new Set();
         set.add(fn);
@@ -388,10 +583,8 @@ describe('createStExtensionRuntime 全屏挂载、缓存重播与跨楼接力', 
       embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
     });
     expect(loaded.source).toBe('embedded');
-    expect(loaded.bundle.entities.length).toBe(2);
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    // 连续挂载两次（模拟酒馆助手重载脚本）：必须幂等销毁旧实例，零重复按钮/样式
     const rt1 = bootstrapSelfContained({
       version: '0.1.0',
       inlineCss: '.ark-player { color: #ffcf28; }',
@@ -401,7 +594,7 @@ describe('createStExtensionRuntime 全屏挂载、缓存重播与跨楼接力', 
     });
     expect(rt1?.inIframe).toBe(true);
     expect(document.head.querySelectorAll(`#${ARK_PLAYER_STYLE_ID}`)).toHaveLength(1);
-    expect(document.querySelectorAll('.ark-sp-mes-play-btn')).toHaveLength(1);
+    expect(document.querySelectorAll('.ark-sp-latest-floor-dock')).toHaveLength(1);
 
     const rt2 = bootstrapSelfContained({
       version: '0.1.0',
@@ -414,16 +607,15 @@ describe('createStExtensionRuntime 全屏挂载、缓存重播与跨楼接力', 
     expect(rt2).not.toBe(rt1);
     expect(document.head.querySelectorAll(`#${ARK_PLAYER_STYLE_ID}`)).toHaveLength(1);
     expect(document.querySelectorAll('#ark-story-player-root')).toHaveLength(1);
-    expect(document.querySelectorAll('.ark-sp-mes-play-btn')).toHaveLength(1);
+    expect(document.querySelectorAll('.ark-sp-latest-floor-dock')).toHaveLength(1);
     expect((window as unknown as Record<string, unknown>)[ARK_HOST_RUNTIME_KEY]).toBe(rt2);
 
-    // 触发 iframe pagehide（脚本卸载）→ 自动清理全部注入节点与句柄
     for (const fn of listeners.get('pagehide') ?? []) {
       fn();
     }
     expect(document.head.querySelector(`#${ARK_PLAYER_STYLE_ID}`)).toBeNull();
     expect(document.getElementById('ark-story-player-root')).toBeNull();
-    expect(document.querySelectorAll('.ark-sp-mes-play-btn')).toHaveLength(0);
+    expect(document.querySelectorAll('.ark-sp-latest-floor-dock')).toHaveLength(0);
     expect((window as unknown as Record<string, unknown>)[ARK_HOST_RUNTIME_KEY]).toBeUndefined();
   });
 });

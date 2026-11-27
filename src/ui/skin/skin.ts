@@ -51,6 +51,56 @@ export interface SkinExtensionSettings {
   readonly maxToolTurns: 1 | 2 | 3;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
+  readonly triggerMode?: 'manual' | 'auto_prefetch' | 'auto_play';
+  readonly showBootToast?: boolean;
+  readonly debugLogs?: boolean;
+}
+
+export interface SkinDiagnosticMetric {
+  readonly label: string;
+  readonly value: string;
+}
+
+export interface SkinDiagnosticLogLine {
+  readonly ts: string;
+  readonly level: 'debug' | 'info' | 'warn' | 'error';
+  readonly stage: string;
+  readonly text: string;
+}
+
+export interface SkinDiagnosticsSnapshot {
+  readonly environment: readonly SkinDiagnosticMetric[];
+  readonly catalogs: readonly SkinDiagnosticMetric[];
+  readonly director: readonly SkinDiagnosticMetric[];
+  readonly logs: readonly SkinDiagnosticLogLine[];
+  readonly reportText: string;
+}
+
+export type SkinLogViewMode = 'ark' | 'tavern';
+
+export interface SkinTavernFloorMessage {
+  readonly mesId: number;
+  readonly swipeId: number;
+  readonly isUser: boolean;
+  readonly isSystem: boolean;
+  readonly speaker: string;
+  readonly text: string;
+  readonly cached: boolean;
+  readonly current: boolean;
+}
+
+export interface SkinRenderedFloorItem {
+  readonly mesId: number;
+  readonly swipeId: number;
+  readonly speaker: string;
+  readonly preview: string;
+  readonly current: boolean;
+}
+
+export interface SkinChatLogContext {
+  readonly activeMesId: number | null;
+  readonly tavernMessages: readonly SkinTavernFloorMessage[];
+  readonly renderedFloors: readonly SkinRenderedFloorItem[];
 }
 
 export interface AvgSkinOptions {
@@ -72,6 +122,10 @@ export interface AvgSkinOptions {
   readonly extensionSettings?: SkinExtensionSettings;
   readonly onExtensionSettingsChange?: (next: SkinExtensionSettings) => void;
   readonly onClearDirectorCache?: () => Promise<number> | number;
+  readonly onGetDiagnostics?: () => Promise<SkinDiagnosticsSnapshot> | SkinDiagnosticsSnapshot;
+  readonly onRefreshFloorButton?: () => number | null;
+  readonly onJumpToRenderedFloor?: (mesId: number) => void;
+  readonly onRedirectActiveFloor?: () => void;
 }
 
 export type SkinOverlayMode = 'none' | 'history' | 'settings';
@@ -89,6 +143,10 @@ export interface AvgSkin {
   setProgress(label: string): void;
   setDecision(decision: SkinDecisionState | null): void;
   setHistory(items: readonly SkinHistoryItem[]): void;
+  setChatLogContext(ctx: SkinChatLogContext | null): void;
+  setLogViewMode(mode: SkinLogViewMode): void;
+  getLogViewMode(): SkinLogViewMode;
+  refreshDiagnostics(): void;
   setOverlay(mode: SkinOverlayMode): void;
   getOverlay(): SkinOverlayMode;
   setHiddenUi(hidden: boolean): void;
@@ -357,7 +415,12 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     (options.onRestore ?? options.onToggle)();
   });
 
-  // ===== 全舞台半透明 LOG 历史层 =====
+  // ===== 全舞台半透明 LOG 历史层（双模式视图 + 已渲染楼层防误触跳转纵栏） =====
+  let logViewMode: SkinLogViewMode = 'ark';
+  let chatLogContext: SkinChatLogContext | null = null;
+  let pendingJumpFloor: SkinRenderedFloorItem | null = null;
+  let pendingRedirectConfirm = false;
+
   const historyPanel = doc.createElement('section');
   historyPanel.className = 'ark-sp-history';
   historyPanel.setAttribute('aria-label', '剧情历史');
@@ -366,10 +429,60 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   const historyHeader = doc.createElement('header');
   historyHeader.className = 'ark-sp-drawer-head';
   const historyTitle = doc.createElement('h2');
-  historyTitle.textContent = 'LOG · 剧情回顾';
+  historyTitle.textContent = 'LOG · 聊天记录';
+
+  const logModeTabs = doc.createElement('div');
+  logModeTabs.className = 'ark-sp-log-mode-tabs';
+  logModeTabs.setAttribute('role', 'tablist');
+  logModeTabs.setAttribute('aria-label', '聊天记录视图切换');
+
+  const logArkTab = doc.createElement('button');
+  logArkTab.type = 'button';
+  logArkTab.className = 'ark-sp-log-mode-btn ark-sp-set-on';
+  logArkTab.dataset.arkLogMode = 'ark';
+  logArkTab.setAttribute('aria-pressed', 'true');
+  logArkTab.textContent = '方舟记录';
+
+  const logTavernTab = doc.createElement('button');
+  logTavernTab.type = 'button';
+  logTavernTab.className = 'ark-sp-log-mode-btn';
+  logTavernTab.dataset.arkLogMode = 'tavern';
+  logTavernTab.setAttribute('aria-pressed', 'false');
+  logTavernTab.textContent = '酒馆原消息';
+
+  logModeTabs.append(logArkTab, logTavernTab);
+
   const historyTip = doc.createElement('span');
   historyTip.className = 'ark-sp-drawer-tip';
   historyTip.textContent = '点击任意一句立即跳回该帧';
+
+  const historyHeadActions = doc.createElement('div');
+  historyHeadActions.className = 'ark-sp-log-head-actions';
+
+  let redirectActiveBtn: HTMLButtonElement | null = null;
+  if (options.onRedirectActiveFloor !== undefined) {
+    redirectActiveBtn = doc.createElement('button');
+    redirectActiveBtn.type = 'button';
+    redirectActiveBtn.className = 'ark-sp-drawer-action';
+    redirectActiveBtn.dataset.arkAction = 'redirect-active-floor';
+    redirectActiveBtn.textContent = '↻ 重演本楼';
+    redirectActiveBtn.hidden = true;
+    redirectActiveBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (!pendingRedirectConfirm) {
+        pendingRedirectConfirm = true;
+        pendingJumpFloor = null;
+        syncRailConfirmUi();
+        return;
+      }
+      pendingRedirectConfirm = false;
+      syncRailConfirmUi();
+      setOverlay('none');
+      options.onRedirectActiveFloor?.();
+    });
+    historyHeadActions.appendChild(redirectActiveBtn);
+  }
+
   const historyClose = doc.createElement('button');
   historyClose.type = 'button';
   historyClose.className = 'ark-sp-drawer-close';
@@ -378,11 +491,265 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     event.stopPropagation();
     setOverlay('none');
   });
-  historyHeader.append(historyTitle, historyTip, historyClose);
+  historyHeadActions.appendChild(historyClose);
+  historyHeader.append(historyTitle, logModeTabs, historyTip, historyHeadActions);
+
+  const historyBody = doc.createElement('div');
+  historyBody.className = 'ark-sp-history-body';
+
+  const historyMain = doc.createElement('div');
+  historyMain.className = 'ark-sp-history-main';
+
+  const railConfirmBar = doc.createElement('div');
+  railConfirmBar.className = 'ark-sp-rail-confirm';
+  railConfirmBar.setAttribute('role', 'alertdialog');
+  railConfirmBar.hidden = true;
+
+  const railConfirmText = doc.createElement('span');
+  railConfirmText.className = 'ark-sp-rail-confirm-text';
+  const railConfirmOk = doc.createElement('button');
+  railConfirmOk.type = 'button';
+  railConfirmOk.className = 'ark-sp-rail-confirm-ok';
+  railConfirmOk.textContent = '确认跳转';
+  const railConfirmCancel = doc.createElement('button');
+  railConfirmCancel.type = 'button';
+  railConfirmCancel.className = 'ark-sp-rail-confirm-cancel';
+  railConfirmCancel.textContent = '取消';
+  railConfirmBar.append(railConfirmText, railConfirmOk, railConfirmCancel);
 
   const historyList = doc.createElement('ol');
   historyList.className = 'ark-sp-history-list';
-  historyPanel.append(historyHeader, historyList);
+
+  const tavernList = doc.createElement('ol');
+  tavernList.className = 'ark-sp-tavern-list';
+  tavernList.hidden = true;
+
+  historyMain.append(railConfirmBar, historyList, tavernList);
+
+  const floorRail = doc.createElement('aside');
+  floorRail.className = 'ark-sp-floor-rail';
+  floorRail.setAttribute('aria-label', '已渲染楼层快速跳转');
+  floorRail.hidden = true;
+
+  const floorRailTitle = doc.createElement('div');
+  floorRailTitle.className = 'ark-sp-floor-rail-title';
+  floorRailTitle.textContent = '已渲染楼层';
+
+  const floorRailList = doc.createElement('div');
+  floorRailList.className = 'ark-sp-floor-rail-list';
+  floorRail.append(floorRailTitle, floorRailList);
+
+  historyBody.append(historyMain, floorRail);
+  historyPanel.append(historyHeader, historyBody);
+
+  function syncRailConfirmUi(): void {
+    for (const btn of Array.from(
+      floorRailList.querySelectorAll<HTMLButtonElement>('.ark-sp-floor-rail-btn'),
+    )) {
+      const isPending =
+        pendingJumpFloor !== null && btn.dataset.arkMesid === String(pendingJumpFloor.mesId);
+      btn.toggleAttribute('data-pending-confirm', isPending);
+    }
+
+    if (pendingRedirectConfirm) {
+      railConfirmText.textContent = `确认跳过缓存重新导演当前楼层（#${chatLogContext?.activeMesId ?? '?'}）？`;
+      railConfirmOk.textContent = '确认重演';
+      railConfirmBar.hidden = false;
+      return;
+    }
+
+    if (pendingJumpFloor !== null) {
+      const who = pendingJumpFloor.speaker || '角色';
+      railConfirmText.textContent = `确认跳转至第 #${pendingJumpFloor.mesId} 楼（${who}）？`;
+      railConfirmOk.textContent = '确认跳转';
+      railConfirmBar.hidden = false;
+      return;
+    }
+
+    railConfirmBar.hidden = true;
+  }
+
+  function requestFloorJump(item: SkinRenderedFloorItem): void {
+    pendingRedirectConfirm = false;
+    if (item.current) {
+      pendingJumpFloor = null;
+      syncRailConfirmUi();
+      historyTip.textContent = `当前正在播放第 #${item.mesId} 楼`;
+      return;
+    }
+    // 二次点击同一待确认按钮直接确认跳转
+    if (pendingJumpFloor !== null && pendingJumpFloor.mesId === item.mesId) {
+      const targetMesId = item.mesId;
+      pendingJumpFloor = null;
+      syncRailConfirmUi();
+      setOverlay('none');
+      options.onJumpToRenderedFloor?.(targetMesId);
+      return;
+    }
+    pendingJumpFloor = item;
+    syncRailConfirmUi();
+  }
+
+  railConfirmOk.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (pendingRedirectConfirm) {
+      pendingRedirectConfirm = false;
+      syncRailConfirmUi();
+      setOverlay('none');
+      options.onRedirectActiveFloor?.();
+      return;
+    }
+    if (pendingJumpFloor !== null) {
+      const targetMesId = pendingJumpFloor.mesId;
+      pendingJumpFloor = null;
+      syncRailConfirmUi();
+      setOverlay('none');
+      options.onJumpToRenderedFloor?.(targetMesId);
+    }
+  });
+  railConfirmCancel.addEventListener('click', (event) => {
+    event.stopPropagation();
+    pendingJumpFloor = null;
+    pendingRedirectConfirm = false;
+    syncRailConfirmUi();
+  });
+
+  function setLogViewMode(mode: SkinLogViewMode): void {
+    logViewMode = mode;
+    const isArk = mode === 'ark';
+    logArkTab.classList.toggle('ark-sp-set-on', isArk);
+    logArkTab.setAttribute('aria-pressed', String(isArk));
+    logTavernTab.classList.toggle('ark-sp-set-on', !isArk);
+    logTavernTab.setAttribute('aria-pressed', String(!isArk));
+    historyList.hidden = !isArk;
+    tavernList.hidden = isArk;
+    historyTip.textContent = isArk
+      ? '点击任意一句立即跳回该帧'
+      : '只读展示酒馆原生聊天消息（不改写原消息）';
+  }
+
+  logArkTab.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setLogViewMode('ark');
+  });
+  logTavernTab.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setLogViewMode('tavern');
+  });
+
+  function renderChatLogContext(): void {
+    tavernList.replaceChildren();
+    floorRailList.replaceChildren();
+    pendingJumpFloor = null;
+    pendingRedirectConfirm = false;
+    syncRailConfirmUi();
+
+    if (chatLogContext === null) {
+      floorRail.hidden = true;
+      if (redirectActiveBtn !== null) {
+        redirectActiveBtn.hidden = true;
+      }
+      const empty = doc.createElement('li');
+      empty.className = 'ark-sp-tavern-empty';
+      empty.textContent = '当前为独立预览模式，暂无酒馆原消息流。';
+      tavernList.appendChild(empty);
+      return;
+    }
+
+    if (redirectActiveBtn !== null) {
+      redirectActiveBtn.hidden = chatLogContext.activeMesId === null;
+    }
+
+    if (chatLogContext.tavernMessages.length === 0) {
+      const empty = doc.createElement('li');
+      empty.className = 'ark-sp-tavern-empty';
+      empty.textContent = '当前聊天暂无可读消息。';
+      tavernList.appendChild(empty);
+    } else {
+      for (const msg of chatLogContext.tavernMessages) {
+        const li = doc.createElement('li');
+        li.className = 'ark-sp-tavern-item';
+        li.dataset.arkMesid = String(msg.mesId);
+        if (msg.isUser) li.setAttribute('data-user', '');
+        if (msg.current) li.setAttribute('data-current', '');
+
+        const head = doc.createElement('div');
+        head.className = 'ark-sp-tavern-head';
+        const badge = doc.createElement('span');
+        badge.className = 'ark-sp-tavern-mesid';
+        badge.textContent = `#${msg.mesId}`;
+        const name = doc.createElement('strong');
+        name.className = 'ark-sp-tavern-speaker';
+        name.textContent = msg.speaker || (msg.isUser ? '用户' : '角色');
+        head.append(badge, name);
+
+        if (msg.current) {
+          const curTag = doc.createElement('span');
+          curTag.className = 'ark-sp-tavern-tag ark-sp-tavern-tag-current';
+          curTag.textContent = '当前播放';
+          head.appendChild(curTag);
+        } else if (msg.cached) {
+          const cachedTag = doc.createElement('button');
+          cachedTag.type = 'button';
+          cachedTag.className = 'ark-sp-tavern-tag ark-sp-tavern-tag-jump';
+          cachedTag.textContent = '已渲染 · 跳转';
+          cachedTag.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const found = chatLogContext?.renderedFloors.find((f) => f.mesId === msg.mesId);
+            requestFloorJump(
+              found ?? {
+                mesId: msg.mesId,
+                swipeId: msg.swipeId,
+                speaker: msg.speaker,
+                preview: msg.text.slice(0, 24),
+                current: msg.current,
+              },
+            );
+          });
+          head.appendChild(cachedTag);
+        }
+
+        const body = doc.createElement('div');
+        body.className = 'ark-sp-tavern-text';
+        body.textContent = msg.text;
+
+        li.append(head, body);
+        tavernList.appendChild(li);
+      }
+    }
+
+    floorRail.hidden = false;
+    if (chatLogContext.renderedFloors.length === 0) {
+      const hint = doc.createElement('div');
+      hint.className = 'ark-sp-floor-rail-empty';
+      hint.textContent = '暂无已缓存楼层';
+      floorRailList.appendChild(hint);
+      return;
+    }
+
+    for (const item of chatLogContext.renderedFloors) {
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ark-sp-floor-rail-btn';
+      btn.dataset.arkMesid = String(item.mesId);
+      btn.title = `#${item.mesId} ${item.speaker}：${item.preview}`;
+      if (item.current) {
+        btn.setAttribute('data-current', '');
+      }
+      const num = doc.createElement('span');
+      num.className = 'ark-sp-floor-rail-num';
+      num.textContent = `#${item.mesId}`;
+      const who = doc.createElement('span');
+      who.className = 'ark-sp-floor-rail-who';
+      who.textContent = item.speaker.slice(0, 5) || 'AI';
+      btn.append(num, who);
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        requestFloorJump(item);
+      });
+      floorRailList.appendChild(btn);
+    }
+  }
 
   // ===== 深炭黑 + #ffcf28 侧边设置抽屉 =====
   const settingsPanel = doc.createElement('aside');
@@ -586,10 +953,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     (sfxVolume) => emitPrefs({ sfxVolume }),
   );
 
-  // ===== AI 导演与酒馆扩展配置（收束到播放器设置抽屉内） =====
+  // ===== AI 导演与酒馆扩展配置 + 运行诊断（收束到播放器设置三 Tab 抽屉内） =====
   let currentExtSettings: SkinExtensionSettings | null =
     options.extensionSettings !== undefined ? { ...options.extensionSettings } : null;
   const extSyncers: Array<() => void> = [];
+  let renderDiagnosticsPane: (() => void) | null = null;
 
   function emitExtSettings(patch: Partial<SkinExtensionSettings>): void {
     if (currentExtSettings === null) {
@@ -619,18 +987,33 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     directorTabBtn.dataset.arkSettingsTab = 'director';
     directorTabBtn.textContent = 'AI 导演配置';
 
-    tabBar.append(playbackTabBtn, directorTabBtn);
+    const diagTabBtn = doc.createElement('button');
+    diagTabBtn.type = 'button';
+    diagTabBtn.className = 'ark-sp-set-tab';
+    diagTabBtn.dataset.arkSettingsTab = 'diagnostics';
+    diagTabBtn.textContent = '运行诊断';
+
+    tabBar.append(playbackTabBtn, directorTabBtn, diagTabBtn);
     settingsPanel.insertBefore(tabBar, settingsBody);
 
     const extSection = doc.createElement('div');
     extSection.className = 'ark-sp-settings-pane ark-sp-set-section';
     extSection.hidden = true;
 
-    const switchTab = (tab: 'playback' | 'director'): void => {
+    const diagSection = doc.createElement('div');
+    diagSection.className = 'ark-sp-settings-pane ark-sp-diag-section';
+    diagSection.hidden = true;
+
+    const switchTab = (tab: 'playback' | 'director' | 'diagnostics'): void => {
       playbackPane.hidden = tab !== 'playback';
       extSection.hidden = tab !== 'director';
+      diagSection.hidden = tab !== 'diagnostics';
       playbackTabBtn.classList.toggle('ark-sp-set-on', tab === 'playback');
       directorTabBtn.classList.toggle('ark-sp-set-on', tab === 'director');
+      diagTabBtn.classList.toggle('ark-sp-set-on', tab === 'diagnostics');
+      if (tab === 'diagnostics') {
+        renderDiagnosticsPane?.();
+      }
     };
     playbackTabBtn.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -640,12 +1023,26 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       event.stopPropagation();
       switchTab('director');
     });
+    diagTabBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      switchTab('diagnostics');
+    });
 
     const extHeading = doc.createElement('div');
     extHeading.className = 'ark-sp-set-heading';
-    extHeading.textContent = '模型、索引与酒馆扩展配置';
+    extHeading.textContent = '模型、触发时机与酒馆扩展配置';
     extSection.appendChild(extHeading);
 
+    const triggerRow = makeChoiceRow<'manual' | 'auto_prefetch' | 'auto_play'>(
+      '导演触发模式',
+      [
+        { value: 'manual', label: '手动按需' },
+        { value: 'auto_prefetch', label: '后台预导演' },
+        { value: 'auto_play', label: '自动全屏' },
+      ],
+      () => currentExtSettings?.triggerMode ?? 'manual',
+      (triggerMode) => emitExtSettings({ triggerMode }),
+    );
     const modeRow = makeChoiceRow<'tiered' | 'full'>(
       '索引模式',
       [
@@ -673,8 +1070,26 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       () => (currentExtSettings?.bindUserMacro !== false ? 'on' : 'off'),
       (val) => emitExtSettings({ bindUserMacro: val === 'on' }),
     );
+    const toastRow = makeChoiceRow<'on' | 'off'>(
+      '启动提示 Toast',
+      [
+        { value: 'on', label: '开启' },
+        { value: 'off', label: '关闭' },
+      ],
+      () => (currentExtSettings?.showBootToast !== false ? 'on' : 'off'),
+      (val) => emitExtSettings({ showBootToast: val === 'on' }),
+    );
+    const debugRow = makeChoiceRow<'off' | 'on'>(
+      '详细调试日志',
+      [
+        { value: 'off', label: '标准' },
+        { value: 'on', label: '详细 (debug)' },
+      ],
+      () => (currentExtSettings?.debugLogs === true ? 'on' : 'off'),
+      (val) => emitExtSettings({ debugLogs: val === 'on' }),
+    );
 
-    for (const item of [modeRow, prtsRow, macroRow]) {
+    for (const item of [triggerRow, modeRow, prtsRow, macroRow, toastRow, debugRow]) {
       extSection.appendChild(item.row);
       extSyncers.push(item.sync);
     }
@@ -766,7 +1181,138 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       extSection.appendChild(cacheRow);
     }
 
-    settingsBody.appendChild(extSection);
+    // ===== 运行诊断 Tab =====
+    const diagHeading = doc.createElement('div');
+    diagHeading.className = 'ark-sp-set-heading';
+    diagHeading.textContent = '运行环境体检与实时脱敏日志';
+
+    const diagActionBar = doc.createElement('div');
+    diagActionBar.className = 'ark-sp-diag-actions';
+
+    const diagRefreshBtn = doc.createElement('button');
+    diagRefreshBtn.type = 'button';
+    diagRefreshBtn.className = 'ark-sp-set-action';
+    diagRefreshBtn.dataset.arkAction = 'refresh-diagnostics';
+    diagRefreshBtn.textContent = '刷新体检';
+
+    const diagRescanBtn = doc.createElement('button');
+    diagRescanBtn.type = 'button';
+    diagRescanBtn.className = 'ark-sp-set-action';
+    diagRescanBtn.dataset.arkAction = 'rescan-floor-button';
+    diagRescanBtn.textContent = '重扫楼层入口';
+
+    const diagCopyBtn = doc.createElement('button');
+    diagCopyBtn.type = 'button';
+    diagCopyBtn.className = 'ark-sp-set-action';
+    diagCopyBtn.dataset.arkAction = 'copy-diagnostics';
+    diagCopyBtn.textContent = '复制脱敏报告';
+
+    const diagStatusHint = doc.createElement('div');
+    diagStatusHint.className = 'ark-sp-set-hint';
+
+    diagActionBar.append(diagRefreshBtn, diagRescanBtn, diagCopyBtn);
+
+    const diagCards = doc.createElement('div');
+    diagCards.className = 'ark-sp-diag-cards';
+
+    const diagLogList = doc.createElement('ul');
+    diagLogList.className = 'ark-sp-diag-logs';
+    diagLogList.setAttribute('aria-label', '运行日志流');
+
+    diagSection.append(diagHeading, diagActionBar, diagStatusHint, diagCards, diagLogList);
+
+    let lastReportText = '';
+
+    function appendMetricGroup(title: string, metrics: readonly SkinDiagnosticMetric[]): void {
+      if (metrics.length === 0) return;
+      const card = doc.createElement('div');
+      card.className = 'ark-sp-diag-card';
+      const head = doc.createElement('div');
+      head.className = 'ark-sp-diag-card-title';
+      head.textContent = title;
+      card.appendChild(head);
+      for (const metric of metrics) {
+        const row = doc.createElement('div');
+        row.className = 'ark-sp-diag-row';
+        const k = doc.createElement('span');
+        k.textContent = metric.label;
+        const v = doc.createElement('code');
+        v.textContent = metric.value;
+        row.append(k, v);
+        card.appendChild(row);
+      }
+      diagCards.appendChild(card);
+    }
+
+    renderDiagnosticsPane = () => {
+      if (options.onGetDiagnostics === undefined) {
+        diagCards.replaceChildren();
+        diagLogList.replaceChildren();
+        diagStatusHint.textContent = '当前环境未挂载诊断数据源';
+        return;
+      }
+      void Promise.resolve(options.onGetDiagnostics())
+        .then((snap) => {
+          lastReportText = snap.reportText;
+          diagCards.replaceChildren();
+          appendMetricGroup('宿主与运行环境', snap.environment);
+          appendMetricGroup('目录与资产覆盖', snap.catalogs);
+          appendMetricGroup('最近导演调度', snap.director);
+
+          diagLogList.replaceChildren();
+          const recent = snap.logs.slice(-60).reverse();
+          if (recent.length === 0) {
+            const li = doc.createElement('li');
+            li.className = 'ark-sp-diag-log-item';
+            li.textContent = '暂无日志记录';
+            diagLogList.appendChild(li);
+          } else {
+            for (const item of recent) {
+              const li = doc.createElement('li');
+              li.className = 'ark-sp-diag-log-item';
+              li.dataset.level = item.level;
+              li.textContent = `${item.ts.slice(11, 19)} [${item.stage}] ${item.text}`;
+              diagLogList.appendChild(li);
+            }
+          }
+        })
+        .catch(() => {
+          diagStatusHint.textContent = '读取诊断快照失败';
+        });
+    };
+
+    diagRefreshBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      renderDiagnosticsPane?.();
+      diagStatusHint.textContent = '已刷新运行诊断快照';
+    });
+    diagRescanBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const attached = options.onRefreshFloorButton?.() ?? null;
+      diagStatusHint.textContent =
+        attached === null
+          ? '当前未找到可挂载的最新 AI 楼层'
+          : `已挂载最新 AI 楼层 #${attached} 快捷入口`;
+      renderDiagnosticsPane?.();
+    });
+    diagCopyBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const clip = doc.defaultView?.navigator?.clipboard;
+      if (clip && typeof clip.writeText === 'function' && lastReportText.length > 0) {
+        void clip
+          .writeText(lastReportText)
+          .then(() => {
+            diagStatusHint.textContent = '脱敏诊断报告已复制到剪贴板';
+          })
+          .catch(() => {
+            diagStatusHint.textContent = '剪贴板写入受限，请从脚本日志查看';
+          });
+      } else {
+        diagStatusHint.textContent = '当前环境不支持一键复制，请从脚本日志面板查看';
+      }
+    });
+
+    settingsBody.append(extSection, diagSection);
   }
 
   function syncSettingsControls(): void {
@@ -907,14 +1453,30 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     }
   }
 
+  function setChatLogContext(ctx: SkinChatLogContext | null): void {
+    chatLogContext = ctx;
+    renderChatLogContext();
+  }
+
+  function refreshDiagnostics(): void {
+    renderDiagnosticsPane?.();
+  }
+
   function setOverlay(mode: SkinOverlayMode): void {
     overlayMode = mode;
     historyPanel.hidden = mode !== 'history';
     settingsPanel.hidden = mode !== 'settings';
     element.dataset.overlay = mode;
+    if (mode !== 'history') {
+      pendingJumpFloor = null;
+      pendingRedirectConfirm = false;
+      syncRailConfirmUi();
+    }
     if (mode === 'history') {
       const active = historyList.querySelector('[data-current]') ?? historyList.lastElementChild;
       active?.scrollIntoView?.({ block: 'nearest' });
+    } else if (mode === 'settings') {
+      renderDiagnosticsPane?.();
     }
   }
 
@@ -959,6 +1521,8 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   setSpeaker(null);
   setAdvance(false);
   setPreferences(DEFAULT_SKIN_PREFERENCES);
+  setLogViewMode('ark');
+  renderChatLogContext();
   setOverlay('none');
 
   return {
@@ -974,6 +1538,10 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     setProgress,
     setDecision,
     setHistory,
+    setChatLogContext,
+    setLogViewMode,
+    getLogViewMode: () => logViewMode,
+    refreshDiagnostics,
     setOverlay,
     getOverlay,
     setHiddenUi,

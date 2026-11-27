@@ -1,16 +1,16 @@
 /**
  * 本项目自写的最小宿主类型声明（GPL-3.0-only）。
- * 仅覆盖 Phase 3 计划使用的 SillyTavern / 酒馆助手接口，全部用 `unknown` 兜底；
- * 故意不追求字段级精度：宿主版本差异较大，过度精确反而制造假安全感。
+ * 仅覆盖 SillyTavern / 酒馆助手只读旁路接口，全部用 `unknown` 与可选字段兜底；
  * 本文件不复制任何第三方类型文本，与上游模板的类型声明无逐字关联。
- * 需要查上游细节时，请到本地只读镜像 `reference/tavern_helper_template/`（不入库）。
- * 注意：`iframe` 专属 API 不在本声明范围，扩展必须在运行时 feature-detect，
- * 缺失即降级，不能假设存在。
+ * 扩展必须在运行时 feature-detect，缺失即降级，不能假设接口必然存在。
  */
 
 export interface StEventSource {
   on(event: string, handler: (...args: unknown[]) => void): void;
-  off(event: string, handler: (...args: unknown[]) => void): void;
+  once?(event: string, handler: (...args: unknown[]) => void): void;
+  makeLast?(event: string, handler: (...args: unknown[]) => void): void;
+  removeListener?(event: string, handler: (...args: unknown[]) => void): void;
+  off?(event: string, handler: (...args: unknown[]) => void): void;
   emit?(event: string, ...args: unknown[]): void;
 }
 
@@ -21,6 +21,8 @@ export interface StChatMessageLite {
   readonly mes?: string;
   readonly swipe_id?: number;
   readonly swipes?: readonly string[];
+  readonly extra?: Readonly<Record<string, unknown>>;
+  readonly variables?: readonly unknown[];
 }
 
 export interface StContext {
@@ -35,6 +37,28 @@ export interface StContext {
   extensionSettings: Record<string, unknown>;
   saveSettingsDebounced?: () => void;
   getRequestHeaders?: () => Record<string, string>;
+  getCurrentChatId?: () => string | undefined;
+}
+
+export interface StToastrLite {
+  info?: (message: string, title?: string, options?: Record<string, unknown>) => unknown;
+  success?: (message: string, title?: string, options?: Record<string, unknown>) => unknown;
+  warning?: (message: string, title?: string, options?: Record<string, unknown>) => unknown;
+  error?: (message: string, title?: string, options?: Record<string, unknown>) => unknown;
+}
+
+export interface StScriptButtonItem {
+  readonly name: string;
+  readonly visible: boolean;
+}
+
+export interface StEventOnReturn {
+  stop?: () => void;
+}
+
+export interface SillyTavernHostApi {
+  getContext(): StContext;
+  getCurrentChatId?(): string | undefined;
 }
 
 export interface TavernHelperLite {
@@ -48,14 +72,21 @@ export interface TavernHelperLite {
   getLastMessageId?: () => Promise<unknown>;
   playAudio?: (options: unknown) => Promise<unknown>;
   injectPrompts?: (prompts: unknown) => Promise<unknown>;
-  eventOn?: (event: unknown, handler: (...args: unknown[]) => void) => unknown;
+  eventOn?: (event: unknown, handler: (...args: unknown[]) => void) => StEventOnReturn | undefined;
   triggerSlash?: (command: unknown) => Promise<unknown>;
   stopGenerationById?: (id: unknown) => Promise<unknown>;
+  getButtonEvent?: (name: string) => string;
+  appendInexistentScriptButtons?: (buttons: readonly StScriptButtonItem[]) => void;
 }
 
 declare global {
   interface Window {
-    SillyTavern?: { getContext(): StContext };
+    SillyTavern?: SillyTavernHostApi;
     TavernHelper?: TavernHelperLite;
+    toastr?: StToastrLite;
+    tavern_events?: Readonly<Record<string, string>>;
+    eventOn?: (event: string, handler: (...args: unknown[]) => void) => StEventOnReturn | undefined;
+    getButtonEvent?: (name: string) => string;
+    appendInexistentScriptButtons?: (buttons: readonly StScriptButtonItem[]) => void;
   }
 }

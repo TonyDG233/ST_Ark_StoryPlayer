@@ -2,7 +2,8 @@
  * 酒馆助手（TavernHelper / JS-Slash-Runner）单体自包含打包入口：
  * - 由 `scripts/build.mjs` 通过虚拟模块 `ark:embedded-assets` 注入内嵌 CSS 与 gzip+Base64 压缩运行目录；
  * - 运行时自动穿透同源 iframe 绑定宿主 `window.parent` / `window.parent.document`；
- * - 幂等热重载：重复加载自动销毁旧实例；脚本卸载（`pagehide`）时自动清理样式、浮层与楼层按钮。
+ * - 统一输出 `[ArkStoryPlayer vX.Y.Z]` 结构化日志供酒馆助手日志面板捕获，严禁静默吞错；
+ * - 幂等热重载与 `pagehide` 卸载自动清理宿主样式、浮层、事件监听与最新楼底栏按钮。
  */
 
 import {
@@ -44,8 +45,10 @@ if (typeof document !== 'undefined') {
           reload: startTavernHelperBundle,
         };
       }
-    } catch {
-      // 忽略宿主全局挂载受限
+    } catch (error) {
+      runtime.logger.warn('boot', '挂载宿主全局诊断句柄受限', {
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 }

@@ -1080,7 +1080,55 @@
   color: var(--ark-sp-accent);
 }
 
-/* 全舞台半透明 LOG 历史层 */
+.ark-sp-log-mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 20, 26, 0.9);
+}
+
+.ark-sp-log-mode-btn {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b8bcc8;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ark-sp-log-mode-btn.ark-sp-set-on {
+  border-color: var(--ark-sp-accent);
+  background: rgba(255, 207, 40, 0.18);
+  color: var(--ark-sp-accent);
+  font-weight: 600;
+}
+
+.ark-sp-log-head-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ark-sp-drawer-action {
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 207, 40, 0.45);
+  background: rgba(255, 207, 40, 0.12);
+  color: var(--ark-sp-accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ark-sp-drawer-action:hover {
+  background: rgba(255, 207, 40, 0.24);
+}
+
+.ark-sp-drawer-action[hidden] {
+  display: none;
+}
+
+/* 全舞台半透明 LOG 历史层（双模式视图 + 右侧已渲染楼层防误触跳转纵栏） */
 .ark-sp-history {
   position: absolute;
   inset: 0;
@@ -1095,17 +1143,242 @@
   pointer-events: auto;
 }
 
-.ark-sp-history-list {
+.ark-sp-history-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+}
+
+.ark-sp-history-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ark-sp-rail-confirm {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  border-bottom: 1px solid rgba(255, 207, 40, 0.48);
+  background: rgba(34, 28, 12, 0.94);
+  color: #fff2c2;
+  font-size: 14px;
+}
+
+.ark-sp-rail-confirm[hidden] {
+  display: none;
+}
+
+.ark-sp-rail-confirm-text {
+  flex: 1;
+}
+
+.ark-sp-rail-confirm-ok {
+  padding: 5px 12px;
+  border: 1px solid var(--ark-sp-accent);
+  background: var(--ark-sp-accent);
+  color: #141418;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ark-sp-rail-confirm-cancel {
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: #23242b;
+  color: #e4e6ee;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ark-sp-history-list,
+.ark-sp-tavern-list {
   flex: 1;
   min-height: 0;
   margin: 0;
-  padding: 16px 48px 40px;
+  padding: 16px 36px 40px;
   list-style: none;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #666 #141418;
   user-select: text;
   -webkit-user-select: text;
+}
+
+.ark-sp-history-list[hidden],
+.ark-sp-tavern-list[hidden] {
+  display: none;
+}
+
+.ark-sp-tavern-item {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 22, 28, 0.84);
+}
+
+.ark-sp-tavern-item[data-user] {
+  border-left-color: #5ea6ff;
+  background: rgba(18, 25, 36, 0.78);
+}
+
+.ark-sp-tavern-item[data-current] {
+  border-color: rgba(255, 207, 40, 0.55);
+  border-left-color: var(--ark-sp-accent);
+  background: rgba(34, 30, 18, 0.88);
+}
+
+.ark-sp-tavern-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.ark-sp-tavern-mesid {
+  padding: 1px 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #b4bac8;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+.ark-sp-tavern-speaker {
+  color: #f4f4f6;
+  font-weight: 600;
+}
+
+.ark-sp-tavern-tag {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 12px;
+  border: 1px solid rgba(255, 207, 40, 0.45);
+  color: var(--ark-sp-accent);
+  background: rgba(255, 207, 40, 0.12);
+}
+
+.ark-sp-tavern-tag-jump {
+  cursor: pointer;
+}
+
+.ark-sp-tavern-tag-jump:hover {
+  background: rgba(255, 207, 40, 0.26);
+}
+
+.ark-sp-tavern-text {
+  color: #e6e8ef;
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ark-sp-tavern-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: #9ba1b0;
+  font-size: 14px;
+}
+
+/* 右侧已渲染楼层快速跳转纵栏 */
+.ark-sp-floor-rail {
+  flex: none;
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(14, 15, 20, 0.94);
+  overflow: hidden;
+}
+
+.ark-sp-floor-rail[hidden] {
+  display: none;
+}
+
+.ark-sp-floor-rail-title {
+  flex: none;
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--ark-sp-accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.ark-sp-floor-rail-list {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 6px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ark-sp-floor-rail-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1d1f27;
+  color: #cfd3de;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.ark-sp-floor-rail-btn:hover {
+  border-color: rgba(255, 207, 40, 0.65);
+  color: #ffffff;
+}
+
+.ark-sp-floor-rail-btn[data-current] {
+  border-color: var(--ark-sp-accent);
+  background: rgba(255, 207, 40, 0.2);
+  color: var(--ark-sp-accent);
+  font-weight: 700;
+}
+
+.ark-sp-floor-rail-btn[data-pending-confirm] {
+  border-color: #ff9c28;
+  background: rgba(255, 156, 40, 0.28);
+  color: #fff3d6;
+  box-shadow: 0 0 0 1px rgba(255, 156, 40, 0.5);
+}
+
+.ark-sp-floor-rail-num {
+  font-family: ui-monospace, Consolas, monospace;
+  font-weight: 700;
+}
+
+.ark-sp-floor-rail-who {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  opacity: 0.88;
+}
+
+.ark-sp-floor-rail-empty {
+  padding: 14px 6px;
+  text-align: center;
+  color: #8c92a2;
+  font-size: 11px;
 }
 
 .ark-sp-history-item {
@@ -1306,7 +1579,93 @@
   min-height: 16px;
 }
 
-/* ===== SillyTavern 全屏覆盖层与零侵入楼层播放按钮 ===== */
+/* 运行诊断 Tab */
+.ark-sp-diag-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ark-sp-diag-actions .ark-sp-set-action {
+  flex: 1;
+  min-width: 92px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.ark-sp-diag-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ark-sp-diag-card {
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 17, 22, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ark-sp-diag-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ark-sp-accent);
+  margin-bottom: 2px;
+}
+
+.ark-sp-diag-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  color: #b7bcc8;
+}
+
+.ark-sp-diag-row code {
+  color: #f0f2f7;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  text-align: right;
+  word-break: break-all;
+}
+
+.ark-sp-diag-logs {
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #101116;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ark-sp-diag-log-item {
+  color: #d4d8e2;
+  word-break: break-word;
+}
+
+.ark-sp-diag-log-item[data-level="warn"] {
+  color: #ffcf5c;
+}
+
+.ark-sp-diag-log-item[data-level="error"] {
+  color: #ff7b7b;
+}
+
+.ark-sp-diag-log-item[data-level="debug"] {
+  color: #8f96a6;
+}
+
+/* ===== SillyTavern 全屏覆盖层与高隔离最新楼层底栏快捷入口（与 ST_Ark_StatusBar 零冲突） ===== */
 .ark-player {
   position: fixed;
   inset: 0;
@@ -1352,27 +1711,69 @@
   cursor: pointer;
 }
 
-.ark-sp-mes-play-btn {
+.ark-sp-latest-floor-dock {
+  all: revert;
+  box-sizing: border-box;
+  isolation: isolate;
+  clear: both;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 2px;
+  padding: 6px 0 0;
+  border-top: 1px dashed rgba(255, 207, 40, 0.26);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.ark-sp-latest-floor-btn,
+.ark-sp-latest-floor-redirect {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 6px;
-  padding: 2px 8px;
-  border: 1px solid rgba(255, 207, 40, 0.45);
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 207, 40, 0.52);
   border-radius: 3px;
-  background: rgba(20, 22, 28, 0.85);
+  background: rgba(20, 22, 28, 0.92);
   color: #ffdf6b;
   font-size: 12px;
-  line-height: 1.4;
+  font-weight: 600;
+  line-height: 1.35;
   cursor: pointer;
   transition:
     background-color 120ms ease,
-    border-color 120ms ease;
+    border-color 120ms ease,
+    color 120ms ease;
 }
 
-.ark-sp-mes-play-btn:hover {
+.ark-sp-latest-floor-dock[data-ark-floor-state="cached"] .ark-sp-latest-floor-btn {
   border-color: #ffcf28;
-  background: rgba(255, 207, 40, 0.2);
+  background: rgba(255, 207, 40, 0.16);
+  color: #ffe788;
+}
+
+.ark-sp-latest-floor-btn:hover:not(:disabled),
+.ark-sp-latest-floor-redirect:hover:not(:disabled) {
+  border-color: #ffcf28;
+  background: rgba(255, 207, 40, 0.26);
+  color: #ffffff;
+}
+
+.ark-sp-latest-floor-btn:disabled,
+.ark-sp-latest-floor-redirect:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ark-sp-latest-floor-redirect[hidden] {
+  display: none;
 }
 
 .ark-sp-skin[hidden],

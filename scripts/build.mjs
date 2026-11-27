@@ -307,15 +307,20 @@ async function buildTavernHelperSelfContained(version, runtimeJson) {
     info:
       `SillyTavern 零侵入《明日方舟》视觉小说剧情播放器 v${version}（酒馆助手单体自包含版）。` +
       '内置样式与压缩运行目录，自动穿透同源 iframe 挂载到酒馆主页面；卸载或重载脚本自动清理无残留。' +
-      '启用后点击角色回复楼层「▶ 剧场播放」即可全屏演绎，右上齿轮 ⚙ →「AI 导演配置」可填写模型与 API。',
+      '启用后可点击输入栏「Ark播放器」按钮或最新角色回复底部快捷栏开启全屏剧场；设置抽屉含「AI 导演配置」与「运行诊断」实时日志。',
     button: {
-      enabled: false,
-      buttons: [],
+      enabled: true,
+      buttons: [
+        {
+          name: 'Ark播放器',
+          visible: true,
+        },
+      ],
     },
     data: {},
     export_with: {
       data: false,
-      button: false,
+      button: true,
     },
   };
 

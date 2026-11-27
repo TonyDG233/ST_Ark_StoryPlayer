@@ -1,12 +1,13 @@
 /**
- * SillyTavern 零侵入全屏浮层挂载与组合根（同时兼容原生 ST 扩展与酒馆助手同源 iframe 穿透）：
- * - 原生扩展模式：直接绑定 `window` / `document`；
- * - 酒馆助手 iframe 模式：自动穿透绑定宿主 `window.parent` / `window.parent.document`，
- *   将内嵌 `<style>` 注入宿主 `<head>`、全屏舞台挂载至宿主 `<body>`、楼层按钮监听宿主 `#chat .mes`；
- * - 幂等重载与卸载清理：在宿主窗口登记当前句柄，重载或 `pagehide` 卸载时自动销毁旧监听、旧浮层与旧样式。
+ * SillyTavern / 酒馆助手零侵入全屏浮层挂载与组合根（Spec v2 · Batch 1）：
+ * - 原生扩展模式绑定自身 `window` / `document`；酒馆助手同源 iframe 模式自动穿透绑定宿主 `window.parent`；
+ * - 全程结构化日志（`RuntimeLogger`）直通酒馆助手脚本日志，彻底消除空 `catch` 静默吞错；
+ * - 新入口：`Ark播放器` 输入栏原生脚本按钮 + 仅最新 AI 楼层外部底栏高隔离快捷按钮（与 `ST_Ark_StatusBar` 零冲突）；
+ * - 真实宿主事件防抖与四元组并发锁、IndexedDB v2（含 `directorScratchpad` 预留）、双模式聊天记录与防误触纵栏。
  */
 
 import {
+  type BrowserDirectorRunResult,
   compileCachedFloorJsonl,
   detectExtensionBaseUrl,
   type EmbeddedRuntimeAssets,
@@ -18,21 +19,43 @@ import { createCatalogAssetResolver } from '../adapters/catalog-asset-resolver';
 import {
   buildFloorCacheKey,
   createFloorDirectorCache,
+  extractUsedAssetsSummary,
   type FloorDirectorCache,
 } from '../adapters/director-cache';
 import {
+  createRuntimeLogger,
+  type RuntimeLogEntry,
+  type RuntimeLogger,
+} from '../adapters/runtime-logger';
+import {
   type ArkExtensionSettings,
-  attachStFloorButtons,
+  attachStLatestFloorButton,
+  findLatestAiFloorId,
+  getStContext,
+  readStChatFloors,
+  readStChatIdentity,
   readStExtensionSettings,
   readStFloorMessage,
   readStHostNames,
+  registerTavernHelperScriptButton,
   resolveHostEnvironment,
-  type StFloorButtonsHandle,
+  type StHostEventSubscription,
+  type StLatestFloorButtonHandle,
+  showHostToast,
+  subscribeStHostEvents,
+  TAVERN_HELPER_MAIN_BUTTON_NAME,
+  type TavernHelperButtonRegistration,
   writeStExtensionSettings,
 } from '../adapters/st-host';
 import { ARK_PLAYER_ROOT_ID } from '../types/domain';
 import { AssetLoader, type AssetResolver } from '../ui/asset-loader';
 import { createStageFrame, type StageFrame } from '../ui/skin/frame';
+import type {
+  SkinChatLogContext,
+  SkinDiagnosticsSnapshot,
+  SkinRenderedFloorItem,
+  SkinTavernFloorMessage,
+} from '../ui/skin/skin';
 import { createStoryPlayerController, type StoryPlayerController } from './player-controller';
 
 export const ARK_PLAYER_STYLE_ID = 'ark-story-player-style';
@@ -41,7 +64,7 @@ export const ARK_HOST_RUNTIME_KEY = '__ARK_STORY_PLAYER_RUNTIME__';
 export interface StExtensionRuntimeOptions {
   readonly doc?: Document;
   readonly win?: Window | null;
-  /** 酒馆助手脚本所在 iframe 窗口（用于监听 `pagehide` 自动清理宿主节点）。 */
+  /** 酒馆助手脚本所在 iframe 窗口（用于监听 `pagehide` 与输出脚本日志）。 */
   readonly scriptWin?: Window | null;
   readonly version?: string;
   readonly baseUrl?: string;
@@ -56,6 +79,14 @@ export interface StExtensionRuntimeOptions {
   readonly embeddedAssets?: EmbeddedRuntimeAssets | null;
   /** 为 true 时先销毁宿主上已存在的旧运行实例，实现幂等热重载。 */
   readonly reinstall?: boolean;
+  /** 自动触发防抖时长（毫秒，默认 350ms）。 */
+  readonly triggerDebounceMs?: number;
+}
+
+export interface PlayFloorOptions {
+  readonly forceRedirect?: boolean;
+  readonly openStage?: boolean;
+  readonly source?: 'manual' | 'script-button' | 'rail-jump' | 'auto_prefetch' | 'auto_play';
 }
 
 export interface PlayFloorResult {
@@ -71,16 +102,34 @@ export interface StExtensionRuntime {
   readonly frame: StageFrame;
   readonly controller: StoryPlayerController;
   readonly cache: FloorDirectorCache;
+  readonly logger: RuntimeLogger;
   readonly inIframe: boolean;
   getSettings(): ArkExtensionSettings;
   updateSettings(patch: Partial<ArkExtensionSettings>): ArkExtensionSettings;
   open(): void;
   close(): void;
   isOpen(): boolean;
-  openSettings(): void;
-  playFloor(mesId: number): Promise<PlayFloorResult>;
+  openSettings(tab?: 'playback' | 'director' | 'diagnostics'): void;
+  playFloor(mesId: number, options?: PlayFloorOptions): Promise<PlayFloorResult>;
+  playLatestFloor(): Promise<PlayFloorResult | null>;
   refreshFloorButtons(): number;
+  refreshLatestFloorButton(): number | null;
+  getActiveMesId(): number | null;
+  getDiagnosticsSnapshot(): Promise<SkinDiagnosticsSnapshot>;
+  getLogs(): readonly RuntimeLogEntry[];
   dispose(): void;
+}
+
+interface LastDirectorMetrics {
+  readonly mesId: number;
+  readonly mode: string;
+  readonly model: string;
+  readonly fromCache: boolean;
+  readonly latencyMs: number;
+  readonly promptTokens: number;
+  readonly cacheHitTokens: number;
+  readonly opsCount: number;
+  readonly at: string;
 }
 
 const RUNTIME_BY_ROOT = new WeakMap<HTMLElement, StExtensionRuntime>();
@@ -138,6 +187,16 @@ export function getMountedExtensionRuntime(doc?: Document): StExtensionRuntime |
   return root !== null ? (RUNTIME_BY_ROOT.get(root) ?? null) : null;
 }
 
+function parseMesIdArg(arg: unknown): number | null {
+  if (typeof arg === 'number' && Number.isInteger(arg) && arg >= 0) {
+    return arg;
+  }
+  if (typeof arg === 'string' && /^\d+$/u.test(arg.trim())) {
+    return Number.parseInt(arg.trim(), 10);
+  }
+  return null;
+}
+
 export function createStExtensionRuntime(
   options: StExtensionRuntimeOptions = {},
 ): StExtensionRuntime {
@@ -146,11 +205,28 @@ export function createStExtensionRuntime(
   const scriptWin = options.scriptWin ?? (typeof window !== 'undefined' ? window : win);
   const inIframe = Boolean(scriptWin && win && scriptWin !== win);
   const version = options.version ?? '0.0.0-dev';
+  const triggerDebounceMs = Math.max(0, options.triggerDebounceMs ?? 350);
+
+  let settings = readStExtensionSettings(win);
+  const logger = createRuntimeLogger({
+    version,
+    scriptWin,
+    hostWin: win,
+    debug: settings.debugLogs,
+  });
+
+  logger.info('boot', '开始初始化方舟剧情播放器', {
+    mode: inIframe ? 'tavern-helper-iframe' : 'st-extension',
+    reinstall: options.reinstall === true,
+  });
 
   // 幂等重载：先清理旧句柄（可能由不同 iframe/旧版本挂载），再清理任何残留 DOM/样式
   const priorHandle = readHostRuntimeHandle(win);
   if (options.reinstall === true) {
-    priorHandle?.dispose();
+    if (priorHandle !== null) {
+      logger.info('boot', '检测到旧运行实例，执行幂等重载清理');
+      priorHandle.dispose();
+    }
     const staleRoot = doc.getElementById(ARK_PLAYER_ROOT_ID);
     staleRoot?.remove();
     const staleStyle = doc.getElementById(ARK_PLAYER_STYLE_ID);
@@ -178,14 +254,22 @@ export function createStExtensionRuntime(
     styleEl.textContent = options.inlineCss;
     doc.head.appendChild(styleEl);
     injectedStyleEl = styleEl;
+    logger.debug('ui', '已向宿主 <head> 注入内嵌样式', { bytes: options.inlineCss.length });
   }
 
-  let settings = readStExtensionSettings(win);
   const cache = options.cache ?? createFloorDirectorCache();
   let loadedCatalogs: LoadedRuntimeCatalogs | null = null;
   let catalogsPromise: Promise<LoadedRuntimeCatalogs> | null = null;
   let activeCatalogResolver: AssetResolver | null = null;
   let disposed = false;
+  let activeMesId: number | null = null;
+  let isGenerating = false;
+  let autoTriggerTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastDirectorMetrics: LastDirectorMetrics | null = null;
+
+  // 四元组并发防重入锁：同一楼层正在导演时复用同一个 Promise，绝不重复扣费
+  const inFlightDirects = new Map<string, Promise<PlayFloorResult>>();
+  const directingMesIds = new Set<number>();
 
   const dynamicResolver: AssetResolver = {
     resolve(logicalId, kind) {
@@ -285,6 +369,217 @@ export function createStExtensionRuntime(
     root.hidden = true;
   }
 
+  async function buildChatLogContext(): Promise<SkinChatLogContext> {
+    const chatIdentity = readStChatIdentity(win);
+    const floors = readStChatFloors({ win, doc });
+    const cachedEntries = await cache.listByChat(chatIdentity);
+
+    // 按当前楼层实际 (mesId, swipeId, contentHash) 精确匹配，同时保留最新缓存的已渲染楼层列表
+    const cachedKeySet = new Set(cachedEntries.map((e) => e.key));
+    const latestEntryByMesId = new Map<number, (typeof cachedEntries)[number]>();
+    for (const entry of cachedEntries) {
+      if (!latestEntryByMesId.has(entry.mesId)) {
+        latestEntryByMesId.set(entry.mesId, entry);
+      }
+    }
+
+    const floorByMesId = new Map(floors.map((f) => [f.mesId, f]));
+
+    const tavernMessages: SkinTavernFloorMessage[] = floors.map((floor) => {
+      const exactKey = buildFloorCacheKey({
+        chatIdentity: floor.chatIdentity,
+        mesId: floor.mesId,
+        swipeId: floor.swipeId,
+        contentHash: floor.contentHash,
+      });
+      const cached = cachedKeySet.has(exactKey) || latestEntryByMesId.has(floor.mesId);
+      return {
+        mesId: floor.mesId,
+        swipeId: floor.swipeId,
+        isUser: floor.isUser,
+        isSystem: floor.isSystem,
+        speaker: floor.speakerName || (floor.isUser ? '博士' : '角色'),
+        text: floor.text,
+        cached,
+        current: activeMesId === floor.mesId,
+      };
+    });
+
+    const renderedFloors: SkinRenderedFloorItem[] = [];
+    for (const [mesId, entry] of latestEntryByMesId.entries()) {
+      const liveFloor = floorByMesId.get(mesId);
+      const speaker = liveFloor?.speakerName || entry.usedAssetsSummary?.lastSpeaker || '角色';
+      const rawPreview =
+        liveFloor?.text.replace(/\s+/gu, ' ').trim() ||
+        entry.usedAssetsSummary?.lastLineExcerpt ||
+        `第 #${mesId} 楼`;
+      renderedFloors.push({
+        mesId,
+        swipeId: liveFloor?.swipeId ?? entry.swipeId,
+        speaker,
+        preview: rawPreview.length > 26 ? `${rawPreview.slice(0, 26)}…` : rawPreview,
+        current: activeMesId === mesId,
+      });
+    }
+    renderedFloors.sort((a, b) => a.mesId - b.mesId);
+
+    return {
+      activeMesId,
+      tavernMessages,
+      renderedFloors,
+    };
+  }
+
+  async function syncChatLogContextToSkin(): Promise<void> {
+    if (disposed) return;
+    try {
+      const ctx = await buildChatLogContext();
+      controller.skin.setChatLogContext(ctx);
+    } catch (error) {
+      logger.warn('ui', '刷新双模式聊天记录上下文失败', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  async function syncLatestFloorCacheVisualState(): Promise<void> {
+    if (disposed || latestFloorButton === null) return;
+    const mesId = latestFloorButton.getAttachedMesId();
+    if (mesId === null) return;
+    if (directingMesIds.has(mesId)) {
+      latestFloorButton.setFloorState(mesId, 'directing');
+      return;
+    }
+    const floor = readStFloorMessage(mesId, { win, doc });
+    if (floor === null) {
+      latestFloorButton.setFloorState(mesId, 'idle');
+      return;
+    }
+    const key = buildFloorCacheKey({
+      chatIdentity: floor.chatIdentity,
+      mesId: floor.mesId,
+      swipeId: floor.swipeId,
+      contentHash: floor.contentHash,
+    });
+    const hit = await cache.get(key);
+    if (!disposed) {
+      latestFloorButton.setFloorState(mesId, hit !== null ? 'cached' : 'idle');
+    }
+  }
+
+  async function getDiagnosticsSnapshot(): Promise<SkinDiagnosticsSnapshot> {
+    const ctx = getStContext(win);
+    const chatIdentity = readStChatIdentity(win);
+    const floors = readStChatFloors({ win, doc });
+    const aiFloors = floors.filter((f) => !f.isUser && !f.isSystem);
+    const totalCached = await cache.count();
+    const chatCached = (await cache.listByChat(chatIdentity)).length;
+    const attachedMesId = latestFloorButton?.getAttachedMesId() ?? null;
+
+    const environment = [
+      {
+        label: '版本与形态',
+        value: `v${version} · ${inIframe ? '酒馆助手 iframe 穿透' : 'ST 原生扩展'}`,
+      },
+      { label: '宿主上下文', value: ctx !== null ? 'SillyTavern 已就绪' : '独立/降级模式' },
+      { label: '聊天标识', value: chatIdentity },
+      {
+        label: '楼层与快捷入口',
+        value: `AI 楼层 ${aiFloors.length} 条 · 底栏挂载=${attachedMesId === null ? '无' : `#${attachedMesId}`}`,
+      },
+      {
+        label: '输入栏脚本按钮',
+        value: scriptButtonReg?.registered
+          ? `${TAVERN_HELPER_MAIN_BUTTON_NAME} 已绑定`
+          : '未检测到酒馆助手按钮 API',
+      },
+      {
+        label: '事件通道',
+        value: `${eventSub?.mode ?? 'none'} (${eventSub?.subscribedEvents.length ?? 0} 项)`,
+      },
+      {
+        label: '缓存后端',
+        value: `${cache.backend} · 本聊 ${chatCached} 条 / 总计 ${totalCached} 条`,
+      },
+    ];
+
+    const catalogs =
+      loadedCatalogs !== null
+        ? [
+            { label: '目录来源', value: loadedCatalogs.source },
+            {
+              label: '角色实体 / 立绘包',
+              value: `${loadedCatalogs.bundle.stats.mappedEntities} / ${loadedCatalogs.bundle.stats.characterPacks}`,
+            },
+            {
+              label: '背景 / 语义已标',
+              value: `${loadedCatalogs.bundle.stats.sceneBackgrounds} / ${loadedCatalogs.bundle.stats.semanticTaggedBackgrounds}`,
+            },
+            {
+              label: 'BGM / 表情已标包',
+              value: `${loadedCatalogs.bundle.stats.bgmTracks} / ${loadedCatalogs.bundle.stats.faceTaggedPacks}`,
+            },
+          ]
+        : [
+            {
+              label: '运行时目录',
+              value: options.embeddedAssets ? '内置压缩包（首次播放解压）' : '按需加载中',
+            },
+          ];
+
+    const director =
+      lastDirectorMetrics !== null
+        ? [
+            {
+              label: '最近楼层',
+              value: `#${lastDirectorMetrics.mesId} · ${lastDirectorMetrics.fromCache ? '命中缓存' : '实时导演'}`,
+            },
+            {
+              label: '模型与索引',
+              value: `${lastDirectorMetrics.model} (${lastDirectorMetrics.mode})`,
+            },
+            {
+              label: '耗时 / 节拍',
+              value: `${lastDirectorMetrics.latencyMs}ms · ${lastDirectorMetrics.opsCount} ops`,
+            },
+            {
+              label: 'KV Cache 命中',
+              value:
+                lastDirectorMetrics.promptTokens > 0
+                  ? `${lastDirectorMetrics.cacheHitTokens}/${lastDirectorMetrics.promptTokens} (${Math.round((lastDirectorMetrics.cacheHitTokens / lastDirectorMetrics.promptTokens) * 100)}%)`
+                  : '缓存直出 (0 tok)',
+            },
+          ]
+        : [{ label: '触发模式', value: `${settings.triggerMode} · 尚未执行导演` }];
+
+    const entries = logger.getEntries();
+    const logs = entries.map((item) => ({
+      ts: item.ts,
+      level: item.level,
+      stage: item.stage,
+      text:
+        item.meta === undefined
+          ? item.message
+          : `${item.message} (${Object.entries(item.meta)
+              .map(([k, v]) => `${k}=${String(v)}`)
+              .join(', ')})`,
+    }));
+
+    const headerLines = [
+      ...environment.map((m) => `${m.label}: ${m.value}`),
+      ...catalogs.map((m) => `${m.label}: ${m.value}`),
+      ...director.map((m) => `${m.label}: ${m.value}`),
+    ];
+
+    return {
+      environment,
+      catalogs,
+      director,
+      logs,
+      reportText: logger.formatReport(headerLines),
+    };
+  }
+
   const controller = createStoryPlayerController({
     doc,
     container: frame.element,
@@ -294,9 +589,52 @@ export function createStExtensionRuntime(
     extensionSettings: settings,
     onExtensionSettingsChange: (next) => {
       settings = writeStExtensionSettings(next, win);
+      logger.setDebug(settings.debugLogs);
       controller.setMacros(resolveMacros());
+      logger.info('host', '扩展设置已更新', {
+        triggerMode: settings.triggerMode,
+        indexMode: settings.indexMode,
+        showBootToast: settings.showBootToast,
+        debugLogs: settings.debugLogs,
+      });
     },
-    onClearDirectorCache: async () => cache.clearAll(),
+    onClearDirectorCache: async () => {
+      const cleared = await cache.clearAll();
+      logger.info('cache', '已清空全部导演缓存', { cleared });
+      await syncLatestFloorCacheVisualState();
+      await syncChatLogContextToSkin();
+      return cleared;
+    },
+    onGetDiagnostics: getDiagnosticsSnapshot,
+    onRefreshFloorButton: () => {
+      const mesId = latestFloorButton?.refresh() ?? null;
+      void syncLatestFloorCacheVisualState();
+      return mesId;
+    },
+    onJumpToRenderedFloor: (mesId) => {
+      logger.info('ui', '用户经纵栏确认跨楼跳转', { targetMesId: mesId });
+      void playFloor(mesId, { openStage: true, source: 'rail-jump' }).catch(() => {
+        // 错误已通过状态栏与日志呈现
+      });
+    },
+    onRedirectActiveFloor: () => {
+      if (activeMesId === null) return;
+      logger.info('director', '用户触发重新导演当前楼层', { mesId: activeMesId });
+      void playFloor(activeMesId, {
+        forceRedirect: true,
+        openStage: true,
+        source: 'manual',
+      }).catch(() => {
+        // 错误已通过状态栏与日志呈现
+      });
+    },
+    onOverlayChange: (mode) => {
+      if (mode === 'history') {
+        void syncChatLogContextToSkin();
+      } else if (mode === 'settings') {
+        controller.skin.refreshDiagnostics();
+      }
+    },
     onExit: () => close(),
   });
 
@@ -306,21 +644,28 @@ export function createStExtensionRuntime(
   statusSettingsBtn.addEventListener('click', (event) => {
     event.stopPropagation();
     hideStatus();
-    controller.setOverlay('settings');
-    root
-      .querySelector<HTMLButtonElement>('.ark-sp-set-tab[data-ark-settings-tab="director"]')
-      ?.click();
+    openSettings('director');
   });
   statusCloseBtn.addEventListener('click', (event) => {
     event.stopPropagation();
     close();
   });
 
+  function openSettings(tab: 'playback' | 'director' | 'diagnostics' = 'playback'): void {
+    open();
+    hideStatus();
+    controller.setOverlay('settings');
+    root
+      .querySelector<HTMLButtonElement>(`.ark-sp-set-tab[data-ark-settings-tab="${tab}"]`)
+      ?.click();
+  }
+
   async function ensureCatalogs(): Promise<LoadedRuntimeCatalogs> {
     if (loadedCatalogs !== null) {
       return loadedCatalogs;
     }
     if (catalogsPromise === null) {
+      const startedAt = Date.now();
       const baseUrl = options.baseUrl ?? capturedScriptBaseUrl ?? detectExtensionBaseUrl(doc);
       catalogsPromise = loadRuntimeDirectorCatalogs({
         baseUrl,
@@ -335,118 +680,445 @@ export function createStExtensionRuntime(
             portraitLayouts: loaded.portraitLayouts,
             allowPrtsTemplateFallback: true,
           });
+          logger.info('catalog', '运行时导演目录加载完成', {
+            source: loaded.source,
+            ms: Date.now() - startedAt,
+            entities: loaded.bundle.stats.mappedEntities,
+            packs: loaded.bundle.stats.characterPacks,
+            bgs: loaded.bundle.stats.sceneBackgrounds,
+            bgSemantics: loaded.bundle.stats.semanticTaggedBackgrounds,
+            bgms: loaded.bundle.stats.bgmTracks,
+          });
           return loaded;
         })
         .catch((err) => {
           catalogsPromise = null;
+          logger.error('catalog', '运行时导演目录加载失败', {
+            error: err instanceof Error ? err.message : String(err),
+          });
           throw err;
         });
     }
     return catalogsPromise;
   }
 
-  async function playFloor(mesId: number): Promise<PlayFloorResult> {
+  async function executeFloorDirect(
+    mesId: number,
+    playOptions: PlayFloorOptions,
+  ): Promise<PlayFloorResult> {
+    const openStage = playOptions.openStage !== false;
+    const forceRedirect = playOptions.forceRedirect === true;
+    const source = playOptions.source ?? 'manual';
+
     const floor = readStFloorMessage(mesId, { win, doc });
     if (floor === null) {
-      open();
-      showStatus(`未找到第 ${mesId} 楼的可播放正文`, false);
+      logger.warn('director', '未找到可播放正文', { mesId, source });
+      if (openStage) {
+        open();
+        showStatus(`未找到第 ${mesId} 楼的可播放正文`, false);
+      }
       throw new Error(`未找到第 ${mesId} 楼的可播放正文`);
     }
 
-    open();
-    controller.setMacros(resolveMacros());
-    showStatus('正在加载运行时导演目录…', false);
+    if (openStage) {
+      open();
+      controller.setMacros(resolveMacros());
+      showStatus('正在加载运行时导演目录…', false);
+    }
 
-    try {
-      const catalogs = await ensureCatalogs();
-      const cacheKey = buildFloorCacheKey({
-        chatIdentity: floor.chatIdentity,
-        mesId: floor.mesId,
-        swipeId: floor.swipeId,
-        contentHash: floor.contentHash,
-      });
+    const cacheKey = buildFloorCacheKey({
+      chatIdentity: floor.chatIdentity,
+      mesId: floor.mesId,
+      swipeId: floor.swipeId,
+      contentHash: floor.contentHash,
+    });
 
-      const previousStage = await cache.findPreviousSnapshot(floor.chatIdentity, floor.mesId);
-      const cached = await cache.get(cacheKey);
+    // 四元组并发防重入锁：后台预导演进行中时复用同一 Promise
+    const existingFlight = !forceRedirect ? inFlightDirects.get(cacheKey) : undefined;
+    if (existingFlight !== undefined) {
+      logger.info('director', '命中进行中的同楼层并发任务，复用结果', { mesId, source });
+      if (openStage) {
+        showStatus(`正在等待第 #${mesId} 楼导演完成…`, false);
+      }
+      const res = await existingFlight;
+      if (openStage) {
+        const catalogs = await ensureCatalogs();
+        const cached = await cache.get(cacheKey);
+        if (cached !== null) {
+          const compiled = compileCachedFloorJsonl({
+            jsonl: cached.jsonl,
+            catalogs,
+            previousStage: cached.startSnapshot ?? null,
+          });
+          activeMesId = floor.mesId;
+          hideStatus();
+          await controller.load(compiled.playableScript, { startImmediately: true });
+          await syncChatLogContextToSkin();
+        }
+      }
+      return res;
+    }
 
-      if (cached !== null) {
-        const compiled = compileCachedFloorJsonl({
-          jsonl: cached.jsonl,
-          catalogs,
-          previousStage,
+    const work = (async (): Promise<PlayFloorResult> => {
+      const startedAt = Date.now();
+      directingMesIds.add(floor.mesId);
+      latestFloorButton?.setFloorState(floor.mesId, 'directing');
+      try {
+        const catalogs = await ensureCatalogs();
+        const cached = forceRedirect ? null : await cache.get(cacheKey);
+        const previousStage =
+          cached?.startSnapshot !== undefined
+            ? cached.startSnapshot
+            : await cache.findPreviousSnapshot(floor.chatIdentity, floor.mesId);
+
+        if (cached !== null) {
+          const compiled = compileCachedFloorJsonl({
+            jsonl: cached.jsonl,
+            catalogs,
+            previousStage,
+          });
+          lastDirectorMetrics = {
+            mesId: floor.mesId,
+            mode: cached.mode,
+            model: settings.model,
+            fromCache: true,
+            latencyMs: Date.now() - startedAt,
+            promptTokens: 0,
+            cacheHitTokens: 0,
+            opsCount: compiled.playableScript.ops.length,
+            at: new Date().toISOString(),
+          };
+          logger.info('cache', '命中楼层导演缓存', {
+            mesId: floor.mesId,
+            swipeId: floor.swipeId,
+            ops: compiled.playableScript.ops.length,
+            source,
+          });
+          if (openStage) {
+            activeMesId = floor.mesId;
+            hideStatus();
+            await controller.load(compiled.playableScript, { startImmediately: true });
+            await syncChatLogContextToSkin();
+          }
+          return {
+            mesId: floor.mesId,
+            fromCache: true,
+            opsCount: compiled.playableScript.ops.length,
+            warnings: compiled.warnings,
+            infos: compiled.infos,
+          };
+        }
+
+        if (openStage) {
+          showStatus(
+            `正在调度 AI 导演（#${floor.mesId} · ${settings.indexMode} · ${settings.model}）…`,
+            false,
+          );
+        }
+        logger.info('director', '开始调用 AI 导演', {
+          mesId: floor.mesId,
+          swipeId: floor.swipeId,
+          chars: floor.text.length,
+          mode: settings.indexMode,
+          model: settings.model,
+          forceRedirect,
+          source,
         });
-        hideStatus();
-        await controller.load(compiled.playableScript, { startImmediately: true });
+
+        const result: BrowserDirectorRunResult = await runBrowserDirectorFloor({
+          prose: floor.text,
+          catalogs,
+          settings,
+          previousStage,
+          ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+        });
+
+        const nowIso = new Date().toISOString();
+        const usedAssetsSummary = extractUsedAssetsSummary(
+          result.playableScript,
+          result.nextStageSnapshot,
+        );
+        await cache.put(
+          {
+            schemaVersion: 2,
+            key: cacheKey,
+            chatIdentity: floor.chatIdentity,
+            mesId: floor.mesId,
+            swipeId: floor.swipeId,
+            contentHash: floor.contentHash,
+            mode: result.mode,
+            jsonl: result.jsonl,
+            startSnapshot: previousStage,
+            endSnapshot: result.nextStageSnapshot,
+            nextStageSnapshot: result.nextStageSnapshot,
+            usedAssetsSummary,
+            directorScratchpad: null,
+            warnings: result.warnings,
+            infos: result.infos,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            lastAccessedAt: nowIso,
+          },
+          floor.chatIdentity,
+        );
+
+        lastDirectorMetrics = {
+          mesId: floor.mesId,
+          mode: result.mode,
+          model: result.model,
+          fromCache: false,
+          latencyMs: result.latencyMs,
+          promptTokens: result.usage.promptTokens,
+          cacheHitTokens: result.usage.cacheHitTokens,
+          opsCount: result.playableScript.ops.length,
+          at: nowIso,
+        };
+        logger.info('director', 'AI 导演调度完成并写入缓存', {
+          mesId: floor.mesId,
+          ops: result.playableScript.ops.length,
+          ms: result.latencyMs,
+          promptTokens: result.usage.promptTokens,
+          cacheHitTokens: result.usage.cacheHitTokens,
+          repaired: result.repaired,
+        });
+
+        if (openStage) {
+          activeMesId = floor.mesId;
+          hideStatus();
+          await controller.load(result.playableScript, { startImmediately: true });
+          await syncChatLogContextToSkin();
+        }
         return {
           mesId: floor.mesId,
-          fromCache: true,
-          opsCount: compiled.playableScript.ops.length,
-          warnings: compiled.warnings,
-          infos: compiled.infos,
+          fromCache: false,
+          opsCount: result.playableScript.ops.length,
+          warnings: result.warnings,
+          infos: result.infos,
         };
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        logger.error('director', '楼层导演调度失败', {
+          mesId: floor.mesId,
+          source,
+          error: detail,
+        });
+        if (openStage) {
+          showStatus(`剧场导演失败：${detail}`, true);
+        }
+        throw error;
+      } finally {
+        directingMesIds.delete(floor.mesId);
+        inFlightDirects.delete(cacheKey);
+        await syncLatestFloorCacheVisualState();
       }
+    })();
 
-      showStatus(`正在调度 AI 导演（${settings.indexMode} · ${settings.model}）…`, false);
-      const result = await runBrowserDirectorFloor({
-        prose: floor.text,
-        catalogs,
-        settings,
-        previousStage,
-        ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
-      });
+    inFlightDirects.set(cacheKey, work);
+    return work;
+  }
 
-      await cache.put({
-        key: cacheKey,
-        chatIdentity: floor.chatIdentity,
-        mesId: floor.mesId,
-        swipeId: floor.swipeId,
-        contentHash: floor.contentHash,
-        mode: result.mode,
-        jsonl: result.jsonl,
-        nextStageSnapshot: result.nextStageSnapshot,
-        warnings: result.warnings,
-        infos: result.infos,
-        updatedAt: new Date().toISOString(),
-      });
+  async function playFloor(
+    mesId: number,
+    playOptions: PlayFloorOptions = {},
+  ): Promise<PlayFloorResult> {
+    return executeFloorDirect(mesId, playOptions);
+  }
 
-      hideStatus();
-      await controller.load(result.playableScript, { startImmediately: true });
-      return {
-        mesId: floor.mesId,
-        fromCache: false,
-        opsCount: result.playableScript.ops.length,
-        warnings: result.warnings,
-        infos: result.infos,
-      };
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      showStatus(`剧场导演失败：${detail}`, true);
-      throw error;
+  async function playLatestFloor(): Promise<PlayFloorResult | null> {
+    const latestId = findLatestAiFloorId({ win, doc });
+    if (latestId === null) {
+      logger.info('ui', '当前聊天尚无 AI 楼层，打开设置/诊断面板');
+      openSettings('diagnostics');
+      return null;
+    }
+    return playFloor(latestId, { openStage: true, source: 'script-button' });
+  }
+
+  function clearAutoTriggerTimer(): void {
+    if (autoTriggerTimer !== null) {
+      clearTimeout(autoTriggerTimer);
+      autoTriggerTimer = null;
     }
   }
 
-  let floorButtons: StFloorButtonsHandle | null = null;
+  function scheduleAutoTriggerCheck(reason: string, hintedMesId?: number | null): void {
+    clearAutoTriggerTimer();
+    if (disposed || settings.triggerMode === 'manual') {
+      return;
+    }
+    autoTriggerTimer = setTimeout(() => {
+      autoTriggerTimer = null;
+      if (disposed || isGenerating || settings.triggerMode === 'manual') {
+        return;
+      }
+      const targetId = hintedMesId ?? findLatestAiFloorId({ win, doc });
+      if (targetId === null) {
+        return;
+      }
+      const floor = readStFloorMessage(targetId, { win, doc });
+      if (floor === null || floor.isUser || floor.isSystem) {
+        return;
+      }
+      const openStage = settings.triggerMode === 'auto_play';
+      logger.info('event', '触发自动导演调度', {
+        reason,
+        triggerMode: settings.triggerMode,
+        mesId: floor.mesId,
+      });
+      void playFloor(floor.mesId, {
+        openStage,
+        source: settings.triggerMode,
+      }).catch(() => {
+        // 错误已记录日志，避免自动触发产生未捕获异常
+      });
+    }, triggerDebounceMs);
+  }
+
+  let latestFloorButton: StLatestFloorButtonHandle | null = null;
+  let eventSub: StHostEventSubscription | null = null;
+  let scriptButtonReg: TavernHelperButtonRegistration | null = null;
+
   if (options.autoAttachChat !== false) {
-    floorButtons = attachStFloorButtons({
+    latestFloorButton = attachStLatestFloorButton({
       doc,
       win,
+      logger,
       onPlayFloor: (mesId) => {
-        void playFloor(mesId).catch(() => {
-          // 错误已通过全屏状态条展示并引导打开设置，不抛未捕获异常
+        void playFloor(mesId, { openStage: true, source: 'manual' }).catch(() => {
+          // 错误已通过全屏状态条与日志呈现
         });
+      },
+      onRedirectFloor: (mesId) => {
+        void playFloor(mesId, {
+          forceRedirect: true,
+          openStage: true,
+          source: 'manual',
+        }).catch(() => {
+          // 错误已通过全屏状态条与日志呈现
+        });
+      },
+    });
+    void syncLatestFloorCacheVisualState();
+
+    scriptButtonReg = registerTavernHelperScriptButton({
+      name: TAVERN_HELPER_MAIN_BUTTON_NAME,
+      scriptWin,
+      hostWin: win,
+      logger,
+      onClick: () => {
+        logger.info('ui', '点击酒馆助手脚本按钮', { button: TAVERN_HELPER_MAIN_BUTTON_NAME });
+        void playLatestFloor().catch(() => {
+          // 错误已通过状态条与日志呈现
+        });
+      },
+    });
+
+    eventSub = subscribeStHostEvents({
+      win,
+      scriptWin,
+      logger,
+      handlers: {
+        onChatChanged: () => {
+          isGenerating = false;
+          clearAutoTriggerTimer();
+          activeMesId = null;
+          logger.info('event', '检测到聊天切换', { chatIdentity: readStChatIdentity(win) });
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+          void syncChatLogContextToSkin();
+        },
+        onGenerationStarted: () => {
+          isGenerating = true;
+          clearAutoTriggerTimer();
+          logger.debug('event', '宿主开始生成回复');
+        },
+        onGenerationStopped: () => {
+          isGenerating = false;
+          clearAutoTriggerTimer();
+          logger.info('event', '用户中止生成，跳过自动导演');
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+        },
+        onGenerationEnded: (arg) => {
+          isGenerating = false;
+          const mesId = parseMesIdArg(arg);
+          logger.debug('event', '宿主生成结束', { mesId: mesId ?? 'latest' });
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+          scheduleAutoTriggerCheck('GENERATION_ENDED', mesId);
+        },
+        onMessageReceived: (arg) => {
+          const mesId = parseMesIdArg(arg);
+          logger.debug('event', '收到新消息事件', { mesId: mesId ?? 'latest' });
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+          if (!isGenerating) {
+            scheduleAutoTriggerCheck('MESSAGE_RECEIVED', mesId);
+          }
+        },
+        onCharacterMessageRendered: (arg) => {
+          const mesId = parseMesIdArg(arg);
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+          if (!isGenerating) {
+            scheduleAutoTriggerCheck('CHARACTER_MESSAGE_RENDERED', mesId);
+          }
+        },
+        onMoreMessagesLoaded: () => {
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+        },
+        onMessageSwiped: (arg) => {
+          const mesId = parseMesIdArg(arg);
+          logger.debug('event', '楼层 Swipe 切换', { mesId: mesId ?? 'unknown' });
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+          void syncChatLogContextToSkin();
+        },
+        onMessageEdited: (arg) => {
+          const mesId = parseMesIdArg(arg);
+          logger.debug('event', '楼层消息已编辑', { mesId: mesId ?? 'unknown' });
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+          void syncChatLogContextToSkin();
+        },
+        onMessageUpdated: (arg) => {
+          const mesId = parseMesIdArg(arg);
+          logger.debug('event', '楼层消息已更新', { mesId: mesId ?? 'unknown' });
+          latestFloorButton?.refresh();
+          void syncLatestFloorCacheVisualState();
+        },
+        onMessageDeleted: (arg) => {
+          const deletedId = parseMesIdArg(arg);
+          const chatIdentity = readStChatIdentity(win);
+          if (deletedId !== null) {
+            void cache.deleteFromMesId(chatIdentity, deletedId).then((removed) => {
+              logger.info('cache', '楼层删除已清理后续失效缓存', {
+                deletedMesId: deletedId,
+                removed,
+              });
+              void syncLatestFloorCacheVisualState();
+              void syncChatLogContextToSkin();
+            });
+          }
+          latestFloorButton?.refresh();
+        },
       },
     });
   }
 
   const onIframeUnload = (): void => {
+    logger.info('teardown', '收到 iframe 卸载事件，执行宿主资源清理');
     runtime.dispose();
   };
   if (inIframe && scriptWin !== null) {
     try {
       scriptWin.addEventListener('pagehide', onIframeUnload);
       scriptWin.addEventListener('beforeunload', onIframeUnload);
-    } catch {
-      // 忽略受限上下文事件绑定异常
+    } catch (error) {
+      logger.warn('host', '注册 iframe 卸载监听器受限', {
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 
@@ -455,10 +1127,12 @@ export function createStExtensionRuntime(
     frame,
     controller,
     cache,
+    logger,
     inIframe,
     getSettings: () => ({ ...settings }),
     updateSettings(patch) {
       settings = writeStExtensionSettings(patch, win);
+      logger.setDebug(settings.debugLogs);
       controller.skin.setExtensionSettings(settings);
       controller.setMacros(resolveMacros());
       return { ...settings };
@@ -466,16 +1140,20 @@ export function createStExtensionRuntime(
     open,
     close,
     isOpen: () => !root.hidden,
-    openSettings() {
-      open();
-      hideStatus();
-      controller.setOverlay('settings');
-    },
+    openSettings,
     playFloor,
-    refreshFloorButtons: () => floorButtons?.refresh() ?? 0,
+    playLatestFloor,
+    refreshFloorButtons: () => (latestFloorButton?.refresh() !== null ? 1 : 0),
+    refreshLatestFloorButton: () => latestFloorButton?.refresh() ?? null,
+    getActiveMesId: () => activeMesId,
+    getDiagnosticsSnapshot,
+    getLogs: () => logger.getEntries(),
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearAutoTriggerTimer();
+      inFlightDirects.clear();
+      directingMesIds.clear();
       if (inIframe && scriptWin !== null) {
         try {
           scriptWin.removeEventListener('pagehide', onIframeUnload);
@@ -484,8 +1162,12 @@ export function createStExtensionRuntime(
           // 忽略解绑异常
         }
       }
-      floorButtons?.detach();
-      floorButtons = null;
+      eventSub?.detach();
+      eventSub = null;
+      scriptButtonReg?.detach();
+      scriptButtonReg = null;
+      latestFloorButton?.detach();
+      latestFloorButton = null;
       controller.dispose();
       frame.dispose();
       injectedStyleEl?.remove();
@@ -495,17 +1177,46 @@ export function createStExtensionRuntime(
         writeHostRuntimeHandle(win, null);
       }
       root.remove();
+      logger.info('teardown', '方舟剧情播放器实例已完整卸载清理');
     },
   };
 
   RUNTIME_BY_ROOT.set(root, runtime);
   writeHostRuntimeHandle(win, runtime);
+
+  const attachedMesId = latestFloorButton?.getAttachedMesId() ?? null;
+  const stReady = getStContext(win) !== null;
+  logger.info('host', '方舟剧情播放器启动就绪', {
+    mode: inIframe ? 'iframe-penetrated' : 'st-extension',
+    stContext: stReady,
+    chatIdentity: readStChatIdentity(win),
+    latestFloorDock: attachedMesId === null ? 'none' : `#${attachedMesId}`,
+    scriptButton: scriptButtonReg?.registered === true,
+    events: eventSub?.subscribedEvents.length ?? 0,
+    triggerMode: settings.triggerMode,
+    cacheBackend: cache.backend,
+  });
+
+  if (settings.showBootToast && stReady) {
+    showHostToast(
+      'info',
+      `v${version} 已就绪${attachedMesId !== null ? `（已挂载最新楼 #${attachedMesId}）` : ''}`,
+      {
+        title: 'Ark 剧情播放器',
+        timeOut: 3000,
+        scriptWin,
+        hostWin: win,
+      },
+    );
+  }
+
   return runtime;
 }
 
 /**
  * 酒馆助手 / 单体自包含包专用引导函数：
- * 自动穿透同源 iframe 绑定宿主窗口，先销毁旧实例再注入内嵌样式与压缩目录。
+ * 自动穿透同源 iframe 绑定宿主窗口，先销毁旧实例再注入内嵌样式与压缩目录；
+ * 异常不再静默吞没，明确向控制台与宿主 toastr 报告原因。
  */
 export function bootstrapSelfContained(options: {
   readonly version: string;
@@ -525,7 +1236,18 @@ export function bootstrapSelfContained(options: {
       embeddedAssets: options.embeddedAssets,
       reinstall: true,
     });
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    try {
+      console.error(`[ArkStoryPlayer v${options.version}][boot] 启动失败: ${detail}`, error);
+    } catch {
+      // 忽略控制台不可写
+    }
+    showHostToast('error', `启动失败：${detail}`, {
+      title: 'Ark 剧情播放器',
+      timeOut: 5000,
+      scriptWin: options.scriptWin,
+    });
     return null;
   }
 }

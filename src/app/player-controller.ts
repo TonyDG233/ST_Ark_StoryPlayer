@@ -22,6 +22,7 @@ import {
   type AvgSkin,
   createAvgSkin,
   DEFAULT_SKIN_PREFERENCES,
+  type SkinDiagnosticsSnapshot,
   type SkinExtensionSettings,
   type SkinHistoryItem,
   type SkinOverlayMode,
@@ -44,6 +45,11 @@ export interface StoryPlayerControllerOptions {
   readonly extensionSettings?: SkinExtensionSettings;
   readonly onExtensionSettingsChange?: (next: SkinExtensionSettings) => void;
   readonly onClearDirectorCache?: () => Promise<number> | number;
+  readonly onGetDiagnostics?: () => Promise<SkinDiagnosticsSnapshot> | SkinDiagnosticsSnapshot;
+  readonly onRefreshFloorButton?: () => number | null;
+  readonly onJumpToRenderedFloor?: (mesId: number) => void;
+  readonly onRedirectActiveFloor?: () => void;
+  readonly onOverlayChange?: (mode: SkinOverlayMode) => void;
   readonly onExit?: () => void;
   readonly onStateChange?: (snapshot: StoryPlayerSnapshot) => void;
 }
@@ -851,6 +857,18 @@ export function createStoryPlayerController(
     ...(options.onClearDirectorCache === undefined
       ? {}
       : { onClearDirectorCache: options.onClearDirectorCache }),
+    ...(options.onGetDiagnostics === undefined
+      ? {}
+      : { onGetDiagnostics: options.onGetDiagnostics }),
+    ...(options.onRefreshFloorButton === undefined
+      ? {}
+      : { onRefreshFloorButton: options.onRefreshFloorButton }),
+    ...(options.onJumpToRenderedFloor === undefined
+      ? {}
+      : { onJumpToRenderedFloor: options.onJumpToRenderedFloor }),
+    ...(options.onRedirectActiveFloor === undefined
+      ? {}
+      : { onRedirectActiveFloor: options.onRedirectActiveFloor }),
     onPreferencesChange: (next) => {
       prefs = { ...next };
       renderer.setVignetteAlpha(prefs.dialogAlpha);
@@ -1111,6 +1129,7 @@ export function createStoryPlayerController(
         skin.setHistory(buildHistoryItems());
       }
       skin.setOverlay(mode);
+      options.onOverlayChange?.(mode);
       if (mode !== 'none') {
         clearAutoTimer();
       } else if (auto && phase === 'waiting_input' && !typing) {
