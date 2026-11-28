@@ -1138,3 +1138,81 @@ pnpm check        # Biome + tsc + guard
 - `data/generated/*.json` 只允许 JSON；`reference/`、`dist/`、媒体文件不得进入提交。
 - 重新生成后检查：条目数、字节数、`schemaVersion`、`availability` 是否与本文一致。
 - 若上游 PRTS 清单或本地素材变化，`--refresh` 后的字节变化是预期行为；不要为了保持字节一致而跳过刷新。
+
+## 15. `bgm_semantics.json`（旁路语义表，已冻结）
+
+> 契约状态：**已获主线确认冻结（2026-11-29）**。
+> 路径：`data/generated/bgm_semantics.json`
+> 校验脚本：`scripts/python/tagging/validate_bgm_results.py`
+> 上下文生成：`scripts/python/tagging/build_bgm_context.py`（上下文只落 `reference/tagging_tasks/bgm/prompts/`，永不入库）
+
+### 15.1 顶层结构
+
+与 `background_semantics.json` 一致，顶层为纯映射表 `Record<bgmKey, BgmSemanticEntry>`（键严格对齐 `data/generated/bgm_catalog.json` 的 `bgm` 键集；按键排序、2 空格缩进、末尾换行、无时间戳）。
+
+### 15.2 条目字段（`BgmSemanticEntry`）
+
+| 字段 | 类型 | 可空 | 规则与说明 |
+| --- | --- | --- | --- |
+| `titleZh` | string \| null | 是 | 官方中文曲名；早期无官方中文名的通用基础曲允许为 `null` |
+| `activity` | string \| null | 是 | 所属活动或主线章节中文名；通用基础曲允许为 `null` |
+| `region` | string \| null | 是 | 泰拉地域/阵营，复用 `background_semantics.json` 规范地域词表（`维多利亚 / 乌萨斯 / 炎国 / 哥伦比亚 / 罗德岛 / 拉特兰 / 伊比利亚 / 萨尔贡 / 谢拉格 / 莱塔尼亚 / 龙门 / 叙拉古 / 雷姆必拓 / 东国 / 汐斯塔 / 卡西米尔 / 卡兹戴尔 / 米诺斯 / 玻利瓦尔 / 萨米 / 阿戈尔 / 巴别塔 / 通用`）；无特定地域写 `"通用"` 或 `null` |
+| `moods` | array\<string\> | 否 | 恰好 **2–4** 个非空、去重核心氛围情绪词（如 `舒缓`、`温情`、`悲凉`、`压抑`、`紧迫`、`热血`） |
+| `scenes` | array\<string\> | 否 | 恰好 **2–4** 个非空、去重适用演出场景标签（如 `疗伤独处`、`日常闲谈`、`战前对峙`、`火场危机`） |
+| `intensity` | enum | 否 | `"calm"` / `"mid"` / `"intense"`；1:1 对应主线数字强度 `1` / `2` / `3` |
+| `summary` | string | 否 | 一句话中文配乐适用与忌用简述（12–90 字）；**严禁包含剧情对话引号或剧本台词原句** |
+| `contrastUse` | string \| null | 是 | 可选，反差配乐适用提示（如“欢快旋律配残酷真相时的心理反差”）；不适用时写 `null` |
+| `keywords` | array\<string\> | 否 | 恰好 **3–8** 个非空、去重检索关键词（可含曲名、活动、地域、乐器/风格与典型场景词） |
+
+### 15.3 样例
+
+```json
+{
+  "ponder": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": ["沉思", "克制", "略带忧虑"],
+    "scenes": ["密室复盘", "情报分析", "战后反思"],
+    "intensity": "calm",
+    "summary": "低回克制的通用思考铺垫曲，适合冷静推理、战略复盘与沉重谈话；忌用于轻松搞笑或激烈交火场景。",
+    "contrastUse": null,
+    "keywords": ["思考", "复盘", "调查", "低沉", "克制", "通用"]
+  }
+}
+```
+
+## 16. `generic_npc_semantics.json`（旁路语义表，已冻结）
+
+> 契约状态：**已获主线确认冻结（2026-11-29）**，供主线编入 `/catalog/generic_npcs.tsv`。
+> 路径：`data/generated/generic_npc_semantics.json`
+
+### 16.1 顶层结构
+
+顶层为纯映射表 `Record<packId, GenericNpcSemanticEntry>`（键为通用 NPC 立绘包 id，覆盖原版 `generic` 及经核验的通用原型包；按键排序、2 空格缩进、末尾换行、无时间戳）。
+
+### 16.2 条目字段（`GenericNpcSemanticEntry`）
+
+| 字段 | 类型 | 可空 | 规则与说明 |
+| --- | --- | --- | --- |
+| `region` | string | 否 | 复用 `background_semantics.json` 规范地域词表；无法归属或跨地域通用统一写 `"通用"`，**严禁空串、`"无"` 或 `"其他"`** |
+| `role` | enum | 否 | 12 项受控职业/身份枚举之一：`士兵` / `佣兵` / `警卫` / `平民` / `村长长老` / `贵族官员` / `医生科研` / `商贩工人` / `帮派匪徒` / `感染者` / `宗教人员` / `动物非人` |
+| `gender` | enum | 否 | `"male"` / `"female"` / `"unknown"`；动物/非人生物或完全蒙面无法判别性别时统一记 `"unknown"`（动物/非人同时须标 `role: "动物非人"`） |
+| `ageGroup` | enum | 否 | `"child"` / `"youth"` / `"adult"` / `"elder"` / `"unknown"` |
+| `visualBrief` | string | 否 | **15–30 字**中文核心外观锚点（须包含辨识度服饰、装备或体态特征，如 `维多利亚灰甲步兵、持长枪、戴半面罩`），严禁空泛词与台词 |
+| `keywords` | array\<string\> | 否 | 恰好 **3–6** 个非空、去重剧本高频称呼与检索词 |
+
+### 16.3 样例
+
+```json
+{
+  "avg_npc_228_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "维多利亚灰甲步兵、持长枪、戴半面罩",
+    "keywords": ["维多利亚士兵", "城防兵", "步兵", "长枪兵", "守卫"]
+  }
+}
+```
