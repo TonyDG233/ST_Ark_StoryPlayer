@@ -171,8 +171,10 @@ export {
   type CompressedStageSnapshot,
   clampMaxAgentTurns,
   clampMaxContextTokens,
+  clampMaxOutputTokens,
   DEFAULT_MAX_AGENT_TURNS,
   DEFAULT_MAX_CONTEXT_TOKENS,
+  DEFAULT_MAX_OUTPUT_TOKENS,
   DIRECTOR_OPENAI_TOOLS,
   type DirectorFloorPrompt,
   estimateDeepSeekTokens,
@@ -181,7 +183,9 @@ export {
   getDirectorToolsForMode,
   MAX_ALLOWED_AGENT_TURNS,
   MAX_ALLOWED_CONTEXT_TOKENS,
+  MAX_ALLOWED_OUTPUT_TOKENS,
   MIN_CONTEXT_TOKENS,
+  MIN_OUTPUT_TOKENS,
   type RecentAssetsContext,
 } from './core/director/compact-index';
 export {

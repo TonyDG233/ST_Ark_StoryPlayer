@@ -15,6 +15,7 @@ import {
   type CompressedStageSnapshot,
   clampMaxAgentTurns,
   clampMaxContextTokens,
+  clampMaxOutputTokens,
   estimateDeepSeekTokens,
   extractCompressedStageSnapshot,
   getDirectorToolsForMode,
@@ -66,6 +67,9 @@ export interface BrowserDirectorRunResult {
   readonly modelTurns: number;
   readonly toolCallCount: number;
   readonly repaired: boolean;
+  readonly truncated: boolean;
+  readonly finishReasons: readonly string[];
+  readonly playerPortraitBlockedCount: number;
   readonly jsonl: string;
   readonly userPrompt: string;
   readonly trace: readonly DirectorTraceStep[];
@@ -81,15 +85,20 @@ export interface BrowserDirectorRunResult {
     readonly completionTokens: number;
     readonly totalTokens: number;
     readonly cacheHitTokens: number;
+    readonly reasoningTokens: number;
   };
   readonly latencyMs: number;
 }
 
+const DEFAULT_BROWSER_REQUEST_TIMEOUT_MS = 480_000;
+
 interface OpenAiChatResponse {
   choices?: Array<{
+    finish_reason?: string | null;
     message?: {
       role?: string;
       content?: string | null;
+      reasoning_content?: string | null;
       tool_calls?: Array<{
         id?: string;
         type?: string;
@@ -103,6 +112,7 @@ interface OpenAiChatResponse {
     total_tokens?: number;
     prompt_cache_hit_tokens?: number;
     prompt_tokens_details?: { cached_tokens?: number };
+    completion_tokens_details?: { reasoning_tokens?: number };
   };
   error?: { message?: string };
   message?: string;
@@ -303,15 +313,56 @@ export function buildSeedOpsFromSnapshot(snapshot?: CompressedStageSnapshot | nu
   return seedOps;
 }
 
+function normalizePlayerNames(raw?: readonly string[]): readonly string[] {
+  const names = new Set<string>(['{{user}}']);
+  if (raw !== undefined) {
+    for (const item of raw) {
+      const trimmed = item.trim();
+      if (trimmed.length > 0) {
+        names.add(trimmed);
+      }
+    }
+  }
+  return [...names];
+}
+
+function buildAssistantHistoryEntry(
+  msg: {
+    content?: string | null;
+    reasoning_content?: string | null;
+  },
+  toolCalls?: Array<{
+    id?: string;
+    type?: string;
+    function?: { name?: string; arguments?: string };
+  }>,
+  fallbackContent?: string,
+): Record<string, unknown> {
+  const entry: Record<string, unknown> = {
+    role: 'assistant',
+    content: msg.content ?? fallbackContent ?? null,
+  };
+  if (typeof msg.reasoning_content === 'string' && msg.reasoning_content.length > 0) {
+    entry.reasoning_content = msg.reasoning_content;
+  }
+  if (toolCalls !== undefined && toolCalls.length > 0) {
+    entry.tool_calls = toolCalls;
+  }
+  return entry;
+}
+
 export function compileCachedFloorJsonl(options: {
   readonly jsonl: string;
   readonly catalogs: LoadedRuntimeCatalogs;
   readonly previousStage?: CompressedStageSnapshot | null;
+  readonly playerNames?: readonly string[];
+  readonly boundPlayerPortrait?: string | null;
 }): {
   readonly script: StageScript;
   readonly playableScript: StageScript;
   readonly nextStageSnapshot: CompressedStageSnapshot;
   readonly scratchpadNote: string | null;
+  readonly playerPortraitBlockedCount: number;
   readonly warnings: readonly string[];
   readonly infos: readonly string[];
 } {
@@ -322,6 +373,10 @@ export function compileCachedFloorJsonl(options: {
     resolvePortrait: options.catalogs.bundle.resolvePortraitRef,
     matchSpeakerToPortrait: options.catalogs.bundle.matchSpeakerToPortrait,
     resolvePortraitEntity: (id) => options.catalogs.bundle.packMeta[id]?.entityId ?? null,
+    playerNames: normalizePlayerNames(options.playerNames),
+    ...(options.boundPlayerPortrait === undefined
+      ? {}
+      : { boundPlayerPortrait: options.boundPlayerPortrait }),
     ...(options.previousStage?.actors ? { initialActors: options.previousStage.actors } : {}),
     silentMissingEmotionMap: true,
   });
@@ -334,6 +389,7 @@ export function compileCachedFloorJsonl(options: {
     playableScript: { irVersion: 1, source: 'annotations', ops: combinedOps },
     nextStageSnapshot,
     scratchpadNote: compiled.scratchpadNote,
+    playerPortraitBlockedCount: compiled.playerPortraitBlockedCount,
     warnings: compiled.warnings,
     infos: compiled.infos,
   };
@@ -350,6 +406,10 @@ export async function runBrowserDirectorFloor(options: {
   readonly recentFloors?: readonly VfsChatFloorInput[];
   readonly currentMesId?: number | null;
   readonly variables?: unknown;
+  readonly playerNames?: readonly string[];
+  readonly boundPlayerPortrait?: string | null;
+  readonly timeoutMs?: number;
+  readonly signal?: AbortSignal;
   readonly logger?: RuntimeLogger;
   readonly fetchImpl?: typeof fetch;
 }): Promise<BrowserDirectorRunResult> {
@@ -369,6 +429,14 @@ export async function runBrowserDirectorFloor(options: {
   const mode = settings.indexMode;
   const maxAgentTurns = clampMaxAgentTurns(settings.maxAgentTurns);
   const maxContextTokens = clampMaxContextTokens(settings.maxContextTokens);
+  const maxOutputTokens = clampMaxOutputTokens(settings.maxOutputTokens);
+  const requestTimeoutMs =
+    typeof options.timeoutMs === 'number' &&
+    Number.isFinite(options.timeoutMs) &&
+    options.timeoutMs > 0
+      ? Math.trunc(options.timeoutMs)
+      : DEFAULT_BROWSER_REQUEST_TIMEOUT_MS;
+  const effectivePlayerNames = normalizePlayerNames(options.playerNames);
   const activeTools = getDirectorToolsForMode(mode, {
     enablePrtsWikiSearch: settings.enablePrtsWikiSearch,
   });
@@ -400,53 +468,88 @@ export async function runBrowserDirectorFloor(options: {
   let completionTokens = 0;
   let totalTokens = 0;
   let cacheHitTokens = 0;
+  let reasoningTokens = 0;
   let approxContextTokens = floorPrompt.estimatedSystemTokens + floorPrompt.estimatedUserTokens;
 
-  async function callChat(withTools: boolean, temperature = 0.2): Promise<OpenAiChatResponse> {
-    const resp = await fetchImpl(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(settings.apiKey.trim().length > 0
-          ? { Authorization: `Bearer ${settings.apiKey.trim()}` }
-          : {}),
-      },
-      body: JSON.stringify({
+  async function callChat(allowTools: boolean, temperature = 0.2): Promise<OpenAiChatResponse> {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), requestTimeoutMs);
+    const onExternalAbort = () => ctrl.abort();
+    if (options.signal !== undefined) {
+      if (options.signal.aborted) {
+        clearTimeout(timer);
+        throw new Error('导演请求已取消');
+      }
+      options.signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+    try {
+      // 保留完整 tools 数组、仅切换 tool_choice，避免尾轮/自修轮破坏 KV Prefix Cache
+      const bodyPayload: Record<string, unknown> = {
         model: settings.model,
         messages,
         temperature,
-        ...(withTools && activeTools.length > 0 ? { tools: activeTools, tool_choice: 'auto' } : {}),
-      }),
-    });
-    const text = await resp.text();
-    let parsed: OpenAiChatResponse | null = null;
-    try {
-      parsed = JSON.parse(text) as OpenAiChatResponse;
-    } catch {
-      // 交由下方报错处理
+        ...(maxOutputTokens > 0 ? { max_tokens: maxOutputTokens } : {}),
+        ...(activeTools.length > 0
+          ? { tools: activeTools, tool_choice: allowTools ? 'auto' : 'none' }
+          : {}),
+      };
+      const resp = await fetchImpl(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(settings.apiKey.trim().length > 0
+            ? { Authorization: `Bearer ${settings.apiKey.trim()}` }
+            : {}),
+        },
+        body: JSON.stringify(bodyPayload),
+        signal: ctrl.signal,
+      });
+      const text = await resp.text();
+      let parsed: OpenAiChatResponse | null = null;
+      try {
+        parsed = JSON.parse(text) as OpenAiChatResponse;
+      } catch {
+        // 交由下方报错处理
+      }
+      if (!resp.ok) {
+        const msg = parsed?.error?.message ?? parsed?.message ?? text.slice(0, 200);
+        throw new Error(`导演接口返回 HTTP ${resp.status}：${msg}`);
+      }
+      if (parsed === null || !Array.isArray(parsed.choices) || parsed.choices.length === 0) {
+        throw new Error('导演接口响应缺少有效 choices');
+      }
+      if (parsed.usage) {
+        promptTokens += parsed.usage.prompt_tokens ?? 0;
+        completionTokens += parsed.usage.completion_tokens ?? 0;
+        totalTokens += parsed.usage.total_tokens ?? 0;
+        cacheHitTokens +=
+          parsed.usage.prompt_cache_hit_tokens ??
+          parsed.usage.prompt_tokens_details?.cached_tokens ??
+          0;
+        reasoningTokens += parsed.usage.completion_tokens_details?.reasoning_tokens ?? 0;
+      }
+      return parsed;
+    } catch (err) {
+      if (ctrl.signal.aborted) {
+        if (options.signal?.aborted) {
+          throw new Error('导演请求已取消');
+        }
+        throw new Error(`导演请求超时（超过 ${Math.round(requestTimeoutMs / 1000)} 秒）`);
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      options.signal?.removeEventListener('abort', onExternalAbort);
     }
-    if (!resp.ok) {
-      const msg = parsed?.error?.message ?? parsed?.message ?? text.slice(0, 200);
-      throw new Error(`导演接口返回 HTTP ${resp.status}：${msg}`);
-    }
-    if (parsed === null || !Array.isArray(parsed.choices) || parsed.choices.length === 0) {
-      throw new Error('导演接口响应缺少有效 choices');
-    }
-    if (parsed.usage) {
-      promptTokens += parsed.usage.prompt_tokens ?? 0;
-      completionTokens += parsed.usage.completion_tokens ?? 0;
-      totalTokens += parsed.usage.total_tokens ?? 0;
-      cacheHitTokens +=
-        parsed.usage.prompt_cache_hit_tokens ??
-        parsed.usage.prompt_tokens_details?.cached_tokens ??
-        0;
-    }
-    return parsed;
   }
 
   let rawContent = '';
+  let lastAssistantMsg: { content?: string | null; reasoning_content?: string | null } = {};
   let modelTurns = 0;
   let toolCallCount = 0;
+  let truncated = false;
+  const finishReasons: string[] = [];
+  const runtimeWarnings: string[] = [];
   const traceSteps: DirectorTraceStep[] = [];
   const logger = options.logger;
 
@@ -458,6 +561,23 @@ export async function runBrowserDirectorFloor(options: {
     estUserTok: floorPrompt.estimatedUserTokens,
   });
 
+  const initialActors = options.previousStage?.actors;
+  const compileFloorJsonl = (jsonlText: string) =>
+    compileFromAnnotations({
+      jsonl: jsonlText,
+      allowedAssets: catalogs.bundle.allowedAssets,
+      emotionMap: catalogs.bundle.emotionMap,
+      resolvePortrait: catalogs.bundle.resolvePortraitRef,
+      matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
+      resolvePortraitEntity: (id) => catalogs.bundle.packMeta[id]?.entityId ?? null,
+      playerNames: effectivePlayerNames,
+      ...(options.boundPlayerPortrait === undefined
+        ? {}
+        : { boundPlayerPortrait: options.boundPlayerPortrait }),
+      ...(initialActors ? { initialActors } : {}),
+      silentMissingEmotionMap: true,
+    });
+
   try {
     while (modelTurns < maxAgentTurns) {
       const nearBudget = approxContextTokens >= Math.floor(maxContextTokens * 0.85);
@@ -467,16 +587,37 @@ export async function runBrowserDirectorFloor(options: {
       const turnDurationMs = Date.now() - turnStartedAt;
       modelTurns += 1;
 
-      const msg = data.choices?.[0]?.message ?? {};
+      const choice = data.choices?.[0];
+      const finishReason = typeof choice?.finish_reason === 'string' ? choice.finish_reason : '';
+      if (finishReason.length > 0) {
+        finishReasons.push(finishReason);
+      }
+      const turnReasoningTokens = data.usage?.completion_tokens_details?.reasoning_tokens ?? 0;
+      const msg = choice?.message ?? {};
+      lastAssistantMsg = msg;
       const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
       const hasTools = allowTools && toolCalls.length > 0;
       rawContent = typeof msg.content === 'string' ? msg.content : '';
       approxContextTokens += estimateDeepSeekTokens(rawContent);
 
+      if (finishReason === 'length') {
+        truncated = true;
+        const limitDesc = maxOutputTokens > 0 ? `max_tokens=${maxOutputTokens}` : '服务端输出上限';
+        const warnMsg = `第 ${modelTurns} 轮模型输出触及 ${limitDesc} 被截断（finish_reason="length"），楼层后半段剧情可能缺失！`;
+        runtimeWarnings.push(warnMsg);
+        logger?.warn('director', warnMsg, {
+          mesId: options.currentMesId ?? -1,
+          turn: modelTurns,
+          contentChars: rawContent.length,
+        });
+      }
+
       traceSteps.push({
         turn: modelTurns,
         kind: 'model_turn',
         durationMs: turnDurationMs,
+        ...(finishReason.length > 0 ? { finishReason } : {}),
+        ...(turnReasoningTokens > 0 ? { reasoningTokens: turnReasoningTokens } : {}),
         ...(rawContent.length > 0 ? { outputPreview: rawContent.slice(0, 400) } : {}),
       });
       logger?.debug('director', `Agent 第 ${modelTurns} 轮模型返回`, {
@@ -484,102 +625,114 @@ export async function runBrowserDirectorFloor(options: {
         ms: turnDurationMs,
         toolCalls: hasTools ? toolCalls.length : 0,
         contentChars: rawContent.length,
+        ...(finishReason.length > 0 ? { finishReason } : {}),
       });
 
       if (!hasTools) {
         break;
       }
 
-      messages.push({
-        role: 'assistant',
-        content: msg.content ?? null,
-        tool_calls: toolCalls,
-      });
+      messages.push(buildAssistantHistoryEntry(msg, toolCalls));
 
-      for (let i = 0; i < toolCalls.length; i += 1) {
-        const tc = toolCalls[i];
-        const fnName = tc?.function?.name ?? '';
-        const rawArgs = tc?.function?.arguments ?? '';
-        let parsedArgs: unknown = {};
-        try {
-          parsedArgs = rawArgs.trim().length > 0 ? JSON.parse(rawArgs) : {};
-        } catch {
-          parsedArgs = null;
-        }
+      // 单轮多工具并发执行，并严格按原 tool_calls 顺序回填消息与轨迹
+      const toolResults = await Promise.all(
+        toolCalls.map(async (tc, i) => {
+          const fnName = tc?.function?.name ?? '';
+          const rawArgs = tc?.function?.arguments ?? '';
+          let parsedArgs: unknown = {};
+          try {
+            parsedArgs = rawArgs.trim().length > 0 ? JSON.parse(rawArgs) : {};
+          } catch {
+            parsedArgs = null;
+          }
 
-        const toolStartedAt = Date.now();
-        let outcome: { ok: true; result: unknown } | { ok: false; error: string };
-        let cachedHit = false;
-        let hitsCount = 0;
-        if (fnName === 'search_prts_wiki') {
-          if (!settings.enablePrtsWikiSearch) {
-            outcome = { ok: false, error: '用户已关闭 PRTS Wiki 联网检索' };
+          const toolStartedAt = Date.now();
+          let outcome: { ok: true; result: unknown } | { ok: false; error: string };
+          let cachedHit = false;
+          let hitsCount = 0;
+          if (fnName === 'search_prts_wiki') {
+            if (!settings.enablePrtsWikiSearch) {
+              outcome = { ok: false, error: '用户已关闭 PRTS Wiki 联网检索' };
+            } else {
+              const argObj =
+                parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)
+                  ? (parsedArgs as Record<string, unknown>)
+                  : {};
+              const wikiRes = await searchPrtsWiki({
+                query: typeof argObj.query === 'string' ? argObj.query : '',
+                ...(typeof argObj.assetKey === 'string' ? { assetKey: argObj.assetKey } : {}),
+                ...(typeof argObj.limit === 'number' ? { limit: argObj.limit } : {}),
+                fetchImpl,
+              });
+              cachedHit = wikiRes.cached;
+              hitsCount = wikiRes.hits.length;
+              outcome = { ok: true, result: wikiRes };
+            }
+          } else if (isVfsToolName(fnName)) {
+            outcome = runVfsTool(fnName, parsedArgs, vfs, vfsState);
+            if (outcome.ok && outcome.result && typeof outcome.result === 'object') {
+              const r = outcome.result as {
+                hits?: unknown[];
+                entries?: unknown[];
+                lines?: unknown[];
+              };
+              hitsCount = r.hits?.length ?? r.entries?.length ?? r.lines?.length ?? 1;
+            }
           } else {
-            const argObj =
-              parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)
-                ? (parsedArgs as Record<string, unknown>)
-                : {};
-            const wikiRes = await searchPrtsWiki({
-              query: typeof argObj.query === 'string' ? argObj.query : '',
-              ...(typeof argObj.assetKey === 'string' ? { assetKey: argObj.assetKey } : {}),
-              ...(typeof argObj.limit === 'number' ? { limit: argObj.limit } : {}),
-              fetchImpl,
+            outcome = runTool(fnName as Parameters<typeof runTool>[0], parsedArgs, {
+              index: catalogs.bundle.index,
+              context: { history: [], memory: [] },
             });
-            cachedHit = wikiRes.cached;
-            hitsCount = wikiRes.hits.length;
-            outcome = { ok: true, result: wikiRes };
+            if (outcome.ok && Array.isArray(outcome.result)) {
+              hitsCount = outcome.result.length;
+            }
           }
-        } else if (isVfsToolName(fnName)) {
-          outcome = runVfsTool(fnName, parsedArgs, vfs, vfsState);
-          if (outcome.ok && outcome.result && typeof outcome.result === 'object') {
-            const r = outcome.result as {
-              hits?: unknown[];
-              entries?: unknown[];
-              lines?: unknown[];
-            };
-            hitsCount = r.hits?.length ?? r.entries?.length ?? r.lines?.length ?? 1;
-          }
-        } else {
-          outcome = runTool(fnName as Parameters<typeof runTool>[0], parsedArgs, {
-            index: catalogs.bundle.index,
-            context: { history: [], memory: [] },
-          });
-          if (outcome.ok && Array.isArray(outcome.result)) {
-            hitsCount = outcome.result.length;
-          }
-        }
-        const toolDurationMs = Date.now() - toolStartedAt;
-        toolCallCount += 1;
+          const toolDurationMs = Date.now() - toolStartedAt;
+          const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
+          return {
+            tc,
+            index: i,
+            fnName,
+            rawArgs,
+            outcome,
+            cachedHit,
+            hitsCount,
+            toolDurationMs,
+            serialized,
+          };
+        }),
+      );
 
-        const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
-        approxContextTokens += estimateDeepSeekTokens(serialized);
+      for (const item of toolResults) {
+        toolCallCount += 1;
+        approxContextTokens += estimateDeepSeekTokens(item.serialized);
         traceSteps.push({
           turn: modelTurns,
           kind: 'tool_call',
-          toolName: fnName,
-          argsPreview: rawArgs.slice(0, 260),
-          durationMs: toolDurationMs,
-          ok: outcome.ok,
-          hits: hitsCount,
-          ...(cachedHit ? { cached: true } : {}),
-          resultPreview: serialized.slice(0, 360),
+          toolName: item.fnName,
+          argsPreview: item.rawArgs.slice(0, 260),
+          durationMs: item.toolDurationMs,
+          ok: item.outcome.ok,
+          hits: item.hitsCount,
+          ...(item.cachedHit ? { cached: true } : {}),
+          resultPreview: item.serialized.slice(0, 360),
         });
-        logger?.info('director', `Agent 工具调用：${fnName}`, {
+        logger?.info('director', `Agent 工具调用：${item.fnName}`, {
           mesId: options.currentMesId ?? -1,
           turn: modelTurns,
-          ok: outcome.ok,
-          hits: hitsCount,
-          cached: cachedHit,
-          ms: toolDurationMs,
+          ok: item.outcome.ok,
+          hits: item.hitsCount,
+          cached: item.cachedHit,
+          ms: item.toolDurationMs,
         });
-        logger?.debug('director', `Agent 工具详情：${fnName}`, {
-          args: rawArgs.slice(0, 220),
-          result: serialized.slice(0, 240),
+        logger?.debug('director', `Agent 工具详情：${item.fnName}`, {
+          args: item.rawArgs.slice(0, 220),
+          result: item.serialized.slice(0, 240),
         });
         messages.push({
           role: 'tool',
-          tool_call_id: tc?.id ?? `call_${modelTurns}_${i}`,
-          content: serialized,
+          tool_call_id: item.tc?.id ?? `call_${modelTurns}_${item.index}`,
+          content: item.serialized,
         });
       }
 
@@ -595,16 +748,7 @@ export async function runBrowserDirectorFloor(options: {
     }
 
     let finalJsonl = stripCodeFence(rawContent);
-    const initialActors = options.previousStage?.actors;
-    let compiled = compileFromAnnotations({
-      jsonl: finalJsonl,
-      allowedAssets: catalogs.bundle.allowedAssets,
-      emotionMap: catalogs.bundle.emotionMap,
-      resolvePortrait: catalogs.bundle.resolvePortraitRef,
-      matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
-      ...(initialActors ? { initialActors } : {}),
-      silentMissingEmotionMap: true,
-    });
+    let compiled = compileFloorJsonl(finalJsonl);
     let repaired = false;
 
     if (compiled.stats.accepted === 0 || compiled.script.ops.length === 0) {
@@ -615,7 +759,7 @@ export async function runBrowserDirectorFloor(options: {
           ...catalogs.bundle.allowedAssets.backgrounds.slice(0, 2),
           ...catalogs.bundle.allowedAssets.portraits.slice(0, 1),
         ]);
-      messages.push({ role: 'assistant', content: rawContent || '(空输出)' });
+      messages.push(buildAssistantHistoryEntry(lastAssistantMsg, undefined, '(空输出)'));
       messages.push({
         role: 'user',
         content: renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.runtime.repairUserPrompt, { hint }),
@@ -624,26 +768,31 @@ export async function runBrowserDirectorFloor(options: {
       const repairData = await callChat(false, 0.1);
       const repairMs = Date.now() - repairStart;
       modelTurns += 1;
-      finalJsonl = stripCodeFence(repairData.choices?.[0]?.message?.content ?? '');
+      const repairChoice = repairData.choices?.[0];
+      const repairFinishReason =
+        typeof repairChoice?.finish_reason === 'string' ? repairChoice.finish_reason : '';
+      if (repairFinishReason.length > 0) {
+        finishReasons.push(repairFinishReason);
+      }
+      if (repairFinishReason === 'length') {
+        truncated = true;
+        runtimeWarnings.push(
+          `格式自修第 ${modelTurns} 轮输出仍触及长度上限（finish_reason="length"），输出可能不完整！`,
+        );
+      }
+      finalJsonl = stripCodeFence(repairChoice?.message?.content ?? '');
       traceSteps.push({
         turn: modelTurns,
         kind: 'format_repair',
         durationMs: repairMs,
+        ...(repairFinishReason.length > 0 ? { finishReason: repairFinishReason } : {}),
         outputPreview: finalJsonl.slice(0, 400),
       });
       logger?.warn('director', '导演首次输出未解析出有效指令，已执行 1 次格式自修复', {
         mesId: options.currentMesId ?? -1,
         ms: repairMs,
       });
-      compiled = compileFromAnnotations({
-        jsonl: finalJsonl,
-        allowedAssets: catalogs.bundle.allowedAssets,
-        emotionMap: catalogs.bundle.emotionMap,
-        resolvePortrait: catalogs.bundle.resolvePortraitRef,
-        matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
-        ...(initialActors ? { initialActors } : {}),
-        silentMissingEmotionMap: true,
-      });
+      compiled = compileFloorJsonl(finalJsonl);
     }
 
     const seedOps = buildSeedOpsFromSnapshot(options.previousStage);
@@ -651,6 +800,7 @@ export async function runBrowserDirectorFloor(options: {
     const endState = stageAt(combinedOps, combinedOps.length - 1);
     const nextStageSnapshot = extractCompressedStageSnapshot(endState, catalogs.bundle);
     const latencyMs = Date.now() - startedAt;
+    const allWarnings = [...runtimeWarnings, ...compiled.warnings];
 
     // 独立环形缓冲记录最近 3–5 次完整 Agent Trace（不进入 200 条轻量日志流，防大字符串常驻累积）
     logger?.recordDirectorTrace({
@@ -664,6 +814,7 @@ export async function runBrowserDirectorFloor(options: {
       cacheHitTokens,
       completionTokens,
       repaired,
+      truncated,
       userPromptPreview: floorPrompt.user,
       finalJsonlPreview: finalJsonl,
       steps: traceSteps,
@@ -675,6 +826,9 @@ export async function runBrowserDirectorFloor(options: {
       modelTurns,
       toolCallCount,
       repaired,
+      truncated,
+      finishReasons,
+      playerPortraitBlockedCount: compiled.playerPortraitBlockedCount,
       jsonl: finalJsonl,
       userPrompt: floorPrompt.user,
       trace: traceSteps,
@@ -683,9 +837,9 @@ export async function runBrowserDirectorFloor(options: {
       playableScript: { irVersion: 1, source: 'annotations', ops: combinedOps },
       nextStageSnapshot,
       scratchpadNote: compiled.scratchpadNote,
-      warnings: compiled.warnings,
+      warnings: allWarnings,
       infos: compiled.infos,
-      usage: { promptTokens, completionTokens, totalTokens, cacheHitTokens },
+      usage: { promptTokens, completionTokens, totalTokens, cacheHitTokens, reasoningTokens },
       latencyMs,
     };
   } finally {

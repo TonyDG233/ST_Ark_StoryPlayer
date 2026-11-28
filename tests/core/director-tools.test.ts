@@ -58,9 +58,9 @@ describe('searchCharacters', () => {
     expect(ids(searchCharacters({ query: '目标' }, index))).toEqual(['char-exact', 'char-sub']);
   });
 
-  it('超过 5 个同分候选时按 id 字典序取前 5', () => {
-    const characters = Array.from({ length: 7 }, (_, position) => ({
-      id: `char-t${position + 1}`,
+  it('超过 12 个同分候选时按 id 字典序取前 12', () => {
+    const characters = Array.from({ length: 15 }, (_, position) => ({
+      id: `char-t${String(position + 1).padStart(2, '0')}`,
       name: `重复${position + 1}`,
       aliases: ['dup'],
       emotions: [],
@@ -69,7 +69,10 @@ describe('searchCharacters', () => {
       { query: 'Dup' },
       makeDirectorIndex({ characters, backgrounds: [], bgms: [], cgs: [] }),
     );
-    expect(ids(hits)).toEqual(['char-t1', 'char-t2', 'char-t3', 'char-t4', 'char-t5']);
+    expect(hits).toHaveLength(12);
+    expect(ids(hits)).toEqual(
+      Array.from({ length: 12 }, (_, idx) => `char-t${String(idx + 1).padStart(2, '0')}`),
+    );
   });
 
   it('无命中返回空数组，空查询同样返回空数组', () => {
@@ -130,8 +133,8 @@ describe('searchBackgrounds', () => {
     expect(searchBackgrounds({ keywords: ['黑'] }, INDEX)).toEqual([]);
   });
 
-  it('Top 10：同分候选按 id 字典序截断', () => {
-    const backgrounds = Array.from({ length: 14 }, (_, position) => ({
+  it('Top 15：同分候选按 id 字典序截断', () => {
+    const backgrounds = Array.from({ length: 18 }, (_, position) => ({
       id: `bg-m${String(position + 1).padStart(2, '0')}`,
       indoor: false,
       keywords: ['多'],
@@ -140,19 +143,10 @@ describe('searchBackgrounds', () => {
       { keywords: ['多'] },
       makeDirectorIndex({ backgrounds, characters: [], bgms: [], cgs: [] }),
     );
-    expect(hits).toHaveLength(10);
-    expect(ids(hits)).toEqual([
-      'bg-m01',
-      'bg-m02',
-      'bg-m03',
-      'bg-m04',
-      'bg-m05',
-      'bg-m06',
-      'bg-m07',
-      'bg-m08',
-      'bg-m09',
-      'bg-m10',
-    ]);
+    expect(hits).toHaveLength(15);
+    expect(ids(hits)).toEqual(
+      Array.from({ length: 15 }, (_, idx) => `bg-m${String(idx + 1).padStart(2, '0')}`),
+    );
   });
 
   it('重复关键词只计一次，结果确定性', () => {
@@ -181,9 +175,9 @@ describe('searchBgm', () => {
     expect(hits.map((hit) => hit.score)).toEqual([1, 0]);
   });
 
-  it('Top 6：同分按 key 字典序截断', () => {
-    const bgms = Array.from({ length: 8 }, (_, position) => ({
-      key: `bgm-x${position + 1}`,
+  it('Top 15：同分按 key 字典序截断', () => {
+    const bgms = Array.from({ length: 18 }, (_, position) => ({
+      key: `bgm-x${String(position + 1).padStart(2, '0')}`,
       mood: ['dup'],
       intensity: 2 as const,
     }));
@@ -191,14 +185,10 @@ describe('searchBgm', () => {
       { mood: 'dup' },
       makeDirectorIndex({ bgms, characters: [], backgrounds: [], cgs: [] }),
     );
-    expect(hits.map((hit) => hit.key)).toEqual([
-      'bgm-x1',
-      'bgm-x2',
-      'bgm-x3',
-      'bgm-x4',
-      'bgm-x5',
-      'bgm-x6',
-    ]);
+    expect(hits).toHaveLength(15);
+    expect(hits.map((hit) => hit.key)).toEqual(
+      Array.from({ length: 15 }, (_, idx) => `bgm-x${String(idx + 1).padStart(2, '0')}`),
+    );
   });
 
   it('两次调用深相等', () => {
@@ -299,27 +289,21 @@ describe('queryContext', () => {
 describe('runTool', () => {
   const deps = { index: INDEX, context: CONTEXT };
 
-  it('非法参数返回 invalid_args', () => {
-    expect(runTool('search_characters', {}, deps)).toEqual({
-      ok: false,
-      error: 'invalid_args',
-    });
-    expect(runTool('search_characters', { query: 42 }, deps)).toEqual({
-      ok: false,
-      error: 'invalid_args',
-    });
-    expect(runTool('search_characters', { query: 'a', extra: 1 }, deps)).toEqual({
-      ok: false,
-      error: 'invalid_args',
-    });
-    expect(runTool('query_context', { scope: 'world' }, deps)).toEqual({
-      ok: false,
-      error: 'invalid_args',
-    });
-    expect(runTool('search_bgm', { mood: 'calm', intensity: 4 }, deps)).toEqual({
-      ok: false,
-      error: 'invalid_args',
-    });
+  it('非法参数返回带字段原因的 invalid_args 错误', () => {
+    const cases = [
+      runTool('search_characters', {}, deps),
+      runTool('search_characters', { query: 42 }, deps),
+      runTool('search_characters', { query: 'a', extra: 1 }, deps),
+      runTool('query_context', { scope: 'world' }, deps),
+      runTool('search_bgm', { mood: 'calm', intensity: 4 }, deps),
+    ];
+    for (const outcome of cases) {
+      expect(outcome.ok).toBe(false);
+      if (!outcome.ok) {
+        expect(outcome.error.startsWith('invalid_args')).toBe(true);
+        expect(outcome.error.length).toBeGreaterThan('invalid_args'.length);
+      }
+    }
   });
 
   it('合法参数返回 ok 与对应工具结果', () => {

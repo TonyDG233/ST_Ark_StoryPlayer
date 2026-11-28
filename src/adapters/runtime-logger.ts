@@ -32,13 +32,15 @@ export interface RuntimeLogEntry {
 
 export interface DirectorTraceStep {
   readonly turn: number;
-  readonly kind: 'model_turn' | 'tool_call' | 'format_repair';
+  readonly kind: 'model_turn' | 'tool_call' | 'format_repair' | 'continuation';
   readonly toolName?: string;
   readonly argsPreview?: string;
   readonly durationMs?: number;
   readonly ok?: boolean;
   readonly hits?: number;
   readonly cached?: boolean;
+  readonly finishReason?: string;
+  readonly reasoningTokens?: number;
   readonly resultPreview?: string;
   readonly outputPreview?: string;
 }
@@ -57,6 +59,7 @@ export interface DirectorTraceRecord {
   readonly cacheHitTokens: number;
   readonly completionTokens: number;
   readonly repaired: boolean;
+  readonly truncated?: boolean;
   readonly userPromptPreview: string;
   readonly finalJsonlPreview: string;
   readonly steps: readonly DirectorTraceStep[];

@@ -30,12 +30,18 @@ const directorModeEl = document.getElementById('director-mode');
 const directorApiBaseEl = document.getElementById('director-api-base');
 const directorModelEl = document.getElementById('director-model');
 const directorApiKeyEl = document.getElementById('director-api-key');
+const directorUserNameEl = document.getElementById('director-user-name');
+const directorMaxOutputEl = document.getElementById('director-max-output');
 const directorIndexBadgeEl = document.getElementById('director-index-badge');
+const localChatBoxEl = document.getElementById('director-local-chat-box');
+const localChatImportBtn = document.getElementById('local-chat-import-btn');
+const localChatImportInput = document.getElementById('local-chat-import');
 const localChatFileEl = document.getElementById('local-chat-file');
 const localChatFloorEl = document.getElementById('local-chat-floor');
 const localChatLoadBtn = document.getElementById('local-chat-load');
 const directorProseEl = document.getElementById('director-prose');
 const directorRunBtn = document.getElementById('director-run');
+const directorPretagPreviewBtn = document.getElementById('director-pretag-preview');
 const directorSampleBtn = document.getElementById('director-sample');
 const directorClearSnapBtn = document.getElementById('director-clear-snap');
 const directorPrevStageEl = document.getElementById('director-prev-stage');
@@ -47,6 +53,12 @@ const priceCacheMissEl = document.getElementById('price-cache-miss');
 const priceOutputEl = document.getElementById('price-output');
 const directorJsonlOutEl = document.getElementById('director-jsonl-out');
 const directorReplayJsonlBtn = document.getElementById('director-replay-jsonl');
+const directorLogCopyBtn = document.getElementById('director-log-copy');
+const directorLogExportBtn = document.getElementById('director-log-export');
+const directorLogExportMdBtn = document.getElementById('director-log-export-md');
+const directorLogSaveDiskBtn = document.getElementById('director-log-save-disk');
+const directorLogClearBtn = document.getElementById('director-log-clear');
+const directorLogTabsEl = document.getElementById('director-log-tabs');
 const directorTraceEl = document.getElementById('director-trace');
 const dslInput = document.getElementById('dsl-input');
 const dslRunBtn = document.getElementById('dsl-run');
@@ -77,9 +89,9 @@ function readDirectorUnitPrices() {
     return Number.isFinite(v) && v >= 0 ? v : fallback;
   };
   return {
-    hitPerMillion: num(priceCacheHitEl, 0.2),
-    missPerMillion: num(priceCacheMissEl, 2.0),
-    outputPerMillion: num(priceOutputEl, 3.0),
+    hitPerMillion: num(priceCacheHitEl, 0.02),
+    missPerMillion: num(priceCacheMissEl, 1.0),
+    outputPerMillion: num(priceOutputEl, 4.0),
   };
 }
 
@@ -203,13 +215,14 @@ let extSettings =
   typeof player.readStExtensionSettings === 'function'
     ? player.readStExtensionSettings(window)
     : {
-        apiBase: 'https://api.deepseek.com/v1',
-        model: 'deepseek-chat',
+        apiBase: 'https://api.deepseek.com',
+        model: 'deepseek-flash',
         apiKey: '',
         indexMode: 'tiered',
         maxToolTurns: 3,
         maxAgentTurns: 15,
         maxContextTokens: 400000,
+        maxOutputTokens: 0,
         enablePrtsWikiSearch: true,
         prtsOnlineAssets: true,
         bindUserMacro: true,
@@ -725,9 +738,116 @@ async function refreshLocalChatsList() {
   }
 }
 
+let loadedLocalVariables = null;
+let loadedLocalMesId = null;
+
+function populateLocalChatDoc(doc, label = '') {
+  loadedLocalChatDoc = doc;
+  loadedLocalRecentFloors = [];
+  loadedLocalVariables = null;
+  loadedLocalMesId = null;
+  if (directorUserNameEl && typeof doc?.userName === 'string' && doc.userName.trim().length > 0) {
+    directorUserNameEl.value = doc.userName.trim();
+  }
+  if (!localChatFloorEl) return;
+  localChatFloorEl.replaceChildren();
+  const floors = Array.isArray(doc?.floors) ? doc.floors : [];
+  for (const f of floors) {
+    const opt = document.createElement('option');
+    opt.value = `floor:${f.mesId}`;
+    const roleTag = f.isSystem ? '[系统]' : f.isUser ? '[用户]' : '[AI]';
+    opt.textContent = `#${f.mesId} ${roleTag} ${f.name || ''} (${String(f.mes ?? '').length}字)`;
+    localChatFloorEl.appendChild(opt);
+  }
+  const swipes = Array.isArray(doc?.openingSwipes) ? doc.openingSwipes : [];
+  for (const sw of swipes) {
+    const opt = document.createElement('option');
+    opt.value = `swipe:${sw.swipeId}`;
+    opt.textContent = `[开局 Swipe #${sw.swipeId}] (${String(sw.mes ?? '').length}字)`;
+    localChatFloorEl.appendChild(opt);
+  }
+  if (label) {
+    setStatus(`已载入会话 ${label}（共 ${floors.length} 楼）`);
+  }
+}
+
+function parseBrowserUploadedChat(rawText, fileName) {
+  if (fileName.toLowerCase().endsWith('.jsonl')) {
+    const lines = rawText.split(/\r?\n/u).filter((l) => l.trim().length > 0);
+    let header = {};
+    let startIdx = 0;
+    if (lines.length > 0) {
+      const first = JSON.parse(lines[0]);
+      if (
+        first &&
+        typeof first === 'object' &&
+        typeof first.mes !== 'string' &&
+        ('user_name' in first || 'character_name' in first || 'chat_metadata' in first)
+      ) {
+        header = first;
+        startIdx = 1;
+      }
+    }
+    const floors = [];
+    const openingSwipes = [];
+    for (let i = startIdx; i < lines.length; i += 1) {
+      let msg = null;
+      try {
+        msg = JSON.parse(lines[i]);
+      } catch {
+        continue;
+      }
+      if (!msg || typeof msg !== 'object') continue;
+      const mesId = floors.length;
+      const isUser = Boolean(msg.is_user);
+      const isSystem = Boolean(msg.is_system);
+      const rawVars = msg.variables;
+      const swipeIdx = Number.isInteger(msg.swipe_id) && msg.swipe_id >= 0 ? msg.swipe_id : 0;
+      const variables = Array.isArray(rawVars)
+        ? (rawVars[swipeIdx] ?? rawVars.find((v) => v && typeof v === 'object') ?? null)
+        : rawVars && typeof rawVars === 'object'
+          ? rawVars
+          : null;
+      floors.push({
+        mesId,
+        name: String(msg.name ?? (isUser ? header.user_name : header.character_name) ?? '').trim(),
+        isUser,
+        isSystem,
+        mes: typeof msg.mes === 'string' ? msg.mes : '',
+        ...(variables === null ? {} : { variables }),
+      });
+      if (mesId === 0 && Array.isArray(msg.swipes) && msg.swipes.length > 1) {
+        msg.swipes.forEach((sw, idx) => {
+          if (typeof sw === 'string' && sw.trim().length > 0) {
+            openingSwipes.push({ swipeId: idx, mes: sw });
+          }
+        });
+      }
+    }
+    return {
+      format: 'st-jsonl',
+      characterName: String(header.character_name ?? ''),
+      userName: String(header.user_name ?? ''),
+      chatId: fileName.replace(/\.jsonl$/iu, ''),
+      floors,
+      openingSwipes,
+    };
+  }
+  return JSON.parse(rawText);
+}
+
+async function handleImportedChatFile(file) {
+  if (!file) return;
+  const text = await file.text();
+  const parsed = parseBrowserUploadedChat(text, file.name);
+  populateLocalChatDoc(parsed, file.name);
+}
+
 async function selectLocalChatFile(fileName) {
   loadedLocalChatDoc = null;
   loadedLocalRecentFloors = [];
+  loadedLocalVariables = null;
+  loadedLocalMesId = null;
   if (!localChatFloorEl) return;
   localChatFloorEl.replaceChildren();
   if (!fileName) return;
@@ -735,23 +855,8 @@ async function selectLocalChatFile(fileName) {
     cache: 'no-store',
   });
   if (!resp.ok) return;
-  loadedLocalChatDoc = await resp.json();
-  const floors = Array.isArray(loadedLocalChatDoc?.floors) ? loadedLocalChatDoc.floors : [];
-  for (const f of floors) {
-    const opt = document.createElement('option');
-    opt.value = `floor:${f.mesId}`;
-    opt.textContent = `#${f.mesId} ${f.isUser ? '[用户]' : '[AI]'} ${f.name || ''} (${String(f.mes ?? '').length}字)`;
-    localChatFloorEl.appendChild(opt);
-  }
-  const swipes = Array.isArray(loadedLocalChatDoc?.openingSwipes)
-    ? loadedLocalChatDoc.openingSwipes
-    : [];
-  for (const sw of swipes) {
-    const opt = document.createElement('option');
-    opt.value = `swipe:${sw.swipeId}`;
-    opt.textContent = `[开局 Swipe #${sw.swipeId}] (${String(sw.mes ?? '').length}字)`;
-    localChatFloorEl.appendChild(opt);
-  }
+  const doc = await resp.json();
+  populateLocalChatDoc(doc, fileName);
 }
 
 function loadSelectedLocalChatFloor() {
@@ -763,6 +868,8 @@ function loadSelectedLocalChatFloor() {
     if (sw) {
       directorProseEl.value = sw.mes ?? '';
       loadedLocalRecentFloors = [];
+      loadedLocalVariables = null;
+      loadedLocalMesId = 0;
       setStatus(`已载入本地开局 Swipe #${sid}（${String(sw.mes ?? '').length} 字）`);
     }
     return;
@@ -773,16 +880,20 @@ function loadSelectedLocalChatFloor() {
     const target = floors.find((f) => f.mesId === mesId);
     if (target) {
       directorProseEl.value = target.mes ?? '';
+      loadedLocalVariables = target.variables ?? null;
+      loadedLocalMesId = mesId;
       loadedLocalRecentFloors = floors
-        .filter((f) => f.mesId < mesId)
+        .filter((f) => f.mesId < mesId && !f.isSystem)
+        .slice(-24)
         .map((f) => ({
           mesId: f.mesId,
           isUser: Boolean(f.isUser),
           speaker: f.name || (f.isUser ? '博士' : '角色'),
           text: String(f.mes ?? ''),
         }));
+      const varHint = loadedLocalVariables ? '，含 MVU 变量线索' : '';
       setStatus(
-        `已载入本地楼层 #${mesId}（附带 ${loadedLocalRecentFloors.length} 层前文供 VFS 检索）`,
+        `已载入本地楼层 #${mesId}（附带最近 ${loadedLocalRecentFloors.length} 层前文供 VFS 检索${varHint}）`,
       );
     }
   }
@@ -796,10 +907,10 @@ async function initDirectorMeta() {
     }
     directorMeta = await resp.json();
     if (directorApiBaseEl && !directorApiBaseEl.value) {
-      directorApiBaseEl.value = directorMeta.defaultApiBase ?? 'https://api.deepseek.com/v1';
+      directorApiBaseEl.value = directorMeta.defaultApiBase ?? 'https://api.deepseek.com';
     }
     if (directorModelEl && !directorModelEl.value) {
-      directorModelEl.value = directorMeta.defaultModel ?? 'deepseek-chat';
+      directorModelEl.value = directorMeta.defaultModel ?? 'deepseek-flash';
     }
     if (directorApiKeyEl && !directorApiKeyEl.value) {
       try {
@@ -816,6 +927,110 @@ async function initDirectorMeta() {
     return directorMeta;
   } catch {
     return null;
+  }
+}
+
+let activeDirectorLogTab = 'summary';
+let lastDirectorDebugRecord = null;
+const directorRunLogHistory = [];
+
+function formatDirectorLogView(record, tab) {
+  if (!record) return '等待调度轨迹…';
+  if (tab === 'raw') {
+    return JSON.stringify(record, null, 2);
+  }
+  if (tab === 'prompt') {
+    return record.userPrompt || '(无 User Prompt，可能请求尚未发出或失败)';
+  }
+  if (tab === 'pretag') {
+    return JSON.stringify(record.pretag ?? { note: '无预标信息' }, null, 2);
+  }
+  if (tab === 'diag') {
+    return JSON.stringify(
+      {
+        ok: record.ok,
+        error: record.error ?? null,
+        stats: record.stats ?? null,
+        warnings: record.warnings ?? [],
+        infos: record.infos ?? [],
+        scratchpadNote: record.scratchpadNote ?? null,
+        nextStageSnapshot: record.nextStageSnapshot ?? null,
+      },
+      null,
+      2,
+    );
+  }
+  if (tab === 'trace') {
+    const steps = Array.isArray(record.trace) ? record.trace : [];
+    if (steps.length === 0) return '(无多轮/工具调用轨迹)';
+    return steps
+      .map((s, idx) => {
+        if (s.step === 'tool_call') {
+          return (
+            `[${idx + 1}] TOOL turn=${s.turn} ${s.name} (${s.durationMs ?? 0}ms) ok=${s.ok}\n` +
+            `  args: ${JSON.stringify(s.args)}\n` +
+            `  result: ${s.resultFull ?? s.resultPreview ?? ''}`
+          );
+        }
+        return (
+          `[${idx + 1}] ${s.step} (${s.durationMs ?? 0}ms) phase=${s.phaseAfter ?? '-'} tools=${s.toolCallCount ?? 0}` +
+          `${s.toolNames ? ` [${s.toolNames.join(', ')}]` : ''}` +
+          `${s.turnUsage ? `\n  usage: ${JSON.stringify(s.turnUsage)}` : ''}` +
+          `${s.outputPreview ? `\n  outputPreview: ${s.outputPreview}` : ''}`
+        );
+      })
+      .join('\n\n');
+  }
+  // summary
+  const lines = [
+    `[${record.at}] ok=${record.ok} mode=${record.mode} model=${record.model} turns=${record.modelTurns ?? 0} toolCalls=${record.toolCallCount ?? 0} latency=${record.latencyMs ?? 0}ms${record.truncated ? ' [⚠️ TRUNCATED]' : ''}`,
+    `finishReasons=${(record.finishReasons ?? []).join('->') || '-'} | playerPortraitBlocked=${record.playerPortraitBlockedCount ?? 0}`,
+    `request: prose=${record.requestMeta?.proseChars ?? 0}字 body=${record.requestMeta?.bodyKB ?? 0}KB recentFloors=${record.requestMeta?.recentFloorsCount ?? 0} hasVars=${Boolean(record.requestMeta?.hasVariables)} maxTurns=${record.requestMeta?.maxAgentTurns ?? '-'}`,
+  ];
+  if (record.error) {
+    lines.push(`ERROR: ${record.error}`);
+  }
+  if (record.usage) {
+    lines.push(
+      `usage: prompt=${record.usage.promptTokens ?? 0} (hit=${record.usage.cacheHitTokens ?? 0} / ${record.usage.cacheHitRate ?? 0}%) out=${record.usage.completionTokens ?? 0} (reasoning=${record.usage.reasoningTokens ?? 0})`,
+    );
+  }
+  if (record.vfsSummary) {
+    lines.push(
+      `vfs: mounted=${record.vfsSummary.mountedFiles?.length ?? 0} toolCalls=${record.vfsSummary.toolCalls ?? 0} chatReads=${record.vfsSummary.chatReadCalls ?? 0} outChars=${record.vfsSummary.totalOutputChars ?? 0}`,
+    );
+  }
+  if (Array.isArray(record.warnings) && record.warnings.length > 0) {
+    lines.push(`warnings (${record.warnings.length}):\n  - ${record.warnings.join('\n  - ')}`);
+  }
+  if (Array.isArray(record.infos) && record.infos.length > 0) {
+    lines.push(`infos (${record.infos.length}):\n  - ${record.infos.join('\n  - ')}`);
+  }
+  if (record.scratchpadNote) {
+    lines.push(`scratchpad: ${record.scratchpadNote}`);
+  }
+  if (Array.isArray(record.trace) && record.trace.length > 0) {
+    const toolSummary = record.trace
+      .filter((t) => t.step === 'tool_call')
+      .map((t) => `T${t.turn}:${t.name}(${JSON.stringify(t.args)})->ok=${t.ok}`)
+      .join('\n  ');
+    if (toolSummary) {
+      lines.push(`toolCalls:\n  ${toolSummary}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+function renderDirectorDebugLog() {
+  if (!directorTraceEl) return;
+  directorTraceEl.textContent = formatDirectorLogView(
+    lastDirectorDebugRecord,
+    activeDirectorLogTab,
+  );
+  if (directorLogTabsEl) {
+    for (const btn of directorLogTabsEl.querySelectorAll('button[data-log-tab]')) {
+      btn.classList.toggle('host-btn-primary', btn.dataset.logTab === activeDirectorLogTab);
+    }
   }
 }
 
@@ -845,25 +1060,52 @@ async function runDirector(payload = {}, options = {}) {
     }
   }
 
+  const userName =
+    typeof payload.userName === 'string'
+      ? payload.userName.trim()
+      : (directorUserNameEl?.value.trim() ?? '');
+  const rawMaxOut =
+    typeof payload.maxOutputTokens === 'number'
+      ? payload.maxOutputTokens
+      : Number.parseInt(directorMaxOutputEl?.value ?? '', 10);
+  const maxOutputTokens = Number.isFinite(rawMaxOut) && rawMaxOut > 0 ? rawMaxOut : 0;
+
   setStatus(`AI 导演调度中（${mode}）…`);
   if (directorRunBtn) directorRunBtn.disabled = true;
+  const reqBodyObj = {
+    mode,
+    prose,
+    previousStage,
+    apiBase,
+    model,
+    ...(apiKey ? { apiKey } : {}),
+    ...(userName ? { userName } : {}),
+    ...(maxOutputTokens > 0 ? { maxOutputTokens } : {}),
+    ...(loadedLocalRecentFloors.length > 0 ? { recentFloors: loadedLocalRecentFloors } : {}),
+    ...(loadedLocalVariables !== null ? { variables: loadedLocalVariables } : {}),
+    ...(loadedLocalMesId !== null ? { currentMesId: loadedLocalMesId } : {}),
+    ...(typeof payload.maxAgentTurns === 'number'
+      ? { maxAgentTurns: payload.maxAgentTurns }
+      : typeof extSettings.maxAgentTurns === 'number'
+        ? { maxAgentTurns: extSettings.maxAgentTurns }
+        : {}),
+    ...(typeof payload.maxToolTurns === 'number' ? { maxToolTurns: payload.maxToolTurns } : {}),
+  };
+  const reqBodyStr = JSON.stringify(reqBodyObj);
+  const requestMeta = {
+    proseChars: prose.length,
+    bodyKB: Number((new Blob([reqBodyStr]).size / 1024).toFixed(1)),
+    recentFloorsCount: loadedLocalRecentFloors.length,
+    currentMesId: loadedLocalMesId,
+    hasVariables: loadedLocalVariables !== null,
+    maxAgentTurns: reqBodyObj.maxAgentTurns ?? null,
+    apiBase,
+  };
   try {
     const resp = await fetch('/api/director/run', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mode,
-        prose,
-        previousStage,
-        apiBase,
-        model,
-        ...(apiKey ? { apiKey } : {}),
-        ...(loadedLocalRecentFloors.length > 0 ? { recentFloors: loadedLocalRecentFloors } : {}),
-        ...(typeof payload.maxAgentTurns === 'number'
-          ? { maxAgentTurns: payload.maxAgentTurns }
-          : {}),
-        ...(typeof payload.maxToolTurns === 'number' ? { maxToolTurns: payload.maxToolTurns } : {}),
-      }),
+      body: reqBodyStr,
     });
     const data = await resp.json();
     if (!resp.ok || !data.ok) {
@@ -883,9 +1125,9 @@ async function runDirector(payload = {}, options = {}) {
     if (directorMetricsEl) {
       const u = data.usage ?? {};
       directorMetricsEl.textContent =
-        `模式=${data.mode} · 耗时=${data.latencyMs}ms · 轮次=${data.modelTurns}${data.repaired ? '(含1次自修)' : ''} · ops=${data.script?.ops?.length ?? 0}\n` +
-        `Prompt=${u.promptTokens ?? 0} tok（KV 缓存命中 ${u.cacheHitTokens ?? 0} / ${u.cacheHitRate ?? 0}%）· 输出=${u.completionTokens ?? 0} tok\n` +
-        `warnings=${data.warnings?.length ?? 0} · infos=${data.infos?.length ?? 0}`;
+        `模式=${data.mode} · 耗时=${data.latencyMs}ms · 轮次=${data.modelTurns}${data.repaired ? '(含1次自修)' : ''}${data.truncated ? ' [⚠️输出截断]' : ''} · ops=${data.script?.ops?.length ?? 0}\n` +
+        `Prompt=${u.promptTokens ?? 0} tok（KV 命中 ${u.cacheHitTokens ?? 0} / ${u.cacheHitRate ?? 0}%）· 输出=${u.completionTokens ?? 0}（思考 ${u.reasoningTokens ?? 0}）\n` +
+        `warnings=${data.warnings?.length ?? 0} · infos=${data.infos?.length ?? 0} · 主角拦截=${data.playerPortraitBlockedCount ?? 0}`;
     }
     {
       const rawU = data.usage ?? {};
@@ -923,22 +1165,35 @@ async function runDirector(payload = {}, options = {}) {
       directorCostSession.lastUsageEstimated = !hasExactUsage;
       renderDirectorCostSummary(effectiveUsage);
     }
-    if (directorTraceEl) {
-      directorTraceEl.textContent = JSON.stringify(
-        {
-          modelTurns: data.modelTurns,
-          toolCallCount: data.toolCallCount ?? 0,
-          trace: data.trace,
-          warnings: data.warnings,
-          infos: data.infos,
-          nextStageSnapshot: data.nextStageSnapshot,
-          userPromptPreview:
-            typeof data.userPrompt === 'string' ? data.userPrompt.slice(0, 1400) : '',
-        },
-        null,
-        2,
-      );
-    }
+    lastDirectorDebugRecord = {
+      at: new Date().toISOString(),
+      ok: true,
+      mode: data.mode,
+      model: data.model,
+      latencyMs: data.latencyMs,
+      modelTurns: data.modelTurns,
+      toolCallCount: data.toolCallCount ?? 0,
+      repaired: Boolean(data.repaired),
+      truncated: Boolean(data.truncated),
+      finishReasons: data.finishReasons ?? [],
+      playerPortraitBlockedCount: data.playerPortraitBlockedCount ?? 0,
+      requestMeta,
+      script: data.script ?? null,
+      usage: data.usage ?? null,
+      stats: data.stats ?? null,
+      pretag: data.pretag ?? null,
+      vfsSummary: data.vfsSummary ?? null,
+      trace: data.trace ?? [],
+      warnings: data.warnings ?? [],
+      infos: data.infos ?? [],
+      scratchpadNote: data.scratchpadNote ?? null,
+      nextStageSnapshot: data.nextStageSnapshot ?? null,
+      userPrompt: data.userPrompt ?? '',
+      jsonl: data.jsonl ?? '',
+    };
+    directorRunLogHistory.push(lastDirectorDebugRecord);
+    if (directorRunLogHistory.length > 20) directorRunLogHistory.shift();
+    renderDirectorDebugLog();
 
     const scriptToPlay = data.playableScript ?? data.script;
     if (options.autoPlay !== false && scriptToPlay && Array.isArray(scriptToPlay.ops)) {
@@ -960,10 +1215,228 @@ async function runDirector(payload = {}, options = {}) {
       );
     }
     return data;
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    lastDirectorDebugRecord = {
+      at: new Date().toISOString(),
+      ok: false,
+      mode,
+      model,
+      error: errMsg,
+      requestMeta,
+      trace: [],
+      warnings: [],
+      infos: [],
+    };
+    directorRunLogHistory.push(lastDirectorDebugRecord);
+    if (directorRunLogHistory.length > 20) directorRunLogHistory.shift();
+    renderDirectorDebugLog();
+    throw err;
   } finally {
     if (directorRunBtn) directorRunBtn.disabled = false;
   }
 }
+
+directorLogTabsEl?.addEventListener('click', (event) => {
+  const btn = event.target?.closest?.('button[data-log-tab]');
+  if (!btn?.dataset?.logTab) return;
+  activeDirectorLogTab = btn.dataset.logTab;
+  renderDirectorDebugLog();
+});
+
+directorLogCopyBtn?.addEventListener('click', () => {
+  const payload = JSON.stringify(
+    {
+      latest: lastDirectorDebugRecord,
+      historyCount: directorRunLogHistory.length,
+      history: directorRunLogHistory,
+    },
+    null,
+    2,
+  );
+  if (navigator.clipboard?.writeText) {
+    void navigator.clipboard
+      .writeText(payload)
+      .then(() => setStatus('已复制完整导演调试日志（JSON）到剪贴板'))
+      .catch(() => setStatus('剪贴板复制失败，请使用「导出 .json」'));
+  } else {
+    setStatus('当前环境不支持剪贴板 API，请使用「导出 .json」');
+  }
+});
+
+directorLogExportBtn?.addEventListener('click', () => {
+  const payload = JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      latest: lastDirectorDebugRecord,
+      history: directorRunLogHistory,
+    },
+    null,
+    2,
+  );
+  const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ark-pg-director-log-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus('已导出完整导演调试日志 JSON 文件');
+});
+
+function buildClientMarkdownReport(record) {
+  if (!record) return '# 无可用导演运行记录\n';
+  const u = record.usage ?? {};
+  const lines = [
+    '# AI 导演运行诊断摘要',
+    '',
+    `- **时间**: ${record.at ?? new Date().toISOString()}`,
+    `- **模型 / 模式**: \`${record.model ?? '-'}\` / \`${record.mode ?? '-'}\``,
+    `- **耗时 / 轮次 / 工具**: ${record.latencyMs ?? 0} ms / ${record.modelTurns ?? 0} 轮 / ${record.toolCallCount ?? 0} 次 | 截断: ${record.truncated ? '是' : '否'}`,
+    `- **finish_reason**: ${(record.finishReasons ?? []).join(' → ') || '-'}`,
+    `- **Token**: Prompt ${u.promptTokens ?? 0}（命中 ${u.cacheHitTokens ?? 0} / ${u.cacheHitRate ?? 0}%）| 输出 ${u.completionTokens ?? 0}（思考 ${u.reasoningTokens ?? 0}）`,
+    `- **Warnings (${(record.warnings ?? []).length})**: ${(record.warnings ?? []).join(' ; ') || '无'}`,
+    `- **主角立绘拦截**: ${record.playerPortraitBlockedCount ?? 0}`,
+    '',
+    '## 轨迹',
+    '```',
+    formatDirectorLogView(record, 'trace'),
+    '```',
+  ];
+  return `${lines.join('\n')}\n`;
+}
+
+directorLogExportMdBtn?.addEventListener('click', async () => {
+  if (!lastDirectorDebugRecord) {
+    setStatus('暂无可导出的导演运行日志');
+    return;
+  }
+  let mdText = buildClientMarkdownReport(lastDirectorDebugRecord);
+  try {
+    const resp = await fetch('/api/playground/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        source: 'playground-ui',
+        floor: lastDirectorDebugRecord.requestMeta?.currentMesId ?? undefined,
+        latest: lastDirectorDebugRecord,
+      }),
+    });
+    if (resp.ok) {
+      const saved = await resp.json();
+      if (typeof saved.markdown === 'string') mdText = saved.markdown;
+    }
+  } catch {
+    // 离线降级为客户端生成 Markdown
+  }
+  const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ark-pg-director-report-${new Date().toISOString().replace(/[:.]/g, '-')}.md`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus('已导出 Markdown 诊断摘要（.md）');
+});
+
+directorLogSaveDiskBtn?.addEventListener('click', async () => {
+  if (!lastDirectorDebugRecord) {
+    setStatus('暂无可落盘的导演运行日志');
+    return;
+  }
+  try {
+    const floorTag =
+      lastDirectorDebugRecord.requestMeta?.currentMesId !== null &&
+      lastDirectorDebugRecord.requestMeta?.currentMesId !== undefined
+        ? `floor${lastDirectorDebugRecord.requestMeta.currentMesId}`
+        : 'manual';
+    const resp = await fetch('/api/playground/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        source: 'playground-ui',
+        label: `${floorTag}_${lastDirectorDebugRecord.mode ?? 'run'}`,
+        floor: lastDirectorDebugRecord.requestMeta?.currentMesId ?? undefined,
+        exportedAt: new Date().toISOString(),
+        latest: lastDirectorDebugRecord,
+        historyCount: directorRunLogHistory.length,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      throw new Error(data.error ?? `HTTP ${resp.status}`);
+    }
+    setStatus(`已脱敏落盘：${data.jsonPath} 与 ${data.mdPath}`);
+  } catch (err) {
+    setStatus(`落盘失败：${err instanceof Error ? err.message : String(err)}`);
+  }
+});
+
+directorPretagPreviewBtn?.addEventListener('click', async () => {
+  const prose = directorProseEl?.value ?? '';
+  if (!prose.trim()) {
+    setStatus('请先输入或载入楼层正文再执行预标预览');
+    return;
+  }
+  try {
+    const resp = await fetch('/api/director/pretag', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prose, variables: loadedLocalVariables }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      throw new Error(data.error ?? `HTTP ${resp.status}`);
+    }
+    lastDirectorDebugRecord = {
+      ...(lastDirectorDebugRecord ?? { at: new Date().toISOString(), ok: true }),
+      pretag: data,
+    };
+    activeDirectorLogTab = 'pretag';
+    renderDirectorDebugLog();
+    setStatus(
+      `预标完成（零 LLM）：原文 ${data.originalChars} 字 → 保留正文 ${data.proseChars} 字 · 折叠非正文 ${data.foldedChars} 字 · 选项 ${data.detectedChoices?.length ?? 0} 条 · 线索 ${data.statusClues?.length ?? 0} 条`,
+    );
+  } catch (err) {
+    setStatus(`预标预览失败：${err instanceof Error ? err.message : String(err)}`);
+  }
+});
+
+localChatImportBtn?.addEventListener('click', () => {
+  localChatImportInput?.click();
+});
+
+localChatImportInput?.addEventListener('change', () => {
+  const file = localChatImportInput.files?.[0];
+  if (file) {
+    void handleImportedChatFile(file).catch((err) => {
+      setStatus(`导入失败：${err instanceof Error ? err.message : String(err)}`);
+    });
+  }
+  localChatImportInput.value = '';
+});
+
+if (localChatBoxEl) {
+  localChatBoxEl.addEventListener('dragover', (event) => {
+    event.preventDefault();
+  });
+  localChatBoxEl.addEventListener('drop', (event) => {
+    event.preventDefault();
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      void handleImportedChatFile(file).catch((err) => {
+        setStatus(`拖拽导入失败：${err instanceof Error ? err.message : String(err)}`);
+      });
+    }
+  });
+}
+
+directorLogClearBtn?.addEventListener('click', () => {
+  lastDirectorDebugRecord = null;
+  directorRunLogHistory.length = 0;
+  renderDirectorDebugLog();
+  setStatus('已清空导演调试日志');
+});
 
 tabBtnDirector?.addEventListener('click', () => setActiveTab('director'));
 tabBtnDebug?.addEventListener('click', () => setActiveTab('debug'));
@@ -1000,7 +1473,7 @@ directorModeEl?.addEventListener('change', () => {
   if (typeof player.writeStExtensionSettings === 'function') {
     extSettings = player.writeStExtensionSettings(extSettings, window);
   }
-  controller?.setExtensionSettings(extSettings);
+  controller?.skin?.setExtensionSettings?.(extSettings);
   updateDirectorIndexBadge();
 });
 

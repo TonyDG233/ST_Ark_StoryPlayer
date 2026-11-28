@@ -675,7 +675,9 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       : compareAsc(a.entityId, b.entityId),
   );
 
+  const entityById = new Map<string, CharacterEntitySummary>();
   for (const entity of entities) {
+    entityById.set(entity.entityId, entity);
     const key = normalizeLookup(entity.name);
     if (!entityByLowerName.has(key)) {
       entityByLowerName.set(key, entity);
@@ -688,7 +690,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     }
   }
 
-  // 构建 DirectorIndex.characters（跳过 visualDuplicateOf 视觉重复包以防混淆，同时保留 alias 解析兼容旧剧本）
+  // 构建 DirectorIndex.characters（跳过 visualDuplicateOf 视觉重复包以防混淆，并回写父实体全量跨名别名）
   const indexCharacters: CharacterEntry[] = [];
   let dedupedDuplicatePacks = 0;
   for (const packId of allPackIds) {
@@ -699,13 +701,16 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       continue;
     }
     const meta = packMeta[packId];
+    const parentEntity = meta ? entityById.get(meta.entityId) : undefined;
     const name = meta?.name ?? entry.canonicalName ?? entry.name ?? packId;
     const aliases = dedupeStrings([
+      ...(entry.name && entry.name !== name ? [entry.name] : []),
       ...entry.aliases,
       ...entry.extraAliases,
+      ...(parentEntity ? [parentEntity.name, ...parentEntity.aliases] : []),
       ...(meta?.stateLabel ? [`${name}#${meta.stateLabel}`] : []),
       ...entry.observedSpeakers.filter((o) => o.count >= 5).map((o) => o.name),
-    ]);
+    ]).filter((a) => a !== name);
     indexCharacters.push({
       id: packId,
       name,
@@ -727,8 +732,11 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       continue;
     }
     const sidecar = sources.backgroundSemantics?.[bgId] ?? null;
-    // 纳入全部 kind==='scene' 背景以及已具备语义标注的 online-only（kind==='unknown'）背景，实现 1,081/1,081 全覆
-    if (entry.kind !== 'scene' && !(entry.kind === 'unknown' && sidecar !== null)) {
+    // 排除纯色卡，泛化纳入全部 scene 以及已具备语义标注的非纯色线上背景
+    if (entry.kind === 'solid') {
+      continue;
+    }
+    if (entry.kind !== 'scene' && sidecar === null) {
       continue;
     }
     const meta = deriveBackgroundSemantics(bgId, entry, sidecar);
@@ -849,10 +857,6 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     }
     return entity.defaultPackId;
   }
-
-  const entityById = new Map<string, CharacterEntitySummary>(
-    entities.map((entity) => [entity.entityId, entity]),
-  );
 
   function matchSpeakerToPortrait(speaker: string, portraitId: string): boolean {
     const rawSpeaker = speaker.trim();

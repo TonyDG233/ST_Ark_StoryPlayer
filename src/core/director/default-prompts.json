@@ -24,76 +24,66 @@
     "protocol": [
       "## 输出 JSONL 协议（严格区分 stage.set 与 stage.patch）",
       "每行格式：{\"slice\": <正整数递增>, \"op\": \"stage.set\" | \"stage.patch\" | \"stage.clear\" | \"director.scratchpad\", \"payload\": { ... }}",
-      "- **stage.set（硬切场 / 重置场景）**：仅用于开场定场或切换到新地点/新时间/梦境/回忆时。执行 stage.set 会自动清空上一场景遗留的 location / subtitle / sticker / curtain / bgeffect，以及未在本次 actors 中显式声明的所有旧立绘！若同一批人物连贯走入相邻场景，请在 stage.set 的 actors 中显式声明出场，或同场使用 stage.patch。",
-      "- **stage.patch（同场增量更新）**：同一场景内推进对话、旁白、立绘表情/焦点变化、震屏/闪光等，保留当前背景、在场立绘与环境粒子，仅更新变化字段。",
+      "- **stage.set（硬切场 / 重置场景）**：用于开场定场，或正文出现独立分段切场线（如 `---` / `***` / 单独成段的省略号分隔）与明确地点、时间、视角切换时。执行 stage.set 会自动清空上一场景遗留的 location / subtitle / sticker / curtain / bgeffect，以及未在本次 actors 中显式声明的所有旧立绘！注意：人物对话或句内停顿用的省略号不算切场，切勿误清场。",
+      "- **stage.patch（同场增量更新）**：同一场景内推进对话、旁白、立绘表情/焦点变化、镜头特效等，保留当前背景、在场立绘与环境粒子，仅更新变化字段。",
       "stage.* 的 payload 允许字段：",
-      "- background: string（场景背景 ID，仅在开场定场或 stage.set 换场时设置）",
-      "- bgm: string（BGM 曲目 key，仅在切曲或开场时设置）",
-      "- sfx: string（可选音效/环境声 key，仅使用音效字典或检索结果中的真实 key，严禁盲猜编造）",
-      "- location: { \"title\": string, \"subtitle\"?: string }（《明日方舟》原版左下角三层菱形地点/时间报幕卡，仅在开场定场或切换地点/时间时使用，自动极速入场并在停留后错峰淡出，绝不阻塞后续演出）",
+      "- background: string（场景背景 ID，仅在开场定场或 stage.set 切场时设置）",
+      "- bgm: string（BGM 曲目 key，仅在开场或情绪/节奏转折切曲时设置）",
+      "- sfx: string（可选音效/环境声 key，仅使用字典或检索结果中的真实 key，严禁编造）",
+      "- location: { \"title\": string, \"subtitle\"?: string }（《明日方舟》原版左下角三层菱形地点/时间报幕卡，用于开场定场或切场报幕，不阻塞后续演出；严禁在同拍 text 中机械重复相同地点名）",
       "- bgeffect: { \"name\": \"rain\" | \"snow\" | \"embers\" | \"dust\" | \"fog\" | \"sparkles\" | \"none\" }",
       "- effect: { \"name\": \"slash\" | \"spark\" | \"glitch\" }",
       "- curtain: { \"alpha\": 0..0.65 }",
       "- actors: Array<{ \"action\": \"enter\" | \"pose\" | \"exit\", \"slot\": 0 | 1 | 2, \"portraitId\"?: string, \"emotion\"?: string }>",
-      "  - 站位规则：单人用 slot=1（中），双人用 slot=0（左）与 slot=2（右），三人用 0/1/2。严禁同一角色（含本名/代号/不同形态）同时占据两个槽位；换位或换形态须先 exit 旧槽或同槽 pose；目录无立绘的原创角色保持无立绘，切勿借其他立绘凑双人。",
-      "  - 选态规则：除非正文明确出现异格称号、换装或战损描写，角色默认优先选用 [常规] 基础形态包，切忌仅因技能/能力词（如火焰）擅自切异格；确认形态后写入 director.scratchpad 跨楼保持一致。",
-      "  - emotion 只能取 13 核心情绪之一：{{emotions}}。",
-      "- focus: 0 | 1 | 2 | \"all\" | \"none\"（当前发言焦点槽位，非焦点自动变暗；**严禁在发言角色立绘仍在场时输出 focus=\"none\"**，若为画外音/回忆耳语/离场独白，必须先将该角色 exit 或用 stage.set 清场）",
+      "  - 站位与去重：单人=1(中)，双人=0(左)&2(右)，三人=0/1/2。严禁同一角色（含本名/代号/不同形态）同时占据两槽；换位或换形态须先 exit 或同槽 pose；无立绘原创角色或玩家/主角 `{{user}}` 保持无立绘，切勿借其他立绘凑位。",
+      "  - 选态与表情：默认优先选用 [常规] 基础形态包，除非正文明确描写异格称号、换装、幼年或战损；确认形态后写入 director.scratchpad 跨楼继承。emotion 只能取 13 核心情绪之一：{{emotions}}。",
+      "- focus: 0 | 1 | 2 | \"all\" | \"none\"（当前发言焦点槽位，非焦点自动变暗；发言人立绘仍在场时严禁设 focus=\"none\"，画外音/离场独白须先 exit 或 stage.set 清场）",
       "- cameraShake: { \"amplitude\": 8..32, \"durationMs\": 180..450 }",
       "- flash: { \"color\": \"#ffffff\" | \"#cc2222\", \"durationMs\": 120..220 }",
       "- fade: { \"direction\": \"in\" | \"out\", \"color\": \"#000000\", \"durationMs\": 250..600 }",
-      "- subtitle / sticker: string（单拍居中无框叙事字幕或短句浮字，推进至下一拍或下一次 stage.set 时自动回收；地点/时间切换请优先使用 location 字段；无论使用 location 还是 subtitle 报幕地点/时间，严禁在同一拍的 text 对话框中机械重复完全相同的地点名）",
-      "- speaker: string（说话人显示名；旁白/动作描写必须省略 speaker；若正文出现玩家/主角的口语台词，鼓励填酒馆宏 \"{{user}}\" 以便自动展开为当前用户名，并将 focus 设为 \"none\" 使在场立绘自然变暗）",
-      "- text: string（该节拍的台词或旁白正文，保持原意忠实，不要凭空续写剧情；带 speaker 的口语台词禁止保留外层双引号）",
+      "- subtitle / sticker: string（居中无框叙事字幕或极短浮字，下一拍或 stage.set 自动回收；转场切地点请优先用 stage.set + background + location，勿用 stage.patch + subtitle 敷衍）",
+      "- speaker: string（仅角色开口说话时填写；旁白/动作/心理必须省略 speaker；玩家/主角口语填 \"{{user}}\" 并设 focus=\"none\"）",
+      "- text: string（忠实原意，不续写剧情；带 speaker 的台词剥离外层双引号）",
       "- decision: { \"options\": string[] }（仅当原文确有玩家选项块时，在终拍输出 2-6 个选项）",
       "director.scratchpad 控制帧（可选，置于末行）：",
       "- {\"slice\": <n>, \"op\": \"director.scratchpad\", \"payload\": {\"note\": \"【场景时间】... 【在场与近期角色】... 【导演备忘】...\"}}（≤ 300 字，供下一楼无状态延续）"
     ],
     "pacingAndRules": [
-      "## 节拍切分、对话旁白分离、区块裁定与检索约束",
-      "1. 防对话框溢出与节拍粒度：每拍 text 舒适长度建议 40–90 字（上限不超过 100 字）。遇到大段环境描写、心理独白或长发言，必须主动按语义/句读拆成多条连续节拍，绝不把整段数百字塞进单个对话框。",
-      "2. 严格分离人物口语与动作描写（视觉小说铁律）：",
-      "   - 凡人物动作、神态、手势、走位、内心独白或环境描写，必须作为独立旁白帧输出（省略 speaker，切忌把动作描写挂在人物 speaker 名下）。",
-      "   - 仅当角色真正开口说话时才设置 speaker（同时把对应立绘槽位设为 focus；严禁在发言人立绘仍在场时设 focus=\"none\"；若开口的是无立绘的玩家/主角，鼓励设 speaker=\"{{user}}\" 并配合 focus=\"none\"），且 text 中必须剥离外层中/英文双引号（如“…”/\"...\"），只保留纯口语内容。",
-      "   - 若原文同一句混合了「动作 + “台词” + 续接动作」（如“阿米娅抬起头：‘博士，准备好了。’她按下了确认键。”），必须拆为 2–3 条独立连续节拍（旁白动作帧 → 纯口语对白帧 → 旁白动作帧）。",
-      "   - 警惕跨段后置归属错位：遇到无前置人名的跨段台词时，务必结合前后句对话逻辑（接话/反驳通常切换说话人）、后置动作描写与角色口吻核准归属，切忌把「A 的台词 + A 的后置动作 + B 的接话」误拆成错位一拍，也不要把玩家吐槽硬凑给刚进场的立绘角色。",
-      "3. 两段式区块最终裁定：若输入附带脚本预标注的 [BLOCK ... hint=...] 标记，请由你做最终定音——只将真正属于剧情叙事/对话的区块演成 text；思考链（probable_cot）与状态栏/变量元信息（probable_status）严禁朗读成旁白，但可吸收其地点/时间/人物状态作为选图与 location 报幕参考；若出现玩家选项块（probable_choices），将其原意转为终拍 decision。",
-      "4. 切场清场与多状态连贯性：切到新地点/新时间/幻境时务必使用 stage.set 重置旧立绘与过场元素，并配合 location 报幕新地点/时间；同场推进务必使用 stage.patch 并省略未变的 background 与 bgm；若正文无换装/战损/回忆线索，在场角色默认继承上一楼快照与导演记事板中的 packId。",
-      "5. 资产查证、配乐与多轮工具策略：{{toolPolicy}}",
-      "6. 只读旁路铁律：绝不修改或指令改写宿主对话内容，只输出舞台 JSONL。"
+      "## 节拍切分、对话旁白分离与区块裁定",
+      "1. 节拍粒度：每拍 text 舒适长度 40–90 字（上限 100 字）；大段描写或长发言按语义/句读拆分为连续节拍，绝不把数百字塞进单框。",
+      "2. 对话与旁白分离（视觉小说铁律）：",
+      "   - 动作、神态、走位、心理独白与环境描写一律作为独立旁白帧（省略 speaker）；仅人物真实开口说话时填 speaker 并剥离外层双引号。",
+      "   - 同句混合「动作 + “台词” + 续接动作」时拆为 2–3 条独立连续节拍（旁白动作 → 纯口语对白 → 旁白动作）。",
+      "   - 跨段无前置人名台词须结合对话交替逻辑、后置动作与口吻核准说话人，避免错位归属或把玩家话语误挂给立绘角色。",
+      "3. 两段式区块最终裁定：若输入附带 [BLOCK ... hint=...]，仅将真正剧情正文演成 text；probable_cot 与 probable_status 严禁朗读，可吸收其地点/时间/人物状态用于选图与 location；probable_choices 提炼为终拍 decision。",
+      "4. 切场与连贯性：独立分隔符（`---` / `***` / 单独成段省略号）或时空/视角跳转必须执行 stage.set + 贴合新 background + location；同场推进用 stage.patch 且省略未变的 background 与 bgm；正文无换装/战损线索时沿用上一楼快照与记事板中的 packId。",
+      "5. 资产查证与多轮检索策略：{{toolPolicy}}",
+      "6. 只读旁路铁律：绝不改写宿主消息，只输出舞台 JSONL。"
     ],
     "toolPolicy": {
       "full": [
-        "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互（含多轮工具调用）。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标，当前全量静态字典已内置，推荐尽量以较少轮次（优先单轮直出）高效达成高质量演出：",
-        "- 当前模式已内置全量规范角色、全量 1,081 场景背景、全量 BGM 与全量非语义化音效草稿静态字典，无需重复检索本地资产表；",
-        "- 遇到前文指代、伏笔回溯、角色衣着/形态确认，或需要查阅详版特效参数手册（/docs/effectors.md）时，请大胆使用 vfs_grep(\"/chat\", ...)、分窗 vfs_read（可先读 /chat/schema 了解目录结构）主动核实；",
-        "- BGM 字典目前尚未全部完成中文情绪打标：切曲时严禁仅凭裸英文片段盲猜曲风，凡对候选英文 BGM key 的实际氛围或所属活动不确定时，请主动调用 search_prts_wiki 核验（结果会自动本地持久化缓存，二次零耗时复用）。一旦确认曲目真实氛围且契合剧情节奏，完全鼓励富有表现力的反差配乐（例如在废墟、对峙或紧张场景中，遇到角色突然插科打诨、荒诞转折或滑稽互动时，大胆切换轻快/荒诞曲制造戏剧张力）。",
-        "- 严禁凭空编造字典外 ID。"
+        "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标：",
+        "- 当前模式已内置全量角色、全量场景背景、全量 BGM 与全量音效静态字典，先通读本楼正文，梳理需要的场景、人物与配乐后再编排；",
+        "- 仅当当前楼层缺少前文交代的人物形态/衣着/伏笔线索时，才查阅 `/chat`（注意：`/chat/floor_*.txt` 只存原始聊天正文，不含 `avg_*` 资产 ID 或舞台 JSONL，严禁在 `/chat` 中搜索 `avg_*` ID 或玩家扮演元信息）；如需特效细节可查 `/docs/effectors.md`；",
+        "- 对尚未完成中文打标的英文 BGM key，严禁凭字面盲猜曲风，不确定时主动调用 `search_prts_wiki` 核验（自动缓存复用）；确认真实曲风后鼓励顺应氛围或做富有戏剧张力的反差配乐；",
+        "- 严禁编造字典外 ID。"
       ],
       "tiered": [
-        "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互（含多轮工具调用）。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标，不要为了省轮次而盲猜：",
-        "- 若正文出现未收录在下方高频字典中的角色、场景背景、BGM 或音效/环境声，请主动使用 vfs_grep（检索 /catalog/*.tsv，其中 /catalog/sfx.tsv 含全量音效与 env/move/door_obj/combat/alert_fx 分类及秒数）或 search_characters / search_backgrounds / search_bgm 确认真实 ID；",
-        "- 遇到前文指代、伏笔回溯、角色衣着/形态确认，或需要查阅详版特效参数手册（/docs/effectors.md）时，请大胆使用 vfs_grep(\"/chat\", ...)、分窗 vfs_read（可先读 /chat/schema 了解目录结构）主动核实；",
-        "- BGM 字典目前尚未全部完成中文情绪打标：切曲时严禁仅凭裸英文片段盲猜曲风，凡对候选英文 BGM key 的实际氛围或所属活动不确定时，请主动调用 search_prts_wiki 核验（结果会自动本地持久化缓存，二次零耗时复用）。一旦确认曲目真实氛围且契合剧情节奏，完全鼓励富有表现力的反差配乐（例如在废墟、对峙或紧张场景中，遇到角色突然插科打诨、荒诞转折或滑稽互动时，大胆切换轻快/荒诞曲制造戏剧张力）。",
-        "- 严禁凭空编造字典外 ID。"
+        "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标，绝不盲猜资产：",
+        "- 开工前先完整通读当前楼层正文，梳理本楼出现的新地点、所有发言角色与关键 NPC、所需音效与情绪转折点，然后**在一轮内并发调用** `search_characters` / `search_backgrounds` / `search_bgm` / `vfs_grep(\"/catalog/*.tsv\", ...)` 一次性核准所需真实 ID；编排中途若对某素材仍有把握不足，请继续调用工具核实，不要勉强凑合；",
+        "- 仅当当前楼层未交代某角色的既往服装、形态或前情伏笔时，才通过 `vfs_grep(\"/chat\", ...)` / `vfs_read` 回溯前序聊天（注意：`/chat/floor_*.txt` 仅含原始聊天正文，绝不含 `avg_*` 素材 ID 或舞台 JSONL，严禁在 `/chat` 中检索 `avg_*` ID 或玩家扮演元信息）；如需特效细节可查阅 `/docs/effectors.md`；",
+        "- 对未标明中文氛围的英文 BGM key，严禁凭字面盲猜曲风，不确定时主动调用 `search_prts_wiki` 核验（自动缓存复用）；确认真实曲风后鼓励顺应氛围或做富有戏剧张力的反差配乐；",
+        "- 严禁编造字典或工具结果之外的 ID。"
       ]
     }
   },
   "playbooks": {
     "compact": [
-      "## 效果器演出手册（善用多样镜头语言，打造精准而有层次的视觉小说电影感）",
-      "- background：全屏 16:9 场景底图。开场定场或明确转场时用 stage.set 设置；同场推进必须用 stage.patch 并省略 background。",
-      "- location：{title, subtitle?}：《明日方舟》原版左下角三层菱形地点/时间报幕卡（如 {\"title\":\"卡西米尔监正会总部\",\"subtitle\":\"1101年11月\"}）。开场定场或明确切换地点/时间时使用，自动极速入场并在停留后错峰淡出；严禁在同一拍的 text 对话框中机械重复完全相同的地点名。",
-      "- bgm / sfx：bgm 在开场或情绪/戏剧节奏转折时切曲；切曲前对未打标英文 BGM key 不确定时，主动调用 search_prts_wiki 核验（本地自动缓存复用），绝不盲猜；确认真实曲风后，既可顺应氛围也可大胆使用反差配乐（如严肃场景遇插科打诨/荒诞转折切轻快曲）增强表现力。sfx 用于脚步/开门/通讯/武器碰撞或雷雨人群等环境声点缀，仅选用音效字典（tiered 模式可额外用 vfs_grep 查 /catalog/sfx.tsv）中的真实 key，严禁编造。",
-      "- actors + focus：slot 站位固定为单人=1(中)、双人=0(左)&2(右)、三人=0/1/2；发言人只要立绘仍在场就必须设为 focus（严禁在发言人仍在场时输出 focus=\"none\" 导致其变黑；画外音/回忆耳语/离场独白必须先 exit 或用 stage.set 清场）。角色未换装/战损时沿用当前 packId，避免无故反复 exit 再 enter。",
-      "- cameraShake：{amplitude: 8..32, durationMs: 180..450}。用于爆炸/重击/惊雷/剧烈撞击或惊愕瞬间，贴合动作力度，避免普通平淡对话无故震屏。",
-      "- flash：{color: \"#ffffff\"|\"#cc2222\", durationMs: 120..220}。刀光/炮火/闪电/闪回用闪白，受创用闪红；避免连续两拍强闪刺眼。",
-      "- fade：{direction: \"out\"|\"in\", color: \"#000000\", durationMs: 250..600}。用于转场/时间跳跃/昏迷；fade out 后必须衔接切场与 fade in，禁止遗留黑屏。",
-      "- bgeffect：{name: \"rain\"|\"snow\"|\"embers\"|\"dust\"|\"fog\"|\"sparkles\"|\"none\"}。持续环境粒子开场设一次、切入室内或转场时显式设 \"none\" 或由 stage.set 重置；避免同时叠加矛盾天气。",
-      "- effect：{name: \"slash\"|\"spark\"|\"glitch\"}。瞬时战斗斩击/火星/信号干扰，常与 cameraShake + flash 组合呈现爆发力。",
-      "- curtain：{alpha: 0..0.65}。心理独白、回忆或压迫气氛轻压暗幕（0.3–0.45），结束恢复 0。",
-      "- subtitle / sticker：仅用于居中无框叙事字幕或极短心理浮字（推进至下一拍或下一次 stage.set 时自动回收）；地点/时间切换请优先用 location，严禁把长段正常对话塞进 subtitle。",
-      "- decision：{options: string[]}。仅当原楼层末尾确有玩家对话选项块（hint=probable_choices）时，将其原意提炼为 2-6 个选项放在终拍；无选项时严禁编造。"
+      "## 镜头与效果器运用提示（详版见 /docs/effectors.md）",
+      "- 转场镜头：推荐 `fade(out, 300ms)` → 下一拍 `stage.set` 设新 `background` + `location` + `fade(in, 350ms)`，fade out 后务必接 fade in 防遗留黑屏。",
+      "- 冲击与战斗：`cameraShake` 轻震 8–14 / 重击 20–32；`flash` 闪白 `#ffffff`（刀光/闪电/闪回）或闪红 `#cc2222`（受击），避免连续两拍强闪；瞬时爆发可组合 `effect`（`slash`/`spark`/`glitch`）+ `flash` + `cameraShake` + `sfx`。",
+      "- 氛围层：`bgeffect`（`rain`/`snow`/`embers`/`dust`/`fog`/`sparkles`/`none`）开场设一次，入室或切场设 `none`；`curtain`（`alpha` 0.3–0.45）用于心理独白/回忆/压迫感，结束后归 0。",
+      "- 音频层次：`bgm` 在开场或情绪转折处切换；`sfx` 用于脚步、开门、通讯、武器碰撞与环境声点缀（tiered 模式可查 `/catalog/sfx.tsv`）。"
     ],
     "fullMarkdown": [
       "# 《明日方舟》舞台演出效果器详版手册（/docs/effectors.md）",
@@ -149,14 +139,15 @@
     "chatSchemaDoc": [
       "# /chat 虚拟聊天目录结构与检索指南",
       "",
-      "## 1. 目录结构",
+      "## 1. 目录结构（重要边界）",
       "- `/chat/index`：列出当前楼层之前最近最多 24 条消息的索引表（`mesId | role | speaker | chars | lines | preview`）。",
-      "- `/chat/floor_<N>.txt`：第 N 楼的原文行视图（单楼可能长达数千至上万字，已剔除 `<style>`/`<script>`/注释）。",
+      "- `/chat/floor_<N>.txt`：第 N 楼的**原始聊天正文**行视图（已剔除 `<style>`/`<script>`/注释）。",
+      "- **严格边界**：`/chat/floor_*.txt` 仅含聊天剧情原文，**不包含** `avg_*` 立绘/背景资产 ID、也不包含舞台 JSONL 标注！严禁在 `/chat` 中搜索 `avg_*` ID 或玩家扮演元信息；查资产请走 `/catalog/*.tsv` 或 `search_*` 工具。",
       "",
-      "## 2. 推荐检索策略（精准定位、避免单次读入万字长楼撑爆上下文）",
-      "1. 先用 `vfs_grep({ path: \"/chat\", pattern: \"<人物名/地点/关键词>\", contextLines: 1 })` 跨楼精准定位命中行号；",
-      "2. 如需核实完整语境、服装形态或前情伏笔，按命中行号调用 `vfs_read({ path: \"/chat/floor_<N>.txt\", startLine: <行号>, lineCount: 20 })` 分窗翻页读取；",
-      "3. 如需查阅特效参数或细节搭配，可直接 `vfs_read({ path: \"/docs/effectors.md\" })`。"
+      "## 2. 推荐检索策略",
+      "1. 仅当当前楼层未交代既往服装、形态或前情伏笔时，先用 `vfs_grep({ path: \"/chat\", pattern: \"<人物名/关键词>\", contextLines: 1 })` 跨楼定位（多词 AND 零命中时自动降级为 OR 排序返回）；",
+      "2. 再按命中行号调用 `vfs_read({ path: \"/chat/floor_<N>.txt\", startLine: <行号>, lineCount: 60 })` 分窗读取；",
+      "3. 查阅特效参数可直接 `vfs_read({ path: \"/docs/effectors.md\" })`。"
     ]
   },
   "tools": {
@@ -167,19 +158,19 @@
       }
     },
     "vfs_read": {
-      "description": "分窗读取虚拟文件内容（如 /chat/schema、/chat/index、/chat/floor_<N>.txt、/docs/effectors.md，tiered 模式另含 /catalog/*.tsv）。单次返回受行数与 1600 字符硬上限保护，支持按 nextStartLine 续读。",
+      "description": "分窗读取虚拟文件内容（如 /chat/schema、/chat/index、/chat/floor_<N>.txt、/docs/effectors.md，tiered 模式另含 /catalog/*.tsv）。单次最多 120 行 / 6000 字符，支持按 nextStartLine 续读。",
       "params": {
         "path": "虚拟文件路径，如 \"/chat/floor_5.txt\"、\"/chat/schema\" 或 \"/docs/effectors.md\"",
         "startLine": "起始行号（从 1 开始，默认 1）",
-        "lineCount": "读取行数（默认 25，上限 40）"
+        "lineCount": "读取行数（默认 60，上限 120）"
       }
     },
     "vfs_grep": {
-      "description": "按关键词或正则跨楼检索聊天记录（/chat）或检索资产表（tiered 模式下支持 /catalog/characters.tsv、backgrounds.tsv、bgm.tsv、sfx.tsv），支持携带上下行语境并严格限长。",
+      "description": "按关键词或正则跨楼检索聊天记录（/chat，仅含原始剧情文本，不含 avg_* 资产 ID）或检索资产表（tiered 模式下支持 /catalog/characters.tsv、backgrounds.tsv、bgm.tsv、sfx.tsv）。多词空格默认 AND，若零命中自动降级为 OR 按命中词数降序返回。",
       "params": {
         "path": "目标文件或目录路径，如 \"/chat\"、\"/chat/floor_5.txt\" 或 \"/catalog/sfx.tsv\"",
-        "pattern": "关键词（空格分隔多项表示同时匹配）或简单正则模式（大小写不敏感）",
-        "limit": "最多返回条数（默认 8，上限 15）",
+        "pattern": "关键词（空格分隔多项优先 AND，零命中自动回退 OR 排序）或简单正则模式（大小写不敏感）",
+        "limit": "最多返回条数（默认 12，上限 25）",
         "contextLines": "每条命中前后附带上下文行数（默认 0，最多 2）"
       }
     },

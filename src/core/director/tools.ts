@@ -48,9 +48,9 @@ export interface CgHit {
 
 export type ToolRunResult = { ok: true; result: unknown } | { ok: false; error: string };
 
-const CHARACTER_LIMIT = 5;
-const BACKGROUND_LIMIT = 10;
-const BGM_LIMIT = 6;
+const CHARACTER_LIMIT = 12;
+const BACKGROUND_LIMIT = 15;
+const BGM_LIMIT = 15;
 const CG_LIMIT = 5;
 const CONTEXT_LIMIT = 5;
 const CONTEXT_LINE_CHARS = 200;
@@ -117,6 +117,9 @@ export function searchCharacters(args: { query: string }, index: DirectorIndex):
     const score = scoreCharacter(entry, query);
     if (score > 0) {
       scores.set(entry.id, score);
+      if (score >= 2) {
+        matchedAliases.add(normalize(entry.name));
+      }
       for (const alias of entry.aliases) {
         matchedAliases.add(normalize(alias));
       }
@@ -373,9 +376,21 @@ export const ToolArgsSchemas: Record<ToolName, ZodType> = {
   query_context: QueryContextArgsSchema,
 };
 
-const INVALID_ARGS: ToolRunResult = { ok: false, error: 'invalid_args' };
+function formatZodInvalidArgs(error: z.ZodError): ToolRunResult {
+  const details = error.issues
+    .slice(0, 4)
+    .map((issue) => {
+      const pathStr = issue.path.length > 0 ? issue.path.join('.') : 'args';
+      return `${pathStr}: ${issue.message}`;
+    })
+    .join('; ');
+  return {
+    ok: false,
+    error: details.length > 0 ? `invalid_args: ${details}` : 'invalid_args',
+  };
+}
 
-/** zod 校验失败统一回填 `invalid_args`；调用方负责把失败计数交给状态机。 */
+/** zod 校验失败返回带字段级原因的可读错误（`invalid_args: ...`），便于模型自纠参数。 */
 export function runTool(
   name: ToolName,
   rawArgs: unknown,
@@ -386,31 +401,31 @@ export function runTool(
       const parsed = SearchCharactersArgsSchema.safeParse(rawArgs);
       return parsed.success
         ? { ok: true, result: searchCharacters(parsed.data, deps.index) }
-        : INVALID_ARGS;
+        : formatZodInvalidArgs(parsed.error);
     }
     case 'search_backgrounds': {
       const parsed = SearchBackgroundsArgsSchema.safeParse(rawArgs);
       return parsed.success
         ? { ok: true, result: searchBackgrounds(parsed.data, deps.index) }
-        : INVALID_ARGS;
+        : formatZodInvalidArgs(parsed.error);
     }
     case 'search_bgm': {
       const parsed = SearchBgmArgsSchema.safeParse(rawArgs);
       return parsed.success
         ? { ok: true, result: searchBgm(parsed.data, deps.index) }
-        : INVALID_ARGS;
+        : formatZodInvalidArgs(parsed.error);
     }
     case 'search_cg': {
       const parsed = SearchCgArgsSchema.safeParse(rawArgs);
       return parsed.success
         ? { ok: true, result: searchCg(parsed.data, deps.index) }
-        : INVALID_ARGS;
+        : formatZodInvalidArgs(parsed.error);
     }
     case 'query_context': {
       const parsed = QueryContextArgsSchema.safeParse(rawArgs);
       return parsed.success
         ? { ok: true, result: queryContext(parsed.data, deps.context) }
-        : INVALID_ARGS;
+        : formatZodInvalidArgs(parsed.error);
     }
     default:
       return { ok: false, error: 'unknown_tool' };

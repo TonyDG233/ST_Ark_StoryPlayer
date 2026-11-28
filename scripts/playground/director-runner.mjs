@@ -10,9 +10,9 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const DEFAULT_API_BASE = 'https://api.deepseek.com/v1';
-const DEFAULT_MODEL = 'deepseek-chat';
-const REQUEST_TIMEOUT_MS = 240_000;
+const DEFAULT_API_BASE = 'https://api.deepseek.com';
+const DEFAULT_MODEL = 'deepseek-flash';
+const REQUEST_TIMEOUT_MS = 480_000;
 
 let coreModulePromise = null;
 let bundleCachePromise = null;
@@ -184,14 +184,39 @@ function addUsage(acc, rawUsage) {
     rawUsage.prompt_cache_hit_tokens ?? rawUsage.prompt_tokens_details?.cached_tokens ?? 0,
   );
   const cacheMiss = Number(rawUsage.prompt_cache_miss_tokens ?? Math.max(0, prompt - cacheHit));
+  const reasoning = Number(rawUsage.completion_tokens_details?.reasoning_tokens ?? 0);
   if (Number.isFinite(prompt)) acc.promptTokens += prompt;
   if (Number.isFinite(completion)) acc.completionTokens += completion;
   if (Number.isFinite(total)) acc.totalTokens += total;
   if (Number.isFinite(cacheHit)) acc.cacheHitTokens += cacheHit;
   if (Number.isFinite(cacheMiss)) acc.cacheMissTokens += cacheMiss;
+  if (Number.isFinite(reasoning)) acc.reasoningTokens += reasoning;
 }
 
-async function callOpenAiChat({ endpoint, apiKey, model, messages, tools, temperature }) {
+function buildAssistantHistoryEntry(msg, toolCalls, fallbackContent) {
+  const entry = {
+    role: 'assistant',
+    content: msg?.content ?? fallbackContent ?? null,
+  };
+  if (typeof msg?.reasoning_content === 'string' && msg.reasoning_content.length > 0) {
+    entry.reasoning_content = msg.reasoning_content;
+  }
+  if (Array.isArray(toolCalls) && toolCalls.length > 0) {
+    entry.tool_calls = toolCalls;
+  }
+  return entry;
+}
+
+async function callOpenAiChat({
+  endpoint,
+  apiKey,
+  model,
+  messages,
+  tools,
+  allowTools,
+  temperature,
+  maxOutputTokens,
+}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
   try {
@@ -200,7 +225,12 @@ async function callOpenAiChat({ endpoint, apiKey, model, messages, tools, temper
       messages,
       temperature:
         typeof temperature === 'number' && Number.isFinite(temperature) ? temperature : 0.2,
-      ...(Array.isArray(tools) && tools.length > 0 ? { tools, tool_choice: 'auto' } : {}),
+      ...(typeof maxOutputTokens === 'number' && maxOutputTokens > 0
+        ? { max_tokens: maxOutputTokens }
+        : {}),
+      ...(Array.isArray(tools) && tools.length > 0
+        ? { tools, tool_choice: allowTools ? 'auto' : 'none' }
+        : {}),
     };
     const headers = {
       'Content-Type': 'application/json',
@@ -328,8 +358,23 @@ export async function runDirectorFloor(rootDir, requestBody) {
       ? requestBody.maxContextTokens
       : core.DEFAULT_MAX_CONTEXT_TOKENS,
   );
+  const maxOutputTokens = core.clampMaxOutputTokens(
+    typeof requestBody?.maxOutputTokens === 'number' ? requestBody.maxOutputTokens : 0,
+  );
   const enablePrtsWikiSearch = requestBody?.enablePrtsWikiSearch !== false;
   const temperature = typeof requestBody?.temperature === 'number' ? requestBody.temperature : 0.2;
+  const playerNamesSet = new Set(['{{user}}']);
+  if (typeof requestBody?.userName === 'string' && requestBody.userName.trim().length > 0) {
+    playerNamesSet.add(requestBody.userName.trim());
+  }
+  if (Array.isArray(requestBody?.playerNames)) {
+    for (const item of requestBody.playerNames) {
+      if (typeof item === 'string' && item.trim().length > 0) {
+        playerNamesSet.add(item.trim());
+      }
+    }
+  }
+  const effectivePlayerNames = [...playerNamesSet];
 
   const endpoint = normalizeEndpoint(apiBase);
   const isLocalHost = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//iu.test(endpoint);
@@ -345,6 +390,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
     prose,
     previousStage,
     maxAgentTurns,
+    ...(requestBody?.variables !== undefined ? { variables: requestBody.variables } : {}),
     directorScratchpad:
       typeof requestBody?.directorScratchpad === 'string' ? requestBody.directorScratchpad : null,
   });
@@ -353,7 +399,11 @@ export async function runDirectorFloor(rootDir, requestBody) {
     bundle,
     includeCatalogTsv: mode === 'tiered',
     recentFloors: Array.isArray(requestBody?.recentFloors) ? requestBody.recentFloors : [],
+    ...(typeof requestBody?.currentMesId === 'number'
+      ? { currentMesId: requestBody.currentMesId }
+      : {}),
   });
+  const vfsMountedFiles = Object.keys(vfs.files);
   const vfsState = core.createVfsToolExecutionState();
   const availableTools = core.getDirectorToolsForMode(mode, { enablePrtsWikiSearch });
 
@@ -368,13 +418,18 @@ export async function runDirectorFloor(rootDir, requestBody) {
     totalTokens: 0,
     cacheHitTokens: 0,
     cacheMissTokens: 0,
+    reasoningTokens: 0,
   };
 
   let rawContent = '';
+  let lastAssistantMsg = {};
   let modelTurns = 0;
   let finalJsonl = '';
   let compiled = null;
   let repaired = false;
+  let truncated = false;
+  const finishReasons = [];
+  const runtimeWarnings = [];
 
   const initialActors = Array.isArray(previousStage?.actors) ? previousStage.actors : undefined;
   const compileOnce = (text) =>
@@ -385,6 +440,10 @@ export async function runDirectorFloor(rootDir, requestBody) {
       resolvePortrait: bundle.resolvePortraitRef,
       matchSpeakerToPortrait: bundle.matchSpeakerToPortrait,
       resolvePortraitEntity: (id) => bundle.packMeta[id]?.entityId ?? null,
+      playerNames: effectivePlayerNames,
+      ...(typeof requestBody?.boundPlayerPortrait === 'string'
+        ? { boundPlayerPortrait: requestBody.boundPlayerPortrait }
+        : {}),
       ...(initialActors ? { initialActors } : {}),
       silentMissingEmotionMap: true,
     });
@@ -400,7 +459,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
   };
 
   try {
-    // 软上下文预算控制 + 显式工具轮次上限（full 模式保留 VFS /chat+/docs + search_prts_wiki）
+    // 软上下文预算控制 + 显式工具轮次上限（全程保留 tools 数组、仅切换 tool_choice 保护 KV Cache）
     for (let turn = 0; turn < maxAgentTurns; turn += 1) {
       const nearBudget = estimateMessagesTokens() >= Math.floor(maxContextTokens * 0.85);
       const isLastTurn = turn >= maxAgentTurns - 1;
@@ -411,17 +470,33 @@ export async function runDirectorFloor(rootDir, requestBody) {
         apiKey,
         model,
         messages,
-        tools: allowTools ? availableTools : undefined,
+        tools: availableTools,
+        allowTools,
         temperature,
+        maxOutputTokens,
       });
       const turnDurationMs = Date.now() - turnStart;
       modelTurns += 1;
       addUsage(usage, data.usage);
 
-      const assistantMsg = data.choices[0]?.message ?? {};
+      const choice = data.choices[0] ?? {};
+      const finishReason = typeof choice.finish_reason === 'string' ? choice.finish_reason : '';
+      if (finishReason.length > 0) {
+        finishReasons.push(finishReason);
+      }
+      const assistantMsg = choice.message ?? {};
+      lastAssistantMsg = assistantMsg;
       const toolCalls = Array.isArray(assistantMsg.tool_calls) ? assistantMsg.tool_calls : [];
       const hasTools = allowTools && toolCalls.length > 0;
       rawContent = typeof assistantMsg.content === 'string' ? assistantMsg.content : '';
+
+      if (finishReason === 'length') {
+        truncated = true;
+        const limitDesc = maxOutputTokens > 0 ? `max_tokens=${maxOutputTokens}` : '服务端输出上限';
+        runtimeWarnings.push(
+          `第 ${modelTurns} 轮模型输出触及 ${limitDesc} 被截断（finish_reason="length"），楼层后半段剧情可能缺失！`,
+        );
+      }
 
       trace.push({
         step: `model_turn_${modelTurns}`,
@@ -429,71 +504,104 @@ export async function runDirectorFloor(rootDir, requestBody) {
         durationMs: turnDurationMs,
         hasToolCalls: hasTools,
         toolCallCount: toolCalls.length,
+        ...(finishReason.length > 0 ? { finishReason } : {}),
+        ...(typeof assistantMsg.reasoning_content === 'string' &&
+        assistantMsg.reasoning_content.length > 0
+          ? { reasoningChars: assistantMsg.reasoning_content.length }
+          : {}),
+        ...(toolCalls.length > 0
+          ? { toolNames: toolCalls.map((tc) => tc?.function?.name ?? '') }
+          : {}),
         phaseAfter: hasTools ? 'tool_calls' : 'final',
-        ...(rawContent.length > 0 ? { outputPreview: rawContent.slice(0, 400) } : {}),
+        turnUsage: data.usage ?? null,
+        ...(rawContent.length > 0 ? { outputPreview: rawContent.slice(0, 800) } : {}),
       });
 
       if (!hasTools) {
         break;
       }
 
-      messages.push({
-        role: 'assistant',
-        content: assistantMsg.content ?? null,
-        tool_calls: toolCalls,
-      });
+      messages.push(buildAssistantHistoryEntry(assistantMsg, toolCalls));
 
-      for (const tc of toolCalls) {
-        const fnName = tc?.function?.name ?? '';
-        let parsedArgs = {};
-        try {
-          parsedArgs =
-            typeof tc?.function?.arguments === 'string' && tc.function.arguments.trim().length > 0
-              ? JSON.parse(tc.function.arguments)
-              : {};
-        } catch {
-          parsedArgs = null;
-        }
+      // 单轮多工具并发执行，按原顺序回填消息与轨迹，并取消 2,000 字符硬截断
+      const toolOutcomes = await Promise.all(
+        toolCalls.map(async (tc, idx) => {
+          const tcStart = Date.now();
+          const fnName = tc?.function?.name ?? '';
+          let parsedArgs = {};
+          try {
+            parsedArgs =
+              typeof tc?.function?.arguments === 'string' && tc.function.arguments.trim().length > 0
+                ? JSON.parse(tc.function.arguments)
+                : {};
+          } catch {
+            parsedArgs = null;
+          }
 
-        let outcome;
-        if (fnName === 'search_prts_wiki') {
-          const rec =
-            parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)
-              ? parsedArgs
-              : {};
-          const res = await core.searchPrtsWiki({
-            query: typeof rec.query === 'string' ? rec.query : '',
-            assetKey: typeof rec.assetKey === 'string' ? rec.assetKey : undefined,
-            limit: typeof rec.limit === 'number' ? rec.limit : 3,
-            indexedDB: null,
-          });
-          outcome = { ok: true, result: res };
-        } else if (core.isVfsToolName(fnName)) {
-          outcome = core.runVfsTool(fnName, parsedArgs, vfs, vfsState);
-        } else {
-          outcome = core.runTool(fnName, parsedArgs, {
-            index: bundle.index,
-            context: { history: [], memory: [] },
-          });
-        }
+          let outcome;
+          if (fnName === 'search_prts_wiki') {
+            const rec =
+              parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)
+                ? parsedArgs
+                : {};
+            const res = await core.searchPrtsWiki({
+              query: typeof rec.query === 'string' ? rec.query : '',
+              assetKey: typeof rec.assetKey === 'string' ? rec.assetKey : undefined,
+              limit: typeof rec.limit === 'number' ? rec.limit : 3,
+              indexedDB: null,
+            });
+            outcome = { ok: true, result: res };
+          } else if (core.isVfsToolName(fnName)) {
+            outcome = core.runVfsTool(fnName, parsedArgs, vfs, vfsState);
+          } else {
+            outcome = core.runTool(fnName, parsedArgs, {
+              index: bundle.index,
+              context: { history: [], memory: [] },
+            });
+          }
 
-        const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
-        const capped =
-          serialized.length > 2_000 ? `${serialized.slice(0, 1_960)}... [truncated]` : serialized;
+          const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
+          let hitsCount = 0;
+          if (outcome.ok) {
+            if (Array.isArray(outcome.result)) {
+              hitsCount = outcome.result.length;
+            } else if (outcome.result && typeof outcome.result === 'object') {
+              hitsCount =
+                outcome.result.hits?.length ??
+                outcome.result.entries?.length ??
+                outcome.result.lines?.length ??
+                1;
+            }
+          }
+          return {
+            tc,
+            idx,
+            fnName,
+            parsedArgs,
+            outcome,
+            hitsCount,
+            durationMs: Date.now() - tcStart,
+            serialized,
+          };
+        }),
+      );
 
+      for (const item of toolOutcomes) {
         trace.push({
           step: 'tool_call',
           turn: modelTurns,
-          name: fnName,
-          args: parsedArgs,
-          ok: outcome.ok,
-          hits: outcome.ok && Array.isArray(outcome.result) ? outcome.result.length : 0,
-          resultPreview: capped.slice(0, 320),
+          durationMs: item.durationMs,
+          name: item.fnName,
+          args: item.parsedArgs,
+          ok: item.outcome.ok,
+          hits: item.hitsCount,
+          resultPreview: item.serialized.slice(0, 400),
+          resultFull: item.serialized,
         });
         messages.push({
           role: 'tool',
-          tool_call_id: tc.id ?? `call_${trace.length}`,
-          content: capped,
+          tool_call_id: item.tc.id ?? `call_${modelTurns}_${item.idx}`,
+          content: item.serialized,
         });
       }
 
@@ -509,7 +617,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
     finalJsonl = stripCodeFence(rawContent);
     compiled = compileOnce(finalJsonl);
 
-    // 格式自修复硬上限：最多 1 轮
+    // 格式自修复硬上限：最多 1 轮（保留 tools + tool_choice:'none' 保护 KV Cache）
     if (compiled.stats.accepted === 0 || compiled.script.ops.length === 0) {
       repaired = true;
       const hint =
@@ -518,25 +626,47 @@ export async function runDirectorFloor(rootDir, requestBody) {
           ...bundle.allowedAssets.backgrounds.slice(0, 2),
           ...bundle.allowedAssets.portraits.slice(0, 1),
         ]);
-      messages.push({ role: 'assistant', content: rawContent || '(空输出)' });
+      messages.push(buildAssistantHistoryEntry(lastAssistantMsg, undefined, '(空输出)'));
       messages.push({
         role: 'user',
         content: core.renderPromptTemplate(core.DEFAULT_DIRECTOR_PROMPTS.runtime.repairUserPrompt, {
           hint,
         }),
       });
+      const repairStart = Date.now();
       const repairData = await callOpenAiChat({
         endpoint,
         apiKey,
         model,
         messages,
-        tools: undefined,
+        tools: availableTools,
+        allowTools: false,
         temperature: 0.1,
+        maxOutputTokens,
       });
       modelTurns += 1;
       addUsage(usage, repairData.usage);
-      const repairedText = repairData.choices[0]?.message?.content ?? '';
-      trace.push({ step: 'format_repair', attempted: true });
+      const repairChoice = repairData.choices[0] ?? {};
+      const repairFinishReason =
+        typeof repairChoice.finish_reason === 'string' ? repairChoice.finish_reason : '';
+      if (repairFinishReason.length > 0) {
+        finishReasons.push(repairFinishReason);
+      }
+      if (repairFinishReason === 'length') {
+        truncated = true;
+        runtimeWarnings.push(
+          `格式自修第 ${modelTurns} 轮输出仍触及长度上限（finish_reason="length"），输出可能不完整！`,
+        );
+      }
+      const repairedText = repairChoice.message?.content ?? '';
+      trace.push({
+        step: 'format_repair',
+        turn: modelTurns,
+        durationMs: Date.now() - repairStart,
+        ...(repairFinishReason.length > 0 ? { finishReason: repairFinishReason } : {}),
+        turnUsage: repairData.usage ?? null,
+        attempted: true,
+      });
       finalJsonl = stripCodeFence(repairedText);
       compiled = compileOnce(finalJsonl);
     }
@@ -585,6 +715,9 @@ export async function runDirectorFloor(rootDir, requestBody) {
     mode,
     model,
     repaired,
+    truncated,
+    finishReasons,
+    playerPortraitBlockedCount: compiled.playerPortraitBlockedCount ?? 0,
     modelTurns,
     toolCallCount: trace.filter((item) => item.step === 'tool_call').length,
     jsonl: finalJsonl,
@@ -593,8 +726,28 @@ export async function runDirectorFloor(rootDir, requestBody) {
     seedOps,
     playableScript,
     stats: compiled.stats,
-    warnings: compiled.warnings,
+    warnings: [...runtimeWarnings, ...compiled.warnings],
     infos: compiled.infos,
+    scratchpadNote: compiled.scratchpadNote ?? null,
+    pretag: {
+      blocks: floorPrompt.pretag.blocks.map((b) => ({
+        id: b.id,
+        hint: b.hint,
+        chars: b.text.length,
+        preview: b.text.slice(0, 140),
+      })),
+      statusClues: floorPrompt.pretag.statusClues,
+      detectedChoices: floorPrompt.pretag.detectedChoices,
+    },
+    vfsSummary: {
+      mountedFiles: vfsMountedFiles,
+      recentFloorsCount: Array.isArray(requestBody?.recentFloors)
+        ? requestBody.recentFloors.length
+        : 0,
+      toolCalls: vfsState.toolCalls,
+      chatReadCalls: vfsState.chatReadCalls,
+      totalOutputChars: vfsState.totalOutputChars,
+    },
     trace,
     usage: {
       ...usage,
@@ -605,4 +758,210 @@ export async function runDirectorFloor(rootDir, requestBody) {
     nextStageSnapshot,
     latencyMs: Date.now() - startedAt,
   };
+}
+
+const SECRET_TEXT_RE = /\b(?:sk-[A-Za-z0-9_-]{6,}|Bearer\s+[A-Za-z0-9._-]{6,})\b/gu;
+const SECRET_KEY_RE = /(?:api[_-]?key|secret|authorization|password|token)/iu;
+
+/** 深度脱敏导出对象：剥离任何 API Key / Bearer Token，严禁密钥落盘。 */
+export function sanitizeForExport(value) {
+  if (typeof value === 'string') {
+    return value.replace(SECRET_TEXT_RE, '***');
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeForExport(item));
+  }
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [key, val] of Object.entries(value)) {
+      if (
+        SECRET_KEY_RE.test(key) &&
+        typeof val === 'string' &&
+        !key.toLowerCase().includes('tokens')
+      ) {
+        out[key] = val.trim().length > 0 ? '***' : '';
+      } else {
+        out[key] = sanitizeForExport(val);
+      }
+    }
+    return out;
+  }
+  return value;
+}
+
+/** 汇总编译后 IR 的演出质量核心指标。 */
+export function summarizeCompiledScript(script) {
+  const ops = Array.isArray(script?.ops) ? script.ops : [];
+  const bgIds = [];
+  const bgmKeys = [];
+  const sfxKeys = [];
+  const actorEnters = [];
+  let actorPoses = 0;
+  let actorExits = 0;
+  let narrateCount = 0;
+  let sayCount = 0;
+  let locationCount = 0;
+  let decisionCount = 0;
+  let fxCount = 0;
+
+  for (const op of ops) {
+    if (!op || typeof op !== 'object') continue;
+    switch (op.op) {
+      case 'stage.background':
+        bgIds.push(op.id);
+        break;
+      case 'audio.bgm':
+        bgmKeys.push(op.key);
+        break;
+      case 'audio.sfx':
+        sfxKeys.push(op.key);
+        break;
+      case 'actor.enter':
+        actorEnters.push(op.portraitId);
+        break;
+      case 'actor.pose':
+        actorPoses += 1;
+        break;
+      case 'actor.exit':
+        actorExits += 1;
+        break;
+      case 'text.narrate':
+        narrateCount += 1;
+        break;
+      case 'text.say':
+        sayCount += 1;
+        break;
+      case 'ui.location':
+        if (op.title) locationCount += 1;
+        break;
+      case 'choice.offer':
+        decisionCount += 1;
+        break;
+      case 'camera.shake':
+      case 'screen.flash':
+      case 'screen.fade':
+      case 'stage.bgEffect':
+      case 'stage.screenEffect':
+        fxCount += 1;
+        break;
+      default:
+        break;
+    }
+  }
+
+  return {
+    totalOps: ops.length,
+    bgChanges: bgIds.length,
+    uniqueBgs: [...new Set(bgIds)],
+    bgmChanges: bgmKeys.length,
+    uniqueBgms: [...new Set(bgmKeys)],
+    sfxCount: sfxKeys.length,
+    uniqueSfx: [...new Set(sfxKeys)],
+    actorEnterCount: actorEnters.length,
+    uniquePortraits: [...new Set(actorEnters)],
+    actorPoseCount: actorPoses,
+    actorExitCount: actorExits,
+    narrateCount,
+    sayCount,
+    locationCount,
+    decisionCount,
+    fxCount,
+  };
+}
+
+/** 生成人/AI 可直接阅读的 Markdown 诊断摘要。 */
+export function formatDirectorRunMarkdown(run, meta = {}) {
+  const safeRun = sanitizeForExport(run ?? {});
+  const safeMeta = sanitizeForExport(meta ?? {});
+  const summary = summarizeCompiledScript(safeRun.script);
+  const usage = safeRun.usage ?? {};
+  const blocks = Array.isArray(safeRun.pretag?.blocks) ? safeRun.pretag.blocks : [];
+  const foldedChars = blocks
+    .filter(
+      (b) =>
+        b.hint === 'probable_cot' || b.hint === 'probable_status' || b.hint === 'probable_choices',
+    )
+    .reduce((acc, b) => acc + Number(b.chars ?? 0), 0);
+  const proseBlockChars = blocks
+    .filter((b) => b.hint === 'probable_prose' || b.hint === 'unknown')
+    .reduce((acc, b) => acc + Number(b.chars ?? 0), 0);
+
+  const lines = [
+    `# AI 导演运行诊断摘要`,
+    '',
+    `- **时间**: ${safeMeta.timestamp ?? new Date().toISOString()}`,
+    `- **来源**: ${safeMeta.source ?? 'playground'}${safeMeta.floor !== undefined ? ` / Floor #${safeMeta.floor}` : ''}`,
+    `- **模型 / 模式**: \`${safeRun.model ?? '-'}\` / \`${safeRun.mode ?? '-'}\``,
+    `- **总耗时**: ${safeRun.latencyMs ?? 0} ms | **模型轮次**: ${safeRun.modelTurns ?? 0} | **工具调用**: ${safeRun.toolCallCount ?? 0} 次 | **格式自修**: ${safeRun.repaired ? '是' : '否'} | **截断**: ${safeRun.truncated ? '⚠️ 是' : '否'}`,
+    `- **finish_reason 序列**: ${(safeRun.finishReasons ?? []).join(' → ') || '-'}`,
+    `- **Token 统计**: Prompt ${usage.promptTokens ?? 0}（命中 ${usage.cacheHitTokens ?? 0} / 未命中 ${usage.cacheMissTokens ?? 0}，命中率 ${usage.cacheHitRate ?? 0}%）| 输出 ${usage.completionTokens ?? 0}（含思考 ${usage.reasoningTokens ?? 0}）`,
+    '',
+    '## 1. 预标器拆解',
+    `- **保留正文字符**: ${proseBlockChars} | **已折叠非正文字符（CoT/状态/选项）**: ${foldedChars}`,
+    `- **状态线索**: ${(safeRun.pretag?.statusClues ?? []).join('；') || '（无）'}`,
+    `- **识别选项**: ${(safeRun.pretag?.detectedChoices ?? []).length} 条`,
+    ...blocks.map(
+      (b) =>
+        `  - \`${b.id}\` [${b.hint}] (${b.chars} chars): ${String(b.preview ?? '')
+          .replace(/\s+/gu, ' ')
+          .slice(0, 90)}`,
+    ),
+    '',
+    '## 2. 逐轮模型遥测',
+    '| 轮次 | 阶段 | 耗时(ms) | finish_reason | Prompt | Cache Hit | Hit% | 思考Tok | 输出Tok | 工具调用 |',
+    '| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |',
+  ];
+
+  for (const step of safeRun.trace ?? []) {
+    if (step.step === 'tool_call') continue;
+    const u = step.turnUsage ?? {};
+    const p = Number(u.prompt_tokens ?? 0);
+    const hit = Number(u.prompt_cache_hit_tokens ?? u.prompt_tokens_details?.cached_tokens ?? 0);
+    const hitPct = p > 0 ? `${((hit / p) * 100).toFixed(1)}%` : '-';
+    const reasonTok = Number(u.completion_tokens_details?.reasoning_tokens ?? 0);
+    const compTok = Number(u.completion_tokens ?? 0);
+    const toolsStr =
+      Array.isArray(step.toolNames) && step.toolNames.length > 0 ? step.toolNames.join(', ') : '-';
+    lines.push(
+      `| ${step.turn ?? '-'} | ${step.step} | ${step.durationMs ?? 0} | ${step.finishReason ?? '-'} | ${p} | ${hit} | ${hitPct} | ${reasonTok} | ${compTok} | ${toolsStr} |`,
+    );
+  }
+
+  lines.push('', '## 3. 工具调用详情');
+  const toolSteps = (safeRun.trace ?? []).filter((s) => s.step === 'tool_call');
+  if (toolSteps.length === 0) {
+    lines.push('- （本轮无工具调用）');
+  } else {
+    for (const ts of toolSteps) {
+      lines.push(
+        `- **[Turn ${ts.turn}] \`${ts.name}\`** (${ts.ok ? 'OK' : 'ERR'}, hits=${ts.hits ?? 0}, ${ts.durationMs ?? 0}ms) args=\`${JSON.stringify(ts.args ?? {})}\``,
+      );
+      lines.push(
+        `  - 返回摘要: \`${String(ts.resultPreview ?? '')
+          .replace(/\s+/gu, ' ')
+          .slice(0, 260)}\``,
+      );
+    }
+  }
+
+  lines.push(
+    '',
+    '## 4. 演出编译与质量统计',
+    `- **JSONL 行统计**: 总计 ${safeRun.stats?.lines ?? 0} / 接收 ${safeRun.stats?.accepted ?? 0} / 拒绝 ${safeRun.stats?.rejected ?? 0} / 降级 ${safeRun.stats?.degraded ?? 0}`,
+    `- **IR Ops 总数**: ${summary.totalOps}（旁白 ${summary.narrateCount} / 对白 ${summary.sayCount} / 地点条 ${summary.locationCount} / 分支选项 ${summary.decisionCount} / 特效 ${summary.fxCount}）`,
+    `- **背景切换**: ${summary.bgChanges} 次（去重 ${summary.uniqueBgs.length} 张：${summary.uniqueBgs.join(', ') || '无'}）`,
+    `- **立绘操作**: 入场 ${summary.actorEnterCount}（去重 ${summary.uniquePortraits.length} 包：${summary.uniquePortraits.join(', ') || '无'}） / 换姿 ${summary.actorPoseCount} / 退场 ${summary.actorExitCount}`,
+    `- **音频**: BGM ${summary.bgmChanges} 次（${summary.uniqueBgms.join(', ') || '无'}） / SFX ${summary.sfxCount} 次（${summary.uniqueSfx.join(', ') || '无'}）`,
+    `- **\`{{user}}\` 立绘护栏拦截**: ${safeRun.playerPortraitBlockedCount ?? 0} 次`,
+    `- **Warnings (${(safeRun.warnings ?? []).length})**:`,
+    ...((safeRun.warnings ?? []).length > 0
+      ? (safeRun.warnings ?? []).map((w) => `  - ${w}`)
+      : ['  - （无）']),
+    `- **Infos (${(safeRun.infos ?? []).length})**:`,
+    ...((safeRun.infos ?? []).length > 0
+      ? (safeRun.infos ?? []).slice(0, 20).map((info) => `  - ${info}`)
+      : ['  - （无）']),
+  );
+
+  return `${lines.join('\n')}\n`;
 }

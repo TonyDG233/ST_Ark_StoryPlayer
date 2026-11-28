@@ -37,6 +37,10 @@ export interface CompileAnnotationsInput {
   matchSpeakerToPortrait?: (speaker: string, portraitId: string) => boolean;
   /** 可选立绘所属实体解析器：用于同屏同角色防分身去重（不同形态包同属一 entityId 时自动清退旧槽）。 */
   resolvePortraitEntity?: (portraitId: string) => string | null;
+  /** 可选主角/玩家名称列表（含 `{{user}}`、运行时用户名等）：确定性禁止 AI 给玩家绑定立绘。 */
+  playerNames?: readonly string[];
+  /** 若用户显式为玩家绑定了专属立绘 packId，放行该立绘不被主角护栏拦截。 */
+  boundPlayerPortrait?: string | null;
   /** 上一楼遗留的在场立绘（用于跨楼 stage.set 硬切场清退与同场发言焦点纠偏）。 */
   initialActors?: readonly InitialStageActor[];
   /**
@@ -59,10 +63,18 @@ export interface CompileAnnotationsResult {
   sliceToOpRange: Record<number, SliceOpRange>;
   /** 导演通过 `director.scratchpad` 控制帧产出的最新记事板摘要（不进入 StageScript）。 */
   scratchpadNote: string | null;
+  /** 本次编译触发主角/玩家立绘确定性硬护栏拦截的次数。 */
+  playerPortraitBlockedCount: number;
   warnings: string[];
   infos: string[];
   repairHint: string | null;
-  stats: { lines: number; accepted: number; rejected: number; degraded: number };
+  stats: {
+    lines: number;
+    accepted: number;
+    rejected: number;
+    degraded: number;
+    playerPortraitBlocked?: number;
+  };
 }
 
 export const EMOTION_NAMES = CORE_EMOTION_NAMES;
@@ -145,6 +157,10 @@ interface CompileContext {
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
   resolvePortraitEntity: ((portraitId: string) => string | null) | undefined;
+  playerNamesNormalized: ReadonlySet<string>;
+  playerRawNames: readonly string[];
+  boundPlayerPortraitLower: string | null;
+  playerPortraitBlocked: number;
   silentMissingEmotionMap: boolean;
   maxBeatChars: number;
   scratchpadNote: string | null;
@@ -434,20 +450,77 @@ function evictDuplicateActorSlots(
   }
 }
 
+function normalizePlayerNameToken(raw: string): string {
+  return raw.trim().replace(/#.*$/u, '').trim().toLowerCase();
+}
+
+function isPlayerNameRef(context: CompileContext, rawRef: string): boolean {
+  if (context.playerNamesNormalized.size === 0) {
+    return false;
+  }
+  const normalized = normalizePlayerNameToken(rawRef);
+  return normalized.length > 0 && context.playerNamesNormalized.has(normalized);
+}
+
+function isBlockedPlayerPortrait(
+  context: CompileContext,
+  rawPortraitId: string,
+  resolvedPortraitId: string | null,
+): boolean {
+  if (context.playerNamesNormalized.size === 0) {
+    return false;
+  }
+  if (
+    context.boundPlayerPortraitLower !== null &&
+    (rawPortraitId.trim().toLowerCase() === context.boundPlayerPortraitLower ||
+      resolvedPortraitId?.toLowerCase() === context.boundPlayerPortraitLower)
+  ) {
+    return false;
+  }
+  if (isPlayerNameRef(context, rawPortraitId)) {
+    return true;
+  }
+  if (resolvedPortraitId !== null && context.matchSpeakerToPortrait !== undefined) {
+    for (const playerName of context.playerRawNames) {
+      if (context.matchSpeakerToPortrait(playerName, resolvedPortraitId)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function processEnterActor(
   context: CompileContext,
   slice: number,
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
+  blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
 ): void {
   const rawPortraitId = asNonEmptyString(item.portraitId);
   if (rawPortraitId === undefined) {
     degrade(context, `slice ${slice}：enter 缺少合法 portraitId，已丢弃该元素`);
     return;
   }
+  if (isBlockedPlayerPortrait(context, rawPortraitId, null)) {
+    context.playerPortraitBlocked += 1;
+    blockedPlayerSlots.add(slot);
+    context.warnings.push(
+      `slice ${slice}：检测到试图为主角/玩家 "${rawPortraitId}" 绑定入场立绘，已确定性拦截（保留对白与旁白）`,
+    );
+    return;
+  }
   const portraitId = resolvePortraitId(context, slice, rawPortraitId);
   if (portraitId === null) {
     degrade(context, `slice ${slice}：立绘 id "${rawPortraitId}" 不在白名单，已丢弃该元素`);
+    return;
+  }
+  if (isBlockedPlayerPortrait(context, rawPortraitId, portraitId)) {
+    context.playerPortraitBlocked += 1;
+    blockedPlayerSlots.add(slot);
+    context.warnings.push(
+      `slice ${slice}：立绘 "${portraitId}" 命中主角/玩家身份护栏，已确定性拦截入场（保留对白与旁白）`,
+    );
     return;
   }
   const expr = resolveActorEmotion(context, slice, portraitId, item);
@@ -465,6 +538,7 @@ function processPoseActor(
   slice: number,
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
+  blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
 ): void {
   let portraitId: string | undefined;
   let portraitDropped = false;
@@ -473,11 +547,25 @@ function processPoseActor(
     if (parsed === undefined) {
       degrade(context, `slice ${slice}：pose 的 portraitId 非法，已丢弃该值`);
       portraitDropped = true;
+    } else if (isBlockedPlayerPortrait(context, parsed, null)) {
+      context.playerPortraitBlocked += 1;
+      blockedPlayerSlots.add(slot);
+      context.warnings.push(
+        `slice ${slice}：检测到试图为主角/玩家 "${parsed}" 绑定换姿立绘，已确定性拦截（保留对白与旁白）`,
+      );
+      return;
     } else {
       const resolved = resolvePortraitId(context, slice, parsed);
       if (resolved === null) {
         degrade(context, `slice ${slice}：立绘 id "${parsed}" 不在白名单，已丢弃该值`);
         portraitDropped = true;
+      } else if (isBlockedPlayerPortrait(context, parsed, resolved)) {
+        context.playerPortraitBlocked += 1;
+        blockedPlayerSlots.add(slot);
+        context.warnings.push(
+          `slice ${slice}：立绘 "${resolved}" 命中主角/玩家身份护栏，已确定性拦截换姿（保留对白与旁白）`,
+        );
+        return;
       } else {
         portraitId = resolved;
       }
@@ -531,7 +619,13 @@ function processExitActor(
   context.activeActors.delete(slot);
 }
 
-function processActor(context: CompileContext, slice: number, index: number, raw: unknown): void {
+function processActor(
+  context: CompileContext,
+  slice: number,
+  index: number,
+  raw: unknown,
+  blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
+): void {
   if (!isRecord(raw)) {
     degrade(context, `slice ${slice}：actors[${index}] 不是对象，已丢弃`);
     return;
@@ -547,23 +641,28 @@ function processActor(context: CompileContext, slice: number, index: number, raw
     return;
   }
   if (action === 'enter') {
-    processEnterActor(context, slice, raw, slot);
+    processEnterActor(context, slice, raw, slot, blockedPlayerSlots);
     return;
   }
   if (action === 'pose') {
-    processPoseActor(context, slice, raw, slot);
+    processPoseActor(context, slice, raw, slot, blockedPlayerSlots);
     return;
   }
   processExitActor(context, slice, raw, slot);
 }
 
-function processActors(context: CompileContext, slice: number, raw: unknown): void {
+function processActors(
+  context: CompileContext,
+  slice: number,
+  raw: unknown,
+  blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
+): void {
   if (!Array.isArray(raw)) {
     degrade(context, `slice ${slice}：actors 不是数组，已丢弃`);
     return;
   }
   for (let index = 0; index < raw.length; index += 1) {
-    processActor(context, slice, index, raw[index]);
+    processActor(context, slice, index, raw[index], blockedPlayerSlots);
   }
 }
 
@@ -1052,8 +1151,9 @@ function processStagePayload(
   const prevSlot0Active = context.activeActors.has(0);
   const prevSlot2Active = context.activeActors.has(2);
   const actorsStartOpIdx = context.ops.length;
+  const blockedPlayerSlots = new Set<0 | 1 | 2 | 3>();
   if (payload.actors !== undefined) {
-    processActors(context, slice, payload.actors);
+    processActors(context, slice, payload.actors, blockedPlayerSlots);
   }
   syncThreeActorHorizontalSpread(
     context,
@@ -1064,6 +1164,17 @@ function processStagePayload(
   );
   const explicitFocus =
     payload.focus !== undefined ? processFocus(context, slice, payload.focus) : null;
+  if (blockedPlayerSlots.size > 0 && explicitFocus !== null) {
+    const remainingSlots = explicitFocus.slots.filter((s) => !blockedPlayerSlots.has(s));
+    if (remainingSlots.length !== explicitFocus.slots.length) {
+      context.ops[explicitFocus.opIndex] = {
+        op: 'actor.focus',
+        slots: remainingSlots,
+        dimOthers: true,
+      };
+      context.lastFocusedSlots = remainingSlots;
+    }
+  }
   if (payload.effect !== undefined) {
     processScreenEffect(context, slice, payload.effect);
   }
@@ -1301,6 +1412,26 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
       sfxByLower.set(trimmed.toLowerCase(), trimmed);
     }
   }
+  const playerNamesNormalized = new Set<string>();
+  const playerRawNames: string[] = [];
+  if (input.playerNames !== undefined && input.playerNames.length > 0) {
+    playerNamesNormalized.add('{{user}}');
+    for (const rawName of input.playerNames) {
+      const trimmed = rawName.trim();
+      const norm = normalizePlayerNameToken(trimmed);
+      if (norm.length > 0 && !playerNamesNormalized.has(norm)) {
+        playerNamesNormalized.add(norm);
+      }
+      if (trimmed.length > 0 && trimmed.toLowerCase() !== '{{user}}') {
+        playerRawNames.push(trimmed);
+      }
+    }
+  }
+  const boundPlayerPortraitLower =
+    typeof input.boundPlayerPortrait === 'string' && input.boundPlayerPortrait.trim().length > 0
+      ? input.boundPlayerPortrait.trim().toLowerCase()
+      : null;
+
   const context: CompileContext = {
     ops: [],
     warnings: [...parsed.warnings],
@@ -1314,6 +1445,10 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     resolvePortrait: input.resolvePortrait,
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
     resolvePortraitEntity: input.resolvePortraitEntity,
+    playerNamesNormalized,
+    playerRawNames,
+    boundPlayerPortraitLower,
+    playerPortraitBlocked: 0,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
     maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,
     scratchpadNote: null,
@@ -1352,6 +1487,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     script,
     sliceToOpRange,
     scratchpadNote: context.scratchpadNote,
+    playerPortraitBlockedCount: context.playerPortraitBlocked,
     warnings: context.warnings,
     infos: context.infos,
     repairHint,
@@ -1360,6 +1496,9 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
       accepted: parsed.accepted.length,
       rejected: parsed.rejected.length,
       degraded: context.degraded,
+      ...(context.playerPortraitBlocked > 0
+        ? { playerPortraitBlocked: context.playerPortraitBlocked }
+        : {}),
     },
   };
 }

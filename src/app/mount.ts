@@ -1034,10 +1034,17 @@ export function createStExtensionRuntime(
         const catalogs = await ensureCatalogs();
         const cached = await cache.get(cacheKey);
         if (cached !== null) {
+          const hostNames = readStHostNames(win);
+          const playerNames = [
+            '{{user}}',
+            ...(hostNames.userName ? [hostNames.userName] : []),
+            ...(!settings.bindUserMacro ? ['博士'] : []),
+          ];
           const compiled = compileCachedFloorJsonl({
             jsonl: cached.jsonl,
             catalogs,
             previousStage: cached.startSnapshot ?? null,
+            playerNames,
           });
           activeMesId = floor.mesId;
           hideStatus();
@@ -1062,10 +1069,17 @@ export function createStExtensionRuntime(
             : await cache.findPreviousSnapshot(floor.chatIdentity, floor.mesId);
 
         if (cached !== null) {
+          const hostNames = readStHostNames(win);
+          const playerNames = [
+            '{{user}}',
+            ...(hostNames.userName ? [hostNames.userName] : []),
+            ...(!settings.bindUserMacro ? ['博士'] : []),
+          ];
           const compiled = compileCachedFloorJsonl({
             jsonl: cached.jsonl,
             catalogs,
             previousStage,
+            playerNames,
           });
           lastDirectorMetrics = {
             mesId: floor.mesId,
@@ -1146,6 +1160,12 @@ export function createStExtensionRuntime(
           text: f.text,
         }));
 
+        const hostNames = readStHostNames(win);
+        const playerNames = [
+          '{{user}}',
+          ...(hostNames.userName ? [hostNames.userName] : []),
+          ...(!settings.bindUserMacro ? ['博士'] : []),
+        ];
         const result: BrowserDirectorRunResult = await runBrowserDirectorFloor({
           prose: floor.text,
           catalogs,
@@ -1156,6 +1176,7 @@ export function createStExtensionRuntime(
           recentFloors,
           currentMesId: floor.mesId,
           variables: floor.variables,
+          playerNames,
           logger,
           ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
         });

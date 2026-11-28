@@ -23,8 +23,10 @@ import {
   buildDirectorFloorPrompt,
   clampMaxAgentTurns,
   clampMaxContextTokens,
+  clampMaxOutputTokens,
   DEFAULT_MAX_AGENT_TURNS,
   DEFAULT_MAX_CONTEXT_TOKENS,
+  DEFAULT_MAX_OUTPUT_TOKENS,
   DIRECTOR_OPENAI_TOOLS,
   getDirectorToolsForMode,
 } from '../../src/core/director/compact-index';
@@ -37,7 +39,7 @@ import {
   expandRuntimeCatalogPackage,
   type RuntimeCatalogPackage,
 } from '../../src/core/director/runtime-catalog';
-import { searchBackgrounds } from '../../src/core/director/tools';
+import { searchBackgrounds, searchCharacters } from '../../src/core/director/tools';
 import {
   buildDirectorVfs,
   createVfsToolExecutionState,
@@ -565,16 +567,16 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     // 显式注入 maxAgentTurns
     expect(fullPrompt.system).toContain('最高允许执行 18 轮 Agent 交互');
     expect(tieredPrompt.system).toContain('最高允许执行 22 轮 Agent 交互');
-    // 解除省轮次束缚 + 删除一刀切 comedy 禁令 + 鼓励反差配乐
+    // 解除省轮次束缚 + 删除一刀切 comedy 禁令 + 鼓励反差配乐 + /chat 负边界
     for (const sys of [fullPrompt.system, tieredPrompt.system]) {
       expect(sys).not.toContain('0–3 轮');
       expect(sys).not.toContain('无需多轮翻查');
       expect(sys).not.toContain('错配 comedy');
       expect(sys).toContain('反差配乐');
       expect(sys).toContain('location');
-      expect(sys).toContain('跨段后置归属错位');
+      expect(sys).toContain('严禁在 `/chat` 中');
     }
-    expect(fullPrompt.system).toContain('优先单轮直出');
+    expect(tieredPrompt.system).toContain('并发调用');
   });
 
   it('在场发言人防变黑双保险：立绘仍在场时自动纠正 focus="none" 与漏设焦点，离场画外音保留 none', () => {
@@ -1011,5 +1013,247 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(endState.actors[0]).toBeNull();
     expect(endState.actors[2]?.portraitId).toBe('avg_1020_reed2_1');
     expect(compiled.infos.some((msg) => msg.includes('防分身'))).toBe(true);
+  });
+
+  it('Wave 6A：maxOutputTokens 默认 0 不传 max_tokens，正整数透传；finish_reason=length 硬拦截告警；reasoning_content 条件回传且尾轮保留 tools + tool_choice=none', async () => {
+    expect(DEFAULT_MAX_OUTPUT_TOKENS).toBe(0);
+    expect(clampMaxOutputTokens(0)).toBe(0);
+    expect(clampMaxOutputTokens(-10)).toBe(0);
+    expect(clampMaxOutputTokens(16384)).toBe(16384);
+    expect(clampMaxOutputTokens(999_999)).toBe(384_000);
+
+    const expanded = expandRuntimeCatalogPackage(TEST_PKG);
+    const catalogs: LoadedRuntimeCatalogs = {
+      ...expanded,
+      compactIndexes: {
+        tiered: buildCompactDirectorIndex(expanded.bundle, 'tiered'),
+        full: buildCompactDirectorIndex(expanded.bundle, 'full'),
+      },
+      baseUrl: 'embedded://',
+      source: 'embedded',
+    };
+
+    const recordedBodies: Array<Record<string, unknown>> = [];
+    let callIdx = 0;
+    const mockFetch = vi.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      recordedBodies.push(body);
+      callIdx += 1;
+      if (callIdx === 1) {
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                finish_reason: 'tool_calls',
+                message: {
+                  role: 'assistant',
+                  content: null,
+                  reasoning_content: '思考：并行查两份资料。',
+                  tool_calls: [
+                    {
+                      id: 'tc_a',
+                      type: 'function',
+                      function: {
+                        name: 'search_characters',
+                        arguments: JSON.stringify({ query: '凯尔希' }),
+                      },
+                    },
+                    {
+                      id: 'tc_b',
+                      type: 'function',
+                      function: {
+                        name: 'vfs_ls',
+                        arguments: JSON.stringify({ path: '/catalog' }),
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            usage: {
+              prompt_tokens: 1000,
+              completion_tokens: 120,
+              total_tokens: 1120,
+              completion_tokens_details: { reasoning_tokens: 80 },
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      // 第 2 轮（也是 maxAgentTurns=2 的尾轮）模拟触及 length 截断，且含同角色重复立绘与玩家立绘测试
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              finish_reason: 'length',
+              message: {
+                role: 'assistant',
+                content: [
+                  JSON.stringify({
+                    slice: 1,
+                    op: 'stage.set',
+                    payload: {
+                      background: 'bg_rhodesroom',
+                      actors: [
+                        { action: 'enter', slot: 0, portraitId: 'avg_003_kalts_1' },
+                        { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' },
+                        { action: 'enter', slot: 1, portraitId: '艾瑟恩' },
+                      ],
+                      focus: 1,
+                      speaker: '艾瑟恩',
+                      text: '我只是个没有立绘的玩家主角。',
+                    },
+                  }),
+                ].join('\n'),
+              },
+            },
+          ],
+          usage: { prompt_tokens: 1200, completion_tokens: 200, total_tokens: 1400 },
+        }),
+        { status: 200 },
+      );
+    });
+
+    const result = await runBrowserDirectorFloor({
+      prose: '凯尔希和艾瑟恩在舰桥交谈。',
+      catalogs,
+      settings: {
+        ...DEFAULT_ARK_EXTENSION_SETTINGS,
+        apiBase: 'http://127.0.0.1:9999/v1',
+        indexMode: 'tiered',
+        maxAgentTurns: 2,
+        maxOutputTokens: 0,
+      },
+      playerNames: ['艾瑟恩'],
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+
+    // 1. maxOutputTokens=0 时绝对不传 max_tokens
+    expect(recordedBodies[0]).not.toHaveProperty('max_tokens');
+    expect(recordedBodies[1]).not.toHaveProperty('max_tokens');
+    // 2. 尾轮保留 tools 数组、仅切 tool_choice='none' 保 KV Cache
+    expect(Array.isArray(recordedBodies[0]?.tools)).toBe(true);
+    expect(recordedBodies[0]?.tool_choice).toBe('auto');
+    expect(recordedBodies[1]?.tools).toEqual(recordedBodies[0]?.tools);
+    expect(recordedBodies[1]?.tool_choice).toBe('none');
+    // 3. 第 2 轮请求 messages 完整保留第 1 轮非空 reasoning_content，且工具返回按原顺序回填
+    const turn2Msgs = recordedBodies[1]?.messages as Array<Record<string, unknown>>;
+    const asstMsg = turn2Msgs.find((m) => m.role === 'assistant');
+    expect(asstMsg?.reasoning_content).toBe('思考：并行查两份资料。');
+    const toolMsgs = turn2Msgs.filter((m) => m.role === 'tool');
+    expect(toolMsgs.map((m) => m.tool_call_id)).toEqual(['tc_a', 'tc_b']);
+    // 4. finish_reason=length 强制标 truncated=true 并告警
+    expect(result.truncated).toBe(true);
+    expect(result.finishReasons).toEqual(['tool_calls', 'length']);
+    expect(result.warnings.some((w) => w.includes('finish_reason="length"'))).toBe(true);
+    // 5. 浏览器实时路径已接通 resolvePortraitEntity 防分身 + {{user}} 玩家立绘硬护栏
+    expect(result.playerPortraitBlockedCount).toBe(1);
+    const endState = stageAt(result.script.ops, result.script.ops.length - 1);
+    expect(endState.actors[0]).toBeNull();
+    expect(endState.actors[1]).toBeNull();
+    expect(endState.actors[2]?.portraitId).toBe('avg_003_kalts_1');
+    expect(result.script.ops).toContainEqual({
+      op: 'text.say',
+      speaker: '艾瑟恩',
+      text: '我只是个没有立绘的玩家主角。',
+    });
+  });
+
+  it('Wave 6A：预标器折叠含 ~ 规划标签 <konatan_planning~>、识别 > 引用式选项、放宽深层状态变量线索', () => {
+    const raw = [
+      `<konatan_planning~>\n<ban>不要用动物比喻\n${'推演内容'.repeat(300)}\n</konatan_planning~>`,
+      '<content>\n雨滴落在石板路上。拉芙希妮轻声呼唤着少年。\n</content>',
+      '<options>\n>冷静观察：[不动声色地退后一步]\n>直接上前：[握住她冰凉的手]\n</options>',
+    ].join('\n');
+    const deepVars = {
+      l1: { l2: { l3: { l4: { l5: { location: '维多利亚荒原岩洞', weather: '暴风雨夜' } } } } },
+    };
+    const res = pretagFloorMessage(raw, deepVars);
+    const cotBlock = res.blocks.find((b) => b.tagName === 'konatan_planning~');
+    expect(cotBlock?.hint).toBe('probable_cot');
+    expect(cotBlock?.truncated).toBe(true);
+    expect(res.detectedChoices).toHaveLength(2);
+    expect(res.detectedChoices[0]).toContain('冷静观察');
+    expect(res.statusClues.some((c) => c.includes('维多利亚荒原岩洞'))).toBe(true);
+  });
+
+  it('Wave 6A：vfs_grep 多词 AND 零命中自动回退 OR 排序，跨名归并实体主名选举与别名反写检索闭环', () => {
+    const crossNamePkg: RuntimeCatalogPackage = {
+      ...TEST_PKG,
+      characters: [
+        // 刻意让 avg_npc_1694_1 排在 avg_226_weed_1 之前，检验 canonicalName 选举优先 story_default
+        {
+          id: 'avg_npc_1694_1',
+          entityId: 'char_261_sddrag',
+          name: '拉芙希妮',
+          aliases: ['幼年苇草'],
+          role: 'early_npc',
+          state: '幼年',
+          freq: 20,
+          defaultSprite: '1$1',
+        },
+        {
+          id: 'avg_226_weed_1',
+          entityId: 'char_261_sddrag',
+          name: '苇草',
+          role: 'story_default',
+          state: '常规',
+          freq: 300,
+          defaultSprite: '1$1',
+        },
+        {
+          id: 'avg_1020_reed2_1',
+          entityId: 'char_261_sddrag',
+          name: '焰影苇草',
+          role: 'alter',
+          state: '异格',
+          freq: 150,
+          defaultSprite: '1$1',
+        },
+      ],
+    };
+    const expanded = expandRuntimeCatalogPackage(crossNamePkg);
+    const reedEntity = expanded.bundle.entities.find((e) => e.entityId === 'char_261_sddrag');
+    expect(reedEntity?.name).toBe('苇草');
+    expect(reedEntity?.aliases).toContain('拉芙希妮');
+
+    // 搜索「拉芙希妮」必须跨包同时命中全部 3 个形态包
+    const hits = searchCharacters({ query: '拉芙希妮' }, expanded.bundle.index);
+    const hitIds = hits.map((h) => h.id);
+    expect(hitIds).toContain('avg_226_weed_1');
+    expect(hitIds).toContain('avg_1020_reed2_1');
+    expect(hitIds).toContain('avg_npc_1694_1');
+
+    // vfs_grep 多词 AND 零命中自动回退 OR 并按命中词数降序
+    const vfs = buildDirectorVfs({
+      bundle: expanded.bundle,
+      recentFloors: [
+        {
+          mesId: 1,
+          isUser: false,
+          speaker: '旁白',
+          text: '这里只有雨声。\n洞穴深处只有火光和干草。\n洞穴外面火光冲天，还有干草与源石。',
+        },
+      ],
+      currentMesId: 2,
+    });
+    const state = createVfsToolExecutionState();
+    const grepRes = runVfsTool(
+      'vfs_grep',
+      { path: '/chat', pattern: '洞穴 火光 不存在词' },
+      vfs,
+      state,
+    );
+    expect(grepRes.ok).toBe(true);
+    if (grepRes.ok) {
+      const payload = grepRes.result as {
+        fallbackMode?: string;
+        matches: Array<{ text: string }>;
+      };
+      expect(payload.fallbackMode).toBe('or');
+      expect(payload.matches.length).toBeGreaterThanOrEqual(2);
+      expect(payload.matches[0]?.text).toContain('火光');
+    }
+    vfs.dispose();
   });
 });

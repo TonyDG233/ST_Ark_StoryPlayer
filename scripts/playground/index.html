@@ -249,7 +249,7 @@
               id="director-api-base"
               class="host-input"
               type="text"
-              placeholder="https://api.deepseek.com/v1"
+              placeholder="https://api.deepseek.com"
               spellcheck="false"
             />
 
@@ -258,7 +258,7 @@
               id="director-model"
               class="host-input"
               type="text"
-              placeholder="deepseek-chat"
+              placeholder="deepseek-flash"
               spellcheck="false"
             />
 
@@ -270,12 +270,35 @@
               placeholder="留空则使用 .env.local 密钥（仅内存转发）"
               autocomplete="off"
             />
+
+            <label for="director-user-name">玩家名</label>
+            <input
+              id="director-user-name"
+              class="host-input"
+              type="text"
+              placeholder="可选，用于 {{user}} 立绘护栏（导入会话自动带入）"
+              spellcheck="false"
+            />
+
+            <label for="director-max-output">输出上限</label>
+            <input
+              id="director-max-output"
+              class="host-input"
+              type="number"
+              min="0"
+              max="384000"
+              placeholder="留空或 0 表示不限制（不传 max_tokens）"
+            />
           </div>
 
           <div class="host-badge" id="director-index-badge">正在读取索引与 Token 预算…</div>
 
           <div class="host-badge" id="director-local-chat-box">
-            <div style="font-weight:600;color:#ffcf28;margin-bottom:4px;">本地真实会话（reference/local_chats/）</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+              <span style="font-weight:600;color:#ffcf28;">本地真实会话（目录 / 浏览器导入 .jsonl/.json）</span>
+              <button type="button" class="host-btn" id="local-chat-import-btn" style="padding:2px 7px;font-size:11px;">导入文件</button>
+              <input type="file" id="local-chat-import" accept=".jsonl,.json" hidden />
+            </div>
             <div class="host-row">
               <select id="local-chat-file" class="host-select" style="flex:1;min-width:120px;"></select>
               <select id="local-chat-floor" class="host-select" style="flex:1;min-width:120px;"></select>
@@ -291,6 +314,7 @@
           ></textarea>
           <div class="host-row">
             <button type="button" class="host-btn host-btn-primary" id="director-run">一键导演并播放</button>
+            <button type="button" class="host-btn" id="director-pretag-preview">预标预览</button>
             <button type="button" class="host-btn" id="director-sample">填入示例正文</button>
             <button type="button" class="host-btn" id="director-clear-snap">清空上楼快照</button>
           </div>
@@ -310,9 +334,9 @@
               <button type="button" class="host-btn" id="director-cost-reset" style="padding:2px 6px;font-size:11px;">重置累计</button>
             </div>
             <div class="host-row" style="margin-bottom:5px;">
-              <label style="font-size:11px;">命中 <input id="price-cache-hit" class="host-input" type="number" step="0.05" min="0" value="0.2" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
-              <label style="font-size:11px;">未中 <input id="price-cache-miss" class="host-input" type="number" step="0.1" min="0" value="2.0" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
-              <label style="font-size:11px;">输出 <input id="price-output" class="host-input" type="number" step="0.1" min="0" value="3.0" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
+              <label style="font-size:11px;">命中 <input id="price-cache-hit" class="host-input" type="number" step="0.01" min="0" value="0.02" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
+              <label style="font-size:11px;">未中 <input id="price-cache-miss" class="host-input" type="number" step="0.1" min="0" value="1.0" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
+              <label style="font-size:11px;">输出 <input id="price-output" class="host-input" type="number" step="0.1" min="0" value="4.0" style="width:54px;padding:2px 4px;font-size:11px;" /></label>
             </div>
             <div id="director-cost-summary" style="white-space:pre-wrap;">本次：¥0.0000 | 会话累计：0 次 · ¥0.0000</div>
           </div>
@@ -320,8 +344,21 @@
           <textarea id="director-jsonl-out" style="min-height: 110px" spellcheck="false"></textarea>
           <div class="host-row">
             <button type="button" class="host-btn" id="director-replay-jsonl">重播上方 JSONL</button>
+            <button type="button" class="host-btn" id="director-log-copy">复制日志</button>
+            <button type="button" class="host-btn" id="director-log-export">导出 .json</button>
+            <button type="button" class="host-btn" id="director-log-export-md">导出 .md</button>
+            <button type="button" class="host-btn" id="director-log-save-disk">落盘导出</button>
+            <button type="button" class="host-btn" id="director-log-clear">清空</button>
           </div>
-          <pre class="host-pre" id="director-trace">等待调度轨迹…</pre>
+          <div class="host-row" id="director-log-tabs" style="flex-wrap:wrap;gap:4px;">
+            <button type="button" class="host-btn host-btn-primary" data-log-tab="summary" style="padding:3px 7px;font-size:11px;">总览</button>
+            <button type="button" class="host-btn" data-log-tab="trace" style="padding:3px 7px;font-size:11px;">工具&轮次</button>
+            <button type="button" class="host-btn" data-log-tab="prompt" style="padding:3px 7px;font-size:11px;">User Prompt</button>
+            <button type="button" class="host-btn" data-log-tab="pretag" style="padding:3px 7px;font-size:11px;">预标区块</button>
+            <button type="button" class="host-btn" data-log-tab="diag" style="padding:3px 7px;font-size:11px;">告警&信息</button>
+            <button type="button" class="host-btn" data-log-tab="raw" style="padding:3px 7px;font-size:11px;">完整JSON</button>
+          </div>
+          <pre class="host-pre" id="director-trace" style="min-height: 220px; max-height: 460px; white-space: pre-wrap; word-break: break-word; user-select: text;">等待调度轨迹…</pre>
         </section>
 
         <section class="host-tab-pane" id="tab-pane-debug" aria-label="DSL与JSONL调试">

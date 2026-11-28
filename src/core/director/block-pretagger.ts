@@ -33,6 +33,11 @@ export interface PretaggedFloorResult {
   readonly formattedChars: number;
 }
 
+export interface PretagFloorOptions {
+  /** 可选自定义需折叠标签名（如预设专属规划/元信息标签，大小写不敏感）。 */
+  readonly customFoldTags?: readonly string[];
+}
+
 const COT_TAGS = new Set([
   'think',
   'thinking',
@@ -42,7 +47,33 @@ const COT_TAGS = new Set([
   'recall',
   'history',
   'reasoning',
+  'cot',
+  'planning',
+  'plan',
+  'scratch',
+  'scratchpad',
+  'draft',
 ]);
+
+const COT_TAG_STEMS: readonly string[] = [
+  'planning',
+  'plan',
+  'cot',
+  'scratch',
+  'reasoning',
+  'draft',
+  'think',
+  'thought',
+  'silu',
+  'recall',
+];
+
+function isCotTagName(lowerTag: string): boolean {
+  if (COT_TAGS.has(lowerTag)) {
+    return true;
+  }
+  return COT_TAG_STEMS.some((stem) => lowerTag.includes(stem));
+}
 
 const STATUS_OR_META_TAGS = new Set([
   'statusplaceholderimpl',
@@ -127,8 +158,8 @@ function estimateStructuralRatio(text: string): {
   return { htmlTags, kvLines, totalLines: lines.length };
 }
 
-/** 检测尾段或独立区块是否呈现玩家对话选项列表（2-6 项短句）。 */
-function extractChoiceLines(text: string): string[] {
+/** 检测尾段或独立区块是否呈现玩家对话选项列表（2-6 项短句，兼容编号、列表符及 `>选项` 引用格式）。 */
+function extractChoiceLines(text: string, inExplicitTag = false): string[] {
   const lines = text
     .split(/\r?\n/u)
     .map((l) => l.trim())
@@ -136,9 +167,10 @@ function extractChoiceLines(text: string): string[] {
   if (lines.length < 2 || lines.length > 8) {
     return [];
   }
+  const maxLabelLen = inExplicitTag ? 140 : 72;
   const choices: string[] = [];
   for (const line of lines) {
-    const match = /^(?:(?:\d+|[A-Da-d])[.、)）]|[-*•])\s*(.+)$/u.exec(line);
+    const match = /^(?:(?:\d+|[A-Da-d])[.、)）]|[-*•>])\s*(.+)$/u.exec(line);
     if (match === null) {
       // 允许首行标题如「你可以选择：」「可选行动：」
       if (choices.length === 0 && /(?:选择|选项|行动|回应|回复|option|choice)/iu.test(line)) {
@@ -147,7 +179,7 @@ function extractChoiceLines(text: string): string[] {
       return [];
     }
     const label = (match[1] ?? '').trim();
-    if (label.length === 0 || label.length > 72) {
+    if (label.length === 0 || label.length > maxLabelLen) {
       return [];
     }
     choices.push(label);
@@ -179,13 +211,14 @@ function splitTrailingChoiceBlock(text: string): {
 function classifyTaggedBlock(
   tagName: string,
   innerText: string,
+  customFoldTagSet: ReadonlySet<string>,
 ): { hint: PretagBlockHint; reason: string; choices: string[] } {
   const lower = tagName.toLowerCase();
-  if (COT_TAGS.has(lower)) {
+  if (customFoldTagSet.has(lower) || isCotTagName(lower)) {
     return { hint: 'probable_cot', reason: `标签 <${tagName}> 疑似思考链/推演`, choices: [] };
   }
   if (CHOICE_TAGS.has(lower)) {
-    const choices = extractChoiceLines(stripHtmlTagsLight(innerText));
+    const choices = extractChoiceLines(stripHtmlTagsLight(innerText), true);
     return {
       hint: 'probable_choices',
       reason: `标签 <${tagName}> 疑似玩家对话选项`,
@@ -237,7 +270,7 @@ export function extractStatusSceneClues(
   const found = new Map<string, string>();
 
   function visit(node: unknown, pathKey: string, depth: number): void {
-    if (depth > 4 || node === null || node === undefined) return;
+    if (depth > 7 || node === null || node === undefined) return;
     if (typeof node === 'string' || typeof node === 'number' || typeof node === 'boolean') {
       const val = String(node).trim();
       if (val.length === 0 || val.length > 60) return;
@@ -259,6 +292,12 @@ export function extractStatusSceneClues(
           if (!found.has(label) && pattern.test(pathKey)) {
             found.set(label, joined);
           }
+        }
+      }
+      for (let i = 0; i < Math.min(node.length, 8); i += 1) {
+        const elem = node[i];
+        if (elem !== null && typeof elem === 'object') {
+          visit(elem, pathKey, depth + 1);
         }
       }
       return;
@@ -311,8 +350,15 @@ export function extractStatusSceneClues(
 /**
  * 扫描并预分类单楼原始消息（非破坏：不强行限定 `<content>`，保留文本线索交给导演 AI 最终定音）。
  */
-export function pretagFloorMessage(rawText: string, variables?: unknown): PretaggedFloorResult {
+export function pretagFloorMessage(
+  rawText: string,
+  variables?: unknown,
+  options?: PretagFloorOptions,
+): PretaggedFloorResult {
   const cleaned = stripAbsoluteNoise(rawText);
+  const customFoldTagSet = new Set(
+    (options?.customFoldTags ?? []).map((t) => t.trim().toLowerCase()).filter((t) => t.length > 0),
+  );
   const blocks: PretaggedBlock[] = [];
   const statusTexts: string[] = [];
   const detectedChoices: string[] = [];
@@ -360,9 +406,9 @@ export function pretagFloorMessage(rawText: string, variables?: unknown): Pretag
     });
   }
 
-  // 解析顶层成对 XML/HTML 块及自闭合占位标签，同时完整保留标签外的裸文本
+  // 解析顶层成对 XML/HTML 块及自闭合占位标签（兼容含 ~ / . 等扩展字符的酒馆预设自定义标签），同时完整保留标签外的裸文本
   const topTagRe =
-    /<([a-zA-Z][a-zA-Z0-9_-]*)(?:\s[^<>]*)?\/>|<([a-zA-Z][a-zA-Z0-9_-]*)(?:\s[^<>]*)?>([\s\S]*?)<\/\2\s*>/gu;
+    /<([a-zA-Z][a-zA-Z0-9_~.-]*)(?:\s[^<>]*)?\/>|<([a-zA-Z][a-zA-Z0-9_~.-]*)(?:\s[^<>]*)?>([\s\S]*?)<\/\2\s*>/gu;
 
   let lastIndex = 0;
   let match: RegExpExecArray | null = topTagRe.exec(cleaned);
@@ -388,7 +434,7 @@ export function pretagFloorMessage(rawText: string, variables?: unknown): Pretag
         pushBlock(selfTag, 'probable_status', `自闭合占位标签 <${selfTag}/>`, `<${selfTag}/>`);
       }
     } else if (pairTag !== undefined) {
-      const classified = classifyTaggedBlock(pairTag, inner);
+      const classified = classifyTaggedBlock(pairTag, inner, customFoldTagSet);
       if (classified.choices.length > 0) {
         detectedChoices.push(...classified.choices);
       }

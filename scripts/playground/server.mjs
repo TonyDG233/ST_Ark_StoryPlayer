@@ -13,7 +13,14 @@ import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promi
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getCompactIndexPreview, getDirectorMeta, runDirectorFloor } from './director-runner.mjs';
+import {
+  formatDirectorRunMarkdown,
+  getCompactIndexPreview,
+  getDirectorBundleAndIndexes,
+  getDirectorMeta,
+  runDirectorFloor,
+  sanitizeForExport,
+} from './director-runner.mjs';
 import { compositeRgbAndAlphaPng } from './png-alpha.mjs';
 import { SHOWCASE_MAP, SHOWCASE_SCENES } from './showcase-presets.mjs';
 
@@ -23,6 +30,83 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const GENERATED_DIR = path.join(ROOT_DIR, 'data', 'generated');
 const REF_ROOT = path.join(ROOT_DIR, 'reference', 'game_assets');
 const LOCAL_CHATS_ROOT = path.join(ROOT_DIR, 'reference', 'local_chats');
+const PLAYGROUND_EXPORTS_ROOT = path.join(ROOT_DIR, 'reference', 'playground_exports');
+
+function extractFloorVariables(rawVars, swipeId) {
+  if (rawVars === null || rawVars === undefined) return null;
+  if (Array.isArray(rawVars)) {
+    const idx =
+      typeof swipeId === 'number' && Number.isInteger(swipeId) && swipeId >= 0 ? swipeId : 0;
+    return rawVars[idx] ?? rawVars.find((v) => v && typeof v === 'object') ?? null;
+  }
+  return typeof rawVars === 'object' ? rawVars : null;
+}
+
+async function parseLocalChatFile(absPath, fileName) {
+  const raw = await readFile(absPath, 'utf8');
+  if (fileName.toLowerCase().endsWith('.jsonl')) {
+    const lines = raw.split(/\r?\n/u).filter((line) => line.trim().length > 0);
+    let header = {};
+    let startIdx = 0;
+    if (lines.length > 0) {
+      const first = JSON.parse(lines[0]);
+      if (
+        first &&
+        typeof first === 'object' &&
+        typeof first.mes !== 'string' &&
+        ('user_name' in first || 'character_name' in first || 'chat_metadata' in first)
+      ) {
+        header = first;
+        startIdx = 1;
+      }
+    }
+    const floors = [];
+    const openingSwipes = [];
+    for (let i = startIdx; i < lines.length; i += 1) {
+      let msg = null;
+      try {
+        msg = JSON.parse(lines[i]);
+      } catch {
+        continue;
+      }
+      if (!msg || typeof msg !== 'object') continue;
+      const mesId = floors.length;
+      const isUser = Boolean(msg.is_user);
+      const isSystem = Boolean(msg.is_system);
+      const mes = typeof msg.mes === 'string' ? msg.mes : '';
+      const name = String(
+        msg.name ?? (isUser ? header.user_name : header.character_name) ?? '',
+      ).trim();
+      const variables = extractFloorVariables(msg.variables, msg.swipe_id);
+      floors.push({
+        mesId,
+        name,
+        isUser,
+        isSystem,
+        mes,
+        sendDate: typeof msg.send_date === 'string' ? msg.send_date : '',
+        ...(variables === null ? {} : { variables }),
+      });
+      if (mesId === 0 && Array.isArray(msg.swipes) && msg.swipes.length > 1) {
+        msg.swipes.forEach((sw, idx) => {
+          if (typeof sw === 'string' && sw.trim().length > 0) {
+            openingSwipes.push({ swipeId: idx, mes: sw });
+          }
+        });
+      }
+    }
+    return {
+      format: 'st-jsonl',
+      characterName: String(header.character_name ?? ''),
+      userName: String(header.user_name ?? ''),
+      chatId: fileName.replace(/\.jsonl$/iu, ''),
+      exportedAt: String(header.create_date ?? ''),
+      floors,
+      openingSwipes,
+    };
+  }
+  return JSON.parse(raw);
+}
 const ONLINE_CACHE_ROOT = path.join(ROOT_DIR, 'reference', 'online_cache');
 const CHARACTERS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'characters');
 const ITEMS_ROOT = path.join(REF_ROOT, '4_visual_assets', 'items');
@@ -1122,7 +1206,7 @@ async function readVersion() {
   }
 }
 
-const MAX_JSON_BODY_BYTES = 512 * 1024;
+const MAX_JSON_BODY_BYTES = 8 * 1024 * 1024;
 
 async function readJsonBody(request) {
   const chunks = [];
@@ -1131,7 +1215,7 @@ async function readJsonBody(request) {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     total += buf.length;
     if (total > MAX_JSON_BODY_BYTES) {
-      throw new Error('请求体超过 512 KB 上限');
+      throw new Error('请求体超过 8 MB 上限');
     }
     chunks.push(buf);
   }
@@ -1164,6 +1248,85 @@ function createHandler(getVersion) {
         const detail = error instanceof Error ? error.message : String(error);
         // 严禁把任何请求体或 API Key 打入控制台日志
         console.error(`[local-server] director failed: ${detail}`);
+        sendJson(response, 400, { ok: false, error: detail });
+      }
+      return;
+    }
+
+    if (method === 'POST' && pathname === '/api/director/pretag') {
+      try {
+        const body = await readJsonBody(request);
+        const prose = typeof body?.prose === 'string' ? body.prose : '';
+        const { core } = await getDirectorBundleAndIndexes(ROOT_DIR);
+        const pretag = core.pretagFloorMessage(prose, body?.variables);
+        const foldedChars = pretag.blocks
+          .filter(
+            (b) =>
+              b.hint === 'probable_cot' ||
+              b.hint === 'probable_status' ||
+              b.hint === 'probable_choices',
+          )
+          .reduce((acc, b) => acc + b.originalChars, 0);
+        const proseChars = pretag.blocks
+          .filter((b) => b.hint === 'probable_prose')
+          .reduce((acc, b) => acc + b.originalChars, 0);
+        sendJson(response, 200, {
+          ok: true,
+          originalChars: pretag.originalChars,
+          formattedChars: pretag.formattedChars,
+          proseChars,
+          foldedChars,
+          statusClues: pretag.statusClues,
+          detectedChoices: pretag.detectedChoices,
+          blocks: pretag.blocks.map((b) => ({
+            id: b.id,
+            tagName: b.tagName,
+            hint: b.hint,
+            reason: b.reason,
+            originalChars: b.originalChars,
+            displayChars: b.text.length,
+            truncated: b.truncated,
+            preview: b.text.slice(0, 180),
+          })),
+        });
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        sendJson(response, 400, { ok: false, error: detail });
+      }
+      return;
+    }
+
+    if (method === 'POST' && pathname === '/api/playground/export') {
+      try {
+        const body = await readJsonBody(request);
+        const safePayload = sanitizeForExport(body ?? {});
+        const latest = safePayload.latest ?? safePayload;
+        const meta = {
+          timestamp: new Date().toISOString(),
+          source: safePayload.source ?? 'playground-ui',
+          ...(safePayload.floor !== undefined ? { floor: safePayload.floor } : {}),
+        };
+        const markdown = formatDirectorRunMarkdown(latest, meta);
+        const stamp = meta.timestamp.replace(/[:.]/gu, '-').slice(0, 19);
+        const rawLabel = String(safePayload.label ?? `pg_${latest?.mode ?? 'run'}`)
+          .replace(/[^a-zA-Z0-9_-]+/gu, '_')
+          .slice(0, 48);
+        const stem = `${stamp}_${rawLabel || 'run'}`;
+        await mkdir(PLAYGROUND_EXPORTS_ROOT, { recursive: true });
+        const jsonAbs = path.join(PLAYGROUND_EXPORTS_ROOT, `${stem}.json`);
+        const mdAbs = path.join(PLAYGROUND_EXPORTS_ROOT, `${stem}.md`);
+        await Promise.all([
+          writeFile(jsonAbs, `${JSON.stringify(safePayload, null, 2)}\n`, 'utf8'),
+          writeFile(mdAbs, markdown, 'utf8'),
+        ]);
+        sendJson(response, 200, {
+          ok: true,
+          jsonPath: `reference/playground_exports/${stem}.json`,
+          mdPath: `reference/playground_exports/${stem}.md`,
+          markdown,
+        });
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
         sendJson(response, 400, { ok: false, error: detail });
       }
       return;
@@ -1206,12 +1369,15 @@ function createHandler(getVersion) {
         try {
           const entries = await readdir(LOCAL_CHATS_ROOT, { withFileTypes: true });
           for (const entry of entries) {
-            if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.json')) continue;
+            const lower = entry.name.toLowerCase();
+            if (!entry.isFile() || (!lower.endsWith('.json') && !lower.endsWith('.jsonl')))
+              continue;
             const full = path.join(LOCAL_CHATS_ROOT, entry.name);
             try {
-              const parsed = JSON.parse(await readFile(full, 'utf8'));
+              const parsed = await parseLocalChatFile(full, entry.name);
               items.push({
                 file: entry.name,
+                format: String(parsed?.format ?? 'json'),
                 characterName: String(parsed?.characterName ?? ''),
                 chatId: String(parsed?.chatId ?? ''),
                 floorCount: Array.isArray(parsed?.floors) ? parsed.floors.length : 0,
@@ -1221,7 +1387,7 @@ function createHandler(getVersion) {
                 exportedAt: String(parsed?.exportedAt ?? ''),
               });
             } catch {
-              // 忽略无法解析的 JSON 文件
+              // 忽略无法解析的会话文件
             }
           }
           items.sort((a, b) => (a.file < b.file ? 1 : a.file > b.file ? -1 : 0));
@@ -1234,8 +1400,9 @@ function createHandler(getVersion) {
 
       if (pathname === '/api/local-chats/read') {
         const file = (requestUrl.searchParams.get('file') ?? '').trim();
-        if (file.length === 0 || !file.toLowerCase().endsWith('.json')) {
-          sendJson(response, 400, { error: 'file 参数必须指向 .json 会话文件' });
+        const lowerFile = file.toLowerCase();
+        if (file.length === 0 || (!lowerFile.endsWith('.json') && !lowerFile.endsWith('.jsonl'))) {
+          sendJson(response, 400, { error: 'file 参数必须指向 .json 或 .jsonl 会话文件' });
           return;
         }
         const abs = path.resolve(LOCAL_CHATS_ROOT, file);
@@ -1247,7 +1414,7 @@ function createHandler(getVersion) {
           sendJson(response, 404, { error: `本地会话不存在：${file}` });
           return;
         }
-        const parsed = JSON.parse(await readFile(abs, 'utf8'));
+        const parsed = await parseLocalChatFile(abs, file);
         sendJson(response, 200, { file, ...parsed });
         return;
       }

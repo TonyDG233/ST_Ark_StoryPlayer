@@ -21,6 +21,7 @@
     "dev": "node scripts/build.mjs --watch",
     "preview": "node scripts/playground/preview.mjs",
     "playground": "node scripts/playground/server.mjs",
+    "pg:eval": "node scripts/playground/eval-floor.mjs",
     "calibrator": "node scripts/calibrator/serve.mjs",
     "build": "node scripts/build.mjs",
     "prompt:dump": "node scripts/dump-director-prompt.mjs",

@@ -28,6 +28,9 @@ export const MAX_ALLOWED_AGENT_TURNS = 30;
 export const DEFAULT_MAX_CONTEXT_TOKENS = 400_000;
 export const MIN_CONTEXT_TOKENS = 8_000;
 export const MAX_ALLOWED_CONTEXT_TOKENS = 1_000_000;
+export const DEFAULT_MAX_OUTPUT_TOKENS = 0;
+export const MIN_OUTPUT_TOKENS = 0;
+export const MAX_ALLOWED_OUTPUT_TOKENS = 384_000;
 
 export function clampMaxAgentTurns(raw?: number): number {
   if (raw === undefined || !Number.isFinite(raw)) {
@@ -41,6 +44,14 @@ export function clampMaxContextTokens(raw?: number): number {
     return DEFAULT_MAX_CONTEXT_TOKENS;
   }
   return Math.min(MAX_ALLOWED_CONTEXT_TOKENS, Math.max(MIN_CONTEXT_TOKENS, Math.trunc(raw)));
+}
+
+/** 钳位可选单次输出上限：`0` / 空值 / 非正数均表示“不限制（请求体不传 max_tokens）”。 */
+export function clampMaxOutputTokens(raw?: number): number {
+  if (raw === undefined || !Number.isFinite(raw) || raw <= 0) {
+    return DEFAULT_MAX_OUTPUT_TOKENS;
+  }
+  return Math.min(MAX_ALLOWED_OUTPUT_TOKENS, Math.max(256, Math.trunc(raw)));
 }
 
 export type CompactIndexMode = 'tiered' | 'full';

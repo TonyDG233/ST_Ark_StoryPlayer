@@ -48,12 +48,12 @@ export type VfsToolRunResult =
   | { readonly ok: true; readonly result: unknown }
   | { readonly ok: false; readonly error: string };
 
-const MAX_READ_LINES = 40;
-const MAX_READ_CHARS = 1600;
-const DEFAULT_GREP_LIMIT = 8;
-const MAX_GREP_LIMIT = 15;
-const MAX_GREP_HIT_CHARS = 180;
-const MAX_GREP_TOTAL_CHARS = 1800;
+const MAX_READ_LINES = 120;
+const MAX_READ_CHARS = 6000;
+const DEFAULT_GREP_LIMIT = 12;
+const MAX_GREP_LIMIT = 25;
+const MAX_GREP_HIT_CHARS = 400;
+const MAX_GREP_TOTAL_CHARS = 6000;
 const MAX_CHAT_FLOORS_MOUNTED = 24;
 
 const CHAT_SCHEMA_DOC = joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.vfs.chatSchemaDoc);
@@ -97,7 +97,7 @@ export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
           lineCount: {
             type: 'integer',
             minimum: 1,
-            maximum: 40,
+            maximum: 120,
             description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_read.params.lineCount,
           },
         },
@@ -125,7 +125,7 @@ export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
           limit: {
             type: 'integer',
             minimum: 1,
-            maximum: 15,
+            maximum: 25,
             description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_grep.params.limit,
           },
           contextLines: {
@@ -380,7 +380,7 @@ export function runVfsTool(
     const reqCount =
       typeof args.lineCount === 'number' && Number.isFinite(args.lineCount)
         ? Math.max(1, Math.trunc(args.lineCount))
-        : 25;
+        : 60;
     const lineCount = Math.min(reqCount, MAX_READ_LINES);
     const sliced = lines.slice(startLine - 1, startLine - 1 + lineCount);
 
@@ -442,6 +442,16 @@ export function runVfsTool(
   let accChars = 0;
   let truncated = false;
 
+  const formatSnippet = (lines: readonly string[], i: number): string => {
+    const start = Math.max(0, i - contextLines);
+    const end = Math.min(lines.length - 1, i + contextLines);
+    const snippetRaw =
+      contextLines > 0 ? lines.slice(start, end + 1).join(' | ') : (lines[i] ?? '');
+    return snippetRaw.length > MAX_GREP_HIT_CHARS
+      ? `${snippetRaw.slice(0, MAX_GREP_HIT_CHARS)}…`
+      : snippetRaw;
+  };
+
   for (const filePath of candidatePaths) {
     const content = vfs.files[filePath] ?? '';
     const lines = content.split('\n');
@@ -450,14 +460,7 @@ export function runVfsTool(
       if (i === 0 && filePath.endsWith('.tsv')) continue;
       if (!matcher(lineText)) continue;
 
-      const start = Math.max(0, i - contextLines);
-      const end = Math.min(lines.length - 1, i + contextLines);
-      const snippetRaw = contextLines > 0 ? lines.slice(start, end + 1).join(' | ') : lineText;
-      const snippet =
-        snippetRaw.length > MAX_GREP_HIT_CHARS
-          ? `${snippetRaw.slice(0, MAX_GREP_HIT_CHARS)}…`
-          : snippetRaw;
-
+      const snippet = formatSnippet(lines, i);
       if (accChars + snippet.length > MAX_GREP_TOTAL_CHARS && matches.length > 0) {
         truncated = true;
         break;
@@ -472,6 +475,67 @@ export function runVfsTool(
     if (truncated) break;
   }
 
+  // 多词空格 AND 零命中时，自动降级为 OR 匹配并按命中词数降序返回，减少空跑浪费
+  let fallbackMode: 'or' | undefined;
+  let note: string | undefined;
+  const hasRegexMeta = /[|*+?()[\]^$]/u.test(rawPattern);
+  const splitTokens = hasRegexMeta
+    ? []
+    : rawPattern
+        .toLowerCase()
+        .split(/\s+/u)
+        .filter((t) => t.length > 0);
+  if (matches.length === 0 && splitTokens.length >= 2) {
+    const orCandidates: Array<{ path: string; line: number; text: string; hitTokens: number }> = [];
+    for (const filePath of candidatePaths) {
+      const content = vfs.files[filePath] ?? '';
+      const lines = content.split('\n');
+      for (let i = 0; i < lines.length; i += 1) {
+        const lineText = lines[i] ?? '';
+        if (i === 0 && filePath.endsWith('.tsv')) continue;
+        const lower = lineText.toLowerCase();
+        let hitTokens = 0;
+        for (const tok of splitTokens) {
+          if (lower.includes(tok)) hitTokens += 1;
+        }
+        if (hitTokens === 0) continue;
+        orCandidates.push({
+          path: filePath,
+          line: i + 1,
+          text: formatSnippet(lines, i),
+          hitTokens,
+        });
+      }
+    }
+    if (orCandidates.length > 0) {
+      orCandidates.sort((a, b) => b.hitTokens - a.hitTokens);
+      for (const item of orCandidates) {
+        if (accChars + item.text.length > MAX_GREP_TOTAL_CHARS && matches.length > 0) {
+          truncated = true;
+          break;
+        }
+        matches.push({ path: item.path, line: item.line, text: item.text });
+        accChars += item.text.length;
+        if (matches.length >= limit) {
+          truncated = true;
+          break;
+        }
+      }
+      fallbackMode = 'or';
+      note = `多词 AND 检索零命中，已自动降级为 OR 匹配并按命中词数降序返回 ${matches.length} 条结果`;
+    }
+  }
+
   state.totalOutputChars += accChars;
-  return { ok: true, result: { path: target, pattern: rawPattern, matches, truncated } };
+  return {
+    ok: true,
+    result: {
+      path: target,
+      pattern: rawPattern,
+      matches,
+      truncated,
+      ...(fallbackMode === undefined ? {} : { fallbackMode }),
+      ...(note === undefined ? {} : { note }),
+    },
+  };
 }

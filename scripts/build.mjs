@@ -181,6 +181,9 @@ async function buildRuntimeCatalogPackage(version) {
         continue;
       }
       const rawEntityId =
+        (typeof entityPackOv?.entityId === 'string' && entityPackOv.entityId.trim().length > 0
+          ? entityPackOv.entityId.trim()
+          : undefined) ??
         (typeof stateOv?.entityId === 'string' && stateOv.entityId.trim().length > 0
           ? stateOv.entityId.trim()
           : undefined) ??
@@ -291,7 +294,9 @@ async function buildRuntimeCatalogPackage(version) {
       a < b ? -1 : a > b ? 1 : 0,
     )) {
       const hasSem = Object.hasOwn(bgSemMap, id);
-      if (entry?.kind !== 'scene' && !(entry?.kind === 'unknown' && hasSem)) continue;
+      const hasOnlineUrl = typeof entry?.online === 'string' && entry.online.trim().length > 0;
+      if (entry?.kind === 'solid') continue;
+      if (entry?.kind !== 'scene' && !(hasSem && hasOnlineUrl)) continue;
       backgrounds.push({
         id,
         ...(entry.group ? { grp: entry.group } : {}),

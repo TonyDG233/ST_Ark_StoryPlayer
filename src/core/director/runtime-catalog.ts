@@ -152,6 +152,20 @@ export function isRuntimeCatalogPackage(input: unknown): input is RuntimeCatalog
   );
 }
 
+const RUNTIME_ENTITY_ROLE_PRIORITY: Readonly<Record<string, number>> = {
+  story_default: 0,
+  operator: 1,
+  early_npc: 2,
+  outfit_or_state: 3,
+  alter: 4,
+  cameo_or_memory: 5,
+  other: 6,
+};
+
+function runtimeRoleRank(role: string): number {
+  return RUNTIME_ENTITY_ROLE_PRIORITY[role] ?? 6;
+}
+
 /**
  * 将压缩运行时索引展开为正式 `DirectorCatalogBundle` 与资源解析表，
  * 同时无缝热合并未来旁路落盘的 `face_emotions.json` 与 `background_semantics.json`。
@@ -165,6 +179,8 @@ export function expandRuntimeCatalogPackage(
 ): ExpandedRuntimeCatalogs {
   const charMap: Record<string, CharacterCatalogEntry> = {};
   const entityMap: CharacterCatalogFile['entities'] = {};
+  const entityBestCandidate: Record<string, { dupRank: number; roleRank: number; freq: number }> =
+    {};
 
   for (const item of pkg.characters) {
     charMap[item.id] = {
@@ -207,6 +223,11 @@ export function expandRuntimeCatalogPackage(
         : { groupLabels: [...item.groups] }),
     };
 
+    const cand = {
+      dupRank: item.dupOf === undefined ? 0 : 1,
+      roleRank: runtimeRoleRank(item.role),
+      freq: item.freq,
+    };
     const existingEntity = entityMap[item.entityId];
     if (existingEntity === undefined) {
       entityMap[item.entityId] = {
@@ -214,9 +235,20 @@ export function expandRuntimeCatalogPackage(
         packs: [item.id],
         packRoles: { [item.id]: item.role },
       };
+      entityBestCandidate[item.entityId] = cand;
     } else {
       existingEntity.packs.push(item.id);
       existingEntity.packRoles[item.id] = item.role;
+      const best = entityBestCandidate[item.entityId];
+      const isBetter =
+        best === undefined ||
+        cand.dupRank < best.dupRank ||
+        (cand.dupRank === best.dupRank && cand.roleRank < best.roleRank) ||
+        (cand.dupRank === best.dupRank && cand.roleRank === best.roleRank && cand.freq > best.freq);
+      if (isBetter) {
+        existingEntity.canonicalName = item.name;
+        entityBestCandidate[item.entityId] = cand;
+      }
     }
   }
 

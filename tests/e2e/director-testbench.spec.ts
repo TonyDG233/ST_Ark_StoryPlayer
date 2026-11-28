@@ -256,11 +256,10 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
       await page.waitForFunction(() => window.__ARK_LOCAL_HOST__ !== undefined);
       await page.evaluate(() => window.__ARK_LOCAL_HOST__?.ready);
 
-      // 打开「AI 导演台」抽屉：默认选中 full 模式；先切至 tiered 测试全套 7 工具调用
+      // 打开「AI 导演台」抽屉：默认选中 tiered 模式（含全套 7 工具调用）
       await page.locator('#director-toggle').click();
       await expect(page.locator('#tab-pane-director')).toBeVisible();
-      await expect(page.locator('#director-mode')).toHaveValue('full');
-      await page.locator('#director-mode').selectOption('tiered');
+      await expect(page.locator('#director-mode')).toHaveValue('tiered');
       await page.locator('#director-api-base').fill(mock.baseUrl);
       await page.locator('#director-model').fill('deepseek-chat-mock');
       await page.locator('#director-sample').click();

@@ -11,8 +11,10 @@ import {
   type CompactIndexMode,
   clampMaxAgentTurns,
   clampMaxContextTokens,
+  clampMaxOutputTokens,
   DEFAULT_MAX_AGENT_TURNS,
   DEFAULT_MAX_CONTEXT_TOKENS,
+  DEFAULT_MAX_OUTPUT_TOKENS,
 } from '../core/director/compact-index';
 import type { StChatMessageLite, StContext, StEventOnReturn, StToastrLite } from '../types/st-host';
 import { hashFloorText } from './director-cache';
@@ -115,6 +117,7 @@ export interface ArkExtensionSettings {
   readonly maxToolTurns: 1 | 2 | 3;
   readonly maxAgentTurns: number;
   readonly maxContextTokens: number;
+  readonly maxOutputTokens: number;
   readonly enablePrtsWikiSearch: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
@@ -124,13 +127,14 @@ export interface ArkExtensionSettings {
 }
 
 export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
-  apiBase: 'https://api.deepseek.com/v1',
-  model: 'deepseek-chat',
+  apiBase: 'https://api.deepseek.com',
+  model: 'deepseek-flash',
   apiKey: '',
   indexMode: 'tiered',
   maxToolTurns: 3,
   maxAgentTurns: DEFAULT_MAX_AGENT_TURNS,
   maxContextTokens: DEFAULT_MAX_CONTEXT_TOKENS,
+  maxOutputTokens: DEFAULT_MAX_OUTPUT_TOKENS,
   enablePrtsWikiSearch: true,
   prtsOnlineAssets: true,
   bindUserMacro: true,
@@ -290,6 +294,9 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
   const maxContextTokens = clampMaxContextTokens(
     typeof obj.maxContextTokens === 'number' ? obj.maxContextTokens : undefined,
   );
+  const maxOutputTokens = clampMaxOutputTokens(
+    typeof obj.maxOutputTokens === 'number' ? obj.maxOutputTokens : undefined,
+  );
   const enablePrtsWikiSearch =
     typeof obj.enablePrtsWikiSearch === 'boolean'
       ? obj.enablePrtsWikiSearch
@@ -321,6 +328,7 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     maxToolTurns,
     maxAgentTurns,
     maxContextTokens,
+    maxOutputTokens,
     enablePrtsWikiSearch,
     prtsOnlineAssets,
     bindUserMacro,

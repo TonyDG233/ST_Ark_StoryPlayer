@@ -57,6 +57,7 @@ export interface SkinExtensionSettings {
   readonly maxToolTurns: 1 | 2 | 3;
   readonly maxAgentTurns?: number;
   readonly maxContextTokens?: number;
+  readonly maxOutputTokens?: number;
   readonly enablePrtsWikiSearch?: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
@@ -1340,17 +1341,17 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       'API Base URL（直连或代理地址）',
       'apiBase',
       'text',
-      'https://api.deepseek.com/v1',
+      'https://api.deepseek.com',
       () => currentExtSettings?.apiBase ?? '',
-      (apiBase) => emitExtSettings({ apiBase: apiBase || 'https://api.deepseek.com/v1' }),
+      (apiBase) => emitExtSettings({ apiBase: apiBase || 'https://api.deepseek.com' }),
     );
     makeTextField(
       '模型名称（Model）',
       'model',
       'text',
-      'deepseek-chat',
+      'deepseek-flash',
       () => currentExtSettings?.model ?? '',
-      (model) => emitExtSettings({ model: model || 'deepseek-chat' }),
+      (model) => emitExtSettings({ model: model || 'deepseek-flash' }),
     );
     makeTextField(
       'API Key（写入全局设置时自动混淆存储）',
@@ -1383,6 +1384,28 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
         const parsed = Number.parseInt(raw, 10);
         if (Number.isFinite(parsed)) {
           emitExtSettings({ maxContextTokens: Math.min(1000000, Math.max(8000, parsed)) });
+        }
+      },
+    );
+    makeTextField(
+      '单次输出上限 max_tokens（留空或 0 = 不限制，默认不传该字段）',
+      'maxOutputTokens',
+      'text',
+      '留空或 0 表示不限制',
+      () => {
+        const val = currentExtSettings?.maxOutputTokens ?? 0;
+        return val > 0 ? String(val) : '';
+      },
+      (raw) => {
+        if (raw.length === 0) {
+          emitExtSettings({ maxOutputTokens: 0 });
+          return;
+        }
+        const parsed = Number.parseInt(raw, 10);
+        if (Number.isFinite(parsed)) {
+          emitExtSettings({
+            maxOutputTokens: parsed <= 0 ? 0 : Math.min(384000, Math.max(256, parsed)),
+          });
         }
       },
     );
