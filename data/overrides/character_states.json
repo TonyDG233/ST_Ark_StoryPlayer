@@ -4,7 +4,7 @@
     "avg_003_kalts_1": {
       "entityId": "char_003_kalts",
       "packRole": "story_default",
-      "stateLabel": "常规·浅绿白大褂博士外套"
+      "stateLabel": "常规·浅绿内衬白大褂医生外套"
     },
     "avg_007_closre_1": {
       "entityId": "char_4228_closur",
@@ -1370,7 +1370,7 @@
     "avg_npc_1072_1": {
       "entityId": "char_4133_logos",
       "packRole": "outfit_or_state",
-      "stateLabel": "黑袍女妖咒文长袍",
+      "stateLabel": "黑袍女妖咒文长袍·举骨笔",
       "reviewStatus": "auto",
       "source": "entity-primary"
     },
@@ -2325,10 +2325,9 @@
     "avg_npc_490_1": {
       "entityId": "char_245_cello",
       "packRole": "early_npc",
-      "stateLabel": "常规",
+      "stateLabel": "早期黑裙持大提琴（尘影余音版）",
       "reviewStatus": "auto",
-      "source": "entity-primary",
-      "visualDuplicateOf": "avg_245_cello_1"
+      "source": "entity-primary"
     },
     "avg_npc_522_1": {
       "entityId": "npc:斐尔迪南",
@@ -2445,8 +2444,7 @@
     "avg_npc_650_1": {
       "entityId": "char_4133_logos",
       "packRole": "early_npc",
-      "stateLabel": "常规",
-      "visualDuplicateOf": "avg_npc_1072_1",
+      "stateLabel": "早期黑袍女妖装·垂手持笔",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
