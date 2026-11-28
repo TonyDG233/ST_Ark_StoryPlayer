@@ -1200,17 +1200,41 @@ class CalibratorStore:
                 sem = dict(gen_sem.get(key) or {})
                 if isinstance(ov_items.get(key), Mapping):
                     sem.update(ov_items[key])
-                has_tag = bool(sem.get("mood") or sem.get("sceneUsage") or sem.get("keywords"))
+                has_tag = bool(
+                    sem.get("moods")
+                    or sem.get("scenes")
+                    or sem.get("summary")
+                    or sem.get("mood")
+                    or sem.get("sceneUsage")
+                    or sem.get("keywords")
+                )
                 is_rev = key in reviewed_map or key in ov_items
                 if only_unreviewed and is_rev:
                     continue
                 if only_tagged and not has_tag:
                     continue
-                dn = entry.get("displayName") or ""
-                if q and q not in f"{key} {dn} {entry.get('bank','')} {sem.get('region','')}".lower():
+                dn = entry.get("displayName") or sem.get("titleZh") or ""
+                hay = " ".join(
+                    [
+                        key,
+                        str(dn),
+                        str(entry.get("bank") or ""),
+                        str(sem.get("activity") or ""),
+                        str(sem.get("region") or ""),
+                        str(sem.get("intensity") or ""),
+                        " ".join(sem.get("moods") or []),
+                        " ".join(sem.get("scenes") or []),
+                        " ".join(sem.get("keywords") or []),
+                        str(sem.get("summary") or ""),
+                    ]
+                ).lower()
+                if q and q not in hay:
                     continue
                 freq = entry.get("frequency")
-                freq_int = int(freq["key"]) if isinstance(freq, Mapping) else int(freq or 0)
+                if isinstance(freq, Mapping):
+                    freq_int = max((int(v) for v in freq.values() if isinstance(v, int)), default=0)
+                else:
+                    freq_int = int(freq or 0)
                 online = entry.get("online") or {}
                 local_path = entry.get("path")
                 audio_url = (

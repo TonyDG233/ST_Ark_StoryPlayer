@@ -1,0 +1,7650 @@
+{
+  "aboutfuture": {
+    "titleZh": null,
+    "activity": null,
+    "region": "乌萨斯",
+    "moods": [
+      "希冀",
+      "微凉",
+      "回望"
+    ],
+    "scenes": [
+      "雪后谈心",
+      "展望未来",
+      "旧地重访"
+    ],
+    "intensity": "calm",
+    "summary": "带寒地微光质感的展望曲，适合在冰雪工业城或旧礼堂静谈未来与信念；忌用于激烈交火或滑稽闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "未来",
+      "乌萨斯",
+      "雪后",
+      "展望",
+      "谈心",
+      "微光"
+    ]
+  },
+  "act15": {
+    "titleZh": null,
+    "activity": "孤岛风云",
+    "region": "哥伦比亚",
+    "moods": [
+      "冷峻",
+      "摩登",
+      "律动"
+    ],
+    "scenes": [
+      "都市夜街",
+      "科研机构",
+      "越狱筹谋"
+    ],
+    "intensity": "mid",
+    "summary": "冷峻摩登的哥伦比亚都市律动曲，适合霓虹夜景、莱茵生命通道与秘密筹谋段落；忌用于古风田园或悲痛葬礼。",
+    "contrastUse": null,
+    "keywords": [
+      "孤岛风云",
+      "哥伦比亚",
+      "摩登",
+      "夜街",
+      "冷峻",
+      "科研"
+    ]
+  },
+  "act16": {
+    "titleZh": null,
+    "activity": "画中人",
+    "region": "炎国",
+    "moods": [
+      "雅致",
+      "清幽",
+      "国风"
+    ],
+    "scenes": [
+      "月夜茶室",
+      "雪崖凉亭",
+      "水墨闲谈"
+    ],
+    "intensity": "calm",
+    "summary": "清雅悠远的炎国水墨风曲目，适合月夜品茗、雪崖赏云与东方哲思对谈；忌用于现代枪战或喧闹喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "画中人",
+      "炎国",
+      "水墨",
+      "茶室",
+      "古风",
+      "清幽"
+    ]
+  },
+  "act17": {
+    "titleZh": null,
+    "activity": "源石尘行动",
+    "region": "通用",
+    "moods": [
+      "肃穆",
+      "悬疑",
+      "荒凉"
+    ],
+    "scenes": [
+      "远古遗迹",
+      "贫民窟探访",
+      "异域行动"
+    ],
+    "intensity": "mid",
+    "summary": "带异域尘沙与科研神秘感的行动铺垫曲，适合探查远古设施、废墟街区与跨界任务简报；忌用于轻松茶话。",
+    "contrastUse": null,
+    "keywords": [
+      "源石尘行动",
+      "遗迹",
+      "荒凉",
+      "悬疑",
+      "行动铺垫",
+      "异域"
+    ]
+  },
+  "act17side": {
+    "titleZh": "黄金时代的遗产",
+    "activity": "愚人号",
+    "region": "伊比利亚",
+    "moods": [
+      "沧桑",
+      "庄严",
+      "海洋哀歌"
+    ],
+    "scenes": [
+      "巨型灯塔",
+      "狂涛海面",
+      "黄金时代追忆"
+    ],
+    "intensity": "mid",
+    "summary": "雄浑而沧桑的伊比利亚航海时代主题曲，适合巨灯塔眺海与黄金时代荣光回望；忌用于轻松吐槽或室内闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "黄金时代的遗产",
+      "愚人号",
+      "伊比利亚",
+      "灯塔",
+      "航海",
+      "沧桑"
+    ]
+  },
+  "act18d0d0": {
+    "titleZh": null,
+    "activity": "遗尘漫步",
+    "region": "通用",
+    "moods": [
+      "沧桑",
+      "漫步",
+      "深沉"
+    ],
+    "scenes": [
+      "雪原行旅",
+      "旧舰回忆",
+      "历史长河"
+    ],
+    "intensity": "calm",
+    "summary": "厚重内敛的历史回望曲，适合跨年代行旅、旧舰廊道回忆与凯尔希式冷静叙述；忌用于欢快聚会或贴身搏杀。",
+    "contrastUse": null,
+    "keywords": [
+      "遗尘漫步",
+      "历史",
+      "回忆",
+      "行旅",
+      "深沉",
+      "沧桑"
+    ]
+  },
+  "act18d3d0": {
+    "titleZh": null,
+    "activity": "覆潮之下",
+    "region": "伊比利亚",
+    "moods": [
+      "幽深",
+      "诡异",
+      "深海压迫"
+    ],
+    "scenes": [
+      "深海议事厅",
+      "海滨异象",
+      "阿戈尔密谈"
+    ],
+    "intensity": "mid",
+    "summary": "幽冷诡谲的深海海岸主题曲，适合阿戈尔深海殿堂、潮汐秘闻与不安探索；忌用于阳光日常或轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "覆潮之下",
+      "伊比利亚",
+      "阿戈尔",
+      "深海",
+      "幽深",
+      "诡异"
+    ]
+  },
+  "act19side": {
+    "titleZh": "旅程",
+    "activity": "绿野幻梦",
+    "region": "哥伦比亚",
+    "moods": [
+      "前卫",
+      "探索",
+      "开阔"
+    ],
+    "scenes": [
+      "科研观测点",
+      "莱茵生命设施",
+      "未知旅程"
+    ],
+    "intensity": "mid",
+    "summary": "现代电子与交响交织的科研探索主题曲，适合莱茵生命实验基地与前沿观测旅程；忌用于古风江湖或悲痛诀别。",
+    "contrastUse": null,
+    "keywords": [
+      "旅程",
+      "绿野幻梦",
+      "哥伦比亚",
+      "莱茵生命",
+      "科研",
+      "探索"
+    ]
+  },
+  "act19side_01": {
+    "titleZh": null,
+    "activity": "绿野幻梦",
+    "region": "哥伦比亚",
+    "moods": [
+      "急促",
+      "科技感",
+      "对抗"
+    ],
+    "scenes": [
+      "实验室交火",
+      "机甲冲突",
+      "设施突围"
+    ],
+    "intensity": "intense",
+    "summary": "科技脉动鲜明的实验设施战斗曲，适合莱茵生命廊道交火与高能装置争夺战；忌用于静谧休整或日常闲谈。",
+    "contrastUse": null,
+    "keywords": [
+      "绿野幻梦",
+      "哥伦比亚",
+      "实验室战斗",
+      "科技感",
+      "交火"
+    ]
+  },
+  "act21side": {
+    "titleZh": null,
+    "activity": "叙拉古人",
+    "region": "叙拉古",
+    "moods": [
+      "忧郁",
+      "优雅",
+      "黑帮夜色"
+    ],
+    "scenes": [
+      "雨夜餐馆",
+      "酒窖密谈",
+      "家族博弈"
+    ],
+    "intensity": "calm",
+    "summary": "意式弦乐与夜雨氛围浓郁的叙拉古主题曲，适合家族酒窖谈判与雨窗小馆独白；忌用于荒野求生或欢脱闹剧。",
+    "contrastUse": "在优雅进餐与举杯间暗藏杀机时可营造冷峻反差",
+    "keywords": [
+      "叙拉古人",
+      "叙拉古",
+      "家族",
+      "雨夜",
+      "酒窖",
+      "优雅"
+    ]
+  },
+  "act21side_01": {
+    "titleZh": null,
+    "activity": "叙拉古人",
+    "region": "叙拉古",
+    "moods": [
+      "凌厉",
+      "冷酷",
+      "肃杀"
+    ],
+    "scenes": [
+      "雨巷伏击",
+      "黑帮火拼",
+      "街头清算"
+    ],
+    "intensity": "intense",
+    "summary": "冷酷凌厉的叙拉古街头战斗曲，适合阴雨石板窄巷伏击与家族武装火拼；忌用于日常寒暄或田园风光。",
+    "contrastUse": null,
+    "keywords": [
+      "叙拉古人",
+      "叙拉古",
+      "雨巷",
+      "伏击",
+      "火拼",
+      "凌厉"
+    ]
+  },
+  "act25side": {
+    "titleZh": "Ad astra",
+    "activity": "孤星",
+    "region": "哥伦比亚",
+    "moods": [
+      "宏大",
+      "孤寂",
+      "仰望星空"
+    ],
+    "scenes": [
+      "天体仪大厅",
+      "星穹启程",
+      "理想宣言"
+    ],
+    "intensity": "mid",
+    "summary": "瑰丽而孤高的星穹探索主题曲，适合天文大厅、能量井与跨越天幕的理想宣言；忌用于市井拌嘴或轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "Ad astra",
+      "孤星",
+      "哥伦比亚",
+      "星空",
+      "宏大",
+      "理想"
+    ]
+  },
+  "act25side_01": {
+    "titleZh": null,
+    "activity": "孤星",
+    "region": "哥伦比亚",
+    "moods": [
+      "高能",
+      "紧迫",
+      "决绝"
+    ],
+    "scenes": [
+      "实验大厅激战",
+      "运输机突防",
+      "科技对决"
+    ],
+    "intensity": "intense",
+    "summary": "高能推进的莱茵生命战斗曲，适合前沿实验大厅激战与高空运输机突防；忌用于舒缓疗伤或日常休闲。",
+    "contrastUse": null,
+    "keywords": [
+      "孤星",
+      "哥伦比亚",
+      "莱茵生命",
+      "高能战斗",
+      "突防"
+    ]
+  },
+  "alive": {
+    "titleZh": null,
+    "activity": "火蓝之心",
+    "region": "汐斯塔",
+    "moods": [
+      "轻快",
+      "摇滚",
+      "洒脱"
+    ],
+    "scenes": [
+      "音乐节热场",
+      "宿舍听歌",
+      "海滨休闲"
+    ],
+    "intensity": "mid",
+    "summary": "洒脱轻快的乐队摇滚风格曲，适合海滨音乐节、宿舍轻松闲聊与年轻活力桥段；忌用于沉痛悼念或生死危机。",
+    "contrastUse": null,
+    "keywords": [
+      "火蓝之心",
+      "汐斯塔",
+      "乐队",
+      "摇滚",
+      "轻快",
+      "洒脱"
+    ]
+  },
+  "amiyaevolution": {
+    "titleZh": null,
+    "activity": "第八章·怒号光明",
+    "region": "乌萨斯",
+    "moods": [
+      "悲壮",
+      "觉醒",
+      "燃魂"
+    ],
+    "scenes": [
+      "核心顶层决战",
+      "力量觉醒",
+      "高潮升华"
+    ],
+    "intensity": "intense",
+    "summary": "极具史诗燃感的觉醒高潮曲，适合切城烈焰核心的命运升华与关键破局瞬间；忌用于普通日常或轻微悬疑。",
+    "contrastUse": null,
+    "keywords": [
+      "第八章",
+      "觉醒",
+      "高潮",
+      "阿米娅",
+      "决战",
+      "燃魂"
+    ]
+  },
+  "arturiaperforming": {
+    "titleZh": null,
+    "activity": "崔林特尔梅之金",
+    "region": "莱塔尼亚",
+    "moods": [
+      "迷醉",
+      "神圣",
+      "弦乐共鸣"
+    ],
+    "scenes": [
+      "大提琴演奏",
+      "广场奇观",
+      "心声共鸣"
+    ],
+    "intensity": "mid",
+    "summary": "由大提琴独奏主导的莱塔尼亚演奏曲，适合音乐催动心绪波动与广场仪式演出；忌用于机械工厂或喧闹追逐。",
+    "contrastUse": "在看似华美的乐声中引爆角色潜藏执念与悲痛",
+    "keywords": [
+      "崔林特尔梅之金",
+      "莱塔尼亚",
+      "大提琴",
+      "演奏",
+      "塑心",
+      "弦乐"
+    ]
+  },
+  "awakening": {
+    "titleZh": null,
+    "activity": "画中人",
+    "region": "炎国",
+    "moods": [
+      "激昂",
+      "凌厉",
+      "国风战斗"
+    ],
+    "scenes": [
+      "异象激战",
+      "破画而出",
+      "边城交锋"
+    ],
+    "intensity": "intense",
+    "summary": "融合东方打击乐与凌厉节奏的炎国战斗曲，适合画境破局、稻田异象交手与快节奏比武；忌用于静态谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "画中人",
+      "炎国",
+      "国风战斗",
+      "激昂",
+      "破局",
+      "交锋"
+    ]
+  },
+  "babel": {
+    "titleZh": null,
+    "activity": "巴别塔",
+    "region": "巴别塔",
+    "moods": [
+      "空灵",
+      "宿命",
+      "深邃"
+    ],
+    "scenes": [
+      "意识深渊",
+      "历史回响",
+      "黑屏独白"
+    ],
+    "intensity": "calm",
+    "summary": "空灵深邃且饱含宿命感的巴别塔意象曲，适合黑白棋盘意识深渊与尘封记忆独白；忌用于搞笑闹剧或市井喧嚣。",
+    "contrastUse": null,
+    "keywords": [
+      "巴别塔",
+      "意识深渊",
+      "宿命",
+      "空灵",
+      "独白",
+      "回忆"
+    ]
+  },
+  "bar": {
+    "titleZh": null,
+    "activity": "喧闹法则",
+    "region": "通用",
+    "moods": [
+      "松弛",
+      "爵士",
+      "微醺"
+    ],
+    "scenes": [
+      "酒吧小酌",
+      "酒廊套话",
+      "夜间歇脚"
+    ],
+    "intensity": "calm",
+    "summary": "微醺松弛的通用酒吧爵士曲，高频用于暖光酒廊、赛事酒吧畅饮与夜间打探情报；忌用于战场火拼或惨烈天灾。",
+    "contrastUse": "在轻松碰杯与爵士律动下藏匿暗中试探",
+    "keywords": [
+      "酒吧",
+      "酒廊",
+      "爵士",
+      "微醺",
+      "龙门",
+      "卡西米尔"
+    ]
+  },
+  "bat_ausband": {
+    "titleZh": null,
+    "activity": "密林悍将归来",
+    "region": "汐斯塔",
+    "moods": [
+      "狂热",
+      "摇滚",
+      "躁动"
+    ],
+    "scenes": [
+      "电音舞台演出",
+      "乐队对飙",
+      "盛夏狂欢"
+    ],
+    "intensity": "intense",
+    "summary": "鼓点爆裂的电音摇滚现场曲，适合黑曜石节激光舞台演出与热血乐队狂欢；忌用于严肃议事或悲伤独白。",
+    "contrastUse": null,
+    "keywords": [
+      "乐队",
+      "摇滚",
+      "电音",
+      "汐斯塔",
+      "舞台",
+      "狂欢"
+    ]
+  },
+  "bat_imfxingback": {
+    "titleZh": null,
+    "activity": "密林悍将归来",
+    "region": "萨尔贡",
+    "moods": [
+      "野性",
+      "欢脱",
+      "热血"
+    ],
+    "scenes": [
+      "雨林大乱斗",
+      "神庙竞技",
+      "热血混战"
+    ],
+    "intensity": "intense",
+    "summary": "节奏狂放热烈的萨尔贡雨林战斗曲，适合部落神庙群架、热浪竞技与不讲道理的热血乱斗；忌用于悲凉哀悼。",
+    "contrastUse": null,
+    "keywords": [
+      "密林悍将归来",
+      "萨尔贡",
+      "雨林",
+      "乱斗",
+      "热血",
+      "野性"
+    ]
+  },
+  "bat_ironguy": {
+    "titleZh": null,
+    "activity": "密林悍将归来",
+    "region": "萨尔贡",
+    "moods": [
+      "厚重",
+      "机械感",
+      "硬派"
+    ],
+    "scenes": [
+      "机甲登场",
+      "重装对撞",
+      "铁皮村落激战"
+    ],
+    "intensity": "intense",
+    "summary": "金属重击感鲜明的重装机甲战斗曲，适合大型机械造物登场与硬碰硬正面强攻；忌用于柔和疗伤或温情日常。",
+    "contrastUse": null,
+    "keywords": [
+      "密林悍将归来",
+      "萨尔贡",
+      "机甲",
+      "重装",
+      "硬派",
+      "激战"
+    ]
+  },
+  "bat_patriot": {
+    "titleZh": null,
+    "activity": "第七章·苦难摇篮",
+    "region": "乌萨斯",
+    "moods": [
+      "威严",
+      "悲壮",
+      "无可阻挡"
+    ],
+    "scenes": [
+      "巨兽压境",
+      "传奇boss战",
+      "核心城死战"
+    ],
+    "intensity": "intense",
+    "summary": "如钢铁洪流般威严悲壮的传奇首领战曲，适合面对爱国者级不可动摇强敌的死战；忌用于普通小冲突或日常。",
+    "contrastUse": null,
+    "keywords": [
+      "第七章",
+      "爱国者",
+      "乌萨斯",
+      "威严",
+      "悲壮",
+      "首领战"
+    ]
+  },
+  "bat_patriotextra": {
+    "titleZh": null,
+    "activity": "第七章·苦难摇篮",
+    "region": "乌萨斯",
+    "moods": [
+      "惨烈",
+      "决绝",
+      "终局交锋"
+    ],
+    "scenes": [
+      "火海死战",
+      "意志对撞",
+      "终极决战"
+    ],
+    "intensity": "intense",
+    "summary": "更加惨烈悲壮的爱国者二阶段死战曲，适合硝烟火海中赌上一切信念的终局搏杀；忌用于常规巡逻或日常对话。",
+    "contrastUse": null,
+    "keywords": [
+      "第七章",
+      "爱国者",
+      "乌萨斯",
+      "惨烈",
+      "终局",
+      "二阶段"
+    ]
+  },
+  "batmeeting": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "严肃",
+      "紧凑",
+      "蓄势待发"
+    ],
+    "scenes": [
+      "战前动员",
+      "竞技场备战",
+      "多方会谈"
+    ],
+    "intensity": "mid",
+    "summary": "节奏紧凑的通用战前议事与备战曲，高频用于骑士竞技馆赛前动员与多方紧急会议；忌用于轻松玩笑或催眠疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "战前会议",
+      "动员",
+      "竞技场",
+      "严肃",
+      "蓄势",
+      "通用"
+    ]
+  },
+  "bbrain": {
+    "titleZh": null,
+    "activity": "绿野幻梦",
+    "region": "哥伦比亚",
+    "moods": [
+      "诡异",
+      "机械狂乱",
+      "高压"
+    ],
+    "scenes": [
+      "失控机械战",
+      "货舱突发交战",
+      "高科强敌"
+    ],
+    "intensity": "intense",
+    "summary": "带电子失控感与机械重压的哥伦比亚强敌战曲，适合失控机甲或实验室首领战；忌用于温和日常或田园探索。",
+    "contrastUse": null,
+    "keywords": [
+      "绿野幻梦",
+      "哥伦比亚",
+      "机械首领",
+      "高压",
+      "科技战"
+    ]
+  },
+  "blkswb": {
+    "titleZh": null,
+    "activity": "风雪过境",
+    "region": "谢拉格",
+    "moods": [
+      "冷峻",
+      "锋利",
+      "剑拔弩张"
+    ],
+    "scenes": [
+      "雪殿对决",
+      "顶尖剑客交锋",
+      "谢拉格死战"
+    ],
+    "intensity": "intense",
+    "summary": "锋利如寒刃的谢拉格顶尖强者对决曲，适合喀兰圣殿晴雪庭院中的高手过招；忌用于温情闲话或轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "风雪过境",
+      "谢拉格",
+      "剑客对决",
+      "冷峻",
+      "雪殿",
+      "高手"
+    ]
+  },
+  "calamity": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "危急",
+      "恐慌",
+      "灾变"
+    ],
+    "scenes": [
+      "天灾降临",
+      "火场险情",
+      "城市陷落",
+      "绝境求生"
+    ],
+    "intensity": "intense",
+    "summary": "极具压迫感的灾难危机战斗曲，高频用于天灾席卷、火海废墟与全城告急的突发险情；忌用于普通对话或日常休整。",
+    "contrastUse": null,
+    "keywords": [
+      "天灾",
+      "火场",
+      "灾变",
+      "绝境",
+      "危急",
+      "高强危机"
+    ]
+  },
+  "calm": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "舒缓",
+      "宁静",
+      "平和"
+    ],
+    "scenes": [
+      "晨间独处",
+      "疗伤休整",
+      "田园漫步",
+      "心境沉淀"
+    ],
+    "intensity": "calm",
+    "summary": "柔和舒缓的通用静谧曲，适合战后疗伤、清晨风光描写与平和敞开心扉的长谈；忌用于危机冲突或喧闹打趣。",
+    "contrastUse": "在平静回忆后陡然转入悲剧伏笔时可制造情绪落差",
+    "keywords": [
+      "舒缓",
+      "平静",
+      "疗伤",
+      "宁静",
+      "晨光",
+      "谈心"
+    ]
+  },
+  "chasing": {
+    "titleZh": null,
+    "activity": "喧闹法则",
+    "region": "通用",
+    "moods": [
+      "动感",
+      "疾驰",
+      "街头追逐"
+    ],
+    "scenes": [
+      "飞车追逐",
+      "雨巷奔逃",
+      "海滨乱战"
+    ],
+    "intensity": "intense",
+    "summary": "节奏爽快动感的通用街头追逐曲，高频用于龙门后巷狂奔、海滨疾驰与惊险追逃；忌用于沉痛悼念或静态思索。",
+    "contrastUse": null,
+    "keywords": [
+      "追逐",
+      "疾驰",
+      "街头",
+      "龙门",
+      "动感",
+      "奔逃"
+    ]
+  },
+  "chenandwei": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "沉重",
+      "质问",
+      "隐忍"
+    ],
+    "scenes": [
+      "理念摊牌",
+      "亲友决裂",
+      "真相质询"
+    ],
+    "intensity": "mid",
+    "summary": "情感沉重克制的理念质问曲，适合至亲或上下级间摊牌决裂、揭开尘封伤疤的长谈；忌用于欢脱日常或搞笑桥段。",
+    "contrastUse": null,
+    "keywords": [
+      "质问",
+      "决裂",
+      "沉重",
+      "理念冲突",
+      "摊牌",
+      "隐忍"
+    ]
+  },
+  "cherimp": {
+    "titleZh": null,
+    "activity": "第四章·急性衰竭",
+    "region": "乌萨斯",
+    "moods": [
+      "惨烈",
+      "紧迫",
+      "灾厄压境"
+    ],
+    "scenes": [
+      "切城废墟突围",
+      "天灾源石街战",
+      "夜巷强袭"
+    ],
+    "intensity": "intense",
+    "summary": "高烈度切尔诺伯格废墟战曲，适合天灾源石肆虐街区与火光映天的绝境强袭；忌用于日常对话或平静休整。",
+    "contrastUse": null,
+    "keywords": [
+      "切尔诺伯格",
+      "乌萨斯",
+      "废墟战",
+      "天灾",
+      "高烈度"
+    ]
+  },
+  "chernobog": {
+    "titleZh": null,
+    "activity": null,
+    "region": "乌萨斯",
+    "moods": [
+      "肃杀",
+      "寒冽",
+      "残酷"
+    ],
+    "scenes": [
+      "雪夜街头激战",
+      "乌萨斯城防战",
+      "突围交火"
+    ],
+    "intensity": "intense",
+    "summary": "冷硬残酷的乌萨斯雪城交火曲，适合冰雪广场、废街战火与硬核突围冲突；忌用于轻松喜剧或温情治愈。",
+    "contrastUse": null,
+    "keywords": [
+      "乌萨斯",
+      "切尔诺伯格",
+      "雪夜",
+      "激战",
+      "肃杀",
+      "城防"
+    ]
+  },
+  "chernormal": {
+    "titleZh": null,
+    "activity": "第一章·黑暗时代·下",
+    "region": "乌萨斯",
+    "moods": [
+      "紧张",
+      "战乱",
+      "压迫"
+    ],
+    "scenes": [
+      "切城街头遭遇战",
+      "撤离掩护",
+      "早期主线交火"
+    ],
+    "intensity": "intense",
+    "summary": "紧张压迫的切尔诺伯格战乱遭遇战曲，适合早期主线街头掩护撤离与源石暴乱冲突；忌用于和平日常。",
+    "contrastUse": null,
+    "keywords": [
+      "切尔诺伯格",
+      "乌萨斯",
+      "遭遇战",
+      "战乱",
+      "第一章"
+    ]
+  },
+  "chill": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "悠闲",
+      "惬意",
+      "轻柔"
+    ],
+    "scenes": [
+      "列车品茶",
+      "午后小憩",
+      "轻松漫游"
+    ],
+    "intensity": "calm",
+    "summary": "惬意放松的通用休闲氛围曲，适合豪华列车车厢小憩、午后闲适对话与旅途放松；忌用于突发警报或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "悠闲",
+      "惬意",
+      "放松",
+      "列车",
+      "午后",
+      "通用"
+    ]
+  },
+  "church": {
+    "titleZh": null,
+    "activity": "覆潮之下",
+    "region": "伊比利亚",
+    "moods": [
+      "阴森",
+      "圣咏",
+      "压迫"
+    ],
+    "scenes": [
+      "教堂异变战斗",
+      "陵寝对峙",
+      "深海怪物突袭"
+    ],
+    "intensity": "intense",
+    "summary": "带宗教阴郁管风琴压迫感的教堂战斗曲，适合海滨教堂、地下君王陵寝的诡异强敌战；忌用于轻松日常。",
+    "contrastUse": null,
+    "keywords": [
+      "覆潮之下",
+      "伊比利亚",
+      "教堂",
+      "管风琴",
+      "阴森",
+      "怪物战"
+    ]
+  },
+  "comedy": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "滑稽",
+      "欢快",
+      "轻松"
+    ],
+    "scenes": [
+      "日常搞笑",
+      "市井趣事",
+      "朋友斗嘴"
+    ],
+    "intensity": "mid",
+    "summary": "轻快活泼的通用喜剧配乐，适合帆篷集镇闲逛、铁皮街区趣事与伙伴互相调侃；忌用于悲痛诀别或沉重审讯。",
+    "contrastUse": "在苦中作乐或荒诞自嘲时可增添轻盈反差",
+    "keywords": [
+      "喜剧",
+      "搞笑",
+      "欢快",
+      "斗嘴",
+      "市井",
+      "通用"
+    ]
+  },
+  "corrosion": {
+    "titleZh": null,
+    "activity": "玛莉娅·临光",
+    "region": "通用",
+    "moods": [
+      "危险",
+      "诡谲",
+      "紧迫"
+    ],
+    "scenes": [
+      "腐化异变战斗",
+      "甲板突袭",
+      "暗算破局"
+    ],
+    "intensity": "intense",
+    "summary": "带腐蚀危机感与凌厉节奏的战斗曲，适合突遇诡异敌袭、险境反击与阴谋爆发时的激战；忌用于温情闲谈。",
+    "contrastUse": null,
+    "keywords": [
+      "腐化",
+      "危急",
+      "突袭",
+      "战斗",
+      "紧迫",
+      "通用"
+    ]
+  },
+  "counterstrike": {
+    "titleZh": null,
+    "activity": "直到大地变成一颗酸橙",
+    "region": "雷姆必拓",
+    "moods": [
+      "振奋",
+      "反攻",
+      "燃情"
+    ],
+    "scenes": [
+      "绝地反击",
+      "工业高塔突袭",
+      "逆转局势"
+    ],
+    "intensity": "intense",
+    "summary": "充满逆转气势的反攻冲锋曲，适合荒原工业平台上吹响反击号角、绝地翻盘的高燃瞬间；忌用于静态疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "反攻",
+      "逆转",
+      "雷姆必拓",
+      "高燃",
+      "振奋"
+    ]
+  },
+  "crzjdg": {
+    "titleZh": null,
+    "activity": "出苍白海",
+    "region": "伊比利亚",
+    "moods": [
+      "狂乱",
+      "压迫",
+      "疯狂审判"
+    ],
+    "scenes": [
+      "船舱首领战",
+      "失控强者对决",
+      "海难险境"
+    ],
+    "intensity": "intense",
+    "summary": "狂乱且极具压迫感的伊比利亚首领战曲，适合木肋底舱困兽搏杀与失控强敌死斗；忌用于日常休闲或舒缓谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "出苍白海",
+      "伊比利亚",
+      "首领战",
+      "狂乱",
+      "船舱",
+      "死斗"
+    ]
+  },
+  "darkalley": {
+    "titleZh": null,
+    "activity": "喧闹法则",
+    "region": "龙门",
+    "moods": [
+      "冷清",
+      "暗夜",
+      "市井神秘"
+    ],
+    "scenes": [
+      "雨夜后巷",
+      "霓虹暗角",
+      "地下线人接头"
+    ],
+    "intensity": "calm",
+    "summary": "湿冷霓虹与市井暗角气息并存的龙门暗巷曲，适合雨夜后巷接头、黑帮地盘穿行与低声密探；忌用于明媚白昼日常。",
+    "contrastUse": null,
+    "keywords": [
+      "喧闹法则",
+      "龙门",
+      "暗巷",
+      "霓虹雨夜",
+      "接头",
+      "黑帮"
+    ]
+  },
+  "darkness01": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "压抑",
+      "阴沉",
+      "隐忧"
+    ],
+    "scenes": [
+      "阴谋揭露",
+      "黑幕交易",
+      "沉重审讯",
+      "绝望处境"
+    ],
+    "intensity": "mid",
+    "summary": "低沉压迫的通用暗黑悬疑曲，适合幕后阴谋交易、残酷真相揭露与深陷危局的沉重对话；忌用于阳光日常或温情治愈。",
+    "contrastUse": null,
+    "keywords": [
+      "压抑",
+      "阴沉",
+      "黑幕",
+      "阴谋",
+      "暗黑",
+      "高频通用"
+    ]
+  },
+  "darkness02": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "阴郁",
+      "沉重",
+      "压抑"
+    ],
+    "scenes": [
+      "密室对质",
+      "沉痛真相",
+      "危机阴影"
+    ],
+    "intensity": "mid",
+    "summary": "比初版更显低沉凝滞的通用暗黑压抑曲，适合沉重政治密谈、残酷真相摊牌与山雨欲来氛围；忌用于欢乐喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "压抑",
+      "阴郁",
+      "密谈",
+      "暗黑",
+      "真相",
+      "通用"
+    ]
+  },
+  "darkness_03": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "肃暗",
+      "低迷",
+      "深沉"
+    ],
+    "scenes": [
+      "烛光夜谈",
+      "悲剧前兆",
+      "沉重回忆"
+    ],
+    "intensity": "calm",
+    "summary": "深沉低回的通用暗调铺垫曲，适合昏暗木屋或沙龙中的低语密议、困境叹息与悲剧前夜；忌用于轻松打趣或快战。",
+    "contrastUse": null,
+    "keywords": [
+      "暗调",
+      "低沉",
+      "夜谈",
+      "悲剧前兆",
+      "通用",
+      "肃暗"
+    ]
+  },
+  "ddd": {
+    "titleZh": "Ready？",
+    "activity": "火蓝之心",
+    "region": "汐斯塔",
+    "moods": [
+      "动感",
+      "电音",
+      "派对"
+    ],
+    "scenes": [
+      "游艇派对",
+      "海滨电音节",
+      "时尚潮流秀"
+    ],
+    "intensity": "mid",
+    "summary": "潮流电音节拍鲜明的派对曲，适合豪华游艇甲板宴会、海滨狂欢与时尚酷炫登场；忌用于惨烈悲剧或严肃议政。",
+    "contrastUse": null,
+    "keywords": [
+      "Ready？",
+      "火蓝之心",
+      "电音",
+      "派对",
+      "游艇",
+      "汐斯塔"
+    ]
+  },
+  "decisivebattle": {
+    "titleZh": null,
+    "activity": "孤星",
+    "region": "哥伦比亚",
+    "moods": [
+      "庄重",
+      "决意",
+      "史诗前夜"
+    ],
+    "scenes": [
+      "决战启程",
+      "重大抉择",
+      "基地总攻前"
+    ],
+    "intensity": "mid",
+    "summary": "庄重而满怀决意的决战前夜曲，适合科研基地公路启程、立下誓言与重大命运节点；忌用于搞笑吐槽。",
+    "contrastUse": null,
+    "keywords": [
+      "孤星",
+      "哥伦比亚",
+      "决战前夜",
+      "决意",
+      "庄重",
+      "抉择"
+    ]
+  },
+  "desolate": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "荒寂",
+      "空落",
+      "沧桑"
+    ],
+    "scenes": [
+      "劫后余生",
+      "空荡甲板",
+      "战后废墟"
+    ],
+    "intensity": "calm",
+    "summary": "空旷落寞的通用荒寂曲，适合大战过后的寂静甲板、满目疮痍的废墟回望与苍凉余韵；忌用于热闹庆典或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "荒寂",
+      "战后",
+      "余韵",
+      "空落",
+      "苍凉",
+      "通用"
+    ]
+  },
+  "dignified": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "庄严",
+      "肃穆",
+      "厚重"
+    ],
+    "scenes": [
+      "正式授命",
+      "庄重誓言",
+      "英雄追思"
+    ],
+    "intensity": "calm",
+    "summary": "庄严厚重的通用仪式感配乐，适合郑重宣誓、长者托付重任与肃穆崇高的信念独白；忌用于市井拌嘴或搞笑乌龙。",
+    "contrastUse": null,
+    "keywords": [
+      "庄严",
+      "肃穆",
+      "誓言",
+      "托付",
+      "仪式感",
+      "通用"
+    ]
+  },
+  "distressed": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "煎熬",
+      "悲痛",
+      "焦虑"
+    ],
+    "scenes": [
+      "噩耗降临",
+      "绝望挣扎",
+      "雪原困顿"
+    ],
+    "intensity": "mid",
+    "summary": "充满痛苦挣扎与情感煎熬的通用悲剧曲，适合噩耗突发、内心崩溃与进退维谷的残酷抉择；忌用于轻松日常。",
+    "contrastUse": null,
+    "keywords": [
+      "煎熬",
+      "悲痛",
+      "挣扎",
+      "噩耗",
+      "焦虑",
+      "通用"
+    ]
+  },
+  "dontmaketrouble": {
+    "titleZh": null,
+    "activity": "密林悍将归来",
+    "region": "通用",
+    "moods": [
+      "俏皮",
+      "躁动",
+      "欢脱"
+    ],
+    "scenes": [
+      "车间斗嘴",
+      "广场小摩擦",
+      "活宝登场"
+    ],
+    "intensity": "mid",
+    "summary": "俏皮带点痞气的轻快节奏曲，适合监狱车间或理想城广场上的斗嘴起哄与无伤大雅小摩擦；忌用于沉重葬礼。",
+    "contrastUse": null,
+    "keywords": [
+      "密林悍将归来",
+      "俏皮",
+      "欢脱",
+      "小摩擦",
+      "活宝",
+      "轻快"
+    ]
+  },
+  "doubledragons": {
+    "titleZh": null,
+    "activity": "第八章·怒号光明",
+    "region": "乌萨斯",
+    "moods": [
+      "壮烈",
+      "宿命对决",
+      "炽烈"
+    ],
+    "scenes": [
+      "双龙宿命之战",
+      "切城烈焰巅峰",
+      "死敌交锋"
+    ],
+    "intensity": "intense",
+    "summary": "烈焰焚天般的双龙宿命决战曲，适合塔露拉与陈等宿敌在火海顶层的终极碰撞；忌用于日常对话或轻度悬疑。",
+    "contrastUse": null,
+    "keywords": [
+      "第八章",
+      "双龙",
+      "宿命决战",
+      "火海",
+      "乌萨斯",
+      "壮烈"
+    ]
+  },
+  "drift": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "漂泊",
+      "淡愁",
+      "绵长"
+    ],
+    "scenes": [
+      "旅途思乡",
+      "往事叙旧",
+      "戈壁行路"
+    ],
+    "intensity": "calm",
+    "summary": "绵长微涩的通用漂泊叙事曲，高频用于荒漠行路、旧友重逢叙旧与无声叹息的思索；忌用于激烈枪战或夸张闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "漂泊",
+      "叙旧",
+      "淡愁",
+      "旅途",
+      "高频通用",
+      "绵长"
+    ]
+  },
+  "duskdragon": {
+    "titleZh": null,
+    "activity": "画中人",
+    "region": "炎国",
+    "moods": [
+      "奇诡",
+      "磅礴",
+      "墨龙翻涌"
+    ],
+    "scenes": [
+      "水墨画境决战",
+      "异兽降临",
+      "岁兽伟力"
+    ],
+    "intensity": "intense",
+    "summary": "国风管弦与磅礴鼓点交织的墨龙决战曲，适合画境仙崖、天机阁异象与岁兽威压场面；忌用于普通市井闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "画中人",
+      "炎国",
+      "墨龙",
+      "水墨决战",
+      "岁兽",
+      "磅礴"
+    ]
+  },
+  "eblana": {
+    "titleZh": null,
+    "activity": "照我以火",
+    "region": "维多利亚",
+    "moods": [
+      "魅惑",
+      "冷傲",
+      "暗焰"
+    ],
+    "scenes": [
+      "古堡夜谈",
+      "野心家登场",
+      "战舰俯瞰"
+    ],
+    "intensity": "mid",
+    "summary": "冷傲幽魅的紫焰权谋角色主题曲，适合古堡露台夜景与野心领袖掌控全局的压迫感对话；忌用于温馨日常。",
+    "contrastUse": null,
+    "keywords": [
+      "照我以火",
+      "维多利亚",
+      "爱布拉娜",
+      "冷傲",
+      "权谋",
+      "暗焰"
+    ]
+  },
+  "ekg": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "揪心",
+      "脆弱",
+      "生死一线"
+    ],
+    "scenes": [
+      "病房抢救",
+      "生命监测",
+      "重伤苏醒"
+    ],
+    "intensity": "calm",
+    "summary": "以心电监护滴答意象为核心的病房凝重曲，适合手术抢救、重伤昏迷与病床前守候；忌用于日常聚餐或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "心电图",
+      "病房",
+      "抢救",
+      "重伤",
+      "生死一线",
+      "医疗"
+    ]
+  },
+  "emperor": {
+    "titleZh": null,
+    "activity": "火蓝之心",
+    "region": "龙门",
+    "moods": [
+      "嘻哈",
+      "张扬",
+      "街头炫酷"
+    ],
+    "scenes": [
+      "企鹅物流登场",
+      "说唱演出",
+      "酒吧耍帅"
+    ],
+    "intensity": "mid",
+    "summary": "节拍张扬的街头嘻哈说唱曲，适合大帝与企鹅物流酷炫登场、酒廊耍帅或潮流海滨街景；忌用于悲痛祭奠。",
+    "contrastUse": null,
+    "keywords": [
+      "火蓝之心",
+      "大帝",
+      "嘻哈",
+      "说唱",
+      "企鹅物流",
+      "龙门"
+    ]
+  },
+  "empty": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "寂静",
+      "留白",
+      "屏息"
+    ],
+    "scenes": [
+      "黑屏转场",
+      "骤然失声",
+      "情绪暂停"
+    ],
+    "intensity": "calm",
+    "summary": "无声空白占位音轨，用于剧情骤然静默、黑屏转场或刻意抽空背景乐以突出环境音效；忌当作常规氛围乐长播。",
+    "contrastUse": "在激烈音乐后骤切静默可制造极强心理震慑",
+    "keywords": [
+      "静音",
+      "空白",
+      "转场",
+      "留白",
+      "屏息",
+      "通用"
+    ]
+  },
+  "epic": {
+    "titleZh": "悬锋待落",
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "宏大",
+      "危机",
+      "铁血"
+    ],
+    "scenes": [
+      "大军压境",
+      "正面决战",
+      "强敌现身"
+    ],
+    "intensity": "intense",
+    "summary": "气势恢宏的通用史诗交锋曲，适合强敌压境、精锐部队冲锋与高规格正面决战；忌用于宿舍日常或舒缓独处。",
+    "contrastUse": null,
+    "keywords": [
+      "悬锋待落",
+      "史诗",
+      "决战",
+      "宏大",
+      "强敌",
+      "通用"
+    ]
+  },
+  "escape": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "急迫",
+      "惊险",
+      "焦灼"
+    ],
+    "scenes": [
+      "紧急撤离",
+      "火海突围",
+      "雨夜追击",
+      "限时脱险"
+    ],
+    "intensity": "intense",
+    "summary": "疾速紧迫的突围逃生曲，适合战火蔓延时的紧急撤离、敌军围追堵截与争分夺秒脱险；忌用于静态复盘或温情日常。",
+    "contrastUse": null,
+    "keywords": [
+      "撤离",
+      "突围",
+      "追击",
+      "逃生",
+      "紧迫",
+      "战乱"
+    ]
+  },
+  "escapebattle": {
+    "titleZh": null,
+    "activity": "第五章·靶向药物",
+    "region": "通用",
+    "moods": [
+      "紧迫",
+      "拉锯",
+      "突围"
+    ],
+    "scenes": [
+      "雨街遭遇战",
+      "仓库突围",
+      "边战边退"
+    ],
+    "intensity": "intense",
+    "summary": "节奏紧逼的突围遭遇战曲，适合雨夜大街或昏暗仓库中的边打边撤与反伏击；忌用于平和闲谈或田园漫步。",
+    "contrastUse": null,
+    "keywords": [
+      "突围战",
+      "遭遇战",
+      "撤退",
+      "紧迫",
+      "通用",
+      "仓库"
+    ]
+  },
+  "exciting": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "振奋",
+      "昂扬",
+      "热血"
+    ],
+    "scenes": [
+      "骑士竞技",
+      "士气高涨",
+      "协力破局"
+    ],
+    "intensity": "intense",
+    "summary": "节奏明快昂扬的通用热血推进曲，高频用于竞技场精彩对决、振奋动员与绝处反击；忌用于哀伤离别或阴暗密谋。",
+    "contrastUse": null,
+    "keywords": [
+      "热血",
+      "振奋",
+      "昂扬",
+      "竞技场",
+      "反击",
+      "通用"
+    ]
+  },
+  "exterminate": {
+    "titleZh": null,
+    "activity": "生于黑夜",
+    "region": "通用",
+    "moods": [
+      "肃杀",
+      "冷血",
+      "歼灭"
+    ],
+    "scenes": [
+      "暗杀清场",
+      "停尸房突袭",
+      "无情围剿"
+    ],
+    "intensity": "intense",
+    "summary": "冷酷沉重的肃清战斗曲，适合暗室伏杀、绝命清场与毫不留情的围剿交锋；忌用于轻松喜剧或温情治愈。",
+    "contrastUse": null,
+    "keywords": [
+      "生于黑夜",
+      "歼灭",
+      "肃杀",
+      "围剿",
+      "冷血",
+      "突袭"
+    ]
+  },
+  "eyjafjalladream": {
+    "titleZh": null,
+    "activity": "火山旅梦",
+    "region": "汐斯塔",
+    "moods": [
+      "梦幻",
+      "温柔",
+      "微甜"
+    ],
+    "scenes": [
+      "霓虹夜街漫步",
+      "汐斯塔梦境",
+      "少女心事"
+    ],
+    "intensity": "calm",
+    "summary": "轻盈温柔带梦幻光晕的汐斯塔夜色曲，适合新城区青霓夜街漫步与温暖疗愈的梦境独白；忌用于血腥激战。",
+    "contrastUse": null,
+    "keywords": [
+      "火山旅梦",
+      "汐斯塔",
+      "梦幻",
+      "温柔",
+      "艾雅法拉",
+      "夜街"
+    ]
+  },
+  "faceoff": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "对峙",
+      "肃杀",
+      "冷峻"
+    ],
+    "scenes": [
+      "强敌交锋",
+      "言语博弈",
+      "决战前夜",
+      "阵营对垒"
+    ],
+    "intensity": "mid",
+    "summary": "冷峻肃杀的强强对峙通用曲，适合两大阵营首脑言语交锋或大战一触即发前的静默拉锯；忌用于普通闲谈或轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "对峙",
+      "博弈",
+      "肃杀",
+      "强敌",
+      "战前拉锯",
+      "冷峻"
+    ]
+  },
+  "farce": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "诙谐",
+      "轻快",
+      "逗趣"
+    ],
+    "scenes": [
+      "日常吐槽",
+      "乌龙闹剧",
+      "轻松拌嘴",
+      "欢脱插科"
+    ],
+    "intensity": "mid",
+    "summary": "跳脱诙谐的通用轻喜剧曲，高频伴随角色搞怪动作与误会乌龙，适合欢脱拌嘴与轻松调剂；忌用于严肃悼念或生死危机。",
+    "contrastUse": "在荒诞现实或强颜欢笑的桥段中可形成荒谬喜剧反差",
+    "keywords": [
+      "诙谐",
+      "搞笑",
+      "闹剧",
+      "吐槽",
+      "轻快",
+      "日常调剂"
+    ]
+  },
+  "farce_n": {
+    "titleZh": null,
+    "activity": "直到大地变成一颗酸橙",
+    "region": "通用",
+    "moods": [
+      "轻快",
+      "幽默",
+      "俏皮"
+    ],
+    "scenes": [
+      "旅途趣谈",
+      "田园打趣",
+      "轻松互动"
+    ],
+    "intensity": "mid",
+    "summary": "轻快俏皮的新版诙谐日常曲，适合田园小镇与旅途中的欢快打趣、小误会与轻松插科；忌用于沉痛悲剧。",
+    "contrastUse": null,
+    "keywords": [
+      "诙谐",
+      "轻快",
+      "幽默",
+      "旅途",
+      "打趣",
+      "通用"
+    ]
+  },
+  "fesedm": {
+    "titleZh": null,
+    "activity": "多索雷斯假日",
+    "region": "玻利瓦尔",
+    "moods": [
+      "欢腾",
+      "电音",
+      "盛夏"
+    ],
+    "scenes": [
+      "海滩晚霞派对",
+      "假日赛事",
+      "彩色街区狂欢"
+    ],
+    "intensity": "intense",
+    "summary": "热力四射的夏日海滨电音派对曲，适合多索雷斯海滩晚霞宴会与水上狂欢赛事；忌用于严肃议政或阴暗审讯。",
+    "contrastUse": null,
+    "keywords": [
+      "多索雷斯假日",
+      "玻利瓦尔",
+      "电音",
+      "夏日",
+      "海滩派对"
+    ]
+  },
+  "fesmetal": {
+    "titleZh": null,
+    "activity": "火蓝之心",
+    "region": "汐斯塔",
+    "moods": [
+      "狂躁",
+      "重金属",
+      "炸裂"
+    ],
+    "scenes": [
+      "摇滚音乐节主舞台",
+      "热血对决",
+      "狂欢高潮"
+    ],
+    "intensity": "intense",
+    "summary": "高能失真吉他驱动的重金属摇滚曲，高频用于黑曜石节电音激光舞台狂欢与燃爆场面；忌用于静谧疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "火蓝之心",
+      "汐斯塔",
+      "重金属",
+      "摇滚",
+      "音乐节",
+      "高能"
+    ]
+  },
+  "fesready": {
+    "titleZh": null,
+    "activity": "火蓝之心",
+    "region": "汐斯塔",
+    "moods": [
+      "明朗",
+      "期待",
+      "海滨假日"
+    ],
+    "scenes": [
+      "海滩筹备",
+      "椰林街漫步",
+      "音乐节开场前"
+    ],
+    "intensity": "mid",
+    "summary": "阳光明快的海滨音乐节预热曲，适合椰林海滩闲逛、舞台搭建筹备与欢快假日开篇；忌用于阴郁危机。",
+    "contrastUse": null,
+    "keywords": [
+      "火蓝之心",
+      "汐斯塔",
+      "假日",
+      "海滩",
+      "预热",
+      "明朗"
+    ]
+  },
+  "fightback": {
+    "titleZh": null,
+    "activity": "第十四章·慈悲灯塔",
+    "region": "维多利亚",
+    "moods": [
+      "悲愤",
+      "反击",
+      "不屈"
+    ],
+    "scenes": [
+      "绝境反扑",
+      "战局反转",
+      "不屈呐喊"
+    ],
+    "intensity": "intense",
+    "summary": "充满不屈意志的反击高潮曲，适合身陷绝境后咬牙反扑、重燃战意的转折时刻；忌用于日常寒暄或轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "第十四章",
+      "反击",
+      "不屈",
+      "绝境",
+      "维多利亚",
+      "高潮"
+    ]
+  },
+  "finalrush": {
+    "titleZh": null,
+    "activity": null,
+    "region": "乌萨斯",
+    "moods": [
+      "急迫",
+      "孤注一掷",
+      "冲刺"
+    ],
+    "scenes": [
+      "封锁线冲锋",
+      "雪地营地突围",
+      "最后冲刺"
+    ],
+    "intensity": "intense",
+    "summary": "疾驰紧迫的终盘冲刺曲，适合积雪封锁线强行突围与争分夺秒的最后冲锋；忌用于静态谈心或舒缓休整。",
+    "contrastUse": null,
+    "keywords": [
+      "冲刺",
+      "突围",
+      "乌萨斯",
+      "封锁线",
+      "紧迫",
+      "终盘"
+    ]
+  },
+  "flame": {
+    "titleZh": null,
+    "activity": "挽歌燃烧殆尽",
+    "region": "维多利亚",
+    "moods": [
+      "炽烈",
+      "悲壮",
+      "燃尽"
+    ],
+    "scenes": [
+      "遗骨广场决战",
+      "烈焰升华",
+      "悲剧高潮"
+    ],
+    "intensity": "intense",
+    "summary": "如烈焰席卷般悲壮炽烈的高潮曲，适合巨龙遗骨广场上的命运燃烧与终极宣泄；忌用于轻松日常。",
+    "contrastUse": null,
+    "keywords": [
+      "挽歌燃烧殆尽",
+      "维多利亚",
+      "烈焰",
+      "悲壮",
+      "高潮"
+    ]
+  },
+  "formal": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "正式",
+      "严谨",
+      "端庄"
+    ],
+    "scenes": [
+      "高层会谈",
+      "军政简报",
+      "礼节性交涉"
+    ],
+    "intensity": "calm",
+    "summary": "克制端庄的通用正式场合配乐，高频用于官方外交、军政简报与礼貌而有分寸的高层交涉；忌用于街头混战。",
+    "contrastUse": null,
+    "keywords": [
+      "正式",
+      "会谈",
+      "简报",
+      "外交",
+      "严谨",
+      "通用"
+    ]
+  },
+  "friend": {
+    "titleZh": null,
+    "activity": "沃伦姆德的薄暮",
+    "region": "通用",
+    "moods": [
+      "怅惘",
+      "唏嘘",
+      "薄暮微凉"
+    ],
+    "scenes": [
+      "荒野夜谈",
+      "旧友别离",
+      "落幕追思"
+    ],
+    "intensity": "calm",
+    "summary": "薄暮般微凉怅惘的抒情曲，适合荒野夜色或高塔栈顶上追忆旧友、唏嘘世事；忌用于激烈交火或滑稽闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "沃伦姆德的薄暮",
+      "怅惘",
+      "薄暮",
+      "旧友",
+      "追思",
+      "微凉"
+    ]
+  },
+  "frontline": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "肃杀",
+      "紧张",
+      "战火前沿"
+    ],
+    "scenes": [
+      "前线推进",
+      "战火街区",
+      "峡谷遭遇"
+    ],
+    "intensity": "intense",
+    "summary": "紧绷肃杀的通用前线作战曲，高频用于战火浓烟街区、前沿阵地推进与高危遭遇；忌用于温馨宿舍或轻松闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "前线",
+      "战火",
+      "推进",
+      "肃杀",
+      "高频通用",
+      "作战"
+    ]
+  },
+  "frostnova": {
+    "titleZh": null,
+    "activity": "第四章·急性衰竭",
+    "region": "乌萨斯",
+    "moods": [
+      "凛冽",
+      "悲壮",
+      "霜雪压迫"
+    ],
+    "scenes": [
+      "雪怪小队遭遇",
+      "霜雾战场",
+      "强敌冰封"
+    ],
+    "intensity": "intense",
+    "summary": "寒霜席卷般凛冽悲壮的霜星主题战斗曲，适合切城雪雾废街或冰冻地下车库的强敌恶战；忌用于阳光日常。",
+    "contrastUse": null,
+    "keywords": [
+      "霜星",
+      "寒霜",
+      "乌萨斯",
+      "龙门",
+      "冰封战场",
+      "悲壮"
+    ]
+  },
+  "frostnovadie": {
+    "titleZh": null,
+    "activity": "第六章·局部坏死",
+    "region": "龙门",
+    "moods": [
+      "凄美",
+      "绝响",
+      "撕心裂肺"
+    ],
+    "scenes": [
+      "临终告别",
+      "霜雪消融",
+      "悲剧落幕"
+    ],
+    "intensity": "calm",
+    "summary": "极度凄婉动人的霜星落幕绝响曲，适合霜雾消散时的生死诀别与悲剧英雄陨落；忌用于常规对话或轻松桥段。",
+    "contrastUse": null,
+    "keywords": [
+      "霜星",
+      "第六章",
+      "诀别",
+      "凄美",
+      "陨落",
+      "悲剧"
+    ]
+  },
+  "frostnovaevolution": {
+    "titleZh": null,
+    "activity": "第六章·局部坏死",
+    "region": "龙门",
+    "moods": [
+      "决绝",
+      "爆发",
+      "寒冰终战"
+    ],
+    "scenes": [
+      "霜星二阶段决战",
+      "燃命一击",
+      "冰窟死斗"
+    ],
+    "intensity": "intense",
+    "summary": "燃尽生命般的霜星终战爆发曲，适合地下冻窟中倾尽全力的悲壮决死搏杀；忌用于普通小怪战或日常。",
+    "contrastUse": null,
+    "keywords": [
+      "霜星",
+      "第六章",
+      "终战",
+      "燃命",
+      "寒冰",
+      "决战"
+    ]
+  },
+  "gardener": {
+    "titleZh": null,
+    "activity": "空想花庭",
+    "region": "拉特兰",
+    "moods": [
+      "圣洁哀伤",
+      "空灵",
+      "追悼"
+    ],
+    "scenes": [
+      "修道院废墟",
+      "花庭叹息",
+      "信仰悲歌"
+    ],
+    "intensity": "calm",
+    "summary": "圣洁而满怀遗憾的拉特兰修道院哀歌，适合断柱圣堂废墟与理想凋零时的轻声追思；忌用于欢快派对或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "空想花庭",
+      "拉特兰",
+      "修道院",
+      "哀歌",
+      "圣洁",
+      "废墟"
+    ]
+  },
+  "ghosthunter": {
+    "titleZh": "Ghost Hunter",
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "神秘",
+      "哥特",
+      "悬疑"
+    ],
+    "scenes": [
+      "灾厄沼泽",
+      "古堡秘辛",
+      "诡异追踪"
+    ],
+    "intensity": "mid",
+    "summary": "带有哥特奇诡色彩的悬疑追踪曲，高频用于维多利亚沼泽、莱塔尼亚秘闻与黑屏异象；忌用于阳光校园或欢脱喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "Ghost Hunter",
+      "哥特",
+      "悬疑",
+      "维多利亚",
+      "神秘",
+      "追踪"
+    ]
+  },
+  "ghosthunter01": {
+    "titleZh": null,
+    "activity": "第九章·风暴瞭望",
+    "region": "维多利亚",
+    "moods": [
+      "激烈",
+      "冷硬",
+      "城防作战"
+    ],
+    "scenes": [
+      "城防巨墙攻防",
+      "基地夜袭",
+      "维多利亚交火"
+    ],
+    "intensity": "intense",
+    "summary": "节奏冷硬凌厉的维多利亚作战曲，适合伦蒂尼姆城防巨墙攻防与爆炸火光夜袭；忌用于日常休整或温情叙旧。",
+    "contrastUse": null,
+    "keywords": [
+      "第九章",
+      "维多利亚",
+      "城防战",
+      "夜袭",
+      "冷硬",
+      "交火"
+    ]
+  },
+  "ghosthunter02": {
+    "titleZh": null,
+    "activity": "第九章·风暴瞭望",
+    "region": "维多利亚",
+    "moods": [
+      "高压",
+      "诡烈",
+      "突袭"
+    ],
+    "scenes": [
+      "贵族宴厅异变",
+      "强敌突袭",
+      "危局激战"
+    ],
+    "intensity": "intense",
+    "summary": "高压凌厉的维多利亚强敌战曲，适合华丽宴会厅骤然翻脸与高强度刺杀交锋；忌用于平和闲谈。",
+    "contrastUse": null,
+    "keywords": [
+      "第九章",
+      "维多利亚",
+      "宴厅异变",
+      "强敌",
+      "高压"
+    ]
+  },
+  "gorgeousdebut": {
+    "titleZh": null,
+    "activity": "喧闹法则",
+    "region": "龙门",
+    "moods": [
+      "华丽",
+      "张扬",
+      "炫技"
+    ],
+    "scenes": [
+      "主角华丽登场",
+      "酒廊掀桌",
+      "海岸夜战"
+    ],
+    "intensity": "intense",
+    "summary": "华丽张扬带都市摇滚锋芒的登场战斗曲，适合强势救场、酒廊翻脸与酷炫快节奏交锋；忌用于悲痛哀悼。",
+    "contrastUse": null,
+    "keywords": [
+      "喧闹法则",
+      "龙门",
+      "华丽登场",
+      "炫技",
+      "救场",
+      "张扬"
+    ]
+  },
+  "higherdimensionalspaces": {
+    "titleZh": null,
+    "activity": "崔林特尔梅之金",
+    "region": "莱塔尼亚",
+    "moods": [
+      "超现实",
+      "宏奇",
+      "神秘"
+    ],
+    "scenes": [
+      "高维裂隙",
+      "异空间穿梭",
+      "巫王秘境"
+    ],
+    "intensity": "mid",
+    "summary": "超现实且充满空间扭曲感的异界配乐，适合莱塔尼亚高维裂隙与超常源石技艺秘境；忌用于市井吃喝或普通日常。",
+    "contrastUse": null,
+    "keywords": [
+      "崔林特尔梅之金",
+      "莱塔尼亚",
+      "高维空间",
+      "异界",
+      "超现实"
+    ]
+  },
+  "holiday": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "明媚",
+      "欢畅",
+      "度假"
+    ],
+    "scenes": [
+      "海滨度假",
+      "理想城广场",
+      "假日出游"
+    ],
+    "intensity": "calm",
+    "summary": "明媚轻盈的通用假日休闲曲，高频用于海滨街区、夏日广场游玩与无忧无虑的出游时光；忌用于战乱悲剧。",
+    "contrastUse": null,
+    "keywords": [
+      "假日",
+      "度假",
+      "明媚",
+      "海滨",
+      "出游",
+      "通用"
+    ]
+  },
+  "hope_g2": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "温润",
+      "希望",
+      "疗愈"
+    ],
+    "scenes": [
+      "病房苏醒",
+      "劫后重逢",
+      "重拾信心"
+    ],
+    "intensity": "calm",
+    "summary": "温暖清澈的希望疗愈曲，适合住院部苏醒、风波平息后的抚慰与面向明天的笃定微笑；忌用于阴谋暗杀或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "希望",
+      "疗愈",
+      "温润",
+      "苏醒",
+      "病房",
+      "通用"
+    ]
+  },
+  "humanity_g2": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "深情",
+      "人文",
+      "厚重"
+    ],
+    "scenes": [
+      "雨街思索",
+      "矿镇众生相",
+      "人性光辉"
+    ],
+    "intensity": "calm",
+    "summary": "饱含人文关怀与温和力量的叙事曲，适合雨中街头或工业小镇中描绘普通人的坚守与善意；忌用于滑稽闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "人文",
+      "坚守",
+      "深情",
+      "众生相",
+      "温暖",
+      "通用"
+    ]
+  },
+  "indust": {
+    "titleZh": null,
+    "activity": "骑兵与猎人",
+    "region": "通用",
+    "moods": [
+      "硬朗",
+      "工业感",
+      "作战"
+    ],
+    "scenes": [
+      "野外遭遇战",
+      "村道伏击",
+      "常规战斗"
+    ],
+    "intensity": "intense",
+    "summary": "硬朗利落的经典工业节奏战斗曲，适合林间洞口遭遇、乡村道路拦截与标准战术交火；忌用于静谧谈心或悲歌。",
+    "contrastUse": null,
+    "keywords": [
+      "骑兵与猎人",
+      "工业节奏",
+      "常规战斗",
+      "遭遇战",
+      "硬朗"
+    ]
+  },
+  "industv2": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "冷峻",
+      "高能",
+      "工业压迫"
+    ],
+    "scenes": [
+      "灯塔突围",
+      "工厂强袭",
+      "重火力交战"
+    ],
+    "intensity": "intense",
+    "summary": "强化鼓点与工业重压感的进阶战斗曲，适合巨型灯塔、工业要塞的高烈度交锋；忌用于轻松日常或疗伤休整。",
+    "contrastUse": null,
+    "keywords": [
+      "工业战斗",
+      "进阶",
+      "强袭",
+      "高能",
+      "冷峻",
+      "通用"
+    ]
+  },
+  "jealous": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "阴鸷",
+      "猜忌",
+      "暗潮"
+    ],
+    "scenes": [
+      "哥特教堂阴谋",
+      "雾夜渔镇试探",
+      "心理暗战"
+    ],
+    "intensity": "mid",
+    "summary": "阴鸷不安的通用心理暗战曲，高频用于教堂密谋、雾夜渔镇猜忌与心怀鬼胎的博弈；忌用于阳光聚会或治愈日常。",
+    "contrastUse": null,
+    "keywords": [
+      "猜忌",
+      "阴鸷",
+      "暗战",
+      "伊比利亚",
+      "莱塔尼亚",
+      "悬疑"
+    ]
+  },
+  "kaltsitteam": {
+    "titleZh": null,
+    "activity": "第十五章·离解复合",
+    "region": "罗德岛",
+    "moods": [
+      "冷静",
+      "决断",
+      "高科作战"
+    ],
+    "scenes": [
+      "舰内攻坚",
+      "意识深渊作战",
+      "精锐突击"
+    ],
+    "intensity": "intense",
+    "summary": "冷静锐利的罗德岛精锐行动曲，适合源石侵蚀甲板防卫与中枢危机应急攻坚；忌用于日常聚餐或轻松搞笑。",
+    "contrastUse": null,
+    "keywords": [
+      "第十五章",
+      "罗德岛",
+      "凯尔希",
+      "精锐攻坚",
+      "冷静"
+    ]
+  },
+  "katzdale": {
+    "titleZh": null,
+    "activity": "生于黑夜",
+    "region": "卡兹戴尔",
+    "moods": [
+      "苍烈",
+      "铁血",
+      "佣兵宿命"
+    ],
+    "scenes": [
+      "熔炉战场",
+      "萨卡兹激战",
+      "宫殿攻坚"
+    ],
+    "intensity": "intense",
+    "summary": "粗粝苍烈的萨卡兹战场主题曲，适合魂灵熔炉、卡兹戴尔佣兵搏杀与宿命乱战；忌用于田园休闲或轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "生于黑夜",
+      "卡兹戴尔",
+      "萨卡兹",
+      "铁血",
+      "熔炉",
+      "激战"
+    ]
+  },
+  "kazimierz2_1": {
+    "titleZh": "骑士之日",
+    "activity": "长夜临光",
+    "region": "卡西米尔",
+    "moods": [
+      "辉煌",
+      "热血",
+      "荣光"
+    ],
+    "scenes": [
+      "城墙冲锋",
+      "冰湖会战",
+      "骑士荣耀"
+    ],
+    "intensity": "intense",
+    "summary": "宏阔热血的卡西米尔骑士主题战曲，适合城防巨墙决战、荣耀冲锋与高燃守卫战；忌用于阴暗偷袭或日常闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "骑士之日",
+      "长夜临光",
+      "卡西米尔",
+      "荣耀",
+      "热血",
+      "冲锋"
+    ]
+  },
+  "kingmouse": {
+    "titleZh": null,
+    "activity": "喧闹法则",
+    "region": "龙门",
+    "moods": [
+      "凌厉",
+      "霸气",
+      "暗夜大佬"
+    ],
+    "scenes": [
+      "霓虹雨街死斗",
+      "地下霸主出手",
+      "后巷压制"
+    ],
+    "intensity": "intense",
+    "summary": "极具压迫感与江湖霸气的龙门强敌战曲，适合鼠王级地下大佬在霓虹雨夜正面出手；忌用于温和闲话。",
+    "contrastUse": null,
+    "keywords": [
+      "喧闹法则",
+      "龙门",
+      "鼠王",
+      "霸气",
+      "夜战",
+      "强敌"
+    ]
+  },
+  "kjerag": {
+    "titleZh": null,
+    "activity": "风雪过境",
+    "region": "谢拉格",
+    "moods": [
+      "圣洁",
+      "辽阔",
+      "雪域庄严"
+    ],
+    "scenes": [
+      "喀兰圣山镜湖",
+      "雪道朝圣",
+      "三族风云"
+    ],
+    "intensity": "calm",
+    "summary": "空灵辽阔的谢拉格雪山地域主题曲，适合喀兰圣山镜面湖、雪道行旅与高原人文画卷；忌用于炎热沙漠或夜店派对。",
+    "contrastUse": null,
+    "keywords": [
+      "风雪过境",
+      "谢拉格",
+      "喀兰圣山",
+      "雪域",
+      "辽阔",
+      "圣洁"
+    ]
+  },
+  "kjerag02": {
+    "titleZh": null,
+    "activity": "雪山降临1101",
+    "region": "谢拉格",
+    "moods": [
+      "幽寒",
+      "静谧",
+      "潜伏"
+    ],
+    "scenes": [
+      "雪山险坡",
+      "幽暗矿道",
+      "寒地潜行"
+    ],
+    "intensity": "calm",
+    "summary": "幽寒静谧的雪岭探索曲，适合积雪险坡跋涉、矿道暗行与暴雪前的寂静铺垫；忌用于喧闹庆典或激烈肉搏。",
+    "contrastUse": null,
+    "keywords": [
+      "谢拉格",
+      "雪山",
+      "幽寒",
+      "探索",
+      "静谧",
+      "矿道"
+    ]
+  },
+  "kjerag_n": {
+    "titleZh": null,
+    "activity": "风雪过境",
+    "region": "谢拉格",
+    "moods": [
+      "凛冽",
+      "紧绷",
+      "肃杀"
+    ],
+    "scenes": [
+      "雪山交锋",
+      "阵营对峙",
+      "寒地突袭",
+      "政变博弈"
+    ],
+    "intensity": "intense",
+    "summary": "带有雪域冷冽质感的谢拉格战斗与对峙曲，适合雪山险径拦截、三族暗战与一触即发的拔剑博弈；忌用于热带度假或轻松日常。",
+    "contrastUse": null,
+    "keywords": [
+      "谢拉格",
+      "风雪过境",
+      "雪山",
+      "对峙",
+      "寒地交锋",
+      "凛冽"
+    ]
+  },
+  "kjeragchanting": {
+    "titleZh": null,
+    "activity": "雪山降临1101",
+    "region": "谢拉格",
+    "moods": [
+      "神圣",
+      "吟唱",
+      "敬畏"
+    ],
+    "scenes": [
+      "圣山祈祷",
+      "宗教仪式",
+      "雪岭神迹"
+    ],
+    "intensity": "calm",
+    "summary": "带有高原人声吟唱质感的谢拉格神圣曲目，适合圣山祷告、古老仪式与震撼心灵的神迹时刻；忌用于日常搞笑。",
+    "contrastUse": null,
+    "keywords": [
+      "谢拉格",
+      "吟唱",
+      "圣山",
+      "神圣",
+      "仪式",
+      "敬畏"
+    ]
+  },
+  "lab": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "理性",
+      "冷静",
+      "科研氛围"
+    ],
+    "scenes": [
+      "实验室分析",
+      "资料整理",
+      "科研会谈"
+    ],
+    "intensity": "calm",
+    "summary": "清冷理性的通用科研与基地氛围曲，适合化验分析、技术简报与冷静客观的知性交谈；忌用于热烈派对或生死肉搏。",
+    "contrastUse": null,
+    "keywords": [
+      "实验室",
+      "科研",
+      "理性",
+      "冷静",
+      "基地",
+      "通用"
+    ]
+  },
+  "leithanien": {
+    "titleZh": null,
+    "activity": "尘影余音",
+    "region": "莱塔尼亚",
+    "moods": [
+      "古典",
+      "典雅",
+      "微忧"
+    ],
+    "scenes": [
+      "音乐厅舞台",
+      "贵族钢琴沙龙",
+      "莱塔尼亚日常"
+    ],
+    "intensity": "calm",
+    "summary": "古典钢琴与弦乐优雅交织的莱塔尼亚主题曲，适合音乐厅排演、贵族沙龙品茗与高塔旧事；忌用于荒漠匪徒战。",
+    "contrastUse": null,
+    "keywords": [
+      "尘影余音",
+      "莱塔尼亚",
+      "古典",
+      "钢琴",
+      "音乐厅",
+      "沙龙"
+    ]
+  },
+  "loading": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "沉稳",
+      "推进",
+      "过渡"
+    ],
+    "scenes": [
+      "行动启程",
+      "街区巡查",
+      "章节衔接"
+    ],
+    "intensity": "calm",
+    "summary": "沉稳中性的通用过场与行动启程曲，适合晨曦街头出发、荒坡行军与任务阶段衔接；忌用于高潮决战或大喜大悲。",
+    "contrastUse": null,
+    "keywords": [
+      "过场",
+      "启程",
+      "沉稳",
+      "衔接",
+      "巡查",
+      "高频通用"
+    ]
+  },
+  "loneliness": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "悲凉",
+      "孤独",
+      "哀婉"
+    ],
+    "scenes": [
+      "离别独白",
+      "往事追忆",
+      "痛失亲友",
+      "内心自白"
+    ],
+    "intensity": "calm",
+    "summary": "低缓哀婉的通用孤独悲伤曲，高频用于黑屏独白、伤感离别与沉痛往事回忆；忌用于轻松喜剧、胜利欢庆或快节奏激战。",
+    "contrastUse": null,
+    "keywords": [
+      "孤独",
+      "悲凉",
+      "哀伤",
+      "离别",
+      "回忆",
+      "独白"
+    ]
+  },
+  "longmenbat": {
+    "titleZh": null,
+    "activity": null,
+    "region": "龙门",
+    "moods": [
+      "迅猛",
+      "东方韵律",
+      "交手"
+    ],
+    "scenes": [
+      "古风长廊交手",
+      "龙门巷战",
+      "近卫局出击"
+    ],
+    "intensity": "intense",
+    "summary": "带东方打击乐与迅猛节奏的龙门战斗曲，适合红灯笼长廊、城市巷战与近卫局雷霆出击；忌用于静态疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "龙门",
+      "炎国",
+      "巷战",
+      "迅猛",
+      "近卫局",
+      "战斗"
+    ]
+  },
+  "longmenbatimp": {
+    "titleZh": null,
+    "activity": "洪炉示岁",
+    "region": "龙门",
+    "moods": [
+      "紧张",
+      "高能",
+      "紧急处置"
+    ],
+    "scenes": [
+      "危机应急",
+      "机房保卫",
+      "高烈度都市战"
+    ],
+    "intensity": "intense",
+    "summary": "升级版高烈度龙门都市战斗曲，适合警报拉响后的紧急驰援、核心设施攻防与强敌交锋；忌用于温和闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "龙门",
+      "洪炉示岁",
+      "高烈度",
+      "应急",
+      "都市战"
+    ]
+  },
+  "longmenoffice": {
+    "titleZh": null,
+    "activity": "第五章·靶向药物",
+    "region": "龙门",
+    "moods": [
+      "威严",
+      "精干",
+      "公务议事"
+    ],
+    "scenes": [
+      "长官办公室",
+      "三族议事",
+      "高层决策"
+    ],
+    "intensity": "calm",
+    "summary": "威严沉稳的公务议事曲，高频用于龙门长官雕龙办公室与高层战略谈判；忌用于轻松玩闹或狂野派对。",
+    "contrastUse": null,
+    "keywords": [
+      "龙门",
+      "办公室",
+      "威严",
+      "议事",
+      "高层决策",
+      "第五章"
+    ]
+  },
+  "lostmemory": {
+    "titleZh": null,
+    "activity": null,
+    "region": "乌萨斯",
+    "moods": [
+      "失落",
+      "冰冷",
+      "残忆"
+    ],
+    "scenes": [
+      "雪巷追忆",
+      "遗忘往事",
+      "孤寂交锋"
+    ],
+    "intensity": "mid",
+    "summary": "冷冽而略带失落回响的残忆曲，适合积雪红砖后巷中触碰遗忘创伤与沉重对峙；忌用于欢快聚会。",
+    "contrastUse": null,
+    "keywords": [
+      "失忆",
+      "残忆",
+      "乌萨斯",
+      "雪巷",
+      "冰冷",
+      "追忆"
+    ]
+  },
+  "m_act1mainss_bat1": {
+    "titleZh": null,
+    "activity": "第十四章·慈悲灯塔",
+    "region": "维多利亚",
+    "moods": [
+      "沉重",
+      "危机",
+      "决战前锋"
+    ],
+    "scenes": [
+      "源石侵蚀甲板战",
+      "极北冻土冲突",
+      "主线硬仗"
+    ],
+    "intensity": "intense",
+    "summary": "沉重凌厉的后篇主线战斗曲，适合源石侵蚀甲板防卫与异象频发区的高压硬仗；忌用于日常休憩。",
+    "contrastUse": null,
+    "keywords": [
+      "第十四章",
+      "第十五章",
+      "主线战斗",
+      "源石危机",
+      "高压"
+    ]
+  },
+  "m_act29side_bat2": {
+    "titleZh": null,
+    "activity": "崔林特尔梅之金",
+    "region": "莱塔尼亚",
+    "moods": [
+      "华丽",
+      "激昂",
+      "交响激战"
+    ],
+    "scenes": [
+      "双塔广场决战",
+      "大学庭院交锋",
+      "法术对决"
+    ],
+    "intensity": "intense",
+    "summary": "华丽弦乐与管乐碰撞的莱塔尼亚法术战曲，适合双塔广场、古典庭院中的盛大法术交锋；忌用于低沉潜行。",
+    "contrastUse": null,
+    "keywords": [
+      "崔林特尔梅之金",
+      "莱塔尼亚",
+      "交响战",
+      "双塔",
+      "法术对决"
+    ]
+  },
+  "m_act29side_sys": {
+    "titleZh": null,
+    "activity": "崔林特尔梅之金",
+    "region": "莱塔尼亚",
+    "moods": [
+      "金碧辉煌",
+      "神秘",
+      "古典宏大"
+    ],
+    "scenes": [
+      "哥特高塔露台",
+      "千烛秘仪室",
+      "金律乐章"
+    ],
+    "intensity": "calm",
+    "summary": "华美而隐含神秘法术气息的莱塔尼亚主界面曲，适合高塔黄昏露台与古籍秘仪室；忌用于荒原匪徒戏码。",
+    "contrastUse": null,
+    "keywords": [
+      "崔林特尔梅之金",
+      "莱塔尼亚",
+      "高塔",
+      "秘仪室",
+      "古典",
+      "宏大"
+    ]
+  },
+  "m_act31side_bat1": {
+    "titleZh": null,
+    "activity": "怀黍离",
+    "region": "炎国",
+    "moods": [
+      "清朗",
+      "灵动",
+      "田园武韵"
+    ],
+    "scenes": [
+      "青瓦集镇切磋",
+      "仙境镜湖交手",
+      "炎国轻快战斗"
+    ],
+    "intensity": "mid",
+    "summary": "节奏轻快灵动的炎国田园战斗曲，适合丹霞集镇与水墨镜湖间的切磋较量与轻度冲突；忌用于惨烈灾变。",
+    "contrastUse": null,
+    "keywords": [
+      "怀黍离",
+      "炎国",
+      "国风",
+      "田园战斗",
+      "灵动",
+      "切磋"
+    ]
+  },
+  "m_act31side_bat2": {
+    "titleZh": null,
+    "activity": "怀黍离",
+    "region": "炎国",
+    "moods": [
+      "紧迫",
+      "凌厉",
+      "国风激战"
+    ],
+    "scenes": [
+      "云海断壁激战",
+      "百灶夜街拦截",
+      "岁兽危机"
+    ],
+    "intensity": "intense",
+    "summary": "鼓点急促的炎国紧张战斗曲，适合山巅云海险境与百灶夜街的突发强敌拦截；忌用于悠闲品茶或日常闲谈。",
+    "contrastUse": null,
+    "keywords": [
+      "怀黍离",
+      "辞岁行",
+      "炎国",
+      "紧张战斗",
+      "百灶",
+      "国风"
+    ]
+  },
+  "m_act42side_bat2": {
+    "titleZh": null,
+    "activity": "众生行记",
+    "region": "拉特兰",
+    "moods": [
+      "决绝",
+      "破梦",
+      "圣光激战"
+    ],
+    "scenes": [
+      "圣城危局",
+      "破除幻梦",
+      "理念之战"
+    ],
+    "intensity": "intense",
+    "summary": "充满破梦决意与圣堂张力的拉特兰战斗曲，适合信仰动摇与圣城危机爆发时的正面对决；忌用于轻松甜品日常。",
+    "contrastUse": null,
+    "keywords": [
+      "众生行记",
+      "拉特兰",
+      "破梦",
+      "战斗",
+      "信仰危机"
+    ]
+  },
+  "m_act42side_sys": {
+    "titleZh": null,
+    "activity": "众生行记",
+    "region": "拉特兰",
+    "moods": [
+      "庄重",
+      "澄澈",
+      "巡礼"
+    ],
+    "scenes": [
+      "圣城巡礼",
+      "众生百态",
+      "拉特兰开篇"
+    ],
+    "intensity": "calm",
+    "summary": "澄澈庄重的拉特兰巡礼主题曲，适合展现圣城光影、行者思辨与大幕开启；忌用于暗巷偷袭或滑稽闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "众生行记",
+      "拉特兰",
+      "巡礼",
+      "澄澈",
+      "庄重"
+    ]
+  },
+  "m_avg1_act54side": {
+    "titleZh": null,
+    "activity": null,
+    "region": "拉特兰",
+    "moods": [
+      "清新",
+      "明快",
+      "校园日常"
+    ],
+    "scenes": [
+      "圣殿学院门",
+      "晴日校园",
+      "青春对话"
+    ],
+    "intensity": "calm",
+    "summary": "清新明快的学院日常风格曲，适合白花繁树的纯白学院门前与轻松青春交流；忌用于暗黑审讯或血腥战场。",
+    "contrastUse": null,
+    "keywords": [
+      "学院",
+      "拉特兰",
+      "清新",
+      "日常",
+      "青春",
+      "明快"
+    ]
+  },
+  "m_avg2_act54side": {
+    "titleZh": null,
+    "activity": null,
+    "region": "拉特兰",
+    "moods": [
+      "温馨",
+      "慵懒",
+      "宿舍闲适"
+    ],
+    "scenes": [
+      "复古宿舍公区",
+      "课后茶话",
+      "伙伴谈心"
+    ],
+    "intensity": "calm",
+    "summary": "暖灯复古质感的宿舍公共区闲适曲，适合皮沙发闲谈、课后休憩与挚友畅聊；忌用于危机突袭或悲痛哭诉。",
+    "contrastUse": null,
+    "keywords": [
+      "宿舍",
+      "拉特兰",
+      "复古",
+      "温馨",
+      "闲适",
+      "茶话"
+    ]
+  },
+  "m_avg3_act54side": {
+    "titleZh": null,
+    "activity": null,
+    "region": "拉特兰",
+    "moods": [
+      "轻盈",
+      "明亮",
+      "校园步调"
+    ],
+    "scenes": [
+      "教学走廊",
+      "学院日常",
+      "轻松探索"
+    ],
+    "intensity": "calm",
+    "summary": "明亮轻盈的纯白教学廊日常曲，适合日光拱窗走廊漫步与轻快校园日常过渡；忌用于阴郁密谋或激烈战斗。",
+    "contrastUse": null,
+    "keywords": [
+      "学院",
+      "走廊",
+      "拉特兰",
+      "轻盈",
+      "明亮",
+      "日常"
+    ]
+  },
+  "m_avg_act15mini_1": {
+    "titleZh": null,
+    "activity": "眠于树影之中",
+    "region": "萨米",
+    "moods": [
+      "幽玄",
+      "苍古",
+      "雪林神秘"
+    ],
+    "scenes": [
+      "原住民部落",
+      "幽暗黑森林",
+      "萨米占卜"
+    ],
+    "intensity": "calm",
+    "summary": "苍古幽玄的萨米冰雪森林地域曲，适合雪林木栈道部落、萨满占卜与黑森林神秘气息；忌用于现代都市派对。",
+    "contrastUse": null,
+    "keywords": [
+      "眠于树影之中",
+      "萨米",
+      "雪林",
+      "黑森林",
+      "部落",
+      "幽玄"
+    ]
+  },
+  "m_avg_banshee": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "诡秘",
+      "哀怨",
+      "咒咏"
+    ],
+    "scenes": [
+      "女妖咒语",
+      "异象实验舱",
+      "诡异低语"
+    ],
+    "intensity": "calm",
+    "summary": "空灵诡秘带女妖咒咏色彩的异象曲，适合枯根盘踞的科幻实验舱或古老咒术仪式；忌用于明快日常或喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "女妖",
+      "咒咏",
+      "诡秘",
+      "实验舱",
+      "异象",
+      "通用"
+    ]
+  },
+  "m_avg_barcarolle": {
+    "titleZh": null,
+    "activity": null,
+    "region": "伊比利亚",
+    "moods": [
+      "摇曳",
+      "幽远",
+      "海风船歌"
+    ],
+    "scenes": [
+      "海面航行",
+      "深海巨构",
+      "静谧夜航"
+    ],
+    "intensity": "calm",
+    "summary": "如船歌般轻柔摇曳又略带深海幽意的曲目，适合阴云海面航行与水下殿堂沉思；忌用于激烈交火或滑稽闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "船歌",
+      "伊比利亚",
+      "海面",
+      "夜航",
+      "深海",
+      "幽远"
+    ]
+  },
+  "m_avg_chasing": {
+    "titleZh": null,
+    "activity": "出苍白海",
+    "region": "伊比利亚",
+    "moods": [
+      "紧张",
+      "疾速",
+      "海上追逃"
+    ],
+    "scenes": [
+      "旧船底舱追逐",
+      "盐峡突围",
+      "甲板急奔"
+    ],
+    "intensity": "intense",
+    "summary": "节奏急促的海上追逃剧情变奏曲，适合帆船底舱逃亡、盐峡沉船突围与争分夺秒脱险；忌用于静态疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "出苍白海",
+      "伊比利亚",
+      "追逐",
+      "船舱",
+      "突围",
+      "紧迫"
+    ]
+  },
+  "m_avg_cityvibefull": {
+    "titleZh": null,
+    "activity": "直到大地变成一颗酸橙",
+    "region": "通用",
+    "moods": [
+      "摩登",
+      "活力",
+      "都市律动"
+    ],
+    "scenes": [
+      "公路旅途",
+      "时尚街景",
+      "活力演出"
+    ],
+    "intensity": "mid",
+    "summary": "充满现代都市节奏与年轻活力的轻快律动曲，适合荒野公路飞驰、时尚商业街与潮流演出；忌用于沉痛悼念。",
+    "contrastUse": null,
+    "keywords": [
+      "都市律动",
+      "摩登",
+      "活力",
+      "公路",
+      "轻快",
+      "通用"
+    ]
+  },
+  "m_avg_creepy": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "毛骨悚然",
+      "诡异",
+      "不安"
+    ],
+    "scenes": [
+      "异常怪谈",
+      "诡谲会面",
+      "潜藏危机"
+    ],
+    "intensity": "mid",
+    "summary": "令人脊背发凉的通用怪异悬疑曲，适合不合常理的诡异怪谈、微笑下的冷意与异变前夕；忌用于阳光日常。",
+    "contrastUse": "在体面餐厅或华丽厅堂内配合细思极恐的异常细节",
+    "keywords": [
+      "诡异",
+      "怪谈",
+      "毛骨悚然",
+      "不安",
+      "悬疑",
+      "通用"
+    ]
+  },
+  "m_avg_dailylifeofbaizao": {
+    "titleZh": null,
+    "activity": "相见欢",
+    "region": "炎国",
+    "moods": [
+      "热闹",
+      "烟火气",
+      "古今交融"
+    ],
+    "scenes": [
+      "百灶闹市",
+      "中式宴会",
+      "炎国都市日常"
+    ],
+    "intensity": "calm",
+    "summary": "充满炎国百灶现代古风烟火气的都市日常曲，适合红灯闹市逛街、雕花宴厅聚餐与市井寒暄；忌用于血战。",
+    "contrastUse": null,
+    "keywords": [
+      "相见欢",
+      "辞岁行",
+      "炎国",
+      "百灶",
+      "闹市",
+      "烟火气"
+    ]
+  },
+  "m_avg_dailylifeofsargon": {
+    "titleZh": null,
+    "activity": "太阳甩在身后",
+    "region": "萨尔贡",
+    "moods": [
+      "明媚",
+      "异域",
+      "惬意"
+    ],
+    "scenes": [
+      "棕榈花园",
+      "萨尔贡会客厅",
+      "暖阳街市"
+    ],
+    "intensity": "calm",
+    "summary": "暖阳与异域弹拨乐交织的萨尔贡日常曲，适合棕榈喷泉花园、市井闲步与热情待客；忌用于寒地绝境或肃杀审讯。",
+    "contrastUse": null,
+    "keywords": [
+      "太阳甩在身后",
+      "萨尔贡",
+      "异域",
+      "棕榈花园",
+      "日常",
+      "明媚"
+    ]
+  },
+  "m_avg_darkduel": {
+    "titleZh": null,
+    "activity": "墟",
+    "region": "东国",
+    "moods": [
+      "冷冽",
+      "宿命",
+      "暗夜决斗"
+    ],
+    "scenes": [
+      "河堤夜景对峙",
+      "东国刀客决斗",
+      "烟火下交锋"
+    ],
+    "intensity": "intense",
+    "summary": "带东国暗夜刀光质感的决斗曲，适合河堤芦苇与璀璨烟火映衬下的冷峻生死对决；忌用于轻松日常。",
+    "contrastUse": "以河堤烟火盛景反衬暗夜拔刀相向的肃杀决斗",
+    "keywords": [
+      "墟",
+      "东国",
+      "暗夜决斗",
+      "对峙",
+      "烟火",
+      "冷冽"
+    ]
+  },
+  "m_avg_death": {
+    "titleZh": null,
+    "activity": "第十五章·离解复合",
+    "region": "罗德岛",
+    "moods": [
+      "绝望",
+      "死寂",
+      "沉痛"
+    ],
+    "scenes": [
+      "噩耗确认",
+      "指挥室死寂",
+      "生命消逝"
+    ],
+    "intensity": "calm",
+    "summary": "近乎窒息般沉痛死寂的悲剧曲，适合暗调指挥室内确认重大牺牲与无法挽回的消逝瞬间；忌用于普通日常。",
+    "contrastUse": null,
+    "keywords": [
+      "第十五章",
+      "罗德岛",
+      "牺牲",
+      "死寂",
+      "沉痛",
+      "悲剧"
+    ]
+  },
+  "m_avg_destiny": {
+    "titleZh": null,
+    "activity": "相见欢",
+    "region": "炎国",
+    "moods": [
+      "沧桑",
+      "宿命",
+      "深远"
+    ],
+    "scenes": [
+      "古道破屋",
+      "云海山巅",
+      "命运感慨"
+    ],
+    "intensity": "calm",
+    "summary": "苍远深沉的炎国宿命抒情曲，适合破败老木屋追昔或黎明云海山巅感慨世道变迁；忌用于欢脱打闹。",
+    "contrastUse": null,
+    "keywords": [
+      "相见欢",
+      "炎国",
+      "宿命",
+      "云海",
+      "沧桑",
+      "深远"
+    ]
+  },
+  "m_avg_dreamrite": {
+    "titleZh": null,
+    "activity": "众生行记",
+    "region": "拉特兰",
+    "moods": [
+      "圣洁",
+      "缥缈",
+      "梦境仪式"
+    ],
+    "scenes": [
+      "圣堂广场仪式",
+      "修道院廊厅",
+      "梦境启示"
+    ],
+    "intensity": "calm",
+    "summary": "缥缈神圣的拉特兰仪式氛围曲，适合纯白圣堂广场典礼、超然梦境启示与信仰沉思；忌用于街头乱斗。",
+    "contrastUse": null,
+    "keywords": [
+      "众生行记",
+      "拉特兰",
+      "圣堂",
+      "仪式",
+      "梦境",
+      "圣洁"
+    ]
+  },
+  "m_avg_elegance": {
+    "titleZh": null,
+    "activity": "揭幕者们",
+    "region": "叙拉古",
+    "moods": [
+      "典雅",
+      "从容",
+      "复古爵士"
+    ],
+    "scenes": [
+      "红砖酒窖",
+      "暖灯夜街",
+      "上流社交"
+    ],
+    "intensity": "calm",
+    "summary": "典雅从容的叙拉古绅士风情曲，适合红砖拱顶酒窖品酒、暖灯石街漫步与优雅博弈；忌用于泥泞战场。",
+    "contrastUse": "在礼貌微笑与复古琴声中暗藏家族交易锋芒",
+    "keywords": [
+      "揭幕者们",
+      "叙拉古",
+      "优雅",
+      "酒窖",
+      "社交",
+      "复古"
+    ]
+  },
+  "m_avg_endingfareware": {
+    "titleZh": null,
+    "activity": "太阳甩在身后",
+    "region": "萨尔贡",
+    "moods": [
+      "怅然",
+      "绚烂",
+      "深情告别"
+    ],
+    "scenes": [
+      "幻境告别",
+      "旅程终点",
+      "余晖落幕"
+    ],
+    "intensity": "calm",
+    "summary": "如万花筒余光般绚烂而深情的告别尾声曲，适合奇幻旅程终章与含笑挥手道别；忌用于紧张突袭或争吵。",
+    "contrastUse": null,
+    "keywords": [
+      "太阳甩在身后",
+      "萨尔贡",
+      "告别",
+      "尾声",
+      "幻境",
+      "深情"
+    ]
+  },
+  "m_avg_epic": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "恢宏",
+      "磅礴",
+      "史诗"
+    ],
+    "scenes": [
+      "宏大遗迹",
+      "废墟决战",
+      "重大转折"
+    ],
+    "intensity": "intense",
+    "summary": "管弦磅礴的剧情版史诗高潮曲，适合崩毁古神殿、残钢废墟中的宏大场面与关键决断；忌用于日常寒暄。",
+    "contrastUse": null,
+    "keywords": [
+      "史诗",
+      "恢宏",
+      "磅礴",
+      "遗迹",
+      "高潮",
+      "通用"
+    ]
+  },
+  "m_avg_goldenrulesymphony": {
+    "titleZh": null,
+    "activity": "崔林特尔梅之金",
+    "region": "莱塔尼亚",
+    "moods": [
+      "辉煌",
+      "庄重",
+      "金律交响"
+    ],
+    "scenes": [
+      "高塔旋转梯",
+      "暮霞双塔广场",
+      "盛大乐章"
+    ],
+    "intensity": "mid",
+    "summary": "华美庄严的莱塔尼亚交响乐章，适合高塔旋转石梯登临与双塔暮霞下的盛大命运揭幕；忌用于市井吐槽。",
+    "contrastUse": null,
+    "keywords": [
+      "崔林特尔梅之金",
+      "莱塔尼亚",
+      "交响",
+      "金律",
+      "双塔",
+      "辉煌"
+    ]
+  },
+  "m_avg_grandpilgrimage": {
+    "titleZh": null,
+    "activity": "众生行记",
+    "region": "拉特兰",
+    "moods": [
+      "崇高",
+      "盛大",
+      "朝圣"
+    ],
+    "scenes": [
+      "大教堂门廊",
+      "盛大朝圣",
+      "信仰集结"
+    ],
+    "intensity": "mid",
+    "summary": "宏伟圣洁的拉特兰大朝圣曲，适合纯白巨柱大教堂晴空门廊与庄严信仰集结场面；忌用于阴暗偷盗或搞笑。",
+    "contrastUse": null,
+    "keywords": [
+      "众生行记",
+      "拉特兰",
+      "朝圣",
+      "大教堂",
+      "崇高",
+      "盛大"
+    ]
+  },
+  "m_avg_mechdeath": {
+    "titleZh": null,
+    "activity": "众生行记",
+    "region": "拉特兰",
+    "moods": [
+      "冰冷",
+      "终结",
+      "机械哀鸣"
+    ],
+    "scenes": [
+      "主机停摆",
+      "机械生命谢幕",
+      "冰冷悲剧"
+    ],
+    "intensity": "calm",
+    "summary": "带电子熄灭感与冰冷宿命意味的终结曲，适合重要机械体或中枢系统走向停摆的沉重瞬间；忌用于温情日常。",
+    "contrastUse": null,
+    "keywords": [
+      "众生行记",
+      "拉特兰",
+      "机械",
+      "终结",
+      "停摆",
+      "冰冷"
+    ]
+  },
+  "m_avg_nasty": {
+    "titleZh": null,
+    "activity": "未许之地",
+    "region": "哥伦比亚",
+    "moods": [
+      "阴湿",
+      "不快",
+      "险恶"
+    ],
+    "scenes": [
+      "地下排水道",
+      "险境潜入",
+      "反派现身"
+    ],
+    "intensity": "mid",
+    "summary": "带阴湿压迫与不祥气息的探索曲，适合线缆交错的地下排水道潜行与险恶处境推进；忌用于欢快聚会。",
+    "contrastUse": null,
+    "keywords": [
+      "未许之地",
+      "哥伦比亚",
+      "排水道",
+      "阴湿",
+      "潜入",
+      "不祥"
+    ]
+  },
+  "m_avg_opening": {
+    "titleZh": null,
+    "activity": "生路",
+    "region": "阿戈尔",
+    "moods": [
+      "宏大",
+      "幽蓝",
+      "深海序幕"
+    ],
+    "scenes": [
+      "深海剧场议事",
+      "潜渊启航",
+      "阿戈尔盛景"
+    ],
+    "intensity": "mid",
+    "summary": "幽蓝宏阔的阿戈尔深海文明序幕曲，适合水下圆形剧场议事与深海潜渊启程；忌用于炎热荒漠或轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "生路",
+      "阿戈尔",
+      "深海",
+      "序幕",
+      "宏大",
+      "水下文明"
+    ]
+  },
+  "m_avg_pirate": {
+    "titleZh": null,
+    "activity": "出苍白海",
+    "region": "伊比利亚",
+    "moods": [
+      "豪爽",
+      "冒险",
+      "海盗风情"
+    ],
+    "scenes": [
+      "帆船甲板扬帆",
+      "海盗聚义",
+      "海上冒险"
+    ],
+    "intensity": "mid",
+    "summary": "豪迈明快的伊比利亚帆船冒险曲，适合旧帆船甲板扬帆、海盗团畅饮与炼金工坊奇趣探索；忌用于肃穆葬礼。",
+    "contrastUse": null,
+    "keywords": [
+      "出苍白海",
+      "伊比利亚",
+      "海盗",
+      "帆船",
+      "冒险",
+      "豪爽"
+    ]
+  },
+  "m_avg_playful": {
+    "titleZh": null,
+    "activity": "揭幕者们",
+    "region": "叙拉古",
+    "moods": [
+      "俏皮",
+      "戏谑",
+      "轻快"
+    ],
+    "scenes": [
+      "恶作剧",
+      "轻松调侃",
+      "趣致小插曲"
+    ],
+    "intensity": "calm",
+    "summary": "轻巧带戏谑笑意的叙拉古小品曲，适合角色顽皮打趣、善意捉弄与短暂轻松插曲；忌用于生死交锋。",
+    "contrastUse": "在荒诞戏谑的伪装下遮掩角色真实心事",
+    "keywords": [
+      "揭幕者们",
+      "叙拉古",
+      "俏皮",
+      "戏谑",
+      "调侃",
+      "轻快"
+    ]
+  },
+  "m_avg_prts": {
+    "titleZh": null,
+    "activity": "第十五章·离解复合",
+    "region": "罗德岛",
+    "moods": [
+      "诡冷",
+      "电子异变",
+      "警兆"
+    ],
+    "scenes": [
+      "中枢室红光异变",
+      "系统失控",
+      "舞台暗影"
+    ],
+    "intensity": "mid",
+    "summary": "带电子杂讯与冰冷警兆感的系统异变曲，适合熄灯暗红的罗德岛中枢室或诡异幕后操控场面；忌用于温馨日常。",
+    "contrastUse": null,
+    "keywords": [
+      "PRTS",
+      "罗德岛",
+      "系统异变",
+      "电子",
+      "警兆",
+      "中枢室"
+    ]
+  },
+  "m_avg_regainhope": {
+    "titleZh": null,
+    "activity": null,
+    "region": "伊比利亚",
+    "moods": [
+      "重燃希望",
+      "破晓",
+      "振作"
+    ],
+    "scenes": [
+      "重见微光",
+      "绝处振作",
+      "深海突围后"
+    ],
+    "intensity": "calm",
+    "summary": "在幽暗深处重新点亮希望火种的治愈推进曲，适合经历重创后重拾信念与互相扶持；忌用于滑稽闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "重燃希望",
+      "伊比利亚",
+      "破晓",
+      "振作",
+      "治愈"
+    ]
+  },
+  "m_avg_rglk1secretevent": {
+    "titleZh": "征兆",
+    "activity": "红丝绒",
+    "region": "维多利亚",
+    "moods": [
+      "神秘",
+      "宿命",
+      "古堡奇遇"
+    ],
+    "scenes": [
+      "后台化妆间奇遇",
+      "荒野神秘营地",
+      "隐秘事件"
+    ],
+    "intensity": "calm",
+    "summary": "神秘魅惑的猩红剧团奇遇曲，适合后台化妆间异闻、不期而遇的命运分岔口与隐秘事件；忌用于明快日常。",
+    "contrastUse": null,
+    "keywords": [
+      "征兆",
+      "猩红孤钻",
+      "红丝绒",
+      "维多利亚",
+      "奇遇",
+      "神秘"
+    ]
+  },
+  "m_avg_riversnow": {
+    "titleZh": null,
+    "activity": "辞岁行",
+    "region": "炎国",
+    "moods": [
+      "清冷",
+      "萧瑟",
+      "江雪孤寒"
+    ],
+    "scenes": [
+      "玉门书房夜读",
+      "古战场残兵谷",
+      "雪夜怀古"
+    ],
+    "intensity": "calm",
+    "summary": "孤寒清绝的炎国江雪抒情曲，适合书房静夜沉思、荒草古战场凭吊与冬日离愁；忌用于热闹集市或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "辞岁行",
+      "炎国",
+      "江雪",
+      "书房",
+      "凭吊",
+      "清冷"
+    ]
+  },
+  "m_avg_ursusdaily": {
+    "titleZh": null,
+    "activity": "第十七章·残垣",
+    "region": "乌萨斯",
+    "moods": [
+      "冷峻",
+      "朴实",
+      "寒城日常"
+    ],
+    "scenes": [
+      "雪日帝国广场",
+      "乌萨斯街头",
+      "冬城行旅"
+    ],
+    "intensity": "calm",
+    "summary": "带有手风琴与寒风质感的乌萨斯地域日常曲，适合雪日葱顶广场、冬城街巷行走与朴实民生；忌用于热带海滩。",
+    "contrastUse": null,
+    "keywords": [
+      "乌萨斯",
+      "雪城",
+      "广场",
+      "日常",
+      "寒风",
+      "第十七章"
+    ]
+  },
+  "m_avg_ursusspecial": {
+    "titleZh": null,
+    "activity": "第十六章·反常光谱",
+    "region": "乌萨斯",
+    "moods": [
+      "壮阔",
+      "孤寂",
+      "极北苍茫"
+    ],
+    "scenes": [
+      "繁星寒原",
+      "极北独白",
+      "宏大命运"
+    ],
+    "intensity": "calm",
+    "summary": "苍茫孤绝的乌萨斯极北星空曲，适合繁星笼罩的无垠冻原与深沉厚重的命运独白；忌用于喧闹打斗。",
+    "contrastUse": null,
+    "keywords": [
+      "第十六章",
+      "乌萨斯",
+      "寒原",
+      "星空",
+      "极北",
+      "苍茫"
+    ]
+  },
+  "m_avg_yumennormal": {
+    "titleZh": null,
+    "activity": "登临意",
+    "region": "炎国",
+    "moods": [
+      "雄浑",
+      "边塞",
+      "豪迈"
+    ],
+    "scenes": [
+      "玉门雄关城门",
+      "边城雾夜主街",
+      "塞外巡防"
+    ],
+    "intensity": "mid",
+    "summary": "雄浑粗犷的炎国边城日常曲，适合玉门钢铁雄关大道、塞外雾夜巡街与边军风貌；忌用于温柔闺阁或现代实验室。",
+    "contrastUse": null,
+    "keywords": [
+      "登临意",
+      "辞岁行",
+      "炎国",
+      "玉门",
+      "边城",
+      "雄浑"
+    ]
+  },
+  "m_bat1_act15main": {
+    "titleZh": null,
+    "activity": "第十六章·反常光谱",
+    "region": "乌萨斯",
+    "moods": [
+      "冷硬",
+      "危机",
+      "废墟作战"
+    ],
+    "scenes": [
+      "荒废建筑遭遇战",
+      "极北防线冲突",
+      "主线战斗"
+    ],
+    "intensity": "intense",
+    "summary": "冷硬急促的主线遭遇战曲，适合荒废建筑与寒地防线上的高危突袭与硬仗；忌用于日常休憩。",
+    "contrastUse": null,
+    "keywords": [
+      "第十六章",
+      "乌萨斯",
+      "遭遇战",
+      "主线战斗",
+      "冷硬"
+    ]
+  },
+  "m_bat1_act54side": {
+    "titleZh": null,
+    "activity": null,
+    "region": "拉特兰",
+    "moods": [
+      "奇异",
+      "动感",
+      "异变夜战"
+    ],
+    "scenes": [
+      "巨月异变广场战",
+      "超常夜战",
+      "时尚快节奏交锋"
+    ],
+    "intensity": "intense",
+    "summary": "节奏利落带超现实异变感的夜战曲，适合异象巨月笼罩广场下的快节奏强敌交锋；忌用于静态疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "拉特兰",
+      "异变夜战",
+      "巨月",
+      "动感",
+      "战斗"
+    ]
+  },
+  "m_bat2_act4mainss": {
+    "titleZh": null,
+    "activity": "第十七章·残垣",
+    "region": "乌萨斯",
+    "moods": [
+      "沉重",
+      "高压",
+      "战舰攻防"
+    ],
+    "scenes": [
+      "陆行战舰指挥室",
+      "重装防卫战",
+      "战略危机"
+    ],
+    "intensity": "intense",
+    "summary": "钢铁重压感强烈的战舰作战曲，适合乌萨斯陆行战舰指挥室告急与重装防线激战；忌用于轻松闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "第十七章",
+      "乌萨斯",
+      "陆行战舰",
+      "高压",
+      "攻防战"
+    ]
+  },
+  "m_bat_abyssalhunters": {
+    "titleZh": null,
+    "activity": "覆潮之下",
+    "region": "阿戈尔",
+    "moods": [
+      "凌厉",
+      "史诗",
+      "深海狩猎"
+    ],
+    "scenes": [
+      "深海猎人出击",
+      "阿戈尔大道激战",
+      "教堂死斗"
+    ],
+    "intensity": "intense",
+    "summary": "冷冽锋锐且极具气势的深海猎人主题战曲，适合猎人小队联手斩杀海嗣与教堂决战；忌用于日常吃喝。",
+    "contrastUse": null,
+    "keywords": [
+      "覆潮之下",
+      "深海猎人",
+      "阿戈尔",
+      "伊比利亚",
+      "狩猎",
+      "激战"
+    ]
+  },
+  "m_bat_act16side_01": {
+    "titleZh": null,
+    "activity": "吾导先路",
+    "region": "拉特兰",
+    "moods": [
+      "明烈",
+      "急促",
+      "圣城交火"
+    ],
+    "scenes": [
+      "光柱石巷交火",
+      "公证所缉捕",
+      "拉特兰枪战"
+    ],
+    "intensity": "intense",
+    "summary": "清亮枪火节奏与圣堂铜管融合的拉特兰战斗曲，适合光柱异变石巷枪战与圣城秩序保卫；忌用于幽暗哭诉。",
+    "contrastUse": null,
+    "keywords": [
+      "吾导先路",
+      "拉特兰",
+      "枪战",
+      "圣城交火",
+      "急促"
+    ]
+  },
+  "m_bat_act17side_01": {
+    "titleZh": "蔓延",
+    "activity": "愚人号",
+    "region": "伊比利亚",
+    "moods": [
+      "压迫",
+      "诡异",
+      "海嗣侵蚀"
+    ],
+    "scenes": [
+      "深海巨构暗厅",
+      "灯塔控制厅守卫",
+      "异潮蔓延"
+    ],
+    "intensity": "intense",
+    "summary": "如海嗣菌毯蔓延般层层逼近的伊比利亚战曲，适合深海巨构暗厅与灯塔核心防御战；忌用于轻松日常。",
+    "contrastUse": null,
+    "keywords": [
+      "蔓延",
+      "愚人号",
+      "伊比利亚",
+      "海嗣",
+      "灯塔",
+      "压迫"
+    ]
+  },
+  "m_bat_act17side_02": {
+    "titleZh": "礁石不朽",
+    "activity": "愚人号",
+    "region": "伊比利亚",
+    "moods": [
+      "悲壮",
+      "坚毅",
+      "破浪死守"
+    ],
+    "scenes": [
+      "珊瑚异变灯塔战",
+      "海滨石城守卫",
+      "不屈死战"
+    ],
+    "intensity": "intense",
+    "summary": "坚毅悲壮如狂涛礁石的伊比利亚高潮战曲，适合海嗣珊瑚侵袭下的灯塔广场死守；忌用于欢脱喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "礁石不朽",
+      "愚人号",
+      "伊比利亚",
+      "死守",
+      "悲壮",
+      "灯塔"
+    ]
+  },
+  "m_bat_act17side_03": {
+    "titleZh": "深渊梦呓",
+    "activity": "愚人号",
+    "region": "伊比利亚",
+    "moods": [
+      "诡魅",
+      "疯狂",
+      "深渊压境"
+    ],
+    "scenes": [
+      "深海灯塔首领战",
+      "不可名状威压",
+      "疯狂低语"
+    ],
+    "intensity": "intense",
+    "summary": "令人迷失神智的深海不可名状首领战曲，适合阿戈尔巨像灯塔广场面对深渊巨物；忌用于日常对话。",
+    "contrastUse": null,
+    "keywords": [
+      "深渊梦呓",
+      "愚人号",
+      "伊比利亚",
+      "深渊",
+      "首领战",
+      "诡魅"
+    ]
+  },
+  "m_bat_act23side_01": {
+    "titleZh": null,
+    "activity": "登临意",
+    "region": "炎国",
+    "moods": [
+      "豪烈",
+      "刚猛",
+      "边军交锋"
+    ],
+    "scenes": [
+      "皇城广场演武",
+      "玉门瞭望台御敌",
+      "武人激战"
+    ],
+    "intensity": "intense",
+    "summary": "鼓点刚猛的炎国军阵战斗曲，适合百灶皇城广场、玉门城防瞭望台上的硬派武人交锋；忌用于静谧谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "登临意",
+      "炎国",
+      "玉门",
+      "百灶",
+      "武人交锋",
+      "刚猛"
+    ]
+  },
+  "m_bat_act23side_02": {
+    "titleZh": null,
+    "activity": "登临意",
+    "region": "炎国",
+    "moods": [
+      "迅疾",
+      "飘逸",
+      "玄奇交手"
+    ],
+    "scenes": [
+      "镜湖仙境对决",
+      "天机阁镜桥战",
+      "高手过招"
+    ],
+    "intensity": "intense",
+    "summary": "飘逸迅疾兼带玄奇气象的炎国高手战曲，适合云瀑镜湖与天机阁长桥上的巅峰切磋；忌用于市井吃喝。",
+    "contrastUse": null,
+    "keywords": [
+      "登临意",
+      "炎国",
+      "镜湖",
+      "天机阁",
+      "高手过招",
+      "飘逸"
+    ]
+  },
+  "m_bat_act26side": {
+    "titleZh": null,
+    "activity": "空想花庭",
+    "region": "拉特兰",
+    "moods": [
+      "紧绷",
+      "悲凉",
+      "修道院激战"
+    ],
+    "scenes": [
+      "圣堂防卫",
+      "信仰冲突",
+      "花庭动乱"
+    ],
+    "intensity": "intense",
+    "summary": "夹杂悲悯与急迫火力的拉特兰修道院战曲，适合花庭动乱升级与被迫拔枪相向的悲剧冲突；忌用于假日派对。",
+    "contrastUse": null,
+    "keywords": [
+      "空想花庭",
+      "拉特兰",
+      "修道院",
+      "冲突",
+      "战斗",
+      "紧绷"
+    ]
+  },
+  "m_bat_act37d0d0_01": {
+    "titleZh": null,
+    "activity": "第十四章·慈悲灯塔",
+    "region": "维多利亚",
+    "moods": [
+      "高压",
+      "沉雄",
+      "穹顶大战"
+    ],
+    "scenes": [
+      "飞空艇穹顶殿堂",
+      "侵蚀甲板激战",
+      "终局战役"
+    ],
+    "intensity": "intense",
+    "summary": "沉雄高压的维多利亚终章战役曲，适合飞空艇巫术穹顶与源石侵蚀甲板的大规模决战；忌用于日常休憩。",
+    "contrastUse": null,
+    "keywords": [
+      "第十四章",
+      "维多利亚",
+      "飞空艇",
+      "决战",
+      "高压",
+      "战役"
+    ]
+  },
+  "m_bat_act37d0d0_02": {
+    "titleZh": "血中之泪",
+    "activity": "第十四章·慈悲灯塔",
+    "region": "维多利亚",
+    "moods": [
+      "惨烈",
+      "悲愤",
+      "血色死战"
+    ],
+    "scenes": [
+      "暗钢飞艇船坞",
+      "血雾污染矿村",
+      "浴血拼杀"
+    ],
+    "intensity": "intense",
+    "summary": "惨烈悲愤的血色主题战曲，适合飞艇船坞绝命拼杀与血红诡雾笼罩下的沉重激战；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "血中之泪",
+      "第十四章",
+      "维多利亚",
+      "惨烈",
+      "悲愤",
+      "死战"
+    ]
+  },
+  "m_bat_act38side": {
+    "titleZh": null,
+    "activity": "揭幕者们",
+    "region": "叙拉古",
+    "moods": [
+      "狂欢",
+      "锋锐",
+      "夜航冲突"
+    ],
+    "scenes": [
+      "灯火甲板交锋",
+      "狂欢节乱斗",
+      "叙拉古武装冲突"
+    ],
+    "intensity": "intense",
+    "summary": "华丽与危险交织的叙拉古夜航战斗曲，适合彩带灯火陆行舰甲板上的狂欢节突发交锋；忌用于静态追思。",
+    "contrastUse": "以狂欢节灯火节奏反衬甲板上的真刀实枪",
+    "keywords": [
+      "揭幕者们",
+      "叙拉古",
+      "夜航甲板",
+      "狂欢节",
+      "战斗"
+    ]
+  },
+  "m_bat_act43d0_1": {
+    "titleZh": null,
+    "activity": "第十六章·反常光谱",
+    "region": "乌萨斯",
+    "moods": [
+      "沉重",
+      "危机",
+      "战场推进"
+    ],
+    "scenes": [
+      "寒地遭遇战",
+      "主线强攻",
+      "前线交火"
+    ],
+    "intensity": "intense",
+    "summary": "沉重凌厉的主线前线作战曲，适合极北寒地推进与突如其来的高危敌群交火；忌用于温馨闲谈。",
+    "contrastUse": null,
+    "keywords": [
+      "第十六章",
+      "乌萨斯",
+      "前线作战",
+      "沉重",
+      "主线"
+    ]
+  },
+  "m_bat_act51side": {
+    "titleZh": null,
+    "activity": null,
+    "region": "乌萨斯",
+    "moods": [
+      "冷冽",
+      "紧绷",
+      "雪巷搏杀"
+    ],
+    "scenes": [
+      "积雪工业后巷",
+      "封锁夹道突围",
+      "寒城激战"
+    ],
+    "intensity": "intense",
+    "summary": "节奏紧凑冷冽的乌萨斯工业街巷战曲，适合积雪红砖后巷与铁网高墙夹道中的突围搏杀；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "乌萨斯",
+      "雪巷",
+      "工业城",
+      "突围",
+      "激战",
+      "冷冽"
+    ]
+  },
+  "m_bat_act52side": {
+    "titleZh": null,
+    "activity": null,
+    "region": "伊比利亚",
+    "moods": [
+      "深邃",
+      "急促",
+      "深海作战"
+    ],
+    "scenes": [
+      "深海巨构暗厅战",
+      "水下危局",
+      "强敌突袭"
+    ],
+    "intensity": "intense",
+    "summary": "深海回响感强烈的急促作战曲，适合幽蓝水柱巨构暗厅中的异兽袭击与危机攻坚；忌用于日常聚餐。",
+    "contrastUse": null,
+    "keywords": [
+      "伊比利亚",
+      "深海巨构",
+      "水下战斗",
+      "急促",
+      "危机"
+    ]
+  },
+  "m_bat_bitw1": {
+    "titleZh": null,
+    "activity": "将进酒",
+    "region": "炎国",
+    "moods": [
+      "诡急",
+      "国风",
+      "异象交锋"
+    ],
+    "scenes": [
+      "血天农田异变",
+      "山城妖祟战",
+      "将进酒常规战"
+    ],
+    "intensity": "intense",
+    "summary": "东方弦乐与急促鼓点交织的炎国异象战斗曲，适合血天农田与尚蜀夜色的奇诡交锋；忌用于现代科研基地。",
+    "contrastUse": null,
+    "keywords": [
+      "将进酒",
+      "怀黍离",
+      "炎国",
+      "国风战斗",
+      "异象",
+      "急促"
+    ]
+  },
+  "m_bat_bitw2": {
+    "titleZh": null,
+    "activity": "将进酒",
+    "region": "炎国",
+    "moods": [
+      "洒脱",
+      "凌厉",
+      "侠客交手"
+    ],
+    "scenes": [
+      "青瓦集镇比武",
+      "山巅云海交手",
+      "江湖过招"
+    ],
+    "intensity": "intense",
+    "summary": "凌厉洒脱的炎国侠客战斗曲，适合青瓦石板集镇与断壁云海山巅的快意切磋与迎敌；忌用于悲痛葬礼。",
+    "contrastUse": null,
+    "keywords": [
+      "将进酒",
+      "炎国",
+      "侠客",
+      "国风",
+      "过招",
+      "凌厉"
+    ]
+  },
+  "m_bat_deadspirit": {
+    "titleZh": null,
+    "activity": "第十四章·慈悲灯塔",
+    "region": "维多利亚",
+    "moods": [
+      "阴森",
+      "悲怆",
+      "亡灵压迫"
+    ],
+    "scenes": [
+      "源石侵蚀战场",
+      "亡魂潮涌",
+      "诡异强敌战"
+    ],
+    "intensity": "intense",
+    "summary": "阴郁悲怆带亡魂压迫感的终章战斗曲，适合源石侵蚀甲板与魂灵异潮席卷时的艰苦死战；忌用于阳光日常。",
+    "contrastUse": null,
+    "keywords": [
+      "第十四章",
+      "维多利亚",
+      "亡灵",
+      "源石侵蚀",
+      "悲怆",
+      "高压"
+    ]
+  },
+  "m_bat_epic": {
+    "titleZh": "悬锋待落",
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "宏大",
+      "燃烈",
+      "强敌决战"
+    ],
+    "scenes": [
+      "岁陵核心大战",
+      "双塔广场决战",
+      "史诗对决"
+    ],
+    "intensity": "intense",
+    "summary": "气势恢宏的史诗战斗曲本体，适合跨国级重大危机、巨型奇观殿堂与巅峰强敌正面对决；忌用于轻松日常。",
+    "contrastUse": null,
+    "keywords": [
+      "悬锋待落",
+      "史诗战斗",
+      "决战",
+      "恢宏",
+      "巅峰对决",
+      "通用"
+    ]
+  },
+  "m_bat_essenceofevolution": {
+    "titleZh": null,
+    "activity": "源石尘行动",
+    "region": "通用",
+    "moods": [
+      "畸变",
+      "窒息",
+      "怪物首领战"
+    ],
+    "scenes": [
+      "战舰突发异变",
+      "生物怪物首领战",
+      "绝境求生"
+    ],
+    "intensity": "intense",
+    "summary": "极具生物畸变恐惧与窒息节奏的首领战曲，适合面对不可控畸变巨兽与封闭舱室死斗；忌用于温情闲话。",
+    "contrastUse": null,
+    "keywords": [
+      "源石尘行动",
+      "畸变首领",
+      "怪物战",
+      "窒息",
+      "高强度",
+      "通用"
+    ]
+  },
+  "m_bat_game02": {
+    "titleZh": null,
+    "activity": "长夜临光",
+    "region": "通用",
+    "moods": [
+      "激昂",
+      "爽快",
+      "竞技拼搏"
+    ],
+    "scenes": [
+      "骑士竞技场",
+      "荒坡遭遇战",
+      "热血对战"
+    ],
+    "intensity": "intense",
+    "summary": "节奏爽朗激昂的通用竞技与对战曲，高频用于卡西米尔晴空竞技场对决与明快热血交锋；忌用于惨烈葬礼。",
+    "contrastUse": null,
+    "keywords": [
+      "长夜临光",
+      "卡西米尔",
+      "竞技场",
+      "激昂",
+      "对战",
+      "通用"
+    ]
+  },
+  "m_bat_imprisonment": {
+    "titleZh": null,
+    "activity": "孤岛风云",
+    "region": "哥伦比亚",
+    "moods": [
+      "粗粝",
+      "硬派",
+      "近身搏斗"
+    ],
+    "scenes": [
+      "监狱暴动",
+      "废墟硬仗",
+      "工坊交手"
+    ],
+    "intensity": "intense",
+    "summary": "粗粝硬派的近身格斗风格战曲，适合监狱暴动冲突、源石废墟硬仗与不服就干的贴身肉搏；忌用于浪漫谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "孤岛风云",
+      "哥伦比亚",
+      "监狱",
+      "硬派",
+      "搏斗",
+      "激战"
+    ]
+  },
+  "m_bat_jakiller": {
+    "titleZh": null,
+    "activity": "孤岛风云",
+    "region": "哥伦比亚",
+    "moods": [
+      "冷酷",
+      "致命",
+      "刺客交锋"
+    ],
+    "scenes": [
+      "摩登夜街暗杀",
+      "深夜老街死斗",
+      "职业杀手对决"
+    ],
+    "intensity": "intense",
+    "summary": "锋利冷血的暗夜刺客战斗曲，适合摩登主街夜幕与雨湿寂静老街中的职业杀手交锋；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "孤岛风云",
+      "哥伦比亚",
+      "刺客",
+      "夜街死斗",
+      "冷酷",
+      "杀手"
+    ]
+  },
+  "m_bat_kjerag_h": {
+    "titleZh": null,
+    "activity": "风雪过境",
+    "region": "谢拉格",
+    "moods": [
+      "急促",
+      "激昂",
+      "雪原强攻"
+    ],
+    "scenes": [
+      "高强度交锋",
+      "工坊混战",
+      "雪山突击"
+    ],
+    "intensity": "intense",
+    "summary": "比常规雪山曲更迅猛的高强度交锋曲，适合突发群战、急促反击与高烈度对抗场面；忌用于舒缓疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "风雪过境",
+      "谢拉格",
+      "高强交锋",
+      "突击",
+      "激昂"
+    ]
+  },
+  "m_bat_martyr": {
+    "titleZh": null,
+    "activity": "吾导先路",
+    "region": "拉特兰",
+    "moods": [
+      "悲悯",
+      "狂热",
+      "殉道决战"
+    ],
+    "scenes": [
+      "圣堂首领战",
+      "信念决斗",
+      "殉道者现身"
+    ],
+    "intensity": "intense",
+    "summary": "圣歌合唱与炽烈交响碰撞的殉道者首领战曲，适合纯白圣堂中因信仰分歧爆发的宿命对决；忌用于轻松日常。",
+    "contrastUse": null,
+    "keywords": [
+      "吾导先路",
+      "众生行记",
+      "拉特兰",
+      "殉道者",
+      "首领战",
+      "圣歌"
+    ]
+  },
+  "m_bat_mptxs": {
+    "titleZh": null,
+    "activity": "第十七章·残垣",
+    "region": "乌萨斯",
+    "moods": [
+      "肃穆",
+      "沉重",
+      "王者威压"
+    ],
+    "scenes": [
+      "王者降临",
+      "残酷压迫战",
+      "命运强敌"
+    ],
+    "intensity": "intense",
+    "summary": "沉重肃杀且充满王者威压的强敌战曲，适合面对压倒性历史强敌与决定命运走向的关键交手；忌用于日常闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "第十七章",
+      "乌萨斯",
+      "王者威压",
+      "强敌战",
+      "肃穆"
+    ]
+  },
+  "m_bat_nanzhi": {
+    "titleZh": null,
+    "activity": "怀黍离",
+    "region": "炎国",
+    "moods": [
+      "浩荡",
+      "玄古",
+      "岁陵强敌"
+    ],
+    "scenes": [
+      "皇宫正殿异变",
+      "岁陵巨门决战",
+      "炎国首领战"
+    ],
+    "intensity": "intense",
+    "summary": "古雅而浩荡的炎国首领战曲，适合百灶皇宫正殿与岁陵巨门前的重大异象决战；忌用于市井吃喝或轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "怀黍离",
+      "辞岁行",
+      "炎国",
+      "岁陵",
+      "首领战",
+      "浩荡"
+    ]
+  },
+  "m_bat_pope_p1": {
+    "titleZh": null,
+    "activity": "众生行记",
+    "region": "拉特兰",
+    "moods": [
+      "神圣",
+      "威严",
+      "圣城对决"
+    ],
+    "scenes": [
+      "圣城晴空露台战",
+      "教皇级交锋",
+      "理念决战"
+    ],
+    "intensity": "intense",
+    "summary": "威严神圣的拉特兰一阶段首领战曲，适合圣城晴空露台上直面最高权威的庄严交锋；忌用于阴暗后巷偷袭。",
+    "contrastUse": null,
+    "keywords": [
+      "众生行记",
+      "拉特兰",
+      "教皇",
+      "神圣",
+      "威严",
+      "首领战"
+    ]
+  },
+  "m_bat_pope_p2": {
+    "titleZh": null,
+    "activity": "众生行记",
+    "region": "拉特兰",
+    "moods": [
+      "升华",
+      "炽盛",
+      "苍穹决战"
+    ],
+    "scenes": [
+      "光柱广场终战",
+      "信仰升华",
+      "二阶段高潮"
+    ],
+    "intensity": "intense",
+    "summary": "如天光倾泻般宏大炽盛的拉特兰二阶段终战曲，适合蓝白光柱异变广场的信仰终局之战；忌用于普通日常。",
+    "contrastUse": null,
+    "keywords": [
+      "众生行记",
+      "拉特兰",
+      "二阶段",
+      "光柱广场",
+      "终局高潮"
+    ]
+  },
+  "m_bat_pppdth": {
+    "titleZh": null,
+    "activity": null,
+    "region": "拉特兰",
+    "moods": [
+      "狂乱",
+      "华丽",
+      "异变首领战"
+    ],
+    "scenes": [
+      "血门异变宴会台",
+      "满月魔幻决战",
+      "超常首领战"
+    ],
+    "intensity": "intense",
+    "summary": "狂烈炫目的异变满月首领战曲，适合毒绿满月血门宴会台上的超常终局激战；忌用于舒缓休整或温情闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "拉特兰",
+      "首领战",
+      "满月异变",
+      "狂乱",
+      "高强度"
+    ]
+  },
+  "m_bat_prisonbreak": {
+    "titleZh": null,
+    "activity": "孤岛风云",
+    "region": "通用",
+    "moods": [
+      "急切",
+      "突围",
+      "破局"
+    ],
+    "scenes": [
+      "越狱突围",
+      "雾镇冲卡",
+      "圣堂脱险"
+    ],
+    "intensity": "intense",
+    "summary": "节奏紧凑推进力强的突围越狱战曲，适合打破封锁、海滨雾镇冲卡与紧急破局行动；忌用于静谧谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "孤岛风云",
+      "越狱",
+      "突围",
+      "破局",
+      "冲卡",
+      "通用"
+    ]
+  },
+  "m_bat_rglk1normal1": {
+    "titleZh": "浅尝不止",
+    "activity": "红丝绒",
+    "region": "维多利亚",
+    "moods": [
+      "诡丽",
+      "魅惑",
+      "剧团交锋"
+    ],
+    "scenes": [
+      "人偶道具库冲突",
+      "红幕影棚遭遇",
+      "古堡初战"
+    ],
+    "intensity": "mid",
+    "summary": "带华丽弦乐与诡异戏剧感的剧团战斗曲，适合幽暗人偶道具库与红幕影棚中的奇异遭遇；忌用于明媚校园。",
+    "contrastUse": "以华丽舞台节拍包装暗藏杀机的剧团陷阱",
+    "keywords": [
+      "浅尝不止",
+      "猩红孤钻",
+      "红丝绒",
+      "维多利亚",
+      "剧团",
+      "诡丽"
+    ]
+  },
+  "m_bat_rglk1normal2": {
+    "titleZh": "深层迷醉",
+    "activity": "红丝绒",
+    "region": "维多利亚",
+    "moods": [
+      "癫狂",
+      "华美",
+      "猩红高潮"
+    ],
+    "scenes": [
+      "猩红丝绒高台战",
+      "片场废墟激战",
+      "剧团深层冲突"
+    ],
+    "intensity": "intense",
+    "summary": "节奏更加癫狂魅惑的剧团进阶战斗曲，适合猩红丝绒舞台与残破红幕废墟的高能搏杀；忌用于平和日常。",
+    "contrastUse": null,
+    "keywords": [
+      "深层迷醉",
+      "猩红孤钻",
+      "红丝绒",
+      "维多利亚",
+      "舞台激战",
+      "癫狂"
+    ]
+  },
+  "m_bat_rouge5boss3": {
+    "titleZh": "意难平",
+    "activity": "辞岁行",
+    "region": "炎国",
+    "moods": [
+      "悲慨",
+      "苍凉",
+      "宿命激战"
+    ],
+    "scenes": [
+      "山村晒场终战",
+      "执念对决",
+      "炎国史诗首领战"
+    ],
+    "intensity": "intense",
+    "summary": "饱含遗憾执念与国风豪气的史诗首领战曲，适合黄土山村或边地故土上的宿命了断；忌用于搞笑乌龙。",
+    "contrastUse": null,
+    "keywords": [
+      "意难平",
+      "炎国",
+      "辞岁行",
+      "宿命",
+      "首领战",
+      "悲慨"
+    ]
+  },
+  "m_bat_sanguinarch": {
+    "titleZh": null,
+    "activity": "第十七章·残垣",
+    "region": "乌萨斯",
+    "moods": [
+      "猩红",
+      "威压",
+      "残酷皇权"
+    ],
+    "scenes": [
+      "帝国议会厅对峙",
+      "血魔级强敌",
+      "高压首领战"
+    ],
+    "intensity": "intense",
+    "summary": "充满血色威压与皇权傲慢的强敌战曲，适合帝国议会厅正面摊牌与压迫级强敌交锋；忌用于轻松休闲。",
+    "contrastUse": null,
+    "keywords": [
+      "血魔",
+      "威压",
+      "帝国议会",
+      "乌萨斯",
+      "首领战",
+      "残酷"
+    ]
+  },
+  "m_bat_sfsui": {
+    "titleZh": null,
+    "activity": "将进酒",
+    "region": "炎国",
+    "moods": [
+      "诡谲",
+      "宏烈",
+      "岁相现世"
+    ],
+    "scenes": [
+      "百灶御宴夜变",
+      "岁兽化身激战",
+      "炎国大危机"
+    ],
+    "intensity": "intense",
+    "summary": "融合古琴钟鼓与宏大管弦的炎国岁相首领战曲，适合百灶临水御宴突发巨变与神明级交锋；忌用于日常闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "将进酒",
+      "相见欢",
+      "辞岁行",
+      "炎国",
+      "岁相",
+      "首领战"
+    ]
+  },
+  "m_bat_theresa": {
+    "titleZh": null,
+    "activity": "第十四章·慈悲灯塔",
+    "region": "罗德岛",
+    "moods": [
+      "悲悯",
+      "圣洁",
+      "撕裂抉择"
+    ],
+    "scenes": [
+      "特蕾西娅宿命战",
+      "源石甲板悲战",
+      "挥泪对决"
+    ],
+    "intensity": "intense",
+    "summary": "饱含温柔悲悯与心碎重量的终章宿命战曲，适合挥泪对抗挚爱故人与最艰难的信念抉择；忌用于普通打斗。",
+    "contrastUse": "以温柔圣洁的旋律承载最残酷的挥剑告别",
+    "keywords": [
+      "特蕾西娅",
+      "第十四章",
+      "第十五章",
+      "罗德岛",
+      "悲悯",
+      "宿命战"
+    ]
+  },
+  "m_bat_walkinthedust": {
+    "titleZh": null,
+    "activity": "遗尘漫步",
+    "region": "通用",
+    "moods": [
+      "冷峻",
+      "行军",
+      "尘沙硬仗"
+    ],
+    "scenes": [
+      "雪镇街头冲突",
+      "冰湖会战",
+      "老练佣兵作战"
+    ],
+    "intensity": "intense",
+    "summary": "沉着冷硬的实战推进曲，适合雪镇主街、冰封湖面与经验老到的战术交锋；忌用于欢脱校园或轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "遗尘漫步",
+      "冷峻",
+      "战术作战",
+      "谢拉格",
+      "硬仗",
+      "通用"
+    ]
+  },
+  "m_bat_wang": {
+    "titleZh": null,
+    "activity": "相见欢",
+    "region": "炎国",
+    "moods": [
+      "炽烈",
+      "崩毁",
+      "岁陵终局"
+    ],
+    "scenes": [
+      "岁陵核心废墟战",
+      "赤焰碎玉决战",
+      "炎国高潮"
+    ],
+    "intensity": "intense",
+    "summary": "炽焰崩山般宏烈紧张的炎国终局战曲，适合赤焰碎玉的岁陵核心废墟生死搏杀；忌用于悠闲品茶或日常。",
+    "contrastUse": null,
+    "keywords": [
+      "相见欢",
+      "辞岁行",
+      "炎国",
+      "岁陵",
+      "终局战",
+      "炽烈"
+    ]
+  },
+  "m_bat_wdslm": {
+    "titleZh": null,
+    "activity": "第十五章·离解复合",
+    "region": "罗德岛",
+    "moods": [
+      "危急",
+      "硬核",
+      "本舰保卫战"
+    ],
+    "scenes": [
+      "源石侵蚀甲板战",
+      "本舰危机突围",
+      "黄昏废街交火"
+    ],
+    "intensity": "intense",
+    "summary": "急促高能的罗德岛本舰危机作战曲，适合源石侵蚀甲板保卫战与分秒必争的险境反攻；忌用于温馨宿舍。",
+    "contrastUse": null,
+    "keywords": [
+      "第十五章",
+      "罗德岛",
+      "本舰保卫",
+      "源石侵蚀",
+      "危急"
+    ]
+  },
+  "m_bat_ymmons": {
+    "titleZh": null,
+    "activity": "登临意",
+    "region": "炎国",
+    "moods": [
+      "狂猛",
+      "震慑",
+      "巨兽压城"
+    ],
+    "scenes": [
+      "戒严商街御敌",
+      "云海断壁首领战",
+      "边城巨兽战"
+    ],
+    "intensity": "intense",
+    "summary": "极具震慑力与边军气魄的炎国巨兽首领战曲，适合戒严铁马商街与山巅云海迎战庞然强敌；忌用于柔和谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "登临意",
+      "炎国",
+      "玉门",
+      "首领战",
+      "巨兽",
+      "震慑"
+    ]
+  },
+  "m_dia_street": {
+    "titleZh": "City",
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "明快",
+      "平实",
+      "都市日常"
+    ],
+    "scenes": [
+      "舰内走廊行走",
+      "城市街景漫步",
+      "日常出行"
+    ],
+    "intensity": "calm",
+    "summary": "平实明快的超高频通用城市与舰内日常曲，适合日常出行、街景介绍与轻松公务过渡；忌用于惨烈灾变或恐怖怪谈。",
+    "contrastUse": null,
+    "keywords": [
+      "City",
+      "都市日常",
+      "走廊",
+      "街景",
+      "高频通用",
+      "平实"
+    ]
+  },
+  "m_sys3_avemujica": {
+    "titleZh": "Georgette Me, Georgette You (Arknights Piano Arrangement)",
+    "activity": "无忧梦呓",
+    "region": "罗德岛",
+    "moods": [
+      "梦幻",
+      "钢琴独奏",
+      "优雅微忧"
+    ],
+    "scenes": [
+      "梦境独白",
+      "钢琴夜曲",
+      "联动特别演出"
+    ],
+    "intensity": "calm",
+    "summary": "清澈优雅带微忧色彩的钢琴改编独奏曲，适合梦境独白、静夜心声与联动温情收尾；忌用于硝烟炮火场面。",
+    "contrastUse": null,
+    "keywords": [
+      "无忧梦呓",
+      "钢琴",
+      "独奏",
+      "梦境",
+      "罗德岛",
+      "优雅"
+    ]
+  },
+  "m_sys_act01": {
+    "titleZh": null,
+    "activity": "追迹日落以西",
+    "region": "维多利亚",
+    "moods": [
+      "空明",
+      "白光",
+      "澄澈过渡"
+    ],
+    "scenes": [
+      "白屏转场",
+      "记忆闪回",
+      "宁静开篇"
+    ],
+    "intensity": "calm",
+    "summary": "空明清澈的过场与回忆开篇曲，适合纯白闪回、风波落幕后的澄明心境；忌用于紧张追捕或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "追迹日落以西",
+      "维多利亚",
+      "白屏",
+      "闪回",
+      "澄澈"
+    ]
+  },
+  "m_sys_act14mini": {
+    "titleZh": null,
+    "activity": "春分",
+    "region": "炎国",
+    "moods": [
+      "幽玄",
+      "奇观",
+      "古韵"
+    ],
+    "scenes": [
+      "岁陵核心奇观",
+      "戒严商街暗涌",
+      "炎国秘辛"
+    ],
+    "intensity": "calm",
+    "summary": "幽玄古雅的炎国奇观氛围曲，高频用于炽光晶簇岁陵核心与揭开炎国古老秘辛的段落；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "春分",
+      "辞岁行",
+      "炎国",
+      "岁陵",
+      "奇观",
+      "古韵"
+    ]
+  },
+  "m_sys_act15main": {
+    "titleZh": null,
+    "activity": "第十七章·残垣",
+    "region": "乌萨斯",
+    "moods": [
+      "沉静",
+      "肃然",
+      "行进"
+    ],
+    "scenes": [
+      "城郊针叶林行军",
+      "工程实验室整备",
+      "后篇主线铺垫"
+    ],
+    "intensity": "calm",
+    "summary": "沉静肃然的后篇主线主界面曲，适合乌萨斯针叶林行军、工程部整备与山雨欲来前的冷静铺垫；忌用于派对。",
+    "contrastUse": null,
+    "keywords": [
+      "第十七章",
+      "乌萨斯",
+      "主线",
+      "沉静",
+      "整备",
+      "铺垫"
+    ]
+  },
+  "m_sys_act16side": {
+    "titleZh": "圣城日常",
+    "activity": "吾导先路",
+    "region": "拉特兰",
+    "moods": [
+      "明快",
+      "圣洁",
+      "悠闲"
+    ],
+    "scenes": [
+      "拉特兰街景",
+      "庆典宴会",
+      "圣堂漫步",
+      "轻松日常"
+    ],
+    "intensity": "calm",
+    "summary": "明快轻盈的拉特兰地域特色曲，带有圣城庆典与甜品街市的悠然气息，适合圣堂日常与和平庆典；忌用于血腥战场。",
+    "contrastUse": "在拉特兰圣洁表象下发生冲突或质问时可制造微妙讽刺反差",
+    "keywords": [
+      "圣城日常",
+      "拉特兰",
+      "吾导先路",
+      "圣堂",
+      "庆典",
+      "明快"
+    ]
+  },
+  "m_sys_act18d3d0": {
+    "titleZh": null,
+    "activity": "覆潮之下",
+    "region": "伊比利亚",
+    "moods": [
+      "幽蓝",
+      "深沉",
+      "巨舰内舱"
+    ],
+    "scenes": [
+      "阿戈尔巨舰内舱",
+      "深海调查",
+      "静谧潜航"
+    ],
+    "intensity": "calm",
+    "summary": "深沉幽蓝的伊比利亚与阿戈尔海下主界面曲，适合流线肋拱巨舰内舱与未知深海探访；忌用于欢脱日常。",
+    "contrastUse": null,
+    "keywords": [
+      "覆潮之下",
+      "伊比利亚",
+      "阿戈尔",
+      "巨舰",
+      "深海",
+      "深沉"
+    ]
+  },
+  "m_sys_act18mini": {
+    "titleZh": null,
+    "activity": "故事集·18",
+    "region": "炎国",
+    "moods": [
+      "静雅",
+      "沉思",
+      "议事"
+    ],
+    "scenes": [
+      "水镜议事大厅",
+      "高层密议",
+      "东方雅堂"
+    ],
+    "intensity": "calm",
+    "summary": "清冷静雅的炎国水镜厅堂曲，适合环形水镜多层议事厅的审慎商议与远见筹谋；忌用于喧闹打斗。",
+    "contrastUse": null,
+    "keywords": [
+      "故事集",
+      "辞岁行",
+      "炎国",
+      "水镜厅",
+      "议事",
+      "静雅"
+    ]
+  },
+  "m_sys_act1mainss": {
+    "titleZh": null,
+    "activity": "第十五章·离解复合",
+    "region": "罗德岛",
+    "moods": [
+      "冷峻",
+      "危机潜伏",
+      "舰内肃静"
+    ],
+    "scenes": [
+      "源石侵蚀甲板",
+      "冷白新走廊",
+      "本舰危机铺垫"
+    ],
+    "intensity": "calm",
+    "summary": "冷峻克制的罗德岛主线危机主界面曲，适合源石侵蚀甲板巡视与冷白舰内走廊的紧绷对谈；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "第十五章",
+      "罗德岛",
+      "本舰危机",
+      "冷峻",
+      "源石侵蚀"
+    ]
+  },
+  "m_sys_act20mini": {
+    "titleZh": null,
+    "activity": "故事集·20",
+    "region": "叙拉古",
+    "moods": [
+      "华贵",
+      "戏剧感",
+      "夜色歌剧"
+    ],
+    "scenes": [
+      "鎏金古典歌剧院",
+      "上流夜宴",
+      "剧幕将启"
+    ],
+    "intensity": "calm",
+    "summary": "华贵富丽带歌剧帷幕感的叙拉古主题曲，适合鎏金歌剧院夜场与优雅而深沉的众生群像；忌用于荒野求生。",
+    "contrastUse": null,
+    "keywords": [
+      "故事集",
+      "叙拉古",
+      "歌剧院",
+      "华贵",
+      "戏剧感"
+    ]
+  },
+  "m_sys_act22side": {
+    "titleZh": null,
+    "activity": "照我以火",
+    "region": "维多利亚",
+    "moods": [
+      "苍凉",
+      "微光",
+      "夜空追望"
+    ],
+    "scenes": [
+      "深蓝夜空独白",
+      "战后余烬",
+      "塔拉风貌"
+    ],
+    "intensity": "calm",
+    "summary": "苍凉而含微光的维多利亚与塔拉主题曲，适合深蓝夜空下遥望故土、抚平战火创伤；忌用于搞笑吐槽。",
+    "contrastUse": null,
+    "keywords": [
+      "照我以火",
+      "挽歌燃烧殆尽",
+      "维多利亚",
+      "苍凉",
+      "微光"
+    ]
+  },
+  "m_sys_act23side": {
+    "titleZh": null,
+    "activity": "登临意",
+    "region": "炎国",
+    "moods": [
+      "雄奇",
+      "江湖夜色",
+      "沉稳"
+    ],
+    "scenes": [
+      "百灶古风主街",
+      "天机阁镜廊",
+      "武林风云"
+    ],
+    "intensity": "mid",
+    "summary": "雄奇沉稳的炎国活动主界面曲，高频用于百灶夜街与天机阁长廊的格局展开与武道论衡；忌用于西洋校园。",
+    "contrastUse": null,
+    "keywords": [
+      "登临意",
+      "辞岁行",
+      "炎国",
+      "百灶",
+      "天机阁",
+      "江湖"
+    ]
+  },
+  "m_sys_act26side": {
+    "titleZh": null,
+    "activity": "空想花庭",
+    "region": "拉特兰",
+    "moods": [
+      "圣洁",
+      "空灵",
+      "秩序微澜"
+    ],
+    "scenes": [
+      "修道院拱廊",
+      "数据迷宫大厅",
+      "圣城思辨"
+    ],
+    "intensity": "calm",
+    "summary": "空灵明净却隐含一丝思辨裂痕的拉特兰主界面曲，适合修道院拱廊漫步与信仰秩序讨论；忌用于暴力群架。",
+    "contrastUse": null,
+    "keywords": [
+      "空想花庭",
+      "众生行记",
+      "拉特兰",
+      "修道院",
+      "圣洁",
+      "思辨"
+    ]
+  },
+  "m_sys_act38side": {
+    "titleZh": null,
+    "activity": "揭幕者们",
+    "region": "叙拉古",
+    "moods": [
+      "霓虹",
+      "狂欢夜航",
+      "张力暗藏"
+    ],
+    "scenes": [
+      "夜航陆行舰甲板",
+      "繁星寒原",
+      "狂欢序曲"
+    ],
+    "intensity": "mid",
+    "summary": "华丽霓虹与狂欢节张力并存的叙拉古主界面曲，适合彩带灯火夜航陆行舰与大戏揭幕前夕；忌用于悲痛祭奠。",
+    "contrastUse": null,
+    "keywords": [
+      "揭幕者们",
+      "叙拉古",
+      "陆行舰",
+      "狂欢",
+      "霓虹"
+    ]
+  },
+  "m_sys_act40side": {
+    "titleZh": null,
+    "activity": "相见欢",
+    "region": "炎国",
+    "moods": [
+      "雅致",
+      "温厚",
+      "山镇风雅"
+    ],
+    "scenes": [
+      "丹霞青瓦集镇",
+      "雅致木构大堂",
+      "亲友雅集"
+    ],
+    "intensity": "calm",
+    "summary": "温厚雅致的炎国山镇主界面曲，适合丹霞脚下青瓦集镇与木构大堂里的从容会友；忌用于血腥激战。",
+    "contrastUse": null,
+    "keywords": [
+      "相见欢",
+      "炎国",
+      "青瓦集镇",
+      "木构大堂",
+      "温厚",
+      "雅致"
+    ]
+  },
+  "m_sys_act43side": {
+    "titleZh": null,
+    "activity": "红丝绒",
+    "region": "维多利亚",
+    "moods": [
+      "华丽",
+      "悬疑",
+      "剧场帷幕"
+    ],
+    "scenes": [
+      "猩红丝绒高台",
+      "片场摄影棚",
+      "剧场秘辛"
+    ],
+    "intensity": "mid",
+    "summary": "带红丝绒剧场华丽与暗涌悬疑感的主题曲，适合高台舞台与复古摄影棚内的明争暗斗；忌用于荒原行军。",
+    "contrastUse": null,
+    "keywords": [
+      "红丝绒",
+      "维多利亚",
+      "舞台",
+      "片场",
+      "悬疑",
+      "华丽"
+    ]
+  },
+  "m_sys_act49side": {
+    "titleZh": null,
+    "activity": "辞岁行",
+    "region": "炎国",
+    "moods": [
+      "古朴",
+      "辞旧",
+      "深沉"
+    ],
+    "scenes": [
+      "古朴中式内室",
+      "岁末辞旧",
+      "家族长谈"
+    ],
+    "intensity": "calm",
+    "summary": "古朴温沉的炎国岁末主界面曲，适合绣帘木榻中式内室中的辞旧迎新与深沉长谈；忌用于快节奏枪战。",
+    "contrastUse": null,
+    "keywords": [
+      "辞岁行",
+      "炎国",
+      "中式内室",
+      "岁末",
+      "古朴",
+      "深沉"
+    ]
+  },
+  "m_sys_act4mainss": {
+    "titleZh": null,
+    "activity": "第十七章·残垣",
+    "region": "乌萨斯",
+    "moods": [
+      "严寒",
+      "苍茫",
+      "肃杀前夕"
+    ],
+    "scenes": [
+      "阴云冻土雪原",
+      "寒风边境",
+      "主线序章"
+    ],
+    "intensity": "calm",
+    "summary": "严寒苍茫的乌萨斯极北主界面曲，适合阴云密布的冻土雪原与沉重局势铺陈；忌用于阳光度假或喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "第十七章",
+      "乌萨斯",
+      "冻土雪原",
+      "严寒",
+      "苍茫"
+    ]
+  },
+  "m_sys_act51sideinstrumental": {
+    "titleZh": null,
+    "activity": null,
+    "region": "乌萨斯",
+    "moods": [
+      "微暖",
+      "坚韧",
+      "雪夜篝火"
+    ],
+    "scenes": [
+      "雪地篝火营地",
+      "寒夜守望",
+      "休整叙旧"
+    ],
+    "intensity": "calm",
+    "summary": "纯器乐版的雪夜微暖抒情曲，适合雪地集装箱篝火营地里的短暂取暖与彼此鼓劲；忌用于激烈交火。",
+    "contrastUse": null,
+    "keywords": [
+      "乌萨斯",
+      "雪夜",
+      "篝火营地",
+      "器乐",
+      "微暖",
+      "坚韧"
+    ]
+  },
+  "m_sys_bitw": {
+    "titleZh": "敬属春山",
+    "activity": "将进酒",
+    "region": "炎国",
+    "moods": [
+      "豪迈",
+      "古雅",
+      "苍劲"
+    ],
+    "scenes": [
+      "炎国风光",
+      "江湖论道",
+      "武人比试",
+      "山河抒怀"
+    ],
+    "intensity": "mid",
+    "summary": "炎国国风特色曲目，兼具江湖豪情与山河苍劲气韵，适合炎国大漠边城、武道切磋与侠客论道；忌用于西洋宫廷或现代科幻。",
+    "contrastUse": null,
+    "keywords": [
+      "敬属春山",
+      "炎国",
+      "将进酒",
+      "国风",
+      "江湖",
+      "大漠边城"
+    ]
+  },
+  "m_sys_rglk1phantomcastle": {
+    "titleZh": "猩红孤钻",
+    "activity": "红丝绒",
+    "region": "维多利亚",
+    "moods": [
+      "阴郁",
+      "华美",
+      "哥特古堡"
+    ],
+    "scenes": [
+      "剧团复古宿舍",
+      "血雾古堡门厅",
+      "诡异探索"
+    ],
+    "intensity": "calm",
+    "summary": "阴郁华美的哥特古堡剧团主题曲，适合暗红墙纸剧团宿舍与血雾古堡门厅的诡谲氛围；忌用于明快日常。",
+    "contrastUse": null,
+    "keywords": [
+      "猩红孤钻",
+      "红丝绒",
+      "维多利亚",
+      "古堡",
+      "哥特",
+      "剧团"
+    ]
+  },
+  "m_sys_rglk1secretstage": {
+    "titleZh": "宁静之渊",
+    "activity": "红丝绒",
+    "region": "维多利亚",
+    "moods": [
+      "幽寂",
+      "深邃",
+      "虚幻舞台"
+    ],
+    "scenes": [
+      "豪华影棚布景",
+      "寂静密室",
+      "幻梦独白"
+    ],
+    "intensity": "calm",
+    "summary": "幽寂空灵如坠梦渊的密室氛围曲，适合红幕豪华大厅布景中的恍惚独白与隐藏真相；忌用于喧闹混战。",
+    "contrastUse": null,
+    "keywords": [
+      "宁静之渊",
+      "猩红孤钻",
+      "红丝绒",
+      "维多利亚",
+      "幽寂",
+      "幻梦"
+    ]
+  },
+  "m_sys_science": {
+    "titleZh": "泛用型自动化解决方案O.3.2.9F2",
+    "activity": null,
+    "region": "罗德岛",
+    "moods": [
+      "轻巧",
+      "明净",
+      "基建日常"
+    ],
+    "scenes": [
+      "罗德岛基建",
+      "干员宿舍",
+      "后勤整理"
+    ],
+    "intensity": "calm",
+    "summary": "轻巧明净的罗德岛基建与后勤日常曲，适合宿舍打理、设备维护与安稳有序的舰内生活；忌用于生死危机。",
+    "contrastUse": null,
+    "keywords": [
+      "基建",
+      "罗德岛",
+      "宿舍",
+      "后勤",
+      "轻巧",
+      "日常"
+    ]
+  },
+  "manfri_01": {
+    "titleZh": null,
+    "activity": "第十一章·淬火尘霾",
+    "region": "维多利亚",
+    "moods": [
+      "铁血",
+      "压迫",
+      "军事强敌"
+    ],
+    "scenes": [
+      "控制塔天台决战",
+      "猩红源石峡谷",
+      "军事首领战"
+    ],
+    "intensity": "intense",
+    "summary": "军靴踏阵般压迫感十足的军事首领战曲，适合城楼控制塔天台与源石峡谷的萨卡兹精锐强攻；忌用于日常寒暄。",
+    "contrastUse": null,
+    "keywords": [
+      "曼弗雷德",
+      "第十一章",
+      "维多利亚",
+      "控制塔",
+      "铁血",
+      "首领战"
+    ]
+  },
+  "marketplace": {
+    "titleZh": null,
+    "activity": "喧闹法则",
+    "region": "龙门",
+    "moods": [
+      "喧闹",
+      "市井",
+      "活色生香"
+    ],
+    "scenes": [
+      "霓虹夜市",
+      "老城集市",
+      "街头讨价还价"
+    ],
+    "intensity": "mid",
+    "summary": "烟火气十足的繁华集市主题曲，高频用于龙门霓虹夜街、理想城集市与热闹市井交涉；忌用于孤寂荒原或哀悼。",
+    "contrastUse": null,
+    "keywords": [
+      "集市",
+      "龙门",
+      "喧闹法则",
+      "夜市",
+      "市井",
+      "热闹"
+    ]
+  },
+  "memory": {
+    "titleZh": null,
+    "activity": "第十四章·慈悲灯塔",
+    "region": "通用",
+    "moods": [
+      "怀旧",
+      "柔软",
+      "往昔追忆"
+    ],
+    "scenes": [
+      "黑屏回忆",
+      "故人往事",
+      "温情倒叙"
+    ],
+    "intensity": "calm",
+    "summary": "温柔微酸的通用回忆杀配乐，高频用于黑屏倒叙、往昔美好片段重现与怀念故人；忌用于紧张突袭或搞笑。",
+    "contrastUse": "以温暖回忆反衬当下残酷现实的巨大落差",
+    "keywords": [
+      "回忆",
+      "怀旧",
+      "往事",
+      "倒叙",
+      "故人",
+      "通用"
+    ]
+  },
+  "mhr_bat_monsterhunter2boss": {
+    "titleZh": null,
+    "activity": "SideStory·50",
+    "region": "炎国",
+    "moods": [
+      "雄壮",
+      "野性",
+      "巨龙讨伐"
+    ],
+    "scenes": [
+      "地下溶洞古祭坛",
+      "巨型魔物讨伐",
+      "猎人决战"
+    ],
+    "intensity": "intense",
+    "summary": "充满狩猎史诗感与狂野张力的联动巨兽首领战曲，适合地下溶洞古祭坛合力讨伐庞大魔物；忌用于室内日常。",
+    "contrastUse": null,
+    "keywords": [
+      "怪物猎人",
+      "讨伐",
+      "溶洞祭坛",
+      "炎国",
+      "首领战",
+      "雄壮"
+    ]
+  },
+  "mhr_sys_monsterhunter2": {
+    "titleZh": null,
+    "activity": "SideStory·50",
+    "region": "炎国",
+    "moods": [
+      "神秘",
+      "古朴",
+      "荒野探索"
+    ],
+    "scenes": [
+      "溶洞古祭坛",
+      "冷雾寒林",
+      "狩猎启程"
+    ],
+    "intensity": "calm",
+    "summary": "带原始荒野与古老祭坛气息的联动探索主题曲，适合黎明溶洞祭坛与冷雾寒林追踪；忌用于现代都市派对。",
+    "contrastUse": null,
+    "keywords": [
+      "怪物猎人",
+      "探索",
+      "祭坛",
+      "寒林",
+      "炎国",
+      "神秘"
+    ]
+  },
+  "midautumn": {
+    "titleZh": null,
+    "activity": "画中人",
+    "region": "炎国",
+    "moods": [
+      "清雅",
+      "团圆",
+      "诗意微愁"
+    ],
+    "scenes": [
+      "中秋赏月",
+      "水墨叙情",
+      "炎国佳节"
+    ],
+    "intensity": "calm",
+    "summary": "清雅温润的炎国国风抒情曲，高频用于画中人、辞岁行中的诗意抒怀与佳节感怀；忌用于现代枪战或闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "中秋",
+      "画中人",
+      "辞岁行",
+      "炎国",
+      "国风",
+      "诗意"
+    ]
+  },
+  "minos_folk": {
+    "titleZh": null,
+    "activity": "雅赛努斯复仇记",
+    "region": "米诺斯",
+    "moods": [
+      "质朴",
+      "悠扬",
+      "地中海民谣"
+    ],
+    "scenes": [
+      "米诺斯山野",
+      "部落歌谣",
+      "古国行旅"
+    ],
+    "intensity": "calm",
+    "summary": "质朴悠扬的米诺斯民族风情曲，适合山野行旅、古国人文风貌与勇士围坐叙话；忌用于科幻机房或紧张暗杀。",
+    "contrastUse": null,
+    "keywords": [
+      "雅赛努斯复仇记",
+      "米诺斯",
+      "民谣",
+      "古国",
+      "行旅",
+      "质朴"
+    ]
+  },
+  "minos_lyresolo": {
+    "titleZh": null,
+    "activity": "雅赛努斯复仇记",
+    "region": "米诺斯",
+    "moods": [
+      "空灵",
+      "悲歌",
+      "里拉琴独奏"
+    ],
+    "scenes": [
+      "星空独白",
+      "英雄挽歌",
+      "古国追思"
+    ],
+    "intensity": "calm",
+    "summary": "清越悲凉的古里拉琴独奏曲，适合繁星夜空下的孤寂吟咏、英雄哀歌与神话追忆；忌用于热闹集市或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "雅赛努斯复仇记",
+      "米诺斯",
+      "里拉琴",
+      "独奏",
+      "挽歌",
+      "星空"
+    ]
+  },
+  "minos_wardance": {
+    "titleZh": null,
+    "activity": "雅赛努斯复仇记",
+    "region": "米诺斯",
+    "moods": [
+      "炽热",
+      "雄浑",
+      "古典战舞"
+    ],
+    "scenes": [
+      "神庙露天剧场",
+      "勇士战舞",
+      "盛大出征"
+    ],
+    "intensity": "intense",
+    "summary": "鼓点雄浑热烈的米诺斯古典战舞曲，适合群雕神庙露天剧场中的勇士誓师与热血出征；忌用于幽暗潜行。",
+    "contrastUse": null,
+    "keywords": [
+      "雅赛努斯复仇记",
+      "米诺斯",
+      "战舞",
+      "神庙剧场",
+      "出征",
+      "雄浑"
+    ]
+  },
+  "mist": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "迷离",
+      "诡谲",
+      "不安"
+    ],
+    "scenes": [
+      "迷雾探索",
+      "异常现象",
+      "真相扑朔",
+      "暗夜追踪"
+    ],
+    "intensity": "mid",
+    "summary": "迷雾笼罩般的通用悬疑探索曲，适合步入未知洞穴、调查超常异象或局势扑朔迷离的追踪段落；忌用于明快日常。",
+    "contrastUse": null,
+    "keywords": [
+      "迷雾",
+      "未知",
+      "悬疑",
+      "探索",
+      "诡谲",
+      "异象"
+    ]
+  },
+  "mist_n": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "朦胧",
+      "隐忧",
+      "静默调查"
+    ],
+    "scenes": [
+      "病房问询",
+      "雨窗餐馆密谈",
+      "线索梳理"
+    ],
+    "intensity": "calm",
+    "summary": "比旧版更细腻克制的新版迷雾悬疑曲，适合病房低声问询、雨窗餐馆试探与暗藏谜团的谈话；忌用于欢快喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "迷雾",
+      "悬疑",
+      "问询",
+      "线索",
+      "克制",
+      "通用"
+    ]
+  },
+  "monastery_sad": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "肃穆",
+      "哀悼",
+      "沉痛"
+    ],
+    "scenes": [
+      "祭奠追思",
+      "信仰动摇",
+      "荒村悲剧",
+      "生离死别"
+    ],
+    "intensity": "calm",
+    "summary": "带宗教圣咏感与沉重宿命感的哀伤通用曲，适合悼念逝者、修道院或荒村悲剧收束；忌用于日常闲聊或喧闹战斗。",
+    "contrastUse": null,
+    "keywords": [
+      "修道院",
+      "哀悼",
+      "肃穆",
+      "悲剧",
+      "悼念",
+      "宿命"
+    ]
+  },
+  "mudrock": {
+    "titleZh": null,
+    "activity": "沃伦姆德的薄暮",
+    "region": "莱塔尼亚",
+    "moods": [
+      "厚重",
+      "悲壮",
+      "巨像碾压"
+    ],
+    "scenes": [
+      "巨像重装战",
+      "高架桥阻击",
+      "沉重首领战"
+    ],
+    "intensity": "intense",
+    "summary": "如石巨像迈步般厚重悲壮的泥岩主题战曲，适合面对重装巨像与怀抱苦衷的强敌交手；忌用于轻快日常。",
+    "contrastUse": null,
+    "keywords": [
+      "沃伦姆德的薄暮",
+      "泥岩",
+      "莱塔尼亚",
+      "重装巨像",
+      "悲壮",
+      "首领战"
+    ]
+  },
+  "mutate": {
+    "titleZh": null,
+    "activity": "源石尘行动",
+    "region": "哥伦比亚",
+    "moods": [
+      "危险",
+      "惊悚",
+      "突变袭击"
+    ],
+    "scenes": [
+      "庄园突袭",
+      "仓库异变交火",
+      "应急迎敌"
+    ],
+    "intensity": "intense",
+    "summary": "急促带惊悚压迫感的突变战斗曲，适合庄园露台或昏暗仓库突发敌袭与危局迎战；忌用于舒缓休整。",
+    "contrastUse": null,
+    "keywords": [
+      "源石尘行动",
+      "水晶箭行动",
+      "突变",
+      "突袭",
+      "仓库交火",
+      "惊悚"
+    ]
+  },
+  "ncrmcr": {
+    "titleZh": null,
+    "activity": "挽歌燃烧殆尽",
+    "region": "维多利亚",
+    "moods": [
+      "诡焰",
+      "华丽",
+      "亡灵女王"
+    ],
+    "scenes": [
+      "紫月幽林决战",
+      "紫焰首领战",
+      "宿命对决"
+    ],
+    "intensity": "intense",
+    "summary": "幽魅而炽烈的死灵紫焰首领战曲，适合紫月油画幽林夜径中迎战死芒级压迫强敌；忌用于阳光日常。",
+    "contrastUse": null,
+    "keywords": [
+      "挽歌燃烧殆尽",
+      "照我以火",
+      "维多利亚",
+      "死芒",
+      "紫焰",
+      "首领战"
+    ]
+  },
+  "nervous": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "紧迫",
+      "焦灼",
+      "危机逼近"
+    ],
+    "scenes": [
+      "突发袭击",
+      "战前戒备",
+      "街头追捕",
+      "剑拔弩张"
+    ],
+    "intensity": "intense",
+    "summary": "节奏急促的高压紧张通用曲，高频伴随震屏与突发警报，适合伏击戒备与紧急冲突；忌用于日常寒暄或疗伤休整。",
+    "contrastUse": null,
+    "keywords": [
+      "紧张",
+      "突发危机",
+      "伏击",
+      "警报",
+      "高频通用",
+      "高压"
+    ]
+  },
+  "newhope01": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "明朗",
+      "希冀",
+      "振奋人心"
+    ],
+    "scenes": [
+      "曙光初现",
+      "危机化解",
+      "新程开启"
+    ],
+    "intensity": "calm",
+    "summary": "明朗充满希望感的超高频通用收束曲，适合长夜将尽、风波平息后重振信心与踏上新程；忌用于阴暗审讯或恐怖。",
+    "contrastUse": null,
+    "keywords": [
+      "希望",
+      "曙光",
+      "收束",
+      "新程",
+      "高频通用",
+      "明朗"
+    ]
+  },
+  "newhope02": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "温暖",
+      "昂扬",
+      "圆满落幕"
+    ],
+    "scenes": [
+      "晴林远眺",
+      "海镇重聚",
+      "章节暖心尾声"
+    ],
+    "intensity": "calm",
+    "summary": "温暖昂扬的新希望变奏曲，适合经历考验后重逢欢笑、远眺晴空与章节圆满落幕；忌用于悲剧死别。",
+    "contrastUse": null,
+    "keywords": [
+      "希望",
+      "圆满",
+      "尾声",
+      "重聚",
+      "温暖",
+      "通用"
+    ]
+  },
+  "nightoflongmen": {
+    "titleZh": "大柏墟",
+    "activity": "洪炉示岁",
+    "region": "龙门",
+    "moods": [
+      "慵懒",
+      "暧昧",
+      "都市夜色"
+    ],
+    "scenes": [
+      "夜色酒廊",
+      "霓虹街头",
+      "私下密谈",
+      "市井夜游"
+    ],
+    "intensity": "calm",
+    "summary": "霓虹夜色氛围浓郁的龙门都市夜曲，适合爵士酒廊密谈、雨夜繁华街景与半明半暗的博弈试探；忌用于荒野求生或白昼激战。",
+    "contrastUse": "在优雅酒廊谈笑间摊牌暗涌威胁时可烘托优雅而危险的反差",
+    "keywords": [
+      "大柏墟",
+      "龙门",
+      "夜色",
+      "酒廊",
+      "霓虹街头",
+      "都市密谈"
+    ]
+  },
+  "normal": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "平和",
+      "自然",
+      "中性日常"
+    ],
+    "scenes": [
+      "宿舍对话",
+      "木屋闲谈",
+      "常规叙事"
+    ],
+    "intensity": "calm",
+    "summary": "平和中性的超高频通用日常对话曲，适合宿舍闲话、木屋休整与无明显冲突的常规叙事；忌用于激烈交火或绝境。",
+    "contrastUse": null,
+    "keywords": [
+      "日常",
+      "平和",
+      "中性",
+      "对话",
+      "高频通用",
+      "叙事"
+    ]
+  },
+  "normal01": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "激烈",
+      "紧迫",
+      "强敌遭遇"
+    ],
+    "scenes": [
+      "暴雨广场激战",
+      "城防瞭望台迎敌",
+      "首领交火"
+    ],
+    "intensity": "intense",
+    "summary": "节奏紧凑高能的通用强敌战斗曲，高频伴随震屏用于暴雨广场或关隘瞭望台的正面硬仗；忌用于日常谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "首领战",
+      "强敌",
+      "激战",
+      "紧迫",
+      "通用",
+      "交火"
+    ]
+  },
+  "normal02": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "急促",
+      "实战",
+      "常规交火"
+    ],
+    "scenes": [
+      "夜市突袭",
+      "荒漠遭遇战",
+      "常规战斗"
+    ],
+    "intensity": "intense",
+    "summary": "高频实用的通用常规战斗曲，适合夜市冲突、戈壁伏击与各类标准战术交锋；忌用于舒缓疗伤或温情团聚。",
+    "contrastUse": null,
+    "keywords": [
+      "常规战斗",
+      "遭遇战",
+      "交火",
+      "实战",
+      "高频通用"
+    ]
+  },
+  "normal03": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "紧张",
+      "果断",
+      "野外迎敌"
+    ],
+    "scenes": [
+      "村道拦截",
+      "突发遭遇",
+      "常规作战"
+    ],
+    "intensity": "intense",
+    "summary": "干脆利落的通用常规作战曲，适合乡村道路遭遇敌袭与快速投入战斗的过渡场景；忌用于静态回忆。",
+    "contrastUse": null,
+    "keywords": [
+      "常规战斗",
+      "村道",
+      "迎敌",
+      "果断",
+      "通用"
+    ]
+  },
+  "normalbattle": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "明快",
+      "利落",
+      "切磋交手"
+    ],
+    "scenes": [
+      "客栈打斗",
+      "工坊切磋",
+      "常规遇敌"
+    ],
+    "intensity": "intense",
+    "summary": "节奏利落的通用战斗曲，适合客栈酒楼突发冲突、工坊切磋较量与快节奏遭遇战；忌用于沉重哀悼。",
+    "contrastUse": null,
+    "keywords": [
+      "常规战斗",
+      "客栈",
+      "切磋",
+      "利落",
+      "遇敌",
+      "通用"
+    ]
+  },
+  "ouat": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "童话",
+      "温馨",
+      "悠然叙事"
+    ],
+    "scenes": [
+      "私房菜馆闲谈",
+      "宫廷舞厅旧话",
+      "故事开篇"
+    ],
+    "intensity": "calm",
+    "summary": "带童话叙事感与温和笑意的悠然曲目，适合美食小馆畅谈、轻快往事追忆与轻松故事开篇；忌用于血腥激战。",
+    "contrastUse": null,
+    "keywords": [
+      "童话",
+      "叙事",
+      "温馨",
+      "菜馆",
+      "舞厅",
+      "通用"
+    ]
+  },
+  "path": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "平和",
+      "从容",
+      "日常漫步"
+    ],
+    "scenes": [
+      "本舰走廊",
+      "干员宿舍",
+      "任务前闲谈"
+    ],
+    "intensity": "calm",
+    "summary": "罗德岛最高频的通用日常背景曲，适合本舰走廊偶遇、宿舍交谈与温和有序的日常推进；忌用于危机爆发或悲痛哭诉。",
+    "contrastUse": null,
+    "keywords": [
+      "日常",
+      "罗德岛",
+      "走廊",
+      "宿舍",
+      "超高频通用",
+      "从容"
+    ]
+  },
+  "path_n": {
+    "titleZh": null,
+    "activity": "直到大地变成一颗酸橙",
+    "region": "通用",
+    "moods": [
+      "明朗",
+      "轻快",
+      "小镇步调"
+    ],
+    "scenes": [
+      "铁轨商街逛街",
+      "田园小镇漫步",
+      "轻松日常"
+    ],
+    "intensity": "calm",
+    "summary": "明朗轻快的新版日常步调曲，适合活力铁轨商街与红瓦田园小镇的惬意行走；忌用于阴郁阴谋或战乱。",
+    "contrastUse": null,
+    "keywords": [
+      "日常",
+      "商街",
+      "小镇",
+      "明朗",
+      "轻快",
+      "通用"
+    ]
+  },
+  "patriot": {
+    "titleZh": null,
+    "activity": "第七章·苦难摇篮",
+    "region": "乌萨斯",
+    "moods": [
+      "悲壮",
+      "崇高",
+      "英雄末路"
+    ],
+    "scenes": [
+      "残阳废墟独白",
+      "传奇老兵信念",
+      "英雄落幕"
+    ],
+    "intensity": "calm",
+    "summary": "深沉崇高的英雄信念曲，适合残阳废墟与战火街头中展现爱国者般的铁血执念与尊严；忌用于轻喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "爱国者",
+      "第七章",
+      "乌萨斯",
+      "悲壮",
+      "英雄",
+      "信念"
+    ]
+  },
+  "penguinlogistics": {
+    "titleZh": null,
+    "activity": "喧闹法则",
+    "region": "龙门",
+    "moods": [
+      "酷炫",
+      "欢脱",
+      "都市潮流"
+    ],
+    "scenes": [
+      "企鹅物流出动",
+      "龙门霓虹夜街",
+      "潮流飙车"
+    ],
+    "intensity": "mid",
+    "summary": "潮流酷炫的龙门企鹅物流主题曲，适合霓虹雨夜街飞驰、伙伴插科打诨与帅气接单；忌用于惨烈葬礼或古风宫廷。",
+    "contrastUse": null,
+    "keywords": [
+      "企鹅物流",
+      "喧闹法则",
+      "龙门",
+      "霓虹夜街",
+      "潮流",
+      "酷炫"
+    ]
+  },
+  "plot": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "深沉",
+      "布局",
+      "暗线推进"
+    ],
+    "scenes": [
+      "核心秘密揭晓",
+      "阴谋推演",
+      "多方暗战"
+    ],
+    "intensity": "mid",
+    "summary": "布局感强烈的超高频通用阴谋推进曲，适合抽丝剥茧揭开核心黑幕与多方势力暗中博弈；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "阴谋",
+      "布局",
+      "暗线",
+      "黑幕",
+      "高频通用",
+      "深沉"
+    ]
+  },
+  "ponder": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "沉思",
+      "克制",
+      "略带忧虑"
+    ],
+    "scenes": [
+      "情报复盘",
+      "调查梳理",
+      "静思独白",
+      "战略商议"
+    ],
+    "intensity": "calm",
+    "summary": "低回克制的通用思考铺垫曲，适合冷静推理、战略复盘与沉重谈话；忌用于轻松喜剧或激烈交火场景。",
+    "contrastUse": null,
+    "keywords": [
+      "思考",
+      "复盘",
+      "调查",
+      "低沉",
+      "克制",
+      "通用"
+    ]
+  },
+  "prisonbreak": {
+    "titleZh": null,
+    "activity": "孤岛风云",
+    "region": "通用",
+    "moods": [
+      "紧迫",
+      "突围",
+      "强行突破"
+    ],
+    "scenes": [
+      "关隘突围",
+      "高速冲锋",
+      "逃出重围"
+    ],
+    "intensity": "intense",
+    "summary": "推进感强烈的突围战斗曲，适合雄关大道强闯与险境高速破局；忌用于静态疗伤或温情日常。",
+    "contrastUse": null,
+    "keywords": [
+      "孤岛风云",
+      "突围",
+      "冲锋",
+      "紧迫",
+      "破局",
+      "通用"
+    ]
+  },
+  "prommelody": {
+    "titleZh": null,
+    "activity": null,
+    "region": "莱塔尼亚",
+    "moods": [
+      "典雅",
+      "隔门余韵",
+      "朦胧舞曲"
+    ],
+    "scenes": [
+      "门外听琴",
+      "贵族沙龙舞会",
+      "暗处窥听"
+    ],
+    "intensity": "calm",
+    "summary": "宛若隔门传来的朦胧舞会琴声，适合贵族钢琴沙龙门外驻足倾听与带距离感的优雅夜宴；忌用于野外激战。",
+    "contrastUse": "以门内悠扬舞曲反衬门外潜藏的紧张与孤寂",
+    "keywords": [
+      "舞曲",
+      "隔门",
+      "莱塔尼亚",
+      "钢琴沙龙",
+      "朦胧",
+      "典雅"
+    ]
+  },
+  "putrid": {
+    "titleZh": null,
+    "activity": "玛莉娅·临光",
+    "region": "通用",
+    "moods": [
+      "腐朽",
+      "诡异",
+      "恶心压迫"
+    ],
+    "scenes": [
+      "巨兽骸骨异象",
+      "腐化强敌战",
+      "阴森遭遇"
+    ],
+    "intensity": "intense",
+    "summary": "带腐化扭曲压迫感的强敌战斗曲，适合巨兽骸骨顶原或污秽异变敌袭；忌用于清新日常或欢快聚会。",
+    "contrastUse": null,
+    "keywords": [
+      "腐化",
+      "骸骨",
+      "诡异",
+      "压迫",
+      "强敌战",
+      "通用"
+    ]
+  },
+  "reawakening": {
+    "titleZh": null,
+    "activity": "第十四章·慈悲灯塔",
+    "region": "巴别塔",
+    "moods": [
+      "苏醒",
+      "庄严",
+      "记忆归来"
+    ],
+    "scenes": [
+      "纯白办公室对话",
+      "尘封记忆苏醒",
+      "命运重逢"
+    ],
+    "intensity": "calm",
+    "summary": "庄严清澈的记忆苏醒曲，适合巴别塔纯白办公室里的命运重逢与真相唤醒时刻；忌用于搞笑闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "第十四章",
+      "巴别塔",
+      "苏醒",
+      "记忆",
+      "庄严",
+      "重逢"
+    ]
+  },
+  "reawakeningpiano": {
+    "titleZh": null,
+    "activity": "第十四章·慈悲灯塔",
+    "region": "罗德岛",
+    "moods": [
+      "脆弱",
+      "清澈",
+      "钢琴独白"
+    ],
+    "scenes": [
+      "隔离病房醒来",
+      "黑屏轻声追忆",
+      "劫后抚慰"
+    ],
+    "intensity": "calm",
+    "summary": "轻柔脆弱的钢琴独奏苏醒曲，适合隔离病房内缓缓睁眼、抚平创伤与低声倾诉；忌用于激烈交火。",
+    "contrastUse": null,
+    "keywords": [
+      "第十四章",
+      "第十五章",
+      "钢琴",
+      "病房",
+      "苏醒",
+      "罗德岛"
+    ]
+  },
+  "rebel": {
+    "titleZh": null,
+    "activity": "沃伦姆德的薄暮",
+    "region": "通用",
+    "moods": [
+      "躁动",
+      "反抗",
+      "冲突升级"
+    ],
+    "scenes": [
+      "地下隧道突袭",
+      "船港骚乱",
+      "抗争交火"
+    ],
+    "intensity": "intense",
+    "summary": "带着压抑怒火与爆发力的反抗战斗曲，适合地下隧道、深海船港与民变骚乱中的激烈对抗；忌用于和平日常。",
+    "contrastUse": null,
+    "keywords": [
+      "沃伦姆德的薄暮",
+      "反抗",
+      "骚乱",
+      "激战",
+      "隧道",
+      "通用"
+    ]
+  },
+  "relax": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "轻松",
+      "散漫",
+      "舒心"
+    ],
+    "scenes": [
+      "闲暇打趣",
+      "任务间隙",
+      "惬意休息"
+    ],
+    "intensity": "calm",
+    "summary": "松弛轻快的通用休闲放松曲，适合行动间隙的轻松扯淡、小憩娱乐与无压力互动；忌用于生死危局。",
+    "contrastUse": null,
+    "keywords": [
+      "放松",
+      "轻松",
+      "闲暇",
+      "休憩",
+      "通用",
+      "散漫"
+    ]
+  },
+  "resurrection": {
+    "titleZh": null,
+    "activity": "第十七章·残垣",
+    "region": "乌萨斯",
+    "moods": [
+      "肃然",
+      "新生",
+      "悲壮复兴"
+    ],
+    "scenes": [
+      "郊区大道回望",
+      "废墟重燃火种",
+      "命运重启"
+    ],
+    "intensity": "mid",
+    "summary": "带废墟重生力量的肃穆推进曲，适合乌萨斯粗野主义尖塔大道上的信念重启与命运转折；忌用于滑稽喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "第十七章",
+      "乌萨斯",
+      "重生",
+      "复兴",
+      "肃然",
+      "转折"
+    ]
+  },
+  "returntomist_01": {
+    "titleZh": null,
+    "activity": "故事集·18",
+    "region": "维多利亚",
+    "moods": [
+      "迷离",
+      "紧张",
+      "废墟交战"
+    ],
+    "scenes": [
+      "源石废墟广场战",
+      "重返迷雾",
+      "遭遇战"
+    ],
+    "intensity": "intense",
+    "summary": "迷雾笼罩感与急促交火并存的维多利亚战曲，适合战毁宫殿源石废墟广场上的突袭战斗；忌用于温馨日常。",
+    "contrastUse": null,
+    "keywords": [
+      "迷雾",
+      "维多利亚",
+      "废墟广场",
+      "战斗",
+      "紧张"
+    ]
+  },
+  "returntomist_02": {
+    "titleZh": null,
+    "activity": "第十一章·淬火尘霾",
+    "region": "维多利亚",
+    "moods": [
+      "压迫",
+      "阴沉",
+      "高空舰桥战"
+    ],
+    "scenes": [
+      "公爵战舰舰桥",
+      "控制塔天台对峙",
+      "危局交锋"
+    ],
+    "intensity": "intense",
+    "summary": "阴沉厚重的高阶维多利亚战斗曲，适合公爵战舰幽暗舰桥与阴云控制塔天台的强硬交锋；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "第十一章",
+      "维多利亚",
+      "战舰舰桥",
+      "控制塔",
+      "压迫",
+      "交锋"
+    ]
+  },
+  "rglk0suspective": {
+    "titleZh": null,
+    "activity": "踏寻往昔之风",
+    "region": "通用",
+    "moods": [
+      "狡黠",
+      "奇趣",
+      "神秘交易"
+    ],
+    "scenes": [
+      "诡异商店讨价",
+      "食堂奇闻",
+      "神秘商人登场"
+    ],
+    "intensity": "calm",
+    "summary": "俏皮带点神秘感的商店交易小调，适合神秘商人兜售奇物、讨价还价与带玄机的轻松互动；忌用于惨烈悲剧。",
+    "contrastUse": null,
+    "keywords": [
+      "商店",
+      "神秘商人",
+      "狡黠",
+      "奇趣",
+      "交易",
+      "通用"
+    ]
+  },
+  "rimbillitondaily": {
+    "titleZh": null,
+    "activity": "直到大地变成一颗酸橙",
+    "region": "雷姆必拓",
+    "moods": [
+      "明朗",
+      "质朴",
+      "矿带风情"
+    ],
+    "scenes": [
+      "猴面包树荒野公路",
+      "矿镇日常",
+      "壁炉套房闲聊"
+    ],
+    "intensity": "calm",
+    "summary": "开阔质朴带阳光尘土感的雷姆必拓地域日常曲，适合猴面包树矿带公路行车与矿镇生活；忌用于幽暗地牢。",
+    "contrastUse": null,
+    "keywords": [
+      "直到大地变成一颗酸橙",
+      "雷姆必拓",
+      "矿带公路",
+      "日常",
+      "质朴"
+    ]
+  },
+  "rosmontisteam": {
+    "titleZh": null,
+    "activity": null,
+    "region": "罗德岛",
+    "moods": [
+      "迅猛",
+      "锐利",
+      "精英小队"
+    ],
+    "scenes": [
+      "盐漠攻坚",
+      "积雪封锁夹道战",
+      "小队协同作战"
+    ],
+    "intensity": "intense",
+    "summary": "节奏锐利有力的罗德岛精英小队作战曲，适合苍白海盐漠与封锁夹道中的快速突击协防；忌用于静谧谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "迷迭香",
+      "罗德岛",
+      "精英小队",
+      "突击",
+      "作战",
+      "锐利"
+    ]
+  },
+  "sacrifice": {
+    "titleZh": null,
+    "activity": "生于黑夜",
+    "region": "通用",
+    "moods": [
+      "悲壮",
+      "惨烈",
+      "舍身赴死"
+    ],
+    "scenes": [
+      "断后死战",
+      "惨烈牺牲",
+      "绝境拼死一搏"
+    ],
+    "intensity": "intense",
+    "summary": "极具悲壮牺牲气息的高燃苦战曲，适合明知不可为而为之的断后死战与舍身护友高潮；忌用于日常搞笑。",
+    "contrastUse": null,
+    "keywords": [
+      "牺牲",
+      "生于黑夜",
+      "悲壮",
+      "断后",
+      "死战",
+      "通用"
+    ]
+  },
+  "saferoom": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "安宁",
+      "抚慰",
+      "短暂喘息"
+    ],
+    "scenes": [
+      "据点整备",
+      "伤后照料",
+      "夜间避风",
+      "旅途歇脚"
+    ],
+    "intensity": "calm",
+    "summary": "温暖微暗的安全屋喘息曲，适合危机间隙在木屋或营地包扎疗伤、清点物资与互相宽慰；忌用于白热化战场。",
+    "contrastUse": null,
+    "keywords": [
+      "安全屋",
+      "休整",
+      "疗伤",
+      "避风港",
+      "木屋",
+      "喘息"
+    ]
+  },
+  "satellitescty": {
+    "titleZh": null,
+    "activity": "第十七章·残垣",
+    "region": "乌萨斯",
+    "moods": [
+      "冷硬",
+      "压抑",
+      "地下干道"
+    ],
+    "scenes": [
+      "混凝土地下干道",
+      "极北政府大厅",
+      "卫星城潜行"
+    ],
+    "intensity": "calm",
+    "summary": "冷硬压抑的工业水泥城市氛围曲，适合乌萨斯卫星城地下干道与粗野主义政府大厅的肃冷氛围；忌用于假日派对。",
+    "contrastUse": null,
+    "keywords": [
+      "第十七章",
+      "乌萨斯",
+      "卫星城",
+      "地下干道",
+      "冷硬",
+      "压抑"
+    ]
+  },
+  "seize": {
+    "titleZh": null,
+    "activity": "源石尘行动",
+    "region": "哥伦比亚",
+    "moods": [
+      "迅捷",
+      "突袭",
+      "战术夺控"
+    ],
+    "scenes": [
+      "画廊战术突入",
+      "突击解救",
+      "现代反恐交火"
+    ],
+    "intensity": "intense",
+    "summary": "现代特战风格鲜明的战术突入曲，适合艺术画廊阶梯强攻、人质解救与精准夺控交火；忌用于田园抒情。",
+    "contrastUse": null,
+    "keywords": [
+      "源石尘行动",
+      "水晶箭行动",
+      "战术突入",
+      "哥伦比亚",
+      "反恐",
+      "迅捷"
+    ]
+  },
+  "shatterpoint": {
+    "titleZh": null,
+    "activity": "第十三章·恶兆湍流",
+    "region": "维多利亚",
+    "moods": [
+      "沉重",
+      "危机四伏",
+      "地底潜行"
+    ],
+    "scenes": [
+      "源石地底岩洞",
+      "工业竖井潜入",
+      "伦蒂尼姆暗线"
+    ],
+    "intensity": "mid",
+    "summary": "沉重压迫的维多利亚地底潜行主题曲，适合源石岩洞与工业竖井中的秘密行动与危机逼近；忌用于温情日常。",
+    "contrastUse": null,
+    "keywords": [
+      "第十三章",
+      "维多利亚",
+      "地底岩洞",
+      "竖井",
+      "潜行",
+      "沉重"
+    ]
+  },
+  "shatterpoint_01": {
+    "titleZh": null,
+    "activity": "第十章·破碎日冕",
+    "region": "维多利亚",
+    "moods": [
+      "急促",
+      "压迫",
+      "地下激战"
+    ],
+    "scenes": [
+      "工业竖井交火",
+      "地下岩洞遭遇战",
+      "维多利亚作战"
+    ],
+    "intensity": "intense",
+    "summary": "急促压迫的地下设施战斗曲，适合幽暗工业竖井与磁流体岩洞中的近距离突发激战；忌用于轻松闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "第十章",
+      "维多利亚",
+      "工业竖井",
+      "地下战",
+      "急促",
+      "压迫"
+    ]
+  },
+  "shatterpoint_02": {
+    "titleZh": null,
+    "activity": "第十章·破碎日冕",
+    "region": "维多利亚",
+    "moods": [
+      "炽烈",
+      "宏大",
+      "城防炮火"
+    ],
+    "scenes": [
+      "伦蒂尼姆巨墙炮战",
+      "大型攻防战",
+      "正面硬撼"
+    ],
+    "intensity": "intense",
+    "summary": "炮火轰鸣感十足的伦蒂尼姆城防战曲，适合军械巨墙攻防与大规模正面会战；忌用于静态谈心或疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "第十章",
+      "维多利亚",
+      "伦蒂尼姆",
+      "巨墙",
+      "攻防战",
+      "炮火"
+    ]
+  },
+  "siestacity": {
+    "titleZh": "Our Life",
+    "activity": "火山旅梦",
+    "region": "汐斯塔",
+    "moods": [
+      "明媚",
+      "时尚",
+      "海滨都市"
+    ],
+    "scenes": [
+      "彩色商业街逛街",
+      "晚霞霓虹海滨",
+      "假日漫游"
+    ],
+    "intensity": "calm",
+    "summary": "阳光时尚的汐斯塔新城区都市假日曲，适合晴日彩色商业街购物与晚霞霓虹海滨散步；忌用于战乱悲剧。",
+    "contrastUse": null,
+    "keywords": [
+      "Our Life",
+      "火山旅梦",
+      "汐斯塔",
+      "商业街",
+      "假日",
+      "明媚"
+    ]
+  },
+  "sjoyasorrow": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "悲欣交集",
+      "沧桑",
+      "感慨万千"
+    ],
+    "scenes": [
+      "圣山议事尾声",
+      "熔炉往事",
+      "命运叹息"
+    ],
+    "intensity": "calm",
+    "summary": "悲欣交集、沧桑厚重的通用抒情曲，高频用于大事件后复盘得失、感慨世事无常的深长段落；忌用于滑稽闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "悲欣交集",
+      "沧桑",
+      "感慨",
+      "抒情",
+      "高频通用",
+      "命运"
+    ]
+  },
+  "skydome": {
+    "titleZh": null,
+    "activity": "直到大地变成一颗酸橙",
+    "region": "雷姆必拓",
+    "moods": [
+      "澄澈",
+      "辽阔",
+      "星海绝壁"
+    ],
+    "scenes": [
+      "世界尽头绝壁",
+      "璀璨银河铁台",
+      "仰望穹顶"
+    ],
+    "intensity": "calm",
+    "summary": "辽阔澄澈的雷姆必拓星空穹顶曲，适合冰崖晴海世界尽头绝壁与银河小镇铁台夜景；忌用于狭小密室搏杀。",
+    "contrastUse": null,
+    "keywords": [
+      "直到大地变成一颗酸橙",
+      "雷姆必拓",
+      "星空",
+      "绝壁",
+      "辽阔",
+      "澄澈"
+    ]
+  },
+  "skydome2": {
+    "titleZh": null,
+    "activity": "直到大地变成一颗酸橙",
+    "region": "雷姆必拓",
+    "moods": [
+      "空灵",
+      "梦幻",
+      "天空之镜"
+    ],
+    "scenes": [
+      "盐湖天空镜",
+      "云影倒映",
+      "心灵净化"
+    ],
+    "intensity": "calm",
+    "summary": "如盐湖天空之镜般空灵梦幻的变奏曲，适合云影倒映的奇景赏景与彻底释怀的心灵独白；忌用于紧张冲突。",
+    "contrastUse": null,
+    "keywords": [
+      "直到大地变成一颗酸橙",
+      "雷姆必拓",
+      "天空镜",
+      "盐湖",
+      "空灵",
+      "梦幻"
+    ]
+  },
+  "snowmonster": {
+    "titleZh": null,
+    "activity": null,
+    "region": "乌萨斯",
+    "moods": [
+      "凛冽",
+      "狂暴",
+      "雪地突袭"
+    ],
+    "scenes": [
+      "积雪夹道遇袭",
+      "雪怪小队冲突",
+      "寒夜激战"
+    ],
+    "intensity": "intense",
+    "summary": "节奏狂暴冷冽的雪地遇袭战曲，高频伴随震屏用于积雪封锁夹道与寒夜近身激战；忌用于温暖日常。",
+    "contrastUse": null,
+    "keywords": [
+      "雪怪",
+      "乌萨斯",
+      "雪地战",
+      "突袭",
+      "凛冽",
+      "激战"
+    ]
+  },
+  "sound_beta_2/music/act15side/m_sys_bitw": {
+    "titleZh": "敬属春山",
+    "activity": "将进酒",
+    "region": "炎国",
+    "moods": [
+      "豪迈",
+      "古雅",
+      "苍劲"
+    ],
+    "scenes": [
+      "尚蜀石阶老巷",
+      "江湖论道",
+      "炎国风光"
+    ],
+    "intensity": "mid",
+    "summary": "敬属春山完整路径键，兼具炎国江湖豪情与山河苍劲气韵，适合尚蜀青苔石阶夜巷与侠客论道；忌用于现代科幻。",
+    "contrastUse": null,
+    "keywords": [
+      "敬属春山",
+      "将进酒",
+      "炎国",
+      "尚蜀",
+      "国风",
+      "江湖"
+    ]
+  },
+  "speedoflight": {
+    "titleZh": null,
+    "activity": "喧闹法则",
+    "region": "龙门",
+    "moods": [
+      "疾速",
+      "燃爽",
+      "霓虹飙车"
+    ],
+    "scenes": [
+      "红峡谷飞驰",
+      "龙门霓虹夜街飙车",
+      "极限竞速"
+    ],
+    "intensity": "intense",
+    "summary": "电子节拍疾驰感拉满的极限飙车曲，适合龙门霓虹夜街与烈日峡谷中的高速飞驰救场；忌用于哀伤悼念。",
+    "contrastUse": null,
+    "keywords": [
+      "喧闹法则",
+      "龙门",
+      "飙车",
+      "疾速",
+      "电子",
+      "燃爽"
+    ]
+  },
+  "stmkgt_02": {
+    "titleZh": null,
+    "activity": "第十一章·淬火尘霾",
+    "region": "维多利亚",
+    "moods": [
+      "威严",
+      "冰冷",
+      "骑士首领战"
+    ],
+    "scenes": [
+      "地下君王陵寝",
+      "蒸汽骑士决战",
+      "重甲死斗"
+    ],
+    "intensity": "intense",
+    "summary": "蒸汽轰鸣与骑士重甲威严交织的首领战曲，适合幽暗冰晶地下君王陵寝中的终极硬仗；忌用于日常寒暄。",
+    "contrastUse": null,
+    "keywords": [
+      "蒸汽骑士",
+      "第十一章",
+      "维多利亚",
+      "陵寝",
+      "首领战",
+      "威严"
+    ]
+  },
+  "storyendjp": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "余韵悠长",
+      "释然",
+      "落幕温柔"
+    ],
+    "scenes": [
+      "章节收尾",
+      "暮色广场告别",
+      "余韵总结"
+    ],
+    "intensity": "calm",
+    "summary": "温柔绵长的超高频通用章节尾声曲，适合故事尘埃落定、暮色街头告别与留白收束；忌用于突发惊吓或激战。",
+    "contrastUse": null,
+    "keywords": [
+      "尾声",
+      "落幕",
+      "释然",
+      "告别",
+      "高频通用",
+      "余韵"
+    ]
+  },
+  "stranger": {
+    "titleZh": null,
+    "activity": "生于黑夜",
+    "region": "通用",
+    "moods": [
+      "戒备",
+      "异样",
+      "暗夜潜伏"
+    ],
+    "scenes": [
+      "监控中心警戒",
+      "雪镇陌生访客",
+      "暗中交锋"
+    ],
+    "intensity": "mid",
+    "summary": "带高度戒备感与冷峻节拍的遭遇铺垫曲，适合陌生强者现身、监控室警报与一触即发的暗战；忌用于温馨聚餐。",
+    "contrastUse": null,
+    "keywords": [
+      "生于黑夜",
+      "戒备",
+      "陌生强者",
+      "监控中心",
+      "暗战",
+      "通用"
+    ]
+  },
+  "suifamilybond": {
+    "titleZh": null,
+    "activity": "辞岁行",
+    "region": "炎国",
+    "moods": [
+      "温情",
+      "眷恋",
+      "手足羁绊"
+    ],
+    "scenes": [
+      "中式内室叙旧",
+      "顶楼书斋谈心",
+      "岁家团聚"
+    ],
+    "intensity": "calm",
+    "summary": "温婉深情的炎国岁家手足羁绊曲，适合绣帘木榻内室与雅致书斋里的亲人团圆与真情流露；忌用于战场搏杀。",
+    "contrastUse": null,
+    "keywords": [
+      "辞岁行",
+      "炎国",
+      "岁家",
+      "羁绊",
+      "温情",
+      "团圆"
+    ]
+  },
+  "suilaststrick": {
+    "titleZh": null,
+    "activity": "辞岁行",
+    "region": "炎国",
+    "moods": [
+      "决绝",
+      "苍劲",
+      "终局一击"
+    ],
+    "scenes": [
+      "玉门大漠对决",
+      "书斋摊牌",
+      "终极一搏"
+    ],
+    "intensity": "intense",
+    "summary": "苍劲决绝的炎国终局一击曲，适合玉门黄昏大漠与关键摊牌时刻倾力一搏的壮阔高潮；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "辞岁行",
+      "炎国",
+      "玉门大漠",
+      "决绝",
+      "终局一击",
+      "苍劲"
+    ]
+  },
+  "suspenseful": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "悬疑",
+      "不安",
+      "暗流涌动"
+    ],
+    "scenes": [
+      "秘密潜入",
+      "阴谋逼近",
+      "暗巷搜查",
+      "危机前兆"
+    ],
+    "intensity": "mid",
+    "summary": "暗流涌动的通用悬疑推进曲，张力低于正面对战但高于冷静推理，适合潜入试探与阴谋逼近；忌用于温情日常。",
+    "contrastUse": null,
+    "keywords": [
+      "悬疑",
+      "暗流",
+      "潜入",
+      "试探",
+      "阴谋",
+      "中强张力"
+    ]
+  },
+  "sys_friend": {
+    "titleZh": null,
+    "activity": "沃伦姆德的薄暮",
+    "region": "莱塔尼亚",
+    "moods": [
+      "怅惘",
+      "温和",
+      "林间怀旧"
+    ],
+    "scenes": [
+      "林间回忆",
+      "故人闲谈",
+      "薄暮思绪"
+    ],
+    "intensity": "calm",
+    "summary": "沃伦姆德薄暮主题曲系统键，温和略带怅惘，适合晴林漫步追昔与谈及旧友时的轻声感怀；忌用于激烈火拼。",
+    "contrastUse": null,
+    "keywords": [
+      "沃伦姆德的薄暮",
+      "莱塔尼亚",
+      "怀旧",
+      "故人",
+      "温和"
+    ]
+  },
+  "sys_w": {
+    "titleZh": null,
+    "activity": "生于黑夜",
+    "region": "卡兹戴尔",
+    "moods": [
+      "危险",
+      "戏谑",
+      "佣兵暗影"
+    ],
+    "scenes": [
+      "荒原地下入口",
+      "萨卡兹佣兵登场",
+      "亦正亦邪"
+    ],
+    "intensity": "mid",
+    "summary": "戏谑又暗藏爆破危险气息的萨卡兹佣兵主题曲，适合荒原地下设施入口与 W 等危险人物登场；忌用于圣洁仪式。",
+    "contrastUse": "以漫不经心的戏谑节奏掩盖致命杀机",
+    "keywords": [
+      "生于黑夜",
+      "卡兹戴尔",
+      "W",
+      "萨卡兹",
+      "佣兵",
+      "危险"
+    ]
+  },
+  "taoyuan": {
+    "titleZh": null,
+    "activity": "画中人",
+    "region": "炎国",
+    "moods": [
+      "飘逸",
+      "奇幻",
+      "画境武韵"
+    ],
+    "scenes": [
+      "世外桃源异象",
+      "画境交锋",
+      "炎国奇遇"
+    ],
+    "intensity": "mid",
+    "summary": "飘逸灵动的东方画境战斗曲，适合世外桃源般的幻境中展开奇幻交锋与切磋；忌用于冰冷机械工厂。",
+    "contrastUse": null,
+    "keywords": [
+      "画中人",
+      "炎国",
+      "桃源",
+      "画境",
+      "国风",
+      "飘逸"
+    ]
+  },
+  "tara": {
+    "titleZh": null,
+    "activity": "挽歌燃烧殆尽",
+    "region": "维多利亚",
+    "moods": [
+      "苍婉",
+      "悠远",
+      "塔拉挽歌"
+    ],
+    "scenes": [
+      "塔拉石阶古城巷",
+      "故土追忆",
+      "黑屏独白"
+    ],
+    "intensity": "calm",
+    "summary": "凯尔特风笛般苍婉悠远的塔拉地域主题曲，适合石阶古城巷行走与饱含乡愁的故土独白；忌用于欢脱派对。",
+    "contrastUse": null,
+    "keywords": [
+      "挽歌燃烧殆尽",
+      "维多利亚",
+      "塔拉",
+      "风笛",
+      "乡愁",
+      "古城"
+    ]
+  },
+  "tech": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "科技感",
+      "理性",
+      "情报汇总"
+    ],
+    "scenes": [
+      "战术指挥室简报",
+      "数据解析",
+      "科研汇报"
+    ],
+    "intensity": "calm",
+    "summary": "现代科技感清脆利落的通用简报曲，高频用于罗德岛战术指挥室分析、纯白数据意象与战略汇报；忌用于古风田园。",
+    "contrastUse": null,
+    "keywords": [
+      "科技",
+      "指挥室",
+      "简报",
+      "数据",
+      "高频通用",
+      "理性"
+    ]
+  },
+  "tense": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "紧绷",
+      "戒备",
+      "一触即发"
+    ],
+    "scenes": [
+      "甲板对峙",
+      "戈壁伏击前",
+      "突发警情"
+    ],
+    "intensity": "intense",
+    "summary": "弦音紧绷、鼓点密集的高频通用紧张曲，适合强敌逼近、突发警情与即将开火的临界对峙；忌用于疗伤或闲聊。",
+    "contrastUse": null,
+    "keywords": [
+      "紧张",
+      "戒备",
+      "对峙",
+      "警情",
+      "高频通用",
+      "一触即发"
+    ]
+  },
+  "thedeathofwitchking_cello": {
+    "titleZh": null,
+    "activity": "崔林特尔梅之金",
+    "region": "莱塔尼亚",
+    "moods": [
+      "悲怆",
+      "庄严",
+      "大提琴哀歌"
+    ],
+    "scenes": [
+      "高塔黄昏露台",
+      "帝王陨落",
+      "史诗悼念"
+    ],
+    "intensity": "calm",
+    "summary": "低沉撕裂的大提琴独奏挽歌，适合哥特雕花高塔黄昏露台上见证传奇陨落与时代谢幕；忌用于轻松喜剧。",
+    "contrastUse": null,
+    "keywords": [
+      "崔林特尔梅之金",
+      "莱塔尼亚",
+      "巫王",
+      "大提琴",
+      "挽歌",
+      "陨落"
+    ]
+  },
+  "towerfierce": {
+    "titleZh": null,
+    "activity": "第八章·怒号光明",
+    "region": "乌萨斯",
+    "moods": [
+      "焦灼",
+      "险峻",
+      "核心城决战"
+    ],
+    "scenes": [
+      "切城核心顶层",
+      "舰桥紧急指挥",
+      "决战紧逼"
+    ],
+    "intensity": "intense",
+    "summary": "险峻焦灼的切城核心攻坚曲，适合烈焰顶层危机升级与罗德岛舰桥生死调度；忌用于平静日常。",
+    "contrastUse": null,
+    "keywords": [
+      "第八章",
+      "乌萨斯",
+      "切城核心",
+      "舰桥指挥",
+      "焦灼",
+      "决战"
+    ]
+  },
+  "tremont": {
+    "titleZh": null,
+    "activity": "孤星",
+    "region": "哥伦比亚",
+    "moods": [
+      "现代",
+      "明净",
+      "未来都市"
+    ],
+    "scenes": [
+      "特里蒙主街",
+      "未来风休息厅",
+      "科学城日常"
+    ],
+    "intensity": "calm",
+    "summary": "明净前卫的哥伦比亚科学城日常曲，适合特里蒙现代主街漫步与纯白未来风休息厅会谈；忌用于荒村悲剧。",
+    "contrastUse": null,
+    "keywords": [
+      "孤星",
+      "未许之地",
+      "哥伦比亚",
+      "特里蒙",
+      "科学城",
+      "现代"
+    ]
+  },
+  "victorianormal": {
+    "titleZh": "云卷之日",
+    "activity": null,
+    "region": "维多利亚",
+    "moods": [
+      "温润",
+      "古典",
+      "晴空漫步"
+    ],
+    "scenes": [
+      "银河铁台夜色",
+      "古典水下街",
+      "宁静日常"
+    ],
+    "intensity": "calm",
+    "summary": "温润优雅的维多利亚日常抒情曲，适合微风晴空、古典街区漫步与舒心温和的长谈；忌用于血腥战场。",
+    "contrastUse": null,
+    "keywords": [
+      "云卷之日",
+      "维多利亚",
+      "古典",
+      "日常",
+      "温润",
+      "漫步"
+    ]
+  },
+  "victory": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "凯旋",
+      "振奋",
+      "胜利欢呼"
+    ],
+    "scenes": [
+      "竞技场夺胜",
+      "行动告捷",
+      "欢庆胜利"
+    ],
+    "intensity": "mid",
+    "summary": "明快昂扬的行动胜利凯旋曲，适合骑士竞技场获胜欢呼与圆满完成作战任务后的振奋瞬间；忌用于悲痛告别。",
+    "contrastUse": null,
+    "keywords": [
+      "胜利",
+      "凯旋",
+      "竞技场",
+      "告捷",
+      "振奋",
+      "通用"
+    ]
+  },
+  "volcano": {
+    "titleZh": null,
+    "activity": "火蓝之心",
+    "region": "汐斯塔",
+    "moods": [
+      "炽热",
+      "危急",
+      "火山爆发"
+    ],
+    "scenes": [
+      "火山熔岩洞窟",
+      "岩浆险情",
+      "高温激战"
+    ],
+    "intensity": "intense",
+    "summary": "热浪翻涌般急促炽烈的火山危机战曲，适合滚烫熔岩洞窟作战与火山喷发前的紧急阻击；忌用于寒冷雪原。",
+    "contrastUse": null,
+    "keywords": [
+      "火蓝之心",
+      "汐斯塔",
+      "火山",
+      "熔岩",
+      "危机",
+      "炽热"
+    ]
+  },
+  "w": {
+    "titleZh": null,
+    "activity": "生于黑夜",
+    "region": "卡兹戴尔",
+    "moods": [
+      "孤僻",
+      "危险",
+      "焦土低语"
+    ],
+    "scenes": [
+      "焦土断壁战场",
+      "佣兵独白",
+      "反叛序幕"
+    ],
+    "intensity": "mid",
+    "summary": "暗藏尖刺与焦土余烟气息的角色剧情曲，适合黄昏断壁战场上的冷笑独白与危险试探；忌用于温馨宿舍。",
+    "contrastUse": null,
+    "keywords": [
+      "生于黑夜",
+      "卡兹戴尔",
+      "W",
+      "焦土战场",
+      "孤僻",
+      "危险"
+    ]
+  },
+  "wallemdtown": {
+    "titleZh": null,
+    "activity": "沃伦姆德的薄暮",
+    "region": "莱塔尼亚",
+    "moods": [
+      "紧促",
+      "暗涌",
+      "老城冲突"
+    ],
+    "scenes": [
+      "钢琴书房突发",
+      "音乐厅休息室遇袭",
+      "城镇骚乱"
+    ],
+    "intensity": "intense",
+    "summary": "带古典弦乐张力的莱塔尼亚城镇战斗曲，适合沃伦姆德街区骚乱与音乐厅后台突发交锋；忌用于轻松假日。",
+    "contrastUse": null,
+    "keywords": [
+      "沃伦姆德的薄暮",
+      "尘影余音",
+      "莱塔尼亚",
+      "城镇战斗",
+      "紧促"
+    ]
+  },
+  "warchaos": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "激烈",
+      "混乱",
+      "肃杀"
+    ],
+    "scenes": [
+      "正面交火",
+      "攻防混战",
+      "阵地冲锋",
+      "战局失控"
+    ],
+    "intensity": "intense",
+    "summary": "密集鼓点驱动的战乱交火曲，极高频伴随震屏与炮火音效，适合大规模攻防混战与生死搏杀；忌用于静谧谈心。",
+    "contrastUse": null,
+    "keywords": [
+      "战乱",
+      "交火",
+      "混战",
+      "攻防",
+      "激战",
+      "高强度"
+    ]
+  },
+  "warm": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "温情",
+      "治愈",
+      "亲切"
+    ],
+    "scenes": [
+      "宿舍闲聊",
+      "食堂聚餐",
+      "伙伴重逢",
+      "日常陪伴"
+    ],
+    "intensity": "calm",
+    "summary": "明朗治愈的通用温情日常曲，高频用于罗德岛宿舍、食堂茶话与挚友重逢；忌用于阴暗审讯、悲痛诀别或紧张战斗。",
+    "contrastUse": "在伤痛经历后的短暂日常中可反衬角色的坚韧与思念",
+    "keywords": [
+      "温情",
+      "治愈",
+      "日常",
+      "宿舍",
+      "食堂",
+      "伙伴"
+    ]
+  },
+  "wasteland": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "荒凉",
+      "萧瑟",
+      "苍茫"
+    ],
+    "scenes": [
+      "荒野跋涉",
+      "废村探访",
+      "矿区边陲",
+      "孤寂远行"
+    ],
+    "intensity": "calm",
+    "summary": "空旷萧瑟的通用荒原风貌曲，适合荒村废墟、边陲矿道与无垠戈壁的长途跋涉；忌用于繁华都市宴会或欢快闹剧。",
+    "contrastUse": null,
+    "keywords": [
+      "荒原",
+      "荒村",
+      "萧瑟",
+      "苍茫",
+      "边陲",
+      "跋涉"
+    ]
+  },
+  "wheel": {
+    "titleZh": null,
+    "activity": null,
+    "region": "通用",
+    "moods": [
+      "轻巧",
+      "流转",
+      "日常行旅"
+    ],
+    "scenes": [
+      "行路见闻",
+      "后巷漫步",
+      "轻快过渡"
+    ],
+    "intensity": "calm",
+    "summary": "节奏如车轮轻转般平稳轻巧的过渡曲，适合旅途行进、街巷见闻与日常章节衔接；忌用于惨烈灾变。",
+    "contrastUse": null,
+    "keywords": [
+      "旅途",
+      "行进",
+      "过渡",
+      "轻巧",
+      "日常",
+      "通用"
+    ]
+  },
+  "white_01": {
+    "titleZh": null,
+    "activity": "尘影余音",
+    "region": "莱塔尼亚",
+    "moods": [
+      "威严",
+      "古典",
+      "巫王回响"
+    ],
+    "scenes": [
+      "巫王高台王座",
+      "红黑音乐厅广场",
+      "交响强敌战"
+    ],
+    "intensity": "intense",
+    "summary": "如宏大交响压境般的莱塔尼亚强敌战曲，适合暮夜红黑广场与巫王王座前的震撼对决；忌用于轻松吐槽。",
+    "contrastUse": null,
+    "keywords": [
+      "尘影余音",
+      "莱塔尼亚",
+      "巫王",
+      "交响战",
+      "威严",
+      "王座"
+    ]
+  },
+  "white_02": {
+    "titleZh": null,
+    "activity": "尘影余音",
+    "region": "莱塔尼亚",
+    "moods": [
+      "癫狂",
+      "宏烈",
+      "狂王终章"
+    ],
+    "scenes": [
+      "音乐厅广场决战",
+      "失控交响高潮",
+      "二阶段首领战"
+    ],
+    "intensity": "intense",
+    "summary": "音符狂涌如暴风骤雨的莱塔尼亚二阶段首领战曲，适合暮夜音乐厅广场的巅峰失控对决；忌用于舒缓疗伤。",
+    "contrastUse": null,
+    "keywords": [
+      "尘影余音",
+      "莱塔尼亚",
+      "狂王",
+      "二阶段",
+      "癫狂",
+      "交响高潮"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ _PYTHON_ROOT = Path(__file__).resolve().parents[1]
 if str(_PYTHON_ROOT) not in sys.path:
     sys.path.insert(0, str(_PYTHON_ROOT))
 
+from tagging.aggregate_bgm_batch import aggregate_bgm_batches  # noqa: E402
 from tagging.build_bgm_context import (  # noqa: E402
     extract_bgm_contexts,
     write_bgm_contexts,
@@ -145,6 +146,72 @@ class BgmPipelineTests(unittest.TestCase):
         # 3. 未知 BGM key
         errs3 = validate_bgm_payload(valid, catalog_keys={"other_key"})
         self.assertTrue(any(e.key == "ponder" for e in errs3))
+
+    def test_aggregate_bgm_batches_full_coverage_and_human_override(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cat = root / "bgm_catalog.json"
+            cat.write_text(
+                json.dumps({"bgm": {"calm": {}, "ponder": {}}}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            b1 = root / "b1.json"
+            b1.write_text(
+                json.dumps(
+                    {
+                        "ponder": {
+                            "titleZh": None,
+                            "activity": None,
+                            "region": "通用",
+                            "moods": ["沉思", "克制"],
+                            "scenes": ["密室复盘", "情报分析"],
+                            "intensity": "calm",
+                            "summary": "低回克制的通用思考铺垫曲，适合冷静推理与复盘；忌用于轻松喜剧。",
+                            "contrastUse": None,
+                            "keywords": ["思考", "复盘", "调查", "低沉"],
+                        }
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            b2 = root / "b2.json"
+            b2.write_text(
+                json.dumps(
+                    {
+                        "calm": {
+                            "titleZh": None,
+                            "activity": None,
+                            "region": "通用",
+                            "moods": ["舒缓", "平静"],
+                            "scenes": ["疗伤休整", "清晨漫步"],
+                            "intensity": "calm",
+                            "summary": "柔和舒缓的通用静谧曲，适合战后疗伤与平和谈心；忌用于激烈冲突。",
+                            "contrastUse": None,
+                            "keywords": ["舒缓", "平静", "疗伤"],
+                        }
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            ov = root / "bgm_semantics.override.json"
+            ov.write_text(
+                json.dumps(
+                    {"items": {"calm": {"summary": "人工校准后的舒缓疗伤静谧曲，适合战后休整与温和长谈；忌用于激战。"}}},
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            out = root / "bgm_semantics.json"
+            stats = aggregate_bgm_batches(
+                [b1, b2], catalog_path=cat, out_path=out, override_path=ov, require_full_coverage=True
+            )
+            self.assertEqual(stats["total"], 2)
+            self.assertEqual(stats["humanOverrideApplied"], 1)
+            saved = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(list(saved.keys()), ["calm", "ponder"])
+            self.assertIn("人工校准", saved["calm"]["summary"])
 
 
 if __name__ == "__main__":
