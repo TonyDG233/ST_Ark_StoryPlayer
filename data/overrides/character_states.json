@@ -1,6 +1,11 @@
 {
   "schemaVersion": 1,
   "packs": {
+    "avg_003_kalts_1": {
+      "entityId": "char_003_kalts",
+      "packRole": "story_default",
+      "stateLabel": "常规·浅绿白大褂博士外套"
+    },
     "avg_007_closre_1": {
       "entityId": "char_4228_closur",
       "packRole": "early_npc",
@@ -8,6 +13,11 @@
       "visualDuplicateOf": "char_007_closre_1",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side-dedup"
+    },
+    "avg_017_huang_1": {
+      "entityId": "char_017_huang",
+      "packRole": "story_default",
+      "stateLabel": "常规·红黑战术短装扛电锯"
     },
     "avg_1012_skadisp_1": {
       "entityId": "char_263_skadi",
@@ -170,6 +180,11 @@
       "reviewStatus": "auto",
       "source": "alter_groups"
     },
+    "avg_103_angel_1": {
+      "entityId": "char_103_angel",
+      "packRole": "story_default",
+      "stateLabel": "常规·白企鹅物流外套短裤"
+    },
     "avg_1040_blaze2_1": {
       "entityId": "char_017_huang",
       "packRole": "alter",
@@ -269,6 +284,51 @@
       "reviewStatus": "auto",
       "source": "alter_groups"
     },
+    "avg_106_franka_1": {
+      "entityId": "char_106_franka",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑钢灰黑制服横握长剑"
+    },
+    "avg_107_liskam_1": {
+      "entityId": "char_107_liskam",
+      "packRole": "story_default",
+      "stateLabel": "常规·深蓝黑钢制服持防爆盾"
+    },
+    "avg_108_silent_1": {
+      "entityId": "char_108_silent",
+      "packRole": "story_default",
+      "stateLabel": "常规·米白莱茵披肩科研白褂"
+    },
+    "avg_109_fmout_1": {
+      "entityId": "char_109_fmout",
+      "packRole": "story_default",
+      "stateLabel": "常规·红黑长披风黑裙水晶球"
+    },
+    "avg_115_headbr_1": {
+      "entityId": "char_115_headbr",
+      "packRole": "story_default",
+      "stateLabel": "常规·暗红毛领学生大衣红袜"
+    },
+    "avg_117_myrrh_1": {
+      "entityId": "char_117_myrrh",
+      "packRole": "story_default",
+      "stateLabel": "常规·棕紫草药披肩提药篮"
+    },
+    "avg_120_hibisc_1": {
+      "entityId": "char_120_hibisc",
+      "packRole": "story_default",
+      "stateLabel": "常规·紫蓝医疗短裙持治疗杖"
+    },
+    "avg_122_beagle_1": {
+      "entityId": "char_122_beagle",
+      "packRole": "story_default",
+      "stateLabel": "常规·橙高领黑外套眼镜盾剑"
+    },
+    "avg_123_fang_1": {
+      "entityId": "char_123_fang",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝黑连帽短外套持长枪"
+    },
     "avg_126_shotst_1": {
       "entityId": "char_126_shotst",
       "packRole": "early_npc",
@@ -277,12 +337,47 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "avg_128_plosis_1": {
+      "entityId": "char_128_plosis",
+      "packRole": "story_default",
+      "stateLabel": "常规·白橙莱茵羽翼裙持法杖"
+    },
     "avg_129_bluep_1": {
       "entityId": "char_129_bluep",
       "packRole": "early_npc",
       "stateLabel": "旧版持弩动态立绘",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_133_mm_1": {
+      "entityId": "char_133_mm",
+      "packRole": "story_default",
+      "stateLabel": "常规·橙黄侦探斗篷配鸭舌帽"
+    },
+    "avg_134_ifrit_1": {
+      "entityId": "char_134_ifrit",
+      "packRole": "story_default",
+      "stateLabel": "常规·白橙莱茵披风持喷火器"
+    },
+    "avg_135_halo_1": {
+      "entityId": "char_135_halo",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝白星空披肩科研短裙"
+    },
+    "avg_136_hsguma_1": {
+      "entityId": "char_136_hsguma",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑皮衣无袖持三角重盾"
+    },
+    "avg_137_brownb_1": {
+      "entityId": "char_137_brownb",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑皮衣黄围巾短裤拳套"
+    },
+    "avg_141_nights_1": {
+      "entityId": "char_141_nights",
+      "packRole": "story_default",
+      "stateLabel": "常规·宽檐巫师帽黑格斗篷"
     },
     "avg_147_shining_1": {
       "entityId": "char_147_shining",
@@ -292,12 +387,47 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "avg_1502_crosly_1": {
+      "entityId": "char_1502_crosly",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑红面罩皮风衣持匕首"
+    },
     "avg_1505_frstar_1": {
       "entityId": "npc:霜星",
       "packRole": "outfit_or_state",
       "stateLabel": "第十四章罗德岛制服幻想",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_151_myrtle_1": {
+      "entityId": "char_151_myrtle",
+      "packRole": "story_default",
+      "stateLabel": "常规·白蓝短袍背白旗持苹果"
+    },
+    "avg_155_tiger_1": {
+      "entityId": "char_155_tiger",
+      "packRole": "story_default",
+      "stateLabel": "常规·深青牛仔外套黑裤拳套"
+    },
+    "avg_163_hpsts_1": {
+      "entityId": "char_163_hpsts",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑灰铁匠围裙持盾战锤"
+    },
+    "avg_166_skfire_1": {
+      "entityId": "char_166_skfire",
+      "packRole": "story_default",
+      "stateLabel": "常规·红黑学院风披肩持火杖"
+    },
+    "avg_171_bldsk_1": {
+      "entityId": "char_171_bldsk",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑红白领礼服持法杖"
+    },
+    "avg_172_svrash_1": {
+      "entityId": "char_172_svrash",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑毛领大衣手杖立姿"
     },
     "avg_173_slchan_1": {
       "entityId": "char_173_slchan",
@@ -307,6 +437,221 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "avg_174_slbell_1": {
+      "entityId": "char_174_slbell",
+      "packRole": "story_default",
+      "stateLabel": "常规·白毛边雪绒长裙持圣铃"
+    },
+    "avg_179_cgbird_1": {
+      "entityId": "char_179_cgbird",
+      "packRole": "story_default",
+      "stateLabel": "常规·白黑层叠礼裙提鸟笼杖"
+    },
+    "avg_180_amgoat_1": {
+      "entityId": "char_180_amgoat",
+      "packRole": "story_default",
+      "stateLabel": "常规·白红火山披风持细法杖"
+    },
+    "avg_181_flower_1": {
+      "entityId": "char_181_flower",
+      "packRole": "story_default",
+      "stateLabel": "常规·浅粉橙边连衣裙飘带"
+    },
+    "avg_183_skgoat_1": {
+      "entityId": "char_183_skgoat",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑红地质制服大衣持杖"
+    },
+    "avg_185_frncat_1": {
+      "entityId": "char_185_frncat",
+      "packRole": "story_default",
+      "stateLabel": "常规·藏蓝洛丽塔洋裙双爪套"
+    },
+    "avg_188_helage_1": {
+      "entityId": "char_188_helage",
+      "packRole": "story_default",
+      "stateLabel": "常规·深青毛领披风持长太刀"
+    },
+    "avg_190_clour_1": {
+      "entityId": "char_190_clour",
+      "packRole": "story_default",
+      "stateLabel": "常规·红白连帽斗篷短裤持弓"
+    },
+    "avg_193_frostl_1": {
+      "entityId": "char_193_frostl",
+      "packRole": "story_default",
+      "stateLabel": "常规·红黑宽大外套戴耳机"
+    },
+    "avg_194_leto_1": {
+      "entityId": "char_194_leto",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑黄学生外套红格短裙"
+    },
+    "avg_196_sunbr_1": {
+      "entityId": "char_196_sunbr",
+      "packRole": "story_default",
+      "stateLabel": "常规·棕黑外套红连裤袜"
+    },
+    "avg_197_poca_1": {
+      "entityId": "char_197_poca",
+      "packRole": "story_default",
+      "stateLabel": "常规·红白毛领贵族大衣重炮"
+    },
+    "avg_198_blackd_1": {
+      "entityId": "char_198_blackd",
+      "packRole": "story_default",
+      "stateLabel": "常规·红围巾白夹克佩弯刀"
+    },
+    "avg_199_yak_1": {
+      "entityId": "char_199_yak",
+      "packRole": "story_default",
+      "stateLabel": "常规·全黑雪境重盾佩弯刀"
+    },
+    "avg_2013_cerber_1": {
+      "entityId": "char_2013_cerber",
+      "packRole": "story_default",
+      "stateLabel": "常规·棕黄探险短装背满武器"
+    },
+    "avg_201_moeshd_1": {
+      "entityId": "char_201_moeshd",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑橙短夹克热裤持重盾"
+    },
+    "avg_2027_wang_1": {
+      "entityId": "char_2027_wang",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑金云纹长袍持棋卷"
+    },
+    "avg_202_demkni_1": {
+      "entityId": "char_202_demkni",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑白莱茵制服重盾针枪"
+    },
+    "avg_206_gnosis_1": {
+      "entityId": "char_206_gnosis",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑白羽饰喀兰大衣手杖"
+    },
+    "avg_212_ansel_1": {
+      "entityId": "char_212_ansel",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑白罗德岛医疗短外套"
+    },
+    "avg_213_mostma_1": {
+      "entityId": "char_213_mostma",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝黑兜帽风衣持双法杖"
+    },
+    "avg_214_kafka_1": {
+      "entityId": "char_214_kafka",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑绿流苏外套短裙持剪"
+    },
+    "avg_219_meteo_1": {
+      "entityId": "char_219_meteo",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑黄无袖战衣持重弩"
+    },
+    "avg_220_grani_1": {
+      "entityId": "char_220_grani",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝黑骑警风衣持长骑枪"
+    },
+    "avg_222_bpipe_1": {
+      "entityId": "char_222_bpipe",
+      "packRole": "story_default",
+      "stateLabel": "常规·红格裙黑外套持破城矛"
+    },
+    "avg_225_haak_1": {
+      "entityId": "char_225_haak",
+      "packRole": "story_default",
+      "stateLabel": "常规·白红汉字潮服持注射器"
+    },
+    "avg_226_hmau_1": {
+      "entityId": "char_226_hmau",
+      "packRole": "story_default",
+      "stateLabel": "常规·橙白街头防弹衣持长盾"
+    },
+    "avg_226_weed_1": {
+      "entityId": "char_261_sddrag",
+      "packRole": "story_default",
+      "stateLabel": "常规·白黑外套焰尾持长枪"
+    },
+    "avg_230_savage_1": {
+      "entityId": "char_230_savage",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑紧身战衣横握巨战锤"
+    },
+    "avg_237_gravel_1": {
+      "entityId": "char_237_gravel",
+      "packRole": "story_default",
+      "stateLabel": "常规·白黑骑士轻甲持双短刃"
+    },
+    "avg_242_otter_1": {
+      "entityId": "char_242_otter",
+      "packRole": "story_default",
+      "stateLabel": "常规·橙白工装外套伴机械獭"
+    },
+    "avg_243_waaifu_1": {
+      "entityId": "char_243_waaifu",
+      "packRole": "story_default",
+      "stateLabel": "常规·橙白虎纹武术练功服"
+    },
+    "avg_245_cello_1": {
+      "entityId": "char_245_cello",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑裙白领拉特兰提琴装"
+    },
+    "avg_248_mgllan_1": {
+      "entityId": "char_248_mgllan",
+      "packRole": "story_default",
+      "stateLabel": "常规·白黄极地科考防寒服"
+    },
+    "avg_249_mlyss_1": {
+      "entityId": "char_249_mlyss",
+      "packRole": "story_default",
+      "stateLabel": "常规·白青莱茵外套持生态杖"
+    },
+    "avg_252_bibeak_1": {
+      "entityId": "char_252_bibeak",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝白蕾丝洋裙持双细剑"
+    },
+    "avg_253_greyy_1": {
+      "entityId": "char_253_greyy",
+      "packRole": "story_default",
+      "stateLabel": "常规·卡其护目镜工装静电箱"
+    },
+    "avg_254_vodfox_1": {
+      "entityId": "char_254_vodfox",
+      "packRole": "story_default",
+      "stateLabel": "常规·棕紫蕾丝洋裙抱布偶"
+    },
+    "avg_258_podego_1": {
+      "entityId": "char_258_podego",
+      "packRole": "story_default",
+      "stateLabel": "常规·墨绿花艺外套背心裙"
+    },
+    "avg_260_durnar_1": {
+      "entityId": "char_260_durnar",
+      "packRole": "story_default",
+      "stateLabel": "常规·紫黑防爆制服贝雷帽盾"
+    },
+    "avg_264_f12yin_1": {
+      "entityId": "char_264_f12yin",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑白囚徒破斗篷双拳刃"
+    },
+    "avg_271_arene_1": {
+      "entityId": "char_271_spikes",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑绿拉特兰短衣持链锤"
+    },
+    "avg_272_strong_1": {
+      "entityId": "char_272_strong",
+      "packRole": "story_default",
+      "stateLabel": "常规·灰黑毛领羽绒服拎鱼袋"
+    },
     "avg_275_breeze_1": {
       "entityId": "char_275_breeze",
       "packRole": "early_npc",
@@ -315,12 +660,352 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "avg_281_popka_1": {
+      "entityId": "char_281_popka",
+      "packRole": "story_default",
+      "stateLabel": "常规·红黑连帽卫衣眼罩持锯"
+    },
+    "avg_282_catap_1": {
+      "entityId": "char_282_catap",
+      "packRole": "story_default",
+      "stateLabel": "常规·深绿无袖战衣持榴弹器"
+    },
+    "avg_290_vigna_1": {
+      "entityId": "char_290_vigna",
+      "packRole": "story_default",
+      "stateLabel": "常规·红黑街头短衣持长骑枪"
+    },
+    "avg_291_aglina_1": {
+      "entityId": "char_291_aglina",
+      "packRole": "story_default",
+      "stateLabel": "常规·米白毛领大衣短裤法杖"
+    },
+    "avg_293_thorns_1": {
+      "entityId": "char_293_thorns",
+      "packRole": "story_default",
+      "stateLabel": "常规·米白长外套佩金色细剑"
+    },
+    "avg_294_ayer_1": {
+      "entityId": "char_294_ayer",
+      "packRole": "story_default",
+      "stateLabel": "常规·透明雨衣灰黑战服持剑"
+    },
+    "avg_298_sussu_1": {
+      "entityId": "char_298_susuro",
+      "packRole": "story_default",
+      "stateLabel": "常规·白蓝医疗斗篷短外套"
+    },
+    "avg_300_phenxi_1": {
+      "entityId": "char_300_phenxi",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑红夹克短裤持榴弹炮"
+    },
+    "avg_306_leizi_1": {
+      "entityId": "char_306_leizi",
+      "packRole": "story_default",
+      "stateLabel": "常规·白黑刺绣短披风雷法杖"
+    },
+    "avg_325_bison_1": {
+      "entityId": "char_325_bison",
+      "packRole": "story_default",
+      "stateLabel": "常规·红白工装夹克裤持圆盾"
+    },
+    "avg_326_glacus_1": {
+      "entityId": "char_326_glacus",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝黑防电战术服持磁枪"
+    },
+    "avg_328_cammou_1": {
+      "entityId": "char_328_cammou",
+      "packRole": "story_default",
+      "stateLabel": "常规·黄黑街头外套帽无人机"
+    },
+    "avg_338_iris_1": {
+      "entityId": "char_338_iris",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝白童话蓬蓬裙持法杖"
+    },
+    "avg_340_shwaz_1": {
+      "entityId": "char_340_shwaz",
+      "packRole": "story_default",
+      "stateLabel": "常规·白透明外套黑衣持重弩"
+    },
+    "avg_341_sntlla_1": {
+      "entityId": "char_341_sntlla",
+      "packRole": "story_default",
+      "stateLabel": "常规·白礼帽蓝白毛领萨米袍"
+    },
+    "avg_344_beewax_1": {
+      "entityId": "char_344_beewax",
+      "packRole": "story_default",
+      "stateLabel": "常规·白裙披黑金长衣持方杖"
+    },
+    "avg_346_aosta_1": {
+      "entityId": "char_346_aosta",
+      "packRole": "story_default",
+      "stateLabel": "常规·灰红连帽风衣持射钉枪"
+    },
+    "avg_347_jaksel_1": {
+      "entityId": "char_347_jaksel",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑黄运动外套灰百褶裙"
+    },
+    "avg_348_ceylon_1": {
+      "entityId": "char_348_ceylon",
+      "packRole": "story_default",
+      "stateLabel": "常规·白礼帽蓝白优雅洋裙"
+    },
+    "avg_349_chiave_1": {
+      "entityId": "char_349_chiave",
+      "packRole": "story_default",
+      "stateLabel": "常规·暗红机修连体工装双刀"
+    },
+    "avg_356_broca_1": {
+      "entityId": "char_356_broca",
+      "packRole": "story_default",
+      "stateLabel": "常规·全黑无袖战术背心电钻"
+    },
+    "avg_362_saga_1": {
+      "entityId": "char_362_saga",
+      "packRole": "story_default",
+      "stateLabel": "常规·紫黑东国僧袍持长薙刀"
+    },
+    "avg_365_aprl_1": {
+      "entityId": "char_365_aprl",
+      "packRole": "story_default",
+      "stateLabel": "常规·白红街头运动外套持弓"
+    },
+    "avg_367_swllow_1": {
+      "entityId": "char_367_swllow",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑蓝罗德岛战术服手弩"
+    },
+    "avg_369_bena_1": {
+      "entityId": "char_369_bena",
+      "packRole": "story_default",
+      "stateLabel": "常规·白蓬裙小帽持巨型剪刀"
+    },
+    "avg_379_sesa_1": {
+      "entityId": "char_379_sesa",
+      "packRole": "story_default",
+      "stateLabel": "常规·红黑破损风衣持榴弹枪"
+    },
+    "avg_383_snsant_1": {
+      "entityId": "char_383_snsant",
+      "packRole": "story_default",
+      "stateLabel": "常规·白红中式改良外套钩枪"
+    },
+    "avg_385_finlpp_1": {
+      "entityId": "char_385_finlpp",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝白水袖短裙持水杖"
+    },
+    "avg_388_mint_1": {
+      "entityId": "char_388_mint",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑绿斗篷长袖裙持法杖"
+    },
+    "avg_391_rosmon_1": {
+      "entityId": "char_391_rosmon",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝黑罗德岛披风四巨盾"
+    },
+    "avg_4009_irene_1": {
+      "entityId": "char_4009_irene",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑白审判庭披肩提灯笼"
+    },
     "avg_400_weedy_1": {
       "entityId": "char_400_weedy",
       "packRole": "outfit_or_state",
       "stateLabel": "常规（含蓄水炮）",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_4017_puzzle_1": {
+      "entityId": "char_4017_puzzle",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑紫修身西装单片镜"
+    },
+    "avg_4039_horn_1": {
+      "entityId": "char_4039_horn",
+      "packRole": "story_default",
+      "stateLabel": "常规·深绿维多利亚军装披风"
+    },
+    "avg_4045_heidi_1": {
+      "entityId": "char_4045_heidi",
+      "packRole": "story_default",
+      "stateLabel": "常规·红礼帽白毛领黑红裙"
+    },
+    "avg_4058_pepe_1": {
+      "entityId": "char_4058_pepe",
+      "packRole": "story_default",
+      "stateLabel": "常规·金黑萨尔贡短衣扛石锤"
+    },
+    "avg_405_absin_1": {
+      "entityId": "char_405_absin",
+      "packRole": "story_default",
+      "stateLabel": "常规·深紫黑学生大衣持枪杖"
+    },
+    "avg_4064_mlynar_1": {
+      "entityId": "char_4064_mlynar",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑金长风衣佩骑士剑"
+    },
+    "avg_4080_lin_1": {
+      "entityId": "char_4080_lin",
+      "packRole": "story_default",
+      "stateLabel": "常规·紫黑蕾丝礼服持长剑"
+    },
+    "avg_4087_ines_1": {
+      "entityId": "char_4087_ines",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑红修身战袍持影刃"
+    },
+    "avg_4088_hodrer_1": {
+      "entityId": "char_4088_hodrer",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑灰破披风重甲持巨剑"
+    },
+    "avg_4091_ulika2_1": {
+      "entityId": "char_4091_ulika",
+      "packRole": "outfit_or_state",
+      "stateLabel": "站姿紫裙持自拍杆便装"
+    },
+    "avg_4091_ulika_1": {
+      "entityId": "char_4091_ulika",
+      "packRole": "story_default",
+      "stateLabel": "常规·电竞椅紫黑直播常服"
+    },
+    "avg_4098_vvana_1": {
+      "entityId": "char_4098_vvana",
+      "packRole": "story_default",
+      "stateLabel": "常规·白红骑士披风烛火礼甲"
+    },
+    "avg_4110_delphn_1": {
+      "entityId": "char_4110_delphn",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑黄军帽斗篷佩军刀"
+    },
+    "avg_4116_blkkgt_1": {
+      "entityId": "char_4116_blkkgt",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑金修身礼服佩双细剑"
+    },
+    "avg_4121_zuole_1": {
+      "entityId": "char_4121_zuole",
+      "packRole": "story_default",
+      "stateLabel": "常规·红黑刺绣佩剑官服"
+    },
+    "avg_4123_ela_1": {
+      "entityId": "char_4123_ela",
+      "packRole": "story_default",
+      "stateLabel": "常规·绿灰战术作训服持枪"
+    },
+    "avg_4124_iana_1": {
+      "entityId": "char_4124_iana",
+      "packRole": "story_default",
+      "stateLabel": "常规·军绿战术连体服持步枪"
+    },
+    "avg_4125_rdoc_1": {
+      "entityId": "char_4125_rdoc",
+      "packRole": "story_default",
+      "stateLabel": "常规·全黑战术防弹服持手枪"
+    },
+    "avg_4132_ascln_1": {
+      "entityId": "char_4132_ascln",
+      "packRole": "story_default",
+      "stateLabel": "常规·紫黑刺客战衣持袖刃"
+    },
+    "avg_4133_logos_1": {
+      "entityId": "char_4133_logos",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝黑罗德岛女妖精英服"
+    },
+    "avg_4145_ulpia_1": {
+      "entityId": "char_4145_ulpia",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑兜帽猎人风衣持巨锚"
+    },
+    "avg_4151_tinman_1": {
+      "entityId": "char_4151_tinman",
+      "packRole": "story_default",
+      "stateLabel": "常规·卡其复古风衣礼帽烟斗"
+    },
+    "avg_4162_cathy_1": {
+      "entityId": "char_4162_cathy",
+      "packRole": "story_default",
+      "stateLabel": "常规·红高领黑皮夹克工装裤"
+    },
+    "avg_416_zumama_1": {
+      "entityId": "char_416_zumama",
+      "packRole": "story_default",
+      "stateLabel": "常规·黄黑机修短装重盾扳手"
+    },
+    "avg_4173_nowell_1": {
+      "entityId": "char_4173_nowell",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝黑长风衣白毛领持拐"
+    },
+    "avg_4178_alanna_1": {
+      "entityId": "char_4178_alanna",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑皮背心工装裤伴机车"
+    },
+    "avg_4179_monstr_1": {
+      "entityId": "char_4179_monstr",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑绿晶体羽翼人形战装"
+    },
+    "avg_4193_lemuen_1": {
+      "entityId": "char_4193_lemuen",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑皮衣坐白轮椅持狙枪"
+    },
+    "avg_4196_reckpr_1": {
+      "entityId": "char_4196_reckpr",
+      "packRole": "story_default",
+      "stateLabel": "常规·灰白立领军大衣持短棍"
+    },
+    "avg_4198_christ_1": {
+      "entityId": "char_4198_christ",
+      "packRole": "story_default",
+      "stateLabel": "常规·红蝴蝶结优雅黑猫态"
+    },
+    "avg_4202_haruka_1": {
+      "entityId": "char_4202_haruka",
+      "packRole": "story_default",
+      "stateLabel": "常规·红蓝水波花纹祭典礼服"
+    },
+    "avg_4204_mantra_1": {
+      "entityId": "char_4204_mantra",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑蓝机械蛇尾重装战袍"
+    },
+    "avg_4212_nasti_1": {
+      "entityId": "char_4212_nasti",
+      "packRole": "story_default",
+      "stateLabel": "常规·墨绿长裙金纹披肩"
+    },
+    "avg_421_crow_1": {
+      "entityId": "char_421_crow",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑绿战术短装持大镰刀"
+    },
+    "avg_421_laplum_1": {
+      "entityId": "char_421_crow",
+      "packRole": "outfit_or_state",
+      "stateLabel": "无武器常规战术装"
+    },
+    "avg_4228_closur_1": {
+      "entityId": "char_4228_closur",
+      "packRole": "story_default",
+      "stateLabel": "常规·白红工装大衣配无人机"
+    },
+    "avg_4231_clemnt_1": {
+      "entityId": "char_4231_clemnt",
+      "packRole": "story_default",
+      "stateLabel": "常规·白金优雅长礼裙持金弓"
     },
     "avg_426_billro_1": {
       "entityId": "char_426_billro",
@@ -330,12 +1015,52 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "avg_426_carnli_1": {
+      "entityId": "char_426_billro",
+      "packRole": "story_default",
+      "stateLabel": "常规·白金高领礼服佩长法剑"
+    },
+    "avg_427_vigil_1": {
+      "entityId": "char_427_vigil",
+      "packRole": "story_default",
+      "stateLabel": "常规·深紫毛领叙拉古黑帮衣"
+    },
+    "avg_436_whispr_1": {
+      "entityId": "char_436_whispr",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑白哥特女仆礼服撑伞"
+    },
+    "avg_437_mizuki_1": {
+      "entityId": "char_437_mizuki",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝紫半透明水母衣持伞"
+    },
     "avg_437_mizukisummer_1": {
       "entityId": "char_437_mizuki",
       "packRole": "outfit_or_state",
       "stateLabel": "蓝花衬衫持伞夏装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_440_pinecn_1": {
+      "entityId": "char_440_pinecn",
+      "packRole": "story_default",
+      "stateLabel": "常规·棕红工装外套持钉枪"
+    },
+    "avg_450_necras_1": {
+      "entityId": "char_450_necras",
+      "packRole": "story_default",
+      "stateLabel": "常规·白紫深渊火焰礼裙长枪"
+    },
+    "avg_451_robin_1": {
+      "entityId": "char_451_robin",
+      "packRole": "story_default",
+      "stateLabel": "常规·白衬衣军绿工装提工具"
+    },
+    "avg_452_bstalk_1": {
+      "entityId": "char_452_bstalk",
+      "packRole": "story_default",
+      "stateLabel": "常规·军绿野外夹克短裤持弩"
     },
     "avg_469_indigo_1": {
       "entityId": "char_469_indigo",
@@ -366,6 +1091,11 @@
       "stateLabel": "早期旧版罗德岛制服",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_502_yato_1": {
+      "entityId": "char_502_nblade",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑蓝制服护目镜持短刀"
     },
     "avg_doc_1": {
       "entityId": "char_4125_rdoc",
@@ -428,9 +1158,9 @@
       "source": "auto-visual-dedup"
     },
     "avg_npc_036": {
-      "entityId": "npc:林雨霞",
-      "packRole": "story_default",
-      "stateLabel": "黑紫旗袍常服",
+      "entityId": "char_4080_lin",
+      "packRole": "outfit_or_state",
+      "stateLabel": "早期黑紫旗袍礼装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
@@ -500,6 +1230,11 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_051": {
+      "entityId": "char_002_amiya",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年白吊带短裙"
+    },
     "avg_npc_052": {
       "entityId": "char_4087_ines",
       "packRole": "early_npc",
@@ -521,6 +1256,15 @@
       "visualDuplicateOf": "avg_npc_1296_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "avg_npc_059": {
+      "entityId": "npc:罗德岛近卫干员?",
+      "packRole": "disguise",
+      "stateLabel": "白兜帽蒙面近卫装",
+      "specialTags": [
+        "masked_identity"
+      ],
+      "visualEffect": "none"
     },
     "avg_npc_062": {
       "entityId": "npc:特雷西斯",
@@ -624,9 +1368,9 @@
       "source": "entity-primary"
     },
     "avg_npc_1072_1": {
-      "entityId": "npc:Logos",
-      "packRole": "story_default",
-      "stateLabel": "黑白层叠斗篷持骨笔",
+      "entityId": "char_4133_logos",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑袍女妖咒文长袍",
       "reviewStatus": "auto",
       "source": "entity-primary"
     },
@@ -637,12 +1381,27 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
-    "avg_npc_1120_1": {
-      "entityId": "npc:阿尔图罗",
+    "avg_npc_1118_1": {
+      "entityId": "char_279_excu",
       "packRole": "young_or_past",
-      "stateLabel": "幼年黑白连衣裙装",
+      "stateLabel": "幼年黑衣短裤少年"
+    },
+    "avg_npc_1119_1": {
+      "entityId": "char_279_excu",
+      "packRole": "young_or_past",
+      "stateLabel": "少年黑大衣长裤"
+    },
+    "avg_npc_1120_1": {
+      "entityId": "char_245_cello",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年黑白连衣裙少女",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_1121_1": {
+      "entityId": "char_4098_vvana",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年蓝裙少女"
     },
     "avg_npc_1126_1": {
       "entityId": "npc:“巫王的余音”",
@@ -708,12 +1467,28 @@
       "reviewStatus": "auto",
       "source": "entity-primary"
     },
+    "avg_npc_130": {
+      "entityId": "char_4198_christ",
+      "packRole": "early_npc",
+      "stateLabel": "早期无丝带黑猫态"
+    },
+    "avg_npc_1300_1": {
+      "entityId": "char_4204_mantra",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_4204_mantra_1"
+    },
     "avg_npc_1301_1": {
       "entityId": "char_4132_ascln",
       "packRole": "young_or_past",
       "stateLabel": "巴别塔短发白衬衫装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_1304_1": {
+      "entityId": "char_4133_logos",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年黑袍少年"
     },
     "avg_npc_1309_1": {
       "entityId": "npc:Ace",
@@ -768,6 +1543,15 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_1424_1": {
+      "entityId": "char_2013_cerber",
+      "packRole": "outfit_or_state",
+      "stateLabel": "紫色灵体三头犬兽化态",
+      "specialTags": [
+        "beast_form"
+      ],
+      "visualEffect": "spectral"
+    },
     "avg_npc_1429_1": {
       "entityId": "npc:大祭司",
       "packRole": "story_default",
@@ -813,6 +1597,11 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_1541_1": {
+      "entityId": "char_427_vigil",
+      "packRole": "outfit_or_state",
+      "stateLabel": "藏蓝西装市长礼服"
+    },
     "avg_npc_1551_1": {
       "entityId": "npc:诺埃米",
       "packRole": "story_default",
@@ -848,6 +1637,11 @@
       "stateLabel": "源石尘战术背心装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_1577_1": {
+      "entityId": "char_293_thorns",
+      "packRole": "outfit_or_state",
+      "stateLabel": "沧桑风衣伊西多便装"
     },
     "avg_npc_161": {
       "entityId": "char_4123_ela",
@@ -899,6 +1693,21 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_1684_1": {
+      "entityId": "char_261_sddrag",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年白蓬裙焰尾"
+    },
+    "avg_npc_1685_1": {
+      "entityId": "char_450_necras",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年白裙紫焰尾"
+    },
+    "avg_npc_1694_1": {
+      "entityId": "char_261_sddrag",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白礼裙毛披肩焰尾"
+    },
     "avg_npc_169_1": {
       "entityId": "char_4045_heidi",
       "packRole": "young_or_past",
@@ -941,6 +1750,11 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_1784_1": {
+      "entityId": "char_332_archet",
+      "packRole": "outfit_or_state",
+      "stateLabel": "兰登修道院修女装"
+    },
     "avg_npc_1785_1": {
       "entityId": "npc:保育员",
       "packRole": "story_default",
@@ -962,6 +1776,11 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_1798_1": {
+      "entityId": "char_103_angel",
+      "packRole": "young_or_past",
+      "stateLabel": "幼年黑外套白裙"
+    },
     "avg_npc_1800_1": {
       "entityId": "npc:安多恩",
       "packRole": "story_default",
@@ -976,6 +1795,11 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_1810_1": {
+      "entityId": "char_103_angel",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑裙披白外套私服"
+    },
     "avg_npc_1811_1": {
       "entityId": "char_4193_lemuen",
       "packRole": "outfit_or_state",
@@ -983,10 +1807,15 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_182": {
+      "entityId": "char_4009_irene",
+      "packRole": "early_npc",
+      "stateLabel": "早期黑衣审判官装"
+    },
     "avg_npc_1828_1": {
-      "entityId": "npc:卢西恩",
-      "packRole": "story_default",
-      "stateLabel": "红丝绒礼帽毛领黑披风",
+      "entityId": "char_250_phatom",
+      "packRole": "outfit_or_state",
+      "stateLabel": "礼帽黑风衣卢西恩装",
       "reviewStatus": "auto",
       "source": "entity-primary"
     },
@@ -997,12 +1826,31 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_1841_1": {
+      "entityId": "char_250_phatom",
+      "packRole": "young_or_past",
+      "stateLabel": "少年白衬衫灰马甲"
+    },
+    "avg_npc_1872_1": {
+      "entityId": "npc:白锦",
+      "packRole": "outfit_or_state",
+      "stateLabel": "流光幻影灵体态",
+      "specialTags": [
+        "spectral_form"
+      ],
+      "visualEffect": "spectral"
+    },
     "avg_npc_190_1": {
       "entityId": "char_180_amgoat",
       "packRole": "outfit_or_state",
       "stateLabel": "多索雷斯粉格荷叶泳装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_1918_1": {
+      "entityId": "char_4202_haruka",
+      "packRole": "outfit_or_state",
+      "stateLabel": "日常黑外套便装"
     },
     "avg_npc_1967_1": {
       "entityId": "npc:尼克托",
@@ -1019,9 +1867,9 @@
       "source": "mvp3-side-by-side"
     },
     "avg_npc_196_1": {
-      "entityId": "npc:林雨霞",
+      "entityId": "char_4080_lin",
       "packRole": "outfit_or_state",
-      "stateLabel": "多索雷斯黑泳装紫纱袍",
+      "stateLabel": "紫色沙滩泳装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
@@ -1031,6 +1879,11 @@
       "stateLabel": "多索雷斯宽帽黑泳装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_1980_1": {
+      "entityId": "char_002_amiya",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白裙持黑剑升变装"
     },
     "avg_npc_1983_1": {
       "entityId": "npc:九",
@@ -1046,12 +1899,26 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_2010_1": {
+      "entityId": "char_174_slbell",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白毛斗篷兜帽雪装"
+    },
     "avg_npc_2032_1": {
       "entityId": "char_4212_nasti",
       "packRole": "outfit_or_state",
       "stateLabel": "未许之地破损兜帽披风",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_2033_1": {
+      "entityId": "char_4212_nasti",
+      "packRole": "outfit_or_state",
+      "stateLabel": "绿色半透明全息投影态",
+      "specialTags": [
+        "hologram"
+      ],
+      "visualEffect": "hologram"
     },
     "avg_npc_2036_1": {
       "entityId": "npc:拂哀菈",
@@ -1080,6 +1947,11 @@
       "stateLabel": "炎国黑红祥云战衣",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_2052_1": {
+      "entityId": "char_4212_nasti",
+      "packRole": "young_or_past",
+      "stateLabel": "少女时期黑礼裙"
     },
     "avg_npc_206_1": {
       "entityId": "char_333_sidero",
@@ -1115,6 +1987,12 @@
       "stateLabel": "深蓝长裙披肩装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_215_1": {
+      "entityId": "char_4098_vvana",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_4098_vvana_1"
     },
     "avg_npc_2165_1": {
       "entityId": "char_197_poca",
@@ -1152,6 +2030,69 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_2250_1": {
+      "entityId": "npc:博士?",
+      "packRole": "disguise",
+      "stateLabel": "愚人节Q版假冒形态",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
+    },
+    "avg_npc_2251_1": {
+      "entityId": "npc:阿米娅?",
+      "packRole": "disguise",
+      "stateLabel": "愚人节Q版假冒形态",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
+    },
+    "avg_npc_2252_1": {
+      "entityId": "pack:avg_npc_2252_1",
+      "packRole": "disguise",
+      "stateLabel": "愚人节Q版假冒形态",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
+    },
+    "avg_npc_2253_1": {
+      "entityId": "npc:维什戴尔?",
+      "packRole": "disguise",
+      "stateLabel": "愚人节Q版假冒形态",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
+    },
+    "avg_npc_2254_1": {
+      "entityId": "npc:银灰?",
+      "packRole": "disguise",
+      "stateLabel": "愚人节Q版假冒形态",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
+    },
+    "avg_npc_2255_1": {
+      "entityId": "npc:能天使?",
+      "packRole": "disguise",
+      "stateLabel": "愚人节Q版假冒形态",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
+    },
+    "avg_npc_2256_1": {
+      "entityId": "npc:德克萨斯?",
+      "packRole": "disguise",
+      "stateLabel": "愚人节Q版假冒形态",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
+    },
     "avg_npc_2266_1": {
       "entityId": "npc:瓦列里奥",
       "packRole": "story_default",
@@ -1188,6 +2129,16 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "avg_npc_2321_1": {
+      "entityId": "char_122_beagle",
+      "packRole": "outfit_or_state",
+      "stateLabel": "红黑重装护盾常服"
+    },
+    "avg_npc_237": {
+      "entityId": "char_235_jesica",
+      "packRole": "outfit_or_state",
+      "stateLabel": "黑金长衣狙击常服"
+    },
     "avg_npc_257_1": {
       "entityId": "char_4116_blkkgt",
       "packRole": "early_npc",
@@ -1195,6 +2146,16 @@
       "visualDuplicateOf": "avg_4116_blkkgt_1",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side-dedup"
+    },
+    "avg_npc_288_1": {
+      "entityId": "char_172_svrash",
+      "packRole": "young_or_past",
+      "stateLabel": "少年灰蓝运动外套"
+    },
+    "avg_npc_290_1": {
+      "entityId": "char_206_gnosis",
+      "packRole": "young_or_past",
+      "stateLabel": "少年背带裤衬衣"
     },
     "avg_npc_293_1": {
       "entityId": "char_250_phatom",
@@ -1258,6 +2219,15 @@
       "stateLabel": "黑金符文兜帽祭司袍",
       "reviewStatus": "auto",
       "source": "entity-primary"
+    },
+    "avg_npc_380_1": {
+      "entityId": "npc:断罪者",
+      "packRole": "outfit_or_state",
+      "stateLabel": "愚人节搞笑特绘态",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
     },
     "avg_npc_393_1": {
       "entityId": "char_4088_hodrer",
@@ -1353,11 +2323,12 @@
       "source": "mvp3-side-by-side"
     },
     "avg_npc_490_1": {
-      "entityId": "npc:阿尔图罗",
-      "packRole": "story_default",
-      "stateLabel": "常服",
+      "entityId": "char_245_cello",
+      "packRole": "early_npc",
+      "stateLabel": "常规",
       "reviewStatus": "auto",
-      "source": "entity-primary"
+      "source": "entity-primary",
+      "visualDuplicateOf": "avg_245_cello_1"
     },
     "avg_npc_522_1": {
       "entityId": "npc:斐尔迪南",
@@ -1472,7 +2443,7 @@
       "source": "mvp3-side-by-side"
     },
     "avg_npc_650_1": {
-      "entityId": "npc:Logos",
+      "entityId": "char_4133_logos",
       "packRole": "early_npc",
       "stateLabel": "常规",
       "visualDuplicateOf": "avg_npc_1072_1",
@@ -1499,6 +2470,11 @@
       "stateLabel": "照我以火深蓝便衣",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_6666_1": {
+      "entityId": "char_002_amiya",
+      "packRole": "outfit_or_state",
+      "stateLabel": "白纱长裙异象态"
     },
     "avg_npc_683_1": {
       "entityId": "char_140_whitew",
@@ -1585,12 +2561,66 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "avg_npc_989_1": {
+      "entityId": "char_180_amgoat",
+      "packRole": "outfit_or_state",
+      "stateLabel": "粉色荷叶边泳装"
+    },
     "avg_npc_990_1": {
       "entityId": "char_325_bison",
       "packRole": "outfit_or_state",
       "stateLabel": "火山旅梦短裤度假便装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_9999_1": {
+      "entityId": "pack:avg_npc_9999_1",
+      "packRole": "outfit_or_state",
+      "stateLabel": "愚人节彩蛋纸箱墨镜玩偶",
+      "specialTags": [
+        "april_fools"
+      ],
+      "visualEffect": "none"
+    },
+    "avgnew_112_siege_1": {
+      "entityId": "char_112_siege",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑皮衣红里短裤扛战锤"
+    },
+    "avgnew_126_shotst_1": {
+      "entityId": "char_126_shotst",
+      "packRole": "story_default",
+      "stateLabel": "常规·棕绿护林员披肩短装弓"
+    },
+    "avgnew_129_bluep_1": {
+      "entityId": "char_129_bluep",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝黑连帽卫衣深色长裤"
+    },
+    "avgnew_147_shining_1": {
+      "entityId": "char_147_shining",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑金头纱长袍持杖剑"
+    },
+    "avgnew_173_slchan_1": {
+      "entityId": "char_173_slchan",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑白登山短装持冰镐"
+    },
+    "avgnew_2014_nian_1": {
+      "entityId": "char_2014_nian",
+      "packRole": "story_default",
+      "stateLabel": "常规·白红半透明外套短裤"
+    },
+    "avgnew_2015_dusk_1": {
+      "entityId": "char_2015_dusk",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑青水墨外套持赤笔剑"
+    },
+    "avgnew_275_breeze_1": {
+      "entityId": "char_275_breeze",
+      "packRole": "story_default",
+      "stateLabel": "常规·红白医疗制服持长杖"
     },
     "avgnew_326_glacus_1": {
       "entityId": "char_326_glacus",
@@ -1600,6 +2630,11 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "avgnew_400_weedy_1": {
+      "entityId": "char_400_weedy",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑黄防护服配液氮炮"
+    },
     "avgnew_4017_puzzle_1": {
       "entityId": "char_4017_puzzle",
       "packRole": "early_npc",
@@ -1607,6 +2642,26 @@
       "visualDuplicateOf": "avg_4017_puzzle_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "avgnew_455_nothing_1": {
+      "entityId": "char_455_nothin",
+      "packRole": "story_default",
+      "stateLabel": "常规·蓝白宽袖长衫持折扇"
+    },
+    "avgnew_469_indigo_1": {
+      "entityId": "char_469_indigo",
+      "packRole": "story_default",
+      "stateLabel": "常规·白蓝灯塔长裙持灯塔杖"
+    },
+    "avgnew_474_gladiia_1": {
+      "entityId": "char_474_glady",
+      "packRole": "story_default",
+      "stateLabel": "常规·黑蓝深海猎人披风长枪"
+    },
+    "avgnew_482_pallas_1": {
+      "entityId": "char_485_pallas",
+      "packRole": "story_default",
+      "stateLabel": "常规·白紫米诺斯轻袍持鞭剑"
     },
     "char_002_amiya_1": {
       "entityId": "char_002_amiya",
@@ -1658,12 +2713,22 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "char_010_chen_1": {
+      "entityId": "char_010_chen",
+      "packRole": "operator",
+      "stateLabel": "常规·黑夹克赤霄佩刀警服"
+    },
     "char_010_chen_summer": {
       "entityId": "char_010_chen",
       "packRole": "outfit_or_state",
       "stateLabel": "海滨黑泳衣牛仔短裤",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "char_011_talula_1": {
+      "entityId": "char_4247_oxi",
+      "packRole": "operator",
+      "stateLabel": "常规·黑金长裙红飘带佩长剑"
     },
     "char_014_riope": {
       "entityId": "npc:Ace",
@@ -1693,12 +2758,22 @@
       "reviewStatus": "auto",
       "source": "alter_groups"
     },
+    "char_101_sora_1": {
+      "entityId": "char_101_sora",
+      "packRole": "operator",
+      "stateLabel": "常规·红黑偶像短裙手持话筒"
+    },
     "char_101_sora_summer": {
       "entityId": "char_101_sora",
       "packRole": "outfit_or_state",
       "stateLabel": "火蓝之心白色泳装",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "char_102_texas_1": {
+      "entityId": "char_102_texas",
+      "packRole": "operator",
+      "stateLabel": "常规·白企鹅物流外套持光剑"
     },
     "char_103_angel_1": {
       "entityId": "char_103_angel",
@@ -1772,6 +2847,11 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "char_121_lava_1": {
+      "entityId": "char_121_lava",
+      "packRole": "operator",
+      "stateLabel": "常规·黑紫不对称短裙持法杖"
+    },
     "char_122_beagle_1": {
       "entityId": "char_122_beagle",
       "packRole": "operator",
@@ -1786,6 +2866,11 @@
       "visualDuplicateOf": "avg_123_fang_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_124_kroos_1": {
+      "entityId": "char_124_kroos",
+      "packRole": "operator",
+      "stateLabel": "常规·棕绿外套短裤持轻弩"
     },
     "char_128_plosis_1": {
       "entityId": "char_128_plosis",
@@ -1848,6 +2933,11 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "char_140_whitew_1": {
+      "entityId": "char_140_whitew",
+      "packRole": "operator",
+      "stateLabel": "常规·黑狼尾外套短裤持双刃"
+    },
     "char_141_nights_1": {
       "entityId": "char_141_nights",
       "packRole": "operator",
@@ -1856,6 +2946,11 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "char_143_ghost": {
+      "entityId": "char_143_ghost",
+      "packRole": "operator",
+      "stateLabel": "常规·黑修女服头纱持圆锯"
+    },
     "char_147_shining_1": {
       "entityId": "char_147_shining",
       "packRole": "operator",
@@ -1863,6 +2958,11 @@
       "visualDuplicateOf": "avgnew_147_shining_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_148_nearl_1": {
+      "entityId": "char_148_nearl",
+      "packRole": "operator",
+      "stateLabel": "常规·黑白骑士铠甲持锤盾"
     },
     "char_148_nearl_ns_1": {
       "entityId": "char_148_nearl",
@@ -1878,6 +2978,11 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "char_1504_cqbw": {
+      "entityId": "char_113_cqbw",
+      "packRole": "operator",
+      "stateLabel": "常规·红黑佣兵短衣披风持枪"
+    },
     "char_1505_frstar_1": {
       "entityId": "npc:霜星",
       "packRole": "story_default",
@@ -1892,6 +2997,11 @@
       "visualDuplicateOf": "avg_151_myrtle_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_154_morgan_1": {
+      "entityId": "char_154_morgan",
+      "packRole": "operator",
+      "stateLabel": "常规·军绿长外套露脐持弯刀"
     },
     "char_155_tiger_1": {
       "entityId": "char_155_tiger",
@@ -1980,6 +3090,11 @@
       "visualDuplicateOf": "avg_185_frncat_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_187_ccheal_1": {
+      "entityId": "char_187_ccheal",
+      "packRole": "operator",
+      "stateLabel": "常规·黑绿运动服持医疗杖"
     },
     "char_187_ccheal_summer_1": {
       "entityId": "char_187_ccheal",
@@ -2109,6 +3224,11 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "char_204_platnm_1": {
+      "entityId": "char_204_platnm",
+      "packRole": "operator",
+      "stateLabel": "常规·白披肩骑士轻甲持长弓"
+    },
     "char_204na_platnm_1": {
       "entityId": "char_204_platnm",
       "packRole": "outfit_or_state",
@@ -2234,6 +3354,11 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "char_250_phantom_1": {
+      "entityId": "char_250_phatom",
+      "packRole": "operator",
+      "stateLabel": "常规·黑披风兜帽暗影礼服"
+    },
     "char_252_bibeak_1": {
       "entityId": "char_252_bibeak",
       "packRole": "operator",
@@ -2266,6 +3391,11 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "char_259_jessica_1": {
+      "entityId": "char_235_jesica",
+      "packRole": "operator",
+      "stateLabel": "常规·黑钢战术夹克持手枪"
+    },
     "char_260_durnar_1": {
       "entityId": "char_260_durnar",
       "packRole": "operator",
@@ -2273,6 +3403,11 @@
       "visualDuplicateOf": "avg_260_durnar_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_263_skadi": {
+      "entityId": "char_263_skadi",
+      "packRole": "operator",
+      "stateLabel": "常规·海盗帽黑大衣持巨剑"
     },
     "char_264_mountain_1": {
       "entityId": "char_264_f12yin",
@@ -2297,10 +3432,15 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "char_278_orchid_1": {
+      "entityId": "char_278_orchid",
+      "packRole": "operator",
+      "stateLabel": "常规·宽檐帽白披肩黑开衩裙"
+    },
     "char_279_excu_4": {
       "entityId": "char_279_excu",
       "packRole": "outfit_or_state",
-      "stateLabel": "换装",
+      "stateLabel": "常规·红黑公证所披风双霰弹",
       "reviewStatus": "auto",
       "source": "catalog-default"
     },
@@ -2319,6 +3459,11 @@
       "visualDuplicateOf": "avg_282_catap_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_283_midn_1": {
+      "entityId": "char_283_midn",
+      "packRole": "operator",
+      "stateLabel": "常规·紫衬衫黑皮大衣持杖剑"
     },
     "char_290_vigna": {
       "entityId": "char_290_vigna",
@@ -2366,6 +3511,11 @@
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
+    "char_308_swire_1": {
+      "entityId": "char_308_swire",
+      "packRole": "operator",
+      "stateLabel": "常规·黑橙长外套配无人机"
+    },
     "char_325_bison_1": {
       "entityId": "char_325_bison",
       "packRole": "operator",
@@ -2381,6 +3531,21 @@
       "visualDuplicateOf": "avg_328_cammou_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_332_archet": {
+      "entityId": "char_332_archet",
+      "packRole": "operator",
+      "stateLabel": "常规·红黑披风骑士短裙长弓"
+    },
+    "char_333_sidero_1": {
+      "entityId": "char_333_sidero",
+      "packRole": "operator",
+      "stateLabel": "常规·黑夹克蓝领短裙扛重剑"
+    },
+    "char_337_utage_1": {
+      "entityId": "char_337_utage",
+      "packRole": "operator",
+      "stateLabel": "常规·白紫棒球外套持武士刀"
     },
     "char_337_utage_story_1": {
       "entityId": "char_337_utage",
@@ -2412,6 +3577,12 @@
       "visualDuplicateOf": "avg_340_shwaz_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_341_amona_2": {
+      "entityId": "char_341_sntlla",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "visualDuplicateOf": "avg_341_sntlla_1"
     },
     "char_344_beewax_1": {
       "entityId": "char_344_beewax",
@@ -2493,6 +3664,11 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "char_373_lionhd": {
+      "entityId": "char_373_lionhd",
+      "packRole": "operator",
+      "stateLabel": "常规·蓝黄短夹克短裤持法杖"
+    },
     "char_379_sesa_1": {
       "entityId": "char_379_sesa",
       "packRole": "operator",
@@ -2532,6 +3708,11 @@
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
     },
+    "char_401_elysm": {
+      "entityId": "char_401_elysm",
+      "packRole": "operator",
+      "stateLabel": "常规·白黑风衣蓝飘带通讯旗"
+    },
     "char_401_elysm_na_1": {
       "entityId": "char_401_elysm",
       "packRole": "outfit_or_state",
@@ -2554,6 +3735,11 @@
       "visualDuplicateOf": "avg_405_absin_1",
       "reviewStatus": "auto",
       "source": "auto-visual-dedup"
+    },
+    "char_411_tomimi_1": {
+      "entityId": "char_411_tomimi",
+      "packRole": "operator",
+      "stateLabel": "常规·黑白蓬裙白披风持法杖"
     },
     "char_416_zumama_1": {
       "entityId": "char_416_zumama",
@@ -2608,6 +3794,15 @@
       "stateLabel": "黑金结晶怪物形态",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "npc_10003_1": {
+      "entityId": "char_4179_monstr",
+      "packRole": "outfit_or_state",
+      "stateLabel": "巨兽脊椎结晶原形",
+      "specialTags": [
+        "monster_form"
+      ],
+      "visualEffect": "none"
     },
     "npc_2001_aya_1": {
       "entityId": "npc:Aya",

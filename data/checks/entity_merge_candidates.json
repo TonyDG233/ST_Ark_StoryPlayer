@@ -1,0 +1,5747 @@
+{
+  "schemaVersion": 1,
+  "summary": {
+    "totalCandidates": 111,
+    "safeHighConfidence": 34,
+    "mediumReview": 19,
+    "coOccurBlocked": 58,
+    "byLayer": {
+      "L1": 23,
+      "L2": 86,
+      "L3": 22
+    },
+    "regularBasePacksTotal": 167
+  },
+  "benchmarkCheck": {
+    "viviana": {
+      "avg_npc_1121_1": {
+        "sourcePack": "avg_npc_1121_1",
+        "sourceEntityId": "npc:薇薇安",
+        "sourceEntityPackCount": 1,
+        "sourceName": "薇薇安",
+        "sourceFrequency": 75,
+        "targetEntityId": "char_4098_vvana",
+        "targetCanonicalName": "薇薇安娜",
+        "targetPrimaryPack": "avg_4098_vvana_1",
+        "confidence": 0.78,
+        "layers": [
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.78,
+            "detail": "主名 '薇薇安' 在目标实体 observedSpeakers 命中 3 次（rank #2, 0.5%），共现章节 ['activities/level_act29side_08_beg', 'activities/level_act29side_08_end']"
+          },
+          {
+            "layer": "L2",
+            "rule": "same_activity_name_substring",
+            "score": 0.76,
+            "detail": "同活动章节 ['activities/level_act29side_08_beg', 'activities/level_act29side_08_end'] 内名称包含：'薇薇安' ↔ '薇薇安娜'"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_4098_vvana",
+          "fromEntityId": "npc:薇薇安"
+        },
+        "suggestedExtraAliases": [
+          "薇薇安"
+        ],
+        "isBenchmark": true,
+        "coOccursOnScreen": 61,
+        "coOccurSampleChapters": [
+          "activities/level_act29side_08_end.txt",
+          "activities/level_act29side_10_beg.txt",
+          "activities/level_act29side_10_end.txt"
+        ],
+        "coOccurWarning": true,
+        "riskLevel": "HIGH_COOCCUR_BLOCK",
+        "targetPackCount": 1
+      },
+      "avg_npc_215_1": {
+        "sourcePack": "avg_npc_215_1",
+        "sourceEntityId": "npc:烛骑士",
+        "sourceEntityPackCount": 1,
+        "sourceName": "烛骑士",
+        "sourceFrequency": 346,
+        "targetEntityId": "char_4098_vvana",
+        "targetCanonicalName": "薇薇安娜",
+        "targetPrimaryPack": "avg_4098_vvana_1",
+        "confidence": 0.94,
+        "layers": [
+          "L3"
+        ],
+        "signals": [
+          {
+            "layer": "L3",
+            "rule": "prts_redirect_title_suffix",
+            "score": 0.94,
+            "detail": "PRTS 词条重定向：'烛骑士' → '烛骑士薇薇安娜'"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_4098_vvana",
+          "fromEntityId": "npc:烛骑士"
+        },
+        "suggestedExtraAliases": [
+          "烛骑士"
+        ],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 1
+      }
+    },
+    "reed": {
+      "avg_npc_1694_1": {
+        "sourcePack": "avg_npc_1694_1",
+        "sourceEntityId": "npc:拉芙希妮",
+        "sourceEntityPackCount": 1,
+        "sourceName": "拉芙希妮",
+        "sourceFrequency": 111,
+        "targetEntityId": "char_261_sddrag",
+        "targetCanonicalName": "苇草",
+        "targetPrimaryPack": "avg_226_weed_1",
+        "confidence": 0.86,
+        "layers": [
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '拉芙希妮' 在目标实体 observedSpeakers 命中 249 次（rank #2, 27.0%），共现章节 ['activities/level_act41side_01_beg']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_261_sddrag",
+          "fromEntityId": "npc:拉芙希妮"
+        },
+        "suggestedExtraAliases": [
+          "拉芙希妮"
+        ],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "MEDIUM_REVIEW",
+        "targetPackCount": 2
+      },
+      "avg_npc_1684_1": {
+        "sourcePack": "avg_npc_1684_1",
+        "sourceEntityId": "pack:avg_npc_1684_1",
+        "sourceEntityPackCount": 1,
+        "sourceName": "苇草",
+        "sourceFrequency": 20,
+        "targetEntityId": "char_261_sddrag",
+        "targetCanonicalName": "苇草",
+        "targetPrimaryPack": "avg_226_weed_1",
+        "confidence": 0.96,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "character_names_override_match",
+            "score": 0.93,
+            "detail": "character_names.json (ai-visual-auto+prts) 命名 '苇草' 命中目标实体"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '苇草' 在目标实体 observedSpeakers 命中 476 次（rank #1, 51.6%），共现章节 ['activities/level_act41side_04_end', 'activities/level_act41side_08_end']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_261_sddrag",
+          "fromEntityId": "pack:avg_npc_1684_1"
+        },
+        "suggestedExtraAliases": [
+          "拉芙希妮",
+          "温热的幼龙",
+          "幼年苇草"
+        ],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 2
+      }
+    },
+    "la_pluma": {
+      "avg_421_laplum_1": {
+        "sourcePack": "avg_421_laplum_1",
+        "sourceEntityId": "npc:拉菲艾拉",
+        "sourceEntityPackCount": 1,
+        "sourceName": "拉菲艾拉",
+        "sourceFrequency": 136,
+        "targetEntityId": "char_421_crow",
+        "targetCanonicalName": "羽毛笔",
+        "targetPrimaryPack": "avg_421_crow_1",
+        "confidence": 0.95,
+        "layers": [
+          "L1"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "pack_numeric_code_match",
+            "score": 0.95,
+            "detail": "包名编号段 421 唯一对齐干员实体 char_421_crow"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_421_crow",
+          "fromEntityId": "npc:拉菲艾拉"
+        },
+        "suggestedExtraAliases": [
+          "拉菲艾拉"
+        ],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 1
+      }
+    },
+    "question_suffix_packs": {
+      "avg_npc_1424_1": {
+        "sourcePack": "avg_npc_1424_1",
+        "sourceEntityId": "npc:刻俄柏?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "刻俄柏？",
+        "sourceFrequency": 6,
+        "targetEntityId": "char_2013_cerber",
+        "targetCanonicalName": "刻俄柏",
+        "targetPrimaryPack": "avg_2013_cerber_1",
+        "confidence": 0.99,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 '刻俄柏？' 剥离标点 -> '刻俄柏' 唯一命中"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '刻俄柏' 在目标实体 observedSpeakers 命中 295 次（rank #1, 70.2%），共现章节 ['activities/level_act36side_08_beg', 'activities/level_act36side_08_end']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_2013_cerber",
+          "fromEntityId": "npc:刻俄柏?"
+        },
+        "suggestedExtraAliases": [],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 2
+      },
+      "avg_npc_2033_1": {
+        "sourcePack": "avg_npc_2033_1",
+        "sourceEntityId": "npc:娜斯提?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "娜斯提？",
+        "sourceFrequency": 10,
+        "targetEntityId": "char_4212_nasti",
+        "targetCanonicalName": "娜斯提",
+        "targetPrimaryPack": "avg_4212_nasti_1",
+        "confidence": 0.99,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 '娜斯提？' 剥离标点 -> '娜斯提' 唯一命中"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '娜斯提' 在目标实体 observedSpeakers 命中 384 次（rank #1, 99.2%），共现章节 ['activities/level_act47side_st02']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_4212_nasti",
+          "fromEntityId": "npc:娜斯提?"
+        },
+        "suggestedExtraAliases": [],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 3
+      },
+      "avg_npc_2250_1": {
+        "sourcePack": "avg_npc_2250_1",
+        "sourceEntityId": "npc:博士?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "博士？",
+        "sourceFrequency": 22,
+        "targetEntityId": "npc:博士",
+        "targetCanonicalName": "博士",
+        "targetPrimaryPack": "avg_npc_048",
+        "confidence": 0.96,
+        "layers": [
+          "L1"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 '博士？' 剥离标点 -> '博士' 唯一命中"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "npc:博士",
+          "fromEntityId": "npc:博士?"
+        },
+        "suggestedExtraAliases": [],
+        "isBenchmark": false,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 1
+      },
+      "avg_npc_2251_1": {
+        "sourcePack": "avg_npc_2251_1",
+        "sourceEntityId": "npc:阿米娅?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "阿米娅？",
+        "sourceFrequency": 13,
+        "targetEntityId": "char_002_amiya",
+        "targetCanonicalName": "阿米娅",
+        "targetPrimaryPack": "avg_npc_394_1",
+        "confidence": 0.99,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 '阿米娅？' 剥离标点 -> '阿米娅' 唯一命中"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '阿米娅' 在目标实体 observedSpeakers 命中 5287 次（rank #1, 89.8%），共现章节 ['activities/level_act7fun_04_end', 'activities/level_act7fun_06_end']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_002_amiya",
+          "fromEntityId": "npc:阿米娅?"
+        },
+        "suggestedExtraAliases": [],
+        "isBenchmark": true,
+        "coOccursOnScreen": 7,
+        "coOccurSampleChapters": [
+          "activities/level_act7fun_04_end.txt",
+          "activities/level_act7fun_06_end.txt"
+        ],
+        "coOccurWarning": true,
+        "riskLevel": "HIGH_COOCCUR_BLOCK",
+        "targetPackCount": 6
+      },
+      "avg_npc_2253_1": {
+        "sourcePack": "avg_npc_2253_1",
+        "sourceEntityId": "npc:维什戴尔?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "维什戴尔？",
+        "sourceFrequency": 9,
+        "targetEntityId": "char_113_cqbw",
+        "targetCanonicalName": "W",
+        "targetPrimaryPack": "char_1504_cqbw",
+        "confidence": 0.99,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 '维什戴尔？' 剥离标点 -> '维什戴尔' 唯一命中"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '维什戴尔' 在目标实体 observedSpeakers 命中 119 次（rank #2, 5.4%），共现章节 ['activities/level_act7fun_03_end', 'activities/level_act7fun_06_end']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_113_cqbw",
+          "fromEntityId": "npc:维什戴尔?"
+        },
+        "suggestedExtraAliases": [
+          "维什戴尔"
+        ],
+        "isBenchmark": true,
+        "coOccursOnScreen": 8,
+        "coOccurSampleChapters": [
+          "activities/level_act7fun_03_end.txt",
+          "activities/level_act7fun_06_end.txt"
+        ],
+        "coOccurWarning": true,
+        "riskLevel": "HIGH_COOCCUR_BLOCK",
+        "targetPackCount": 5
+      },
+      "avg_npc_2254_1": {
+        "sourcePack": "avg_npc_2254_1",
+        "sourceEntityId": "npc:银灰?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "银灰？",
+        "sourceFrequency": 6,
+        "targetEntityId": "char_172_svrash",
+        "targetCanonicalName": "银灰",
+        "targetPrimaryPack": "avg_172_svrash_1",
+        "confidence": 0.99,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 '银灰？' 剥离标点 -> '银灰' 唯一命中"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '银灰' 在目标实体 observedSpeakers 命中 128 次（rank #2, 8.6%），共现章节 ['activities/level_act7fun_05_end', 'activities/level_act7fun_entry']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_172_svrash",
+          "fromEntityId": "npc:银灰?"
+        },
+        "suggestedExtraAliases": [],
+        "isBenchmark": true,
+        "coOccursOnScreen": 1,
+        "coOccurSampleChapters": [
+          "activities/level_act7fun_05_end.txt"
+        ],
+        "coOccurWarning": true,
+        "riskLevel": "HIGH_COOCCUR_BLOCK",
+        "targetPackCount": 3
+      },
+      "avg_npc_2255_1": {
+        "sourcePack": "avg_npc_2255_1",
+        "sourceEntityId": "npc:能天使?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "能天使？",
+        "sourceFrequency": 20,
+        "targetEntityId": "char_103_angel",
+        "targetCanonicalName": "能天使",
+        "targetPrimaryPack": "avg_103_angel_1",
+        "confidence": 0.99,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 '能天使？' 剥离标点 -> '能天使' 唯一命中"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '能天使' 在目标实体 observedSpeakers 命中 1040 次（rank #1, 74.9%），共现章节 ['activities/level_act7fun_05_end']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_103_angel",
+          "fromEntityId": "npc:能天使?"
+        },
+        "suggestedExtraAliases": [],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 3
+      },
+      "avg_npc_2256_1": {
+        "sourcePack": "avg_npc_2256_1",
+        "sourceEntityId": "npc:德克萨斯?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "德克萨斯？",
+        "sourceFrequency": 18,
+        "targetEntityId": "char_102_texas",
+        "targetCanonicalName": "德克萨斯",
+        "targetPrimaryPack": "char_102_texas_1",
+        "confidence": 0.99,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 '德克萨斯？' 剥离标点 -> '德克萨斯' 唯一命中"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 '德克萨斯' 在目标实体 observedSpeakers 命中 1082 次（rank #1, 72.7%），共现章节 ['activities/level_act7fun_05_end']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_102_texas",
+          "fromEntityId": "npc:德克萨斯?"
+        },
+        "suggestedExtraAliases": [],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 2
+      },
+      "npc_10003_1": {
+        "sourcePack": "npc_10003_1",
+        "sourceEntityId": "npc:Mon3tr?",
+        "sourceEntityPackCount": 1,
+        "sourceName": "Mon3tr？",
+        "sourceFrequency": 15,
+        "targetEntityId": "char_4179_monstr",
+        "targetCanonicalName": "Mon3tr",
+        "targetPrimaryPack": "avg_4179_monstr_1",
+        "confidence": 0.99,
+        "layers": [
+          "L1",
+          "L2"
+        ],
+        "signals": [
+          {
+            "layer": "L1",
+            "rule": "strip_question_or_quote",
+            "score": 0.96,
+            "detail": "规范名 'Mon3tr？' 剥离标点 -> 'Mon3tr' 唯一命中"
+          },
+          {
+            "layer": "L2",
+            "rule": "observed_speakers_cross_hit",
+            "score": 0.86,
+            "detail": "主名 'Mon3tr' 在目标实体 observedSpeakers 命中 568 次（rank #1, 97.1%），共现章节 ['obt/level_main_14-07_end', 'obt/level_st_13-02']"
+          }
+        ],
+        "mergeRule": {
+          "entityId": "char_4179_monstr",
+          "fromEntityId": "npc:Mon3tr?"
+        },
+        "suggestedExtraAliases": [],
+        "isBenchmark": true,
+        "coOccursOnScreen": 0,
+        "coOccurSampleChapters": [],
+        "coOccurWarning": false,
+        "riskLevel": "LOW_SAFE",
+        "targetPackCount": 2
+      }
+    }
+  },
+  "candidates": [
+    {
+      "sourcePack": "avg_npc_2255_1",
+      "sourceEntityId": "npc:能天使?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "能天使？",
+      "sourceFrequency": 20,
+      "targetEntityId": "char_103_angel",
+      "targetCanonicalName": "能天使",
+      "targetPrimaryPack": "avg_103_angel_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '能天使？' 剥离标点 -> '能天使' 唯一命中"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '能天使' 在目标实体 observedSpeakers 命中 1040 次（rank #1, 74.9%），共现章节 ['activities/level_act7fun_05_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_103_angel",
+        "fromEntityId": "npc:能天使?"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_2256_1",
+      "sourceEntityId": "npc:德克萨斯?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "德克萨斯？",
+      "sourceFrequency": 18,
+      "targetEntityId": "char_102_texas",
+      "targetCanonicalName": "德克萨斯",
+      "targetPrimaryPack": "char_102_texas_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '德克萨斯？' 剥离标点 -> '德克萨斯' 唯一命中"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '德克萨斯' 在目标实体 observedSpeakers 命中 1082 次（rank #1, 72.7%），共现章节 ['activities/level_act7fun_05_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_102_texas",
+        "fromEntityId": "npc:德克萨斯?"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "npc_10003_1",
+      "sourceEntityId": "npc:Mon3tr?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "Mon3tr？",
+      "sourceFrequency": 15,
+      "targetEntityId": "char_4179_monstr",
+      "targetCanonicalName": "Mon3tr",
+      "targetPrimaryPack": "avg_4179_monstr_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 'Mon3tr？' 剥离标点 -> 'Mon3tr' 唯一命中"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 'Mon3tr' 在目标实体 observedSpeakers 命中 568 次（rank #1, 97.1%），共现章节 ['obt/level_main_14-07_end', 'obt/level_st_13-02']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4179_monstr",
+        "fromEntityId": "npc:Mon3tr?"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_2033_1",
+      "sourceEntityId": "npc:娜斯提?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "娜斯提？",
+      "sourceFrequency": 10,
+      "targetEntityId": "char_4212_nasti",
+      "targetCanonicalName": "娜斯提",
+      "targetPrimaryPack": "avg_4212_nasti_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '娜斯提？' 剥离标点 -> '娜斯提' 唯一命中"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '娜斯提' 在目标实体 observedSpeakers 命中 384 次（rank #1, 99.2%），共现章节 ['activities/level_act47side_st02']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4212_nasti",
+        "fromEntityId": "npc:娜斯提?"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_1424_1",
+      "sourceEntityId": "npc:刻俄柏?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "刻俄柏？",
+      "sourceFrequency": 6,
+      "targetEntityId": "char_2013_cerber",
+      "targetCanonicalName": "刻俄柏",
+      "targetPrimaryPack": "avg_2013_cerber_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '刻俄柏？' 剥离标点 -> '刻俄柏' 唯一命中"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '刻俄柏' 在目标实体 observedSpeakers 命中 295 次（rank #1, 70.2%），共现章节 ['activities/level_act36side_08_beg', 'activities/level_act36side_08_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_2013_cerber",
+        "fromEntityId": "npc:刻俄柏?"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1072_1",
+      "sourceEntityId": "npc:Logos",
+      "sourceEntityPackCount": 2,
+      "sourceName": "Logos",
+      "sourceFrequency": 313,
+      "targetEntityId": "char_4133_logos",
+      "targetCanonicalName": "逻各斯",
+      "targetPrimaryPack": "avg_4133_logos_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 'Logos' 在目标实体 observedSpeakers 命中 176 次（rank #1, 98.9%），共现章节 ['obt/level_main_14-09_end', 'obt/level_main_14-10_beg']"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'Logos' → '逻各斯'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4133_logos",
+        "fromEntityId": "npc:Logos"
+      },
+      "suggestedExtraAliases": [
+        "Logos"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1918_1",
+      "sourceEntityId": "npc:萌萌香",
+      "sourceEntityPackCount": 1,
+      "sourceName": "萌萌香",
+      "sourceFrequency": 294,
+      "targetEntityId": "char_4202_haruka",
+      "targetCanonicalName": "遥",
+      "targetPrimaryPack": "avg_4202_haruka_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '萌萌香' 在目标实体 observedSpeakers 命中 89 次（rank #1, 98.9%），共现章节 ['activities/level_act44side_01_end', 'activities/level_act44side_07_end']"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'萌萌香' → '遥'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4202_haruka",
+        "fromEntityId": "npc:萌萌香"
+      },
+      "suggestedExtraAliases": [
+        "萌萌香"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1577_1",
+      "sourceEntityId": "npc:伊西多",
+      "sourceEntityPackCount": 1,
+      "sourceName": "伊西多",
+      "sourceFrequency": 221,
+      "targetEntityId": "char_293_thorns",
+      "targetCanonicalName": "棘刺",
+      "targetPrimaryPack": "avg_293_thorns_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '伊西多' 在目标实体 observedSpeakers 命中 293 次（rank #1, 41.9%），共现章节 ['activities/level_act39side_04_beg', 'activities/level_act39side_07_end']"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'伊西多' → '引星棘刺'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_293_thorns",
+        "fromEntityId": "npc:伊西多"
+      },
+      "suggestedExtraAliases": [
+        "伊西多"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 4
+    },
+    {
+      "sourcePack": "avg_npc_2010_1",
+      "sourceEntityId": "npc:恩雅",
+      "sourceEntityPackCount": 1,
+      "sourceName": "恩雅",
+      "sourceFrequency": 184,
+      "targetEntityId": "char_174_slbell",
+      "targetCanonicalName": "初雪",
+      "targetPrimaryPack": "avg_174_slbell_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '恩雅' 在目标实体 observedSpeakers 命中 692 次（rank #1, 78.4%），共现章节 ['activities/level_act46side_02_end', 'activities/level_act46side_03_end']"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'恩雅' → '初雪'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_174_slbell",
+        "fromEntityId": "npc:恩雅"
+      },
+      "suggestedExtraAliases": [
+        "恩雅"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_4091_ulika2_1",
+      "sourceEntityId": "npc:尤里卡",
+      "sourceEntityPackCount": 1,
+      "sourceName": "尤里卡",
+      "sourceFrequency": 65,
+      "targetEntityId": "char_4091_ulika",
+      "targetCanonicalName": "U-Official",
+      "targetPrimaryPack": "avg_4091_ulika_1",
+      "confidence": 0.98,
+      "layers": [
+        "L1",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "pack_numeric_code_match",
+          "score": 0.95,
+          "detail": "包名编号段 4091 唯一对齐干员实体 char_4091_ulika"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'尤里卡' → 'U-Official'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4091_ulika",
+        "fromEntityId": "npc:尤里卡"
+      },
+      "suggestedExtraAliases": [
+        "尤里卡",
+        "Eureka",
+        "主播U"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1118_1",
+      "sourceEntityId": "npc:费德里科",
+      "sourceEntityPackCount": 1,
+      "sourceName": "费德里科",
+      "sourceFrequency": 27,
+      "targetEntityId": "char_279_excu",
+      "targetCanonicalName": "送葬人",
+      "targetPrimaryPack": "avg_1032_excu2_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '费德里科' 在目标实体 observedSpeakers 命中 1217 次（rank #1, 82.6%），共现章节 ['activities/level_act29side_08_beg', 'activities/level_act29side_08_end']"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'费德里科' → '送葬人'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_279_excu",
+        "fromEntityId": "npc:费德里科"
+      },
+      "suggestedExtraAliases": [
+        "费德里科"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1120_1",
+      "sourceEntityId": "npc:阿尔图罗",
+      "sourceEntityPackCount": 2,
+      "sourceName": "阿尔图罗",
+      "sourceFrequency": 22,
+      "targetEntityId": "char_245_cello",
+      "targetCanonicalName": "塑心",
+      "targetPrimaryPack": "avg_245_cello_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '阿尔图罗' 在目标实体 observedSpeakers 命中 668 次（rank #1, 94.9%），共现章节 ['activities/level_act29side_08_beg', 'activities/level_act29side_08_end']"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'阿尔图罗' → '塑心'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_245_cello",
+        "fromEntityId": "npc:阿尔图罗"
+      },
+      "suggestedExtraAliases": [
+        "阿尔图罗"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1119_1",
+      "sourceEntityId": "pack:avg_npc_1119_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "费德里科",
+      "sourceFrequency": 13,
+      "targetEntityId": "char_279_excu",
+      "targetCanonicalName": "送葬人",
+      "targetPrimaryPack": "avg_1032_excu2_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '费德里科' 在目标实体 observedSpeakers 命中 1217 次（rank #1, 82.6%），共现章节 ['obt/story_excu_2_1']"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'费德里科' → '送葬人'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_279_excu",
+        "fromEntityId": "pack:avg_npc_1119_1"
+      },
+      "suggestedExtraAliases": [
+        "费德里科",
+        "幼年送葬人"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_2052_1",
+      "sourceEntityId": "pack:avg_npc_2052_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "娜斯提",
+      "sourceFrequency": 27,
+      "targetEntityId": "char_4212_nasti",
+      "targetCanonicalName": "娜斯提",
+      "targetPrimaryPack": "avg_4212_nasti_1",
+      "confidence": 0.96,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.93,
+          "detail": "character_names.json (ai-visual-auto+prts) 命名 '娜斯提' 命中目标实体"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '娜斯提' 在目标实体 observedSpeakers 命中 384 次（rank #1, 99.2%），共现章节 ['activities/level_act47side_03_beg', 'activities/level_act47side_08_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4212_nasti",
+        "fromEntityId": "pack:avg_npc_2052_1"
+      },
+      "suggestedExtraAliases": [
+        "幼小的女妖",
+        "幼年娜斯提"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_2250_1",
+      "sourceEntityId": "npc:博士?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "博士？",
+      "sourceFrequency": 22,
+      "targetEntityId": "npc:博士",
+      "targetCanonicalName": "博士",
+      "targetPrimaryPack": "avg_npc_048",
+      "confidence": 0.96,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '博士？' 剥离标点 -> '博士' 唯一命中"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "npc:博士",
+        "fromEntityId": "npc:博士?"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1684_1",
+      "sourceEntityId": "pack:avg_npc_1684_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "苇草",
+      "sourceFrequency": 20,
+      "targetEntityId": "char_261_sddrag",
+      "targetCanonicalName": "苇草",
+      "targetPrimaryPack": "avg_226_weed_1",
+      "confidence": 0.96,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.93,
+          "detail": "character_names.json (ai-visual-auto+prts) 命名 '苇草' 命中目标实体"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '苇草' 在目标实体 observedSpeakers 命中 476 次（rank #1, 51.6%），共现章节 ['activities/level_act41side_04_end', 'activities/level_act41side_08_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_261_sddrag",
+        "fromEntityId": "pack:avg_npc_1684_1"
+      },
+      "suggestedExtraAliases": [
+        "拉芙希妮",
+        "温热的幼龙",
+        "幼年苇草"
+      ],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1872_1",
+      "sourceEntityId": "npc:“白锦”",
+      "sourceEntityPackCount": 1,
+      "sourceName": "“白锦”",
+      "sourceFrequency": 5,
+      "targetEntityId": "npc:白锦",
+      "targetCanonicalName": "白锦",
+      "targetPrimaryPack": "avg_npc_1873_1",
+      "confidence": 0.96,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '“白锦”' 剥离标点 -> '白锦' 唯一命中"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "npc:白锦",
+        "fromEntityId": "npc:“白锦”"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_196_1",
+      "sourceEntityId": "npc:林雨霞",
+      "sourceEntityPackCount": 2,
+      "sourceName": "林雨霞",
+      "sourceFrequency": 422,
+      "targetEntityId": "char_4080_lin",
+      "targetCanonicalName": "林",
+      "targetPrimaryPack": "avg_4080_lin_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'林雨霞' → '林'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4080_lin",
+        "fromEntityId": "npc:林雨霞"
+      },
+      "suggestedExtraAliases": [
+        "林雨霞"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_182",
+      "sourceEntityId": "npc:审判官",
+      "sourceEntityPackCount": 1,
+      "sourceName": "审判官",
+      "sourceFrequency": 238,
+      "targetEntityId": "char_4009_irene",
+      "targetCanonicalName": "艾丽妮",
+      "targetPrimaryPack": "avg_4009_irene_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'审判官' → '艾丽妮'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4009_irene",
+        "fromEntityId": "npc:审判官"
+      },
+      "suggestedExtraAliases": [
+        "审判官"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_036",
+      "sourceEntityId": "npc:林雨霞",
+      "sourceEntityPackCount": 2,
+      "sourceName": "林雨霞",
+      "sourceFrequency": 155,
+      "targetEntityId": "char_4080_lin",
+      "targetCanonicalName": "林",
+      "targetPrimaryPack": "avg_4080_lin_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'林雨霞' → '林'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4080_lin",
+        "fromEntityId": "npc:林雨霞"
+      },
+      "suggestedExtraAliases": [
+        "林雨霞"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_490_1",
+      "sourceEntityId": "npc:阿尔图罗",
+      "sourceEntityPackCount": 2,
+      "sourceName": "阿尔图罗",
+      "sourceFrequency": 151,
+      "targetEntityId": "char_245_cello",
+      "targetCanonicalName": "塑心",
+      "targetPrimaryPack": "avg_245_cello_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'阿尔图罗' → '塑心'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_245_cello",
+        "fromEntityId": "npc:阿尔图罗"
+      },
+      "suggestedExtraAliases": [
+        "阿尔图罗"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_421_laplum_1",
+      "sourceEntityId": "npc:拉菲艾拉",
+      "sourceEntityPackCount": 1,
+      "sourceName": "拉菲艾拉",
+      "sourceFrequency": 136,
+      "targetEntityId": "char_421_crow",
+      "targetCanonicalName": "羽毛笔",
+      "targetPrimaryPack": "avg_421_crow_1",
+      "confidence": 0.95,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "pack_numeric_code_match",
+          "score": 0.95,
+          "detail": "包名编号段 421 唯一对齐干员实体 char_421_crow"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_421_crow",
+        "fromEntityId": "npc:拉菲艾拉"
+      },
+      "suggestedExtraAliases": [
+        "拉菲艾拉"
+      ],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "char_341_amona_2",
+      "sourceEntityId": "npc:西蒙娜",
+      "sourceEntityPackCount": 1,
+      "sourceName": "西蒙娜",
+      "sourceFrequency": 128,
+      "targetEntityId": "char_341_sntlla",
+      "targetCanonicalName": "寒檀",
+      "targetPrimaryPack": "avg_341_sntlla_1",
+      "confidence": 0.95,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "pack_numeric_code_match",
+          "score": 0.95,
+          "detail": "包名编号段 341 唯一对齐干员实体 char_341_sntlla"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_341_sntlla",
+        "fromEntityId": "npc:西蒙娜"
+      },
+      "suggestedExtraAliases": [
+        "西蒙娜"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1784_1",
+      "sourceEntityId": "npc:席德佳",
+      "sourceEntityPackCount": 1,
+      "sourceName": "席德佳",
+      "sourceFrequency": 89,
+      "targetEntityId": "char_332_archet",
+      "targetCanonicalName": "空弦",
+      "targetPrimaryPack": "char_332_archet",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'席德佳' → '空弦'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_332_archet",
+        "fromEntityId": "npc:席德佳"
+      },
+      "suggestedExtraAliases": [
+        "席德佳"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_650_1",
+      "sourceEntityId": "npc:Logos",
+      "sourceEntityPackCount": 2,
+      "sourceName": "Logos",
+      "sourceFrequency": 85,
+      "targetEntityId": "char_4133_logos",
+      "targetCanonicalName": "逻各斯",
+      "targetPrimaryPack": "avg_4133_logos_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'Logos' → '逻各斯'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4133_logos",
+        "fromEntityId": "npc:Logos"
+      },
+      "suggestedExtraAliases": [
+        "Logos"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1300_1",
+      "sourceEntityId": "pack:avg_npc_1300_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "Mantra",
+      "sourceFrequency": 58,
+      "targetEntityId": "char_4204_mantra",
+      "targetCanonicalName": "真言",
+      "targetPrimaryPack": "avg_4204_mantra_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'Mantra' → '真言'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4204_mantra",
+        "fromEntityId": "pack:avg_npc_1300_1"
+      },
+      "suggestedExtraAliases": [
+        "Mantra",
+        "目标"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "npc_2003_frost_1",
+      "sourceEntityId": "npc:Frost",
+      "sourceEntityPackCount": 2,
+      "sourceName": "Frost",
+      "sourceFrequency": 51,
+      "targetEntityId": "char_458_rfrost",
+      "targetCanonicalName": "霜华",
+      "targetPrimaryPack": "char_458_rfrost_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'Frost' → '霜华'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_458_rfrost",
+        "fromEntityId": "npc:Frost"
+      },
+      "suggestedExtraAliases": [
+        "Frost"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1810_1",
+      "sourceEntityId": "npc:蕾缪乐",
+      "sourceEntityPackCount": 1,
+      "sourceName": "蕾缪乐",
+      "sourceFrequency": 39,
+      "targetEntityId": "char_103_angel",
+      "targetCanonicalName": "能天使",
+      "targetPrimaryPack": "avg_103_angel_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'蕾缪乐' → '能天使'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_103_angel",
+        "fromEntityId": "npc:蕾缪乐"
+      },
+      "suggestedExtraAliases": [
+        "蕾缪乐"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "npc_2003_frost_rock",
+      "sourceEntityId": "npc:Frost",
+      "sourceEntityPackCount": 2,
+      "sourceName": "Frost",
+      "sourceFrequency": 12,
+      "targetEntityId": "char_458_rfrost",
+      "targetCanonicalName": "霜华",
+      "targetPrimaryPack": "char_458_rfrost_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'Frost' → '霜华'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_458_rfrost",
+        "fromEntityId": "npc:Frost"
+      },
+      "suggestedExtraAliases": [
+        "Frost"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1304_1",
+      "sourceEntityId": "pack:avg_npc_1304_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "Logos",
+      "sourceFrequency": 8,
+      "targetEntityId": "char_4133_logos",
+      "targetCanonicalName": "逻各斯",
+      "targetPrimaryPack": "avg_4133_logos_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'Logos' → '逻各斯'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4133_logos",
+        "fromEntityId": "pack:avg_npc_1304_1"
+      },
+      "suggestedExtraAliases": [
+        "Logos",
+        "年轻的女妖",
+        "幼年Logos"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1798_1",
+      "sourceEntityId": "pack:avg_npc_1798_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "蕾缪乐",
+      "sourceFrequency": 5,
+      "targetEntityId": "char_103_angel",
+      "targetCanonicalName": "能天使",
+      "targetPrimaryPack": "avg_103_angel_1",
+      "confidence": 0.95,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'蕾缪乐' → '能天使'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_103_angel",
+        "fromEntityId": "pack:avg_npc_1798_1"
+      },
+      "suggestedExtraAliases": [
+        "蕾缪乐",
+        "幼年能天使"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_215_1",
+      "sourceEntityId": "npc:烛骑士",
+      "sourceEntityPackCount": 1,
+      "sourceName": "烛骑士",
+      "sourceFrequency": 346,
+      "targetEntityId": "char_4098_vvana",
+      "targetCanonicalName": "薇薇安娜",
+      "targetPrimaryPack": "avg_4098_vvana_1",
+      "confidence": 0.94,
+      "layers": [
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L3",
+          "rule": "prts_redirect_title_suffix",
+          "score": 0.94,
+          "detail": "PRTS 词条重定向：'烛骑士' → '烛骑士薇薇安娜'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4098_vvana",
+        "fromEntityId": "npc:烛骑士"
+      },
+      "suggestedExtraAliases": [
+        "烛骑士"
+      ],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_2321_1",
+      "sourceEntityId": "pack:avg_npc_2321_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "米格鲁",
+      "sourceFrequency": 443,
+      "targetEntityId": "char_122_beagle",
+      "targetCanonicalName": "米格鲁",
+      "targetPrimaryPack": "avg_122_beagle_1",
+      "confidence": 0.93,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.93,
+          "detail": "character_names.json (manual-visual-review) 命名 '米格鲁' 命中目标实体"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_122_beagle",
+        "fromEntityId": "pack:avg_npc_2321_1"
+      },
+      "suggestedExtraAliases": [
+        "米格鲁（敬畏）",
+        "精英米格鲁",
+        "Beagle"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1841_1",
+      "sourceEntityId": "pack:avg_npc_1841_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "傀影",
+      "sourceFrequency": 6,
+      "targetEntityId": "char_250_phatom",
+      "targetCanonicalName": "傀影",
+      "targetPrimaryPack": "char_250_phantom_1",
+      "confidence": 0.93,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.93,
+          "detail": "character_names.json (ai-visual-auto+prts) 命名 '傀影' 命中目标实体"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_250_phatom",
+        "fromEntityId": "pack:avg_npc_1841_1"
+      },
+      "suggestedExtraAliases": [
+        "小卢西恩",
+        "幼年傀影"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "LOW_SAFE",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_051",
+      "sourceEntityId": "pack:avg_npc_051",
+      "sourceEntityPackCount": 1,
+      "sourceName": "阿米娅",
+      "sourceFrequency": 53,
+      "targetEntityId": "char_002_amiya",
+      "targetCanonicalName": "阿米娅",
+      "targetPrimaryPack": "avg_npc_394_1",
+      "confidence": 0.89,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.84,
+          "detail": "character_names.json (ai-visual-auto) 命名 '阿米娅' 命中目标实体"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '阿米娅' 在目标实体 observedSpeakers 命中 5287 次（rank #1, 89.8%），共现章节 ['obt/story_bldsk_2_1', 'obt/story_cello_1_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_002_amiya",
+        "fromEntityId": "pack:avg_npc_051"
+      },
+      "suggestedExtraAliases": [
+        "幼年阿米娅",
+        "娇小的卡特斯"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 6
+    },
+    {
+      "sourcePack": "avg_npc_2034_1",
+      "sourceEntityId": "npc:高登",
+      "sourceEntityPackCount": 1,
+      "sourceName": "高登",
+      "sourceFrequency": 257,
+      "targetEntityId": "char_4213_skybx",
+      "targetCanonicalName": "天空盒",
+      "targetPrimaryPack": "avg_4213_skybx_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '高登' 在目标实体 observedSpeakers 命中 104 次（rank #1, 100.0%），共现章节 ['obt/story_skybx_1_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4213_skybx",
+        "fromEntityId": "npc:高登"
+      },
+      "suggestedExtraAliases": [
+        "高登"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_539_1",
+      "sourceEntityId": "npc:欧厄尔",
+      "sourceEntityPackCount": 2,
+      "sourceName": "欧厄尔",
+      "sourceFrequency": 203,
+      "targetEntityId": "char_332_archet",
+      "targetCanonicalName": "空弦",
+      "targetPrimaryPack": "char_332_archet",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '欧厄尔' 在目标实体 observedSpeakers 命中 44 次（rank #3, 13.3%），共现章节 ['obt/story_archet_1_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_332_archet",
+        "fromEntityId": "npc:欧厄尔"
+      },
+      "suggestedExtraAliases": [
+        "欧厄尔"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1541_1",
+      "sourceEntityId": "npc:莱昂图索",
+      "sourceEntityPackCount": 1,
+      "sourceName": "莱昂图索",
+      "sourceFrequency": 172,
+      "targetEntityId": "char_427_vigil",
+      "targetCanonicalName": "伺夜",
+      "targetPrimaryPack": "avg_427_vigil_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '莱昂图索' 在目标实体 observedSpeakers 命中 598 次（rank #1, 72.7%），共现章节 ['activities/level_act20mini_st06', 'obt/story_vigil_2_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_427_vigil",
+        "fromEntityId": "npc:莱昂图索"
+      },
+      "suggestedExtraAliases": [
+        "莱昂图索"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_290_1",
+      "sourceEntityId": "npc:诺希斯",
+      "sourceEntityPackCount": 1,
+      "sourceName": "诺希斯",
+      "sourceFrequency": 142,
+      "targetEntityId": "char_206_gnosis",
+      "targetCanonicalName": "灵知",
+      "targetPrimaryPack": "avg_206_gnosis_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '诺希斯' 在目标实体 observedSpeakers 命中 541 次（rank #1, 82.1%），共现章节 ['activities/level_act14side_06_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_206_gnosis",
+        "fromEntityId": "npc:诺希斯"
+      },
+      "suggestedExtraAliases": [
+        "诺希斯"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_288_1",
+      "sourceEntityId": "npc:恩希欧迪斯",
+      "sourceEntityPackCount": 1,
+      "sourceName": "恩希欧迪斯",
+      "sourceFrequency": 113,
+      "targetEntityId": "char_172_svrash",
+      "targetCanonicalName": "银灰",
+      "targetPrimaryPack": "avg_172_svrash_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '恩希欧迪斯' 在目标实体 observedSpeakers 命中 1216 次（rank #1, 81.9%），共现章节 ['activities/level_act14side_06_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_172_svrash",
+        "fromEntityId": "npc:恩希欧迪斯"
+      },
+      "suggestedExtraAliases": [
+        "恩希欧迪斯"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_288_1",
+      "sourceEntityId": "npc:恩希欧迪斯",
+      "sourceEntityPackCount": 1,
+      "sourceName": "恩希欧迪斯",
+      "sourceFrequency": 113,
+      "targetEntityId": "char_4116_blkkgt",
+      "targetCanonicalName": "锏",
+      "targetPrimaryPack": "avg_4116_blkkgt_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '恩希欧迪斯' 在目标实体 observedSpeakers 命中 37 次（rank #2, 5.1%），共现章节 ['activities/level_act14side_06_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4116_blkkgt",
+        "fromEntityId": "npc:恩希欧迪斯"
+      },
+      "suggestedExtraAliases": [
+        "恩希欧迪斯"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1694_1",
+      "sourceEntityId": "npc:拉芙希妮",
+      "sourceEntityPackCount": 1,
+      "sourceName": "拉芙希妮",
+      "sourceFrequency": 111,
+      "targetEntityId": "char_261_sddrag",
+      "targetCanonicalName": "苇草",
+      "targetPrimaryPack": "avg_226_weed_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '拉芙希妮' 在目标实体 observedSpeakers 命中 249 次（rank #2, 27.0%），共现章节 ['activities/level_act41side_01_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_261_sddrag",
+        "fromEntityId": "npc:拉芙希妮"
+      },
+      "suggestedExtraAliases": [
+        "拉芙希妮"
+      ],
+      "isBenchmark": true,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1520_1",
+      "sourceEntityId": "npc:希勒少尉",
+      "sourceEntityPackCount": 2,
+      "sourceName": "希勒少尉",
+      "sourceFrequency": 39,
+      "targetEntityId": "char_4110_delphn",
+      "targetCanonicalName": "戴菲恩",
+      "targetPrimaryPack": "avg_4110_delphn_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '希勒少尉' 在目标实体 observedSpeakers 命中 13 次（rank #2, 1.7%），共现章节 ['activities/level_act18mini_st05', 'activities/level_act37side_04_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4110_delphn",
+        "fromEntityId": "npc:希勒少尉"
+      },
+      "suggestedExtraAliases": [
+        "希勒少尉"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1685_1",
+      "sourceEntityId": "pack:avg_npc_1685_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "爱布拉娜",
+      "sourceFrequency": 23,
+      "targetEntityId": "char_450_necras",
+      "targetCanonicalName": "死芒",
+      "targetPrimaryPack": "avg_450_necras_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '爱布拉娜' 在目标实体 observedSpeakers 命中 167 次（rank #1, 66.5%），共现章节 ['activities/level_act41side_04_end', 'activities/level_act41side_08_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_450_necras",
+        "fromEntityId": "pack:avg_npc_1685_1"
+      },
+      "suggestedExtraAliases": [
+        "爱布拉娜",
+        "冰冷的幼龙",
+        "幼年爱布拉娜"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_2252_1",
+      "sourceEntityId": "pack:avg_npc_2252_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "凯尔希",
+      "sourceFrequency": 13,
+      "targetEntityId": "char_4179_monstr",
+      "targetCanonicalName": "Mon3tr",
+      "targetPrimaryPack": "avg_4179_monstr_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '凯尔希' 在目标实体 observedSpeakers 命中 12 次（rank #2, 2.1%），共现章节 ['activities/level_act7fun_entry']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4179_monstr",
+        "fromEntityId": "pack:avg_npc_2252_1"
+      },
+      "suggestedExtraAliases": [
+        "凯尔希",
+        "凯尔希？",
+        "Q版凯尔希"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_989_1",
+      "sourceEntityId": "npc:阿黛尔",
+      "sourceEntityPackCount": 1,
+      "sourceName": "阿黛尔",
+      "sourceFrequency": 13,
+      "targetEntityId": "char_180_amgoat",
+      "targetCanonicalName": "艾雅法拉",
+      "targetPrimaryPack": "avg_180_amgoat_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '阿黛尔' 在目标实体 observedSpeakers 命中 550 次（rank #1, 59.2%），共现章节 ['activities/level_act27side_05_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_180_amgoat",
+        "fromEntityId": "npc:阿黛尔"
+      },
+      "suggestedExtraAliases": [
+        "阿黛尔"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 5
+    },
+    {
+      "sourcePack": "avg_npc_130",
+      "sourceEntityId": "pack:avg_npc_130",
+      "sourceEntityPackCount": 1,
+      "sourceName": "Miss.Christine",
+      "sourceFrequency": 26,
+      "targetEntityId": "char_4198_christ",
+      "targetCanonicalName": "Miss.Christine",
+      "targetPrimaryPack": "avg_4198_christ_1",
+      "confidence": 0.84,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.84,
+          "detail": "character_names.json (ai-visual-auto) 命名 'Miss.Christine' 命中目标实体"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4198_christ",
+        "fromEntityId": "pack:avg_npc_130"
+      },
+      "suggestedExtraAliases": [
+        "Ms.Christine",
+        "克里斯汀小姐"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_237",
+      "sourceEntityId": "pack:avg_npc_237",
+      "sourceEntityPackCount": 1,
+      "sourceName": "杰西卡",
+      "sourceFrequency": 16,
+      "targetEntityId": "char_235_jesica",
+      "targetCanonicalName": "杰西卡",
+      "targetPrimaryPack": "char_259_jessica_1",
+      "confidence": 0.84,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.84,
+          "detail": "character_names.json (ai-visual-auto) 命名 '杰西卡' 命中目标实体"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_235_jesica",
+        "fromEntityId": "pack:avg_npc_237"
+      },
+      "suggestedExtraAliases": [
+        "黑钢杰西卡"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_2252_1",
+      "sourceEntityId": "pack:avg_npc_2252_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "凯尔希",
+      "sourceFrequency": 13,
+      "targetEntityId": "char_003_kalts",
+      "targetCanonicalName": "凯尔希",
+      "targetPrimaryPack": "avg_003_kalts_1",
+      "confidence": 0.84,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.84,
+          "detail": "character_names.json (ai-visual-auto) 命名 '凯尔希' 命中目标实体"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_003_kalts",
+        "fromEntityId": "pack:avg_npc_2252_1"
+      },
+      "suggestedExtraAliases": [
+        "凯尔希？",
+        "Q版凯尔希"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 8
+    },
+    {
+      "sourcePack": "avg_npc_6666_1",
+      "sourceEntityId": "pack:avg_npc_6666_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "阿米娅",
+      "sourceFrequency": 3,
+      "targetEntityId": "char_002_amiya",
+      "targetCanonicalName": "阿米娅",
+      "targetPrimaryPack": "avg_npc_394_1",
+      "confidence": 0.84,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.84,
+          "detail": "character_names.json (ai-visual-auto) 命名 '阿米娅' 命中目标实体"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_002_amiya",
+        "fromEntityId": "pack:avg_npc_6666_1"
+      },
+      "suggestedExtraAliases": [
+        "集成战略黑冠阿米娅",
+        "白裙阿米娅"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 6
+    },
+    {
+      "sourcePack": "avg_npc_1980_1",
+      "sourceEntityId": "pack:avg_npc_1980_1",
+      "sourceEntityPackCount": 1,
+      "sourceName": "阿米娅",
+      "sourceFrequency": 0,
+      "targetEntityId": "char_002_amiya",
+      "targetCanonicalName": "阿米娅",
+      "targetPrimaryPack": "avg_npc_394_1",
+      "confidence": 0.84,
+      "layers": [
+        "L1"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "character_names_override_match",
+          "score": 0.84,
+          "detail": "character_names.json (ai-visual-auto) 命名 '阿米娅' 命中目标实体"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_002_amiya",
+        "fromEntityId": "pack:avg_npc_1980_1"
+      },
+      "suggestedExtraAliases": [
+        "白裙持剑阿米娅",
+        "近卫阿米娅"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 6
+    },
+    {
+      "sourcePack": "avg_npc_1828_1",
+      "sourceEntityId": "npc:卢西恩",
+      "sourceEntityPackCount": 2,
+      "sourceName": "卢西恩",
+      "sourceFrequency": 217,
+      "targetEntityId": "char_250_phatom",
+      "targetCanonicalName": "傀影",
+      "targetPrimaryPack": "char_250_phantom_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '卢西恩' 在目标实体 observedSpeakers 命中 16 次（rank #5, 6.2%），共现章节 ['activities/level_act43side_01_end', 'activities/level_act43side_08_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_250_phatom",
+        "fromEntityId": "npc:卢西恩"
+      },
+      "suggestedExtraAliases": [
+        "卢西恩"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_565_1",
+      "sourceEntityId": "npc:耶奇·地心",
+      "sourceEntityPackCount": 2,
+      "sourceName": "耶奇·地心",
+      "sourceFrequency": 14,
+      "targetEntityId": "char_4054_malist",
+      "targetCanonicalName": "至简",
+      "targetPrimaryPack": "avg_4054_malist_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '耶奇·地心' 在目标实体 observedSpeakers 命中 30 次（rank #5, 5.4%），共现章节 ['activities/level_act20side_05_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4054_malist",
+        "fromEntityId": "npc:耶奇·地心"
+      },
+      "suggestedExtraAliases": [
+        "耶奇·地心"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 0,
+      "coOccurSampleChapters": [],
+      "coOccurWarning": false,
+      "riskLevel": "MEDIUM_REVIEW",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_2251_1",
+      "sourceEntityId": "npc:阿米娅?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "阿米娅？",
+      "sourceFrequency": 13,
+      "targetEntityId": "char_002_amiya",
+      "targetCanonicalName": "阿米娅",
+      "targetPrimaryPack": "avg_npc_394_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '阿米娅？' 剥离标点 -> '阿米娅' 唯一命中"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '阿米娅' 在目标实体 observedSpeakers 命中 5287 次（rank #1, 89.8%），共现章节 ['activities/level_act7fun_04_end', 'activities/level_act7fun_06_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_002_amiya",
+        "fromEntityId": "npc:阿米娅?"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": true,
+      "coOccursOnScreen": 7,
+      "coOccurSampleChapters": [
+        "activities/level_act7fun_04_end.txt",
+        "activities/level_act7fun_06_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 6
+    },
+    {
+      "sourcePack": "avg_npc_2253_1",
+      "sourceEntityId": "npc:维什戴尔?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "维什戴尔？",
+      "sourceFrequency": 9,
+      "targetEntityId": "char_113_cqbw",
+      "targetCanonicalName": "W",
+      "targetPrimaryPack": "char_1504_cqbw",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '维什戴尔？' 剥离标点 -> '维什戴尔' 唯一命中"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '维什戴尔' 在目标实体 observedSpeakers 命中 119 次（rank #2, 5.4%），共现章节 ['activities/level_act7fun_03_end', 'activities/level_act7fun_06_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_113_cqbw",
+        "fromEntityId": "npc:维什戴尔?"
+      },
+      "suggestedExtraAliases": [
+        "维什戴尔"
+      ],
+      "isBenchmark": true,
+      "coOccursOnScreen": 8,
+      "coOccurSampleChapters": [
+        "activities/level_act7fun_03_end.txt",
+        "activities/level_act7fun_06_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 5
+    },
+    {
+      "sourcePack": "avg_npc_2254_1",
+      "sourceEntityId": "npc:银灰?",
+      "sourceEntityPackCount": 1,
+      "sourceName": "银灰？",
+      "sourceFrequency": 6,
+      "targetEntityId": "char_172_svrash",
+      "targetCanonicalName": "银灰",
+      "targetPrimaryPack": "avg_172_svrash_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L1",
+          "rule": "strip_question_or_quote",
+          "score": 0.96,
+          "detail": "规范名 '银灰？' 剥离标点 -> '银灰' 唯一命中"
+        },
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '银灰' 在目标实体 observedSpeakers 命中 128 次（rank #2, 8.6%），共现章节 ['activities/level_act7fun_05_end', 'activities/level_act7fun_entry']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_172_svrash",
+        "fromEntityId": "npc:银灰?"
+      },
+      "suggestedExtraAliases": [],
+      "isBenchmark": true,
+      "coOccursOnScreen": 1,
+      "coOccurSampleChapters": [
+        "activities/level_act7fun_05_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_152",
+      "sourceEntityId": "npc:安妮",
+      "sourceEntityPackCount": 1,
+      "sourceName": "安妮",
+      "sourceFrequency": 193,
+      "targetEntityId": "char_369_bena",
+      "targetCanonicalName": "贝娜",
+      "targetPrimaryPack": "avg_369_bena_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '安妮' 在目标实体 observedSpeakers 命中 37 次（rank #3, 7.1%），共现章节 ['activities/level_act7mini_st03', 'obt/story_bena_1_1']"
+        },
+        {
+          "layer": "L3",
+          "rule": "prts_redirect",
+          "score": 0.95,
+          "detail": "PRTS 词条重定向：'安妮' → '贝娜'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_369_bena",
+        "fromEntityId": "npc:安妮"
+      },
+      "suggestedExtraAliases": [
+        "安妮"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 252,
+      "coOccurSampleChapters": [
+        "activities/level_act7mini_st03.txt",
+        "obt/story_bena_1_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_295_1",
+      "sourceEntityId": "npc:梁洵",
+      "sourceEntityPackCount": 1,
+      "sourceName": "梁洵",
+      "sourceFrequency": 876,
+      "targetEntityId": "char_322_lmlee",
+      "targetCanonicalName": "老鲤",
+      "targetPrimaryPack": "avg_322_lmlee_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '梁洵' 在目标实体 observedSpeakers 命中 136 次（rank #2, 9.1%），共现章节 ['activities/level_act11mini_st02', 'activities/level_act15side_01_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_322_lmlee",
+        "fromEntityId": "npc:梁洵"
+      },
+      "suggestedExtraAliases": [
+        "梁洵"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 349,
+      "coOccurSampleChapters": [
+        "activities/level_act15side_02_beg.txt",
+        "activities/level_act15side_02_end.txt",
+        "activities/level_act15side_03_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_180",
+      "sourceEntityId": "npc:安妮塔",
+      "sourceEntityPackCount": 1,
+      "sourceName": "安妮塔",
+      "sourceFrequency": 637,
+      "targetEntityId": "char_263_skadi",
+      "targetCanonicalName": "斯卡蒂",
+      "targetPrimaryPack": "char_263_skadi",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '安妮塔' 在目标实体 observedSpeakers 命中 243 次（rank #2, 13.9%），共现章节 ['activities/level_act18d3_02_end', 'activities/level_act18d3_03_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_263_skadi",
+        "fromEntityId": "npc:安妮塔"
+      },
+      "suggestedExtraAliases": [
+        "安妮塔"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 490,
+      "coOccurSampleChapters": [
+        "activities/level_act18d3_02_end.txt",
+        "activities/level_act18d3_03_beg.txt",
+        "activities/level_act18d3_03_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_253_1",
+      "sourceEntityId": "npc:菈塔托丝",
+      "sourceEntityPackCount": 1,
+      "sourceName": "菈塔托丝",
+      "sourceFrequency": 626,
+      "targetEntityId": "char_206_gnosis",
+      "targetCanonicalName": "灵知",
+      "targetPrimaryPack": "avg_206_gnosis_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '菈塔托丝' 在目标实体 observedSpeakers 命中 38 次（rank #2, 5.8%），共现章节 ['activities/level_act14side_01_end', 'activities/level_act14side_02_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_206_gnosis",
+        "fromEntityId": "npc:菈塔托丝"
+      },
+      "suggestedExtraAliases": [
+        "菈塔托丝"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 73,
+      "coOccurSampleChapters": [
+        "activities/level_act14side_03_end.txt",
+        "activities/level_act14side_st02.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_482_1",
+      "sourceEntityId": "npc:白垩",
+      "sourceEntityPackCount": 2,
+      "sourceName": "白垩",
+      "sourceFrequency": 544,
+      "targetEntityId": "char_4046_ebnhlz",
+      "targetCanonicalName": "黑键",
+      "targetPrimaryPack": "avg_4046_ebnhlz_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '白垩' 在目标实体 observedSpeakers 命中 237 次（rank #2, 13.2%），共现章节 ['activities/level_act18side_01_beg', 'activities/level_act18side_01_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4046_ebnhlz",
+        "fromEntityId": "npc:白垩"
+      },
+      "suggestedExtraAliases": [
+        "白垩"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 402,
+      "coOccurSampleChapters": [
+        "activities/level_act18side_01_beg.txt",
+        "activities/level_act18side_01_end.txt",
+        "activities/level_act18side_02_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_402_1",
+      "sourceEntityId": "npc:费斯特",
+      "sourceEntityPackCount": 1,
+      "sourceName": "费斯特",
+      "sourceFrequency": 417,
+      "targetEntityId": "char_4162_cathy",
+      "targetCanonicalName": "凯瑟琳",
+      "targetPrimaryPack": "avg_4162_cathy_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '费斯特' 在目标实体 observedSpeakers 命中 73 次（rank #2, 14.1%），共现章节 ['obt/level_main_11-03_beg', 'obt/level_main_11-03_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4162_cathy",
+        "fromEntityId": "npc:费斯特"
+      },
+      "suggestedExtraAliases": [
+        "费斯特"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 29,
+      "coOccurSampleChapters": [
+        "obt/level_main_11-03_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_402_1",
+      "sourceEntityId": "npc:费斯特",
+      "sourceEntityPackCount": 1,
+      "sourceName": "费斯特",
+      "sourceFrequency": 417,
+      "targetEntityId": "char_4040_rockr",
+      "targetCanonicalName": "洛洛",
+      "targetPrimaryPack": "avg_4040_rockr_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '费斯特' 在目标实体 observedSpeakers 命中 44 次（rank #2, 9.3%），共现章节 ['obt/level_main_10-02_end', 'obt/level_main_10-04_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4040_rockr",
+        "fromEntityId": "npc:费斯特"
+      },
+      "suggestedExtraAliases": [
+        "费斯特"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 58,
+      "coOccurSampleChapters": [
+        "obt/level_main_10-05_end.txt",
+        "obt/level_main_10-08_beg.txt",
+        "obt/level_main_10-09_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_209_1",
+      "sourceEntityId": "npc:罗伊",
+      "sourceEntityPackCount": 2,
+      "sourceName": "罗伊",
+      "sourceFrequency": 372,
+      "targetEntityId": "char_204_platnm",
+      "targetCanonicalName": "白金",
+      "targetPrimaryPack": "char_204_platnm_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '罗伊' 在目标实体 observedSpeakers 命中 48 次（rank #2, 8.8%），共现章节 ['activities/level_act13side_04_end', 'activities/level_act13side_09_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_204_platnm",
+        "fromEntityId": "npc:罗伊"
+      },
+      "suggestedExtraAliases": [
+        "罗伊"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 65,
+      "coOccurSampleChapters": [
+        "activities/level_act13side_09_end.txt",
+        "activities/level_act13side_st01.txt",
+        "activities/level_act13side_st04.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_025_1",
+      "sourceEntityId": "npc:爱国者",
+      "sourceEntityPackCount": 1,
+      "sourceName": "爱国者",
+      "sourceFrequency": 365,
+      "targetEntityId": "char_188_helage",
+      "targetCanonicalName": "赫拉格",
+      "targetPrimaryPack": "avg_188_helage_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '爱国者' 在目标实体 observedSpeakers 命中 79 次（rank #2, 19.3%），共现章节 ['activities/level_act4d0_st01', 'obt/story_helage_1_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_188_helage",
+        "fromEntityId": "npc:爱国者"
+      },
+      "suggestedExtraAliases": [
+        "爱国者"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 104,
+      "coOccurSampleChapters": [
+        "activities/level_act4d0_st01.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_300_1",
+      "sourceEntityId": "npc:郑掌柜",
+      "sourceEntityPackCount": 1,
+      "sourceName": "郑掌柜",
+      "sourceFrequency": 361,
+      "targetEntityId": "char_4121_zuole",
+      "targetCanonicalName": "左乐",
+      "targetPrimaryPack": "avg_4121_zuole_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '郑掌柜' 在目标实体 observedSpeakers 命中 35 次（rank #2, 2.6%），共现章节 ['activities/level_act11mini_st02', 'activities/level_act15side_03_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4121_zuole",
+        "fromEntityId": "npc:郑掌柜"
+      },
+      "suggestedExtraAliases": [
+        "郑掌柜"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 53,
+      "coOccurSampleChapters": [
+        "activities/level_act15side_03_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_451_1",
+      "sourceEntityId": "npc:蒂亚戈",
+      "sourceEntityPackCount": 1,
+      "sourceName": "蒂亚戈",
+      "sourceFrequency": 361,
+      "targetEntityId": "char_4042_lumen",
+      "targetCanonicalName": "流明",
+      "targetPrimaryPack": "avg_4042_lumen_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '蒂亚戈' 在目标实体 observedSpeakers 命中 60 次（rank #2, 9.4%），共现章节 ['activities/level_act17side_01_beg', 'activities/level_act17side_03_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4042_lumen",
+        "fromEntityId": "npc:蒂亚戈"
+      },
+      "suggestedExtraAliases": [
+        "蒂亚戈"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 138,
+      "coOccurSampleChapters": [
+        "activities/level_act17side_01_beg.txt",
+        "activities/level_act17side_03_end.txt",
+        "activities/level_act17side_st01.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_690_1",
+      "sourceEntityId": "npc:德米特里",
+      "sourceEntityPackCount": 1,
+      "sourceName": "德米特里",
+      "sourceFrequency": 341,
+      "targetEntityId": "char_427_vigil",
+      "targetCanonicalName": "伺夜",
+      "targetPrimaryPack": "avg_427_vigil_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '德米特里' 在目标实体 observedSpeakers 命中 82 次（rank #2, 10.0%），共现章节 ['activities/level_act21side_01_end', 'activities/level_act21side_02_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_427_vigil",
+        "fromEntityId": "npc:德米特里"
+      },
+      "suggestedExtraAliases": [
+        "德米特里"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 92,
+      "coOccurSampleChapters": [
+        "activities/level_act21side_02_end.txt",
+        "activities/level_act21side_04_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_449_1",
+      "sourceEntityId": "npc:阿玛雅",
+      "sourceEntityPackCount": 1,
+      "sourceName": "阿玛雅",
+      "sourceFrequency": 337,
+      "targetEntityId": "char_4145_ulpia",
+      "targetCanonicalName": "乌尔比安",
+      "targetPrimaryPack": "avg_4145_ulpia_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '阿玛雅' 在目标实体 observedSpeakers 命中 31 次（rank #2, 6.6%），共现章节 ['activities/level_act17side_01_end', 'activities/level_act17side_02_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4145_ulpia",
+        "fromEntityId": "npc:阿玛雅"
+      },
+      "suggestedExtraAliases": [
+        "阿玛雅"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 45,
+      "coOccurSampleChapters": [
+        "activities/level_act17side_01_end.txt",
+        "activities/level_act17side_02_end.txt",
+        "activities/level_act17side_05_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_171_1",
+      "sourceEntityId": "npc:艾利奥特",
+      "sourceEntityPackCount": 1,
+      "sourceName": "艾利奥特",
+      "sourceFrequency": 301,
+      "targetEntityId": "char_003_kalts",
+      "targetCanonicalName": "凯尔希",
+      "targetPrimaryPack": "avg_003_kalts_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '艾利奥特' 在目标实体 observedSpeakers 命中 130 次（rank #2, 2.7%），共现章节 ['activities/level_act18d0_01_beg', 'activities/level_act18d0_01_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_003_kalts",
+        "fromEntityId": "npc:艾利奥特"
+      },
+      "suggestedExtraAliases": [
+        "艾利奥特"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 208,
+      "coOccurSampleChapters": [
+        "activities/level_act18d0_01_beg.txt",
+        "activities/level_act18d0_01_end.txt",
+        "activities/level_act18d0_05_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 8
+    },
+    {
+      "sourcePack": "avg_npc_252",
+      "sourceEntityId": "npc:Sharp",
+      "sourceEntityPackCount": 1,
+      "sourceName": "Sharp",
+      "sourceFrequency": 281,
+      "targetEntityId": "char_422_aurora",
+      "targetCanonicalName": "极光",
+      "targetPrimaryPack": "avg_422_aurora_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 'Sharp' 在目标实体 observedSpeakers 命中 44 次（rank #2, 18.6%），共现章节 ['activities/level_act14side_01_beg', 'activities/level_act14side_02_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_422_aurora",
+        "fromEntityId": "npc:Sharp"
+      },
+      "suggestedExtraAliases": [
+        "Sharp"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 67,
+      "coOccurSampleChapters": [
+        "activities/level_act14side_02_beg.txt",
+        "activities/level_act14side_03_beg.txt",
+        "activities/level_act14side_06_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_079",
+      "sourceEntityId": "npc:阿丽娜",
+      "sourceEntityPackCount": 1,
+      "sourceName": "阿丽娜",
+      "sourceFrequency": 272,
+      "targetEntityId": "char_4247_oxi",
+      "targetCanonicalName": "塔露拉",
+      "targetPrimaryPack": "char_011_talula_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '阿丽娜' 在目标实体 observedSpeakers 命中 150 次（rank #2, 8.3%），共现章节 ['obt/level_main_08-01_BEG', 'obt/level_main_08-03_BEG']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4247_oxi",
+        "fromEntityId": "npc:阿丽娜"
+      },
+      "suggestedExtraAliases": [
+        "阿丽娜"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 232,
+      "coOccurSampleChapters": [
+        "obt/level_main_08-01_BEG.txt",
+        "obt/level_main_08-03_END.txt",
+        "obt/level_main_08-04_END.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 4
+    },
+    {
+      "sourcePack": "avg_npc_625_1",
+      "sourceEntityId": "npc:托兰",
+      "sourceEntityPackCount": 2,
+      "sourceName": "托兰",
+      "sourceFrequency": 249,
+      "targetEntityId": "char_4064_mlynar",
+      "targetCanonicalName": "玛恩纳",
+      "targetPrimaryPack": "avg_4064_mlynar_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '托兰' 在目标实体 observedSpeakers 命中 148 次（rank #2, 20.9%），共现章节 ['activities/level_act12mini_st01', 'activities/level_act12mini_st05']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4064_mlynar",
+        "fromEntityId": "npc:托兰"
+      },
+      "suggestedExtraAliases": [
+        "托兰"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 153,
+      "coOccurSampleChapters": [
+        "activities/level_act12mini_st05.txt",
+        "activities/level_act12mini_st07.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_869_1",
+      "sourceEntityId": "npc:埃芒加德",
+      "sourceEntityPackCount": 1,
+      "sourceName": "埃芒加德",
+      "sourceFrequency": 244,
+      "targetEntityId": "char_4146_nymph",
+      "targetCanonicalName": "妮芙",
+      "targetPrimaryPack": "avg_4146_nymph_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '埃芒加德' 在目标实体 observedSpeakers 命中 28 次（rank #2, 3.6%），共现章节 ['activities/level_act17mini_st01', 'activities/level_act17mini_st02']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4146_nymph",
+        "fromEntityId": "npc:埃芒加德"
+      },
+      "suggestedExtraAliases": [
+        "埃芒加德"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 42,
+      "coOccurSampleChapters": [
+        "activities/level_act17mini_st01.txt",
+        "activities/level_act17mini_st02.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_213_1",
+      "sourceEntityId": "npc:托兰",
+      "sourceEntityPackCount": 2,
+      "sourceName": "托兰",
+      "sourceFrequency": 229,
+      "targetEntityId": "char_4064_mlynar",
+      "targetCanonicalName": "玛恩纳",
+      "targetPrimaryPack": "avg_4064_mlynar_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '托兰' 在目标实体 observedSpeakers 命中 148 次（rank #2, 20.9%），共现章节 ['activities/level_act13side_04_beg', 'activities/level_act13side_04_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4064_mlynar",
+        "fromEntityId": "npc:托兰"
+      },
+      "suggestedExtraAliases": [
+        "托兰"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 48,
+      "coOccurSampleChapters": [
+        "activities/level_act13side_04_beg.txt",
+        "activities/level_act13side_st03.txt",
+        "activities/level_act13side_st04.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_lolxh_4067_1",
+      "sourceEntityId": "npc:小黑",
+      "sourceEntityPackCount": 2,
+      "sourceName": "小黑",
+      "sourceFrequency": 196,
+      "targetEntityId": "char_264_f12yin",
+      "targetCanonicalName": "山",
+      "targetPrimaryPack": "avg_264_f12yin_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '小黑' 在目标实体 observedSpeakers 命中 72 次（rank #3, 11.2%），共现章节 ['obt/story_lolxh_1_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_264_f12yin",
+        "fromEntityId": "npc:小黑"
+      },
+      "suggestedExtraAliases": [
+        "小黑"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 144,
+      "coOccurSampleChapters": [
+        "obt/story_lolxh_1_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_213",
+      "sourceEntityId": "npc:瑟丽斯夫人",
+      "sourceEntityPackCount": 1,
+      "sourceName": "瑟丽斯夫人",
+      "sourceFrequency": 173,
+      "targetEntityId": "char_185_frncat",
+      "targetCanonicalName": "慕斯",
+      "targetPrimaryPack": "avg_185_frncat_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '瑟丽斯夫人' 在目标实体 observedSpeakers 命中 55 次（rank #2, 19.6%），共现章节 ['obt/story_frncat_1_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_185_frncat",
+        "fromEntityId": "npc:瑟丽斯夫人"
+      },
+      "suggestedExtraAliases": [
+        "瑟丽斯夫人"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 98,
+      "coOccurSampleChapters": [
+        "obt/story_frncat_1_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1541_1",
+      "sourceEntityId": "npc:莱昂图索",
+      "sourceEntityPackCount": 1,
+      "sourceName": "莱昂图索",
+      "sourceFrequency": 172,
+      "targetEntityId": "char_4065_judge",
+      "targetCanonicalName": "斥罪",
+      "targetPrimaryPack": "avg_4065_judge_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '莱昂图索' 在目标实体 observedSpeakers 命中 81 次（rank #2, 7.5%），共现章节 ['activities/level_act20mini_st06', 'activities/level_act38side_01_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4065_judge",
+        "fromEntityId": "npc:莱昂图索"
+      },
+      "suggestedExtraAliases": [
+        "莱昂图索"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 68,
+      "coOccurSampleChapters": [
+        "activities/level_act20mini_st06.txt",
+        "activities/level_act38side_st01.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_2388_1",
+      "sourceEntityId": "npc:天田乾",
+      "sourceEntityPackCount": 1,
+      "sourceName": "天田乾",
+      "sourceFrequency": 149,
+      "targetEntityId": "char_4217_makoto",
+      "targetCanonicalName": "结城理",
+      "targetPrimaryPack": "avg_4217_makoto_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '天田乾' 在目标实体 observedSpeakers 命中 9 次（rank #2, 4.0%），共现章节 ['activities/level_act54side_01_beg', 'activities/level_act54side_02_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4217_makoto",
+        "fromEntityId": "npc:天田乾"
+      },
+      "suggestedExtraAliases": [
+        "天田乾"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 90,
+      "coOccurSampleChapters": [
+        "activities/level_act54side_01_beg.txt",
+        "activities/level_act54side_02_beg.txt",
+        "activities/level_act54side_03_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_145",
+      "sourceEntityId": "npc:镜头",
+      "sourceEntityPackCount": 1,
+      "sourceName": "镜头",
+      "sourceFrequency": 147,
+      "targetEntityId": "char_336_folivo",
+      "targetCanonicalName": "稀音",
+      "targetPrimaryPack": "char_336_scene_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '镜头' 在目标实体 observedSpeakers 命中 22 次（rank #2, 25.3%），共现章节 ['obt/story_fang_1_1', 'obt/story_folivo_1_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_336_folivo",
+        "fromEntityId": "npc:镜头"
+      },
+      "suggestedExtraAliases": [
+        "镜头"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 42,
+      "coOccurSampleChapters": [
+        "obt/story_folivo_1_1.txt",
+        "obt/story_kroos_1_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_2387_1",
+      "sourceEntityId": "npc:山岸风花",
+      "sourceEntityPackCount": 1,
+      "sourceName": "山岸风花",
+      "sourceFrequency": 146,
+      "targetEntityId": "char_4219_yukari",
+      "targetCanonicalName": "岳羽由加莉",
+      "targetPrimaryPack": "avg_4219_yukari_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '山岸风花' 在目标实体 observedSpeakers 命中 8 次（rank #2, 4.9%），共现章节 ['activities/level_act54side_01_beg', 'activities/level_act54side_02_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4219_yukari",
+        "fromEntityId": "npc:山岸风花"
+      },
+      "suggestedExtraAliases": [
+        "山岸风花"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 116,
+      "coOccurSampleChapters": [
+        "activities/level_act54side_01_beg.txt",
+        "activities/level_act54side_02_beg.txt",
+        "activities/level_act54side_03_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_172_1",
+      "sourceEntityId": "npc:“沙卒”",
+      "sourceEntityPackCount": 1,
+      "sourceName": "“沙卒”",
+      "sourceFrequency": 139,
+      "targetEntityId": "char_379_sesa",
+      "targetCanonicalName": "慑砂",
+      "targetPrimaryPack": "avg_379_sesa_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '沙卒' 在目标实体 observedSpeakers 命中 48 次（rank #3, 15.7%），共现章节 ['activities/level_act18d0_01_beg', 'activities/level_act18d0_05_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_379_sesa",
+        "fromEntityId": "npc:“沙卒”"
+      },
+      "suggestedExtraAliases": [
+        "沙卒"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 63,
+      "coOccurSampleChapters": [
+        "activities/level_act18d0_01_beg.txt",
+        "activities/level_act18d0_05_beg.txt",
+        "activities/level_act18d0_07_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_1070_1",
+      "sourceEntityId": "npc:希勒少尉",
+      "sourceEntityPackCount": 2,
+      "sourceName": "希勒少尉",
+      "sourceFrequency": 104,
+      "targetEntityId": "char_4110_delphn",
+      "targetCanonicalName": "戴菲恩",
+      "targetPrimaryPack": "avg_4110_delphn_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '希勒少尉' 在目标实体 observedSpeakers 命中 13 次（rank #2, 1.7%），共现章节 ['activities/level_act37side_04_beg', 'activities/level_act37side_04_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4110_delphn",
+        "fromEntityId": "npc:希勒少尉"
+      },
+      "suggestedExtraAliases": [
+        "希勒少尉"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 9,
+      "coOccurSampleChapters": [
+        "obt/level_main_13-02_beg.txt",
+        "obt/level_main_13-04_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_030",
+      "sourceEntityId": "npc:欧厄尔",
+      "sourceEntityPackCount": 2,
+      "sourceName": "欧厄尔",
+      "sourceFrequency": 96,
+      "targetEntityId": "char_332_archet",
+      "targetCanonicalName": "空弦",
+      "targetPrimaryPack": "char_332_archet",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '欧厄尔' 在目标实体 observedSpeakers 命中 44 次（rank #3, 13.3%），共现章节 ['activities/level_act15d5_st04']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_332_archet",
+        "fromEntityId": "npc:欧厄尔"
+      },
+      "suggestedExtraAliases": [
+        "欧厄尔"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 69,
+      "coOccurSampleChapters": [
+        "activities/level_act15d5_st04.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_1783_1",
+      "sourceEntityId": "npc:阿摩斯",
+      "sourceEntityPackCount": 1,
+      "sourceName": "阿摩斯",
+      "sourceFrequency": 95,
+      "targetEntityId": "char_4193_lemuen",
+      "targetCanonicalName": "蕾缪安",
+      "targetPrimaryPack": "avg_4193_lemuen_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '阿摩斯' 在目标实体 observedSpeakers 命中 7 次（rank #2, 1.1%），共现章节 ['activities/level_act42side_01_end', 'activities/level_act42side_02_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4193_lemuen",
+        "fromEntityId": "npc:阿摩斯"
+      },
+      "suggestedExtraAliases": [
+        "阿摩斯"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 3,
+      "coOccurSampleChapters": [
+        "activities/level_act42side_st02.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 5
+    },
+    {
+      "sourcePack": "avg_npc_483_1",
+      "sourceEntityId": "npc:白垩",
+      "sourceEntityPackCount": 2,
+      "sourceName": "白垩",
+      "sourceFrequency": 60,
+      "targetEntityId": "char_4046_ebnhlz",
+      "targetCanonicalName": "黑键",
+      "targetPrimaryPack": "avg_4046_ebnhlz_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '白垩' 在目标实体 observedSpeakers 命中 237 次（rank #2, 13.2%），共现章节 ['activities/level_act18side_08_beg', 'activities/level_act18side_08_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4046_ebnhlz",
+        "fromEntityId": "npc:白垩"
+      },
+      "suggestedExtraAliases": [
+        "白垩"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 52,
+      "coOccurSampleChapters": [
+        "activities/level_act18side_08_beg.txt",
+        "activities/level_act18side_08_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_2236_1",
+      "sourceEntityId": "npc:叶甫根尼",
+      "sourceEntityPackCount": 1,
+      "sourceName": "叶甫根尼",
+      "sourceFrequency": 36,
+      "targetEntityId": "char_4226_veen",
+      "targetCanonicalName": "维伊",
+      "targetPrimaryPack": "avg_4226_veen_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '叶甫根尼' 在目标实体 observedSpeakers 命中 20 次（rank #2, 6.5%），共现章节 ['obt/level_main_17-03_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4226_veen",
+        "fromEntityId": "npc:叶甫根尼"
+      },
+      "suggestedExtraAliases": [
+        "叶甫根尼"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 36,
+      "coOccurSampleChapters": [
+        "obt/level_main_17-03_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_596_1",
+      "sourceEntityId": "npc:小黑",
+      "sourceEntityPackCount": 2,
+      "sourceName": "小黑",
+      "sourceFrequency": 35,
+      "targetEntityId": "char_264_f12yin",
+      "targetCanonicalName": "山",
+      "targetPrimaryPack": "avg_264_f12yin_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.86,
+          "detail": "主名 '小黑' 在目标实体 observedSpeakers 命中 72 次（rank #3, 11.2%），共现章节 ['obt/story_lolxh_1_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_264_f12yin",
+        "fromEntityId": "npc:小黑"
+      },
+      "suggestedExtraAliases": [
+        "小黑"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 10,
+      "coOccurSampleChapters": [
+        "obt/story_lolxh_1_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_061",
+      "sourceEntityId": "npc:玛莉娅",
+      "sourceEntityPackCount": 1,
+      "sourceName": "玛莉娅",
+      "sourceFrequency": 1185,
+      "targetEntityId": "char_148_nearl",
+      "targetCanonicalName": "临光",
+      "targetPrimaryPack": "char_148_nearl_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '玛莉娅' 在目标实体 observedSpeakers 命中 87 次（rank #4, 6.1%），共现章节 ['activities/level_act13d5_08_end', 'activities/level_act13d5_st03']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_148_nearl",
+        "fromEntityId": "npc:玛莉娅"
+      },
+      "suggestedExtraAliases": [
+        "玛莉娅"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 143,
+      "coOccurSampleChapters": [
+        "activities/level_act13d5_08_end.txt",
+        "activities/level_act13d5_st03.txt",
+        "activities/level_act13side_02_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_122",
+      "sourceEntityId": "npc:索娜",
+      "sourceEntityPackCount": 1,
+      "sourceName": "索娜",
+      "sourceFrequency": 1043,
+      "targetEntityId": "char_430_fartth",
+      "targetCanonicalName": "远牙",
+      "targetPrimaryPack": "avg_430_fartth_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '索娜' 在目标实体 observedSpeakers 命中 35 次（rank #3, 7.2%），共现章节 ['activities/level_act13side_01_beg', 'activities/level_act13side_02_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_430_fartth",
+        "fromEntityId": "npc:索娜"
+      },
+      "suggestedExtraAliases": [
+        "索娜"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 116,
+      "coOccurSampleChapters": [
+        "activities/level_act13side_01_beg.txt",
+        "activities/level_act13side_02_end.txt",
+        "activities/level_act13side_03_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_535_1",
+      "sourceEntityId": "npc:桑尼",
+      "sourceEntityPackCount": 1,
+      "sourceName": "桑尼",
+      "sourceFrequency": 477,
+      "targetEntityId": "char_253_greyy",
+      "targetCanonicalName": "格雷伊",
+      "targetPrimaryPack": "avg_253_greyy_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '桑尼' 在目标实体 observedSpeakers 命中 33 次（rank #3, 7.4%），共现章节 ['activities/level_act19side_01_beg', 'activities/level_act19side_01_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_253_greyy",
+        "fromEntityId": "npc:桑尼"
+      },
+      "suggestedExtraAliases": [
+        "桑尼"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 63,
+      "coOccurSampleChapters": [
+        "activities/level_act19side_02_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_066",
+      "sourceEntityId": "npc:塞弗林",
+      "sourceEntityPackCount": 1,
+      "sourceName": "塞弗林",
+      "sourceFrequency": 459,
+      "targetEntityId": "char_345_folnic",
+      "targetCanonicalName": "亚叶",
+      "targetPrimaryPack": "char_345_folnic_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '塞弗林' 在目标实体 observedSpeakers 命中 62 次（rank #3, 6.1%），共现章节 ['activities/level_act11d0_01_beg', 'activities/level_act11d0_01_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_345_folnic",
+        "fromEntityId": "npc:塞弗林"
+      },
+      "suggestedExtraAliases": [
+        "塞弗林"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 100,
+      "coOccurSampleChapters": [
+        "activities/level_act11d0_01_beg.txt",
+        "activities/level_act11d0_01_end.txt",
+        "activities/level_act11d0_03_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_396_1",
+      "sourceEntityId": "npc:达格达",
+      "sourceEntityPackCount": 1,
+      "sourceName": "达格达",
+      "sourceFrequency": 451,
+      "targetEntityId": "char_4062_totter",
+      "targetCanonicalName": "铅踝",
+      "targetPrimaryPack": "avg_4062_totter_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '达格达' 在目标实体 observedSpeakers 命中 21 次（rank #6, 6.3%），共现章节 ['obt/level_main_11-07_beg', 'obt/level_main_11-10_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4062_totter",
+        "fromEntityId": "npc:达格达"
+      },
+      "suggestedExtraAliases": [
+        "达格达"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 28,
+      "coOccurSampleChapters": [
+        "obt/level_main_11-14_end.txt",
+        "obt/level_main_11-15_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_484_1",
+      "sourceEntityId": "npc:格特鲁德",
+      "sourceEntityPackCount": 1,
+      "sourceName": "格特鲁德",
+      "sourceFrequency": 436,
+      "targetEntityId": "char_4046_ebnhlz",
+      "targetCanonicalName": "黑键",
+      "targetPrimaryPack": "avg_4046_ebnhlz_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '格特鲁德' 在目标实体 observedSpeakers 命中 101 次（rank #3, 5.6%），共现章节 ['activities/level_act18side_01_beg', 'activities/level_act18side_01_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4046_ebnhlz",
+        "fromEntityId": "npc:格特鲁德"
+      },
+      "suggestedExtraAliases": [
+        "格特鲁德"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 182,
+      "coOccurSampleChapters": [
+        "activities/level_act18side_01_beg.txt",
+        "activities/level_act18side_04_beg.txt",
+        "activities/level_act18side_04_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_245_1",
+      "sourceEntityId": "npc:Outcast",
+      "sourceEntityPackCount": 1,
+      "sourceName": "Outcast",
+      "sourceFrequency": 391,
+      "targetEntityId": "char_479_sleach",
+      "targetCanonicalName": "琴柳",
+      "targetPrimaryPack": "avg_479_sleach_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 'Outcast' 在目标实体 observedSpeakers 命中 46 次（rank #3, 7.3%），共现章节 ['obt/level_main_09-02_end', 'obt/level_main_09-04_BEG']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_479_sleach",
+        "fromEntityId": "npc:Outcast"
+      },
+      "suggestedExtraAliases": [
+        "Outcast"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 97,
+      "coOccurSampleChapters": [
+        "obt/level_main_09-07_beg.txt",
+        "obt/level_main_09-08_end.txt",
+        "obt/level_main_09-11_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_069",
+      "sourceEntityId": "npc:塔佳娜",
+      "sourceEntityPackCount": 1,
+      "sourceName": "塔佳娜",
+      "sourceFrequency": 388,
+      "targetEntityId": "char_345_folnic",
+      "targetCanonicalName": "亚叶",
+      "targetPrimaryPack": "char_345_folnic_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '塔佳娜' 在目标实体 observedSpeakers 命中 55 次（rank #4, 5.4%），共现章节 ['activities/level_act11d0_01_beg', 'activities/level_act11d0_01_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_345_folnic",
+        "fromEntityId": "npc:塔佳娜"
+      },
+      "suggestedExtraAliases": [
+        "塔佳娜"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 76,
+      "coOccurSampleChapters": [
+        "activities/level_act11d0_01_end.txt",
+        "activities/level_act11d0_02_beg.txt",
+        "activities/level_act11d0_02_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_352_1",
+      "sourceEntityId": "npc:塞茜莉亚",
+      "sourceEntityPackCount": 1,
+      "sourceName": "塞茜莉亚",
+      "sourceFrequency": 328,
+      "targetEntityId": "char_4036_forcer",
+      "targetCanonicalName": "见行者",
+      "targetPrimaryPack": "avg_4036_forcer_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '塞茜莉亚' 在目标实体 observedSpeakers 命中 49 次（rank #3, 9.4%），共现章节 ['activities/level_act16side_01_end', 'activities/level_act16side_02_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4036_forcer",
+        "fromEntityId": "npc:塞茜莉亚"
+      },
+      "suggestedExtraAliases": [
+        "塞茜莉亚"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 99,
+      "coOccurSampleChapters": [
+        "activities/level_act16side_02_beg.txt",
+        "activities/level_act16side_02_end.txt",
+        "activities/level_act16side_03_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_544_1",
+      "sourceEntityId": "npc:赫尔曼",
+      "sourceEntityPackCount": 2,
+      "sourceName": "赫尔曼",
+      "sourceFrequency": 274,
+      "targetEntityId": "char_340_shwaz",
+      "targetCanonicalName": "黑",
+      "targetPrimaryPack": "avg_340_shwaz_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '赫尔曼' 在目标实体 observedSpeakers 命中 58 次（rank #3, 9.8%），共现章节 ['obt/story_shwaz_2_1']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_340_shwaz",
+        "fromEntityId": "npc:赫尔曼"
+      },
+      "suggestedExtraAliases": [
+        "赫尔曼"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 13,
+      "coOccurSampleChapters": [
+        "obt/story_shwaz_2_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "char_2006_weiywfmzuki_1",
+      "sourceEntityId": "npc:文月",
+      "sourceEntityPackCount": 2,
+      "sourceName": "文月",
+      "sourceFrequency": 259,
+      "targetEntityId": "char_118_yuki",
+      "targetCanonicalName": "白雪",
+      "targetPrimaryPack": "char_118_yuki",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '文月' 在目标实体 observedSpeakers 命中 7 次（rank #4, 5.1%），共现章节 ['activities/level_act12side_st01', 'activities/level_act15d5_st01']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_118_yuki",
+        "fromEntityId": "npc:文月"
+      },
+      "suggestedExtraAliases": [
+        "文月"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 13,
+      "coOccurSampleChapters": [
+        "obt/story_yuki_1_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_567_1",
+      "sourceEntityId": "npc:卡奇·叙光",
+      "sourceEntityPackCount": 1,
+      "sourceName": "卡奇·叙光",
+      "sourceFrequency": 239,
+      "targetEntityId": "char_4054_malist",
+      "targetCanonicalName": "至简",
+      "targetPrimaryPack": "avg_4054_malist_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '卡奇·叙光' 在目标实体 observedSpeakers 命中 50 次（rank #3, 9.0%），共现章节 ['activities/level_act20side_02_beg', 'activities/level_act20side_02_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4054_malist",
+        "fromEntityId": "npc:卡奇·叙光"
+      },
+      "suggestedExtraAliases": [
+        "卡奇·叙光"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 89,
+      "coOccurSampleChapters": [
+        "activities/level_act20side_03_beg.txt",
+        "activities/level_act20side_03_end.txt",
+        "activities/level_act20side_04_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_564_1",
+      "sourceEntityId": "npc:耶奇·地心",
+      "sourceEntityPackCount": 2,
+      "sourceName": "耶奇·地心",
+      "sourceFrequency": 236,
+      "targetEntityId": "char_4054_malist",
+      "targetCanonicalName": "至简",
+      "targetPrimaryPack": "avg_4054_malist_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '耶奇·地心' 在目标实体 observedSpeakers 命中 30 次（rank #5, 5.4%），共现章节 ['activities/level_act20side_01_end', 'activities/level_act20side_02_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4054_malist",
+        "fromEntityId": "npc:耶奇·地心"
+      },
+      "suggestedExtraAliases": [
+        "耶奇·地心"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 75,
+      "coOccurSampleChapters": [
+        "activities/level_act20side_01_end.txt",
+        "activities/level_act20side_02_beg.txt",
+        "activities/level_act20side_03_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_010",
+      "sourceEntityId": "npc:大鲍勃",
+      "sourceEntityPackCount": 1,
+      "sourceName": "大鲍勃",
+      "sourceFrequency": 208,
+      "targetEntityId": "char_220_grani",
+      "targetCanonicalName": "格拉尼",
+      "targetPrimaryPack": "avg_220_grani_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '大鲍勃' 在目标实体 observedSpeakers 命中 45 次（rank #3, 6.4%），共现章节 ['activities/level_a001_02_END', 'activities/level_a001_03_BEG']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_220_grani",
+        "fromEntityId": "npc:大鲍勃"
+      },
+      "suggestedExtraAliases": [
+        "大鲍勃"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 68,
+      "coOccurSampleChapters": [
+        "activities/level_a001_02_END.txt",
+        "activities/level_a001_03_BEG.txt",
+        "activities/level_a001_03_END.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_527_1",
+      "sourceEntityId": "npc:玛丽",
+      "sourceEntityPackCount": 1,
+      "sourceName": "玛丽",
+      "sourceFrequency": 182,
+      "targetEntityId": "char_253_greyy",
+      "targetCanonicalName": "格雷伊",
+      "targetPrimaryPack": "avg_253_greyy_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '玛丽' 在目标实体 observedSpeakers 命中 25 次（rank #5, 5.6%），共现章节 ['activities/level_act19side_01_beg', 'activities/level_act19side_01_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_253_greyy",
+        "fromEntityId": "npc:玛丽"
+      },
+      "suggestedExtraAliases": [
+        "玛丽"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 31,
+      "coOccurSampleChapters": [
+        "activities/level_act19side_01_end.txt",
+        "activities/level_act19side_04_end.txt",
+        "activities/level_act19side_05_beg.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_1543_1",
+      "sourceEntityId": "npc:翁贝托",
+      "sourceEntityPackCount": 1,
+      "sourceName": "翁贝托",
+      "sourceFrequency": 157,
+      "targetEntityId": "char_4155_talr",
+      "targetCanonicalName": "裁度",
+      "targetPrimaryPack": "avg_4155_talr_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '翁贝托' 在目标实体 observedSpeakers 命中 2 次（rank #2, 1.7%），共现章节 ['activities/level_act38side_03_beg', 'activities/level_act38side_04_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4155_talr",
+        "fromEntityId": "npc:翁贝托"
+      },
+      "suggestedExtraAliases": [
+        "翁贝托"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 84,
+      "coOccurSampleChapters": [
+        "activities/level_act38side_03_beg.txt",
+        "activities/level_act38side_st01.txt",
+        "activities/level_act38side_st02.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_137",
+      "sourceEntityId": "npc:杰斯顿",
+      "sourceEntityPackCount": 2,
+      "sourceName": "杰斯顿",
+      "sourceFrequency": 146,
+      "targetEntityId": "char_451_robin",
+      "targetCanonicalName": "罗宾",
+      "targetPrimaryPack": "avg_451_robin_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '杰斯顿' 在目标实体 observedSpeakers 命中 22 次（rank #4, 5.7%），共现章节 ['activities/level_act15d0_03_end', 'activities/level_act15d0_05_end']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_451_robin",
+        "fromEntityId": "npc:杰斯顿"
+      },
+      "suggestedExtraAliases": [
+        "杰斯顿"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 35,
+      "coOccurSampleChapters": [
+        "activities/level_act15d0_05_end.txt",
+        "activities/level_act15d0_08_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 2
+    },
+    {
+      "sourcePack": "avg_npc_103",
+      "sourceEntityId": "npc:塑料骑士",
+      "sourceEntityPackCount": 1,
+      "sourceName": "塑料骑士",
+      "sourceFrequency": 138,
+      "targetEntityId": "char_430_fartth",
+      "targetCanonicalName": "远牙",
+      "targetPrimaryPack": "avg_430_fartth_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '塑料骑士' 在目标实体 observedSpeakers 命中 28 次（rank #4, 5.7%），共现章节 ['activities/level_act9mini_st04']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_430_fartth",
+        "fromEntityId": "npc:塑料骑士"
+      },
+      "suggestedExtraAliases": [
+        "塑料骑士"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 41,
+      "coOccurSampleChapters": [
+        "activities/level_act9mini_st04.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_235",
+      "sourceEntityId": "npc:Misery",
+      "sourceEntityPackCount": 1,
+      "sourceName": "Misery",
+      "sourceFrequency": 114,
+      "targetEntityId": "char_4133_logos",
+      "targetCanonicalName": "逻各斯",
+      "targetPrimaryPack": "avg_4133_logos_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 'Misery' 在目标实体 observedSpeakers 命中 2 次（rank #2, 1.1%），共现章节 ['activities/level_act18mini_st06', 'obt/level_main_15-04_beg']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4133_logos",
+        "fromEntityId": "npc:Misery"
+      },
+      "suggestedExtraAliases": [
+        "Misery"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 20,
+      "coOccurSampleChapters": [
+        "activities/level_act18mini_st06.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "npc_2001_aya_1",
+      "sourceEntityId": "npc:Aya",
+      "sourceEntityPackCount": 2,
+      "sourceName": "Aya",
+      "sourceFrequency": 113,
+      "targetEntityId": "char_293_thorns",
+      "targetCanonicalName": "棘刺",
+      "targetPrimaryPack": "avg_293_thorns_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 'Aya' 在目标实体 observedSpeakers 命中 40 次（rank #4, 5.7%），共现章节 ['activities/level_act11d7_st01']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_293_thorns",
+        "fromEntityId": "npc:Aya"
+      },
+      "suggestedExtraAliases": [
+        "Aya"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 52,
+      "coOccurSampleChapters": [
+        "activities/level_act11d7_st01.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 4
+    },
+    {
+      "sourcePack": "avg_npc_024",
+      "sourceEntityId": "npc:赫尔曼",
+      "sourceEntityPackCount": 2,
+      "sourceName": "赫尔曼",
+      "sourceFrequency": 104,
+      "targetEntityId": "char_340_shwaz",
+      "targetCanonicalName": "黑",
+      "targetPrimaryPack": "avg_340_shwaz_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '赫尔曼' 在目标实体 observedSpeakers 命中 58 次（rank #3, 9.8%），共现章节 ['activities/level_act3d0_07_end', 'activities/level_act3d0_st04']"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_340_shwaz",
+        "fromEntityId": "npc:赫尔曼"
+      },
+      "suggestedExtraAliases": [
+        "赫尔曼"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 73,
+      "coOccurSampleChapters": [
+        "activities/level_act3d0_07_end.txt",
+        "obt/story_shwaz_1_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 3
+    },
+    {
+      "sourcePack": "avg_npc_1121_1",
+      "sourceEntityId": "npc:薇薇安",
+      "sourceEntityPackCount": 1,
+      "sourceName": "薇薇安",
+      "sourceFrequency": 75,
+      "targetEntityId": "char_4098_vvana",
+      "targetCanonicalName": "薇薇安娜",
+      "targetPrimaryPack": "avg_4098_vvana_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "observed_speakers_cross_hit",
+          "score": 0.78,
+          "detail": "主名 '薇薇安' 在目标实体 observedSpeakers 命中 3 次（rank #2, 0.5%），共现章节 ['activities/level_act29side_08_beg', 'activities/level_act29side_08_end']"
+        },
+        {
+          "layer": "L2",
+          "rule": "same_activity_name_substring",
+          "score": 0.76,
+          "detail": "同活动章节 ['activities/level_act29side_08_beg', 'activities/level_act29side_08_end'] 内名称包含：'薇薇安' ↔ '薇薇安娜'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_4098_vvana",
+        "fromEntityId": "npc:薇薇安"
+      },
+      "suggestedExtraAliases": [
+        "薇薇安"
+      ],
+      "isBenchmark": true,
+      "coOccursOnScreen": 61,
+      "coOccurSampleChapters": [
+        "activities/level_act29side_08_end.txt",
+        "activities/level_act29side_10_beg.txt",
+        "activities/level_act29side_10_end.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    },
+    {
+      "sourcePack": "avg_npc_757_1",
+      "sourceEntityId": "npc:缠丸的养父",
+      "sourceEntityPackCount": 1,
+      "sourceName": "缠丸的养父",
+      "sourceFrequency": 22,
+      "targetEntityId": "char_289_gyuki",
+      "targetCanonicalName": "缠丸",
+      "targetPrimaryPack": "avg_289_gyuki_1",
+      "confidence": 0.76,
+      "layers": [
+        "L2"
+      ],
+      "signals": [
+        {
+          "layer": "L2",
+          "rule": "same_activity_name_substring",
+          "score": 0.76,
+          "detail": "同活动章节 ['obt/story_gyuki_1_1'] 内名称包含：'缠丸的养父' ↔ '缠丸'"
+        }
+      ],
+      "mergeRule": {
+        "entityId": "char_289_gyuki",
+        "fromEntityId": "npc:缠丸的养父"
+      },
+      "suggestedExtraAliases": [
+        "缠丸的养父"
+      ],
+      "isBenchmark": false,
+      "coOccursOnScreen": 15,
+      "coOccurSampleChapters": [
+        "obt/story_gyuki_1_1.txt"
+      ],
+      "coOccurWarning": true,
+      "riskLevel": "HIGH_COOCCUR_BLOCK",
+      "targetPackCount": 1
+    }
+  ],
+  "regularBasePacksTop50": [
+    {
+      "entityId": "char_010_chen",
+      "canonicalName": "陈",
+      "packId": "char_010_chen_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 1635,
+      "entityPackCount": 7
+    },
+    {
+      "entityId": "char_172_svrash",
+      "canonicalName": "银灰",
+      "packId": "avg_172_svrash_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 1282,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_003_kalts",
+      "canonicalName": "凯尔希",
+      "packId": "avg_003_kalts_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 1258,
+      "entityPackCount": 8
+    },
+    {
+      "entityId": "char_222_bpipe",
+      "canonicalName": "风笛",
+      "packId": "avg_222_bpipe_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 1033,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_248_mgllan",
+      "canonicalName": "麦哲伦",
+      "packId": "avg_248_mgllan_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 983,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_278_orchid",
+      "canonicalName": "梓兰",
+      "packId": "char_278_orchid_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 909,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_187_ccheal",
+      "canonicalName": "嘉维尔",
+      "packId": "char_187_ccheal_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 898,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_101_sora",
+      "canonicalName": "空",
+      "packId": "char_101_sora_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 809,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_102_texas",
+      "canonicalName": "德克萨斯",
+      "packId": "char_102_texas_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 792,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_4121_zuole",
+      "canonicalName": "左乐",
+      "packId": "avg_4121_zuole_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 764,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_112_siege",
+      "canonicalName": "推进之王",
+      "packId": "avgnew_112_siege_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 752,
+      "entityPackCount": 4
+    },
+    {
+      "entityId": "char_174_slbell",
+      "canonicalName": "初雪",
+      "packId": "avg_174_slbell_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 748,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_300_phenxi",
+      "canonicalName": "菲亚梅塔",
+      "packId": "avg_300_phenxi_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 745,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_194_leto",
+      "canonicalName": "烈夏",
+      "packId": "avg_194_leto_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 729,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_108_silent",
+      "canonicalName": "赫默",
+      "packId": "avg_108_silent_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 727,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_213_mostma",
+      "canonicalName": "莫斯提马",
+      "packId": "avg_213_mostma_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 722,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_263_skadi",
+      "canonicalName": "斯卡蒂",
+      "packId": "char_263_skadi",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 709,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_135_halo",
+      "canonicalName": "星源",
+      "packId": "avg_135_halo_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 701,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_411_tomimi",
+      "canonicalName": "特米米",
+      "packId": "char_411_tomimi_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 686,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_173_slchan",
+      "canonicalName": "崖心",
+      "packId": "avgnew_173_slchan_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 606,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_198_blackd",
+      "canonicalName": "讯使",
+      "packId": "avg_198_blackd_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 575,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_155_tiger",
+      "canonicalName": "因陀罗",
+      "packId": "avg_155_tiger_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 568,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_455_nothin",
+      "canonicalName": "乌有",
+      "packId": "avgnew_455_nothing_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 554,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_204_platnm",
+      "canonicalName": "白金",
+      "packId": "char_204_platnm_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 524,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_4116_blkkgt",
+      "canonicalName": "锏",
+      "packId": "avg_4116_blkkgt_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 521,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_308_swire",
+      "canonicalName": "诗怀雅",
+      "packId": "char_308_swire_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 514,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_4087_ines",
+      "canonicalName": "伊内丝",
+      "packId": "avg_4087_ines_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 513,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_2014_nian",
+      "canonicalName": "年",
+      "packId": "avgnew_2014_nian_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 503,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_4123_ela",
+      "canonicalName": "艾拉",
+      "packId": "avg_4123_ela_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 502,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_4058_pepe",
+      "canonicalName": "佩佩",
+      "packId": "avg_4058_pepe_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 482,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_4247_oxi",
+      "canonicalName": "塔露拉",
+      "packId": "char_011_talula_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 478,
+      "entityPackCount": 4
+    },
+    {
+      "entityId": "char_1502_crosly",
+      "canonicalName": "弑君者",
+      "packId": "avg_1502_crosly_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 475,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_249_mlyss",
+      "canonicalName": "缪尔赛思",
+      "packId": "avg_249_mlyss_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 447,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_106_franka",
+      "canonicalName": "芙兰卡",
+      "packId": "avg_106_franka_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 443,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_180_amgoat",
+      "canonicalName": "艾雅法拉",
+      "packId": "avg_180_amgoat_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 442,
+      "entityPackCount": 5
+    },
+    {
+      "entityId": "char_171_bldsk",
+      "canonicalName": "华法琳",
+      "packId": "avg_171_bldsk_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 426,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_4228_closur",
+      "canonicalName": "可露希尔",
+      "packId": "avg_4228_closur_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 411,
+      "entityPackCount": 6
+    },
+    {
+      "entityId": "char_4110_delphn",
+      "canonicalName": "戴菲恩",
+      "packId": "avg_4110_delphn_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 410,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_283_midn",
+      "canonicalName": "月见夜",
+      "packId": "char_283_midn_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 388,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_4179_monstr",
+      "canonicalName": "Mon3tr",
+      "packId": "avg_4179_monstr_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 379,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_282_catap",
+      "canonicalName": "空爆",
+      "packId": "avg_282_catap_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 377,
+      "entityPackCount": 4
+    },
+    {
+      "entityId": "char_4088_hodrer",
+      "canonicalName": "赫德雷",
+      "packId": "avg_4088_hodrer_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 376,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_4039_horn",
+      "canonicalName": "号角",
+      "packId": "avg_4039_horn_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 371,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_235_jesica",
+      "canonicalName": "杰西卡",
+      "packId": "char_259_jessica_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 368,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_166_skfire",
+      "canonicalName": "天火",
+      "packId": "avg_166_skfire_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 361,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_103_angel",
+      "canonicalName": "能天使",
+      "packId": "avg_103_angel_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 359,
+      "entityPackCount": 3
+    },
+    {
+      "entityId": "char_4064_mlynar",
+      "canonicalName": "玛恩纳",
+      "packId": "avg_4064_mlynar_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 358,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_199_yak",
+      "canonicalName": "角峰",
+      "packId": "avg_199_yak_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 345,
+      "entityPackCount": 2
+    },
+    {
+      "entityId": "char_121_lava",
+      "canonicalName": "炎熔",
+      "packId": "char_121_lava_1",
+      "packRole": "operator",
+      "stateLabel": "常规",
+      "frequency": 344,
+      "entityPackCount": 4
+    },
+    {
+      "entityId": "char_115_headbr",
+      "canonicalName": "凛冬",
+      "packId": "avg_115_headbr_1",
+      "packRole": "story_default",
+      "stateLabel": "常规",
+      "frequency": 340,
+      "entityPackCount": 3
+    }
+  ],
+  "gridLegend": [
+    {
+      "pairIndex": 1,
+      "leftLabel": "#1",
+      "rightLabel": "G1",
+      "sourcePack": "avg_npc_2255_1",
+      "sourceName": "能天使？",
+      "targetEntityId": "char_103_angel",
+      "targetCanonicalName": "能天使",
+      "targetPrimaryPack": "avg_103_angel_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 2,
+      "leftLabel": "#2",
+      "rightLabel": "G2",
+      "sourcePack": "avg_npc_2256_1",
+      "sourceName": "德克萨斯？",
+      "targetEntityId": "char_102_texas",
+      "targetCanonicalName": "德克萨斯",
+      "targetPrimaryPack": "char_102_texas_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 3,
+      "leftLabel": "#3",
+      "rightLabel": "G3",
+      "sourcePack": "npc_10003_1",
+      "sourceName": "Mon3tr？",
+      "targetEntityId": "char_4179_monstr",
+      "targetCanonicalName": "Mon3tr",
+      "targetPrimaryPack": "avg_4179_monstr_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 4,
+      "leftLabel": "#4",
+      "rightLabel": "G4",
+      "sourcePack": "avg_npc_2033_1",
+      "sourceName": "娜斯提？",
+      "targetEntityId": "char_4212_nasti",
+      "targetCanonicalName": "娜斯提",
+      "targetPrimaryPack": "avg_4212_nasti_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 5,
+      "leftLabel": "#5",
+      "rightLabel": "G5",
+      "sourcePack": "avg_npc_1424_1",
+      "sourceName": "刻俄柏？",
+      "targetEntityId": "char_2013_cerber",
+      "targetCanonicalName": "刻俄柏",
+      "targetPrimaryPack": "avg_2013_cerber_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 6,
+      "leftLabel": "#6",
+      "rightLabel": "G6",
+      "sourcePack": "avg_npc_1684_1",
+      "sourceName": "苇草",
+      "targetEntityId": "char_261_sddrag",
+      "targetCanonicalName": "苇草",
+      "targetPrimaryPack": "avg_226_weed_1",
+      "confidence": 0.96,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 7,
+      "leftLabel": "#7",
+      "rightLabel": "G7",
+      "sourcePack": "avg_421_laplum_1",
+      "sourceName": "拉菲艾拉",
+      "targetEntityId": "char_421_crow",
+      "targetCanonicalName": "羽毛笔",
+      "targetPrimaryPack": "avg_421_crow_1",
+      "confidence": 0.95,
+      "layers": [
+        "L1"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 8,
+      "leftLabel": "#8",
+      "rightLabel": "G8",
+      "sourcePack": "avg_npc_215_1",
+      "sourceName": "烛骑士",
+      "targetEntityId": "char_4098_vvana",
+      "targetCanonicalName": "薇薇安娜",
+      "targetPrimaryPack": "avg_4098_vvana_1",
+      "confidence": 0.94,
+      "layers": [
+        "L3"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 9,
+      "leftLabel": "#9",
+      "rightLabel": "G9",
+      "sourcePack": "avg_npc_1694_1",
+      "sourceName": "拉芙希妮",
+      "targetEntityId": "char_261_sddrag",
+      "targetCanonicalName": "苇草",
+      "targetPrimaryPack": "avg_226_weed_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 0,
+      "coOccurWarning": false
+    },
+    {
+      "pairIndex": 10,
+      "leftLabel": "#10",
+      "rightLabel": "G10",
+      "sourcePack": "avg_npc_2251_1",
+      "sourceName": "阿米娅？",
+      "targetEntityId": "char_002_amiya",
+      "targetCanonicalName": "阿米娅",
+      "targetPrimaryPack": "avg_npc_394_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 7,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 11,
+      "leftLabel": "#11",
+      "rightLabel": "G11",
+      "sourcePack": "avg_npc_2253_1",
+      "sourceName": "维什戴尔？",
+      "targetEntityId": "char_113_cqbw",
+      "targetCanonicalName": "W",
+      "targetPrimaryPack": "char_1504_cqbw",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 8,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 12,
+      "leftLabel": "#12",
+      "rightLabel": "G12",
+      "sourcePack": "avg_npc_2254_1",
+      "sourceName": "银灰？",
+      "targetEntityId": "char_172_svrash",
+      "targetCanonicalName": "银灰",
+      "targetPrimaryPack": "avg_172_svrash_1",
+      "confidence": 0.99,
+      "layers": [
+        "L1",
+        "L2"
+      ],
+      "coOccursOnScreen": 1,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 13,
+      "leftLabel": "#13",
+      "rightLabel": "G13",
+      "sourcePack": "avg_npc_1121_1",
+      "sourceName": "薇薇安",
+      "targetEntityId": "char_4098_vvana",
+      "targetCanonicalName": "薇薇安娜",
+      "targetPrimaryPack": "avg_4098_vvana_1",
+      "confidence": 0.78,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 61,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 14,
+      "leftLabel": "#14",
+      "rightLabel": "G14",
+      "sourcePack": "avg_npc_152",
+      "sourceName": "安妮",
+      "targetEntityId": "char_369_bena",
+      "targetCanonicalName": "贝娜",
+      "targetPrimaryPack": "avg_369_bena_1",
+      "confidence": 0.98,
+      "layers": [
+        "L2",
+        "L3"
+      ],
+      "coOccursOnScreen": 252,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 15,
+      "leftLabel": "#15",
+      "rightLabel": "G15",
+      "sourcePack": "avg_npc_295_1",
+      "sourceName": "梁洵",
+      "targetEntityId": "char_322_lmlee",
+      "targetCanonicalName": "老鲤",
+      "targetPrimaryPack": "avg_322_lmlee_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 349,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 16,
+      "leftLabel": "#16",
+      "rightLabel": "G16",
+      "sourcePack": "avg_npc_180",
+      "sourceName": "安妮塔",
+      "targetEntityId": "char_263_skadi",
+      "targetCanonicalName": "斯卡蒂",
+      "targetPrimaryPack": "char_263_skadi",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 490,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 17,
+      "leftLabel": "#17",
+      "rightLabel": "G17",
+      "sourcePack": "avg_npc_253_1",
+      "sourceName": "菈塔托丝",
+      "targetEntityId": "char_206_gnosis",
+      "targetCanonicalName": "灵知",
+      "targetPrimaryPack": "avg_206_gnosis_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 73,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 18,
+      "leftLabel": "#18",
+      "rightLabel": "G18",
+      "sourcePack": "avg_npc_482_1",
+      "sourceName": "白垩",
+      "targetEntityId": "char_4046_ebnhlz",
+      "targetCanonicalName": "黑键",
+      "targetPrimaryPack": "avg_4046_ebnhlz_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 402,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 19,
+      "leftLabel": "#19",
+      "rightLabel": "G19",
+      "sourcePack": "avg_npc_402_1",
+      "sourceName": "费斯特",
+      "targetEntityId": "char_4162_cathy",
+      "targetCanonicalName": "凯瑟琳",
+      "targetPrimaryPack": "avg_4162_cathy_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 29,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 20,
+      "leftLabel": "#20",
+      "rightLabel": "G20",
+      "sourcePack": "avg_npc_402_1",
+      "sourceName": "费斯特",
+      "targetEntityId": "char_4040_rockr",
+      "targetCanonicalName": "洛洛",
+      "targetPrimaryPack": "avg_4040_rockr_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 58,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 21,
+      "leftLabel": "#21",
+      "rightLabel": "G21",
+      "sourcePack": "avg_npc_209_1",
+      "sourceName": "罗伊",
+      "targetEntityId": "char_204_platnm",
+      "targetCanonicalName": "白金",
+      "targetPrimaryPack": "char_204_platnm_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 65,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 22,
+      "leftLabel": "#22",
+      "rightLabel": "G22",
+      "sourcePack": "avg_npc_025_1",
+      "sourceName": "爱国者",
+      "targetEntityId": "char_188_helage",
+      "targetCanonicalName": "赫拉格",
+      "targetPrimaryPack": "avg_188_helage_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 104,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 23,
+      "leftLabel": "#23",
+      "rightLabel": "G23",
+      "sourcePack": "avg_npc_300_1",
+      "sourceName": "郑掌柜",
+      "targetEntityId": "char_4121_zuole",
+      "targetCanonicalName": "左乐",
+      "targetPrimaryPack": "avg_4121_zuole_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 53,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 24,
+      "leftLabel": "#24",
+      "rightLabel": "G24",
+      "sourcePack": "avg_npc_451_1",
+      "sourceName": "蒂亚戈",
+      "targetEntityId": "char_4042_lumen",
+      "targetCanonicalName": "流明",
+      "targetPrimaryPack": "avg_4042_lumen_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 138,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 25,
+      "leftLabel": "#25",
+      "rightLabel": "G25",
+      "sourcePack": "avg_npc_690_1",
+      "sourceName": "德米特里",
+      "targetEntityId": "char_427_vigil",
+      "targetCanonicalName": "伺夜",
+      "targetPrimaryPack": "avg_427_vigil_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 92,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 26,
+      "leftLabel": "#26",
+      "rightLabel": "G26",
+      "sourcePack": "avg_npc_449_1",
+      "sourceName": "阿玛雅",
+      "targetEntityId": "char_4145_ulpia",
+      "targetCanonicalName": "乌尔比安",
+      "targetPrimaryPack": "avg_4145_ulpia_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 45,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 27,
+      "leftLabel": "#27",
+      "rightLabel": "G27",
+      "sourcePack": "avg_npc_171_1",
+      "sourceName": "艾利奥特",
+      "targetEntityId": "char_003_kalts",
+      "targetCanonicalName": "凯尔希",
+      "targetPrimaryPack": "avg_003_kalts_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 208,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 28,
+      "leftLabel": "#28",
+      "rightLabel": "G28",
+      "sourcePack": "avg_npc_252",
+      "sourceName": "Sharp",
+      "targetEntityId": "char_422_aurora",
+      "targetCanonicalName": "极光",
+      "targetPrimaryPack": "avg_422_aurora_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 67,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 29,
+      "leftLabel": "#29",
+      "rightLabel": "G29",
+      "sourcePack": "avg_npc_079",
+      "sourceName": "阿丽娜",
+      "targetEntityId": "char_4247_oxi",
+      "targetCanonicalName": "塔露拉",
+      "targetPrimaryPack": "char_011_talula_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 232,
+      "coOccurWarning": true
+    },
+    {
+      "pairIndex": 30,
+      "leftLabel": "#30",
+      "rightLabel": "G30",
+      "sourcePack": "avg_npc_625_1",
+      "sourceName": "托兰",
+      "targetEntityId": "char_4064_mlynar",
+      "targetCanonicalName": "玛恩纳",
+      "targetPrimaryPack": "avg_4064_mlynar_1",
+      "confidence": 0.86,
+      "layers": [
+        "L2"
+      ],
+      "coOccursOnScreen": 153,
+      "coOccurWarning": true
+    }
+  ]
+}

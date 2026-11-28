@@ -266,6 +266,50 @@ class PosePipelineTests(unittest.TestCase):
             self.assertEqual(len(vp), 108)
             self.assertEqual(len(vg), 195)
 
+    def test_special_tags_and_visual_effect_validation(self) -> None:
+        cat = {
+            "entities": {"npc:阿米娅?": {"canonicalName": "阿米娅?", "packs": ["avg_npc_2251_1"]}},
+            "characters": {"avg_npc_2251_1": {"packRole": "early_npc", "stateLabel": None}},
+        }
+        valid_doc = {
+            "schemaVersion": 1,
+            "packs": {
+                "avg_npc_2251_1": {
+                    "entityId": "npc:阿米娅?",
+                    "packRole": "disguise",
+                    "stateLabel": "愚人节Q版假冒形态",
+                    "specialTags": ["april_fools"],
+                    "visualEffect": "none",
+                },
+                "avg_shadow_test": {
+                    "entityId": "npc:黑影测试",
+                    "packRole": "disguise",
+                    "stateLabel": "黑影遮罩未露面态",
+                    "specialTags": ["shadow_mask"],
+                    "visualEffect": "shadow_mask",
+                },
+                "avg_holo_test": {
+                    "entityId": "char_4212_nasti",
+                    "packRole": "outfit_or_state",
+                    "stateLabel": "绿色半透明全息投影态",
+                    "specialTags": ["hologram"],
+                    "visualEffect": "hologram",
+                },
+            },
+            "groups": {},
+        }
+        ok, errs = validate_character_states(valid_doc, cat)
+        self.assertTrue(ok, f"合法 specialTags/visualEffect 应通过：{errs}")
+
+        bad_doc = json.loads(json.dumps(valid_doc))
+        bad_doc["packs"]["avg_npc_2251_1"]["specialTags"] = ["unknown_tag"]
+        bad_doc["packs"]["avg_shadow_test"]["visualEffect"] = "rainbow_glow"
+        ok2, errs2 = validate_character_states(bad_doc, cat)
+        self.assertFalse(ok2)
+        joined = "\n".join(errs2)
+        self.assertIn("specialTags", joined)
+        self.assertIn("visualEffect", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,162 @@
     {
       "entityId": "char_002_amiya",
       "fromEntityId": "npc:阿米娅"
+    },
+    {
+      "entityId": "char_4179_monstr",
+      "fromEntityId": "npc:Mon3tr?"
+    },
+    {
+      "entityId": "char_4212_nasti",
+      "fromEntityId": "npc:娜斯提?"
+    },
+    {
+      "entityId": "char_2013_cerber",
+      "fromEntityId": "npc:刻俄柏?"
+    },
+    {
+      "entityId": "char_4133_logos",
+      "fromEntityId": "npc:Logos"
+    },
+    {
+      "entityId": "char_4202_haruka",
+      "fromEntityId": "npc:萌萌香"
+    },
+    {
+      "entityId": "char_293_thorns",
+      "fromEntityId": "npc:伊西多"
+    },
+    {
+      "entityId": "char_174_slbell",
+      "fromEntityId": "npc:恩雅"
+    },
+    {
+      "entityId": "char_4091_ulika",
+      "fromEntityId": "npc:尤里卡"
+    },
+    {
+      "entityId": "char_279_excu",
+      "fromEntityId": "npc:费德里科"
+    },
+    {
+      "entityId": "char_279_excu",
+      "fromEntityId": "pack:avg_npc_1119_1"
+    },
+    {
+      "entityId": "char_245_cello",
+      "fromEntityId": "npc:阿尔图罗"
+    },
+    {
+      "entityId": "char_4212_nasti",
+      "fromEntityId": "pack:avg_npc_2052_1"
+    },
+    {
+      "entityId": "char_261_sddrag",
+      "fromEntityId": "pack:avg_npc_1684_1"
+    },
+    {
+      "entityId": "npc:白锦",
+      "fromEntityId": "npc:“白锦”"
+    },
+    {
+      "entityId": "char_4080_lin",
+      "fromEntityId": "npc:林雨霞"
+    },
+    {
+      "entityId": "char_4009_irene",
+      "fromEntityId": "npc:审判官"
+    },
+    {
+      "entityId": "char_421_crow",
+      "fromEntityId": "npc:拉菲艾拉"
+    },
+    {
+      "entityId": "char_341_sntlla",
+      "fromEntityId": "npc:西蒙娜"
+    },
+    {
+      "entityId": "char_332_archet",
+      "fromEntityId": "npc:席德佳"
+    },
+    {
+      "entityId": "char_4204_mantra",
+      "fromEntityId": "pack:avg_npc_1300_1"
+    },
+    {
+      "entityId": "char_103_angel",
+      "fromEntityId": "npc:蕾缪乐"
+    },
+    {
+      "entityId": "char_103_angel",
+      "fromEntityId": "pack:avg_npc_1798_1"
+    },
+    {
+      "entityId": "char_4133_logos",
+      "fromEntityId": "pack:avg_npc_1304_1"
+    },
+    {
+      "entityId": "char_4098_vvana",
+      "fromEntityId": "npc:烛骑士"
+    },
+    {
+      "entityId": "char_4098_vvana",
+      "fromEntityId": "npc:薇薇安"
+    },
+    {
+      "entityId": "char_122_beagle",
+      "fromEntityId": "pack:avg_npc_2321_1"
+    },
+    {
+      "entityId": "char_250_phatom",
+      "fromEntityId": "pack:avg_npc_1841_1"
+    },
+    {
+      "entityId": "char_002_amiya",
+      "fromEntityId": "pack:avg_npc_051"
+    },
+    {
+      "entityId": "char_427_vigil",
+      "fromEntityId": "npc:莱昂图索"
+    },
+    {
+      "entityId": "char_206_gnosis",
+      "fromEntityId": "npc:诺希斯"
+    },
+    {
+      "entityId": "char_172_svrash",
+      "fromEntityId": "npc:恩希欧迪斯"
+    },
+    {
+      "entityId": "char_261_sddrag",
+      "fromEntityId": "npc:拉芙希妮"
+    },
+    {
+      "entityId": "char_450_necras",
+      "fromEntityId": "pack:avg_npc_1685_1"
+    },
+    {
+      "entityId": "char_180_amgoat",
+      "fromEntityId": "npc:阿黛尔"
+    },
+    {
+      "entityId": "char_4198_christ",
+      "fromEntityId": "pack:avg_npc_130"
+    },
+    {
+      "entityId": "char_235_jesica",
+      "fromEntityId": "pack:avg_npc_237"
+    },
+    {
+      "entityId": "char_002_amiya",
+      "fromEntityId": "pack:avg_npc_6666_1"
+    },
+    {
+      "entityId": "char_002_amiya",
+      "fromEntityId": "pack:avg_npc_1980_1"
+    },
+    {
+      "entityId": "char_250_phatom",
+      "fromEntityId": "npc:卢西恩"
     }
   ],
   "splits": [],

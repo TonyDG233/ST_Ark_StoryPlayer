@@ -39,6 +39,18 @@ PACK_ROLES = frozenset(
         "early_npc",
     }
 )
+SPECIAL_TAGS = frozenset(
+    {
+        "april_fools",
+        "hologram",
+        "beast_form",
+        "monster_form",
+        "spectral_form",
+        "shadow_mask",
+        "masked_identity",
+    }
+)
+VISUAL_EFFECTS = frozenset({"none", "hologram", "spectral", "shadow_mask"})
 FOUR_D_FIELDS = ("outfit", "prop", "pose", "sceneUsage", "shortLabel")
 
 
@@ -155,6 +167,16 @@ def validate_character_states(
         else:
             if not str(entry.get("stateLabel") or "").strip():
                 errors.append(f"packs[{pid}]: stateLabel 不能为空")
+        stags = entry.get("specialTags")
+        if stags is not None:
+            if not isinstance(stags, list) or not all(isinstance(t, str) and t in SPECIAL_TAGS for t in stags):
+                errors.append(f"packs[{pid}]: specialTags 含非法标签 {stags!r}")
+            elif len(stags) != len(set(stags)):
+                errors.append(f"packs[{pid}]: specialTags 存在重复标签 {stags!r}")
+        veff = entry.get("visualEffect")
+        if veff is not None:
+            if not isinstance(veff, str) or veff not in VISUAL_EFFECTS:
+                errors.append(f"packs[{pid}]: visualEffect 非法 {veff!r}")
 
     # 校验 (b): 同一实体至多允许 1 个有效 story_default
     for eid, ent in entities.items():

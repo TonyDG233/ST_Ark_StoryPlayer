@@ -1,6 +1,105 @@
 {
   "schemaVersion": 1,
   "names": {
+    "avg_103_angel_1": {
+      "name": "能天使",
+      "extraAliases": [
+        "蕾缪乐"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_172_svrash_1": {
+      "name": "银灰",
+      "extraAliases": [
+        "恩希欧迪斯"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_174_slbell_1": {
+      "name": "初雪",
+      "extraAliases": [
+        "恩雅"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_180_amgoat_1": {
+      "name": "艾雅法拉",
+      "extraAliases": [
+        "阿黛尔"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_206_gnosis_1": {
+      "name": "灵知",
+      "extraAliases": [
+        "诺希斯"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_226_weed_1": {
+      "name": "苇草",
+      "extraAliases": [
+        "拉芙希妮"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_245_cello_1": {
+      "name": "塑心",
+      "extraAliases": [
+        "阿尔图罗"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_293_thorns_1": {
+      "name": "棘刺",
+      "extraAliases": [
+        "伊西多"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_341_sntlla_1": {
+      "name": "寒檀",
+      "extraAliases": [
+        "西蒙娜"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_4009_irene_1": {
+      "name": "艾丽妮",
+      "extraAliases": [
+        "审判官"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_4080_lin_1": {
+      "name": "林",
+      "extraAliases": [
+        "林雨霞"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
     "avg_4091_ulika2_1": {
       "name": "尤里卡",
       "extraAliases": [
@@ -12,6 +111,79 @@
       "source": "prts-wiki+script_solo_focus",
       "confidence": "high",
       "url": "https://prts.wiki/w/泰拉大典:U-Official"
+    },
+    "avg_4091_ulika_1": {
+      "name": "U-Official",
+      "extraAliases": [
+        "尤里卡"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_4098_vvana_1": {
+      "name": "薇薇安娜",
+      "extraAliases": [
+        "烛骑士",
+        "薇薇安"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_4133_logos_1": {
+      "name": "逻各斯",
+      "extraAliases": [
+        "Logos"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_4202_haruka_1": {
+      "name": "遥",
+      "extraAliases": [
+        "萌萌香"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_4204_mantra_1": {
+      "name": "真言",
+      "extraAliases": [
+        "Mantra"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_421_crow_1": {
+      "name": "羽毛笔",
+      "extraAliases": [
+        "拉菲艾拉"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_427_vigil_1": {
+      "name": "伺夜",
+      "extraAliases": [
+        "莱昂图索"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "avg_450_necras_1": {
+      "name": "死芒",
+      "extraAliases": [
+        "爱布拉娜"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
     },
     "avg_486_espumo_1": {
       "name": "龙舌兰",
@@ -7485,6 +7657,33 @@
       "source": "prts-wiki",
       "confidence": "high",
       "url": "https://prts.wiki/w/缪尔赛思"
+    },
+    "char_250_phantom_1": {
+      "name": "傀影",
+      "extraAliases": [
+        "卢西恩"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "char_279_excu_4": {
+      "name": "送葬人",
+      "extraAliases": [
+        "费德里科"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
+    },
+    "char_332_archet": {
+      "name": "空弦",
+      "extraAliases": [
+        "席德佳"
+      ],
+      "source": "stage1-entity-merge",
+      "confidence": "high",
+      "note": "Stage 1 跨名子包归并后自动回补旧名/本名/称号别名"
     },
     "char_empty": {
       "nonCharacter": true,
