@@ -89,6 +89,17 @@ class CalibratorServerTest(unittest.TestCase):
                         "observedSpeakers": [{"name": "英雄", "count": 20}],
                         "sprites": [{"name": "avg_hero_2$1"}],
                     },
+                    "avg_npc_gen_1": {
+                        "name": None,
+                        "nameStatus": "generic",
+                        "frequency": 90,
+                        "packRole": "story_default",
+                        "stateLabel": None,
+                        "isGenericNpc": True,
+                        "chapters": ["obt/main_01.txt"],
+                        "observedSpeakers": [{"name": "路人甲", "count": 10}],
+                        "sprites": [{"name": "avg_npc_gen_1$1"}],
+                    },
                 },
                 "entities": {
                     "char_hero": {
@@ -142,6 +153,19 @@ class CalibratorServerTest(unittest.TestCase):
         _write_json(self.root / "data" / "generated" / "cg_catalog.json", {"schemaVersion": 1, "cgs": {}})
         _write_json(self.root / "data" / "generated" / "bgm_catalog.json", {"schemaVersion": 1, "bgm": {}})
         _write_json(self.root / "data" / "generated" / "sfx_catalog.json", {"schemaVersion": 1, "sfx": {}})
+        _write_json(
+            self.root / "data" / "generated" / "generic_npc_semantics.json",
+            {
+                "avg_npc_gen_1": {
+                    "region": "维多利亚",
+                    "role": "平民",
+                    "gender": "male",
+                    "ageGroup": "adult",
+                    "visualBrief": "戴报童帽穿灰褐马甲的普通维多利亚男市民",
+                    "keywords": ["男市民", "路人", "报童帽"],
+                }
+            },
+        )
 
         # 合成一份已合并表情批次
         _write_json(
@@ -300,6 +324,28 @@ class CalibratorServerTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(res["entry"]["indoor"], True)
 
+        # Tab 4: 通用 NPC 浏览检索与人工覆写
+        code, gnpc_list = _http_json(f"{self.base}/api/media?domain=generic_npc&onlyTagged=1&q=%E6%8A%A5%E7%AB%A5%E5%B8%BD")
+        self.assertEqual(code, 200)
+        self.assertEqual(gnpc_list["total"], 1)
+        self.assertEqual(gnpc_list["items"][0]["id"], "avg_npc_gen_1")
+        code, res = _http_json(
+            f"{self.base}/api/media/override",
+            method="POST",
+            body={
+                "domain": "generic_npc",
+                "id": "avg_npc_gen_1",
+                "region": "维多利亚",
+                "role": "商贩工人",
+                "gender": "male",
+                "ageGroup": "adult",
+                "visualBrief": "戴报童帽穿灰褐马甲提工具箱的维多利亚工人",
+                "keywords": "工人, 报童帽, 技工",
+            },
+        )
+        self.assertEqual(code, 200)
+        self.assertEqual(res["entry"]["role"], "商贩工人")
+
     def test_security_guards(self) -> None:
         # 路径穿越必须 404
         code, _ = _http_json(f"{self.base}/api/asset/raw/../../data/generated/character_catalog.json")
@@ -432,6 +478,9 @@ class CalibratorServerTest(unittest.TestCase):
                 with urlopen(f"http://127.0.0.1:{real_port}{media['imageUrl']}", timeout=5) as resp:
                     self.assertEqual(resp.status, 200)
                     self.assertTrue(resp.read(8).startswith(b"\x89PNG"))
+            gnpc_res = real_store.get_media(domain="generic_npc", only_tagged=True, limit=10)
+            self.assertEqual(gnpc_res["total"], 526)
+            self.assertEqual(gnpc_res["taggedTotal"], 526)
         finally:
             real_server.shutdown()
             real_server.server_close()

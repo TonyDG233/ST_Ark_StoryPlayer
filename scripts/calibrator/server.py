@@ -67,7 +67,29 @@ PACK_ROLES: tuple[str, ...] = (
 TIME_OF_DAY: tuple[str, ...] = ("day", "night", "dusk", "dawn")
 SETTINGS_ENUM: tuple[str, ...] = ("indoor", "outdoor")
 ASSET_KINDS: tuple[str, ...] = ("cg_or_bg", "item_or_prop", "effect_or_ui", "other")
-MEDIA_DOMAINS: tuple[str, ...] = ("bg", "cg", "bgm", "sfx")
+GENERIC_NPC_ROLES: tuple[str, ...] = (
+    "士兵",
+    "佣兵",
+    "警卫",
+    "骑士武人",
+    "平民",
+    "学生",
+    "村长长老",
+    "贵族官员",
+    "医生科研",
+    "商贩工人",
+    "演艺文媒",
+    "帮派匪徒",
+    "囚犯",
+    "感染者",
+    "宗教人员",
+    "动物生物",
+    "机械无人机",
+    "灵体异类",
+)
+GENERIC_NPC_GENDERS: tuple[str, ...] = ("male", "female", "unknown")
+GENERIC_NPC_AGE_GROUPS: tuple[str, ...] = ("child", "youth", "adult", "elder", "unknown")
+MEDIA_DOMAINS: tuple[str, ...] = ("bg", "cg", "bgm", "sfx", "generic_npc")
 
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9._#$@\-]+$")
 SAFE_BATCH_RE = re.compile(r"^[A-Za-z0-9._\-]+$")
@@ -230,10 +252,11 @@ class CalibratorStore:
                     "cg": {},
                     "bgm": {},
                     "sfx": {},
+                    "generic_npc": {},
                 },
             }
         reviewed = raw.setdefault("reviewed", {})
-        for key in ("names", "states", "faces", "bg", "cg", "bgm", "sfx"):
+        for key in ("names", "states", "faces", "bg", "cg", "bgm", "sfx", "generic_npc"):
             reviewed.setdefault(key, {})
         return raw
 
@@ -401,6 +424,7 @@ class CalibratorStore:
         face_batches = self._discover_face_batches()
         bg_sem = _read_json(self.generated_dir / "background_semantics.json") or {}
         bg_non_solid = sum(1 for v in bg_cat.values() if v.get("kind") != "solid")
+        gnpc_sem = _read_json(self.generated_dir / "generic_npc_semantics.json") or {}
         pipeline = _read_json(self.tagging_root / "reports" / "pipeline_progress.json")
 
         return {
@@ -414,6 +438,9 @@ class CalibratorStore:
                 "timeOfDay": list(TIME_OF_DAY),
                 "settings": list(SETTINGS_ENUM),
                 "assetKinds": list(ASSET_KINDS),
+                "genericNpcRoles": list(GENERIC_NPC_ROLES),
+                "genericNpcGenders": list(GENERIC_NPC_GENDERS),
+                "genericNpcAgeGroups": list(GENERIC_NPC_AGE_GROUPS),
             },
             "counts": {
                 "namesUnmapped": unmapped_total,
@@ -429,6 +456,8 @@ class CalibratorStore:
                 "cgTotal": len(self._cg_catalog().get("cgs", {})),
                 "bgmTotal": len(self._bgm_catalog().get("bgm", {})),
                 "sfxTotal": len(self._sfx_catalog().get("sfx", {})),
+                "genericNpcTagged": len(gnpc_sem) if isinstance(gnpc_sem, dict) else 0,
+                "genericNpcReviewed": len(reviewed.get("generic_npc", {})),
             },
             "faceBatches": face_batches,
             "pipelineProgress": pipeline,
@@ -1091,6 +1120,7 @@ class CalibratorStore:
             "cg": "cg_semantics.json",
             "bgm": "bgm_semantics.json",
             "sfx": "sfx_semantics.json",
+            "generic_npc": "generic_npc_semantics.json",
         }[domain]
         raw = _read_json(self.generated_dir / fname)
         if isinstance(raw, dict):
@@ -1257,6 +1287,65 @@ class CalibratorStore:
                         "reviewed": is_rev,
                     }
                 )
+        elif domain == "generic_npc":
+            chars = self._character_catalog().get("characters") or {}
+            layouts = self._portrait_layouts().get("portraits") or {}
+            ov_names = self._load_name_overrides().get("names") or {}
+            pool: set[str] = set()
+            for pid, ce in chars.items():
+                if ce.get("isGenericNpc") and not ce.get("nonCharacter"):
+                    pool.add(pid)
+            for pid, ne in ov_names.items():
+                if isinstance(ne, Mapping):
+                    if ne.get("nonCharacter") is True:
+                        pool.discard(pid)
+                    elif ne.get("generic") is True:
+                        pool.add(pid)
+                    elif ne.get("name"):
+                        pool.discard(pid)
+            for pid in gen_sem:
+                if pid in chars:
+                    pool.add(pid)
+
+            for pid in pool:
+                ce = chars.get(pid) or {}
+                sem = dict(gen_sem.get(pid) or {})
+                if isinstance(ov_items.get(pid), Mapping):
+                    sem.update(ov_items[pid])
+                has_tag = bool(sem.get("visualBrief") and sem.get("role") and sem.get("region"))
+                is_rev = pid in reviewed_map or pid in ov_items
+                if only_unreviewed and is_rev:
+                    continue
+                if only_tagged and not has_tag:
+                    continue
+                obs = ce.get("observedSpeakers") or []
+                hay = " ".join(
+                    [
+                        pid,
+                        str(sem.get("region") or ""),
+                        str(sem.get("role") or ""),
+                        str(sem.get("gender") or ""),
+                        str(sem.get("ageGroup") or ""),
+                        str(sem.get("visualBrief") or ""),
+                        " ".join(sem.get("keywords") or []),
+                        " ".join(o.get("name", "") for o in obs[:8] if isinstance(o, Mapping)),
+                    ]
+                ).lower()
+                if q and q not in hay:
+                    continue
+                rows.append(
+                    {
+                        "id": pid,
+                        "domain": "generic_npc",
+                        "frequency": int(ce.get("frequency") or 0),
+                        "availability": (layouts.get(pid) or {}).get("availability") or "local+online",
+                        "chaptersSample": list((ce.get("chapters") or [])[:6]),
+                        "observedSpeakers": obs[:8],
+                        "semantic": sem,
+                        "tagged": has_tag,
+                        "reviewed": is_rev,
+                    }
+                )
         else:
             for key, entry in (self._sfx_catalog().get("sfx") or {}).items():
                 sem = dict(gen_sem.get(key) or {})
@@ -1291,6 +1380,10 @@ class CalibratorStore:
         rows.sort(key=lambda r: (-r["frequency"], r["id"]))
         total = len(rows)
         sliced = rows[max(0, offset) : max(0, offset) + max(1, min(limit, 120))]
+        if domain == "generic_npc":
+            layouts = self._portrait_layouts().get("portraits") or {}
+            for row in sliced:
+                row["media"] = self._sprite_urls(row["id"], layouts.get(row["id"]), 0)
         return {
             "domain": domain,
             "total": total,
@@ -1346,16 +1439,36 @@ class CalibratorStore:
         scene_usage = str(payload.get("sceneUsage") or "").strip()
         if scene_usage:
             entry["sceneUsage"] = scene_usage
+        role = str(payload.get("role") or "").strip()
+        if role:
+            if domain == "generic_npc" and role not in GENERIC_NPC_ROLES:
+                raise ApiError(400, f"非法通用 NPC role：{role}")
+            entry["role"] = role
+        gender = str(payload.get("gender") or "").strip()
+        if gender:
+            if domain == "generic_npc" and gender not in GENERIC_NPC_GENDERS:
+                raise ApiError(400, f"非法 gender：{gender}")
+            entry["gender"] = gender
+        age_group = str(payload.get("ageGroup") or "").strip()
+        if age_group:
+            if domain == "generic_npc" and age_group not in GENERIC_NPC_AGE_GROUPS:
+                raise ApiError(400, f"非法 ageGroup：{age_group}")
+            entry["ageGroup"] = age_group
+        visual_brief = str(payload.get("visualBrief") or "").strip()
+        if visual_brief:
+            entry["visualBrief"] = visual_brief
 
         if domain == "bg" and not label:
             raise ApiError(400, "背景审阅必须提供非空 label")
+        if domain == "generic_npc" and not visual_brief:
+            raise ApiError(400, "通用 NPC 审阅必须提供非空 visualBrief")
 
         with self._lock:
             doc = self._load_media_overrides(domain)
             doc["updatedAt"] = now
             doc["items"][item_id] = entry
             size = _atomic_write_json(self._media_override_path(domain), doc)
-            self._mark_reviewed(domain, item_id, label or scene_usage or "verified")
+            self._mark_reviewed(domain, item_id, label or visual_brief or scene_usage or "verified")
         return {"ok": True, "domain": domain, "id": item_id, "bytes": size, "entry": entry}
 
     # ---------- 只读静态资产解析 ----------

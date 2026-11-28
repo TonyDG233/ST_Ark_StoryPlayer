@@ -4,8 +4,8 @@
 - 顶层为 ``Record<packId, GenericNpcSemanticEntry>``，键必须属于 526 通用 NPC 池；
 - 精确 6 字段：``region / role / gender / ageGroup / visualBrief / keywords``；
 - ``region`` 复用泰拉规范地域词表 + ``巴别塔`` + ``通用``，严禁空串 / ``null`` / ``无`` / ``其他``；
-- ``role`` 必须属于 12 项受控职业/身份枚举；
-- ``gender`` ∈ ``male | female | unknown``（``role == "动物非人"`` 时强制 ``gender == "unknown"``）；
+- ``role`` 必须属于 18 项受控职业/身份枚举（15 项人类职业 + 3 项可交互非人角色：``动物生物`` / ``机械无人机`` / ``灵体异类``）；
+- ``gender`` ∈ ``male | female | unknown``（``role`` 属于非人三类时强制 ``gender == "unknown"``）；
 - ``ageGroup`` ∈ ``child | youth | adult | elder | unknown``；
 - ``visualBrief`` 严格 **15–30 字**，严禁含对话引号；
 - ``keywords`` 恰好 **3–6** 个非空去重词，严禁含对话引号。
@@ -55,20 +55,32 @@ VALID_REGIONS: frozenset[str] = frozenset(
     }
 )
 
+NON_HUMAN_ROLES: frozenset[str] = frozenset(
+    {
+        "动物生物",
+        "机械无人机",
+        "灵体异类",
+    }
+)
+
 VALID_ROLES: frozenset[str] = frozenset(
     {
         "士兵",
         "佣兵",
         "警卫",
+        "骑士武人",
         "平民",
+        "学生",
         "村长长老",
         "贵族官员",
         "医生科研",
         "商贩工人",
+        "演艺文媒",
         "帮派匪徒",
+        "囚犯",
         "感染者",
         "宗教人员",
-        "动物非人",
+        *NON_HUMAN_ROLES,
     }
 )
 
@@ -143,10 +155,10 @@ def validate_generic_npc_entry(pack_id: str, entry: Any) -> list[GenericNpcValid
         errs.append(
             GenericNpcValidationError(pack_id, "gender", f"非法 gender：{gender!r}")
         )
-    elif role == "动物非人" and gender != "unknown":
+    elif role in NON_HUMAN_ROLES and gender != "unknown":
         errs.append(
             GenericNpcValidationError(
-                pack_id, "gender", "role 为'动物非人'时 gender 必须记为 'unknown'"
+                pack_id, "gender", f"role 为非人角色 {role!r} 时 gender 必须记为 'unknown'"
             )
         )
 

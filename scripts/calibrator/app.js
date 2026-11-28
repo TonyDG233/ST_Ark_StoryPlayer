@@ -369,6 +369,7 @@ function renderFilterBar() {
       ['cg', '插图 CG'],
       ['bgm', '音乐 BGM'],
       ['sfx', '音效 SFX'],
+      ['generic_npc', '通用 NPC'],
     ]) {
       const opt = el('option', null, txt);
       opt.value = val;
@@ -545,7 +546,15 @@ function renderQueue() {
       }
     } else {
       title = item.id;
-      const semLabel = item.semantic?.label || item.displayName || '未标语义';
+      const semLabel =
+        item.domain === 'generic_npc'
+          ? item.semantic?.visualBrief
+            ? `${item.semantic.region || '-'}/${item.semantic.role || '-'} · ${item.semantic.visualBrief}`
+            : '未标语义'
+          : item.semantic?.label ||
+            item.displayName ||
+            (item.semantic?.moods ? item.semantic.moods.join('/') : '') ||
+            '未标语义';
       sub = `频次 ${item.frequency} · ${semLabel}`;
       if (item.tagged && !item.reviewed) {
         pillTxt = '已初标';
@@ -1029,7 +1038,11 @@ async function renderMediaItem(item, stageBody, editorBody) {
   byId('stage-title').textContent = `[${item.domain.toUpperCase()}] ${item.id}`;
   byId('stage-meta').textContent = `频次 ${item.frequency} · ${item.availability || '-'}`;
 
-  if (item.domain === 'bg' || item.domain === 'cg') {
+  if (item.domain === 'generic_npc') {
+    const box = el('div', 'checker-box');
+    box.append(await renderPortraitCanvas(item.media, { maxW: 360, maxH: 460 }));
+    stageBody.append(box);
+  } else if (item.domain === 'bg' || item.domain === 'cg') {
     if (item.mediaUrl) {
       const img = el('img', 'media-preview-img');
       img.src = item.mediaUrl;
@@ -1059,13 +1072,16 @@ async function renderMediaItem(item, stageBody, editorBody) {
   if (item.nearbyCharacters?.length) {
     ev.append(el('div', 'muted', `近邻角色：${item.nearbyCharacters.join(', ')}`));
   }
+  if (item.observedSpeakers?.length) {
+    const spkTxt = item.observedSpeakers.map((s) => `${s.name}(${s.count})`).join(' / ');
+    ev.append(el('div', 'muted', `高频说话人：${spkTxt}`));
+  }
   stageBody.append(ev);
 
   const sem = item.semantic || {};
-  const labelInp = textInput(sem.label || '', '简洁高信息密度中文短标签（如 龙门·贫民窟街道·夜）');
-  const regionInp = textInput(sem.region || '', '泰拉地域（如 罗德岛 / 维多利亚 / 莱塔尼亚）');
+  const regionInp = textInput(sem.region || '', '泰拉地域（如 罗德岛 / 维多利亚 / 通用）');
   const regCloud = el('div', 'tag-cloud');
-  for (const r of REGION_PRESETS) {
+  for (const r of [...REGION_PRESETS, '通用']) {
     const chip = el('button', 'tag-chip', r);
     chip.type = 'button';
     chip.addEventListener('click', () => {
@@ -1073,10 +1089,55 @@ async function renderMediaItem(item, stageBody, editorBody) {
     });
     regCloud.append(chip);
   }
+  const kwInp = textInput((sem.keywords || []).join(', '), '逗号分隔检索关键词（3-6 个）');
+
+  if (item.domain === 'generic_npc') {
+    const roleSel = selectInput(state.overview.enums.genericNpcRoles || [], sem.role || '平民');
+    const genderSel = selectInput(state.overview.enums.genericNpcGenders || ['male', 'female', 'unknown'], sem.gender || 'unknown');
+    const ageSel = selectInput(state.overview.enums.genericNpcAgeGroups || ['child', 'youth', 'adult', 'elder', 'unknown'], sem.ageGroup || 'adult');
+    const briefInp = textInput(sem.visualBrief || '', '15-30 字中文核心外观锚点，禁引号');
+    const r2 = el('div', 'filter-row');
+    r2.append(fieldBox('职业/身份 role *', roleSel), fieldBox('性别 gender', genderSel), fieldBox('年龄段 ageGroup', ageSel));
+    editorBody.append(
+      fieldBox('地域 region *', regionInp),
+      fieldBox('快捷地域选择', regCloud),
+      r2,
+      fieldBox('外观短描 visualBrief (15-30字) *', briefInp),
+      fieldBox('检索关键词 keywords (3-6个)', kwInp),
+    );
+    const saveFn = async () => {
+      try {
+        await apiPost('/api/media/override', {
+          domain: 'generic_npc',
+          id: item.id,
+          region: regionInp.value.trim(),
+          role: roleSel.value,
+          gender: genderSel.value,
+          ageGroup: ageSel.value,
+          visualBrief: briefInp.value.trim(),
+          keywords: kwInp.value,
+        });
+        setStatus(`已保存 ${item.id} → generic_npc_semantics.override.json`, 'ok');
+        await loadOverview();
+        await loadCurrentList(true);
+      } catch (err) {
+        setStatus(`保存失败：${err.message}`, 'error');
+      }
+    };
+    state.activeSaveFn = saveFn;
+    const actions = el('div', 'actions-row');
+    const saveBtn = el('button', 'btn btn-primary', '保存通用 NPC 语义并标 verified (Ctrl+S)');
+    saveBtn.type = 'button';
+    saveBtn.addEventListener('click', saveFn);
+    actions.append(saveBtn);
+    editorBody.append(actions);
+    return;
+  }
+
+  const labelInp = textInput(sem.label || '', '简洁高信息密度中文短标签（如 龙门·贫民窟街道·夜）');
   const settingSel = selectInput(['', ...state.overview.enums.settings], sem.setting || (sem.indoor === true ? 'indoor' : sem.indoor === false ? 'outdoor' : ''));
   const todSel = selectInput(['', ...state.overview.enums.timeOfDay], sem.timeOfDay || '');
-  const kwInp = textInput((sem.keywords || []).join(', '), '逗号分隔检索关键词（4-8 个）');
-  const moodInp = textInput((sem.mood || []).join(', '), '逗号分隔氛围词（如 战斗, 紧张, 悲伤）');
+  const moodInp = textInput((sem.mood || sem.moods || []).join(', '), '逗号分隔氛围词（如 战斗, 紧张, 悲伤）');
   const intensitySel = selectInput(['', '1', '2', '3'], sem.intensity ? String(sem.intensity) : '');
   const usageInp = textInput(sem.sceneUsage || sem.summary || '', '适用情景摘要');
 

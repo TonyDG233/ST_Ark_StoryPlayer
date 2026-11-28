@@ -1,0 +1,6868 @@
+{
+  "avg_npc_001": {
+    "region": "通用",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "灰T恤牛仔裤系工具腰带、戴皮手套的壮实兽耳男工人",
+    "keywords": [
+      "工人",
+      "镇民",
+      "猎人",
+      "壮汉",
+      "技工"
+    ]
+  },
+  "avg_npc_002": {
+    "region": "通用",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕发兽耳穿暗红长袖T恤牛仔裤戴皮手套的健壮男青年",
+    "keywords": [
+      "青年平民",
+      "旅行商人",
+      "红衫青年",
+      "商贩",
+      "感染者青年"
+    ]
+  },
+  "avg_npc_003": {
+    "region": "卡西米尔",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅金发垂长尾穿白衬衫黑围裙花纹民族长裙的库兰塔少女",
+    "keywords": [
+      "卡西米尔少女",
+      "民族长裙女孩",
+      "乡村少女",
+      "库兰塔女孩"
+    ]
+  },
+  "avg_npc_004": {
+    "region": "卡西米尔",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "金发马耳长尾挽菜篮穿白衫深灰围裙长裙的卡西米尔少女",
+    "keywords": [
+      "卡西米尔女村民",
+      "提篮少女",
+      "乡村女孩",
+      "金发少女"
+    ]
+  },
+  "avg_npc_005": {
+    "region": "通用",
+    "role": "村长长老",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "蓄花白络腮胡戴毛帽围巾穿白工装衫的年迈兽耳村民",
+    "keywords": [
+      "老年村民",
+      "老工人",
+      "白须大爷",
+      "乡村老人",
+      "白尾老汉"
+    ]
+  },
+  "avg_npc_006": {
+    "region": "通用",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "留络腮胡戴毛帽围浅褐围巾穿短袖工装裤的中年大叔",
+    "keywords": [
+      "村长",
+      "老工人",
+      "中年村民",
+      "工装大叔",
+      "兽耳大叔"
+    ]
+  },
+  "avg_npc_007": {
+    "region": "通用",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "军绿作训服披破旧白披风、蒙面持弯刀的野外雇佣兵",
+    "keywords": [
+      "赏金猎人",
+      "雇佣兵",
+      "野外佣兵",
+      "持刀佣兵",
+      "暴徒"
+    ]
+  },
+  "avg_npc_008": {
+    "region": "通用",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "灰绿披风护目镜蒙面、手持重型战术弩的野外雇佣兵",
+    "keywords": [
+      "雇佣兵",
+      "持弩佣兵",
+      "蒙面佣兵",
+      "赏金猎人",
+      "武装感染者"
+    ]
+  },
+  "avg_npc_009": {
+    "region": "通用",
+    "role": "帮派匪徒",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "上半身隐于浓黑兜帽暗影穿破旧军绿长裤手提生锈砍刀的锈锤兵",
+    "keywords": [
+      "锈锤成员",
+      "锈锤战士",
+      "荒野暴徒",
+      "黑影持刀匪徒"
+    ]
+  },
+  "avg_npc_012": {
+    "region": "罗德岛",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "罗德岛蓝黑外勤制服、戴鸭舌帽口罩背战术包佩长刀",
+    "keywords": [
+      "罗德岛干员",
+      "外勤干员",
+      "近卫干员",
+      "男干员"
+    ]
+  },
+  "avg_npc_013": {
+    "region": "龙门",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴黑鸭舌帽口罩穿藏青厚连帽夹克工装裤的龙门贫民区线人",
+    "keywords": [
+      "贫民区居民",
+      "龙门线人",
+      "口罩男青年",
+      "街头情报员"
+    ]
+  },
+  "avg_npc_014": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴染污白破兜帽面罩肩生尖黑源石晶持刀的牧群化整合运动士兵",
+    "keywords": [
+      "牧群整合士兵",
+      "白兜帽背晶兵",
+      "梅菲斯特牧群",
+      "畸变士兵"
+    ]
+  },
+  "avg_npc_015": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "灰白散乱长发双目泛橙背生尖黑源石晶的畸变梅菲斯特牧群",
+    "keywords": [
+      "梅菲斯特牧群",
+      "畸变感染者",
+      "丧尸化战士",
+      "矿石病畸变体"
+    ]
+  },
+  "avg_npc_016": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴灰兜帽圆洞白面具穿黑战术背心卡其战袍的整合运动弩手",
+    "keywords": [
+      "幻影弩手",
+      "整合运动战士",
+      "面具弩手",
+      "感染者弓弩手"
+    ]
+  },
+  "avg_npc_020": {
+    "region": "通用",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "脏辫戴墨镜耳机、穿笔挺藏蓝西装打领带的职业保镖",
+    "keywords": [
+      "保镖",
+      "保安",
+      "调查员",
+      "黑衣特工",
+      "安保人员"
+    ]
+  },
+  "avg_npc_021": {
+    "region": "汐斯塔",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发猫耳穿蓝白印花短袖衬衫配沙滩裤拖鞋的年轻游客",
+    "keywords": [
+      "男游客",
+      "花衬衫青年",
+      "度假市民",
+      "摊主",
+      "海滩青年"
+    ]
+  },
+  "avg_npc_022": {
+    "region": "汐斯塔",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "褐短发猫耳戴彩色花环穿粉开衫牛仔短裤的活泼女游客",
+    "keywords": [
+      "女游客",
+      "花环少女",
+      "粉外套女孩",
+      "经纪人",
+      "度假少女"
+    ]
+  },
+  "avg_npc_031": {
+    "region": "叙拉古",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴宽檐黑礼帽遮眼穿黑西装长风衣持短刀的帮派打手",
+    "keywords": [
+      "黑帮成员",
+      "礼帽黑衣人",
+      "持刀打手",
+      "家族打手",
+      "西装匪徒"
+    ]
+  },
+  "avg_npc_032": {
+    "region": "通用",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕长发猫耳穿浅蓝牛仔外套叠白卫衣配黑丝的年轻女孩",
+    "keywords": [
+      "女市民",
+      "牛仔外套少女",
+      "菲林女孩",
+      "路人少女",
+      "年轻女性"
+    ]
+  },
+  "avg_npc_033": {
+    "region": "通用",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发猫耳穿卡其连帽卫衣配黑长裤球鞋的年轻男市民",
+    "keywords": [
+      "男市民",
+      "青年路人",
+      "卫衣少年",
+      "面馆老板",
+      "菲林青年"
+    ]
+  },
+  "avg_npc_037": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴白兜帽遮面披红纹残破雪白斗篷的整合运动雪怪战士",
+    "keywords": [
+      "雪怪小队",
+      "整合运动战士",
+      "白斗篷战士",
+      "冰原感染者"
+    ]
+  },
+  "avg_npc_038": {
+    "region": "龙门",
+    "role": "警卫",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴宽檐黑斗笠披破损漆黑长斗篷拄暗剑的神秘炎国影卫",
+    "keywords": [
+      "龙门影卫",
+      "斗笠黑衣人",
+      "魏彦吾亲卫",
+      "暗影密探"
+    ]
+  },
+  "avg_npc_039_1": {
+    "region": "炎国",
+    "role": "贵族官员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "罩赤红金纹宽大兜帽长袍隐蔽面容的炎国监察司神秘官员",
+    "keywords": [
+      "炎国监察司",
+      "红兜帽官员",
+      "金纹长袍",
+      "朝廷密使"
+    ]
+  },
+  "avg_npc_045": {
+    "region": "通用",
+    "role": "感染者",
+    "gender": "female",
+    "ageGroup": "child",
+    "visualBrief": "浅金发猫耳胸挂身份名牌穿白背心裙赤足的瘦弱小女孩",
+    "keywords": [
+      "感染者小女孩",
+      "白裙幼女",
+      "菲林孩童",
+      "赤足女孩"
+    ]
+  },
+  "avg_npc_045_nn_1": {
+    "region": "维多利亚",
+    "role": "感染者",
+    "gender": "female",
+    "ageGroup": "child",
+    "visualBrief": "浅金长发猫耳穿单薄白背心裙赤足体表带黑石斑的小女孩",
+    "keywords": [
+      "感染者小女孩",
+      "白裙女童",
+      "赤足女孩",
+      "菲林幼女"
+    ]
+  },
+  "avg_npc_053": {
+    "region": "卡兹戴尔",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑甲肩铠发光面罩、背扛厚重宽背大刀的萨卡兹佣兵",
+    "keywords": [
+      "萨卡兹佣兵",
+      "萨卡兹战士",
+      "雇佣兵",
+      "重刃战士"
+    ]
+  },
+  "avg_npc_054": {
+    "region": "卡兹戴尔",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴尖角黑铁面罩穿黑绿破旧战衣腰佩短刀的萨卡兹佣兵",
+    "keywords": [
+      "萨卡兹雇佣兵",
+      "铁面罩佣兵",
+      "萨卡兹战士",
+      "荒野佣兵"
+    ]
+  },
+  "avg_npc_057": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "披宽大深褐外套穿黑短裤、神色怯懦的乌萨斯熊耳少女",
+    "keywords": [
+      "乌萨斯感染者",
+      "感染者少女",
+      "熊耳少女",
+      "难民女孩"
+    ]
+  },
+  "avg_npc_058": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴全覆重铁盔穿黑红重装甲背负巨型铁盾的爱国者游击盾卫",
+    "keywords": [
+      "游击队盾卫",
+      "重甲盾卫",
+      "游击队战士",
+      "巨盾感染者"
+    ]
+  },
+  "avg_npc_058_2": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "脱去头盔露沧桑短须兽耳穿黑红重甲背扛巨型铁盾的游击队盾卫",
+    "keywords": [
+      "脱盔盾卫",
+      "爱国者游击队",
+      "重甲巨盾战士",
+      "乌萨斯老兵"
+    ]
+  },
+  "avg_npc_063": {
+    "region": "伊比利亚",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "罩暗绿宽大兜帽长袍面容隐于阴影手握金饰权杖的诡异深海教士",
+    "keywords": [
+      "伊比利亚主教",
+      "深海教士",
+      "暗绿兜帽教徒",
+      "权杖邪教徒"
+    ]
+  },
+  "avg_npc_065": {
+    "region": "莱塔尼亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕长发双弯角披黑短斗篷穿黑百褶短裙长靴的莱塔尼亚少女",
+    "keywords": [
+      "莱塔尼亚女镇民",
+      "双角少女",
+      "黑斗篷女孩",
+      "叛乱镇民"
+    ]
+  },
+  "avg_npc_067": {
+    "region": "莱塔尼亚",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "长鹿角戴报童帽穿轻型护甲手持长刀的莱塔尼亚武装感染者",
+    "keywords": [
+      "武装感染者",
+      "莱塔尼亚感染者",
+      "鹿角持刀战士",
+      "镇民叛军"
+    ]
+  },
+  "avg_npc_068": {
+    "region": "莱塔尼亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "长分叉鹿角穿白衬衫背带短裤配长袜的莱塔尼亚男镇民",
+    "keywords": [
+      "莱塔尼亚镇民",
+      "鹿角男平民",
+      "背带裤工人",
+      "埃拉菲亚男性"
+    ]
+  },
+  "avg_npc_070": {
+    "region": "萨尔贡",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "绘部落纹身赤裸上身手持骨矛的鳄鱼头阿达克利斯战士",
+    "keywords": [
+      "阿达克利斯战士",
+      "鳄鱼族长矛手",
+      "萨尔贡部族",
+      "部落战士"
+    ]
+  },
+  "avg_npc_071": {
+    "region": "萨尔贡",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴蓝红羽冠绘红纹身手持骨质重锤的鳄鱼族部族壮汉",
+    "keywords": [
+      "阿达克利斯战士",
+      "羽冠鳄鱼族",
+      "部族壮汉",
+      "重锤战士"
+    ]
+  },
+  "avg_npc_072": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑长发尖耳拖绿鳄鱼尾穿黑背心牛仔裤的腼腆阿达克利斯女",
+    "keywords": [
+      "阿达克利斯女村民",
+      "鳄尾少女",
+      "萨尔贡村民",
+      "黑背心女孩"
+    ]
+  },
+  "avg_npc_073": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发尖耳面绘红纹穿黑背心牛仔裤拖鳄尾的阿达克利斯女",
+    "keywords": [
+      "阿达克利斯女性",
+      "黑背心女子",
+      "萨尔贡部族",
+      "黑市居民"
+    ]
+  },
+  "avg_npc_080": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴灰白兜帽黑面罩穿厚重冬衣配饰纹下摆的乌萨斯感染者",
+    "keywords": [
+      "乌萨斯感染者",
+      "整合运动战士",
+      "兜帽感染者",
+      "蒙面战士"
+    ]
+  },
+  "avg_npc_081": {
+    "region": "乌萨斯",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴深色棉帽留浓密胡须穿厚马甲棉服的沧桑乌萨斯大叔",
+    "keywords": [
+      "乌萨斯村民",
+      "棉帽大叔",
+      "胡须工人",
+      "北方平民",
+      "老工人"
+    ]
+  },
+  "avg_npc_082": {
+    "region": "乌萨斯",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴毛皮军帽防毒面具穿厚重黑灰大衣的乌萨斯感染者纠察",
+    "keywords": [
+      "感染者纠察队",
+      "防毒面具军官",
+      "乌萨斯纠察",
+      "黑衣军官"
+    ]
+  },
+  "avg_npc_088": {
+    "region": "罗德岛",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴蓝黑贝雷帽高领遮面穿罗德岛外勤夹克的女干员",
+    "keywords": [
+      "罗德岛女干员",
+      "外勤干员",
+      "辅助干员",
+      "贝雷帽干员"
+    ]
+  },
+  "avg_npc_089": {
+    "region": "罗德岛",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "橙色护目镜与呼吸面罩、背箭筒持复合长弓的罗德岛男干员",
+    "keywords": [
+      "罗德岛男干员",
+      "狙击干员",
+      "外勤干员",
+      "弓手干员"
+    ]
+  },
+  "avg_npc_090": {
+    "region": "罗德岛",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴全覆战术头盔护目镜穿蓝黑罗德岛战服背装备箱的干员",
+    "keywords": [
+      "罗德岛男干员",
+      "头盔干员",
+      "工程部干员",
+      "战术干员"
+    ]
+  },
+  "avg_npc_091": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "全身长满漆黑尖锐源石晶刺手持短刀的畸变牧群化萨卡兹战士",
+    "keywords": [
+      "牧群化萨卡兹",
+      "萨卡兹牧群",
+      "恶魔帮成员",
+      "畸变战士"
+    ]
+  },
+  "avg_npc_092": {
+    "region": "乌萨斯",
+    "role": "村长长老",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "蓄花白络腮胡戴毛绒帽穿厚褐棉袄的乌萨斯熊耳老汉",
+    "keywords": [
+      "乌萨斯老人",
+      "白须老汉",
+      "友善村民",
+      "棉袄老人"
+    ]
+  },
+  "avg_npc_093": {
+    "region": "乌萨斯",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "elder",
+    "visualBrief": "包灰头巾披深褐毛毡披肩穿破旧棉裙的乌萨斯熊耳老妇",
+    "keywords": [
+      "乌萨斯老妇人",
+      "头巾老奶奶",
+      "老年平民",
+      "熊耳老妇"
+    ]
+  },
+  "avg_npc_094": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "银白短发熊耳面生源石结晶穿暗灰破旧衣衫的感染者难民",
+    "keywords": [
+      "乌萨斯感染者",
+      "矿石病青年",
+      "破衣难民",
+      "熊耳感染者"
+    ]
+  },
+  "avg_npc_096": {
+    "region": "通用",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴全覆防毒面具穿亮黄条纹黑灰防化战术服手持工兵铲的外勤员",
+    "keywords": [
+      "防化干员",
+      "防毒面具士兵",
+      "持铲外勤员",
+      "黄黑战术服"
+    ]
+  },
+  "avg_npc_1000_1": {
+    "region": "汐斯塔",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发猫耳头架墨镜穿蓝橙条纹衬衫短裤凉鞋的年轻男性",
+    "keywords": [
+      "汐斯塔青年",
+      "花衬衫男生",
+      "热心船夫",
+      "海滨店主"
+    ]
+  },
+  "avg_npc_1001_1": {
+    "region": "汐斯塔",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴白色遮阳空顶帽穿红蓝条纹短T恤运动短裤提水壶的阳光女店主",
+    "keywords": [
+      "乐器店女老板",
+      "餐厅女老板",
+      "运动风女店主",
+      "汐斯塔女性"
+    ]
+  },
+  "avg_npc_1002_1": {
+    "region": "汐斯塔",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "戴蓝鸭舌帽白卷发白胡须穿紫花衬衫手举甜筒的慈祥冷饮店主",
+    "keywords": [
+      "冷饮店主",
+      "紫花衬衫老人",
+      "汐斯塔老店主",
+      "甜筒大爷"
+    ]
+  },
+  "avg_npc_1004_1": {
+    "region": "汐斯塔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身深褐卷毛白嫩小脸顶两只浅色小弯角的乖巧汐斯塔幼绵羊",
+    "keywords": [
+      "褐色小绵羊",
+      "幼年绵羊",
+      "汐斯塔萌兽",
+      "小巧生物"
+    ]
+  },
+  "avg_npc_101": {
+    "region": "卡西米尔",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "戴护目镜露健壮胸膛穿机械臂甲提重锤的乌萨斯白熊工匠",
+    "keywords": [
+      "老工匠",
+      "老骑士",
+      "锻造大师",
+      "白熊铁匠",
+      "机械臂壮汉"
+    ]
+  },
+  "avg_npc_1010_1": {
+    "region": "汐斯塔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身圆润蓬松粉羊毛头顶小白花与迷你彩虹的可爱汐斯塔绵羊",
+    "keywords": [
+      "彩虹绵羊",
+      "粉色绵羊",
+      "快乐的生物",
+      "火山旅梦萌兽"
+    ]
+  },
+  "avg_npc_1013_1": {
+    "region": "汐斯塔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "顶黄安全帽背矿灯与厚书浑身蓬松粉羊毛的奇特汐斯塔绵羊",
+    "keywords": [
+      "矿灯绵羊",
+      "粉色绵羊",
+      "汐斯塔生物",
+      "安全帽绵羊"
+    ]
+  },
+  "avg_npc_1042_1": {
+    "region": "哥伦比亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴灰黑针织帽穿黑连帽夹克深棕长裤的哥伦比亚兽耳男青年",
+    "keywords": [
+      "哥伦比亚青年",
+      "社区居民",
+      "针织帽男生",
+      "黑卫衣市民"
+    ]
+  },
+  "avg_npc_1043_1": {
+    "region": "哥伦比亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "裹暗红头巾穿破旧灰棉袄长裙生细长猫尾的底层女市民",
+    "keywords": [
+      "哥伦比亚平民女",
+      "前女佣",
+      "红头巾女工",
+      "地块居民"
+    ]
+  },
+  "avg_npc_1044_1": {
+    "region": "哥伦比亚",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴黑针织帽黑面巾穿暗绿防风夹克工装裤的街头不良匪徒",
+    "keywords": [
+      "街头混混",
+      "蒙面匪徒",
+      "雪地匪帮",
+      "不良青年"
+    ]
+  },
+  "avg_npc_1045_1": {
+    "region": "哥伦比亚",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑钢棒球帽墨镜穿深蓝战术防弹背心佩手枪的安保佣兵",
+    "keywords": [
+      "黑钢佣兵",
+      "黑钢国际安保",
+      "战术警卫",
+      "墨镜佣兵"
+    ]
+  },
+  "avg_npc_109": {
+    "region": "卡西米尔",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "浅棕短发兽耳披毛领黑风衣挟报纸的卡西米尔企业代表",
+    "keywords": [
+      "企业员工",
+      "商业联合会发言人",
+      "毛领风衣男",
+      "卡西米尔职员"
+    ]
+  },
+  "avg_npc_1125_1": {
+    "region": "莱塔尼亚",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑尖兜帽金符文假面绑红袖章手执细指挥棒的巫王余音秘党",
+    "keywords": [
+      "巫王的余音",
+      "金符文面具",
+      "莱塔尼亚秘党",
+      "红袖章术师"
+    ]
+  },
+  "avg_npc_1129_1": {
+    "region": "莱塔尼亚",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "金短发小角穿白衬衫黑百褶裙披红里黑斗篷抱书的莱塔尼亚女学徒",
+    "keywords": [
+      "莱塔尼亚女学徒",
+      "音乐学院女生",
+      "金发少女",
+      "红黑披风学生"
+    ]
+  },
+  "avg_npc_1130_1": {
+    "region": "莱塔尼亚",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "褐长发双弯角穿白衬衫黑百褶裙披红里黑斗篷的莱塔尼亚女学徒",
+    "keywords": [
+      "莱塔尼亚女学徒",
+      "愤怒学徒",
+      "音乐学院女生",
+      "黑红披风女"
+    ]
+  },
+  "avg_npc_1131_1": {
+    "region": "莱塔尼亚",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "金短发小角穿白衬衫打领带披黑面红里披风的莱塔尼亚学徒",
+    "keywords": [
+      "莱塔尼亚学徒",
+      "音乐学生",
+      "红黑披风少年",
+      "男同学"
+    ]
+  },
+  "avg_npc_1133_1": {
+    "region": "莱塔尼亚",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴普鲁士尖顶盔双角遮眼穿黑军装佩军刀的莱塔尼亚宪兵",
+    "keywords": [
+      "莱塔尼亚宪兵",
+      "尖顶盔军警",
+      "黑军装执勤员",
+      "首都宪兵"
+    ]
+  },
+  "avg_npc_1134_1": {
+    "region": "莱塔尼亚",
+    "role": "警卫",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴普鲁士尖顶盔遮眼穿收腰漆黑短裙军装配长袜的莱塔尼亚女宪兵",
+    "keywords": [
+      "莱塔尼亚女宪兵",
+      "尖顶盔女警",
+      "黑军裙宪兵",
+      "执勤女兵"
+    ]
+  },
+  "avg_npc_1135_1": {
+    "region": "莱塔尼亚",
+    "role": "贵族官员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "生双弯角戴灰面具穿白褶领深黑长兜帽法袍的莱塔尼亚高塔术师",
+    "keywords": [
+      "高塔术师",
+      "女皇术师",
+      "灰面具术师",
+      "莱塔尼亚术师"
+    ]
+  },
+  "avg_npc_1157_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "浅棕短发猫耳穿毛领厚冬装战术军大衣的维多利亚寒区老兵",
+    "keywords": [
+      "老练士兵",
+      "寒区维多利亚兵",
+      "毛领军装男兵",
+      "猫耳老兵"
+    ]
+  },
+  "avg_npc_1158_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "深褐短发猫耳穿厚毛领墨绿寒区军大衣的沉稳维多利亚领队兵",
+    "keywords": [
+      "领头士兵",
+      "寒区维多利亚兵",
+      "毛领大衣士兵",
+      "资深士兵"
+    ]
+  },
+  "avg_npc_1160_1": {
+    "region": "谢拉格",
+    "role": "宗教人员",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "灰白长发浓须挂念珠穿粗褐兜帽长袍持长扫帚的谢拉格修士",
+    "keywords": [
+      "老修士",
+      "蔓珠院修士",
+      "扫地僧侣",
+      "谢拉格教士"
+    ]
+  },
+  "avg_npc_1161_1": {
+    "region": "谢拉格",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "棕短发猫耳穿笔挺灰西装佩袖章手持文件拎公文包的喀兰男员工",
+    "keywords": [
+      "喀兰贸易员工",
+      "男职员",
+      "西装白领",
+      "谢拉格员工"
+    ]
+  },
+  "avg_npc_1162_1": {
+    "region": "谢拉格",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "棕卷发猫耳穿修身黑职业套裙佩袖章手拿记事本的喀兰女员工",
+    "keywords": [
+      "喀兰贸易女员工",
+      "职业女白领",
+      "套裙职员",
+      "谢拉格女员工"
+    ]
+  },
+  "avg_npc_1163_1": {
+    "region": "通用",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "满身深棕蓬松长毛背负满载行李货箱低头行进的四足大驮兽",
+    "keywords": [
+      "驮兽",
+      "运输家畜",
+      "长毛驮兽",
+      "商队驮兽"
+    ]
+  },
+  "avg_npc_1185_1": {
+    "region": "雷姆必拓",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "头顶橙白交通锥当安全帽穿红褐背带工装的滑稽矿队工人",
+    "keywords": [
+      "交通锥矿工",
+      "矿队工人",
+      "矿队队长",
+      "红工装矿工"
+    ]
+  },
+  "avg_npc_1186_1": {
+    "region": "卡兹戴尔",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "白短发垂兔耳刘海遮眼穿棕褐工装背心挂工具包的女矿工",
+    "keywords": [
+      "矿区女工人",
+      "女矿工",
+      "卡特斯女工",
+      "工装女性"
+    ]
+  },
+  "avg_npc_1187_1": {
+    "region": "卡兹戴尔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身黑灰厚毛皮背覆浅白硬骨甲敦实矮壮的成年四足沙地兽",
+    "keywords": [
+      "成年沙地兽",
+      "黑毛沙地兽",
+      "骨甲荒野兽",
+      "四足沙地兽"
+    ]
+  },
+  "avg_npc_1188_1": {
+    "region": "雷姆必拓",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身浅褐白毛茸茸圆润身躯眨着黑眼睛的四足可爱小沙地兽",
+    "keywords": [
+      "沙地兽",
+      "小沙地兽",
+      "雷姆必拓萌兽",
+      "四足小兽"
+    ]
+  },
+  "avg_npc_1189_1": {
+    "region": "卡兹戴尔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "体态壮实灰黑短毛背覆白骨宽甲低头嗅探的成群四足沙地兽",
+    "keywords": [
+      "沙地兽群",
+      "灰黑沙地兽",
+      "荒野动物",
+      "骨甲小兽"
+    ]
+  },
+  "avg_npc_1190_1": {
+    "region": "卡兹戴尔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体深灰毛皮背部覆盖浅米色宽厚硬甲的四足成年大沙地兽",
+    "keywords": [
+      "成年沙地兽",
+      "深灰沙地兽",
+      "背甲荒野兽",
+      "大型沙地兽"
+    ]
+  },
+  "avg_npc_1216_1": {
+    "region": "玻利瓦尔",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "生竖长兔耳戴黑墨镜穿墨绿收腰紧身军装的干练联合政府女军官",
+    "keywords": [
+      "联合政府军官",
+      "墨镜女军官",
+      "绿军装女兵",
+      "玻利瓦尔军人"
+    ]
+  },
+  "avg_npc_1242_1": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "蓝白挑染短发挎青菜竹篮穿暗红束腰长布裙的炎国农家少女",
+    "keywords": [
+      "炎国农女",
+      "怀黍离村民",
+      "挎篮少女",
+      "质朴农人"
+    ]
+  },
+  "avg_npc_1243_1": {
+    "region": "炎国",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑发扎髻猫耳穿深黑布衫腰别柴斧肩扛木棍的沉默炎国樵夫",
+    "keywords": [
+      "沉默樵夫",
+      "炎国樵夫",
+      "背斧农夫",
+      "山林木工"
+    ]
+  },
+  "avg_npc_1244_1": {
+    "region": "炎国",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "体态敦实通体白红背负农字黑鞍布的四足炎国农耕大牧兽",
+    "keywords": [
+      "炎国牧兽",
+      "农耕驮兽",
+      "大型家畜",
+      "白色牧兽"
+    ]
+  },
+  "avg_npc_1245_1": {
+    "region": "炎国",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑战术盔穿红白印纹中式工程长袍配工具的大荒城土木天师",
+    "keywords": [
+      "资深土木天师",
+      "炎国天师",
+      "红白袍工程师",
+      "大荒城天师"
+    ]
+  },
+  "avg_npc_1246_1": {
+    "region": "炎国",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴漆黑科技斗笠穿红白短褂背工程器械的年轻大荒城土木天师",
+    "keywords": [
+      "年轻土木天师",
+      "斗笠天师",
+      "炎国工程师",
+      "大荒城天师"
+    ]
+  },
+  "avg_npc_1247_1": {
+    "region": "炎国",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发猫耳穿黑战术背心红布腰挂农具仪器的炎国农业天师学徒",
+    "keywords": [
+      "农业天师学徒",
+      "大荒城天师",
+      "炎国农研员",
+      "猫耳青年"
+    ]
+  },
+  "avg_npc_1249_1": {
+    "region": "炎国",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生小牛角穿白短袖套红褐防水背带工装腰别镰刀的大荒城职农",
+    "keywords": [
+      "炎国职农",
+      "大荒城农夫",
+      "背带裤农人",
+      "丰蹄农夫"
+    ]
+  },
+  "avg_npc_1250_1": {
+    "region": "炎国",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发小弯角穿浅褐短袖农装黑裤手拄长柄耙的大荒城年轻职农",
+    "keywords": [
+      "年轻职农",
+      "大荒城农夫",
+      "持耙农人",
+      "炎国农民"
+    ]
+  },
+  "avg_npc_1253_1": {
+    "region": "拉特兰",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "elder",
+    "visualBrief": "顶光环生光翼白短发戴圆眼镜披紫灰外套拄手杖提包的萨科塔老妇",
+    "keywords": [
+      "铳械维修师",
+      "年长萨科塔女",
+      "眼镜老奶奶",
+      "拉特兰匠人"
+    ]
+  },
+  "avg_npc_1254_1": {
+    "region": "通用",
+    "role": "村长长老",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "白长发白胡须戴贝雷帽穿褐马甲大衣拄木拐杖的慈祥老人",
+    "keywords": [
+      "老年男市民",
+      "拐杖老人",
+      "守院人",
+      "慈祥老者"
+    ]
+  },
+  "avg_npc_1255_1": {
+    "region": "通用",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "elder",
+    "visualBrief": "满头银白卷发披浅棕毛绒披肩穿暗色长裙的慈祥老奶奶",
+    "keywords": [
+      "老年女市民",
+      "慈祥老奶奶",
+      "白发老妇",
+      "店铺老板娘"
+    ]
+  },
+  "avg_npc_1256_1": {
+    "region": "通用",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴小圆礼帽留八字胡穿黑西装打红领带拄手杖的精明菲林商人",
+    "keywords": [
+      "菲林商人",
+      "招标人",
+      "礼帽绅士",
+      "西装商贩"
+    ]
+  },
+  "avg_npc_1257_1": {
+    "region": "维多利亚",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴高礼帽蓄八字胡戴白手套拄手杖穿黑燕尾服的菲林大资本家",
+    "keywords": [
+      "工厂老板",
+      "资本家富商",
+      "事务所所长",
+      "礼帽绅士"
+    ]
+  },
+  "avg_npc_1259_1": {
+    "region": "东国",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴眼镜猫耳穿灰西装打领带夹文件端咖啡杯的冷静男文官",
+    "keywords": [
+      "眼镜文官",
+      "国防部调查员",
+      "企业发言人",
+      "西装职员"
+    ]
+  },
+  "avg_npc_1260_1": {
+    "region": "通用",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑卷发猫耳穿灰西装套裙手拿文件拎棕皮包的精明女行政秘书",
+    "keywords": [
+      "女行政秘书",
+      "职场女性",
+      "西装女助理",
+      "公司新人"
+    ]
+  },
+  "avg_npc_1271_1": {
+    "region": "玻利瓦尔",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴红贝雷帽墨镜穿墨绿军装佩戴胸章的玻利瓦尔带队军官",
+    "keywords": [
+      "玻利瓦尔军官",
+      "红贝雷帽军官",
+      "带队军官",
+      "绿军装士兵"
+    ]
+  },
+  "avg_npc_1272_1": {
+    "region": "玻利瓦尔",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴红贝雷帽黑墨镜穿墨绿制式军装的高傲玻利瓦尔男军人",
+    "keywords": [
+      "玻利瓦尔军人",
+      "红贝雷帽军官",
+      "墨镜军人",
+      "帮派头领"
+    ]
+  },
+  "avg_npc_1273_1": {
+    "region": "玻利瓦尔",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴红贝雷帽黑墨镜金发穿墨绿军装显得懒散的玻利瓦尔男兵",
+    "keywords": [
+      "玻利瓦尔士兵",
+      "偷懒军人",
+      "红贝雷帽男兵",
+      "墨镜士兵"
+    ]
+  },
+  "avg_npc_1274_1": {
+    "region": "哥伦比亚",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑紫挑染短发戴鼻钉穿紫衬衫黑皮马甲握短刃的街头朋克男",
+    "keywords": [
+      "街头朋克",
+      "持刃混混",
+      "紫衫青年",
+      "佣兵打手"
+    ]
+  },
+  "avg_npc_1306_1": {
+    "region": "卡兹戴尔",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "蓄络腮胡尖耳穿漆黑重型战术防弹甲挎短弩的凶悍萨卡兹斥候",
+    "keywords": [
+      "奴隶商人",
+      "雇佣兵斥候",
+      "萨卡兹刺客",
+      "黑甲佣兵"
+    ]
+  },
+  "avg_npc_1307_1": {
+    "region": "卡兹戴尔",
+    "role": "佣兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "黑布缠头蒙面穿红黑流线轻甲反握双短刃的无角萨卡兹刺客",
+    "keywords": [
+      "萨卡兹刺客",
+      "双刃刺客",
+      "蒙面黑甲杀手",
+      "飞空艇幽灵"
+    ]
+  },
+  "avg_npc_1308_1": {
+    "region": "卡兹戴尔",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生双角尖耳戴黑头带蒙面穿硬朗黑皮夹克的巴别塔萨卡兹战士",
+    "keywords": [
+      "巴别塔成员",
+      "萨卡兹战士",
+      "蒙面黑夹克",
+      "巴别塔小队"
+    ]
+  },
+  "avg_npc_132": {
+    "region": "哥伦比亚",
+    "role": "囚犯",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "棕短发穿灰白竖条纹连体囚服拖断铁脚镣的曼斯菲尔德囚犯",
+    "keywords": [
+      "曼斯菲尔德囚犯",
+      "A区囚犯",
+      "灰条纹囚犯",
+      "监狱犯人"
+    ]
+  },
+  "avg_npc_133": {
+    "region": "哥伦比亚",
+    "role": "囚犯",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "穿橙白条纹连体囚服、戴手铐脚镣的粗犷双角男性囚犯",
+    "keywords": [
+      "曼斯菲尔德囚犯",
+      "感染者囚犯",
+      "橙衣囚犯",
+      "犯人"
+    ]
+  },
+  "avg_npc_1336_1": {
+    "region": "卡兹戴尔",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "棕短发尖耳双角戴左臂红带穿漆黑战术轻甲的W小队萨卡兹佣兵",
+    "keywords": [
+      "W小队成员",
+      "萨卡兹雇佣兵",
+      "红臂带佣兵",
+      "黑甲佣兵"
+    ]
+  },
+  "avg_npc_1337_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "斜戴军帽金发遮眼穿黑绿金纹长礼服的冷峻维多利亚高官",
+    "keywords": [
+      "维多利亚高官",
+      "公爵近侍",
+      "黑绿礼服军官",
+      "指挥官"
+    ]
+  },
+  "avg_npc_134": {
+    "region": "哥伦比亚",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴全覆战术盔穿红标监狱警甲左手持大型防暴盾的狱警",
+    "keywords": [
+      "曼斯菲尔德狱警",
+      "防暴狱警",
+      "持盾警卫",
+      "监狱安保"
+    ]
+  },
+  "avg_npc_1341_1": {
+    "region": "卡兹戴尔",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴渗血红缝残破白兜帽穿尖刺银白重甲持厚刀的食腐者战士",
+    "keywords": [
+      "食腐者战士",
+      "萨卡兹王庭军",
+      "红缝兜帽重甲",
+      "持刀重甲兵"
+    ]
+  },
+  "avg_npc_136": {
+    "region": "哥伦比亚",
+    "role": "警卫",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "银长发双角戴大檐警帽穿漆黑战术服佩警棍的瓦伊凡女狱警",
+    "keywords": [
+      "曼斯菲尔德女狱警",
+      "瓦伊凡狱警",
+      "银发警卫",
+      "监狱女警"
+    ]
+  },
+  "avg_npc_1361_1": {
+    "region": "卡兹戴尔",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴鸭舌帽橙护目镜防毒面罩穿青黑战术服的巴别塔外勤男战士",
+    "keywords": [
+      "巴别塔外勤兵",
+      "橙护目镜战士",
+      "战术男干员",
+      "蒙面战士"
+    ]
+  },
+  "avg_npc_1362_1": {
+    "region": "卡兹戴尔",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发猫耳穿青黑短夹克蓝百褶短裙挎药包的巴别塔女医疗成员",
+    "keywords": [
+      "巴别塔医疗员",
+      "巴别塔成员",
+      "猫耳女医护",
+      "青衣少女"
+    ]
+  },
+  "avg_npc_1383_1": {
+    "region": "阿戈尔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体幽蓝发光缠绕银白触带如深海浮游水母的神秘海嗣",
+    "keywords": [
+      "神秘海嗣",
+      "蓝光海嗣",
+      "触须水母怪",
+      "深海异体"
+    ]
+  },
+  "avg_npc_1388_1": {
+    "region": "阿戈尔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体深蓝泛荧光带星点核心伸出细长发光触腕的浮游海嗣",
+    "keywords": [
+      "海嗣",
+      "荧光海嗣",
+      "深海浮游怪",
+      "触须异体"
+    ]
+  },
+  "avg_npc_1389_1": {
+    "region": "阿戈尔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "由幽蓝水晶核心展开晶莹蓝白羽翼般薄膜的轻盈浮游温柔海嗣",
+    "keywords": [
+      "温柔海嗣",
+      "蓝白翼海嗣",
+      "荧光海怪",
+      "浮游海嗣"
+    ]
+  },
+  "avg_npc_1390_1": {
+    "region": "阿戈尔",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "全身包覆黑蓝流线深海生物装甲镶亮金纹饰的威严阿戈尔海巡队长",
+    "keywords": [
+      "海巡队队长",
+      "深海蓝金重甲",
+      "阿戈尔精锐",
+      "海军队长"
+    ]
+  },
+  "avg_npc_1393_1": {
+    "region": "阿戈尔",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "深蓝微卷短发戴细框眼镜尖耳穿白黑修身科研长袍的阿戈尔学者",
+    "keywords": [
+      "阿戈尔男学者",
+      "蓝发眼镜科研",
+      "白袍技术员",
+      "科学家"
+    ]
+  },
+  "avg_npc_1396_1": {
+    "region": "阿戈尔",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "青绿长发蓄络腮胡穿洁白金边科技长袍的儒雅阿戈尔科研男",
+    "keywords": [
+      "阿戈尔科研员",
+      "信标塔技术员",
+      "白袍科学家",
+      "技术院学者"
+    ]
+  },
+  "avg_npc_1397_1": {
+    "region": "阿戈尔",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "青绿短发穿纯白修身科技礼裙外搭黑紧身长袜的高雅阿戈尔女学者",
+    "keywords": [
+      "阿戈尔女研究员",
+      "科学院研究员",
+      "白袍女学者",
+      "科研人员"
+    ]
+  },
+  "avg_npc_1398_1": {
+    "region": "阿戈尔",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "全身包覆紧身漆黑流线潜水装甲戴亮橙面罩的阿戈尔军团士兵",
+    "keywords": [
+      "阿戈尔士兵",
+      "军团士兵",
+      "黑甲驾驶员",
+      "橙面罩战衣"
+    ]
+  },
+  "avg_npc_1399_1": {
+    "region": "阿戈尔",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴尖顶流线黑盔橙目穿全黑紧身深海高科战甲的阿戈尔军官",
+    "keywords": [
+      "阿戈尔军官",
+      "黑甲军官",
+      "军团指挥官",
+      "科技战衣男"
+    ]
+  },
+  "avg_npc_140": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑短发穿素白中式短衫灰马甲绑腿的朴素炎国男村民",
+    "keywords": [
+      "炎国男村民",
+      "客栈掌柜",
+      "布衣平民",
+      "炎国青壮年"
+    ]
+  },
+  "avg_npc_1400_1": {
+    "region": "阿戈尔",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴尖顶流线黑蓝面甲穿镶金边紧身军服佩长剑的阿戈尔军团长官",
+    "keywords": [
+      "阿戈尔长官",
+      "军团长官",
+      "黑蓝甲指挥官",
+      "佩剑军官"
+    ]
+  },
+  "avg_npc_1401_1": {
+    "region": "阿戈尔",
+    "role": "机械无人机",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "蓝白金属流线底座搭载多关节精密机械臂的阿戈尔机械小帮手",
+    "keywords": [
+      "阿戈尔小帮手",
+      "机械臂助手",
+      "自动机器人",
+      "科研机械"
+    ]
+  },
+  "avg_npc_141": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "扎双麻花辫猫耳穿天青斜襟布衫配黑长裙的温婉炎国少女",
+    "keywords": [
+      "炎国女青年",
+      "青衣少女",
+      "菲林女孩",
+      "村姑",
+      "诊所女医生"
+    ]
+  },
+  "avg_npc_142": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "child",
+    "visualBrief": "黑短发猫耳穿青色中式短袖配黑百褶裙的乖巧炎国小女孩",
+    "keywords": [
+      "炎国小女孩",
+      "青衫幼女",
+      "猫耳村童",
+      "小女孩"
+    ]
+  },
+  "avg_npc_1422_1": {
+    "region": "炎国",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "墨黑圆头张大白口流淌黏液周身饰红焰纹的呆萌巨口墨魉阿咬",
+    "keywords": [
+      "阿咬",
+      "巨口墨魉",
+      "水墨小怪",
+      "炎国精怪"
+    ]
+  },
+  "avg_npc_1423_1": {
+    "region": "通用",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "身覆深蓝黑光亮厚重金属甲壳长橙边大钳的多足装甲源石虫",
+    "keywords": [
+      "装甲源石虫",
+      "大型源石虫",
+      "金属甲虫",
+      "多足异虫"
+    ]
+  },
+  "avg_npc_1425_1": {
+    "region": "炎国",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "背负青蓝水墨山石龟甲通体黑白墨色呆萌爬行的悠哉炎国墨魉",
+    "keywords": [
+      "龟形墨魉",
+      "水墨精怪",
+      "悠哉墨魉",
+      "山石灵龟"
+    ]
+  },
+  "avg_npc_1427_1": {
+    "region": "炎国",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "由青蓝与素白水墨笔触勾勒出的修长灵动狐龙形炎国精怪墨魉",
+    "keywords": [
+      "青白墨魉",
+      "水墨灵兽",
+      "炎国精怪",
+      "墨画狐龙"
+    ]
+  },
+  "avg_npc_143": {
+    "region": "炎国",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体黑墨勾红边、张口垂墨汁的圆润古怪炎国水墨小兽",
+    "keywords": [
+      "墨魉",
+      "器伥",
+      "水墨怪物",
+      "画中造物",
+      "非人生物"
+    ]
+  },
+  "avg_npc_1430_1": {
+    "region": "通用",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "暗褐棱角厚甲壳裂隙透出炽热亮橙熔岩光核的高能源石虫",
+    "keywords": [
+      "高能源石虫",
+      "橙核源石虫",
+      "发光源石虫",
+      "爆裂源石虫"
+    ]
+  },
+  "avg_npc_1431_1": {
+    "region": "通用",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "身覆多面棱刺深褐厚甲底部透出炽热橙红熔光的棘刺源石虫",
+    "keywords": [
+      "棘刺源石虫",
+      "尖刺源石虫",
+      "火核源石虫",
+      "危险源石虫"
+    ]
+  },
+  "avg_npc_1432_1": {
+    "region": "通用",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "墨绿软体蜗牛背负耀眼翠绿与鲜红巨型宝石晶簇的奇异源石蜗",
+    "keywords": [
+      "水晶源石虫",
+      "宝石背壳蜗牛",
+      "红绿晶簇虫",
+      "奇异小虫"
+    ]
+  },
+  "avg_npc_1454_1": {
+    "region": "卡兹戴尔",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "白乱发尖角胡茬披破旧灰短斗篷腋夹旧书的沧桑萨卡兹看守人",
+    "keywords": [
+      "节点炉看守人",
+      "萨卡兹老人",
+      "破披风平民",
+      "白发萨卡兹"
+    ]
+  },
+  "avg_npc_1455_1": {
+    "region": "卡兹戴尔",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "elder",
+    "visualBrief": "裹土黄头巾露白发细角穿深灰补丁破长裙的年迈萨卡兹老妇",
+    "keywords": [
+      "萨卡兹老妇人",
+      "独居老人",
+      "土黄头巾奶奶",
+      "年长女性"
+    ]
+  },
+  "avg_npc_1456_1": {
+    "region": "卡兹戴尔",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "灰短发小角戴黄护目镜穿宽大黑外套背行囊的萨卡兹小男孩",
+    "keywords": [
+      "萨卡兹小男孩",
+      "感染者孩童",
+      "护目镜男童",
+      "背包男孩"
+    ]
+  },
+  "avg_npc_1457_1": {
+    "region": "卡兹戴尔",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "child",
+    "visualBrief": "灰双麻花辫生小角穿无袖灰背心阔腿工装裤的机灵萨卡兹女童",
+    "keywords": [
+      "萨卡兹小女孩",
+      "背带裤女童",
+      "机灵女孩",
+      "卡兹戴尔孩童"
+    ]
+  },
+  "avg_npc_1480_1": {
+    "region": "萨尔贡",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "猫耳黑影遮面穿白金蓝飘逸丝绸长袍手拈白花的萨尔贡贵族青年",
+    "keywords": [
+      "萨尔贡贵族青年",
+      "剪影猫耳男",
+      "白金蓝袍青年",
+      "安静青年"
+    ]
+  },
+  "avg_npc_1481_1": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "猫耳黑影遮面披白金轻绸短披肩穿蓝短裤怀捧书卷的萨尔贡少年",
+    "keywords": [
+      "萨尔贡少年",
+      "剪影猫耳男孩",
+      "捧书少年",
+      "安静少年"
+    ]
+  },
+  "avg_npc_1489_1": {
+    "region": "萨尔贡",
+    "role": "机械无人机",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "顶金铜胡狼兽首身缠古旧布条手持长矛的萨尔贡古代机械守卫",
+    "keywords": [
+      "胡狼机械卫兵",
+      "古代构装体",
+      "萨尔贡机兵",
+      "持矛守卫"
+    ]
+  },
+  "avg_npc_1490_1": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "红褐短发猫耳戴金颈饰披白肩巾穿牛仔裤的萨尔贡男侍者",
+    "keywords": [
+      "萨尔贡男仆",
+      "猫耳侍者",
+      "红发青年",
+      "萨尔贡市民"
+    ]
+  },
+  "avg_npc_1491_1": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "红褐短发猫耳穿白金饰边短裙斜挎绿包的明媚萨尔贡女市民",
+    "keywords": [
+      "萨尔贡女市民",
+      "红发猫耳少女",
+      "白裙侍女",
+      "售票员"
+    ]
+  },
+  "avg_npc_1492_1": {
+    "region": "萨尔贡",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "白短发蓄灰须斜披白金饰带穿浅蓝长裤的萨尔贡中年商队头领",
+    "keywords": [
+      "商队头领",
+      "宝石收藏家",
+      "萨尔贡富商",
+      "白发商人"
+    ]
+  },
+  "avg_npc_1494_1": {
+    "region": "萨尔贡",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴白金边头巾穿修身白短西装蓝长裤露长尾的萨尔贡交易所男员工",
+    "keywords": [
+      "交易所男员工",
+      "集会裁判",
+      "白头巾职员",
+      "萨尔贡青年"
+    ]
+  },
+  "avg_npc_1495_1": {
+    "region": "萨尔贡",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴白猫耳头饰穿白青制服短裙轻纱摆的干练萨尔贡交易所女职员",
+    "keywords": [
+      "交易所女员工",
+      "集会裁判",
+      "白青制服女",
+      "萨尔贡职员"
+    ]
+  },
+  "avg_npc_1497_1": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "child",
+    "visualBrief": "棕短发猫耳穿白金绿斜肩连衣短裙配凉鞋的纯真萨尔贡小女孩",
+    "keywords": [
+      "萨尔贡小女孩",
+      "感染者孩童",
+      "白金裙女童",
+      "猫耳幼女"
+    ]
+  },
+  "avg_npc_150": {
+    "region": "通用",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "银白短发竖长兔耳穿蓝绿格纹马甲手捏纸牌棋盘的卡特斯少年",
+    "keywords": [
+      "卡特斯少年",
+      "兔耳男孩",
+      "白发少年",
+      "马甲青年"
+    ]
+  },
+  "avg_npc_1550_1": {
+    "region": "叙拉古",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴蓝棒球帽留短须狼耳穿红蓝短袖工装的粗犷卡车司机",
+    "keywords": [
+      "卡车司机",
+      "叙拉古司机",
+      "码头工人",
+      "鲁珀工人"
+    ]
+  },
+  "avg_npc_1553_1": {
+    "region": "叙拉古",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴墨镜黑狼耳穿藏青警用防弹战术背心配手枪的叙拉古男警察",
+    "keywords": [
+      "叙拉古警察",
+      "鲁珀治安官",
+      "墨镜男警",
+      "战术警员"
+    ]
+  },
+  "avg_npc_1554_1": {
+    "region": "叙拉古",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴棕礼帽生雪白大狼尾穿米白西装提公文包的叙拉古家族干部",
+    "keywords": [
+      "叙拉古家族干部",
+      "白西装黑手党",
+      "家族法务",
+      "白尾鲁珀"
+    ]
+  },
+  "avg_npc_1555_1": {
+    "region": "叙拉古",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑礼帽生雪白大狼尾穿浅灰西装提手提箱的叙拉古家族干部",
+    "keywords": [
+      "叙拉古家族成员",
+      "家族干部",
+      "灰西装黑手党",
+      "白尾鲁珀"
+    ]
+  },
+  "avg_npc_1556_1": {
+    "region": "叙拉古",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴华丽紫金狼首假面穿修身紫红燕尾礼服的叙拉古狂欢节帮众",
+    "keywords": [
+      "狂欢节家族成员",
+      "狼面具黑手党",
+      "紫西装帮众",
+      "假面黑帮"
+    ]
+  },
+  "avg_npc_1557_1": {
+    "region": "叙拉古",
+    "role": "帮派匪徒",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "戴绚丽紫金狼首半面具穿酒红修身燕尾礼服的狂欢节女家族成员",
+    "keywords": [
+      "叙拉古女家族员",
+      "紫狼面具女性",
+      "狂欢节帮众",
+      "酒红礼服女"
+    ]
+  },
+  "avg_npc_1558_1": {
+    "region": "通用",
+    "role": "警卫",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴全黑防弹头盔护目镜穿漆黑重型战术装束背长枪的特警安保兵",
+    "keywords": [
+      "黑衣特警",
+      "全盔持枪警卫",
+      "战术安保",
+      "特警士兵"
+    ]
+  },
+  "avg_npc_1559_1": {
+    "region": "罗德岛",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "银白短发猫耳穿青黑罗德岛外勤夹克佩直刀的预备近卫干员",
+    "keywords": [
+      "罗德岛预备干员",
+      "救援队队长",
+      "白发猫耳干员",
+      "近卫干员"
+    ]
+  },
+  "avg_npc_1560_1": {
+    "region": "罗德岛",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "银灰短发羽耳遮眼穿深蓝罗德岛外勤夹克热裤长靴的女干员",
+    "keywords": [
+      "罗德岛女干员",
+      "外勤干员",
+      "灰发羽耳干员",
+      "热裤女干员"
+    ]
+  },
+  "avg_npc_1561_1": {
+    "region": "叙拉古",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "灰发狼耳戴棒球帽穿褐皮夹克牛仔裤的干练叙拉古卡车司机",
+    "keywords": [
+      "叙拉古司机",
+      "卡车司机",
+      "皮夹克工人",
+      "运输工人"
+    ]
+  },
+  "avg_npc_1562_1": {
+    "region": "叙拉古",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅褐发狼耳穿白衬衫黑马甲系沾红渍白围裙的恐慌叙拉古女文员",
+    "keywords": [
+      "恐慌女文员",
+      "叙拉古女职员",
+      "围裙鲁珀女",
+      "餐厅服务员"
+    ]
+  },
+  "avg_npc_1563_1": {
+    "region": "叙拉古",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴鸭舌帽狼耳穿白衬衫系深绿长围裙的勤恳叙拉古男工匠",
+    "keywords": [
+      "叙拉古围裙男工",
+      "泥瓦匠",
+      "护理师",
+      "鲁珀工匠"
+    ]
+  },
+  "avg_npc_1578_1": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身盘绕冰蓝发光龙蛇触躯背负剑影的骇人高阶执剑海嗣",
+    "keywords": [
+      "执剑的海嗣",
+      "龙蛇海嗣",
+      "深海巨怪",
+      "发光海嗣"
+    ]
+  },
+  "avg_npc_1584_1": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "乳白棘刺身躯眨大黄眼背伴迷你黑小鱼游动的温和海生小兽",
+    "keywords": [
+      "海生小兽",
+      "黄眼白海兽",
+      "出苍白海宠物",
+      "可爱小怪"
+    ]
+  },
+  "avg_npc_1585_1": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身乳白棘刺背鳍眨着水汪汪蓝大眼的奇特两栖小生物盐鳞",
+    "keywords": [
+      "盐鳞",
+      "白色棘刺鱼兽",
+      "可爱海兽",
+      "出苍白海宠物"
+    ]
+  },
+  "avg_npc_1587_1": {
+    "region": "伊比利亚",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴尖兜帽黑面罩穿紫纹黑长袍持细剑大盾的审判庭习武教士",
+    "keywords": [
+      "习武教士",
+      "审判庭教士",
+      "黑袍剑盾手",
+      "伊比利亚教士"
+    ]
+  },
+  "avg_npc_1588_1": {
+    "region": "伊比利亚",
+    "role": "帮派匪徒",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅绿短发戴兽骨头巾穿白衫皮带装提带齿短弯刀的女海盗船员",
+    "keywords": [
+      "伊比利亚女船员",
+      "绿发女海盗",
+      "持弯刀水手",
+      "海盗船员"
+    ]
+  },
+  "avg_npc_1589_1": {
+    "region": "伊比利亚",
+    "role": "帮派匪徒",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "银灰短发系红兽骨头巾穿白衬衫黑裤提锯齿弯刀的伊比利亚女海盗",
+    "keywords": [
+      "银发女海盗",
+      "伊比利亚船员",
+      "持刀女水手",
+      "船队守卫"
+    ]
+  },
+  "avg_npc_1591_1": {
+    "region": "伊比利亚",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴骨饰头巾留胡须穿敞怀皮马甲佩短弯刀的粗豪伊比利亚船员",
+    "keywords": [
+      "伊比利亚船员",
+      "骨饰海盗",
+      "胡须水手",
+      "佩刀水手"
+    ]
+  },
+  "avg_npc_1592_1": {
+    "region": "伊比利亚",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "裹红布兽骨头巾棕发蓄须穿敞领旧衫腰佩短刀的伊比利亚水手",
+    "keywords": [
+      "伊比利亚船员",
+      "棕发海盗",
+      "佩刀水手",
+      "船队守卫"
+    ]
+  },
+  "avg_npc_1623_1": {
+    "region": "炎国",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发小鹿角穿素白青边修身中式长袍气质清雅的炎国年轻文生",
+    "keywords": [
+      "炎国男青年",
+      "鹿角文生",
+      "白青长衫学生",
+      "书生青年"
+    ]
+  },
+  "avg_npc_1624_1": {
+    "region": "炎国",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发小鹿角穿素白青边中式短裙套装手提棕皮书包的炎国女生",
+    "keywords": [
+      "炎国女学生",
+      "鹿角女生",
+      "白衫青裙少女",
+      "书包学生"
+    ]
+  },
+  "avg_npc_1625_1": {
+    "region": "炎国",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑长发猫耳穿素白青边修身长裙手提棕皮书包的温雅炎国女学生",
+    "keywords": [
+      "炎国女学生",
+      "温雅女子",
+      "拎包女生",
+      "知性猫耳女"
+    ]
+  },
+  "avg_npc_1626_1": {
+    "region": "炎国",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发猫耳穿印纹蓝黑运动夹克白T恤棕长裤的炎国天师学徒",
+    "keywords": [
+      "天师学徒",
+      "炎国学生",
+      "猫耳男生",
+      "夹克少年"
+    ]
+  },
+  "avg_npc_1628_1": {
+    "region": "炎国",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "灰褐短发兽耳穿白底青纹短褂绿长裙拎皮书包的谨慎炎国女学生",
+    "keywords": [
+      "炎国女学生",
+      "谨慎学生",
+      "青裙女生",
+      "拎书包少女"
+    ]
+  },
+  "avg_npc_1629_1": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发小鹿角穿素白中式短衫青绿长裙手提棕皮包的炎国女游客",
+    "keywords": [
+      "炎国女游客",
+      "鹿角少女",
+      "青裙女学生",
+      "背包游客"
+    ]
+  },
+  "avg_npc_163": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "披灰绿轻纱头巾穿米白短裙长尾优雅的萨尔贡年轻女性",
+    "keywords": [
+      "萨尔贡女性",
+      "灰绿头纱女性",
+      "巡回医生",
+      "沙漠女子"
+    ]
+  },
+  "avg_npc_1630_1": {
+    "region": "炎国",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "褐发猫耳穿深青绣纹中式长袍束腰佩带的炎国大理寺文官",
+    "keywords": [
+      "大理寺官员",
+      "锦袍文官",
+      "炎国官吏",
+      "蓝袍官员"
+    ]
+  },
+  "avg_npc_1631_1": {
+    "region": "炎国",
+    "role": "贵族官员",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "黑长发盘髻猫耳穿深青绣纹中式长袍的文雅炎国天镜阁女馆员",
+    "keywords": [
+      "天镜阁研究馆员",
+      "炎国女官吏",
+      "蓝袍女文官",
+      "大理寺女官"
+    ]
+  },
+  "avg_npc_1632_1": {
+    "region": "炎国",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑发猫耳穿绯红长官袍披暗黑长披风挂珠串的炎国高级御史",
+    "keywords": [
+      "炎国高级官员",
+      "监军御史",
+      "红袍官员",
+      "司岁台访客"
+    ]
+  },
+  "avg_npc_1633_1": {
+    "region": "炎国",
+    "role": "贵族官员",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "黑长发猫耳穿绯红金纹官袍披黑长披风挂珠串的炎国女大理寺官",
+    "keywords": [
+      "炎国女官员",
+      "红袍女御史",
+      "工部女官",
+      "大理寺官员"
+    ]
+  },
+  "avg_npc_1634_1": {
+    "region": "炎国",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴凶煞尖角黑铁盔穿玄黑重甲手持重刃巨盾的威严炎国禁军",
+    "keywords": [
+      "炎国禁军",
+      "黑甲巨盾禁军",
+      "皇城精锐",
+      "重甲禁卫"
+    ]
+  },
+  "avg_npc_1635_1": {
+    "region": "炎国",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑短发穿挺括纯白双排扣中式厨师服系围裙手握长汤勺的男厨师",
+    "keywords": [
+      "炎国男厨师",
+      "厨艺考官",
+      "白厨师服男子",
+      "大厨"
+    ]
+  },
+  "avg_npc_1636_1": {
+    "region": "炎国",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "扎黑高马尾穿挺括纯白双排扣中式厨师服手握汤勺的炎国女大厨",
+    "keywords": [
+      "炎国女厨师",
+      "资深女厨",
+      "白厨师服女性",
+      "持勺厨娘"
+    ]
+  },
+  "avg_npc_1637_1": {
+    "region": "炎国",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴尖顶兽盔挂百灶铭牌穿全黑重甲持重盾的炎国巡防营卫兵",
+    "keywords": [
+      "百灶巡防营",
+      "炎国卫兵",
+      "黑甲盾兵",
+      "巡逻守军"
+    ]
+  },
+  "avg_npc_1638_1": {
+    "region": "炎国",
+    "role": "村长长老",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "白发丸子头蓄飘逸白须穿棕中式长衫拄木拐杖的慈祥炎国老爷爷",
+    "keywords": [
+      "炎国长须老者",
+      "拄杖老大爷",
+      "慈祥老人",
+      "礼貌先生"
+    ]
+  },
+  "avg_npc_1639_1": {
+    "region": "炎国",
+    "role": "村长长老",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "白短发猫耳留小胡子穿素白中式对襟唐装黑裤的炎国老汉",
+    "keywords": [
+      "炎国老人",
+      "唐装老汉",
+      "老管家",
+      "白发老者"
+    ]
+  },
+  "avg_npc_164": {
+    "region": "萨尔贡",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "裹白头巾留胡须穿灰绿披肩短裤的萨尔贡沙漠行商",
+    "keywords": [
+      "萨尔贡商人",
+      "白头巾行商",
+      "沙漠商贩",
+      "萨尔贡平民"
+    ]
+  },
+  "avg_npc_1641_1": {
+    "region": "炎国",
+    "role": "村长长老",
+    "gender": "female",
+    "ageGroup": "elder",
+    "visualBrief": "银白短发猫耳穿白衬衫深棕毛绒马甲黑长裤的和蔼炎国老妇",
+    "keywords": [
+      "炎国老妇",
+      "老镇长",
+      "白发老奶奶",
+      "猫耳长者"
+    ]
+  },
+  "avg_npc_1642_1": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "黑短发兽耳穿白底红袖运动外套黑短裤白袜的顽皮炎国男童",
+    "keywords": [
+      "炎国男童",
+      "顽皮小孩",
+      "运动服男孩",
+      "兽耳顽童"
+    ]
+  },
+  "avg_npc_165": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "裹白头巾穿暗绿披肩白长衫绑腿的萨尔贡沙漠男平民",
+    "keywords": [
+      "萨尔贡男村民",
+      "白头巾平民",
+      "沙漠镇民",
+      "沙漠商贩"
+    ]
+  },
+  "avg_npc_1686_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "浅褐短发猫耳穿白衫军绿长外套周身腾起紫焰的阴沉塔拉青年",
+    "keywords": [
+      "塔拉居民",
+      "阴沉居民",
+      "紫焰男青年",
+      "猫耳居民"
+    ]
+  },
+  "avg_npc_1687_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发遮眼猫耳穿军绿长外套周身涌现紫焰的塔拉青年男居民",
+    "keywords": [
+      "塔拉男居民",
+      "军绿外套青年",
+      "紫焰市民",
+      "遮眼猫耳男"
+    ]
+  },
+  "avg_npc_1688_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅棕长发猫耳穿白衫深绿围裙裙摆燃起诡异紫焰的塔拉女子",
+    "keywords": [
+      "塔拉居民",
+      "紫焰女村民",
+      "友善居民",
+      "围裙猫耳女"
+    ]
+  },
+  "avg_npc_1689_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅褐短发猫耳穿白衫墨绿围裙裙前燃起紫焰的愤怒塔拉女居民",
+    "keywords": [
+      "塔拉女居民",
+      "愤怒居民",
+      "墨绿围裙女",
+      "紫焰猫耳女"
+    ]
+  },
+  "avg_npc_1695_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "灰白长发猫耳穿浅米长风衣胸前跃动诡异紫焰的狂热塔拉男居民",
+    "keywords": [
+      "狂热居民",
+      "塔拉男居民",
+      "白发紫焰男",
+      "浅风衣猫耳男"
+    ]
+  },
+  "avg_npc_1696_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "灰短发猫耳穿白衬衫深棕围裙周身浮动紫焰的焦虑塔拉女居民",
+    "keywords": [
+      "塔拉女居民",
+      "紫焰女市民",
+      "棕围裙猫耳女",
+      "焦虑居民"
+    ]
+  },
+  "avg_npc_1721_1": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "额面爆发发光菱形源石结晶赤裸上身批破布的重症急性感染青年",
+    "keywords": [
+      "急性感染青年",
+      "面部结晶患者",
+      "赤膊感染者",
+      "重症矿石病"
+    ]
+  },
+  "avg_npc_1722_1": {
+    "region": "拉特兰",
+    "role": "感染者",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴残缺兽首面具披染金破白麻布拖异变发光长尾的神秘感染者",
+    "keywords": [
+      "拉特兰感染者",
+      "面具感染者",
+      "破布异形",
+      "神秘感染者"
+    ]
+  },
+  "avg_npc_1727_1": {
+    "region": "罗德岛",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "形似模糊人形却不断崩解出灰黑噪点与金色晶片的源石结晶体",
+    "keywords": [
+      "源石结晶体",
+      "崩解残影",
+      "拟人异常体",
+      "晶化幻影"
+    ]
+  },
+  "avg_npc_1728_1": {
+    "region": "罗德岛",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "呈萨卡兹重甲武士轮廓却全身撕裂像素崩解金碎片的源石结晶体",
+    "keywords": [
+      "重甲结晶体",
+      "源石结晶体",
+      "崩解残影",
+      "畸变幻影"
+    ]
+  },
+  "avg_npc_1729_1": {
+    "region": "罗德岛",
+    "role": "感染者",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅褐短发披蓝白残破兜帽短披肩穿破旧裙装的倔强年轻女感染者",
+    "keywords": [
+      "坚强感染者",
+      "兜帽女感染者",
+      "破衣少女",
+      "难民少女"
+    ]
+  },
+  "avg_npc_1731_1": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "垂白兔耳额面与双臂爆发发光菱形源石晶的红工装急性感染矿工",
+    "keywords": [
+      "急性感染矿工",
+      "发光结晶工人",
+      "兔耳感染者",
+      "矿区病人"
+    ]
+  },
+  "avg_npc_1748_1": {
+    "region": "维多利亚",
+    "role": "佣兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑金尖刺假面披暗绿金纹长斗篷的深池隐秘谍报特务",
+    "keywords": [
+      "深池谍报员",
+      "黑金假面特务",
+      "暗绿披风密探",
+      "神秘暗探"
+    ]
+  },
+  "avg_npc_175": {
+    "region": "维多利亚",
+    "role": "贵族官员",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "戴羽毛宽檐礼帽遮眼穿米金色拖地长礼服的优雅女贵族",
+    "keywords": [
+      "维多利亚女贵族",
+      "礼帽贵妇",
+      "女演员",
+      "名媛贵族"
+    ]
+  },
+  "avg_npc_1752_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "浅褐短发猫耳穿军绿开衫长外套周身燃起紫焰的焦急塔拉青年",
+    "keywords": [
+      "塔拉男居民",
+      "焦急居民",
+      "紫焰青年",
+      "猫耳青年"
+    ]
+  },
+  "avg_npc_1753_1": {
+    "region": "维多利亚",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "浅褐短发猫耳穿白衬衫深绿长外套周身涌现紫焰的塔拉酒馆老板",
+    "keywords": [
+      "酒馆老板",
+      "塔拉店主",
+      "紫焰男老板",
+      "猫耳青年"
+    ]
+  },
+  "avg_npc_1756_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅褐短发猫耳穿白衬衫墨绿围裙周身燃起诡异紫焰的塔拉女居民",
+    "keywords": [
+      "塔拉女居民",
+      "墨绿围裙女",
+      "紫焰猫耳女",
+      "维多利亚市民"
+    ]
+  },
+  "avg_npc_1757_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅褐长发猫耳穿白衬衫系墨绿围裙裙摆腾紫焰的忧愁塔拉女子",
+    "keywords": [
+      "塔拉女平民",
+      "紫焰围裙女子",
+      "忧愁猫耳女",
+      "塔拉居民"
+    ]
+  },
+  "avg_npc_176": {
+    "region": "通用",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑礼帽八字胡、穿白马甲黑礼服手举红酒杯的富态贵族",
+    "keywords": [
+      "富商",
+      "贵族",
+      "议员",
+      "伯爵",
+      "肥胖权贵"
+    ]
+  },
+  "avg_npc_177": {
+    "region": "通用",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "蓄八字胡穿燕尾马甲披浅褐长风衣的中老年绅士管家",
+    "keywords": [
+      "管家",
+      "老法官",
+      "中年绅士",
+      "市民",
+      "职员"
+    ]
+  },
+  "avg_npc_178": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴旧软帽披深褐破旧长披肩面容憔悴的伊比利亚男镇民",
+    "keywords": [
+      "伊比利亚镇民",
+      "渔村居民",
+      "憔悴男子",
+      "披风平民"
+    ]
+  },
+  "avg_npc_1787_1": {
+    "region": "拉特兰",
+    "role": "机械无人机",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "顶金光环罩双尖白头纱穿黑金纹长袍的机械构装体拉特兰保育员",
+    "keywords": [
+      "拉特兰保育员",
+      "圣堂构装体",
+      "双尖白纱机甲",
+      "自动机械"
+    ]
+  },
+  "avg_npc_1788_1": {
+    "region": "拉特兰",
+    "role": "机械无人机",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "顶金刺光环披素白长纱露黑金机械关节持长枪的圣堂自动巡卫",
+    "keywords": [
+      "拉特兰圣堂巡卫",
+      "白纱机甲卫",
+      "圣堂守卫",
+      "自动机械卫兵"
+    ]
+  },
+  "avg_npc_1789_1": {
+    "region": "拉特兰",
+    "role": "机械无人机",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "顶光环罩双尖白头纱穿黑金浮雕机械铠甲持长枪的拉特兰圣堂巡卫",
+    "keywords": [
+      "圣堂巡卫",
+      "尖纱机甲卫",
+      "拉特兰机械卫",
+      "自动守卫"
+    ]
+  },
+  "avg_npc_179": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "elder",
+    "visualBrief": "灰白长发神情阴郁穿破旧深黑宽袍系布带的伊比利亚老妇",
+    "keywords": [
+      "伊比利亚老妇",
+      "老年居民",
+      "黑袍妇人",
+      "渔村老人"
+    ]
+  },
+  "avg_npc_1790_1": {
+    "region": "拉特兰",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "头顶纤细圣光环生翠绿羽冠与白羽卷尾的呆萌拉特兰木攀兽",
+    "keywords": [
+      "木攀兽",
+      "光环绿鸟",
+      "拉特兰小兽",
+      "羽兽宠物"
+    ]
+  },
+  "avg_npc_1792_1": {
+    "region": "拉特兰",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "头顶圣环背生数道光翼口吐金红圣焰的四足瘦削蒙恩异兽",
+    "keywords": [
+      "蒙恩的生物",
+      "光环燃焰兽",
+      "圣翼异兽",
+      "拉特兰异兽"
+    ]
+  },
+  "avg_npc_1795_1": {
+    "region": "拉特兰",
+    "role": "演艺文媒",
+    "gender": "unknown",
+    "ageGroup": "youth",
+    "visualBrief": "顶黯淡灰光环残翼戴圆框眼镜穿卡其长风衣格纹裙的离群萨科塔",
+    "keywords": [
+      "离群萨科塔",
+      "眼镜摄影师",
+      "风衣萨科塔",
+      "拉特兰旅人"
+    ]
+  },
+  "avg_npc_1801_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "罩素白金绳兜帽长斗篷穿白布裤眼神无辜的幼小拉特兰小男孩",
+    "keywords": [
+      "白袍男童",
+      "拉特兰小孩",
+      "兜帽幼童",
+      "倔强小孩"
+    ]
+  },
+  "avg_npc_1802_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "顶小光环生嫩翼浅金卷发穿亮黄针织毛衣短裤的乖巧萨科塔男童",
+    "keywords": [
+      "萨科塔小男孩",
+      "黄毛衣男童",
+      "光环孩童",
+      "拉特兰儿童"
+    ]
+  },
+  "avg_npc_1806_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "短灰发头生小黑角穿破旧灰布外套长裙神情落寞的堕天使女性",
+    "keywords": [
+      "堕天使女性",
+      "黑角灰裙女",
+      "堕落萨科塔",
+      "流浪女性"
+    ]
+  },
+  "avg_npc_1808_1": {
+    "region": "拉特兰",
+    "role": "宗教人员",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "顶黯淡灰环银白短发遮眼穿黑白宽长修女袍的离群萨科塔修女",
+    "keywords": [
+      "离群萨科塔",
+      "灰环修女",
+      "黑袍萨科塔",
+      "流浪修士"
+    ]
+  },
+  "avg_npc_184": {
+    "region": "伊比利亚",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "兜帽暗绿金纹长袍、面容隐于阴影手握权杖的诡异主教",
+    "keywords": [
+      "深海主教",
+      "盐风主教",
+      "深海教会",
+      "邪教主教"
+    ]
+  },
+  "avg_npc_1842_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "浅紫银微长发尖耳拖细长黑尾穿白衬衫黑西裤的忧郁清瘦少年",
+    "keywords": [
+      "紫银发少年",
+      "萨卡兹少年",
+      "白衬衫青年",
+      "忧郁男孩"
+    ]
+  },
+  "avg_npc_1844_1": {
+    "region": "维多利亚",
+    "role": "演艺文媒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生双牛角挂工作牌扛收音麦与反光板的丰蹄剧组摄影助理",
+    "keywords": [
+      "摄影助理",
+      "剧组人员",
+      "摄影师",
+      "丰蹄工作人员"
+    ]
+  },
+  "avg_npc_1845_1": {
+    "region": "维多利亚",
+    "role": "演艺文媒",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "褐短发熊耳戴耳麦穿灰短袖挂工牌手拿黑白场记板的男剧组场工",
+    "keywords": [
+      "剧组场工",
+      "场记员",
+      "熊耳工作人员",
+      "片场男职员"
+    ]
+  },
+  "avg_npc_1846_1": {
+    "region": "维多利亚",
+    "role": "演艺文媒",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "褐高马尾戴耳麦遮眼穿灰衬衫黑长裤挂工作牌的剧组女场记",
+    "keywords": [
+      "剧组场记",
+      "女场工",
+      "耳麦工作人员",
+      "片场助理"
+    ]
+  },
+  "avg_npc_1847_1": {
+    "region": "维多利亚",
+    "role": "演艺文媒",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发遮眼猫耳戴耳麦穿浅灰衬衫挂工作牌的剧组男场工",
+    "keywords": [
+      "剧组工作人员",
+      "猫耳场工",
+      "片场男助理",
+      "红丝绒职员"
+    ]
+  },
+  "avg_npc_185": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "纯白肉瓣紧裹幽紫发光核心下垂数条深蓝触手的花形海嗣怪物",
+    "keywords": [
+      "海嗣花怪",
+      "触手怪物",
+      "白瓣海嗣",
+      "深海怪物"
+    ]
+  },
+  "avg_npc_186": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "生尖刺冠顶伸展暗青膜翼周身缠黑丝的阴森人形化深海海嗣",
+    "keywords": [
+      "海嗣",
+      "人形海嗣",
+      "暗黑海怪",
+      "深海异形"
+    ]
+  },
+  "avg_npc_187": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴破帽遮眼蓄胡须披红褐破烂旧斗篷的沧桑伊比利亚渔民",
+    "keywords": [
+      "伊比利亚居民",
+      "破旧披风渔民",
+      "沧桑镇民",
+      "沿海居民"
+    ]
+  },
+  "avg_npc_1875_1": {
+    "region": "炎国",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "漆黑圆头张口流涎周身勾勒赤红祥云纹的呆萌炎国水墨小精怪",
+    "keywords": [
+      "黑红墨魉",
+      "炎国小精怪",
+      "流涎水墨兽",
+      "祥云小怪"
+    ]
+  },
+  "avg_npc_188": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑长乱发穿暗灰厚夹克斜挎破旧皮包的阴郁伊比利亚男居民",
+    "keywords": [
+      "伊比利亚镇民",
+      "长发平民",
+      "挎包渔民",
+      "憔悴男子"
+    ]
+  },
+  "avg_npc_189": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴蓝灰毛线头巾蓄胡茬披破烂深褐斗篷的沧桑伊比利亚渔民",
+    "keywords": [
+      "伊比利亚渔民",
+      "蓝头巾镇民",
+      "破披风平民",
+      "沿海男子"
+    ]
+  },
+  "avg_npc_1906_1": {
+    "region": "东国",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黄墨镜叼香烟、披紫黑长外套内搭豹纹衫的东国黑道老大",
+    "keywords": [
+      "东国黑道",
+      "黑道老大",
+      "极道成员",
+      "帮派分子"
+    ]
+  },
+  "avg_npc_1907_1": {
+    "region": "东国",
+    "role": "帮派匪徒",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "紫黑挑染短发戴细框眼镜穿暗紫花纹西装持短棍的东国女黑道",
+    "keywords": [
+      "东国女黑道",
+      "紫西装极道",
+      "眼镜黑道女",
+      "帮派打手"
+    ]
+  },
+  "avg_npc_1908_1": {
+    "region": "东国",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑短发猫耳穿宽松深灰蓝西装手提公文包的普通东国男上班族",
+    "keywords": [
+      "东国男职员",
+      "上班族",
+      "拉客店员",
+      "公文包男性"
+    ]
+  },
+  "avg_npc_1909_1": {
+    "region": "东国",
+    "role": "演艺文媒",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发猫耳穿素白T恤深蓝格纹长裤背双肩包的东国青年记者",
+    "keywords": [
+      "东国男路人",
+      "油滑记者",
+      "白T恤青年",
+      "背包男生"
+    ]
+  },
+  "avg_npc_1910_1": {
+    "region": "东国",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑发猫耳戴眼镜应援发带穿应援T恤手拎满袋周边的狂热男粉丝",
+    "keywords": [
+      "偶像男粉丝",
+      "应援青年",
+      "东国宅男",
+      "提周边袋男生"
+    ]
+  },
+  "avg_npc_1911_1": {
+    "region": "东国",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发发间别小白花穿素白短袖浅蓝百褶短裙的清秀东国女市民",
+    "keywords": [
+      "东国女市民",
+      "白衫蓝裙少妇",
+      "年轻母亲",
+      "偶像粉丝"
+    ]
+  },
+  "avg_npc_1913_1": {
+    "region": "东国",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑长发竖兔耳戴红爱心墨镜穿粉短和服挥舞荧光棒的偶像女粉丝",
+    "keywords": [
+      "偶像女粉丝",
+      "爱心墨镜少女",
+      "粉和服兔耳女",
+      "东国粉丝"
+    ]
+  },
+  "avg_npc_1914_1": {
+    "region": "东国",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴蓝色警帽猫耳穿浅蓝短袖警服藏青长裤佩警具的东国男巡警",
+    "keywords": [
+      "东国男警察",
+      "值班巡警",
+      "蓝警服猫耳男",
+      "治安警察"
+    ]
+  },
+  "avg_npc_1915_1": {
+    "region": "东国",
+    "role": "警卫",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "褐短发狐耳戴蓝警帽穿浅蓝短袖藏青警服佩对讲机的东国女巡警",
+    "keywords": [
+      "东国女警察",
+      "值班女警",
+      "狐耳女巡警",
+      "蓝制服女警"
+    ]
+  },
+  "avg_npc_1916_1": {
+    "region": "东国",
+    "role": "佣兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴漆黑双孔硬质面罩穿深蓝紧身忍装护甲的东国蒙面忍者",
+    "keywords": [
+      "东国忍者",
+      "蓝夜行衣刺客",
+      "蒙面忍者",
+      "隐秘暗杀者"
+    ]
+  },
+  "avg_npc_193": {
+    "region": "玻利瓦尔",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴红贝雷帽黑墨镜穿墨绿制式军服配皮带枪套的玻利瓦尔兵",
+    "keywords": [
+      "玻利瓦尔士兵",
+      "红贝雷帽士兵",
+      "墨镜男兵",
+      "巡逻军人"
+    ]
+  },
+  "avg_npc_194": {
+    "region": "玻利瓦尔",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑鸭舌帽遮眼穿青白条纹马甲提铁撬棍的多索雷斯打手",
+    "keywords": [
+      "多索雷斯打手",
+      "帮派清道夫",
+      "条纹马甲混混",
+      "持棍匪徒"
+    ]
+  },
+  "avg_npc_195": {
+    "region": "玻利瓦尔",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴白鸭舌帽遮眼穿黄白条纹马甲提铁撬棍的多索雷斯打手",
+    "keywords": [
+      "多索雷斯打手",
+      "沸区打手",
+      "黄条纹帮派",
+      "持棍混混"
+    ]
+  },
+  "avg_npc_1964_1": {
+    "region": "乌萨斯",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "elder",
+    "visualBrief": "裹黑头巾披红绣边灰破长袍脊背佝偻面容苍老的乌萨斯老妇人",
+    "keywords": [
+      "黑纱老妇",
+      "佝偻老奶奶",
+      "年迈妇人",
+      "乌萨斯老人"
+    ]
+  },
+  "avg_npc_1969_1": {
+    "region": "乌萨斯",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴矿灯头盔挂防毒面具穿深绿工装提气罐矿镐的乌萨斯矿工",
+    "keywords": [
+      "乌萨斯男矿工",
+      "矿灯矿工",
+      "防毒面具工人",
+      "掘进工人"
+    ]
+  },
+  "avg_npc_1970_1": {
+    "region": "乌萨斯",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "戴矿灯安全帽熊耳穿厚深色防寒工装拎矿灯铁镐的女矿工",
+    "keywords": [
+      "乌萨斯女矿工",
+      "矿灯女工",
+      "熊耳矿工",
+      "地下工人"
+    ]
+  },
+  "avg_npc_1972_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑毛皮帽全覆防毒呼吸面具穿青肩章黑厚大衣的乌萨斯远北卫兵",
+    "keywords": [
+      "远北卫兵",
+      "防毒面具士兵",
+      "乌萨斯边防兵",
+      "厚大衣警卫"
+    ]
+  },
+  "avg_npc_1973_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴灰毛皮棉帽全覆防毒面具穿厚重黑长军大衣的乌萨斯防毒卫兵",
+    "keywords": [
+      "乌萨斯防毒卫兵",
+      "灰毛帽信使",
+      "防毒面具士兵",
+      "集团军卫兵"
+    ]
+  },
+  "avg_npc_1974_1": {
+    "region": "乌萨斯",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑短发戴方框眼镜穿白蓝极地厚实验服挂呼吸器的乌萨斯男研究员",
+    "keywords": [
+      "乌萨斯男研究员",
+      "极地学者",
+      "白大褂科学家",
+      "眼镜科研员"
+    ]
+  },
+  "avg_npc_1975_1": {
+    "region": "乌萨斯",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕发双丸子头熊耳穿白蓝厚极地科研大衣抱资料夹的女研究员",
+    "keywords": [
+      "乌萨斯女研究员",
+      "极地女学者",
+      "白大褂女科研",
+      "熊耳研究员"
+    ]
+  },
+  "avg_npc_1976_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑毛皮军帽穿红领章双排扣长军大衣的严肃乌萨斯军人",
+    "keywords": [
+      "乌萨斯军官",
+      "毛皮帽军人",
+      "乌萨斯士兵",
+      "监听员"
+    ]
+  },
+  "avg_npc_1977_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴双头鹰毛皮军帽披白面红里长披风佩军刀的乌萨斯高官",
+    "keywords": [
+      "乌萨斯高级军官",
+      "白红披风军官",
+      "帝国军官",
+      "毛皮帽长官"
+    ]
+  },
+  "avg_npc_1978_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴红目全覆铁盔披猩红长披风穿漆黑重板甲的乌萨斯集团卫兵",
+    "keywords": [
+      "乌萨斯集团军",
+      "红披风重甲兵",
+      "铁盔卫兵",
+      "帝国精锐"
+    ]
+  },
+  "avg_npc_1979_1": {
+    "region": "乌萨斯",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "深褐短发遮眼熊耳蓄胡茬穿深蓝连体工装的乌萨斯男工人",
+    "keywords": [
+      "乌萨斯工人",
+      "蓝工装工人",
+      "邮递员",
+      "被捕工人"
+    ]
+  },
+  "avg_npc_1981_1": {
+    "region": "乌萨斯",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "梳大背头熊耳穿红领带黑西装披棕毛大衣举酒杯的乌萨斯贵族",
+    "keywords": [
+      "乌萨斯大贵族",
+      "刻薄贵族",
+      "红酒绅士",
+      "帝国权贵"
+    ]
+  },
+  "avg_npc_1982_1": {
+    "region": "乌萨斯",
+    "role": "贵族官员",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "灰盘发狼耳穿黑红金纹双排扣修身宫廷礼服的干练乌萨斯女官",
+    "keywords": [
+      "乌萨斯女近侍",
+      "宫廷侍从",
+      "黑红礼服女官",
+      "帝国官员"
+    ]
+  },
+  "avg_npc_200": {
+    "region": "玻利瓦尔",
+    "role": "演艺文媒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴白鸭舌帽墨镜穿灰条纹衫亮黄短裤手举红白喇叭的活动主持",
+    "keywords": [
+      "海选主持人",
+      "活动主持",
+      "花店店主",
+      "持喇叭工作人员"
+    ]
+  },
+  "avg_npc_2000_1": {
+    "region": "谢拉格",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑发猫耳穿厚重米白长实验大衣挂工牌戴念珠的谢拉格本地研究员",
+    "keywords": [
+      "谢拉格研究员",
+      "本地学者",
+      "白大衣研究员",
+      "雪山科研男"
+    ]
+  },
+  "avg_npc_2001_1": {
+    "region": "谢拉格",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "黑长发猫耳穿毛领灰白长科研大衣挂工牌抱文件夹的谢拉格女研究员",
+    "keywords": [
+      "谢拉格女研究员",
+      "毛领大衣学者",
+      "猫耳科研员",
+      "雪山职员"
+    ]
+  },
+  "avg_npc_2002_1": {
+    "region": "谢拉格",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "棕短发大狼耳蓬松尾巴穿深褐厚毛领皮袄毛靴的谢拉格小男孩",
+    "keywords": [
+      "谢拉格男童",
+      "狼耳男孩",
+      "毛领夹克孩童",
+      "雪山小孩"
+    ]
+  },
+  "avg_npc_2003_1": {
+    "region": "谢拉格",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "棕短发小弯角刘海遮眼穿深蓝厚防寒夹克毛边短靴的谢拉格男童",
+    "keywords": [
+      "谢拉格男童",
+      "双角小男孩",
+      "深蓝夹克孩童",
+      "雪山小孩"
+    ]
+  },
+  "avg_npc_2007_1": {
+    "region": "哥伦比亚",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴橙反光雪镜围厚毛围巾穿雪白极地防寒实验大衣的莱茵研究员",
+    "keywords": [
+      "莱茵极地研究员",
+      "能量科研究员",
+      "雪镜学者",
+      "白大衣科研男"
+    ]
+  },
+  "avg_npc_2008_1": {
+    "region": "哥伦比亚",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "棕长发戴橙反光雪镜围黑厚围巾穿白实验大衣提仪器的女研究员",
+    "keywords": [
+      "莱茵女研究员",
+      "极地女学者",
+      "橙雪镜科研女",
+      "提箱科学家"
+    ]
+  },
+  "avg_npc_201": {
+    "region": "玻利瓦尔",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴白礼帽遮眼穿青蓝印花短袖白短裤的健壮多索雷斯游客",
+    "keywords": [
+      "多索雷斯游客",
+      "花衬衫壮汉",
+      "度假市民",
+      "男游客"
+    ]
+  },
+  "avg_npc_2013_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "银白长发猫耳披墨绿金边贵族斗篷穿黑银战靴的开斯特亲卫队长",
+    "keywords": [
+      "开斯特亲卫队长",
+      "白发女军官",
+      "绿披风女队长",
+      "维多利亚精锐"
+    ]
+  },
+  "avg_npc_2014_1": {
+    "region": "谢拉格",
+    "role": "宗教人员",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "罩缝补粗褐宽兜帽长袍遮眼胸挂念珠的虔诚谢拉格年轻修士",
+    "keywords": [
+      "谢拉格年轻修士",
+      "蔓珠院修士",
+      "褐袍教士",
+      "雪山修士"
+    ]
+  },
+  "avg_npc_202": {
+    "region": "玻利瓦尔",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴宽檐白遮阳帽遮眼穿青绿热带碎花露肩短裙的年轻女游客",
+    "keywords": [
+      "多索雷斯女游客",
+      "碎花裙女孩",
+      "海滨服务生",
+      "度假女子"
+    ]
+  },
+  "avg_npc_204": {
+    "region": "玻利瓦尔",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴白空顶帽墨镜梳脏辫穿红黑运动背心短裤举哑铃的健壮选手",
+    "keywords": [
+      "多索雷斯选手",
+      "红背心壮汉",
+      "运动男游客",
+      "海滨客人"
+    ]
+  },
+  "avg_npc_2044_1": {
+    "region": "哥伦比亚",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "狼耳戴全黑科幻VR视觉头显穿黑蓝短披风制服的梅兰德体验员",
+    "keywords": [
+      "梅兰德体验员",
+      "VR头显特工",
+      "测试员",
+      "科研体验员"
+    ]
+  },
+  "avg_npc_2046_1": {
+    "region": "哥伦比亚",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴棕礼帽遮眼穿褐长风衣红马甲手持报纸黑伞的梅兰德特工",
+    "keywords": [
+      "梅兰德特工",
+      "情报人员",
+      "风衣侦探",
+      "协会成员"
+    ]
+  },
+  "avg_npc_2047_1": {
+    "region": "哥伦比亚",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴棕猎鹿帽遮眼穿酒红厚长风衣手夹报纸的沉稳梅兰德资深特工",
+    "keywords": [
+      "梅兰德资深特工",
+      "酒红风衣侦探",
+      "情报特工",
+      "猎鹿帽男"
+    ]
+  },
+  "avg_npc_205": {
+    "region": "玻利瓦尔",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴空顶帽绿墨镜穿黑色无袖运动背心短裤的健美参赛选手",
+    "keywords": [
+      "参赛选手",
+      "多索雷斯选手",
+      "运动青年",
+      "度假游客"
+    ]
+  },
+  "avg_npc_2051_1": {
+    "region": "哥伦比亚",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "扎棕高马尾挂工牌穿明黄衬衫深棕长裤怀抱文件的莱茵资深女研究员",
+    "keywords": [
+      "莱茵研究员",
+      "资深女学者",
+      "黄衫科研员",
+      "马尾研究员"
+    ]
+  },
+  "avg_npc_207": {
+    "region": "玻利瓦尔",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴白大檐帽墨镜穿全套洁白警服配腰包的强悍多索雷斯警察",
+    "keywords": [
+      "多索雷斯警察",
+      "市长保镖",
+      "白制服安保",
+      "港口警卫"
+    ]
+  },
+  "avg_npc_2072_1": {
+    "region": "米诺斯",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "紫卷发小牛角戴橄榄枝桂冠穿白短袖背腰包手捧饮品的米诺斯少女",
+    "keywords": [
+      "米诺斯少女",
+      "紫发牛角女孩",
+      "桂冠少女",
+      "米诺斯村民"
+    ]
+  },
+  "avg_npc_2073_1": {
+    "region": "米诺斯",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "粉短发小角戴护具穿灰紫轻便机械辅助服手持工具的米诺斯少女",
+    "keywords": [
+      "米诺斯村民",
+      "粉发少女",
+      "紫蓝工装女",
+      "青年技工"
+    ]
+  },
+  "avg_npc_2074_1": {
+    "region": "米诺斯",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "金短发鹿角戴橄榄枝桂冠穿嫩绿长围裙持铁钳的米诺斯小工匠",
+    "keywords": [
+      "米诺斯工匠",
+      "旅店老板",
+      "鹿角绿围裙男",
+      "青年技工"
+    ]
+  },
+  "avg_npc_2081_1": {
+    "region": "米诺斯",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生粗短牛角蓄络腮胡斜披深蓝古典麻布袍手持短刃的米诺斯男",
+    "keywords": [
+      "米诺斯男村民",
+      "米诺斯游击员",
+      "牛角壮汉",
+      "蓝袍平民"
+    ]
+  },
+  "avg_npc_2082_1": {
+    "region": "米诺斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴紫黄羽饰铁盔穿繁复灰紫机械胸甲的阿加门轻装士兵",
+    "keywords": [
+      "阿加门士兵",
+      "紫羽盔士兵",
+      "米诺斯兵",
+      "装甲卫兵"
+    ]
+  },
+  "avg_npc_2086_1": {
+    "region": "米诺斯",
+    "role": "商贩工人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴黄绿羽饰面甲穿黄黑繁复防护皮围裙腰佩工具的米诺斯果农代表",
+    "keywords": [
+      "果农代表",
+      "工匠代表",
+      "米诺斯行会代表",
+      "羽盔工匠"
+    ]
+  },
+  "avg_npc_2087_1": {
+    "region": "米诺斯",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生弯牛角蓄须穿单肩白麻袍系黑皮围裙拄大铁锤的健硕米诺斯铁匠",
+    "keywords": [
+      "工匠代表",
+      "米诺斯铁匠",
+      "牛角壮汉",
+      "持锤工匠"
+    ]
+  },
+  "avg_npc_2089_1": {
+    "region": "米诺斯",
+    "role": "警卫",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴全覆蓝黑面罩盔露尖长耳穿卡其防弹战术背心配械的米诺斯狱警",
+    "keywords": [
+      "米诺斯狱警",
+      "战术防暴警卫",
+      "长耳狱警",
+      "监狱守卫"
+    ]
+  },
+  "avg_npc_2090_1": {
+    "region": "米诺斯",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体浅灰厚皮吻部生尖角憨厚健壮的四足米诺斯无鞍大驮兽",
+    "keywords": [
+      "米诺斯驮兽",
+      "灰色驮兽",
+      "犀角家畜",
+      "大型驮兽"
+    ]
+  },
+  "avg_npc_2103_1": {
+    "region": "东国",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "扎发髻戴头带穿紫褐忍装披毛皮拎铁锤的矮壮貉面武者",
+    "keywords": [
+      "斑弥罗",
+      "东国武者",
+      "紫衣忍装",
+      "兽人武士"
+    ]
+  },
+  "avg_npc_2104_1": {
+    "region": "东国",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "背负嶙峋紫蓝发光水晶岩壳中心闪耀耀眼蓝核的巨型熔火蜗异兽",
+    "keywords": [
+      "熔火蜗",
+      "结晶蜗牛",
+      "紫晶异兽",
+      "发光大蜗牛"
+    ]
+  },
+  "avg_npc_2105_1": {
+    "region": "东国",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体黑毛升腾幽蓝黑雾独眼绽放冰蓝妖光的狰狞东国幽影妖狼",
+    "keywords": [
+      "幽影狼兽",
+      "蓝眼妖狼",
+      "黑雾妖兽",
+      "东国异兽"
+    ]
+  },
+  "avg_npc_2106_1": {
+    "region": "东国",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴深草编笠罩头露兽耳穿紫衣兽皮甲背箭囊持弓的东国武士长",
+    "keywords": [
+      "东国武士队长",
+      "编笠弓手",
+      "紫甲武士",
+      "领头武士"
+    ]
+  },
+  "avg_npc_2107_1": {
+    "region": "东国",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴草编兜罩露兽耳披兽皮紫肩甲背箭壶的壮实东国随从武士",
+    "keywords": [
+      "东国随从武士",
+      "草笠毛皮武士",
+      "背箭武士",
+      "山林武士"
+    ]
+  },
+  "avg_npc_2110_1": {
+    "region": "东国",
+    "role": "骑士武人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴深黑编笠露长尖耳穿紫色和风长袍佩武士刀的神秘东国侍卫",
+    "keywords": [
+      "东国紫衣武士",
+      "编笠侍卫",
+      "佩刀武士",
+      "紫袍刀客"
+    ]
+  },
+  "avg_npc_2111_1": {
+    "region": "东国",
+    "role": "骑士武人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "头顶深灰布袋面罩穿紫金纹和风武士袍肩扛狼牙铁棒的东国武士",
+    "keywords": [
+      "东国武士",
+      "狼牙棒武士",
+      "紫袍蒙面武者",
+      "怪异武士"
+    ]
+  },
+  "avg_npc_2112_1": {
+    "region": "东国",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "身覆黑褐锯齿重甲中心绽放幽蓝独眼光的狰狞六足东国甲虫野兽",
+    "keywords": [
+      "黑甲多足异兽",
+      "蓝眼甲虫怪",
+      "东国野兽",
+      "六足怪物"
+    ]
+  },
+  "avg_npc_2133_1": {
+    "region": "炎国",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴玄铁兽面盔穿厚重全黑金属鳞甲手执长戟的炎国精锐步兵",
+    "keywords": [
+      "炎国黑甲士兵",
+      "全甲长戟兵",
+      "精锐步兵",
+      "辞岁行守军"
+    ]
+  },
+  "avg_npc_2134_1": {
+    "region": "炎国",
+    "role": "警卫",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴宽檐玄铁斗笠黑面罩披黑面红里长斗篷抱双刀的司岁台秉烛人",
+    "keywords": [
+      "覆面秉烛人",
+      "司岁台护卫",
+      "红黑披风刀客",
+      "斗笠卫士"
+    ]
+  },
+  "avg_npc_2135_1": {
+    "region": "炎国",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "周身缠绕黑雾泛诡异幽绿光穿玄黑重甲持长戟的炎国禁军战士",
+    "keywords": [
+      "炎国黑甲禁军",
+      "幽影禁军",
+      "黑雾持戟兵",
+      "禁军教头"
+    ]
+  },
+  "avg_npc_2136_1": {
+    "region": "炎国",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴玄铁兽面重盔穿全黑鳞甲持雕纹重盾的严阵炎国边疆守军",
+    "keywords": [
+      "炎国边疆守军",
+      "黑甲盾兵",
+      "炎国重甲兵",
+      "巡逻守军"
+    ]
+  },
+  "avg_npc_216": {
+    "region": "卡西米尔",
+    "role": "佣兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴全覆战术面罩披黑长斗篷背箭囊持重弩的无胄盟杀手",
+    "keywords": [
+      "无胄盟成员",
+      "卡西米尔杀手",
+      "黑披风弩手",
+      "暗杀者"
+    ]
+  },
+  "avg_npc_2166_1": {
+    "region": "乌萨斯",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴毛帽熊耳穿厚毛领棕夹克单手拎沉重棒球棍的乌萨斯暴徒",
+    "keywords": [
+      "乌萨斯暴徒",
+      "持球棒打手",
+      "十六勇士暴徒",
+      "街头恶徒"
+    ]
+  },
+  "avg_npc_2167_1": {
+    "region": "乌萨斯",
+    "role": "帮派匪徒",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕卷发熊耳穿蓝白短夹克热裤过膝长靴肩扛铁棒的女暴徒",
+    "keywords": [
+      "乌萨斯女暴徒",
+      "十六勇士暴徒",
+      "持棒女打手",
+      "热裤女匪"
+    ]
+  },
+  "avg_npc_2169_1": {
+    "region": "乌萨斯",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑短发熊耳戴小帽穿毛领黑红镶边礼服大衣的乌萨斯贵族近侍",
+    "keywords": [
+      "乌萨斯近侍",
+      "年轻议员",
+      "贵族官僚",
+      "黑红大衣男"
+    ]
+  },
+  "avg_npc_217": {
+    "region": "卡西米尔",
+    "role": "骑士武人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴银铁全盔穿白色纹章罩袍与厚重板甲的卡西米尔巡逻骑士",
+    "keywords": [
+      "卡西米尔骑士",
+      "巡逻骑士",
+      "白袍重甲骑士",
+      "竞技骑士"
+    ]
+  },
+  "avg_npc_2170_1": {
+    "region": "乌萨斯",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴熊耳钢盔防毒护镜穿厚蓝大衣持防暴盾警棍的乌萨斯警察",
+    "keywords": [
+      "乌萨斯警察",
+      "防暴警察",
+      "持盾警员",
+      "治安警察"
+    ]
+  },
+  "avg_npc_2171_1": {
+    "region": "乌萨斯",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "戴白色皮毛高帽蓄胡须穿银饰白礼服披棕毛大氅的乌萨斯公爵",
+    "keywords": [
+      "乌萨斯贵族",
+      "毛皮高帽公爵",
+      "仲裁委员会",
+      "帝国权贵"
+    ]
+  },
+  "avg_npc_2172_1": {
+    "region": "乌萨斯",
+    "role": "贵族官员",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "戴华贵俄式白珠高冠熊耳披红白银边厚毛皮大氅的乌萨斯贵妇人",
+    "keywords": [
+      "乌萨斯女贵族",
+      "白冠贵妇",
+      "毛皮礼服夫人",
+      "帝国贵族"
+    ]
+  },
+  "avg_npc_2174_1": {
+    "region": "乌萨斯",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "灰棕络腮胡熊耳穿厚毛领黑大衣手持绒帽的中年乌萨斯男市民",
+    "keywords": [
+      "乌萨斯中年市民",
+      "络腮胡大叔",
+      "黑大衣熊耳男",
+      "城中居民"
+    ]
+  },
+  "avg_npc_2175_1": {
+    "region": "乌萨斯",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "棕盘发熊耳围暗红长围巾穿修身黑长呢大衣的端庄乌萨斯女市民",
+    "keywords": [
+      "乌萨斯女市民",
+      "红围巾女性",
+      "女议员",
+      "黑大衣熊耳女"
+    ]
+  },
+  "avg_npc_2176_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴小白圆帽熊耳穿纯白礼服西装披毛领大衣的乌萨斯贵族生",
+    "keywords": [
+      "乌萨斯贵族学生",
+      "白礼服少年",
+      "熊耳男学生",
+      "青年贵族"
+    ]
+  },
+  "avg_npc_2177_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴小军帽熊耳穿红边深灰制服披黑大衣的乌萨斯军校少年",
+    "keywords": [
+      "乌萨斯军校生",
+      "近卫军学生",
+      "熊耳少年",
+      "红边制服学生"
+    ]
+  },
+  "avg_npc_2178_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴细框眼镜熊耳穿笔挺黑西装打蓝领带的文雅乌萨斯男学生",
+    "keywords": [
+      "乌萨斯学生",
+      "眼镜熊耳生",
+      "黑西装男学生",
+      "蓝领带学生"
+    ]
+  },
+  "avg_npc_2179_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发熊耳穿黑西装系青绿领带腋下夹书本的乌萨斯研讨会男生",
+    "keywords": [
+      "乌萨斯男学生",
+      "研讨会成员",
+      "绿领带学生",
+      "熊耳青年"
+    ]
+  },
+  "avg_npc_2180_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发熊耳戴小白圆帽系红结穿纯白毛领连衣裙的乌萨斯女学生",
+    "keywords": [
+      "乌萨斯女学生",
+      "白裙女学生",
+      "贵族学校女生",
+      "熊耳少女"
+    ]
+  },
+  "avg_npc_2181_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕长发熊耳戴小军帽系红领结穿灰黑红边军校制服的乌萨斯女生",
+    "keywords": [
+      "乌萨斯军校女生",
+      "红领结女学生",
+      "熊耳校服少女",
+      "军校学生"
+    ]
+  },
+  "avg_npc_2182_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴圆框眼镜梳双辫熊耳系蓝领结穿黑白围裙校服的乌萨斯女生",
+    "keywords": [
+      "乌萨斯女学生",
+      "围裙校服女生",
+      "眼镜熊耳少女",
+      "中学女生"
+    ]
+  },
+  "avg_npc_2186_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发熊耳穿黑西装系翠绿领带神情紧张拘谨的乌萨斯矮个男生",
+    "keywords": [
+      "紧张男学生",
+      "熊耳男学生",
+      "绿领带学生",
+      "乌萨斯学生"
+    ]
+  },
+  "avg_npc_2187_1": {
+    "region": "乌萨斯",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "褐短发熊耳刘海遮眼穿黑西装打鲜绿领带抱书的乌萨斯男学生",
+    "keywords": [
+      "乌萨斯男学生",
+      "研讨会成员",
+      "绿领带学生",
+      "贵族学生"
+    ]
+  },
+  "avg_npc_219": {
+    "region": "卡西米尔",
+    "role": "骑士武人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴红羽全覆银盔穿红白十字纹章厚重板甲的卡西米尔竞技骑士",
+    "keywords": [
+      "卡西米尔骑士",
+      "红白重甲骑士",
+      "竞技骑士",
+      "剃刀骑士"
+    ]
+  },
+  "avg_npc_220": {
+    "region": "卡西米尔",
+    "role": "骑士武人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴银灰铁盔穿染泥残破白罩袍与旧板甲的卡西米尔感染骑士",
+    "keywords": [
+      "感染者骑士",
+      "红松骑士团",
+      "破甲骑士",
+      "卡西米尔骑士"
+    ]
+  },
+  "avg_npc_221": {
+    "region": "卡西米尔",
+    "role": "骑士武人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴羽饰全覆银盔穿破旧白布罩袍重甲的卡西米尔感染骑士",
+    "keywords": [
+      "感染者骑士",
+      "白羽盔骑士",
+      "重甲骑士",
+      "卡西米尔骑士"
+    ]
+  },
+  "avg_npc_222": {
+    "region": "通用",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "棕发兽耳穿深灰西装打蓝领带、手提公文包的商务职员",
+    "keywords": [
+      "企业代表",
+      "商务男性",
+      "公司职员",
+      "白领",
+      "代表"
+    ]
+  },
+  "avg_npc_2223_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑毛皮棉帽全覆防毒面具穿厚重黑红边大衣的乌萨斯警卫士兵",
+    "keywords": [
+      "防毒面具卫兵",
+      "乌萨斯警卫",
+      "毛皮帽士兵",
+      "集团军卫兵"
+    ]
+  },
+  "avg_npc_2226_1": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "半张脸裹满沾血白绷带穿破烂染污青灰衣衫的虚弱重伤感染者",
+    "keywords": [
+      "重伤绷带病人",
+      "感染者伤患",
+      "虚弱居民",
+      "破衣伤员"
+    ]
+  },
+  "avg_npc_2227_1": {
+    "region": "乌萨斯",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴灰鸭舌帽颈搭白毛巾穿浅蓝背心露健硕臂肌的乌萨斯男工人",
+    "keywords": [
+      "乌萨斯工人",
+      "肌肉男工",
+      "蓝背心壮汉",
+      "工区居民"
+    ]
+  },
+  "avg_npc_2228_1": {
+    "region": "乌萨斯",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "包头巾熊耳穿浅蓝工装背心黑工装裤露健壮臂膀的乌萨斯女工",
+    "keywords": [
+      "乌萨斯女工人",
+      "健壮女工",
+      "蓝背心女工",
+      "工区母亲"
+    ]
+  },
+  "avg_npc_223": {
+    "region": "通用",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴眼镜穿黑西装打领带怀抱蓝文件夹提公文包的男职员",
+    "keywords": [
+      "企业员工",
+      "眼镜白领",
+      "公司职员",
+      "菲林职员",
+      "商务男"
+    ]
+  },
+  "avg_npc_2232_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴双头鹰毛皮军帽梳棕麻花辫穿双排扣黑军大衣的乌萨斯女兵",
+    "keywords": [
+      "乌萨斯女兵",
+      "毛皮帽女军人",
+      "年轻卫兵",
+      "帝国女士兵"
+    ]
+  },
+  "avg_npc_2233_1": {
+    "region": "乌萨斯",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "戴厚毛皮雷锋帽围围巾穿深蓝厚棉大衣背书包的乖巧乌萨斯男童",
+    "keywords": [
+      "乌萨斯男孩",
+      "雷锋帽男童",
+      "蓝棉袄孩童",
+      "北方小孩"
+    ]
+  },
+  "avg_npc_2237_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴漆黑红目魔盔披猩红残破菱形斗篷持暗黑长剑的乌萨斯战争术师",
+    "keywords": [
+      "战争术师",
+      "红黑斗篷术师",
+      "持剑魔甲兵",
+      "帝国术师"
+    ]
+  },
+  "avg_npc_2238_1": {
+    "region": "乌萨斯",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体晶莹荧光青绿背生金属烟囱状结构的古怪四足乌萨斯异兽",
+    "keywords": [
+      "青绿发光异兽",
+      "奇怪的生物",
+      "烟囱异兽",
+      "荧光怪物"
+    ]
+  },
+  "avg_npc_2239_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴高白毛皮帽披白披肩穿酒红金饰军大衣佩长刀的乌萨斯年轻兵",
+    "keywords": [
+      "乌萨斯士兵",
+      "红军装年轻兵",
+      "白毛帽士兵",
+      "集团军战士"
+    ]
+  },
+  "avg_npc_2240_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生鹿角戴高白毛皮帽披白披肩穿酒红军服佩军刀的沉稳乌萨斯兵",
+    "keywords": [
+      "沉稳乌萨斯兵",
+      "鹿角军官",
+      "酒红军装士兵",
+      "帝国卫兵"
+    ]
+  },
+  "avg_npc_2245_1": {
+    "region": "乌萨斯",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "裹松散雪白残破头纱披肩露褐短发垂耳的楚楚可怜卡特斯少女",
+    "keywords": [
+      "白纱卡特斯少女",
+      "兔耳少女",
+      "破白衣女孩",
+      "柔弱少女"
+    ]
+  },
+  "avg_npc_2257_1": {
+    "region": "乌萨斯",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "纯白飘逸长发顶冰晶白鹿角身着透明白纱轻飘的虚幻神秘精灵",
+    "keywords": [
+      "白鹿角精灵",
+      "雪白纱裙幻影",
+      "冰晶灵体",
+      "神秘虚影"
+    ]
+  },
+  "avg_npc_2258_1": {
+    "region": "乌萨斯",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "上半身漆黑剪影下半身青黑羽双爪站立的丰腴母鸡造型禽鸟",
+    "keywords": [
+      "黑影禽鸟",
+      "母鸡家禽",
+      "聒噪鸟类",
+      "农场禽鸟"
+    ]
+  },
+  "avg_npc_2259_1": {
+    "region": "乌萨斯",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕发遮眼兽耳颈部泛亮橙源石结晶穿破旧灰外套的乌萨斯男流民",
+    "keywords": [
+      "感染者流民",
+      "颈部结晶青年",
+      "灰衣难民",
+      "乌萨斯流民"
+    ]
+  },
+  "avg_npc_2260_1": {
+    "region": "乌萨斯",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发穿破旧青黄拼接夹克白内衫佩简易刀具的友善乌萨斯流民",
+    "keywords": [
+      "乌萨斯青年流民",
+      "友善流民",
+      "破衣青年",
+      "青黄夹克男"
+    ]
+  },
+  "avg_npc_2272_1": {
+    "region": "阿戈尔",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "蓝灰短发尖耳穿蓝白潜水服左手提潜盔右手持铁棍的男岛民",
+    "keywords": [
+      "阿戈尔男岛民",
+      "潜水服男子",
+      "持棍潜水员",
+      "海岛工人"
+    ]
+  },
+  "avg_npc_2273_1": {
+    "region": "阿戈尔",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "褐短发尖耳穿蓝白深潜服手提金属潜水圆盔的阿戈尔女潜水员",
+    "keywords": [
+      "女潜水员",
+      "阿戈尔岛民",
+      "潜水服渔民",
+      "海岛工人"
+    ]
+  },
+  "avg_npc_2274_1": {
+    "region": "伊比利亚",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴白宽檐防水雨帽披米白雨披戴黄手套挎包的伊比利亚老船工",
+    "keywords": [
+      "伊比利亚船工",
+      "制帆匠",
+      "沿海小贩",
+      "白雨披渔夫"
+    ]
+  },
+  "avg_npc_2275_1": {
+    "region": "伊比利亚",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "红褐短发戴宽檐蓝布帽穿灰围裙手提铁扳手的洒脱伊比利亚女船工",
+    "keywords": [
+      "伊比利亚女船工",
+      "守塔人",
+      "持扳手女工",
+      "蓝帽船员"
+    ]
+  },
+  "avg_npc_2276_1": {
+    "region": "伊比利亚",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴宽檐羽饰铁盔穿暗紫黑雕花重甲手持长戟的伊比利亚惩戒军",
+    "keywords": [
+      "伊比利亚惩戒军",
+      "惩戒军新兵",
+      "紫黑甲戟兵",
+      "审判庭士兵"
+    ]
+  },
+  "avg_npc_2277_1": {
+    "region": "伊比利亚",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴紫羽宽檐盔披灰白长披风穿紫黑重甲持长戟的惩戒军老兵",
+    "keywords": [
+      "惩戒军士官",
+      "惩戒军老兵",
+      "披风戟兵",
+      "审判庭精锐"
+    ]
+  },
+  "avg_npc_2278_1": {
+    "region": "伊比利亚",
+    "role": "商贩工人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "套厚重复古黄铜网格大头盔与潜水重服手提油灯的旧式潜水员",
+    "keywords": [
+      "旧式潜水员",
+      "黄铜头盔潜水",
+      "提灯潜水员",
+      "深海作业员"
+    ]
+  },
+  "avg_npc_232": {
+    "region": "维多利亚",
+    "role": "感染者",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅棕长发双角胸口冒橙红炽焰拖燃火龙尾的重症感染者少女",
+    "keywords": [
+      "重症感染者",
+      "燃火龙尾少女",
+      "德拉克感染者",
+      "矿石病少女"
+    ]
+  },
+  "avg_npc_2322_1": {
+    "region": "玻利瓦尔",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发戴军绿帽穿迷彩战术背心长裤的英气玻利瓦尔女游击兵",
+    "keywords": [
+      "玻利瓦尔女兵",
+      "游击队女战士",
+      "迷彩马甲中尉",
+      "女性士兵"
+    ]
+  },
+  "avg_npc_2323_1": {
+    "region": "玻利瓦尔",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑短发颊带刀疤穿军绿敞领长袖配子弹带的玻利瓦尔游击兵",
+    "keywords": [
+      "玻利瓦尔游击队",
+      "疤面男兵",
+      "军绿衬衫士兵",
+      "焦躁士兵"
+    ]
+  },
+  "avg_npc_2324_1": {
+    "region": "玻利瓦尔",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "棕短发狐耳卷袖红衬衫穿灰背带裤双手拄铁锹的玻利瓦尔农工",
+    "keywords": [
+      "种植园工人",
+      "玻利瓦尔农工",
+      "持铁锹工人",
+      "红衬衫男工"
+    ]
+  },
+  "avg_npc_2325_1": {
+    "region": "玻利瓦尔",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "棕短发狐尾穿红短外套白背带工装裤手拄铁锹的朴实农妇病人",
+    "keywords": [
+      "玻利瓦尔农妇",
+      "持锹女工",
+      "表情平淡病人",
+      "种植园女工"
+    ]
+  },
+  "avg_npc_2326_1": {
+    "region": "玻利瓦尔",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "戴战术护目镜穿军用背心背负通讯天线的威猛棕黑军用猎犬",
+    "keywords": [
+      "军用战术猎犬",
+      "护目镜军犬",
+      "天线工作犬",
+      "战犬"
+    ]
+  },
+  "avg_npc_234": {
+    "region": "维多利亚",
+    "role": "佣兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑金尖饰假面披暗绿金边宽大长斗篷的神秘深池谍报密探",
+    "keywords": [
+      "深池密探",
+      "黑金面具特务",
+      "谍报人员",
+      "神秘暗探"
+    ]
+  },
+  "avg_npc_2348_1": {
+    "region": "雷姆必拓",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身雪白毛皮顶金色呆毛胸佩花结挥舞小爪的活泼有袋鼷兽",
+    "keywords": [
+      "有袋鼷兽",
+      "金呆毛白兽",
+      "可爱蜜袋鼯",
+      "陌生小兽"
+    ]
+  },
+  "avg_npc_2349_1": {
+    "region": "雷姆必拓",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "张开白灰翼膜圆睁黑大眼怀抱胡萝卜与野花的呆萌有袋鼷兽",
+    "keywords": [
+      "有袋鼷兽",
+      "抱胡萝卜小兽",
+      "蜜袋鼯",
+      "雷姆必拓萌兽"
+    ]
+  },
+  "avg_npc_2350_1": {
+    "region": "雷姆必拓",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "褐短发竖兔耳穿修身黑金警卫风制服掌托金色全息棱锥的女文员",
+    "keywords": [
+      "和善女文员",
+      "兔耳女职员",
+      "黑制服女性",
+      "雷姆必拓职员"
+    ]
+  },
+  "avg_npc_2351_1": {
+    "region": "雷姆必拓",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "白胡须戴挂矿灯宽檐帽叼烟斗看图纸扛矿镐的经验老道勘探老人",
+    "keywords": [
+      "矿业勘探老人",
+      "烟斗老矿工",
+      "看图纸老者",
+      "矿区老前辈"
+    ]
+  },
+  "avg_npc_2354_1": {
+    "region": "雷姆必拓",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑短发遮眼蓄须穿蓝黑重工装手提重型钻具的魁梧男矿工",
+    "keywords": [
+      "强壮矿工",
+      "雷姆必拓矿工",
+      "蓝工装壮汉",
+      "持钻矿工"
+    ]
+  },
+  "avg_npc_2355_1": {
+    "region": "雷姆必拓",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发眯眼带笑穿深蓝牛仔衬衫褐长裤的圆滑青年男村民",
+    "keywords": [
+      "青年男村民",
+      "眯眼男路人",
+      "牛仔衬衫青年",
+      "好事村民"
+    ]
+  },
+  "avg_npc_2356_1": {
+    "region": "雷姆必拓",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕长发系发带闭眼微笑穿白衫深蓝束腰长裙的和善女村民",
+    "keywords": [
+      "雷姆必拓女村民",
+      "闭眼蓝裙女",
+      "友善邻居",
+      "乡村女性"
+    ]
+  },
+  "avg_npc_2358_1": {
+    "region": "雷姆必拓",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴黄矿灯安全帽竖兔耳穿深蓝连体工装提重型机械的女维修员",
+    "keywords": [
+      "太阳谷维修员",
+      "兔耳女矿工",
+      "蓝工装女工",
+      "机械女技工"
+    ]
+  },
+  "avg_npc_2361_1": {
+    "region": "雷姆必拓",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "灰棕短发竖长兔耳穿白衬衫深蓝背带短裤的乖巧卡特斯小男孩",
+    "keywords": [
+      "卡特斯儿童",
+      "兔耳小男孩",
+      "背带裤男童",
+      "雷姆必拓孩童"
+    ]
+  },
+  "avg_npc_2383_1": {
+    "region": "拉特兰",
+    "role": "学生",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "顶光环生光翼黑发戴眼镜围白绿围巾斜挎书包的拉特兰男青年",
+    "keywords": [
+      "拉特兰男青年",
+      "眼镜萨科塔",
+      "围巾男学生",
+      "挎包男生"
+    ]
+  },
+  "avg_npc_2384_1": {
+    "region": "拉特兰",
+    "role": "学生",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕双麻花辫系绿领巾穿墨绿校裙披褐外套挎书包的文静拉特兰少女",
+    "keywords": [
+      "拉特兰女学生",
+      "绿裙少女",
+      "双辫女青年",
+      "挎包女生"
+    ]
+  },
+  "avg_npc_2385_1": {
+    "region": "拉特兰",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "浅金卷发顶光环系蓝领巾穿黑长外套白裤提公文包的拉特兰男职员",
+    "keywords": [
+      "拉特兰男职员",
+      "金发白领青年",
+      "公文包男性",
+      "圣城青年"
+    ]
+  },
+  "avg_npc_2386_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "顶光环生光翼金齐耳短发系蓝领巾穿黑长外套白裙的萨科塔女青年",
+    "keywords": [
+      "拉特兰女青年",
+      "金发萨科塔女",
+      "短发女市民",
+      "蓝领巾少女"
+    ]
+  },
+  "avg_npc_240": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "戴黑报童帽贴创可贴穿黑外套短裤的猫耳维多利亚男孩",
+    "keywords": [
+      "维多利亚男孩",
+      "报童帽孩童",
+      "猫耳男童",
+      "街头少年"
+    ]
+  },
+  "avg_npc_241": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "蓝灰短发遮眼猫耳穿墨绿军大衣佩战术腰带的维多利亚兵",
+    "keywords": [
+      "维多利亚士兵",
+      "墨绿军装士兵",
+      "巡逻士兵",
+      "警备队员"
+    ]
+  },
+  "avg_npc_242": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴报童帽穿白衬衣褐马甲长靴、神色朴实的青年信使",
+    "keywords": [
+      "塔拉流民",
+      "天灾信使",
+      "青年平民",
+      "记者",
+      "维多利亚青年"
+    ]
+  },
+  "avg_npc_243": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "戴小礼帽遮眼披深褐短披肩穿白色长裙的维多利亚女市民",
+    "keywords": [
+      "维多利亚女市民",
+      "长裙女性",
+      "女仆",
+      "披肩妇人"
+    ]
+  },
+  "avg_npc_244": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴漆黑金属面罩披金边暗绿斗篷持短兵刃的塔拉深池士兵",
+    "keywords": [
+      "深池士兵",
+      "塔拉士兵",
+      "黑面罩斗篷兵",
+      "深池战士"
+    ]
+  },
+  "avg_npc_246": {
+    "region": "维多利亚",
+    "role": "佣兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑金尖角面具披暗绿金线长披风的深池高级谍报官僚",
+    "keywords": [
+      "黑金面具密探",
+      "深池谍报",
+      "暗绿披风官僚",
+      "神秘特务"
+    ]
+  },
+  "avg_npc_247": {
+    "region": "维多利亚",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑金假面遮半脸披暗绿金纹长斗篷的深池男性谍报密探",
+    "keywords": [
+      "黑金面具密探",
+      "深池谍报员",
+      "暗绿披风特务",
+      "神秘男特工"
+    ]
+  },
+  "avg_npc_248": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "褐短发猫耳遮面穿墨绿双排扣军大衣的维多利亚基层男兵",
+    "keywords": [
+      "维多利亚士兵",
+      "副官参谋",
+      "墨绿军装男兵",
+      "基层士兵"
+    ]
+  },
+  "avg_npc_249_1": {
+    "region": "罗德岛",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴双角帽护目镜黑口罩穿白黑罗德岛厚夹克持法杖的女术师干员",
+    "keywords": [
+      "罗德岛女术师",
+      "护目镜女干员",
+      "持杖术师",
+      "白夹克干员"
+    ]
+  },
+  "avg_npc_264": {
+    "region": "谢拉格",
+    "role": "宗教人员",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "浓密灰白胡须熊耳罩粗灰褐兜帽长袍胸挂念珠扛扫帚的老修士",
+    "keywords": [
+      "谢拉格老修士",
+      "扫地老僧",
+      "熊耳修士",
+      "蔓珠院老人"
+    ]
+  },
+  "avg_npc_268": {
+    "region": "谢拉格",
+    "role": "宗教人员",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "穿破旧褐兜帽长袍、颈挂红白念珠的年迈谢拉格苦修士",
+    "keywords": [
+      "谢拉格修士",
+      "蔓珠院使者",
+      "年迈修士",
+      "苦修士"
+    ]
+  },
+  "avg_npc_270_1": {
+    "region": "谢拉格",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "棕长发蓄浓密络腮胡戴金项链穿湛蓝外套白绣衫的谢拉格男管家",
+    "keywords": [
+      "布朗陶管家",
+      "谢拉格中年男",
+      "蓝外套贵族",
+      "络腮胡管家"
+    ]
+  },
+  "avg_npc_271_1": {
+    "region": "谢拉格",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发猫耳戴红耳饰穿黑燕尾礼服拄手杖的斯文谢拉格男贵族",
+    "keywords": [
+      "谢拉格男贵族",
+      "燕尾服侍从",
+      "手杖青年",
+      "贵族管事"
+    ]
+  },
+  "avg_npc_272_1": {
+    "region": "谢拉格",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "棕长发蓄络腮胡穿米白长礼服内搭蓝襟的年迈谢拉格贵族",
+    "keywords": [
+      "谢拉格贵族",
+      "年迈贵族",
+      "老师",
+      "白大衣绅士"
+    ]
+  },
+  "avg_npc_273_1": {
+    "region": "谢拉格",
+    "role": "贵族官员",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑扇红花头饰猫耳披深蓝流苏毛披肩穿黑长裙的谢拉格女贵族",
+    "keywords": [
+      "谢拉格女贵族",
+      "红花头饰贵妇",
+      "蓝披肩女性",
+      "贵族夫人"
+    ]
+  },
+  "avg_npc_275": {
+    "region": "谢拉格",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴幽蓝发光面罩披毛领披风穿漆黑重甲扛巨斧的谢拉格山雪鬼",
+    "keywords": [
+      "山雪鬼",
+      "谢拉格战士",
+      "持斧重甲",
+      "蓝眼面罩战士"
+    ]
+  },
+  "avg_npc_276_1": {
+    "region": "谢拉格",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴白蕾丝头巾猫耳披灰肩巾穿素黑长裙的温顺谢拉格女列车员",
+    "keywords": [
+      "谢拉格列车员",
+      "车站乘务员",
+      "白头巾女乘务",
+      "猫耳职员"
+    ]
+  },
+  "avg_npc_277_1": {
+    "region": "谢拉格",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴黑圆礼帽猫耳穿白衣系蓝带罩黑大衣毛靴的谢拉格青年",
+    "keywords": [
+      "谢拉格男青年",
+      "礼帽市民",
+      "车站职员",
+      "黑袍青年"
+    ]
+  },
+  "avg_npc_278_1": {
+    "region": "谢拉格",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑宽檐礼帽蓄络腮胡穿黑大衣配毛边长靴的谢拉格商人",
+    "keywords": [
+      "谢拉格商人",
+      "特产商人",
+      "牧民老乡",
+      "络腮胡大叔"
+    ]
+  },
+  "avg_npc_279_1": {
+    "region": "谢拉格",
+    "role": "村长长老",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "白发白胡须戴皮绒帽、穿褐大衣配红腰带的谢拉格老牧民",
+    "keywords": [
+      "谢拉格老人",
+      "老牧民",
+      "村中长老",
+      "店主",
+      "老者"
+    ]
+  },
+  "avg_npc_280_1": {
+    "region": "谢拉格",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴编织草帽猫耳穿白袖黑背心长裙的温顺谢拉格女平民",
+    "keywords": [
+      "谢拉格女平民",
+      "草帽女子",
+      "黑白裙女性",
+      "山城居民"
+    ]
+  },
+  "avg_npc_281_1": {
+    "region": "谢拉格",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "戴花饰草帽熊耳披暖绒毛边披肩穿黑长裙的温润谢拉格已婚妇人",
+    "keywords": [
+      "谢拉格母亲",
+      "毛披肩女平民",
+      "已婚妇人",
+      "草帽熊耳女"
+    ]
+  },
+  "avg_npc_282_1": {
+    "region": "谢拉格",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕长发双直细角穿白衫系暗红腰带黑长裙的端庄谢拉格女佣人",
+    "keywords": [
+      "谢拉格女佣",
+      "双角女村民",
+      "黑白裙职员",
+      "家仆女性"
+    ]
+  },
+  "avg_npc_283_1": {
+    "region": "谢拉格",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴面罩穿厚毛领黑双排扣皮大衣手持单手战斧的谢拉格战士",
+    "keywords": [
+      "谢拉格战士",
+      "持斧守卫",
+      "毛领大衣护卫",
+      "雪山战士"
+    ]
+  },
+  "avg_npc_284_1": {
+    "region": "谢拉格",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "褐短发蒙黑面巾穿厚毛领黑大衣持单手战斧的谢拉格守卫",
+    "keywords": [
+      "谢拉格守卫",
+      "武装领民",
+      "蒙面持斧战士",
+      "雪山护卫"
+    ]
+  },
+  "avg_npc_285_1": {
+    "region": "谢拉格",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴面罩披雪白长毛肩披穿黑革大衣持雪亮长剑的谢拉格家族护卫",
+    "keywords": [
+      "谢拉格家族护卫",
+      "佩尔罗契护卫",
+      "白毛披肩剑士",
+      "雪山侍卫"
+    ]
+  },
+  "avg_npc_286_1": {
+    "region": "谢拉格",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "黑发熊耳戴面罩披雪白毛皮披肩穿黑大衣持剑的布朗陶家族护卫",
+    "keywords": [
+      "谢拉格熊耳护卫",
+      "布朗陶护卫",
+      "蒙面剑士",
+      "雪山守卫"
+    ]
+  },
+  "avg_npc_294_1": {
+    "region": "炎国",
+    "role": "村长长老",
+    "gender": "male",
+    "ageGroup": "elder",
+    "visualBrief": "白发长须戴斗笠披白羽蓑衣穿暗绿袍的神秘炎国老船夫",
+    "keywords": [
+      "老船夫",
+      "蓑衣老人",
+      "白发老者",
+      "尚蜀渡夫",
+      "神秘老人"
+    ]
+  },
+  "avg_npc_303_1": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑发双小角刘海遮眼穿黑红中式短衫白灯笼裤的炎国青年",
+    "keywords": [
+      "炎国男青年",
+      "酒家掌柜",
+      "年轻农夫",
+      "小贩",
+      "黑红衫青年"
+    ]
+  },
+  "avg_npc_304_1": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发小角刘海遮眼穿白短开衫浅蓝短裙的炎国年轻少女",
+    "keywords": [
+      "炎国少女",
+      "大排档服务员",
+      "白衫女孩",
+      "遮眼女青年"
+    ]
+  },
+  "avg_npc_305_1": {
+    "region": "炎国",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "金红挑染发戴墨镜披黑外套手拎绿酒瓶的炎国街头混混",
+    "keywords": [
+      "炎国街头混混",
+      "街头青年",
+      "墨镜不良",
+      "持酒瓶青年"
+    ]
+  },
+  "avg_npc_306_1": {
+    "region": "炎国",
+    "role": "灵体异类",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "金鬃狮形背负赤焰青铜器口衔仙气飘带的炎国器伥精怪",
+    "keywords": [
+      "器伥",
+      "岁兽造物",
+      "炎国异兽",
+      "燃焰狮兽",
+      "精怪"
+    ]
+  },
+  "avg_npc_329_1": {
+    "region": "雷姆必拓",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "灰棕短发刘海遮眼生白猫尾穿深蓝连体工装的男维修工人",
+    "keywords": [
+      "蓝工装工人",
+      "维修工",
+      "物流员工",
+      "青年技工"
+    ]
+  },
+  "avg_npc_330_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴白兜帽双孔圆面具穿黑防弹背心白战袍的整合运动基层兵",
+    "keywords": [
+      "整合运动战士",
+      "白兜帽士兵",
+      "圆面具感染者",
+      "基层士兵"
+    ]
+  },
+  "avg_npc_331_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴灰兜帽双孔圆面具穿黑战术背心卡其战袍的整合运动幻影弩手",
+    "keywords": [
+      "幻影弩手",
+      "整合运动弩手",
+      "面具感染者",
+      "白面具士兵"
+    ]
+  },
+  "avg_npc_332_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴白双孔面具罩纯黑兜帽与黑战术长袍的整合运动信使小队成员",
+    "keywords": [
+      "信使小队成员",
+      "黑袍整合战士",
+      "面具情报兵",
+      "整合运动成员"
+    ]
+  },
+  "avg_npc_333_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴白兜帽黑面罩穿战术背心持长刀的负伤整合运动感染者战士",
+    "keywords": [
+      "受伤整合战士",
+      "白兜帽持刀兵",
+      "感染者战士",
+      "整合运动成员"
+    ]
+  },
+  "avg_npc_358_1": {
+    "region": "拉特兰",
+    "role": "骑士武人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "顶光环穿白银重铠与绯红披风双手持重型长铳的教宗骑士",
+    "keywords": [
+      "拉特兰教宗骑士",
+      "铳骑",
+      "重甲铳士",
+      "圣堂骑士"
+    ]
+  },
+  "avg_npc_360_1": {
+    "region": "拉特兰",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "顶光环生光翼穿绣满金符文的纯黑宽大兜帽长袍的万国信使",
+    "keywords": [
+      "万国信使",
+      "拉特兰信使",
+      "金符文黑袍",
+      "圣城使者"
+    ]
+  },
+  "avg_npc_362_1": {
+    "region": "拉特兰",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "罩黑蓝兜帽长风衣隐露浅金发丝与侧颜的拉特兰青年信使小贩",
+    "keywords": [
+      "拉特兰兜帽青年",
+      "寻路者信使",
+      "风衣小贩",
+      "年轻商贩"
+    ]
+  },
+  "avg_npc_364_1": {
+    "region": "拉特兰",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "罩深黑宽大兜帽长斗篷隐露粉褐长发与双角的神秘萨卡兹女",
+    "keywords": [
+      "兜帽萨卡兹女",
+      "黑披风小贩",
+      "蒙头女子",
+      "拉特兰商贩"
+    ]
+  },
+  "avg_npc_365_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发穿白衬衫系黄领巾套褐马甲长裤的斯文拉特兰男青年",
+    "keywords": [
+      "拉特兰青年",
+      "送奶工",
+      "医院护工",
+      "棕马甲市民"
+    ]
+  },
+  "avg_npc_366_1": {
+    "region": "拉特兰",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "顶光环生光翼穿白衬衫蓝马甲大红长裤背短铳的拉特兰青年",
+    "keywords": [
+      "拉特兰男市民",
+      "见习执行者",
+      "拉特兰特勤",
+      "萨科塔青年"
+    ]
+  },
+  "avg_npc_367_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕长发戴发饰穿白衬衫系深棕长围裙的温和拉特兰女市民",
+    "keywords": [
+      "拉特兰女市民",
+      "医院护工",
+      "围裙女子",
+      "黎博利女性"
+    ]
+  },
+  "avg_npc_368_1": {
+    "region": "拉特兰",
+    "role": "警卫",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "头顶光环背生光翼穿白衫暗红围裙长裙持手铳的萨科塔女",
+    "keywords": [
+      "拉特兰女职员",
+      "公证所执行者",
+      "萨科塔女性",
+      "持铳职员"
+    ]
+  },
+  "avg_npc_369_1": {
+    "region": "拉特兰",
+    "role": "宗教人员",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "顶光环生光翼银白短发遮眼穿黑白修长法袍的拉特兰修女",
+    "keywords": [
+      "拉特兰修女",
+      "萨科塔修士",
+      "黑袍修女",
+      "圣堂教职"
+    ]
+  },
+  "avg_npc_370_1": {
+    "region": "拉特兰",
+    "role": "宗教人员",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "深蓝齐耳短发遮眼穿白领纯黑修女长袍的端庄拉特兰女修士",
+    "keywords": [
+      "拉特兰修女",
+      "黑袍女修士",
+      "蓝发修女",
+      "圣堂修士"
+    ]
+  },
+  "avg_npc_371_1": {
+    "region": "拉特兰",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "youth",
+    "visualBrief": "戴插羽礼帽穿灰褐收腰长风衣军装佩枪的拉特兰戍卫队成员",
+    "keywords": [
+      "拉特兰戍卫队",
+      "拉特兰特勤队",
+      "羽帽军装",
+      "圣城卫兵"
+    ]
+  },
+  "avg_npc_373_1": {
+    "region": "拉特兰",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "顶光环生光翼穿绣满金符文的深褐宽大兜帽祭司袍的拉特兰教士",
+    "keywords": [
+      "拉特兰祭司",
+      "褐金符文教士",
+      "圣堂神父",
+      "兜帽神职"
+    ]
+  },
+  "avg_npc_398_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴鸭舌帽红围巾护面穿灰绿轻战术甲的伦蒂尼姆自救军战士",
+    "keywords": [
+      "自救军战士",
+      "自救军成员",
+      "伦蒂尼姆民兵",
+      "蒙面义军"
+    ]
+  },
+  "avg_npc_399_1": {
+    "region": "通用",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴鸭舌帽战术护目镜穿灰白轻甲战服的机动雇佣兵特工",
+    "keywords": [
+      "雇佣兵",
+      "特别行动队",
+      "检验官",
+      "战术护目镜特工"
+    ]
+  },
+  "avg_npc_406_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴暗铁面罩披黑金边深绿斗篷腰挎兵器的深池基层士兵",
+    "keywords": [
+      "深池士兵",
+      "塔拉叛军",
+      "面罩斗篷兵",
+      "深池战士"
+    ]
+  },
+  "avg_npc_408_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴军帽遮眼穿墨绿毛领制服配护腿的维多利亚军官",
+    "keywords": [
+      "维多利亚军官",
+      "墨绿军装军官",
+      "大檐帽士兵",
+      "驻军军官"
+    ]
+  },
+  "avg_npc_409_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "戴大檐军帽金长发遮眼穿墨绿双排扣军装的维多利亚女军官",
+    "keywords": [
+      "维多利亚女军官",
+      "金发军官",
+      "墨绿军装女性",
+      "驻军军官"
+    ]
+  },
+  "avg_npc_414_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴大檐军帽灰发蓄胡茬穿墨绿制式军服的沧桑维多利亚老兵",
+    "keywords": [
+      "维多利亚老兵",
+      "墨绿军装兵",
+      "巡逻老兵",
+      "军帽士兵"
+    ]
+  },
+  "avg_npc_416_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕卷发猫耳戴贝雷帽遮眼穿白衬衫背带裤的伦蒂尼姆市民",
+    "keywords": [
+      "伦蒂尼姆市民",
+      "背带裤青年",
+      "贝雷帽平民",
+      "实习摄影师"
+    ]
+  },
+  "avg_npc_417_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "浅棕蓬松卷发遮眼戴贝雷帽穿白衬衫背带裤的伦蒂尼姆青年",
+    "keywords": [
+      "伦蒂尼姆男青年",
+      "背带裤市民",
+      "理发师",
+      "菲林青年"
+    ]
+  },
+  "avg_npc_418_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "金发猫耳刘海遮眼穿白衬衫束腰米色长裙的维多利亚女性",
+    "keywords": [
+      "维多利亚女市民",
+      "天灾信使",
+      "金发长裙女性",
+      "菲林女性"
+    ]
+  },
+  "avg_npc_419_1": {
+    "region": "卡兹戴尔",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴破旧白兜帽遮面穿银白尖刺重甲长袍的萨卡兹王庭战士",
+    "keywords": [
+      "萨卡兹战士",
+      "王庭军士兵",
+      "白兜帽重甲",
+      "王庭军尉官"
+    ]
+  },
+  "avg_npc_421_1": {
+    "region": "维多利亚",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑圆礼帽猫耳遮眼穿白衬衫绿马甲的维多利亚男性感染者",
+    "keywords": [
+      "维多利亚感染者",
+      "塔拉密探",
+      "绿马甲市民",
+      "礼帽平民"
+    ]
+  },
+  "avg_npc_422_1": {
+    "region": "维多利亚",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑军帽遮眼披黑短披风穿灰衬衫背带裤的维多利亚便衣守卫",
+    "keywords": [
+      "维多利亚守卫",
+      "便衣警卫",
+      "披风士官",
+      "黑帽士兵"
+    ]
+  },
+  "avg_npc_423_1": {
+    "region": "维多利亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "缠眼罩绷带右臂打吊带穿墨绿破损军装的负伤维多利亚兵",
+    "keywords": [
+      "受伤士兵",
+      "吊臂伤员",
+      "维多利亚士兵",
+      "菲林伤兵"
+    ]
+  },
+  "avg_npc_425_1": {
+    "region": "卡兹戴尔",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "生双角戴漆黑尖兜帽铁面甲手握修长黑剑的赦罪师直属卫兵",
+    "keywords": [
+      "赦罪师卫兵",
+      "萨卡兹黑甲卫",
+      "持剑黑甲兵",
+      "王庭亲卫"
+    ]
+  },
+  "avg_npc_452_1": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "身披残破白军衣显露蓝灰利爪与触须的畸变海嗣化大副",
+    "keywords": [
+      "畸变大副",
+      "海嗣化船员",
+      "深海怪物",
+      "人形海嗣"
+    ]
+  },
+  "avg_npc_453_1": {
+    "region": "伊比利亚",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "垂湿乱发披暗绿破烂兜帽长袍遮眼垂手的诡异深海教徒",
+    "keywords": [
+      "深海教会教徒",
+      "诡异教徒",
+      "暗绿破袍教徒",
+      "邪教徒"
+    ]
+  },
+  "avg_npc_454_1": {
+    "region": "伊比利亚",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "白布遮面穿暗绿破烂斗篷长袍、双手交叠的深海教会教徒",
+    "keywords": [
+      "深海教徒",
+      "外来教士",
+      "蒙面教徒",
+      "诡异教士"
+    ]
+  },
+  "avg_npc_455_1": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "半透明银白膜翼与幽蓝发光躯干垂长须漂浮的优雅高阶海嗣",
+    "keywords": [
+      "海嗣",
+      "水母状海嗣",
+      "半透明海怪",
+      "深海生物"
+    ]
+  },
+  "avg_npc_456_1": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体幽蓝发光生白骨面甲与鳍尾爬行的低等海嗣生物",
+    "keywords": [
+      "海嗣",
+      "深海怪物",
+      "蓝光海嗣",
+      "异形生物"
+    ]
+  },
+  "avg_npc_457_1": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "褐壳生棘刺顶幽蓝珊瑚枝下垂灰白触腕的诡异深海恐鱼",
+    "keywords": [
+      "恐鱼",
+      "海嗣生物",
+      "珊瑚触手怪",
+      "深海异兽"
+    ]
+  },
+  "avg_npc_458_1": {
+    "region": "伊比利亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "通体蓝灰鳞甲背生荧光长触须利齿尖爪爬行的狰狞深海海嗣",
+    "keywords": [
+      "海嗣",
+      "深海怪物",
+      "四足海怪",
+      "荧光鳞甲兽"
+    ]
+  },
+  "avg_npc_459_1": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "蓝灰短发遮眼生羽耳披暗色短斗篷穿灰黑袍的伊比利亚青年",
+    "keywords": [
+      "伊比利亚镇民",
+      "蓝发青年",
+      "披风村民",
+      "沿海居民"
+    ]
+  },
+  "avg_npc_460_1": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴灰圆帽羽耳披深色短披肩穿黑袍的清瘦伊比利亚男青年",
+    "keywords": [
+      "伊比利亚青年",
+      "黎博利镇民",
+      "黑披肩村民",
+      "沿海居民"
+    ]
+  },
+  "avg_npc_461_1": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "包蓝灰头巾刘海遮眼穿蓝长袍系白围裙的文静伊比利亚女镇民",
+    "keywords": [
+      "伊比利亚女镇民",
+      "蓝头巾女性",
+      "围裙修复师",
+      "海边居民"
+    ]
+  },
+  "avg_npc_462_1": {
+    "region": "伊比利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "包蓝头巾穿灰蓝长袍系米白围裙神情温和的伊比利亚女镇民",
+    "keywords": [
+      "伊比利亚女镇民",
+      "蓝头巾妇人",
+      "友善村民",
+      "海边女村民"
+    ]
+  },
+  "avg_npc_485_1": {
+    "region": "莱塔尼亚",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "棕短发猫耳留小胡子穿白衬衫系黑长围裙搭白巾的咖啡店主",
+    "keywords": [
+      "莱塔尼亚店主",
+      "咖啡店主",
+      "围裙服务生",
+      "摊主"
+    ]
+  },
+  "avg_npc_488_1": {
+    "region": "莱塔尼亚",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生双短角蒙黑灰面巾穿暗绿短袖战术马甲佩短棍的可疑感染者",
+    "keywords": [
+      "可疑感染者",
+      "蒙面感染者",
+      "莱塔尼亚匪徒",
+      "战术马甲男"
+    ]
+  },
+  "avg_npc_491_1": {
+    "region": "莱塔尼亚",
+    "role": "贵族官员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "生细长双角戴白面具罩黑兜帽曳地法袍的莱塔尼亚高塔术师",
+    "keywords": [
+      "高塔术师",
+      "女皇术师",
+      "白面具黑袍",
+      "贵族侍卫"
+    ]
+  },
+  "avg_npc_492_1": {
+    "region": "莱塔尼亚",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "双角戴圆礼帽、穿深灰修身西装拄手杖的莱塔尼亚男贵族",
+    "keywords": [
+      "莱塔尼亚贵族",
+      "绅士",
+      "伯爵",
+      "贵族官员",
+      "卡普里尼贵族"
+    ]
+  },
+  "avg_npc_493_1": {
+    "region": "莱塔尼亚",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "双羊角戴眼镜高礼帽留山羊须穿燕尾服拄手杖的男贵族",
+    "keywords": [
+      "莱塔尼亚贵族",
+      "高帽绅士",
+      "手杖贵族",
+      "卡普里尼绅士"
+    ]
+  },
+  "avg_npc_494_1": {
+    "region": "莱塔尼亚",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生卷曲羊角蓄络腮胡穿白衬衫系暗红围裙的发福小吃摊主",
+    "keywords": [
+      "小吃摊主",
+      "咖啡店主",
+      "羊角厨师",
+      "莱塔尼亚商贩"
+    ]
+  },
+  "avg_npc_496_1": {
+    "region": "莱塔尼亚",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "长分叉鹿角蓄须穿敞领白衬衫系红腰带的莱塔尼亚感染者",
+    "keywords": [
+      "莱塔尼亚感染者",
+      "鹿角男性",
+      "红腰带平民",
+      "感染者镇民"
+    ]
+  },
+  "avg_npc_497_1": {
+    "region": "莱塔尼亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "生分叉鹿角包红头巾穿白衬衫黑长裙束红腰带的莱塔尼亚女子",
+    "keywords": [
+      "莱塔尼亚女平民",
+      "鹿角女子",
+      "红头巾村民",
+      "女感染者"
+    ]
+  },
+  "avg_npc_498_1": {
+    "region": "莱塔尼亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "双羊角戴圆礼帽穿白衬衫棕马甲系黄领巾的莱塔尼亚市民",
+    "keywords": [
+      "莱塔尼亚市民",
+      "卡普里尼青年",
+      "礼帽马甲男",
+      "感染者平民"
+    ]
+  },
+  "avg_npc_499_1": {
+    "region": "莱塔尼亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "长双角扎黄头巾穿米白泡泡袖衬衫黑长裙的莱塔尼亚女性",
+    "keywords": [
+      "莱塔尼亚女市民",
+      "卡普里尼女性",
+      "小店老板",
+      "长裙女性"
+    ]
+  },
+  "avg_npc_501_1": {
+    "region": "罗德岛",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "紫发刘海遮眼戴十字发箍、挎急救箱持针管的医疗女干员",
+    "keywords": [
+      "医疗干员",
+      "罗德岛医疗干员",
+      "医疗部干员",
+      "女医护"
+    ]
+  },
+  "avg_npc_523_1": {
+    "region": "哥伦比亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "梳短发穿棕夹克绿毛衣怀抱文件的稳重哥伦比亚男市民",
+    "keywords": [
+      "哥伦比亚市民",
+      "警探",
+      "酒吧老板",
+      "夹克大叔",
+      "羽耳男性"
+    ]
+  },
+  "avg_npc_524_1": {
+    "region": "哥伦比亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "棕齐肩发穿黄黑菱格毛衣配浅棕长裙挎黑包的哥伦比亚女性",
+    "keywords": [
+      "哥伦比亚女市民",
+      "职场女性",
+      "记者",
+      "母亲",
+      "毛衣女子"
+    ]
+  },
+  "avg_npc_526_1": {
+    "region": "哥伦比亚",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "全身包覆银白重型工业外骨骼机甲无露面的哥伦比亚动力兵",
+    "keywords": [
+      "动力甲士兵",
+      "外骨骼机甲兵",
+      "哥伦比亚重装",
+      "联邦士兵"
+    ]
+  },
+  "avg_npc_528_1": {
+    "region": "哥伦比亚",
+    "role": "警卫",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴白银棱角面甲穿红白标志科研战术甲的莱茵生命防卫科",
+    "keywords": [
+      "莱茵防卫科",
+      "防卫科成员",
+      "白甲保安",
+      "莱茵安保"
+    ]
+  },
+  "avg_npc_529_1": {
+    "region": "哥伦比亚",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "扎棕高马尾挂工牌穿明黄衬衫深棕长裤抱文件的女研究员",
+    "keywords": [
+      "莱茵生命研究员",
+      "女秘书",
+      "马尾女职员",
+      "科研人员"
+    ]
+  },
+  "avg_npc_530_1": {
+    "region": "哥伦比亚",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴透明护目镜蓄棕须穿黄毛衣白大褂抱板夹的莱茵研究员",
+    "keywords": [
+      "莱茵生命研究员",
+      "实验员",
+      "白大褂科学家",
+      "护目镜学者"
+    ]
+  },
+  "avg_npc_534_1": {
+    "region": "哥伦比亚",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴宽檐牛仔帽系领巾穿卡其衬衫背装备带的哥伦比亚拓荒者",
+    "keywords": [
+      "哥伦比亚拓荒者",
+      "拓荒队成员",
+      "先锋队员",
+      "探险员"
+    ]
+  },
+  "avg_npc_568_1": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "银白短发尖耳肩披亮黄长布穿黑泳裤赤足的理想城杜林青年",
+    "keywords": [
+      "理想城杜林男",
+      "银发泳装杜林",
+      "黄披肩青年",
+      "地下城居民"
+    ]
+  },
+  "avg_npc_570_1": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "金长发尖耳穿黑色泳装斜挎皮质小工具包的理想城杜林少女",
+    "keywords": [
+      "理想城杜林女",
+      "金发泳装少女",
+      "挎包杜林女",
+      "地下城少女"
+    ]
+  },
+  "avg_npc_573_1": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "矮小尖耳褐短发遮眼穿黑黄短衫与亮黄短裤的杜林男居民",
+    "keywords": [
+      "杜林男居民",
+      "黄短裤杜林",
+      "地下城居民",
+      "尖耳矮人"
+    ]
+  },
+  "avg_npc_574_1": {
+    "region": "萨尔贡",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "矮小尖耳留齐刘海遮眼穿亮黄短上衣草裙的杜林族女居民",
+    "keywords": [
+      "杜林女性",
+      "地下城居民",
+      "黄草裙少女",
+      "尖耳杜林"
+    ]
+  },
+  "avg_npc_575_1": {
+    "region": "萨尔贡",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "矮小尖耳戴护目镜鸭舌帽遮眼穿黄领巾背带短裤的杜林工匠",
+    "keywords": [
+      "杜林男性",
+      "杜林工匠",
+      "护目镜杜林",
+      "地下城居民"
+    ]
+  },
+  "avg_npc_576_1": {
+    "region": "萨尔贡",
+    "role": "机械无人机",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "圆滚白头蓝身装独轮与顶置风向标的滑稽杜林自动机械装置",
+    "keywords": [
+      "杜林机器人",
+      "独轮机械",
+      "奇怪的机械",
+      "自动机器人"
+    ]
+  },
+  "avg_npc_599_1": {
+    "region": "通用",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身蓬松漆黑长毛生双耳小角睁亮黄大眼的乖巧四足乌云兽",
+    "keywords": [
+      "云兽",
+      "乌云兽",
+      "黑毛宠物",
+      "可爱小兽"
+    ]
+  },
+  "avg_npc_600_1": {
+    "region": "叙拉古",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "红狐兽首戴黑礼帽穿漆黑长风衣白衬衫领带的叙拉古家族帮众",
+    "keywords": [
+      "狐首家族成员",
+      "叙拉古黑帮",
+      "黑风衣兽首男",
+      "洛卡帮众"
+    ]
+  },
+  "avg_npc_601_1": {
+    "region": "哥伦比亚",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴宽檐黑礼帽遮眼穿笔挺黑西装长风衣的魁梧黑帮打手",
+    "keywords": [
+      "黑帮打手",
+      "家族成员",
+      "黑风衣壮汉",
+      "礼帽黑衣人"
+    ]
+  },
+  "avg_npc_602_1": {
+    "region": "罗德岛",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "浑身黄棕短毛穿印粉标黑战术背心神情警觉的罗德岛工作循兽犬",
+    "keywords": [
+      "罗德岛循兽",
+      "战术工作犬",
+      "背心猎犬",
+      "军用寻踪犬"
+    ]
+  },
+  "avg_npc_605_1": {
+    "region": "罗德岛",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "圆润漆黑蟹壳闪黄眼头顶青草与鲜黄小花的可爱宠物磐蟹",
+    "keywords": [
+      "磐蟹",
+      "宠物源石虫",
+      "黄花磐蟹",
+      "金属蟹"
+    ]
+  },
+  "avg_npc_624_1": {
+    "region": "卡西米尔",
+    "role": "骑士武人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴尖耳全覆银白头盔穿全身光亮板甲佩长剑的征战骑士",
+    "keywords": [
+      "征战骑士",
+      "银甲骑士",
+      "卡西米尔骑士",
+      "持剑重甲骑士"
+    ]
+  },
+  "avg_npc_626_1": {
+    "region": "雷姆必拓",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发兽耳双臂纹身穿暗灰短袖牛仔裤的硬朗男工人",
+    "keywords": [
+      "感染者男青年",
+      "纹身工人",
+      "花臂青年",
+      "硬朗平民"
+    ]
+  },
+  "avg_npc_659_1": {
+    "region": "维多利亚",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴军绿安全帽护目镜蓄短须穿白衬衫背带裤的伦蒂尼姆工人",
+    "keywords": [
+      "伦蒂尼姆工人",
+      "安全帽工人",
+      "工厂技工",
+      "维多利亚工人"
+    ]
+  },
+  "avg_npc_660_1": {
+    "region": "维多利亚",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "头顶翻起黑电焊面罩蓄须穿白衫背带工装的伦蒂尼姆钳工",
+    "keywords": [
+      "伦蒂尼姆钳工",
+      "电焊工人",
+      "修理铺技工",
+      "维多利亚工人"
+    ]
+  },
+  "avg_npc_661_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "child",
+    "visualBrief": "戴白报童帽黄短发猫耳穿深蓝短外套黑裙的维多利亚女童",
+    "keywords": [
+      "维多利亚女孩",
+      "白帽女童",
+      "猫耳孩童",
+      "村童"
+    ]
+  },
+  "avg_npc_696_1": {
+    "region": "叙拉古",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴鸭舌帽狼耳穿白衬衫棕马甲背帆布包的叙拉古男市民",
+    "keywords": [
+      "叙拉古男市民",
+      "鲁珀平民",
+      "糕点店主",
+      "马甲男性"
+    ]
+  },
+  "avg_npc_697_1": {
+    "region": "叙拉古",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑长发狼耳穿白衬衫黑马甲配素白半身裙的叙拉古女市民",
+    "keywords": [
+      "叙拉古女市民",
+      "女书记员",
+      "鲁珀女性",
+      "白裙女职员"
+    ]
+  },
+  "avg_npc_698_1": {
+    "region": "叙拉古",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "米白西装吊带裤配礼帽、蓬松白尾持细匕首的家族成员",
+    "keywords": [
+      "叙拉古家族成员",
+      "黑手党",
+      "萨卢佐成员",
+      "白西装帮派"
+    ]
+  },
+  "avg_npc_699_1": {
+    "region": "叙拉古",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑礼帽生雪白大狼尾穿灰西装手持细棍的叙拉古法庭护卫",
+    "keywords": [
+      "法庭护卫",
+      "叙拉古护卫",
+      "灰西装打手",
+      "白尾鲁珀"
+    ]
+  },
+  "avg_npc_700_1": {
+    "region": "叙拉古",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "child",
+    "visualBrief": "戴黑贝雷帽狼耳穿黑猫口袋外套配白裙的叙拉古小女孩",
+    "keywords": [
+      "叙拉古女孩",
+      "贝雷帽女童",
+      "鲁珀孩童",
+      "小女孩"
+    ]
+  },
+  "avg_npc_701_1": {
+    "region": "叙拉古",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴鸭舌帽狼耳穿白衬衫灰蓝马甲黑长裤的叙拉古男职员",
+    "keywords": [
+      "叙拉古男职员",
+      "法官助理",
+      "调度员",
+      "鲁珀白领"
+    ]
+  },
+  "avg_npc_702_1": {
+    "region": "叙拉古",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "浅灰褐短发狼耳穿白衬衫黑马甲系白裙的文静叙拉古女助理",
+    "keywords": [
+      "叙拉古女助理",
+      "法官女助理",
+      "女服务员",
+      "鲁珀少女"
+    ]
+  },
+  "avg_npc_729_1": {
+    "region": "维多利亚",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "金发猫耳遮眼左臂缠厚白绷带穿黑马甲长靴的负伤男市民",
+    "keywords": [
+      "受伤工人",
+      "绷带青年",
+      "塔拉流民",
+      "负伤市民"
+    ]
+  },
+  "avg_npc_758_1": {
+    "region": "东国",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑鸭舌帽狐耳白蓬尾穿藏青和风短褂打领带的东国中年摊主",
+    "keywords": [
+      "东国摊主",
+      "拍卖师",
+      "狐耳大叔",
+      "和风商贩"
+    ]
+  },
+  "avg_npc_759_1": {
+    "region": "东国",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "黑灰短发狐耳蓬尾穿素白上衣配深蓝袴裙和服的温婉东国女摊主",
+    "keywords": [
+      "和服女摊主",
+      "狐尾女子",
+      "东国母亲",
+      "商铺老板娘"
+    ]
+  },
+  "avg_npc_762_1": {
+    "region": "东国",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "黑短发大白狐耳蓬尾穿米色和风短褂深棕短裤的雀跃东国小男孩",
+    "keywords": [
+      "东国男童",
+      "狐耳男孩",
+      "和风短褂小孩",
+      "雀跃孩童"
+    ]
+  },
+  "avg_npc_794_1": {
+    "region": "炎国",
+    "role": "宗教人员",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴狰狞金兽面具穿红白纹饰武袍手持带钩铁链的山海众成员",
+    "keywords": [
+      "山海众成员",
+      "金兽面具",
+      "邪教打手",
+      "持链教徒"
+    ]
+  },
+  "avg_npc_795_1": {
+    "region": "炎国",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴兽首铁盔挂玉门胸牌穿厚重黑铠手执长戟的炎国千夫长",
+    "keywords": [
+      "玉门千夫长",
+      "炎国守军将官",
+      "黑甲长戟兵",
+      "巡防营军官"
+    ]
+  },
+  "avg_npc_796_1": {
+    "region": "炎国",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴兽面重铁盔挂玉门胸牌穿黑鳞甲持雕纹大盾的边防守军",
+    "keywords": [
+      "玉门守军",
+      "巡防营守军",
+      "百夫长",
+      "炎国重甲士兵"
+    ]
+  },
+  "avg_npc_797_1": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "系白抹额长黑发尖耳穿素白长衫束红腰带的炎国男村民",
+    "keywords": [
+      "炎国男村民",
+      "头带布衣平民",
+      "铁匠",
+      "白衫青年"
+    ]
+  },
+  "avg_npc_798_1": {
+    "region": "炎国",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发系抹额穿藏青中式短衫红腰带腿绑护腿的利落炎国女子",
+    "keywords": [
+      "炎国女青年",
+      "医馆伙计",
+      "救援队员",
+      "青衫村姑"
+    ]
+  },
+  "avg_npc_799_1": {
+    "region": "炎国",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "裹黑头巾留短须穿黑白素袍腰佩短刀的干练炎国中年行商",
+    "keywords": [
+      "炎国行商",
+      "中年商贩",
+      "布袍男村民",
+      "佩刀旅人"
+    ]
+  },
+  "avg_npc_800_1": {
+    "region": "炎国",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "体态矫健斑点黄毛颈部与肩背嵌精密铜铁构件的凶猛炎国谛兽",
+    "keywords": [
+      "炎国谛兽",
+      "凶猛豹兽",
+      "机关野兽",
+      "边疆异兽"
+    ]
+  },
+  "avg_npc_801_1": {
+    "region": "萨尔贡",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "粉红长发穿蓝金奢华刺绣王袍手持繁复金权杖的萨尔贡尊贵王酋",
+    "keywords": [
+      "萨尔贡王酋",
+      "粉发蓝金贵族",
+      "持权杖领主",
+      "尊贵人物"
+    ]
+  },
+  "avg_npc_802_1": {
+    "region": "萨尔贡",
+    "role": "佣兵",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "紫银长发顶紫双角拖硕大荧光紫蝎尾穿黑紫轻纱裙的神秘曼提柯女",
+    "keywords": [
+      "紫发蝎尾少女",
+      "曼提柯女孩",
+      "黑紫纱裙女",
+      "萨尔贡神秘女"
+    ]
+  },
+  "avg_npc_803_1": {
+    "region": "萨尔贡",
+    "role": "佣兵",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "金卷发戴圆墨镜穿黑西装披棕长风衣手持电光重锤的年轻探险家",
+    "keywords": [
+      "金发墨镜男",
+      "持锤探险家",
+      "棕风衣青年",
+      "荒漠旅人"
+    ]
+  },
+  "avg_npc_804_1": {
+    "region": "萨尔贡",
+    "role": "贵族官员",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴金冠饰青蓝长发大胡须穿祖母绿金绣华贵长袍的萨尔贡王酋",
+    "keywords": [
+      "萨尔贡王酋",
+      "绿金华服富豪",
+      "沙漠贵族",
+      "阔绰富商"
+    ]
+  },
+  "avg_npc_805_1": {
+    "region": "萨尔贡",
+    "role": "商贩工人",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "戴宽檐冒险帽棕卷发遮眼穿棕长风衣手展卷轴地图的女探险向导",
+    "keywords": [
+      "褐帽女探险家",
+      "持地图旅人",
+      "棕风衣女性",
+      "沙漠向导"
+    ]
+  },
+  "avg_npc_842_1": {
+    "region": "通用",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "戴星月暗灰睡帽背行囊闭眼蜷坐脖挂铃铛的可爱漆黑小兽",
+    "keywords": [
+      "睡帽黑小兽",
+      "背包萌兽",
+      "打盹小动物",
+      "黑色小兽"
+    ]
+  },
+  "avg_npc_898_1": {
+    "region": "哥伦比亚",
+    "role": "动物生物",
+    "gender": "unknown",
+    "ageGroup": "unknown",
+    "visualBrief": "羽色蓝灰神态傲慢穿挂满金色勋章黑西装的哥伦比亚西装大鸽子",
+    "keywords": [
+      "西装鸽子",
+      "勋章大鸽子",
+      "哥伦比亚禽鸟",
+      "黑西装羽兽"
+    ]
+  },
+  "avg_npc_901_1": {
+    "region": "哥伦比亚",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴科幻银黑全覆面甲穿卡其色战术防弹服的哥伦比亚士兵",
+    "keywords": [
+      "哥伦比亚士兵",
+      "联邦巡警",
+      "园区警卫",
+      "面甲士兵"
+    ]
+  },
+  "avg_npc_902_1": {
+    "region": "哥伦比亚",
+    "role": "商贩工人",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴银白棱角面盔穿工业防护外骨骼服配工具的哥伦比亚构件员",
+    "keywords": [
+      "构件科雇员",
+      "机械操作员",
+      "白甲外骨骼工",
+      "总辖职员"
+    ]
+  },
+  "avg_npc_932_1": {
+    "region": "卡兹戴尔",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑发尖耳短角围高领黑围巾穿修身黑夹克的瘦削萨卡兹男",
+    "keywords": [
+      "萨卡兹居民",
+      "卡兹戴尔平民",
+      "黑夹克青年",
+      "黑围巾男"
+    ]
+  },
+  "avg_npc_933_1": {
+    "region": "卡兹戴尔",
+    "role": "帮派匪徒",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴黑额带蒙面罩生尖耳双角穿修身黑皮夹克的萨卡兹流浪汉",
+    "keywords": [
+      "萨卡兹流浪者",
+      "断角帮成员",
+      "蒙面皮衣男",
+      "街头匪徒"
+    ]
+  },
+  "avg_npc_934_1": {
+    "region": "卡兹戴尔",
+    "role": "佣兵",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "灰褐长发双角穿露腰黑短皮衣修身长裤的飒爽萨卡兹女猎人",
+    "keywords": [
+      "萨卡兹女猎人",
+      "短皮衣女性",
+      "卡兹戴尔猎人",
+      "女佣兵"
+    ]
+  },
+  "avg_npc_935_1": {
+    "region": "卡兹戴尔",
+    "role": "佣兵",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "棕长发双角戴黑眼罩围围巾穿修身黑皮衣的沉稳萨卡兹女战士",
+    "keywords": [
+      "萨卡兹女战士",
+      "独眼女佣兵",
+      "皮衣萨卡兹",
+      "卡兹戴尔女性"
+    ]
+  },
+  "avg_npc_937_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "顶光环生光翼齐耳灰短发穿破旧灰麻连衣裙挎旧包的修道院女居民",
+    "keywords": [
+      "修道院女居民",
+      "冷静居民",
+      "灰裙萨科塔女",
+      "拉特兰市民"
+    ]
+  },
+  "avg_npc_938_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "顶光环生光翼黑短发遮单眼穿破旧灰连衣裙挎旧包的修道院女居民",
+    "keywords": [
+      "修道院女居民",
+      "黑发萨科塔女",
+      "旧灰裙女性",
+      "拉特兰市民"
+    ]
+  },
+  "avg_npc_939_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "顶黯淡光环短灰发穿破旧灰西装神情憔悴的修道院萨科塔男",
+    "keywords": [
+      "修道院居民",
+      "萨科塔男性",
+      "旧西装男子",
+      "瘦削居民"
+    ]
+  },
+  "avg_npc_940_1": {
+    "region": "拉特兰",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "顶光环生光翼褐短发穿褶皱旧灰西装神色惶恐的修道院男居民",
+    "keywords": [
+      "修道院男居民",
+      "受惊萨科塔",
+      "旧西装男子",
+      "拉特兰居民"
+    ]
+  },
+  "avg_npc_962_1": {
+    "region": "萨米",
+    "role": "骑士武人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "生宽大鹿角单肩披白毛皮穿深蓝防寒长袍的萨米冰原战士",
+    "keywords": [
+      "萨米战士",
+      "冰原猎手",
+      "鹿角蓝袍男",
+      "冰原居民"
+    ]
+  },
+  "avg_npc_963_1": {
+    "region": "萨米",
+    "role": "骑士武人",
+    "gender": "female",
+    "ageGroup": "adult",
+    "visualBrief": "生细长鹿角披毛皮穿深蓝绣纹防寒长裙武装的萨米冰原女战士",
+    "keywords": [
+      "萨米女战士",
+      "冰原女猎手",
+      "鹿角蓝裙女",
+      "雪原部落女"
+    ]
+  },
+  "avg_npc_965_1": {
+    "region": "萨米",
+    "role": "宗教人员",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "生细长鹿角披深蓝毛边祭司长袍手持木杖的萨米女萨满",
+    "keywords": [
+      "萨米萨满",
+      "雪祀学徒",
+      "林地萨满",
+      "鹿角祭司"
+    ]
+  },
+  "avg_npc_967_1": {
+    "region": "萨米",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕长发细鹿角刘海遮眼穿深青绿毛边民族长裙的恬静萨米女居民",
+    "keywords": [
+      "萨米女居民",
+      "鹿角青裙女",
+      "冰原民族女子",
+      "遮眼少女"
+    ]
+  },
+  "avg_npc_970_1": {
+    "region": "罗德岛",
+    "role": "医生科研",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "戴头盔护目镜黑发猫耳穿青黑罗德岛战术马甲的工程干员",
+    "keywords": [
+      "罗德岛工程干员",
+      "工程部干员",
+      "护目镜男干员",
+      "技师干员"
+    ]
+  },
+  "avg_npc_971_1": {
+    "region": "罗德岛",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "褐短发猫耳遮眼架护目镜穿青黑罗德岛战术夹克的女工程干员",
+    "keywords": [
+      "罗德岛女工程员",
+      "工程部干员",
+      "护目镜女干员",
+      "猫耳技师"
+    ]
+  },
+  "avg_npc_972_1": {
+    "region": "罗德岛",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发猫耳遮眼穿青黑罗德岛夹克抱文件板夹的男后勤干员",
+    "keywords": [
+      "罗德岛男干员",
+      "人事部干员",
+      "后勤信使",
+      "货物管理员"
+    ]
+  },
+  "avg_npc_973_1": {
+    "region": "罗德岛",
+    "role": "警卫",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发兽耳刘海遮眼穿青蓝罗德岛夹克短裙的女后勤干员",
+    "keywords": [
+      "罗德岛女干员",
+      "后勤干员",
+      "人事部干员",
+      "罗德岛职员"
+    ]
+  },
+  "avg_npc_974_1": {
+    "region": "罗德岛",
+    "role": "感染者",
+    "gender": "male",
+    "ageGroup": "youth",
+    "visualBrief": "黑短发猫耳臂带黑源石斑穿黑衬衫长裤胸挂病患牌的年轻男病人",
+    "keywords": [
+      "罗德岛男病人",
+      "矿石病青年",
+      "猫耳患者",
+      "激动病人"
+    ]
+  },
+  "avg_npc_975_1": {
+    "region": "罗德岛",
+    "role": "感染者",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕长发猫耳小腿生黑晶穿蓝白条纹病号服披黑外套的矿石病女患者",
+    "keywords": [
+      "罗德岛女病人",
+      "矿石病患者",
+      "病号服少女",
+      "猫耳感染者"
+    ]
+  },
+  "avg_npc_976_1": {
+    "region": "通用",
+    "role": "平民",
+    "gender": "male",
+    "ageGroup": "child",
+    "visualBrief": "黑短发圆耳挂胸牌穿素白短袖衫黑短裤的瘦弱小男孩",
+    "keywords": [
+      "小男孩",
+      "病号男童",
+      "白衬衫孩童",
+      "圆耳男童"
+    ]
+  },
+  "avg_npc_992_1": {
+    "region": "汐斯塔",
+    "role": "平民",
+    "gender": "female",
+    "ageGroup": "child",
+    "visualBrief": "棕卷发猫耳别粉花穿明黄短袖衫红短裤的可爱汐斯塔女童",
+    "keywords": [
+      "汐斯塔小女孩",
+      "花饰猫耳幼女",
+      "黄衫女童",
+      "海滨孩童"
+    ]
+  },
+  "avg_npc_998_1": {
+    "region": "汐斯塔",
+    "role": "商贩工人",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "戴亮黄矿灯安全帽颈搭毛巾穿紫蓝连体工装的黑曜石男矿工",
+    "keywords": [
+      "黑曜石矿工",
+      "黄安全帽工人",
+      "汐斯塔工人",
+      "矿区男工"
+    ]
+  },
+  "char_013_riop": {
+    "region": "罗德岛",
+    "role": "士兵",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "蒙面戴护目镜穿蓝黑罗德岛战术甲腰佩直刀的近卫干员",
+    "keywords": [
+      "罗德岛干员",
+      "近卫干员",
+      "外勤干员",
+      "蒙面男干员"
+    ]
+  },
+  "char_015_lmg": {
+    "region": "龙门",
+    "role": "警卫",
+    "gender": "male",
+    "ageGroup": "adult",
+    "visualBrief": "全黑防暴重甲头盔配面罩、左手持防暴盾右手握警刀的警员",
+    "keywords": [
+      "龙门近卫局",
+      "近卫局成员",
+      "防暴警员",
+      "龙门警官"
+    ]
+  },
+  "char_016_medic": {
+    "region": "罗德岛",
+    "role": "医生科研",
+    "gender": "female",
+    "ageGroup": "youth",
+    "visualBrief": "棕短发猫耳穿蓝黑罗德岛医疗夹克百褶裙、挎医疗包的女孩",
+    "keywords": [
+      "医疗干员",
+      "Medic",
+      "罗德岛医疗干员",
+      "医护女孩"
+    ]
+  },
+  "char_1002_nsabr_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴白兜帽黑防毒面罩穿战术背心佩短刀的整合运动士兵",
+    "keywords": [
+      "整合运动士兵",
+      "整合运动成员",
+      "感染者士兵",
+      "白兜帽士兵"
+    ]
+  },
+  "char_1002_nsabr_2": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "白兜帽圆面具外罩黑战术防弹背心、持短刃的整合运动士兵",
+    "keywords": [
+      "整合运动士兵",
+      "整合运动成员",
+      "感染者士兵",
+      "白兜帽兵"
+    ]
+  },
+  "char_1011_wizard_1": {
+    "region": "乌萨斯",
+    "role": "士兵",
+    "gender": "unknown",
+    "ageGroup": "adult",
+    "visualBrief": "戴白面具黑兜帽穿黑红边法袍萦绕红光法术的整合术师",
+    "keywords": [
+      "整合运动术师",
+      "乌萨斯术师",
+      "红光术师",
+      "黑袍术师"
+    ]
+  }
+}

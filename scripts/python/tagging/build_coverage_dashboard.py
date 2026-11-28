@@ -318,9 +318,13 @@ def _compute_generic_npcs(
         },
         "uncoveredOrFiltered": uncovered,
         "uncoveredReason": (
-            f"generic_npc_semantics.json 尚未启动批跑，全量 {uncovered} 个通用 NPC 待补 6 字段结构化语义"
-            if covered == 0
-            else f"剩余 {uncovered} 个通用 NPC 待补结构化语义"
+            f"全部 {len(generic_ids)} 个通用 NPC 已完成 6 字段结构化语义覆盖（100%）"
+            if uncovered == 0 and len(generic_ids) > 0
+            else (
+                f"generic_npc_semantics.json 尚未启动批跑，全量 {uncovered} 个通用 NPC 待补 6 字段结构化语义"
+                if covered == 0
+                else f"剩余 {uncovered} 个通用 NPC 待补结构化语义"
+            )
         ),
         "lowConfidenceReview": low_conf,
         "reviewNote": f"通用初稿中置信度 <0.75 待复核 {low_conf} 条",
@@ -392,12 +396,20 @@ def _compute_bgm(
         },
         "uncoveredOrFiltered": uncovered,
         "uncoveredReason": (
-            f"待补中文氛围/场景语义 {uncovered} 首（本轮先完成 20 首高反差试跑验收）"
-            if covered == 0
-            else f"剩余 {uncovered} 首待补语义"
+            f"全部 {total} 首 BGM 已完成全量语义覆盖（100%）"
+            if uncovered == 0 and total > 0
+            else (
+                f"待补中文氛围/场景语义 {uncovered} 首（本轮先完成 20 首高反差试跑验收）"
+                if covered == 0
+                else f"剩余 {uncovered} 首待补语义"
+            )
         ),
         "lowConfidenceReview": 0,
-        "reviewNote": "试跑验收通过后按高频分批全量推进",
+        "reviewNote": (
+            f"全部 {total} 首 BGM 已通过 validate_bgm_results.py 零错门禁"
+            if uncovered == 0 and total > 0
+            else "试跑验收通过后按高频分批全量推进"
+        ),
         "schemaStatus": "已冻结 (DATA_SCHEMAS §15，主线已确认)",
         "coveragePct": _pct(covered, total),
     }
