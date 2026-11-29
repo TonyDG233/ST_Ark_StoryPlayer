@@ -235,8 +235,21 @@ function sampleBilinear(img, sx, sy, out) {
   }
 }
 
-function computeCropBox(baseImg, faceRect, cropScale = 1.65) {
+function computeCropBox(baseImg, faceRect, cropScale = 1.65, explicitCropBox = null, cropBoxScale = 1.15) {
   const { width, height, rgba } = baseImg;
+  if (Array.isArray(explicitCropBox) && explicitCropBox.length === 4) {
+    const [bx0, by0, bx1, by1] = explicitCropBox;
+    const bw = Math.max(1, bx1 - bx0);
+    const bh = Math.max(1, by1 - by0);
+    const side = Math.min(Math.min(width, height), Math.max(128, Math.round(Math.max(bw, bh) * cropBoxScale)));
+    const cx = (bx0 + bx1) / 2;
+    const cy = (by0 + by1) / 2;
+    let x0 = Math.round(cx - side / 2);
+    let y0 = Math.round(cy - side / 2);
+    x0 = Math.max(0, Math.min(width - side, x0));
+    y0 = Math.max(0, Math.min(height - side, y0));
+    return [x0, y0, x0 + side, y0 + side];
+  }
   if (Array.isArray(faceRect) && faceRect.length === 4) {
     const [fx0, fy0, fx1, fy1] = faceRect;
     const fw = Math.max(1, fx1 - fx0);
@@ -285,7 +298,13 @@ function renderFaceCropRgba(spec, outW, outH, cropScale = 1.65) {
   const baseImg = loadRgbaCached(isWhole && spec.patchRgb ? spec.patchRgb : spec.baseRgb, isWhole && spec.patchRgb ? spec.patchAlpha : spec.baseAlpha);
   const patchImg = !isWhole && spec.patchRgb ? loadRgbaCached(spec.patchRgb, spec.patchAlpha) : null;
   const faceRect = spec.faceRect;
-  const [cx0, cy0, cx1, cy1] = computeCropBox(baseImg, faceRect, spec.cropScale ?? cropScale);
+  const [cx0, cy0, cx1, cy1] = computeCropBox(
+    baseImg,
+    faceRect,
+    spec.cropScale ?? cropScale,
+    spec.cropBox ?? null,
+    spec.cropBoxScale ?? 1.15,
+  );
   const cw = Math.max(1, cx1 - cx0);
   const ch = Math.max(1, cy1 - cy0);
 
@@ -391,11 +410,14 @@ function compareFaceCrops(rgbaA, rgbaB) {
 const GLYPHS = {
   '#': ['01010', '11111', '01010', '01010', '11111', '01010', '00000'],
   '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
-  'P': ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  'A': ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
   'B': ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
   'D': ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+  'E': ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
   'F': ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
   'G': ['01110', '10001', '10000', '10111', '10001', '10001', '01110'],
+  'P': ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  'S': ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
   '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
   '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
   '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
@@ -540,8 +562,13 @@ function runComposeFaces(sheets) {
         }
       }
       // cell border
-      const bCol = cell.border === 'red' ? [238, 72, 72] : [26, 30, 42];
-      const bThick = cell.border === 'red' ? 4 : 1;
+      const bCol =
+        cell.border === 'red'
+          ? [238, 72, 72]
+          : cell.border === 'cyan'
+            ? [64, 214, 248]
+            : [26, 30, 42];
+      const bThick = cell.border === 'red' || cell.border === 'cyan' ? 4 : 1;
       for (let t = 0; t < bThick; t += 1) {
         for (let dx = 0; dx < cellSize; dx += 1) {
           const topOff = ((y0 + t) * W + (x0 + dx)) * 3;
@@ -557,7 +584,13 @@ function runComposeFaces(sheets) {
         }
       }
       const badgeText = cell.label || `#${i + 1}`;
-      drawBadge(rgb, W, H, x0 + 4, y0 + 4, badgeText, cell.border === 'red' ? [255, 110, 110] : [255, 224, 96]);
+      const badgeFg =
+        cell.border === 'red'
+          ? [255, 110, 110]
+          : cell.border === 'cyan'
+            ? [102, 236, 255]
+            : [255, 224, 96];
+      drawBadge(rgb, W, H, x0 + 4, y0 + 4, badgeText, badgeFg);
     }
     mkdirSync(path.dirname(outPath), { recursive: true });
     writeFileSync(outPath, encodeRgbPng(W, H, rgb));
