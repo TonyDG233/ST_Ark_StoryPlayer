@@ -25,6 +25,7 @@
     "calibrator": "node scripts/calibrator/serve.mjs",
     "build": "node scripts/build.mjs",
     "prompt:dump": "node scripts/dump-director-prompt.mjs",
+    "analyze:effectors": "node scripts/analyze-dsl-effectors.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
