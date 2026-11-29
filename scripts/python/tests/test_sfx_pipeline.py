@@ -12,7 +12,9 @@ _PYTHON_ROOT = Path(__file__).resolve().parents[1]
 if str(_PYTHON_ROOT) not in sys.path:
     sys.path.insert(0, str(_PYTHON_ROOT))
 
+from tagging.aggregate_sfx_batch import aggregate_sfx_batches  # noqa: E402
 from tagging.build_sfx_context import (  # noqa: E402
+    analyze_wav_acoustics,
     extract_sfx_contexts,
     write_sfx_context_outputs,
 )
@@ -146,13 +148,129 @@ class SfxPipelineTests(unittest.TestCase):
                     repo_root=root,
                 )
 
-    def test_real_repo_sfx_pool_size(self) -> None:
+    def test_wav_acoustic_fingerprint_distinguishes_transient_and_loop(self) -> None:
+        import math
+        import struct
+        import wave
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sr = 8000
+            # 1) 持续平稳 440Hz 正弦波（模拟可循环铺底音）
+            loop_wav = Path(tmp) / "steady_loop.wav"
+            with wave.open(str(loop_wav), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(sr)
+                frames = [
+                    int(16000 * math.sin(2 * math.pi * 440.0 * i / sr))
+                    for i in range(sr * 2)
+                ]
+                wf.writeframes(struct.pack(f"<{len(frames)}h", *frames))
+
+            # 2) 前 10% 强脉冲随后自然衰减归零（模拟单发撞击/钟鸣余韵）
+            imp_wav = Path(tmp) / "decay_hit.wav"
+            with wave.open(str(imp_wav), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(sr)
+                frames = []
+                for i in range(sr * 2):
+                    env = math.exp(-8.0 * i / sr)
+                    frames.append(int(30000 * env * math.sin(2 * math.pi * 120.0 * i / sr)))
+                wf.writeframes(struct.pack(f"<{len(frames)}h", *frames))
+
+            ac_loop = analyze_wav_acoustics(loop_wav)
+            ac_imp = analyze_wav_acoustics(imp_wav)
+            self.assertIsNotNone(ac_loop)
+            self.assertIsNotNone(ac_imp)
+            assert ac_loop is not None and ac_imp is not None
+            self.assertGreater(ac_loop["tailEnergyRatio"], 0.85)
+            self.assertLess(ac_loop["crestFactor"], 2.0)
+            self.assertLess(ac_imp["tailEnergyRatio"], 0.15)
+            self.assertGreater(ac_imp["crestFactor"], ac_loop["crestFactor"])
+            self.assertGreater(ac_loop["zcrHz"], ac_imp["zcrHz"])
+
+    def test_aggregate_sfx_batches_and_duplicate_rejection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cat_p = root / "sfx_catalog.json"
+            cat_p.write_text(
+                json.dumps(
+                    {
+                        "sfx": {"d_gen_explo_n": {}},
+                        "missing": [{"id": "a_bat_poweron"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            b1 = root / "b1.json"
+            b1.write_text(
+                json.dumps(
+                    {
+                        "d_gen_explo_n": {
+                            "category": "combat",
+                            "nameZh": "剧烈爆炸轰鸣",
+                            "scenes": ["炸弹引爆冲击", "炮击轰塌掩体"],
+                            "intensity": "intense",
+                            "isLoopable": False,
+                            "keywords": ["爆炸", "轰鸣", "炮击"],
+                        }
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            b2 = root / "b2.json"
+            b2.write_text(
+                json.dumps(
+                    {
+                        "a_bat_poweron": {
+                            "category": "comm_ui",
+                            "nameZh": "设施电力启动",
+                            "scenes": ["基地通电启动", "恢复供电"],
+                            "intensity": "mid",
+                            "isLoopable": False,
+                            "keywords": ["通电", "启动", "设施"],
+                        }
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            out_p = root / "sfx_semantics.json"
+            merged = aggregate_sfx_batches(
+                input_paths=[b1, b2],
+                out_path=out_p,
+                override_path=None,
+                sfx_catalog_path=cat_p,
+                require_full_coverage=True,
+            )
+            self.assertEqual(list(merged.keys()), ["a_bat_poweron", "d_gen_explo_n"])
+            self.assertTrue(out_p.is_file())
+
+            # 重复键必须报错
+            with self.assertRaises(ValueError):
+                aggregate_sfx_batches(
+                    input_paths=[b1, b1],
+                    out_path=out_p,
+                    override_path=None,
+                    sfx_catalog_path=cat_p,
+                    require_full_coverage=False,
+                )
+
+    def test_real_repo_sfx_pool_and_full_semantics(self) -> None:
         repo = Path(__file__).resolve().parents[3]
         cat_p = repo / "data/generated/sfx_catalog.json"
         if not cat_p.is_file():
             self.skipTest("缺少真实 sfx_catalog.json")
         pool = load_sfx_key_pool(cat_p)
         self.assertEqual(len(pool), 1586)
+        sem_p = repo / "data/generated/sfx_semantics.json"
+        if sem_p.is_file():
+            data = json.loads(sem_p.read_text(encoding="utf-8"))
+            self.assertEqual(len(data), 1586)
+            errs = validate_sfx_payload(data, allowed_keys=pool, require_full_coverage=True)
+            self.assertEqual(errs, [])
 
 
 if __name__ == "__main__":

@@ -1347,17 +1347,39 @@ class CalibratorStore:
                     }
                 )
         else:
-            for key, entry in (self._sfx_catalog().get("sfx") or {}).items():
+            sfx_cat = self._sfx_catalog()
+            all_sfx_entries: dict[str, dict[str, Any]] = {}
+            for key, entry in (sfx_cat.get("sfx") or {}).items():
+                all_sfx_entries[key] = dict(entry)
+            for m in sfx_cat.get("missing") or []:
+                mid = m.get("id")
+                if isinstance(mid, str) and mid and mid not in all_sfx_entries:
+                    all_sfx_entries[mid] = dict(m)
+
+            for key, entry in all_sfx_entries.items():
                 sem = dict(gen_sem.get(key) or {})
                 if isinstance(ov_items.get(key), Mapping):
                     sem.update(ov_items[key])
-                has_tag = bool(sem.get("label") or sem.get("category") or sem.get("keywords"))
+                has_tag = bool(sem.get("nameZh") or sem.get("label") or sem.get("category") or sem.get("keywords"))
                 is_rev = key in reviewed_map or key in ov_items
                 if only_unreviewed and is_rev:
                     continue
                 if only_tagged and not has_tag:
                     continue
-                if q and q not in f"{key} {sem.get('label','')} {' '.join(sem.get('keywords') or [])}".lower():
+                hay = " ".join(
+                    [
+                        key,
+                        str(sem.get("nameZh") or ""),
+                        str(sem.get("label") or ""),
+                        str(sem.get("category") or ""),
+                        str(sem.get("intensity") or ""),
+                        "loop" if sem.get("isLoopable") else "",
+                        " ".join(sem.get("scenes") or []),
+                        " ".join(sem.get("keywords") or []),
+                        " ".join(entry.get("storyKeys") or []),
+                    ]
+                ).lower()
+                if q and q not in hay:
                     continue
                 freq = entry.get("frequency")
                 freq_int = int(freq["key"]) if isinstance(freq, Mapping) else int(freq or 0)
@@ -1366,6 +1388,7 @@ class CalibratorStore:
                     {
                         "id": key,
                         "domain": "sfx",
+                        "displayName": sem.get("nameZh") or key,
                         "durationMs": entry.get("durationMs"),
                         "frequency": freq_int,
                         "availability": entry.get("availability"),

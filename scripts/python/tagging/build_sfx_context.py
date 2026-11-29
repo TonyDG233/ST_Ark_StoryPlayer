@@ -13,11 +13,15 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import json
+import math
 from pathlib import Path
 import re
+import struct
 import sys
 from typing import Any, Mapping, Sequence
+import wave
 
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 if str(_PACKAGE_ROOT) not in sys.path:
@@ -35,9 +39,151 @@ from arkpipe.story_scan import (  # noqa: E402
 from tagging.story_titles import resolve_story_meta  # noqa: E402
 
 DEFAULT_STORIES = Path("reference/game_assets/1_stories")
+DEFAULT_ASSETS_ROOT = Path("reference/game_assets")
 DEFAULT_SFX_CATALOG = Path("data/generated/sfx_catalog.json")
 DEFAULT_PROMPTS_DIR = Path("reference/tagging_tasks/sfx/prompts")
 DEFAULT_PILOT_OUT = Path("reference/tagging_tasks/sfx/pilot_30/pilot_context.json")
+MAX_WAV_WORKERS = 4
+
+
+def analyze_wav_acoustics(wav_path: Path) -> dict[str, Any] | None:
+    """使用 Python 标准库 wave + struct 提取单条 WAV 客观物理声学指纹。
+
+    返回字段（绝不进入 data/，仅写 reference/tagging_tasks/sfx/ 上下文）：
+    - durationMs: 真实波形时长（毫秒）
+    - rmsDbfs: 整体均方根响度（dBFS，<= 0）
+    - peakDbfs: 峰值电平（dBFS，<= 0）
+    - crestFactor: 峰值/均值比（高值=瞬态劈砍/爆炸/撞击，低值=平稳环境铺底）
+    - tailEnergyRatio: 末尾 15% RMS 与主体 70% RMS 之比（高值=平切可循环，低值=自然衰减余韵）
+    - zcrHz: 过零率代理频率（Hz，高值=清脆金属/电音/风沙/尖啸，低值=低频轰鸣/闷响/心跳）
+    """
+    if not wav_path.is_file():
+        return None
+    try:
+        with wave.open(str(wav_path), "rb") as wf:
+            nchannels = wf.getnchannels()
+            sampwidth = wf.getsampwidth()
+            framerate = wf.getframerate()
+            nframes = wf.getnframes()
+            if nframes <= 0 or framerate <= 0 or sampwidth not in (1, 2, 3, 4):
+                return None
+            raw = wf.readframes(nframes)
+    except (wave.Error, OSError, EOFError):
+        return None
+
+    # 为防止极长文件慢算，保持单声道下采样到 <= 48,000 点（保留足够精度分析能量/过零率）
+    stride_frames = max(1, nframes // 48000)
+    frame_bytes = nchannels * sampwidth
+    max_val = float((1 << (8 * sampwidth - 1)) if sampwidth > 1 else 128)
+    samples: list[float] = []
+
+    if sampwidth == 2:
+        fmt = f"<{nchannels}h"
+        for fi in range(0, nframes, stride_frames):
+            off = fi * frame_bytes
+            if off + frame_bytes > len(raw):
+                break
+            ch_vals = struct.unpack_from(fmt, raw, off)
+            samples.append(sum(ch_vals) / (nchannels * max_val))
+    elif sampwidth == 1:
+        for fi in range(0, nframes, stride_frames):
+            off = fi * frame_bytes
+            if off + frame_bytes > len(raw):
+                break
+            s = sum((raw[off + c] - 128) for c in range(nchannels))
+            samples.append(s / (nchannels * max_val))
+    elif sampwidth == 3:
+        for fi in range(0, nframes, stride_frames):
+            off = fi * frame_bytes
+            if off + frame_bytes > len(raw):
+                break
+            acc = 0.0
+            for c in range(nchannels):
+                b0, b1, b2 = raw[off + c * 3 : off + c * 3 + 3]
+                val = b0 | (b1 << 8) | (b2 << 16)
+                if val & 0x800000:
+                    val -= 0x1000000
+                acc += val
+            samples.append(acc / (nchannels * max_val))
+    else:  # 32-bit signed PCM
+        fmt = f"<{nchannels}i"
+        for fi in range(0, nframes, stride_frames):
+            off = fi * frame_bytes
+            if off + frame_bytes > len(raw):
+                break
+            ch_vals = struct.unpack_from(fmt, raw, off)
+            samples.append(sum(ch_vals) / (nchannels * max_val))
+
+    n = len(samples)
+    if n == 0:
+        return None
+
+    sq_sum = 0.0
+    peak = 0.0
+    zc = 0
+    prev = samples[0]
+    for x in samples:
+        ax = abs(x)
+        if ax > peak:
+            peak = ax
+        sq_sum += x * x
+        if (x >= 0.0) != (prev >= 0.0):
+            zc += 1
+        prev = x
+
+    rms = math.sqrt(sq_sum / n)
+    rms_dbfs = round(20.0 * math.log10(max(rms, 1e-6)), 2)
+    peak_dbfs = round(20.0 * math.log10(max(peak, 1e-6)), 2)
+    crest = round(peak / max(rms, 1e-6), 2)
+
+    # 尾段 15% vs 主体 70%（15%..85%）能量比
+    i1 = max(1, int(n * 0.15))
+    i2 = max(i1 + 1, int(n * 0.85))
+    body_slice = samples[i1:i2]
+    tail_slice = samples[i2:]
+    body_rms = math.sqrt(sum(v * v for v in body_slice) / max(1, len(body_slice)))
+    tail_rms = math.sqrt(sum(v * v for v in tail_slice) / max(1, len(tail_slice)))
+    tail_ratio = round(tail_rms / max(body_rms, 1e-6), 3)
+
+    duration_sec = nframes / float(framerate)
+    eff_rate = framerate / float(stride_frames)
+    # 半周期过零率 -> 近似主频代理 Hz = zc / (2 * effective_duration)
+    zcr_hz = round((zc / max(1, n - 1)) * eff_rate * 0.5, 1)
+
+    return {
+        "durationMs": int(round(duration_sec * 1000)),
+        "rmsDbfs": rms_dbfs,
+        "peakDbfs": peak_dbfs,
+        "crestFactor": crest,
+        "tailEnergyRatio": tail_ratio,
+        "zcrHz": zcr_hz,
+    }
+
+
+def extract_acoustics_batch(
+    sfx_map: Mapping[str, Mapping[str, Any]],
+    target_keys: Sequence[str],
+    *,
+    assets_root: Path = DEFAULT_ASSETS_ROOT,
+    max_workers: int = MAX_WAV_WORKERS,
+) -> dict[str, dict[str, Any] | None]:
+    """受控并发（<=4 路）提取目标 SFX 的本地 WAV 物理声学指纹。"""
+    workers = max(1, min(int(max_workers), MAX_WAV_WORKERS))
+    work: list[tuple[str, Path]] = []
+    out: dict[str, dict[str, Any] | None] = {}
+    for k in target_keys:
+        rel = (sfx_map.get(k) or {}).get("path")
+        if isinstance(rel, str) and rel.strip():
+            work.append((k, assets_root / rel))
+        else:
+            out[k] = None
+    if not work:
+        return out
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futs = [(k, pool.submit(analyze_wav_acoustics, p)) for k, p in work]
+        for k, fut in futs:
+            out[k] = fut.result()
+    return out
 
 _PLAYSOUND_CMDS = frozenset({"playsound"})
 _STAGING_CMDS = frozenset(
@@ -179,9 +325,12 @@ def extract_sfx_contexts(
     *,
     stories_root: Path = DEFAULT_STORIES,
     sfx_catalog_path: Path = DEFAULT_SFX_CATALOG,
+    assets_root: Path = DEFAULT_ASSETS_ROOT,
     max_samples: int = _MAX_SAMPLES,
+    include_acoustics: bool = True,
+    max_wav_workers: int = MAX_WAV_WORKERS,
 ) -> dict[str, dict[str, Any]]:
-    """单遍扫描剧本目录，提取目标 SFX 的前后 3–5 行伴随演出指令、loop 参数与对话上下文。"""
+    """单遍扫描剧本目录 + 提取本地 WAV 物理声学指纹。"""
     sfx_map = load_all_sfx_catalog(sfx_catalog_path)
     token_index = build_sfx_token_index(sfx_map)
 
@@ -190,12 +339,16 @@ def extract_sfx_contexts(
     if unknown:
         raise KeyError(f"未知 SFX key（不在 sfx_catalog.json 中）：{unknown}")
     target_set = set(targets)
+    scan_all = len(target_set) >= len(sfx_map) * 0.5
 
-    target_tokens: dict[str, set[str]] = {k: set() for k in targets}
-    for tok, mapped in token_index.items():
-        if mapped in target_set:
-            target_tokens[mapped].add(tok)
-    all_search_tokens = sorted({tok for toks in target_tokens.values() for tok in toks if len(tok) >= 3})
+    # 预计算目标相关反向 token（用于局部子集快速文本预筛；全量扫描跳过预筛避免 O(N*M) 开销）
+    all_search_tokens: list[str] = []
+    if not scan_all:
+        target_tokens: dict[str, set[str]] = {k: set() for k in targets}
+        for tok, mapped in token_index.items():
+            if mapped in target_set:
+                target_tokens[mapped].add(tok)
+        all_search_tokens = sorted({tok for toks in target_tokens.values() for tok in toks if len(tok) >= 3})
 
     stats: dict[str, dict[str, Any]] = {
         k: {
@@ -306,23 +459,43 @@ def extract_sfx_contexts(
                         }
                     )
 
+    acoustics_map = (
+        extract_acoustics_batch(
+            sfx_map,
+            targets,
+            assets_root=assets_root,
+            max_workers=max_wav_workers,
+        )
+        if include_acoustics
+        else {k: None for k in targets}
+    )
+
     result: dict[str, dict[str, Any]] = {}
     for skey in targets:
         meta = sfx_map[skey]
         st = stats[skey]
+        ac = acoustics_map.get(skey)
+        dur = ac["durationMs"] if isinstance(ac, Mapping) else meta["durationMs"]
         loop_clue = infer_loop_clue(
             skey,
-            meta["durationMs"],
+            dur,
             st["loopArgHits"],
             st["scriptHitCount"],
         )
+        if isinstance(ac, Mapping):
+            # 声学尾段与波峰因数辅助修正循环判断
+            if ac["tailEnergyRatio"] >= 0.55 and ac["crestFactor"] <= 5.5 and ac["durationMs"] >= 3500:
+                loop_clue["acousticLoopHint"] = True
+            else:
+                loop_clue["acousticLoopHint"] = False
         result[skey] = {
             "key": skey,
             "availability": meta["availability"],
-            "durationMs": meta["durationMs"],
+            "durationMs": dur,
             "catalogFrequency": meta["frequency"],
             "storyKeys": meta["storyKeys"],
             "container": meta["container"],
+            "acoustics": ac,
             "scriptHitCount": st["scriptHitCount"],
             "loopClue": loop_clue,
             "topChannels": st["channels"].most_common(4),
@@ -360,6 +533,12 @@ def write_sfx_context_outputs(
             f"(name={lc['nameLoopHint']}, scriptLoop={lc['scriptLoopArgHits']}/{ctx['scriptHitCount']})"
         )
         digest_lines.append(f"- storyKeys={ctx['storyKeys']} | container={ctx['container']}")
+        ac = ctx.get("acoustics")
+        if isinstance(ac, Mapping):
+            digest_lines.append(
+                f"- 物理声学指纹: rms={ac['rmsDbfs']}dBFS | peak={ac['peakDbfs']}dBFS | "
+                f"crest={ac['crestFactor']} | tailRatio={ac['tailEnergyRatio']} | zcr={ac['zcrHz']}Hz"
+            )
         digest_lines.append(f"- 伴随演出指令: {stag}")
         digest_lines.append(f"- 共现音效: {co}")
         for sm in ctx["samples"][:2]:
@@ -371,21 +550,31 @@ def write_sfx_context_outputs(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="提取 SFX 行为锚点与伴随演出上下文")
-    parser.add_argument("--keys", nargs="+", required=True, help="目标 SFX key 列表")
+    parser = argparse.ArgumentParser(description="提取 SFX 行为锚点与物理声学指纹上下文")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--keys", nargs="+", help="目标 SFX key 列表")
+    group.add_argument("--all", action="store_true", help="提取全量 1,586 条 SFX 上下文与声学指纹")
     parser.add_argument("--stories", type=Path, default=DEFAULT_STORIES)
+    parser.add_argument("--assets", type=Path, default=DEFAULT_ASSETS_ROOT)
     parser.add_argument("--catalog", type=Path, default=DEFAULT_SFX_CATALOG)
     parser.add_argument("--out", type=Path, default=DEFAULT_PILOT_OUT)
     parser.add_argument("--prompts-dir", type=Path, default=DEFAULT_PROMPTS_DIR)
+    parser.add_argument("--no-acoustics", action="store_true")
+    parser.add_argument("--max-samples", type=int, default=_MAX_SAMPLES)
     args = parser.parse_args(argv)
 
+    target_keys = sorted(load_all_sfx_catalog(args.catalog).keys()) if args.all else args.keys
     ctx = extract_sfx_contexts(
-        args.keys,
+        target_keys,
         stories_root=args.stories,
         sfx_catalog_path=args.catalog,
+        assets_root=args.assets,
+        max_samples=args.max_samples,
+        include_acoustics=not args.no_acoustics,
     )
     write_sfx_context_outputs(ctx, out_json=args.out, prompts_dir=args.prompts_dir)
-    print(f"[sfx-context] extracted {len(ctx)} keys -> {args.out}")
+    with_ac = sum(1 for v in ctx.values() if isinstance(v.get("acoustics"), Mapping))
+    print(f"[sfx-context] extracted {len(ctx)} keys (acoustics={with_ac}) -> {args.out}")
     return 0
 
 

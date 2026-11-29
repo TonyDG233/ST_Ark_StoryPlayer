@@ -481,6 +481,22 @@ class CalibratorServerTest(unittest.TestCase):
             gnpc_res = real_store.get_media(domain="generic_npc", only_tagged=True, limit=10)
             self.assertEqual(gnpc_res["total"], 526)
             self.assertEqual(gnpc_res["taggedTotal"], 526)
+            sfx_res = real_store.get_media(domain="sfx", only_tagged=True, limit=10)
+            self.assertEqual(sfx_res["total"], 1586)
+            self.assertEqual(sfx_res["taggedTotal"], 1586)
+            sfx_search = real_store.get_media(domain="sfx", query="惊雷", limit=10)
+            self.assertGreaterEqual(sfx_search["total"], 1)
+            self.assertTrue(any(it["id"] == "d_gen_thunders_amb" for it in sfx_search["items"]))
+            # 验证本地 SFX 音频代理可试听返回 RIFF/WAV
+            sample_local = next(
+                (it for it in sfx_search["items"] if str(it.get("audioUrl") or "").startswith("/api/asset/raw/")),
+                None,
+            )
+            self.assertIsNotNone(sample_local)
+            assert sample_local is not None
+            with urlopen(f"http://127.0.0.1:{real_port}{sample_local['audioUrl']}", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertTrue(resp.read().startswith(b"RIFF"))
         finally:
             real_server.shutdown()
             real_server.server_close()

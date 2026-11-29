@@ -551,10 +551,12 @@ function renderQueue() {
           ? item.semantic?.visualBrief
             ? `${item.semantic.region || '-'}/${item.semantic.role || '-'} · ${item.semantic.visualBrief}`
             : '未标语义'
-          : item.semantic?.label ||
-            item.displayName ||
-            (item.semantic?.moods ? item.semantic.moods.join('/') : '') ||
-            '未标语义';
+          : item.domain === 'sfx' && item.semantic?.nameZh
+            ? `[${item.semantic.category || '-'}/${item.semantic.intensity || '-'}${item.semantic.isLoopable ? '/循环' : ''}] ${item.semantic.nameZh}`
+            : item.semantic?.label ||
+              item.displayName ||
+              (item.semantic?.moods ? item.semantic.moods.join('/') : '') ||
+              '未标语义';
       sub = `频次 ${item.frequency} · ${semLabel}`;
       if (item.tagged && !item.reviewed) {
         pillTxt = '已初标';
