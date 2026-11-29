@@ -58,6 +58,7 @@ export interface SkinExtensionSettings {
   readonly maxAgentTurns?: number;
   readonly maxContextTokens?: number;
   readonly maxOutputTokens?: number;
+  readonly reasoningEffort?: '' | 'low' | 'high' | 'max';
   readonly enablePrtsWikiSearch?: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
@@ -1244,13 +1245,13 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       (indexMode) =>
         emitExtSettings({
           indexMode,
-          maxAgentTurns: indexMode === 'full' ? 1 : 15,
+          maxAgentTurns: indexMode === 'full' ? 1 : 30,
         }),
     );
     const modeNote = doc.createElement('div');
     modeNote.className = 'ark-sp-set-hint ark-sp-set-note';
     modeNote.textContent =
-      'DeepSeek 官方等按 Token 计费 API 优先选「分级 (tiered)」，上下文更轻且注意力更稳；按调用次数计额的反代优先选「全量 (full)」，切换时默认调为 1 轮直出（切回分级自动恢复 15 轮，均可手动修改）。';
+      'DeepSeek 官方等按 Token 计费 API 优先选「分级 (tiered)」，上下文更轻且注意力更稳；按调用次数计额的反代优先选「全量 (full)」，切换时默认调为 1 轮直出（切回分级自动恢复 30 轮，均可手动修改）。';
     modeRow.row.appendChild(modeNote);
     const prtsWikiRow = makeChoiceRow<'on' | 'off'>(
       'PRTS Wiki 未标素材检索',
@@ -1297,8 +1298,28 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       () => (currentExtSettings?.debugLogs === true ? 'on' : 'off'),
       (val) => emitExtSettings({ debugLogs: val === 'on' }),
     );
+    const reasoningEffortRow = makeChoiceRow<'' | 'low' | 'high' | 'max'>(
+      '思考深度 (reasoning_effort)',
+      [
+        { value: '', label: '默认(不传)' },
+        { value: 'low', label: 'low' },
+        { value: 'high', label: 'high' },
+        { value: 'max', label: 'max' },
+      ],
+      () => currentExtSettings?.reasoningEffort ?? '',
+      (val) => emitExtSettings({ reasoningEffort: val }),
+    );
 
-    for (const item of [triggerRow, modeRow, prtsWikiRow, prtsRow, macroRow, toastRow, debugRow]) {
+    for (const item of [
+      triggerRow,
+      modeRow,
+      reasoningEffortRow,
+      prtsWikiRow,
+      prtsRow,
+      macroRow,
+      toastRow,
+      debugRow,
+    ]) {
       extSection.appendChild(item.row);
       extSyncers.push(item.sync);
     }
@@ -1362,15 +1383,15 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       (apiKey) => emitExtSettings({ apiKey }),
     );
     makeTextField(
-      '最大 Agent 调用轮次（1–30，默认 15）',
+      '最大 Agent 调用轮次（1–100，默认 30）',
       'maxAgentTurns',
       'text',
-      '15',
-      () => String(currentExtSettings?.maxAgentTurns ?? 15),
+      '30',
+      () => String(currentExtSettings?.maxAgentTurns ?? 30),
       (raw) => {
         const parsed = Number.parseInt(raw, 10);
         if (Number.isFinite(parsed)) {
-          emitExtSettings({ maxAgentTurns: Math.min(30, Math.max(1, parsed)) });
+          emitExtSettings({ maxAgentTurns: Math.min(100, Math.max(1, parsed)) });
         }
       },
     );

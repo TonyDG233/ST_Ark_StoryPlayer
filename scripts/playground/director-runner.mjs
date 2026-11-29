@@ -215,6 +215,8 @@ async function callOpenAiChat({
   tools,
   allowTools,
   temperature,
+  omitTemperature,
+  reasoningEffort,
   maxOutputTokens,
 }) {
   const ctrl = new AbortController();
@@ -223,8 +225,15 @@ async function callOpenAiChat({
     const body = {
       model,
       messages,
-      temperature:
-        typeof temperature === 'number' && Number.isFinite(temperature) ? temperature : 0.2,
+      ...(!omitTemperature
+        ? {
+            temperature:
+              typeof temperature === 'number' && Number.isFinite(temperature) ? temperature : 0.2,
+          }
+        : {}),
+      ...(typeof reasoningEffort === 'string' && reasoningEffort.length > 0
+        ? { reasoning_effort: reasoningEffort }
+        : {}),
       ...(typeof maxOutputTokens === 'number' && maxOutputTokens > 0
         ? { max_tokens: maxOutputTokens }
         : {}),
@@ -361,8 +370,15 @@ export async function runDirectorFloor(rootDir, requestBody) {
   const maxOutputTokens = core.clampMaxOutputTokens(
     typeof requestBody?.maxOutputTokens === 'number' ? requestBody.maxOutputTokens : 0,
   );
+  const reasoningEffort = core.normalizeReasoningEffort(requestBody?.reasoningEffort);
+  const omitTemperature = core.shouldOmitTemperature(model, reasoningEffort);
   const enablePrtsWikiSearch = requestBody?.enablePrtsWikiSearch !== false;
   const temperature = typeof requestBody?.temperature === 'number' ? requestBody.temperature : 0.2;
+  const userPersona =
+    typeof requestBody?.userPersona === 'string' && requestBody.userPersona.trim().length > 0
+      ? requestBody.userPersona.trim().slice(0, 4000)
+      : '';
+  const hasUserPersona = userPersona.length > 0;
   const playerNamesSet = new Set(['{{user}}']);
   if (typeof requestBody?.userName === 'string' && requestBody.userName.trim().length > 0) {
     playerNamesSet.add(requestBody.userName.trim());
@@ -390,10 +406,15 @@ export async function runDirectorFloor(rootDir, requestBody) {
     prose,
     previousStage,
     maxAgentTurns,
+    hasUserPersona,
+    ...(requestBody?.writeMode === 'fast' || requestBody?.writeMode === 'incremental'
+      ? { writeMode: requestBody.writeMode }
+      : {}),
     ...(requestBody?.variables !== undefined ? { variables: requestBody.variables } : {}),
     directorScratchpad:
       typeof requestBody?.directorScratchpad === 'string' ? requestBody.directorScratchpad : null,
   });
+  const writeMode = floorPrompt.writeMode;
 
   const vfs = core.buildDirectorVfs({
     bundle,
@@ -402,10 +423,17 @@ export async function runDirectorFloor(rootDir, requestBody) {
     ...(typeof requestBody?.currentMesId === 'number'
       ? { currentMesId: requestBody.currentMesId }
       : {}),
+    ...(writeMode === 'incremental'
+      ? { currentFloorMarkdown: floorPrompt.pretag.formattedCurrentFloorVfs }
+      : {}),
+    ...(hasUserPersona ? { userPersona } : {}),
   });
   const vfsMountedFiles = Object.keys(vfs.files);
   const vfsState = core.createVfsToolExecutionState();
-  const availableTools = core.getDirectorToolsForMode(mode, { enablePrtsWikiSearch });
+  const availableTools = core.getDirectorToolsForMode(mode, {
+    enablePrtsWikiSearch,
+    writeMode,
+  });
 
   const messages = [
     { role: 'system', content: floorPrompt.system },
@@ -424,29 +452,58 @@ export async function runDirectorFloor(rootDir, requestBody) {
   let rawContent = '';
   let lastAssistantMsg = {};
   let modelTurns = 0;
+  let zeroHitToolCalls = 0;
   let finalJsonl = '';
   let compiled = null;
   let repaired = false;
   let truncated = false;
+  let batchSizes = [];
+  let anchorCoverage = {
+    total: floorPrompt.pretag.anchors.length,
+    referenced: 0,
+    skipped: 0,
+    covered: 0,
+    ratio: 1,
+    missingRanges: [],
+  };
   const finishReasons = [];
   const runtimeWarnings = [];
 
   const initialActors = Array.isArray(previousStage?.actors) ? previousStage.actors : undefined;
+  const customPortrait =
+    typeof requestBody?.userCustomPortraitId === 'string'
+      ? requestBody.userCustomPortraitId
+      : typeof requestBody?.boundPlayerPortrait === 'string'
+        ? requestBody.boundPlayerPortrait
+        : undefined;
+  const compileBase = {
+    allowedAssets: bundle.allowedAssets,
+    emotionMap: bundle.emotionMap,
+    resolvePortrait: bundle.resolvePortraitRef,
+    matchSpeakerToPortrait: bundle.matchSpeakerToPortrait,
+    resolvePortraitEntity: (id) => bundle.packMeta[id]?.entityId ?? null,
+    playerNames: effectivePlayerNames,
+    ...(customPortrait !== undefined ? { userCustomPortraitId: customPortrait } : {}),
+    ...(typeof requestBody?.isUserDoctor === 'boolean'
+      ? { isUserDoctor: requestBody.isUserDoctor }
+      : {}),
+    ...(initialActors ? { initialActors } : {}),
+    silentMissingEmotionMap: true,
+  };
   const compileOnce = (text) =>
     core.compileFromAnnotations({
+      ...compileBase,
       jsonl: stripCodeFence(text),
-      allowedAssets: bundle.allowedAssets,
-      emotionMap: bundle.emotionMap,
-      resolvePortrait: bundle.resolvePortraitRef,
-      matchSpeakerToPortrait: bundle.matchSpeakerToPortrait,
-      resolvePortraitEntity: (id) => bundle.packMeta[id]?.entityId ?? null,
-      playerNames: effectivePlayerNames,
-      ...(typeof requestBody?.boundPlayerPortrait === 'string'
-        ? { boundPlayerPortrait: requestBody.boundPlayerPortrait }
-        : {}),
-      ...(initialActors ? { initialActors } : {}),
-      silentMissingEmotionMap: true,
+      anchors: floorPrompt.pretag.anchorMap,
     });
+  const draftStore =
+    writeMode === 'incremental'
+      ? core.createDraftBeatStore({
+          pretag: floorPrompt.pretag,
+          compileBase,
+          isFirstFloor: !previousStage?.backgroundId,
+        })
+      : null;
 
   const estimateMessagesTokens = () => {
     let total = 0;
@@ -463,7 +520,8 @@ export async function runDirectorFloor(rootDir, requestBody) {
     for (let turn = 0; turn < maxAgentTurns; turn += 1) {
       const nearBudget = estimateMessagesTokens() >= Math.floor(maxContextTokens * 0.85);
       const isLastTurn = turn >= maxAgentTurns - 1;
-      const allowTools = availableTools.length > 0 && !isLastTurn && !nearBudget;
+      const allowTools =
+        availableTools.length > 0 && (writeMode === 'incremental' || (!isLastTurn && !nearBudget));
       const turnStart = Date.now();
       const data = await callOpenAiChat({
         endpoint,
@@ -473,6 +531,8 @@ export async function runDirectorFloor(rootDir, requestBody) {
         tools: availableTools,
         allowTools,
         temperature,
+        omitTemperature,
+        reasoningEffort,
         maxOutputTokens,
       });
       const turnDurationMs = Date.now() - turnStart;
@@ -523,152 +583,253 @@ export async function runDirectorFloor(rootDir, requestBody) {
 
       messages.push(buildAssistantHistoryEntry(assistantMsg, toolCalls));
 
-      // 单轮多工具并发执行，按原顺序回填消息与轨迹，并取消 2,000 字符硬截断
-      const toolOutcomes = await Promise.all(
-        toolCalls.map(async (tc, idx) => {
-          const tcStart = Date.now();
-          const fnName = tc?.function?.name ?? '';
-          let parsedArgs = {};
-          try {
-            parsedArgs =
-              typeof tc?.function?.arguments === 'string' && tc.function.arguments.trim().length > 0
-                ? JSON.parse(tc.function.arguments)
-                : {};
-          } catch {
-            parsedArgs = null;
-          }
+      // 只读工具并发执行，增量写稿工具按原 tool_calls 顺序串行写入 DraftBeatStore
+      const parsedCalls = toolCalls.map((tc, idx) => {
+        const fnName = tc?.function?.name ?? '';
+        let parsedArgs = {};
+        try {
+          parsedArgs =
+            typeof tc?.function?.arguments === 'string' && tc.function.arguments.trim().length > 0
+              ? JSON.parse(tc.function.arguments)
+              : {};
+        } catch {
+          parsedArgs = null;
+        }
+        return { tc, idx, fnName, parsedArgs };
+      });
 
-          let outcome;
-          if (fnName === 'search_prts_wiki') {
-            const rec =
-              parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)
-                ? parsedArgs
-                : {};
-            const res = await core.searchPrtsWiki({
-              query: typeof rec.query === 'string' ? rec.query : '',
-              assetKey: typeof rec.assetKey === 'string' ? rec.assetKey : undefined,
-              limit: typeof rec.limit === 'number' ? rec.limit : 3,
-              indexedDB: null,
-            });
-            outcome = { ok: true, result: res };
-          } else if (core.isVfsToolName(fnName)) {
-            outcome = core.runVfsTool(fnName, parsedArgs, vfs, vfsState);
-          } else {
-            outcome = core.runTool(fnName, parsedArgs, {
-              index: bundle.index,
-              context: { history: [], memory: [] },
-            });
-          }
-
-          const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
-          let hitsCount = 0;
-          if (outcome.ok) {
-            if (Array.isArray(outcome.result)) {
-              hitsCount = outcome.result.length;
-            } else if (outcome.result && typeof outcome.result === 'object') {
-              hitsCount =
-                outcome.result.hits?.length ??
-                outcome.result.entries?.length ??
-                outcome.result.lines?.length ??
-                1;
+      const readOnlyMap = new Map();
+      await Promise.all(
+        parsedCalls
+          .filter((c) => !core.isDraftWriteToolName(c.fnName))
+          .map(async (c) => {
+            const tcStart = Date.now();
+            let outcome;
+            let hitsCount = 0;
+            let isZeroHit = false;
+            if (c.fnName === 'search_prts_wiki') {
+              const rec =
+                c.parsedArgs && typeof c.parsedArgs === 'object' && !Array.isArray(c.parsedArgs)
+                  ? c.parsedArgs
+                  : {};
+              const res = await core.searchPrtsWiki({
+                query: typeof rec.query === 'string' ? rec.query : '',
+                assetKey: typeof rec.assetKey === 'string' ? rec.assetKey : undefined,
+                limit: typeof rec.limit === 'number' ? rec.limit : 3,
+                indexedDB: null,
+              });
+              hitsCount = res.hits?.length ?? 0;
+              isZeroHit = hitsCount === 0;
+              outcome = { ok: true, result: res };
+            } else if (core.isVfsToolName(c.fnName)) {
+              outcome = core.runVfsTool(c.fnName, c.parsedArgs, vfs, vfsState);
+              if (outcome.ok && outcome.result && typeof outcome.result === 'object') {
+                if (c.fnName === 'vfs_grep') {
+                  hitsCount = outcome.result.matches?.length ?? 0;
+                  isZeroHit = hitsCount === 0;
+                } else {
+                  hitsCount =
+                    outcome.result.hits?.length ??
+                    outcome.result.entries?.length ??
+                    outcome.result.lines?.length ??
+                    1;
+                }
+              }
+            } else {
+              outcome = core.runTool(c.fnName, c.parsedArgs, {
+                index: bundle.index,
+                context: { history: [], memory: [] },
+              });
+              if (outcome.ok) {
+                if (Array.isArray(outcome.result)) {
+                  hitsCount = outcome.result.length;
+                  isZeroHit = hitsCount === 0;
+                } else if (outcome.result && typeof outcome.result === 'object') {
+                  if (Array.isArray(outcome.result.hits)) {
+                    hitsCount = outcome.result.hits.length;
+                    isZeroHit = hitsCount === 0;
+                  }
+                }
+              }
             }
-          }
-          return {
-            tc,
-            idx,
-            fnName,
-            parsedArgs,
-            outcome,
-            hitsCount,
-            durationMs: Date.now() - tcStart,
-            serialized,
-          };
-        }),
+            readOnlyMap.set(c.idx, {
+              outcome,
+              hitsCount,
+              isZeroHit,
+              durationMs: Date.now() - tcStart,
+            });
+          }),
       );
 
-      for (const item of toolOutcomes) {
+      for (const c of parsedCalls) {
+        let outcome;
+        let hitsCount = 0;
+        let isZeroHit = false;
+        let durationMs = 0;
+
+        if (core.isDraftWriteToolName(c.fnName)) {
+          const tcStart = Date.now();
+          if (draftStore === null) {
+            outcome = { ok: false, error: '当前为快速通道模式，未启用增量写稿工具' };
+          } else {
+            const storeRes = draftStore.runTool(c.fnName, c.parsedArgs, {
+              forceAcceptFinish: turn + 1 >= maxAgentTurns - 1 || nearBudget,
+            });
+            outcome = storeRes.ok
+              ? { ok: true, result: storeRes.result ?? { ok: true } }
+              : storeRes.result !== undefined
+                ? { ok: true, result: storeRes.result }
+                : { ok: false, error: storeRes.error ?? 'draft_tool_error' };
+            if (outcome.ok && outcome.result && typeof outcome.result === 'object') {
+              hitsCount =
+                typeof outcome.result.totalBeats === 'number' ? outcome.result.totalBeats : 1;
+            }
+          }
+          durationMs = Date.now() - tcStart;
+        } else {
+          const ro = readOnlyMap.get(c.idx);
+          outcome = ro?.outcome ?? { ok: false, error: 'tool_execution_missing' };
+          hitsCount = ro?.hitsCount ?? 0;
+          isZeroHit = ro?.isZeroHit ?? false;
+          durationMs = ro?.durationMs ?? 0;
+        }
+
+        const serialized = JSON.stringify(outcome.ok ? outcome.result : { error: outcome.error });
+        if (isZeroHit) zeroHitToolCalls += 1;
         trace.push({
           step: 'tool_call',
           turn: modelTurns,
-          durationMs: item.durationMs,
-          name: item.fnName,
-          args: item.parsedArgs,
-          ok: item.outcome.ok,
-          hits: item.hitsCount,
-          resultPreview: item.serialized.slice(0, 400),
-          resultFull: item.serialized,
+          durationMs,
+          name: c.fnName,
+          args: c.parsedArgs,
+          ok: outcome.ok,
+          hits: hitsCount,
+          resultPreview: serialized.slice(0, 400),
+          resultFull: serialized,
         });
         messages.push({
           role: 'tool',
-          tool_call_id: item.tc.id ?? `call_${modelTurns}_${item.idx}`,
-          content: item.serialized,
+          tool_call_id: c.tc.id ?? `call_${modelTurns}_${c.idx}`,
+          content: serialized,
         });
+      }
+
+      if (draftStore?.isFinished()) {
+        break;
       }
 
       const nextNearBudget = estimateMessagesTokens() >= Math.floor(maxContextTokens * 0.85);
       if (turn + 1 >= maxAgentTurns - 1 || nextNearBudget) {
         messages.push({
           role: 'user',
-          content: core.joinPromptLines(core.DEFAULT_DIRECTOR_PROMPTS.runtime.convergenceHint),
+          content:
+            writeMode === 'incremental'
+              ? '已接近本楼层轮次或上下文预算上限，请尽快用 append_beats 补完剩余锚点与末尾选项并调用 finish_script 完结。'
+              : core.joinPromptLines(core.DEFAULT_DIRECTOR_PROMPTS.runtime.convergenceHint),
         });
       }
     }
 
-    finalJsonl = stripCodeFence(rawContent);
-    compiled = compileOnce(finalJsonl);
-
-    // 格式自修复硬上限：最多 1 轮（保留 tools + tool_choice:'none' 保护 KV Cache）
-    if (compiled.stats.accepted === 0 || compiled.script.ops.length === 0) {
-      repaired = true;
-      const hint =
-        compiled.repairHint ??
-        core.buildRepairHint(1, [
-          ...bundle.allowedAssets.backgrounds.slice(0, 2),
-          ...bundle.allowedAssets.portraits.slice(0, 1),
-        ]);
-      messages.push(buildAssistantHistoryEntry(lastAssistantMsg, undefined, '(空输出)'));
-      messages.push({
-        role: 'user',
-        content: core.renderPromptTemplate(core.DEFAULT_DIRECTOR_PROMPTS.runtime.repairUserPrompt, {
-          hint,
-        }),
-      });
-      const repairStart = Date.now();
-      const repairData = await callOpenAiChat({
-        endpoint,
-        apiKey,
-        model,
-        messages,
-        tools: availableTools,
-        allowTools: false,
-        temperature: 0.1,
-        maxOutputTokens,
-      });
-      modelTurns += 1;
-      addUsage(usage, repairData.usage);
-      const repairChoice = repairData.choices[0] ?? {};
-      const repairFinishReason =
-        typeof repairChoice.finish_reason === 'string' ? repairChoice.finish_reason : '';
-      if (repairFinishReason.length > 0) {
-        finishReasons.push(repairFinishReason);
+    if (draftStore !== null && draftStore.getBeatCount() > 0) {
+      const snap = draftStore.finalize();
+      compiled = snap.compileResult;
+      finalJsonl = snap.expandedJsonl || snap.jsonl;
+      batchSizes = [...snap.batchSizes];
+      if (snap.finishWarnings.length > 0) {
+        runtimeWarnings.push(...snap.finishWarnings.map((w) => `[finish_script告警] ${w}`));
       }
-      if (repairFinishReason === 'length') {
-        truncated = true;
-        runtimeWarnings.push(
-          `格式自修第 ${modelTurns} 轮输出仍触及长度上限（finish_reason="length"），输出可能不完整！`,
-        );
-      }
-      const repairedText = repairChoice.message?.content ?? '';
-      trace.push({
-        step: 'format_repair',
-        turn: modelTurns,
-        durationMs: Date.now() - repairStart,
-        ...(repairFinishReason.length > 0 ? { finishReason: repairFinishReason } : {}),
-        turnUsage: repairData.usage ?? null,
-        attempted: true,
-      });
-      finalJsonl = stripCodeFence(repairedText);
+      anchorCoverage = {
+        total: snap.totalAnchors,
+        referenced: snap.referencedAnchors,
+        skipped: snap.skippedAnchors,
+        covered: snap.coveredAnchors,
+        ratio: Number(snap.coverageRatio.toFixed(4)),
+        missingRanges: [...snap.missingRanges],
+      };
+    } else {
+      finalJsonl = stripCodeFence(rawContent);
       compiled = compileOnce(finalJsonl);
+      const formatFailed = compiled.stats.accepted === 0 || compiled.script.ops.length === 0;
+      const quality = formatFailed
+        ? null
+        : core.evaluateFastPathQuality({ pretag: floorPrompt.pretag, compileResult: compiled });
+
+      // 快速通道格式/质量自修复硬上限：最多 1 轮（保留 tools + tool_choice:'none' 保护 KV Cache）
+      if (formatFailed || (quality !== null && !quality.passed)) {
+        repaired = true;
+        const repairUserContent = formatFailed
+          ? core.renderPromptTemplate(core.DEFAULT_DIRECTOR_PROMPTS.runtime.repairUserPrompt, {
+              hint:
+                compiled.repairHint ??
+                core.buildRepairHint(1, [
+                  ...bundle.allowedAssets.backgrounds.slice(0, 2),
+                  ...bundle.allowedAssets.portraits.slice(0, 1),
+                ]),
+            })
+          : (quality?.repairPrompt ?? '');
+        messages.push(buildAssistantHistoryEntry(lastAssistantMsg, undefined, '(空输出)'));
+        messages.push({ role: 'user', content: repairUserContent });
+        const repairStart = Date.now();
+        const repairData = await callOpenAiChat({
+          endpoint,
+          apiKey,
+          model,
+          messages,
+          tools: availableTools,
+          allowTools: false,
+          temperature: 0.1,
+          omitTemperature,
+          reasoningEffort,
+          maxOutputTokens,
+        });
+        modelTurns += 1;
+        addUsage(usage, repairData.usage);
+        const repairChoice = repairData.choices[0] ?? {};
+        const repairFinishReason =
+          typeof repairChoice.finish_reason === 'string' ? repairChoice.finish_reason : '';
+        if (repairFinishReason.length > 0) {
+          finishReasons.push(repairFinishReason);
+        }
+        if (repairFinishReason === 'length') {
+          truncated = true;
+          runtimeWarnings.push(
+            `格式自修第 ${modelTurns} 轮输出仍触及长度上限（finish_reason="length"），输出可能不完整！`,
+          );
+        }
+        const repairedText = repairChoice.message?.content ?? '';
+        trace.push({
+          step: 'format_repair',
+          turn: modelTurns,
+          durationMs: Date.now() - repairStart,
+          ...(repairFinishReason.length > 0 ? { finishReason: repairFinishReason } : {}),
+          turnUsage: repairData.usage ?? null,
+          attempted: true,
+          reason: formatFailed ? 'format_failed' : (quality?.issues.join('; ') ?? 'quality_gate'),
+        });
+        const candidateJsonl = stripCodeFence(repairedText);
+        const candidateCompiled = compileOnce(candidateJsonl);
+        if (candidateCompiled.stats.accepted > 0 && candidateCompiled.script.ops.length > 0) {
+          finalJsonl = candidateJsonl;
+          compiled = candidateCompiled;
+        }
+      }
+
+      if (compiled.expandedJsonl && compiled.expandedJsonl.length > 0) {
+        finalJsonl = compiled.expandedJsonl;
+      }
+      const totalAnchors = floorPrompt.pretag.anchors.length;
+      const refSet = new Set(compiled.referencedAnchors ?? []);
+      const missingSet = new Set(
+        floorPrompt.pretag.anchors.filter((a) => !refSet.has(a.id)).map((a) => a.id),
+      );
+      anchorCoverage = {
+        total: totalAnchors,
+        referenced: refSet.size,
+        skipped: 0,
+        covered: refSet.size,
+        ratio: totalAnchors > 0 ? Number((refSet.size / totalAnchors).toFixed(4)) : 1,
+        missingRanges: core.formatAnchorRanges(floorPrompt.pretag.anchors, missingSet),
+      };
     }
   } finally {
     // 单楼完成后立刻释放临时 VFS 虚拟文件与会话消息数组，杜绝常驻内存膨胀
@@ -713,13 +874,18 @@ export async function runDirectorFloor(rootDir, requestBody) {
   return {
     ok: true,
     mode,
+    writeMode,
     model,
+    reasoningEffort,
     repaired,
     truncated,
     finishReasons,
     playerPortraitBlockedCount: compiled.playerPortraitBlockedCount ?? 0,
     modelTurns,
     toolCallCount: trace.filter((item) => item.step === 'tool_call').length,
+    zeroHitToolCalls,
+    batchSizes,
+    anchorCoverage,
     jsonl: finalJsonl,
     userPrompt: floorPrompt.user,
     script: compiled.script,
@@ -834,13 +1000,14 @@ export function summarizeCompiledScript(script) {
       case 'ui.location':
         if (op.title) locationCount += 1;
         break;
-      case 'choice.offer':
+      case 'flow.decision':
         decisionCount += 1;
         break;
       case 'camera.shake':
       case 'screen.flash':
       case 'screen.fade':
       case 'stage.bgEffect':
+      case 'stage.effect':
       case 'stage.screenEffect':
         fxCount += 1;
         break;
@@ -886,15 +1053,31 @@ export function formatDirectorRunMarkdown(run, meta = {}) {
     .filter((b) => b.hint === 'probable_prose' || b.hint === 'unknown')
     .reduce((acc, b) => acc + Number(b.chars ?? 0), 0);
 
+  const hitTokens = Number(usage.cacheHitTokens ?? 0);
+  const missTokens = Number(
+    usage.cacheMissTokens ?? Math.max(0, Number(usage.promptTokens ?? 0) - hitTokens),
+  );
+  const compTokens = Number(usage.completionTokens ?? 0);
+  const estimatedCostCny = (hitTokens * 0.02 + missTokens * 1.0 + compTokens * 4.0) / 1_000_000;
+  const cov = safeRun.anchorCoverage ?? null;
+  const covText = cov
+    ? `${cov.covered ?? 0}/${cov.total ?? 0}（${((cov.ratio ?? 0) * 100).toFixed(1)}%，引用 ${cov.referenced ?? 0} + 跳过 ${cov.skipped ?? 0}）`
+    : '-';
+  const batchText =
+    Array.isArray(safeRun.batchSizes) && safeRun.batchSizes.length > 0
+      ? `[${safeRun.batchSizes.join(', ')}]`
+      : '-';
+
   const lines = [
     `# AI 导演运行诊断摘要`,
     '',
     `- **时间**: ${safeMeta.timestamp ?? new Date().toISOString()}`,
     `- **来源**: ${safeMeta.source ?? 'playground'}${safeMeta.floor !== undefined ? ` / Floor #${safeMeta.floor}` : ''}`,
-    `- **模型 / 模式**: \`${safeRun.model ?? '-'}\` / \`${safeRun.mode ?? '-'}\``,
-    `- **总耗时**: ${safeRun.latencyMs ?? 0} ms | **模型轮次**: ${safeRun.modelTurns ?? 0} | **工具调用**: ${safeRun.toolCallCount ?? 0} 次 | **格式自修**: ${safeRun.repaired ? '是' : '否'} | **截断**: ${safeRun.truncated ? '⚠️ 是' : '否'}`,
+    `- **模型 / 模式 / 写稿通道**: \`${safeRun.model ?? '-'}\` / \`${safeRun.mode ?? '-'}\` / \`${safeRun.writeMode ?? 'fast'}\`${safeRun.reasoningEffort ? ` (reasoning_effort=${safeRun.reasoningEffort})` : ''}`,
+    `- **总耗时**: ${safeRun.latencyMs ?? 0} ms | **模型轮次**: ${safeRun.modelTurns ?? 0} | **工具调用**: ${safeRun.toolCallCount ?? 0} 次（零命中 ${safeRun.zeroHitToolCalls ?? 0} 次）| **分批拍数**: ${batchText} | **格式/质量自修**: ${safeRun.repaired ? '是' : '否'} | **截断**: ${safeRun.truncated ? '⚠️ 是' : '否'}`,
+    `- **锚点覆盖**: ${covText}${Array.isArray(cov?.missingRanges) && cov.missingRanges.length > 0 ? ` · 缺失区间: ${cov.missingRanges.slice(0, 8).join(', ')}` : ''}`,
     `- **finish_reason 序列**: ${(safeRun.finishReasons ?? []).join(' → ') || '-'}`,
-    `- **Token 统计**: Prompt ${usage.promptTokens ?? 0}（命中 ${usage.cacheHitTokens ?? 0} / 未命中 ${usage.cacheMissTokens ?? 0}，命中率 ${usage.cacheHitRate ?? 0}%）| 输出 ${usage.completionTokens ?? 0}（含思考 ${usage.reasoningTokens ?? 0}）`,
+    `- **Token 与估算成本**: Prompt ${usage.promptTokens ?? 0}（命中 ${hitTokens} / 未命中 ${missTokens}，命中率 ${usage.cacheHitRate ?? 0}%）| 输出 ${compTokens}（含思考 ${usage.reasoningTokens ?? 0}）| 估算费用 ¥${estimatedCostCny.toFixed(4)}`,
     '',
     '## 1. 预标器拆解',
     `- **保留正文字符**: ${proseBlockChars} | **已折叠非正文字符（CoT/状态/选项）**: ${foldedChars}`,

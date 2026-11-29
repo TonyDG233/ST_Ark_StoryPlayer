@@ -54,9 +54,224 @@ const BGM_LIMIT = 15;
 const CG_LIMIT = 5;
 const CONTEXT_LIMIT = 5;
 const CONTEXT_LINE_CHARS = 200;
+const FUZZY_SUGGESTION_LIMIT = 5;
 
 function normalize(value: string): string {
   return value.trim().toLowerCase();
+}
+
+function toBigrams(text: string): Set<string> {
+  const clean = text.replace(/\s+/gu, '');
+  const set = new Set<string>();
+  if (clean.length === 0) return set;
+  if (clean.length === 1) {
+    set.add(clean);
+    return set;
+  }
+  for (let i = 0; i < clean.length - 1; i += 1) {
+    set.add(clean.slice(i, i + 2));
+  }
+  return set;
+}
+
+function levenshteinDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  const maxLen = 40;
+  const left = a.length > maxLen ? a.slice(0, maxLen) : a;
+  const right = b.length > maxLen ? b.slice(0, maxLen) : b;
+  let prev = new Array<number>(right.length + 1);
+  let curr = new Array<number>(right.length + 1);
+  for (let j = 0; j <= right.length; j += 1) {
+    prev[j] = j;
+  }
+  for (let i = 1; i <= left.length; i += 1) {
+    curr[0] = i;
+    const chA = left[i - 1];
+    for (let j = 1; j <= right.length; j += 1) {
+      const cost = chA === right[j - 1] ? 0 : 1;
+      const del = (prev[j] ?? 0) + 1;
+      const ins = (curr[j - 1] ?? 0) + 1;
+      const sub = (prev[j - 1] ?? 0) + cost;
+      curr[j] = Math.min(del, ins, sub);
+    }
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
+  }
+  return prev[right.length] ?? maxLen;
+}
+
+/** 计算查询词与单个候选字符串之间的模糊相似度（0..1，兼顾中文双字切片与英文编辑距离）。 */
+export function computeFuzzySimilarity(rawQuery: string, rawCandidate: string): number {
+  const query = normalize(rawQuery);
+  const candidate = normalize(rawCandidate);
+  if (query.length === 0 || candidate.length === 0) return 0;
+  if (query === candidate) return 1;
+  if (candidate.includes(query) || query.includes(candidate)) {
+    const ratio =
+      Math.min(query.length, candidate.length) / Math.max(query.length, candidate.length);
+    return 0.72 + ratio * 0.25;
+  }
+
+  let charOverlap = 0;
+  const candCharSet = new Set(candidate);
+  const queryChars = [...new Set(query.replace(/\s+/gu, ''))];
+  for (const ch of queryChars) {
+    if (candCharSet.has(ch)) charOverlap += 1;
+  }
+  const charScore = queryChars.length > 0 ? charOverlap / queryChars.length : 0;
+
+  const qBi = toBigrams(query);
+  const cBi = toBigrams(candidate);
+  let biHits = 0;
+  for (const bi of qBi) {
+    if (cBi.has(bi)) biHits += 1;
+  }
+  const diceScore = qBi.size + cBi.size > 0 ? (2 * biHits) / (qBi.size + cBi.size) : 0;
+
+  const maxLen = Math.max(query.length, candidate.length);
+  const levScore =
+    maxLen > 0 && maxLen <= 40
+      ? Math.max(0, 1 - levenshteinDistance(query, candidate) / maxLen)
+      : 0;
+
+  return Math.max(diceScore * 0.9, levScore * 0.85, charScore * 0.55);
+}
+
+function bestFieldSimilarity(queries: readonly string[], fields: readonly string[]): number {
+  let best = 0;
+  for (const q of queries) {
+    if (q.length === 0) continue;
+    for (const f of fields) {
+      if (f.length === 0) continue;
+      const score = computeFuzzySimilarity(q, f);
+      if (score > best) best = score;
+    }
+  }
+  return best;
+}
+
+function buildCharacterZeroHitFallback(
+  query: string,
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const queries = query
+    .split(/\s+/u)
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const ranked = index.characters
+    .map((entry) => ({
+      entry,
+      score: bestFieldSimilarity(queries, [
+        entry.name,
+        entry.id,
+        entry.form ?? '',
+        ...entry.aliases,
+      ]),
+    }))
+    .filter((item) => item.score >= 0.2)
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : compareIds(a.entry.id, b.entry.id)))
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  return {
+    hits: [],
+    searchedScope: `characters(${index.characters.length})`,
+    suggestions: ranked.map((item) => ({
+      id: item.entry.id,
+      name: item.entry.name,
+      ...(item.entry.form !== undefined ? { form: item.entry.form } : {}),
+    })),
+    hint: '精确检索未命中；以上为最相近候选。若要检索别称/泛化人群/NPC 包，可缩短关键词或调用 vfs_grep("/catalog/characters.tsv", ...)。',
+  };
+}
+
+function buildBackgroundZeroHitFallback(
+  args: { region?: string; setting?: 'indoor' | 'outdoor'; keywords?: string[] },
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const queries = [args.region ?? '', ...(args.keywords ?? [])]
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const nonBlack = index.backgrounds.filter((entry) => !normalize(entry.id).includes('black'));
+  const ranked = nonBlack
+    .map((entry) => {
+      let score = bestFieldSimilarity(queries, [
+        entry.id,
+        entry.label ?? '',
+        entry.region ?? '',
+        ...entry.keywords,
+      ]);
+      if (args.setting === 'indoor' && entry.indoor === true) score += 0.15;
+      if (args.setting === 'outdoor' && entry.indoor === false) score += 0.15;
+      return { entry, score };
+    })
+    .filter((item) => item.score >= 0.2)
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : compareIds(a.entry.id, b.entry.id)))
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  const regionCounts = new Map<string, number>();
+  for (const bg of nonBlack) {
+    if (bg.region && bg.region.trim().length > 0) {
+      regionCounts.set(bg.region, (regionCounts.get(bg.region) ?? 0) + 1);
+    }
+  }
+  const availableRegions = [...regionCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || compareIds(a[0], b[0]))
+    .slice(0, 12)
+    .map(([r]) => r);
+
+  return {
+    hits: [],
+    searchedScope: `backgrounds(${nonBlack.length})`,
+    suggestions: ranked.map((item) => ({
+      id: item.entry.id,
+      ...(item.entry.label !== undefined ? { label: item.entry.label } : {}),
+      ...(item.entry.region !== undefined ? { region: item.entry.region } : {}),
+    })),
+    ...(availableRegions.length > 0 ? { availableRegions } : {}),
+    hint: '精确检索未命中；可改用上方常见地区名、放宽关键词或调用 vfs_grep("/catalog/backgrounds.tsv", ...)。',
+  };
+}
+
+function buildBgmZeroHitFallback(
+  args: { mood: string; region?: string; intensity?: 1 | 2 | 3 },
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const queries = [args.mood, args.region ?? '']
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const ranked = index.bgms
+    .map((entry) => ({
+      entry,
+      score: bestFieldSimilarity(queries, [entry.key, entry.region ?? '', ...entry.mood]),
+    }))
+    .filter((item) => item.score >= 0.15)
+    .sort((a, b) =>
+      b.score !== a.score ? b.score - a.score : compareIds(a.entry.key, b.entry.key),
+    )
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  const moodSet = new Set<string>();
+  for (const bgm of index.bgms) {
+    for (const m of bgm.mood) {
+      if (m.trim().length > 0) moodSet.add(m.trim());
+    }
+  }
+  const availableMoods = [...moodSet].sort(compareIds).slice(0, 16);
+
+  return {
+    hits: [],
+    searchedScope: `bgms(${index.bgms.length})`,
+    suggestions: ranked.map((item) => ({
+      key: item.entry.key,
+      mood: [...item.entry.mood],
+      ...(item.entry.region !== undefined ? { region: item.entry.region } : {}),
+    })),
+    ...(availableMoods.length > 0 ? { availableMoods } : {}),
+    hint: '精确情绪标签未命中；请改用上方可用情绪词或调用 vfs_grep("/catalog/bgm.tsv", ...)。',
+  };
 }
 
 function compareIds(left: string, right: string): number {
@@ -399,21 +614,34 @@ export function runTool(
   switch (name) {
     case 'search_characters': {
       const parsed = SearchCharactersArgsSchema.safeParse(rawArgs);
-      return parsed.success
-        ? { ok: true, result: searchCharacters(parsed.data, deps.index) }
-        : formatZodInvalidArgs(parsed.error);
+      if (!parsed.success) return formatZodInvalidArgs(parsed.error);
+      const hits = searchCharacters(parsed.data, deps.index);
+      if (hits.length === 0 && parsed.data.query.trim().length > 0) {
+        return { ok: true, result: buildCharacterZeroHitFallback(parsed.data.query, deps.index) };
+      }
+      return { ok: true, result: hits };
     }
     case 'search_backgrounds': {
       const parsed = SearchBackgroundsArgsSchema.safeParse(rawArgs);
-      return parsed.success
-        ? { ok: true, result: searchBackgrounds(parsed.data, deps.index) }
-        : formatZodInvalidArgs(parsed.error);
+      if (!parsed.success) return formatZodInvalidArgs(parsed.error);
+      const hits = searchBackgrounds(parsed.data, deps.index);
+      const hasNonEmptyFilter =
+        (parsed.data.region?.trim().length ?? 0) > 0 ||
+        parsed.data.setting !== undefined ||
+        (parsed.data.keywords?.some((k) => k.trim().length > 0) ?? false);
+      if (hits.length === 0 && hasNonEmptyFilter) {
+        return { ok: true, result: buildBackgroundZeroHitFallback(parsed.data, deps.index) };
+      }
+      return { ok: true, result: hits };
     }
     case 'search_bgm': {
       const parsed = SearchBgmArgsSchema.safeParse(rawArgs);
-      return parsed.success
-        ? { ok: true, result: searchBgm(parsed.data, deps.index) }
-        : formatZodInvalidArgs(parsed.error);
+      if (!parsed.success) return formatZodInvalidArgs(parsed.error);
+      const hits = searchBgm(parsed.data, deps.index);
+      if (hits.length === 0 && parsed.data.mood.trim().length > 0) {
+        return { ok: true, result: buildBgmZeroHitFallback(parsed.data, deps.index) };
+      }
+      return { ok: true, result: hits };
     }
     case 'search_cg': {
       const parsed = SearchCgArgsSchema.safeParse(rawArgs);

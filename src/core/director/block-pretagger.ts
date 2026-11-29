@@ -24,6 +24,25 @@ export interface PretaggedBlock {
   readonly truncated: boolean;
 }
 
+export interface ProseAnchor {
+  readonly id: string;
+  readonly text: string;
+  readonly blockId: string;
+  readonly paragraphIndex: number;
+  readonly isQuotedDialogue: boolean;
+  readonly charCount: number;
+}
+
+export interface ProseOutlineItem {
+  readonly paragraphIndex: number;
+  readonly blockId: string;
+  readonly startAnchor: string;
+  readonly endAnchor: string;
+  readonly anchorCount: number;
+  readonly charCount: number;
+  readonly preview: string;
+}
+
 export interface PretaggedFloorResult {
   readonly blocks: readonly PretaggedBlock[];
   readonly statusClues: readonly string[];
@@ -31,6 +50,18 @@ export interface PretaggedFloorResult {
   readonly formattedForDirector: string;
   readonly originalChars: number;
   readonly formattedChars: number;
+  /** 正文区块按安全引号规则切分出的确定性锚点序列（S001..Snnn）。 */
+  readonly anchors: readonly ProseAnchor[];
+  /** O(1) 锚点查找表。 */
+  readonly anchorMap: Readonly<Record<string, ProseAnchor>>;
+  /** 按自然段聚合的轻量目录大纲（供增量模式 User Prompt 索引与分批阅读）。 */
+  readonly outline: readonly ProseOutlineItem[];
+  /** 所有 probable_prose 正文块的总字符数（决定快速通道 vs 增量模式分流）。 */
+  readonly proseChars: number;
+  /** 带 `[S001]` 锚点标记的导演视图（用于快速通道直接 `ref` 引用）。 */
+  readonly formattedAnchoredForDirector: string;
+  /** 供增量模式挂载至 `/current/floor.md` 的带锚点全量楼层视图。 */
+  readonly formattedCurrentFloorVfs: string;
 }
 
 export interface PretagFloorOptions {
@@ -347,6 +378,190 @@ export function extractStatusSceneClues(
   return out;
 }
 
+const SAFE_QUOTE_OPEN_TO_CLOSE: Readonly<Record<string, string>> = {
+  '\u201c': '\u201d', // “...”
+  '\u300c': '\u300d', // 「...」
+  '\u300e': '\u300f', // 『...』
+};
+const SAFE_QUOTE_CLOSERS = new Set(Object.values(SAFE_QUOTE_OPEN_TO_CLOSE));
+const QUOTE_INNER_PUNCT_RE = /[，。！？…,.!?]/u;
+const PRECEDING_COLON_RE = /[：:]\s*$/u;
+const PUNCT_ONLY_RE = /^[，。、；：！？…,.!?;:]+$/u;
+const OUTLINE_PREVIEW_CHARS = 32;
+
+/**
+ * 单段安全引号切分：
+ * - 仅在成对中文/直角引号（“...” / 「...」 / 『...』）完整闭合时识别外层引号；
+ * - 仅当引号内部长度 >= 8、或含句中标点（，。！？…,.!?）、或紧跟冒号（：/:）时拆为独立对白段，
+ *   避免把行内专名强调（如“天灾”、“源石”）切碎；
+ * - 若段落内引号失衡/残缺，整段保底为单锚点，绝不跨段吞并下一段。
+ */
+export function splitParagraphIntoSafeSegments(
+  paragraph: string,
+): Array<{ text: string; isQuotedDialogue: boolean }> {
+  const trimmed = paragraph.trim();
+  if (trimmed.length === 0) {
+    return [];
+  }
+
+  const stack: string[] = [];
+  const topLevelSpans: Array<{ start: number; end: number }> = [];
+  let currentOuterStart = -1;
+
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const ch = trimmed[i] ?? '';
+    const expectedClose = SAFE_QUOTE_OPEN_TO_CLOSE[ch];
+    if (expectedClose !== undefined) {
+      if (stack.length === 0) {
+        currentOuterStart = i;
+      }
+      stack.push(expectedClose);
+    } else if (SAFE_QUOTE_CLOSERS.has(ch)) {
+      if (stack.length === 0 || stack[stack.length - 1] !== ch) {
+        // 引号失衡：整段保底退化为单个完整锚点
+        return [{ text: trimmed, isQuotedDialogue: false }];
+      }
+      stack.pop();
+      if (stack.length === 0 && currentOuterStart >= 0) {
+        topLevelSpans.push({ start: currentOuterStart, end: i + 1 });
+        currentOuterStart = -1;
+      }
+    }
+  }
+
+  if (stack.length > 0) {
+    return [{ text: trimmed, isQuotedDialogue: false }];
+  }
+
+  const splittableSpans = topLevelSpans.filter(({ start, end }) => {
+    const inner = trimmed.slice(start + 1, end - 1).trim();
+    if (inner.length === 0) return false;
+    if (inner.length >= 8) return true;
+    if (QUOTE_INNER_PUNCT_RE.test(inner)) return true;
+    const preceding = trimmed.slice(0, start);
+    return PRECEDING_COLON_RE.test(preceding);
+  });
+
+  if (splittableSpans.length === 0) {
+    return [{ text: trimmed, isQuotedDialogue: false }];
+  }
+
+  const segments: Array<{ text: string; isQuotedDialogue: boolean }> = [];
+  let cursor = 0;
+
+  for (const span of splittableSpans) {
+    const before = trimmed.slice(cursor, span.start).trim();
+    if (before.length > 0) {
+      if (PUNCT_ONLY_RE.test(before) && segments.length > 0) {
+        const prev = segments[segments.length - 1];
+        if (prev !== undefined) {
+          prev.text += before;
+        }
+      } else {
+        segments.push({ text: before, isQuotedDialogue: false });
+      }
+    }
+    const quoteText = trimmed.slice(span.start, span.end).trim();
+    if (quoteText.length > 0) {
+      segments.push({ text: quoteText, isQuotedDialogue: true });
+    }
+    cursor = span.end;
+  }
+
+  const after = trimmed.slice(cursor).trim();
+  if (after.length > 0) {
+    if (PUNCT_ONLY_RE.test(after) && segments.length > 0) {
+      const prev = segments[segments.length - 1];
+      if (prev !== undefined) {
+        prev.text += after;
+      }
+    } else {
+      segments.push({ text: after, isQuotedDialogue: false });
+    }
+  }
+
+  return segments.length > 0 ? segments : [{ text: trimmed, isQuotedDialogue: false }];
+}
+
+function formatAnchorId(seq: number): string {
+  return `S${String(seq).padStart(3, '0')}`;
+}
+
+function buildProseAnchorsAndOutline(blocks: readonly PretaggedBlock[]): {
+  anchors: ProseAnchor[];
+  anchorMap: Record<string, ProseAnchor>;
+  outline: ProseOutlineItem[];
+  proseChars: number;
+  blockAnchoredText: Map<string, string>;
+} {
+  const anchors: ProseAnchor[] = [];
+  const anchorMap: Record<string, ProseAnchor> = {};
+  const outline: ProseOutlineItem[] = [];
+  const blockAnchoredText = new Map<string, string>();
+  let anchorSeq = 0;
+  let paragraphIndex = 0;
+  let proseChars = 0;
+
+  for (const block of blocks) {
+    if (block.hint !== 'probable_prose') {
+      continue;
+    }
+    proseChars += block.text.length;
+    const rawParagraphs = block.text
+      .split(/\r?\n+/u)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+    const renderedParagraphs: string[] = [];
+
+    for (const para of rawParagraphs) {
+      const segments = splitParagraphIntoSafeSegments(para);
+      if (segments.length === 0) continue;
+
+      const paraStartIndex = anchors.length;
+      const renderedLines: string[] = [];
+      for (const seg of segments) {
+        anchorSeq += 1;
+        const id = formatAnchorId(anchorSeq);
+        const anchor: ProseAnchor = {
+          id,
+          text: seg.text,
+          blockId: block.id,
+          paragraphIndex,
+          isQuotedDialogue: seg.isQuotedDialogue,
+          charCount: seg.text.length,
+        };
+        anchors.push(anchor);
+        anchorMap[id] = anchor;
+        renderedLines.push(`[${id}] ${seg.text}`);
+      }
+      const firstAnchor = anchors[paraStartIndex];
+      const lastAnchor = anchors[anchors.length - 1];
+      if (firstAnchor !== undefined && lastAnchor !== undefined) {
+        const singleLine = para.replace(/\s+/gu, ' ');
+        const preview =
+          singleLine.length > OUTLINE_PREVIEW_CHARS
+            ? `${singleLine.slice(0, OUTLINE_PREVIEW_CHARS)}…`
+            : singleLine;
+        outline.push({
+          paragraphIndex,
+          blockId: block.id,
+          startAnchor: firstAnchor.id,
+          endAnchor: lastAnchor.id,
+          anchorCount: anchors.length - paraStartIndex,
+          charCount: para.length,
+          preview,
+        });
+      }
+      renderedParagraphs.push(renderedLines.join('\n'));
+      paragraphIndex += 1;
+    }
+
+    blockAnchoredText.set(block.id, renderedParagraphs.join('\n\n'));
+  }
+
+  return { anchors, anchorMap, outline, proseChars, blockAnchoredText };
+}
+
 /**
  * 扫描并预分类单楼原始消息（非破坏：不强行限定 `<content>`，保留文本线索交给导演 AI 最终定音）。
  */
@@ -477,14 +692,20 @@ export function pretagFloorMessage(
   }
 
   const statusClues = extractStatusSceneClues(variables, statusTexts);
+  const { anchors, anchorMap, outline, proseChars, blockAnchoredText } =
+    buildProseAnchorsAndOutline(blocks);
 
   // 若整条消息只有单段纯正文（无任何 CoT/状态栏/选项噪声），保持最简洁直出，零冗余开销
   const hasMixedBlocks =
     blocks.length > 1 || blocks.some((b) => b.hint !== 'probable_prose' || b.tagName !== null);
 
   let formattedForDirector: string;
+  let formattedAnchoredForDirector: string;
   if (!hasMixedBlocks) {
     formattedForDirector = blocks[0]?.text ?? cleaned;
+    const onlyBlock = blocks[0];
+    formattedAnchoredForDirector =
+      onlyBlock !== undefined ? (blockAnchoredText.get(onlyBlock.id) ?? onlyBlock.text) : cleaned;
   } else {
     const hintLabels: Readonly<Record<PretagBlockHint, string>> =
       DEFAULT_DIRECTOR_PROMPTS.pretag.hintLabels;
@@ -494,7 +715,40 @@ export function pretagFloorMessage(
         return `[BLOCK ${b.id} hint=${b.hint}(${hintLabels[b.hint]})${tagInfo}]\n${b.text}\n[/BLOCK ${b.id}]`;
       })
       .join('\n\n');
+    formattedAnchoredForDirector = blocks
+      .map((b) => {
+        const tagInfo = b.tagName !== null ? ` tag=<${b.tagName}>` : '';
+        const body = b.hint === 'probable_prose' ? (blockAnchoredText.get(b.id) ?? b.text) : b.text;
+        return `[BLOCK ${b.id} hint=${b.hint}(${hintLabels[b.hint]})${tagInfo}]\n${body}\n[/BLOCK ${b.id}]`;
+      })
+      .join('\n\n');
   }
+
+  const vfsSections: string[] = [];
+  vfsSections.push(
+    `# 当前楼层锚点原文（共 ${anchors.length} 个锚点 / ${outline.length} 段 / ${proseChars} 字）`,
+  );
+  for (const b of blocks) {
+    if (b.hint === 'probable_prose') {
+      const anchoredBody = blockAnchoredText.get(b.id) ?? b.text;
+      if (anchoredBody.length > 0) {
+        vfsSections.push(anchoredBody);
+      }
+    }
+  }
+  const nonProseBlocks = blocks.filter((b) => b.hint !== 'probable_prose');
+  if (nonProseBlocks.length > 0) {
+    const hintLabels: Readonly<Record<PretagBlockHint, string>> =
+      DEFAULT_DIRECTOR_PROMPTS.pretag.hintLabels;
+    vfsSections.push('## 非正文辅助区块');
+    for (const b of nonProseBlocks) {
+      const tagInfo = b.tagName !== null ? ` tag=<${b.tagName}>` : '';
+      vfsSections.push(
+        `[BLOCK ${b.id} hint=${b.hint}(${hintLabels[b.hint]})${tagInfo}]\n${b.text}\n[/BLOCK ${b.id}]`,
+      );
+    }
+  }
+  const formattedCurrentFloorVfs = vfsSections.join('\n\n');
 
   return {
     blocks,
@@ -503,5 +757,11 @@ export function pretagFloorMessage(
     formattedForDirector,
     originalChars: rawText.length,
     formattedChars: formattedForDirector.length,
+    anchors,
+    anchorMap,
+    outline,
+    proseChars,
+    formattedAnchoredForDirector,
+    formattedCurrentFloorVfs,
   };
 }

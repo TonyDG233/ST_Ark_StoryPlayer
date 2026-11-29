@@ -1060,9 +1060,9 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
     }
   });
 
-  it('索引模式默认为 tiered（15 轮），设置抽屉附带计费说明小字且切换 full/tiered 自动联动轮次为 1/15', () => {
+  it('索引模式默认为 tiered（30 轮），设置抽屉附带计费说明小字且切换 full/tiered 自动联动轮次为 1/30', () => {
     expect(DEFAULT_ARK_EXTENSION_SETTINGS.indexMode).toBe('tiered');
-    expect(DEFAULT_ARK_EXTENSION_SETTINGS.maxAgentTurns).toBe(15);
+    expect(DEFAULT_ARK_EXTENSION_SETTINGS.maxAgentTurns).toBe(30);
 
     const rt = createStExtensionRuntime({
       doc: document,
@@ -1083,7 +1083,7 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
     const turnsInput = rt.root.querySelector<HTMLInputElement>(
       'input[data-ark-setting="maxAgentTurns"]',
     );
-    expect(turnsInput?.value).toBe('15');
+    expect(turnsInput?.value).toBe('30');
 
     const modeButtons = Array.from(
       rt.root.querySelectorAll<HTMLButtonElement>('.ark-sp-set-btns button'),
@@ -1097,7 +1097,7 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
     expect(turnsInput?.value).toBe('1');
 
     tieredBtn?.click();
-    expect(turnsInput?.value).toBe('15');
+    expect(turnsInput?.value).toBe('30');
 
     rt.dispose();
   });

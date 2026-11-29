@@ -1,0 +1,956 @@
+/**
+ * Coding-Agent 增量写稿共享核心（纯函数/内存状态机，零 DOM / Node / 宿主依赖）：
+ * - 由浏览器扩展（`src/adapters/browser-director.ts`）与 Playground Runner（`scripts/playground/director-runner.mjs`）
+ *   共同消费，确保双端行为、工具定义、机械门禁与质量检查 100% 零漂移；
+ * - 提供 4 道防偷懒机械锁：
+ *   1. 单批写入硬上限（60 拍，`batch_too_large` 拒绝）；
+ *   2. 每次 `append_beats` / `patch_beats` 实时局部编译回执（锚点覆盖率、下一未覆盖锚点、精确报错与演绎密度提醒）；
+ *   3. `finish_script` 完结门禁（锚点覆盖 ≥ 95%、选项覆盖、无顶层 `emotion`/结构错、首楼有背景）+ 最多 2 次驳回逃生口；
+ *   4. DeepSeek V4.1 思考模型参数对齐（`reasoningEffort` + 自动省略 `temperature`）。
+ */
+
+import {
+  type CompileAnnotationsInput,
+  type CompileAnnotationsResult,
+  compileFromAnnotations,
+} from '../compile/from-annotations';
+import type { PretaggedFloorResult } from './block-pretagger';
+import { DEFAULT_DIRECTOR_PROMPTS } from './default-prompts';
+
+export const INCREMENTAL_PROSE_THRESHOLD_CHARS = 3500;
+export const MAX_APPEND_BATCH_BEATS = 60;
+export const FINISH_COVERAGE_THRESHOLD = 0.95;
+export const FAST_PATH_COVERAGE_THRESHOLD = 0.85;
+export const MAX_FINISH_REJECTIONS = 2;
+export const ACTING_DENSITY_DIALOGUE_THRESHOLD = 20;
+
+export type DirectorWriteMode = 'fast' | 'incremental';
+export type ReasoningEffort = '' | 'low' | 'high' | 'max';
+export type DraftWriteToolName = 'append_beats' | 'patch_beats' | 'finish_script';
+
+export interface DraftOpenAiToolDefinition {
+  readonly type: 'function';
+  readonly function: {
+    readonly name: DraftWriteToolName;
+    readonly description: string;
+    readonly parameters: Record<string, unknown>;
+  };
+}
+
+export interface DraftBeatInput {
+  readonly op: 'stage.set' | 'stage.patch' | 'stage.clear';
+  readonly payload: Record<string, unknown>;
+}
+
+export interface DraftBatchStats {
+  readonly beatsAdded: number;
+  readonly bgChanges: number;
+  readonly locationCount: number;
+  readonly actorEnters: number;
+  readonly poseChanges: number;
+  readonly actorExits: number;
+  readonly bgmChanges: number;
+  readonly sfxCount: number;
+  readonly decisionCount: number;
+  readonly dialogueBeatsWithTaggedActors: number;
+}
+
+export interface DraftStoreToolResult {
+  readonly ok: boolean;
+  readonly result?: Record<string, unknown>;
+  readonly error?: string;
+}
+
+export interface DraftStoreFinalSnapshot {
+  readonly jsonl: string;
+  readonly expandedJsonl: string;
+  readonly compileResult: CompileAnnotationsResult;
+  readonly totalBeats: number;
+  readonly batchSizes: readonly number[];
+  readonly totalAnchors: number;
+  readonly referencedAnchors: number;
+  readonly skippedAnchors: number;
+  readonly coveredAnchors: number;
+  readonly coverageRatio: number;
+  readonly missingRanges: readonly string[];
+  readonly finished: boolean;
+  readonly finishRejections: number;
+  readonly finishWarnings: readonly string[];
+}
+
+export interface DraftBeatStore {
+  appendBeats(rawArgs: unknown): DraftStoreToolResult;
+  patchBeats(rawArgs: unknown): DraftStoreToolResult;
+  finishScript(
+    rawArgs: unknown,
+    options?: { readonly forceAccept?: boolean },
+  ): DraftStoreToolResult;
+  runTool(
+    name: DraftWriteToolName,
+    rawArgs: unknown,
+    options?: { readonly forceAcceptFinish?: boolean },
+  ): DraftStoreToolResult;
+  isFinished(): boolean;
+  getBeatCount(): number;
+  getBatchSizes(): readonly number[];
+  finalize(): DraftStoreFinalSnapshot;
+}
+
+export interface FastPathQualityReport {
+  readonly passed: boolean;
+  readonly issues: readonly string[];
+  readonly coverageRatio: number;
+  readonly missingRanges: readonly string[];
+  readonly repairPrompt: string | null;
+}
+
+const VALID_REASONING_EFFORTS: ReadonlySet<string> = new Set(['', 'low', 'high', 'max']);
+
+export function normalizeReasoningEffort(raw: unknown): ReasoningEffort {
+  if (typeof raw !== 'string') return '';
+  const lower = raw.trim().toLowerCase();
+  return VALID_REASONING_EFFORTS.has(lower) ? (lower as ReasoningEffort) : '';
+}
+
+/** 识别默认启用思考模式的模型名（如 DeepSeek V4.1-Flash / V4-Pro / Reasoner 等）。 */
+export function isThinkingModelName(model: string): boolean {
+  const lower = model.trim().toLowerCase();
+  if (lower.length === 0) return false;
+  return (
+    lower.includes('deepseek-flash') ||
+    lower.includes('deepseek-v4-pro') ||
+    lower.includes('deepseek-reasoner') ||
+    lower.includes('thinking') ||
+    /(?:^|[-_/])(?:r1|o1|o3|o4-mini)(?:$|[-_/])/u.test(lower)
+  );
+}
+
+/** 思考模式或显式设置 `reasoningEffort` 时省略 `temperature`，避免触发部分服务端报错或劣化思考采样。 */
+export function shouldOmitTemperature(model: string, reasoningEffort?: ReasoningEffort): boolean {
+  if (reasoningEffort !== undefined && reasoningEffort.length > 0) {
+    return true;
+  }
+  return isThinkingModelName(model);
+}
+
+/** 自适应双通道分流：纯正文 > 3,500 字且允许至少 4 轮 Agent 交互时走增量分段写稿通道，否则走快速通道。 */
+export function selectDirectorWriteMode(
+  proseChars: number,
+  maxAgentTurns: number,
+  anchorCount: number,
+): DirectorWriteMode {
+  if (proseChars > INCREMENTAL_PROSE_THRESHOLD_CHARS && maxAgentTurns >= 4 && anchorCount > 0) {
+    return 'incremental';
+  }
+  return 'fast';
+}
+
+export function isDraftWriteToolName(name: string): name is DraftWriteToolName {
+  return name === 'append_beats' || name === 'patch_beats' || name === 'finish_script';
+}
+
+const BEAT_OBJECT_SCHEMA = {
+  type: 'object',
+  properties: {
+    op: {
+      type: 'string',
+      enum: ['stage.set', 'stage.patch', 'stage.clear'],
+      description: 'stage.set（开场/硬切场）| stage.patch（同场增量）| stage.clear（清场）',
+    },
+    payload: {
+      type: 'object',
+      description:
+        '舞台指令负载对象：优先用 ref:"S001" 或 refs:["S001","S002"] 引用原文锚点，可附 speaker/background/bgm/sfx/location/actors/focus/bgeffect/effect/curtain/cameraShake/flash/fade/subtitle/sticker/decision；emotion 必须写在 actors 元素内，严禁放在 payload 顶层。',
+      properties: {
+        ref: { type: 'string' },
+        refs: { type: 'array', items: { type: 'string' } },
+        text: { type: 'string' },
+        speaker: { type: 'string' },
+        background: { type: 'string' },
+        bgm: { type: 'string' },
+        sfx: { type: 'string' },
+        location: {
+          oneOf: [
+            { type: 'string' },
+            {
+              type: 'object',
+              properties: {
+                title: { type: 'string' },
+                subtitle: { type: 'string' },
+              },
+            },
+            { type: 'null' },
+          ],
+        },
+        actors: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              action: { type: 'string', enum: ['enter', 'pose', 'exit'] },
+              slot: { type: 'integer', enum: [0, 1, 2] },
+              portraitId: { type: 'string' },
+              emotion: { type: 'string' },
+              fadeMs: { type: 'number' },
+            },
+            required: ['action', 'slot'],
+          },
+        },
+        focus: {
+          oneOf: [
+            { type: 'integer', enum: [0, 1, 2] },
+            { type: 'string' },
+            { type: 'array', items: { type: 'integer' } },
+            { type: 'null' },
+          ],
+        },
+        bgeffect: { type: 'object', properties: { name: { type: 'string' } } },
+        effect: { type: 'object', properties: { name: { type: 'string' } } },
+        curtain: { type: 'object', properties: { alpha: { type: 'number' } } },
+        cameraShake: {
+          type: 'object',
+          properties: { amplitude: { type: 'number' }, durationMs: { type: 'number' } },
+        },
+        flash: {
+          type: 'object',
+          properties: { color: { type: 'string' }, durationMs: { type: 'number' } },
+        },
+        fade: {
+          type: 'object',
+          properties: {
+            direction: { type: 'string', enum: ['in', 'out'] },
+            color: { type: 'string' },
+            durationMs: { type: 'number' },
+          },
+        },
+        subtitle: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+        sticker: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+        decision: {
+          type: 'object',
+          properties: {
+            options: { type: 'array', items: { type: 'string' } },
+            values: { type: 'array', items: { type: 'string' } },
+          },
+          required: ['options'],
+        },
+      },
+    },
+  },
+  required: ['op', 'payload'],
+};
+
+const SKIPPED_REFS_SCHEMA = {
+  type: 'array',
+  description: '可选：明确跳过的非朗读结构性锚点（如独立分隔线 `---`/`***`），附简要原因',
+  items: {
+    type: 'object',
+    properties: {
+      ref: { type: 'string' },
+      reason: { type: 'string' },
+    },
+    required: ['ref', 'reason'],
+    additionalProperties: false,
+  },
+};
+
+export const INCREMENTAL_WRITE_OPENAI_TOOLS: readonly DraftOpenAiToolDefinition[] = [
+  {
+    type: 'function',
+    function: {
+      name: 'append_beats',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.append_beats.description,
+      parameters: {
+        type: 'object',
+        properties: {
+          beats: {
+            type: 'array',
+            minItems: 1,
+            maxItems: MAX_APPEND_BATCH_BEATS,
+            items: BEAT_OBJECT_SCHEMA,
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.append_beats.params.beats,
+          },
+          skippedRefs: SKIPPED_REFS_SCHEMA,
+        },
+        required: ['beats'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'patch_beats',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.patch_beats.description,
+      parameters: {
+        type: 'object',
+        properties: {
+          startIndex: {
+            type: 'integer',
+            minimum: 1,
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.patch_beats.params.startIndex,
+          },
+          endIndex: {
+            type: 'integer',
+            minimum: 1,
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.patch_beats.params.endIndex,
+          },
+          beats: {
+            type: 'array',
+            maxItems: MAX_APPEND_BATCH_BEATS,
+            items: BEAT_OBJECT_SCHEMA,
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.patch_beats.params.beats,
+          },
+        },
+        required: ['startIndex', 'endIndex', 'beats'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'finish_script',
+      description: DEFAULT_DIRECTOR_PROMPTS.tools.finish_script.description,
+      parameters: {
+        type: 'object',
+        properties: {
+          scratchpad: {
+            type: 'string',
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.finish_script.params.scratchpad,
+          },
+          skippedRefs: SKIPPED_REFS_SCHEMA,
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** 将有序缺失锚点（按 pretag.anchors 索引）压缩为紧凑区间文本，如 `["S142..S158", "S162"]`。 */
+export function formatAnchorRanges(
+  allAnchors: readonly { readonly id: string }[],
+  missingSet: ReadonlySet<string>,
+): string[] {
+  const ranges: string[] = [];
+  let rangeStart: string | null = null;
+  let rangeEnd: string | null = null;
+
+  const flush = (): void => {
+    if (rangeStart === null) return;
+    ranges.push(
+      rangeEnd !== null && rangeEnd !== rangeStart ? `${rangeStart}..${rangeEnd}` : rangeStart,
+    );
+    rangeStart = null;
+    rangeEnd = null;
+  };
+
+  for (const anchor of allAnchors) {
+    if (missingSet.has(anchor.id)) {
+      if (rangeStart === null) {
+        rangeStart = anchor.id;
+        rangeEnd = anchor.id;
+      } else {
+        rangeEnd = anchor.id;
+      }
+    } else {
+      flush();
+    }
+  }
+  flush();
+  return ranges;
+}
+
+function normalizeBeatInput(raw: unknown): DraftBeatInput | null {
+  if (!isRecord(raw)) return null;
+  const rawOp = raw.op;
+  const op: DraftBeatInput['op'] =
+    rawOp === 'stage.set' || rawOp === 'stage.patch' || rawOp === 'stage.clear'
+      ? rawOp
+      : 'stage.patch';
+
+  if (isRecord(raw.payload)) {
+    return { op, payload: { ...raw.payload } };
+  }
+  // 容错：若模型偶发把字段平铺在 beat 顶层而漏写 payload 包裹，自动收拢除 op/slice 外的所有键到 payload
+  const lifted: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k === 'op' || k === 'slice') continue;
+    lifted[k] = v;
+  }
+  return { op, payload: lifted };
+}
+
+function extractSliceNumberFromMessage(msg: string): number | null {
+  const match = /slice\s+(\d+)/iu.exec(msg);
+  if (match === null) return null;
+  const parsed = Number.parseInt(match[1] ?? '', 10);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function serializeDraftToJsonl(
+  beats: readonly DraftBeatInput[],
+  scratchpadNote: string | null,
+): string {
+  const lines: string[] = [];
+  for (let i = 0; i < beats.length; i += 1) {
+    const beat = beats[i];
+    if (beat === undefined) continue;
+    lines.push(JSON.stringify({ slice: i + 1, op: beat.op, payload: beat.payload }));
+  }
+  if (scratchpadNote !== null && scratchpadNote.trim().length > 0) {
+    lines.push(
+      JSON.stringify({
+        slice: beats.length + 1,
+        op: 'director.scratchpad',
+        payload: { note: scratchpadNote.trim().slice(0, 400) },
+      }),
+    );
+  }
+  return lines.join('\n');
+}
+
+export interface CreateDraftBeatStoreOptions {
+  readonly pretag: PretaggedFloorResult;
+  readonly compileBase: Omit<CompileAnnotationsInput, 'jsonl' | 'anchors'>;
+  readonly isFirstFloor?: boolean;
+  readonly maxBatchBeats?: number;
+  readonly finishCoverageThreshold?: number;
+  readonly maxFinishRejections?: number;
+}
+
+/** 创建增量分段写稿状态机（内含 4 道机械锁 + 实时编译回执）。 */
+export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): DraftBeatStore {
+  const maxBatchBeats = options.maxBatchBeats ?? MAX_APPEND_BATCH_BEATS;
+  const finishCoverageThreshold = options.finishCoverageThreshold ?? FINISH_COVERAGE_THRESHOLD;
+  const maxFinishRejections = options.maxFinishRejections ?? MAX_FINISH_REJECTIONS;
+  const isFirstFloor = options.isFirstFloor ?? false;
+
+  const beats: DraftBeatInput[] = [];
+  const skippedRefs = new Map<string, string>();
+  const batchSizes: number[] = [];
+  let scratchpadNote: string | null = null;
+  let finishRejections = 0;
+  let finished = false;
+  let finishWarnings: string[] = [];
+
+  function ingestSkippedRefs(raw: unknown): number {
+    if (!Array.isArray(raw)) return 0;
+    let added = 0;
+    for (const item of raw) {
+      if (!isRecord(item)) continue;
+      const ref = typeof item.ref === 'string' ? item.ref.trim() : '';
+      const reason = typeof item.reason === 'string' ? item.reason.trim() : '';
+      if (ref.length === 0 || reason.length === 0) continue;
+      if (options.pretag.anchorMap[ref] === undefined) continue;
+      if (!skippedRefs.has(ref)) {
+        added += 1;
+      }
+      skippedRefs.set(ref, reason.slice(0, 120));
+    }
+    return added;
+  }
+
+  function compileFullState(): {
+    jsonl: string;
+    compileResult: CompileAnnotationsResult;
+    totalAnchors: number;
+    referencedAnchors: number;
+    skippedAnchors: number;
+    coveredAnchors: number;
+    coverageRatio: number;
+    missingAnchors: string[];
+    missingRanges: string[];
+    nextUncoveredAnchor: string | null;
+    decisionCount: number;
+    backgroundCount: number;
+  } {
+    const jsonl = serializeDraftToJsonl(beats, scratchpadNote);
+    const compileResult = compileFromAnnotations({
+      ...options.compileBase,
+      jsonl,
+      anchors: options.pretag.anchorMap,
+    });
+
+    const referencedSet = new Set(compileResult.referencedAnchors);
+    let pureSkipped = 0;
+    const coveredSet = new Set<string>(referencedSet);
+    for (const skippedId of skippedRefs.keys()) {
+      if (!referencedSet.has(skippedId)) {
+        pureSkipped += 1;
+      }
+      coveredSet.add(skippedId);
+    }
+
+    const totalAnchors = options.pretag.anchors.length;
+    const missingAnchors: string[] = [];
+    const missingSet = new Set<string>();
+    for (const anchor of options.pretag.anchors) {
+      if (!coveredSet.has(anchor.id)) {
+        missingAnchors.push(anchor.id);
+        missingSet.add(anchor.id);
+      }
+    }
+    const missingRanges = formatAnchorRanges(options.pretag.anchors, missingSet);
+    const coverageRatio = totalAnchors > 0 ? coveredSet.size / totalAnchors : 1;
+
+    let decisionCount = 0;
+    let backgroundCount = 0;
+    for (const op of compileResult.script.ops) {
+      if (op.op === 'flow.decision') decisionCount += 1;
+      if (op.op === 'stage.background') backgroundCount += 1;
+    }
+
+    return {
+      jsonl,
+      compileResult,
+      totalAnchors,
+      referencedAnchors: referencedSet.size,
+      skippedAnchors: pureSkipped,
+      coveredAnchors: coveredSet.size,
+      coverageRatio,
+      missingAnchors,
+      missingRanges,
+      nextUncoveredAnchor: missingAnchors[0] ?? null,
+      decisionCount,
+      backgroundCount,
+    };
+  }
+
+  function computeRangeStats(
+    compileResult: CompileAnnotationsResult,
+    startSlice: number,
+    endSlice: number,
+  ): DraftBatchStats {
+    const emotionMap = options.compileBase.emotionMap ?? {};
+    const activeActors = new Map<number, string>();
+    for (const init of options.compileBase.initialActors ?? []) {
+      activeActors.set(init.slot, init.portraitId);
+    }
+
+    let bgChanges = 0;
+    let locationCount = 0;
+    let actorEnters = 0;
+    let poseChanges = 0;
+    let actorExits = 0;
+    let bgmChanges = 0;
+    let sfxCount = 0;
+    let decisionCount = 0;
+    let dialogueBeatsWithTaggedActors = 0;
+
+    // 顺次推进到 endSlice，先回放 startSlice 之前以追踪在场立绘，再统计 [startSlice..endSlice]
+    for (let s = 1; s <= endSlice; s += 1) {
+      const range = compileResult.sliceToOpRange[s];
+      if (range === undefined) continue;
+      const inTarget = s >= startSlice && s <= endSlice;
+      let sliceHasSay = false;
+      for (let i = range.start; i < range.end; i += 1) {
+        const op = compileResult.script.ops[i];
+        if (op === undefined) continue;
+        if (op.op === 'actor.enter') {
+          activeActors.set(op.slot, op.portraitId);
+          if (inTarget) actorEnters += 1;
+        } else if (op.op === 'actor.pose') {
+          if (op.portraitId !== undefined) {
+            activeActors.set(op.slot, op.portraitId);
+          }
+          if (inTarget) poseChanges += 1;
+        } else if (op.op === 'actor.exit') {
+          activeActors.delete(op.slot);
+          if (inTarget) actorExits += 1;
+        } else if (inTarget) {
+          if (op.op === 'stage.background') bgChanges += 1;
+          else if (op.op === 'ui.location' && op.title !== null) locationCount += 1;
+          else if (op.op === 'audio.bgm') bgmChanges += 1;
+          else if (op.op === 'audio.sfx') sfxCount += 1;
+          else if (op.op === 'flow.decision') decisionCount += 1;
+          else if (op.op === 'text.say') sliceHasSay = true;
+        }
+      }
+      if (inTarget && sliceHasSay) {
+        let hasTaggedOnStage = false;
+        for (const portraitId of activeActors.values()) {
+          const table = emotionMap[portraitId];
+          if (table !== undefined && Object.keys(table).length > 0) {
+            hasTaggedOnStage = true;
+            break;
+          }
+        }
+        if (hasTaggedOnStage) {
+          dialogueBeatsWithTaggedActors += 1;
+        }
+      }
+    }
+
+    return {
+      beatsAdded: Math.max(0, endSlice - startSlice + 1),
+      bgChanges,
+      locationCount,
+      actorEnters,
+      poseChanges,
+      actorExits,
+      bgmChanges,
+      sfxCount,
+      decisionCount,
+      dialogueBeatsWithTaggedActors,
+    };
+  }
+
+  function filterErrorsInRange(
+    errors: readonly string[],
+    startSlice: number,
+    endSlice: number,
+  ): string[] {
+    return errors
+      .filter((msg) => {
+        const slice = extractSliceNumberFromMessage(msg);
+        return slice === null || (slice >= startSlice && slice <= endSlice);
+      })
+      .slice(0, 12);
+  }
+
+  function appendBeats(rawArgs: unknown): DraftStoreToolResult {
+    if (!isRecord(rawArgs)) {
+      return { ok: false, error: 'invalid_args: 参数必须为 JSON 对象' };
+    }
+    const rawBeats = rawArgs.beats;
+    if (!Array.isArray(rawBeats) || rawBeats.length === 0) {
+      return { ok: false, error: 'invalid_args: beats 必须为非空数组' };
+    }
+    if (rawBeats.length > maxBatchBeats) {
+      return {
+        ok: false,
+        error: 'batch_too_large',
+        result: {
+          ok: false,
+          error: 'batch_too_large',
+          submittedBeats: rawBeats.length,
+          maxBatchBeats,
+          hint: `单次 append_beats 最多写入 ${maxBatchBeats} 拍（建议按场景每批写入 25–50 拍并检查回执后再写下一批）。`,
+        },
+      };
+    }
+
+    const normalized: DraftBeatInput[] = [];
+    for (let i = 0; i < rawBeats.length; i += 1) {
+      const item = normalizeBeatInput(rawBeats[i]);
+      if (item === null) {
+        return { ok: false, error: `invalid_args: beats[${i}] 必须为对象` };
+      }
+      normalized.push(item);
+    }
+
+    ingestSkippedRefs(rawArgs.skippedRefs);
+    const startSlice = beats.length + 1;
+    beats.push(...normalized);
+    const endSlice = beats.length;
+    batchSizes.push(normalized.length);
+
+    const state = compileFullState();
+    const batchErrors = filterErrorsInRange(
+      state.compileResult.structuralErrors,
+      startSlice,
+      endSlice,
+    );
+    const batchStats = computeRangeStats(state.compileResult, startSlice, endSlice);
+
+    const actingWarning =
+      batchStats.dialogueBeatsWithTaggedActors >= ACTING_DENSITY_DIALOGUE_THRESHOLD &&
+      batchStats.poseChanges === 0
+        ? `本批新增 ${batchStats.dialogueBeatsWithTaggedActors} 拍含已打标在场角色的对话，但 actor.pose 表情切换为 0 次；请检查情绪起伏并通过 patch_beats 补充 actors:[{action:"pose", slot, emotion}]，并在后续批次保持生动表情演绎。`
+        : undefined;
+
+    return {
+      ok: true,
+      result: {
+        ok: true,
+        appendedRange: [startSlice, endSlice],
+        totalBeats: beats.length,
+        coveredAnchors: state.coveredAnchors,
+        referencedAnchors: state.referencedAnchors,
+        skippedAnchors: state.skippedAnchors,
+        totalAnchors: state.totalAnchors,
+        coverageRatio: Number(state.coverageRatio.toFixed(4)),
+        nextUncoveredAnchor: state.nextUncoveredAnchor,
+        errors: batchErrors,
+        batchStats,
+        ...(actingWarning === undefined ? {} : { actingWarning }),
+      },
+    };
+  }
+
+  function patchBeats(rawArgs: unknown): DraftStoreToolResult {
+    if (!isRecord(rawArgs)) {
+      return { ok: false, error: 'invalid_args: 参数必须为 JSON 对象' };
+    }
+    const startIndex =
+      typeof rawArgs.startIndex === 'number' && Number.isInteger(rawArgs.startIndex)
+        ? rawArgs.startIndex
+        : -1;
+    const endIndex =
+      typeof rawArgs.endIndex === 'number' && Number.isInteger(rawArgs.endIndex)
+        ? rawArgs.endIndex
+        : -1;
+    if (startIndex < 1 || endIndex < startIndex || endIndex > beats.length) {
+      return {
+        ok: false,
+        error: `invalid_args: startIndex/endIndex 越界（当前共有 ${beats.length} 拍，要求 1 <= startIndex <= endIndex <= ${beats.length}）`,
+      };
+    }
+    const rawBeats = rawArgs.beats;
+    if (!Array.isArray(rawBeats)) {
+      return { ok: false, error: 'invalid_args: beats 必须为数组（可为空数组用于删除该区间）' };
+    }
+    if (rawBeats.length > maxBatchBeats) {
+      return {
+        ok: false,
+        error: 'batch_too_large',
+        result: {
+          ok: false,
+          error: 'batch_too_large',
+          submittedBeats: rawBeats.length,
+          maxBatchBeats,
+        },
+      };
+    }
+
+    const normalized: DraftBeatInput[] = [];
+    for (let i = 0; i < rawBeats.length; i += 1) {
+      const item = normalizeBeatInput(rawBeats[i]);
+      if (item === null) {
+        return { ok: false, error: `invalid_args: beats[${i}] 必须为对象` };
+      }
+      normalized.push(item);
+    }
+
+    beats.splice(startIndex - 1, endIndex - startIndex + 1, ...normalized);
+    const patchedEnd = normalized.length > 0 ? startIndex + normalized.length - 1 : startIndex;
+    const state = compileFullState();
+    const rangeErrors =
+      normalized.length > 0
+        ? filterErrorsInRange(state.compileResult.structuralErrors, startIndex, patchedEnd)
+        : [];
+
+    return {
+      ok: true,
+      result: {
+        ok: true,
+        patchedRange: [startIndex, patchedEnd],
+        totalBeats: beats.length,
+        coveredAnchors: state.coveredAnchors,
+        totalAnchors: state.totalAnchors,
+        coverageRatio: Number(state.coverageRatio.toFixed(4)),
+        nextUncoveredAnchor: state.nextUncoveredAnchor,
+        errors: rangeErrors,
+      },
+    };
+  }
+
+  function finishScript(
+    rawArgs: unknown,
+    finishOptions?: { readonly forceAccept?: boolean },
+  ): DraftStoreToolResult {
+    if (rawArgs !== undefined && rawArgs !== null && !isRecord(rawArgs)) {
+      return { ok: false, error: 'invalid_args: 参数必须为 JSON 对象' };
+    }
+    const args = isRecord(rawArgs) ? rawArgs : {};
+    if (typeof args.scratchpad === 'string' && args.scratchpad.trim().length > 0) {
+      scratchpadNote = args.scratchpad.trim().slice(0, 400);
+    }
+    ingestSkippedRefs(args.skippedRefs);
+
+    const state = compileFullState();
+    const blockers: string[] = [];
+
+    if (beats.length === 0) {
+      blockers.push('当前尚未写入任何节拍，请先调用 append_beats 分批写入完整演出节拍');
+    }
+    if (state.totalAnchors > 0 && state.coverageRatio < finishCoverageThreshold) {
+      const pct = (state.coverageRatio * 100).toFixed(1);
+      const sampleRanges = state.missingRanges.slice(0, 8).join(', ');
+      blockers.push(
+        `锚点覆盖率不足：当前 ${state.coveredAnchors}/${state.totalAnchors}（${pct}%，要求 ≥ ${(finishCoverageThreshold * 100).toFixed(0)}%），缺失区间：${sampleRanges}`,
+      );
+    }
+    if (options.pretag.detectedChoices.length >= 2 && state.decisionCount === 0) {
+      blockers.push(
+        `原文末尾检测到 ${options.pretag.detectedChoices.length} 个玩家选项（probable_choices），但剧本尚未输出 decision，请追加终拍 decision（保留原选项措辞）`,
+      );
+    }
+    if (state.compileResult.stats.rejected > 0) {
+      blockers.push(`存在 ${state.compileResult.stats.rejected} 条被拒绝的非法节拍`);
+    }
+    if (state.compileResult.structuralErrors.length > 0) {
+      const topErrors = state.compileResult.structuralErrors.slice(0, 6).join('；');
+      blockers.push(
+        `存在 ${state.compileResult.structuralErrors.length} 项结构/资产错误（请用 patch_beats 修正）：${topErrors}`,
+      );
+    }
+    if (isFirstFloor && state.backgroundCount === 0) {
+      blockers.push('首楼尚未设置任何场景 background，请为开场 stage.set 补充合法背景 ID');
+    }
+
+    if (blockers.length > 0) {
+      if (!finishOptions?.forceAccept && finishRejections < maxFinishRejections) {
+        finishRejections += 1;
+        return {
+          ok: true,
+          result: {
+            ok: false,
+            accepted: false,
+            rejectedCount: finishRejections,
+            maxRejections: maxFinishRejections,
+            totalBeats: beats.length,
+            coveredAnchors: state.coveredAnchors,
+            totalAnchors: state.totalAnchors,
+            coverageRatio: Number(state.coverageRatio.toFixed(4)),
+            missingRanges: state.missingRanges.slice(0, 8),
+            nextUncoveredAnchor: state.nextUncoveredAnchor,
+            blockers,
+            hint: '请根据 blockers 用 append_beats 补齐漏写锚点或用 patch_beats 修正错误后，再次调用 finish_script。',
+          },
+        };
+      }
+      finished = true;
+      finishWarnings = blockers;
+      return {
+        ok: true,
+        result: {
+          ok: true,
+          accepted: true,
+          forcedWithWarnings: true,
+          totalBeats: beats.length,
+          coveredAnchors: state.coveredAnchors,
+          totalAnchors: state.totalAnchors,
+          coverageRatio: Number(state.coverageRatio.toFixed(4)),
+          warnings: blockers,
+        },
+      };
+    }
+
+    finished = true;
+    finishWarnings = [];
+    return {
+      ok: true,
+      result: {
+        ok: true,
+        accepted: true,
+        totalBeats: beats.length,
+        coveredAnchors: state.coveredAnchors,
+        totalAnchors: state.totalAnchors,
+        coverageRatio: Number(state.coverageRatio.toFixed(4)),
+      },
+    };
+  }
+
+  return {
+    appendBeats,
+    patchBeats,
+    finishScript,
+    runTool(name, rawArgs, runOptions) {
+      if (name === 'append_beats') return appendBeats(rawArgs);
+      if (name === 'patch_beats') return patchBeats(rawArgs);
+      return finishScript(rawArgs, { forceAccept: runOptions?.forceAcceptFinish });
+    },
+    isFinished: () => finished,
+    getBeatCount: () => beats.length,
+    getBatchSizes: () => [...batchSizes],
+    finalize(): DraftStoreFinalSnapshot {
+      const state = compileFullState();
+      return {
+        jsonl: state.jsonl,
+        expandedJsonl: state.compileResult.expandedJsonl,
+        compileResult: state.compileResult,
+        totalBeats: beats.length,
+        batchSizes: [...batchSizes],
+        totalAnchors: state.totalAnchors,
+        referencedAnchors: state.referencedAnchors,
+        skippedAnchors: state.skippedAnchors,
+        coveredAnchors: state.coveredAnchors,
+        coverageRatio: state.coverageRatio,
+        missingRanges: state.missingRanges,
+        finished,
+        finishRejections,
+        finishWarnings: [...finishWarnings],
+      };
+    },
+  };
+}
+
+/** 快速通道确定性质量门禁：检测选项遗漏、顶层 emotion 错位、以及锚点/正文严重遗漏，仅在确有问题时给出定向自修提示。 */
+export function evaluateFastPathQuality(options: {
+  readonly pretag: PretaggedFloorResult;
+  readonly compileResult: CompileAnnotationsResult;
+}): FastPathQualityReport {
+  const { pretag, compileResult } = options;
+  const issues: string[] = [];
+
+  let decisionCount = 0;
+  let emittedTextChars = 0;
+  for (const op of compileResult.script.ops) {
+    if (op.op === 'flow.decision') decisionCount += 1;
+    if (op.op === 'text.say' || op.op === 'text.narrate') {
+      emittedTextChars += op.text.length;
+    }
+  }
+
+  if (pretag.detectedChoices.length >= 2 && decisionCount === 0) {
+    issues.push(
+      `原文包含 ${pretag.detectedChoices.length} 个玩家选项（probable_choices），但输出中缺少终拍 decision（options）`,
+    );
+  }
+
+  const misplacedEmotionErrors = compileResult.structuralErrors.filter((e) =>
+    e.includes('顶层禁止写 "emotion"'),
+  );
+  if (misplacedEmotionErrors.length > 0) {
+    issues.push(
+      `存在 ${misplacedEmotionErrors.length} 处将 emotion 误写在 payload 顶层的错误（必须放入 actors[{action:"pose"|"enter", slot, emotion}] 内）`,
+    );
+  }
+
+  const totalAnchors = pretag.anchors.length;
+  const referencedSet = new Set(compileResult.referencedAnchors);
+  const missingSet = new Set<string>();
+  for (const anchor of pretag.anchors) {
+    if (!referencedSet.has(anchor.id)) {
+      missingSet.add(anchor.id);
+    }
+  }
+  const missingRanges = formatAnchorRanges(pretag.anchors, missingSet);
+  let coverageRatio = 1;
+
+  if (totalAnchors > 0) {
+    if (referencedSet.size > 0) {
+      coverageRatio = referencedSet.size / totalAnchors;
+      if (coverageRatio < FAST_PATH_COVERAGE_THRESHOLD) {
+        issues.push(
+          `锚点覆盖率偏低：仅引用 ${referencedSet.size}/${totalAnchors}（${(coverageRatio * 100).toFixed(1)}%），缺失区间：${missingRanges.slice(0, 8).join(', ')}`,
+        );
+      }
+    } else if (pretag.proseChars > 200) {
+      // 模型未走 ref 而直接写了 text 时，用输出正文字符占比兜底检测偷懒截断
+      coverageRatio = Math.min(1, emittedTextChars / Math.max(1, pretag.proseChars));
+      if (coverageRatio < 0.65) {
+        issues.push(
+          `正文覆盖率过低（仅输出 ${emittedTextChars}/${pretag.proseChars} 字），疑似遗漏剧情段落`,
+        );
+      }
+    }
+  }
+
+  if (issues.length === 0) {
+    return { passed: true, issues, coverageRatio, missingRanges, repairPrompt: null };
+  }
+
+  const repairPrompt = [
+    '检测到上一版 JSONL 存在以下可修复的质量问题：',
+    ...issues.map((item, idx) => `${idx + 1}. ${item}`),
+    '请仅输出修正后的完整单行 JSONL（每行一个 JSON 对象，优先使用 ref/refs 引用 [S001..] 锚点，emotion 写在 actors 数组元素内，若原文有玩家选项请在终拍补全 decision）。',
+  ].join('\n');
+
+  return { passed: false, issues, coverageRatio, missingRanges, repairPrompt };
+}

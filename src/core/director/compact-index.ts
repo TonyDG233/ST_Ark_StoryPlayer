@@ -19,12 +19,17 @@ import type {
   SfxMeta,
 } from './catalog-adapter';
 import { DEFAULT_DIRECTOR_PROMPTS, joinPromptLines, renderPromptTemplate } from './default-prompts';
+import {
+  type DirectorWriteMode,
+  INCREMENTAL_WRITE_OPENAI_TOOLS,
+  selectDirectorWriteMode,
+} from './draft-store';
 import { COMPACT_EFFECTOR_PLAYBOOK } from './effector-playbook';
 import type { CustomDirectorPromptProfile } from './runtime-catalog';
 import { PRTS_WIKI_OPENAI_TOOL, VFS_OPENAI_TOOLS } from './vfs-tools';
 
-export const DEFAULT_MAX_AGENT_TURNS = 15;
-export const MAX_ALLOWED_AGENT_TURNS = 30;
+export const DEFAULT_MAX_AGENT_TURNS = 30;
+export const MAX_ALLOWED_AGENT_TURNS = 100;
 export const DEFAULT_MAX_CONTEXT_TOKENS = 400_000;
 export const MIN_CONTEXT_TOKENS = 8_000;
 export const MAX_ALLOWED_CONTEXT_TOKENS = 1_000_000;
@@ -118,6 +123,7 @@ export interface RecentAssetsContext {
 
 export interface DirectorFloorPrompt {
   readonly mode: CompactIndexMode;
+  readonly writeMode: DirectorWriteMode;
   readonly system: string;
   readonly user: string;
   readonly pretag: PretaggedFloorResult;
@@ -447,6 +453,48 @@ function buildStaticSystemRules(mode: CompactIndexMode, maxAgentTurns: number): 
   ].join('\n');
 }
 
+function formatIncrementalOutlineForPrompt(pretag: PretaggedFloorResult): string {
+  const lines: string[] = [];
+  const totalLinesInVfs = pretag.formattedCurrentFloorVfs.split('\n').length;
+  lines.push(
+    `总计：${pretag.anchors.length} 个锚点（S001..${pretag.anchors[pretag.anchors.length - 1]?.id ?? 'S000'}） / ${pretag.outline.length} 段 / ${pretag.proseChars} 字（/current/floor.md 共 ${totalLinesInVfs} 行）`,
+  );
+
+  // 段落较多时每 2-3 段折叠一行大纲，保持 User Prompt 精简且区间一目了然
+  const groupSize = pretag.outline.length > 70 ? 3 : pretag.outline.length > 35 ? 2 : 1;
+  for (let i = 0; i < pretag.outline.length; i += groupSize) {
+    const slice = pretag.outline.slice(i, i + groupSize);
+    const first = slice[0];
+    const last = slice[slice.length - 1];
+    if (first === undefined || last === undefined) continue;
+    const rangeTag =
+      first.startAnchor === last.endAnchor
+        ? `[${first.startAnchor}]`
+        : `[${first.startAnchor}..${last.endAnchor}]`;
+    const totalChars = slice.reduce((acc, item) => acc + item.charCount, 0);
+    const pLabel =
+      slice.length === 1
+        ? `P${first.paragraphIndex + 1}`
+        : `P${first.paragraphIndex + 1}-P${last.paragraphIndex + 1}`;
+    lines.push(`- ${pLabel} ${rangeTag} (${totalChars}字): ${first.preview}`);
+  }
+
+  const nonProse = pretag.blocks.filter((b) => b.hint !== 'probable_prose');
+  if (nonProse.length > 0) {
+    const hintLabels = DEFAULT_DIRECTOR_PROMPTS.pretag.hintLabels;
+    lines.push('');
+    lines.push('非正文辅助区块（含玩家选项/状态线索）：');
+    for (const b of nonProse) {
+      const tagInfo = b.tagName !== null ? ` tag=<${b.tagName}>` : '';
+      lines.push(
+        `[BLOCK ${b.id} hint=${b.hint}(${hintLabels[b.hint]})${tagInfo}]\n${b.text}\n[/BLOCK ${b.id}]`,
+      );
+    }
+  }
+
+  return lines.join('\n');
+}
+
 /**
  * 装配「100% 静态 System Prompt（KV Cache 友好）」+「极薄无状态 User Prompt（含记事板与非破坏预标区块）」。
  */
@@ -459,19 +507,26 @@ export function buildDirectorFloorPrompt(options: {
   readonly variables?: unknown;
   /** 显式注入 System Prompt 的本楼最高 Agent 交互轮次上限（默认 15）。 */
   readonly maxAgentTurns?: number;
+  /** 可选显式指定写稿通道；未传时按纯正文字数（> 3500）与轮次上限自动分流。 */
+  readonly writeMode?: DirectorWriteMode;
+  /** 若当前挂载了 `/user/persona.md`，仅注入 1 行轻量提示；留空时完全不输出任何占位文本。 */
+  readonly hasUserPersona?: boolean;
   /** 预留给后续阶段的自定义提示词扩展口（当前默认不启用）。 */
   readonly customPromptProfile?: CustomDirectorPromptProfile | null;
 }): DirectorFloorPrompt {
-  const baseRules = buildStaticSystemRules(
-    options.compactIndex.mode,
+  const effectiveMaxAgentTurns = clampMaxAgentTurns(
     options.maxAgentTurns ?? DEFAULT_MAX_AGENT_TURNS,
   );
+  const baseRules = buildStaticSystemRules(options.compactIndex.mode, effectiveMaxAgentTurns);
   const extraRules = options.customPromptProfile?.extraRulesAppend?.trim();
   const rules =
     extraRules !== undefined && extraRules.length > 0 ? `${baseRules}\n\n${extraRules}` : baseRules;
   const system = `${rules}\n\n${options.compactIndex.text}`;
 
   const pretag = pretagFloorMessage(options.prose, options.variables);
+  const writeMode: DirectorWriteMode =
+    options.writeMode ??
+    selectDirectorWriteMode(pretag.proseChars, effectiveMaxAgentTurns, pretag.anchors.length);
   const snapshotText = formatCompressedStageSnapshot(options.previousStage);
   const up = DEFAULT_DIRECTOR_PROMPTS.userPrompt;
 
@@ -501,15 +556,24 @@ export function buildDirectorFloorPrompt(options: {
     userLines.push(`${up.scratchpadPrefix} ${options.directorScratchpad.trim().slice(0, 320)}`);
   }
 
+  if (options.hasUserPersona === true) {
+    userLines.push(up.personaHint);
+  }
+
   if (pretag.statusClues.length > 0) {
     userLines.push(`${up.statusCluesPrefix} ${pretag.statusClues.join(' | ')}`);
   }
 
-  userLines.push(up.currentFloorHeader, pretag.formattedForDirector);
+  if (writeMode === 'incremental') {
+    userLines.push(up.incrementalFloorHeader, formatIncrementalOutlineForPrompt(pretag));
+  } else {
+    userLines.push(up.currentFloorHeader, pretag.formattedAnchoredForDirector);
+  }
   const user = userLines.join('\n');
 
   return {
     mode: options.compactIndex.mode,
+    writeMode,
     system,
     user,
     pretag,
@@ -595,10 +659,13 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
   },
 ];
 
-/** 按索引模式与开关动态组装工具列表：`full` 保留 VFS（/chat & /docs）+ PRTS Wiki；`tiered` 额外包含本地目录检索。 */
+/** 按索引模式、写稿通道与开关动态组装工具列表：`full` 保留 VFS（/chat & /docs）+ PRTS Wiki；`tiered` 额外包含本地目录检索；`incremental` 额外挂载增量写稿三工具。 */
 export function getDirectorToolsForMode(
   mode: CompactIndexMode,
-  options?: { readonly enablePrtsWikiSearch?: boolean },
+  options?: {
+    readonly enablePrtsWikiSearch?: boolean;
+    readonly writeMode?: DirectorWriteMode;
+  },
 ): readonly OpenAiToolDefinition[] {
   const withWiki = options?.enablePrtsWikiSearch !== false;
   const base: OpenAiToolDefinition[] = [...VFS_OPENAI_TOOLS];
@@ -607,6 +674,9 @@ export function getDirectorToolsForMode(
   }
   if (mode === 'tiered') {
     base.push(...LEGACY_CATALOG_SEARCH_TOOLS);
+  }
+  if (options?.writeMode === 'incremental') {
+    base.push(...INCREMENTAL_WRITE_OPENAI_TOOLS);
   }
   return base;
 }

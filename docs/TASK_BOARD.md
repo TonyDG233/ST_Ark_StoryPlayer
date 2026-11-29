@@ -6,17 +6,17 @@
 
 ## 0. 当前阶段
 
-**阶段①–⑤ MVP 全闭环与阶段⑥ Wave 6A（止血松绑 + 跨名检索闭环 + Playground 评测闭环）已全部落地**：
+**阶段①–⑤ MVP 全闭环与阶段⑥ Wave 6A + Wave 6B-1（锚点引用 + Coding-Agent 增量写稿 + Persona 只读挂点 + 持久化探路）已全部落地**：
 
-- **数据打标旁路（WSL2 正在推进 P0 阶段，MVP + 长尾 1 全量完成）**：四 Tab 本地审查台已上线（`c9b3dfa`/`29c8cf3`）；Step A 完成 **362** 包多形态覆盖与 **130** 个视觉同图去重（`f75008e`/`e27af65`）；Step B 完成 **506** 条人名覆盖（484 视觉精标初稿 + 22 人工 `verified`，`962f1b0`/`0fb4a9c`）；Step C 补齐 **1,081 / 1,081** 全量非纯色背景中文语义（覆盖率 100.00%，含 100 张 online-only，`d0fee04`）；`face_emotions.json` v3 封装首批 **153 包 / 195 组 / 2,100 差分**（`047613c`）；已冻结 `docs/DATA_SCHEMAS.md` §15 `bgm_semantics.json` 与 §16 `generic_npc_semantics.json`（`f3527fd`）。
-- **UI / 剧情演出主线（Windows 主线，阶段⑥ Wave 6A 已完工待推）**：在阶段⑤ MVP 全闭环（`ebd18ed` → `32c7c29`）基础上，完成 Wave 6A 四处显性硬 Bug 修复与双端零漂移（默认 `deepseek-flash` / `https://api.deepseek.com`、`maxOutputTokens` 默认 `0` 不传 `max_tokens`、`finish_reason === 'length'` 硬检测、思考模式 `reasoning_content` 条件回传、尾轮保留 `tools + tool_choice:'none'` 护 KV Cache、`Promise.all` 并发工具调用、浏览器实时路径补 `resolvePortraitEntity` + `{{user}}` 玩家立绘硬护栏）、预标器/工具限流松绑与提示词去重、跨名实体检索闭环与非纯色线上背景泛化放行、以及 Playground 日志导出/浏览器导入/`pnpm pg:eval` CLI 与两楼真档实测（全门禁 45 文件 / 569 单测 + 5/5 靶向 E2E 通过）。
+- **数据打标旁路（WSL2 已交付全部 P0-1/BGM/通用 NPC，正推进 §17 SFX 1,586 全量语义）**：四 Tab 本地审查台已上线（`c9b3dfa`/`29c8cf3`，1,807/1,807 命中）；`character_states.json` 完成净 **132** 视觉去重、**183** 基础包着装锚点清零 `[常规]`、9 愚人节与特殊视觉标签、**195** 组 4D 状态（`f75008e` → `e27af65` → `da526b1`）；`character_names.json` 扩展至 **506** 条（484 未映射全量初稿，`962f1b0` → `0fb4a9c`）；`background_semantics.json` 达成 **1,081 / 1,081** 全覆盖（`6999a25` → `d0fee04`）；`face_emotions.json` v3 封装首批 **153 包 / 195 组 / 2,100 差分**（`047613c`，后续 SFX 完成后将用 Neon 原地洗牌修复旧 DS 基线 21.47% 串格率，v3 Schema/路径不变）；落地 `TAGGING_PLAYBOOK_AND_PITFALLS.md`、§15/§16 冻结与 `character_entities.json` 跨名归并 40 条 + 23 别名回补（`f3527fd` → `031c518`）；**`bgm_semantics.json` 295/295 全覆盖**（`934272a`）；**`generic_npc_semantics.json` 526/526 全覆盖**（18 类受控 `role`，`abe5485`）；进行中：§17 冻结与 `sfx_semantics.json`（1,586/1,586 全量生成中）。
+- **UI / 剧情演出主线（Windows 主线，阶段⑥ Wave 6B-1 完工待提交）**：在 Wave 6A（`2b177d6`）基础上，完成安全引号锚点 `[S001..]` + 编译器 `ref`/`refs` 回填与物化 `expandedJsonl`、双端共享纯逻辑 `DraftBeatStore` 四道机械锁与长楼 Coding-Agent 增量写稿、DeepSeek V4.1 对齐（`reasoningEffort` / 思考模型省 `temperature`）、零命中模糊纠偏、三级 `{{user}}` 立绘护栏、ST Persona 只读挂载（`/user/persona.md`）、`maxAgentTurns` 默认放宽至 `30`（上限 `100`）与 `vfs_read` 放宽至 `200 行 / 8000 字`、三宿主 `/api/files/*` COW 持久化只读探路，并完成 #144 / #88 / #96 三组真档实测（全门禁 46 文件 / 576 单测 + 5/5 靶向 E2E 通过）。
 
 ## 1. 双轨总览
 
 | 轨道 | 当前状态 | 下一步 | 写入边界 |
 | --- | --- | --- | --- |
-| 数据打标旁路（WSL2） | **MVP 全量 + 1,081 背景语义已交付；已冻结 §15 BGM / §16 通用 NPC 契约（`f3527fd`）** | 并发推进 P0：`character_entities.json` 跨名归并 + `character_states.json` 常规锚点/`april_fools`/`shadow_mask` + `bgm_semantics.json`（295 首）+ `generic_npc_semantics.json`（24 包试点→526 包全量）；日常互通写 `reference/agent_bridge/sidecar_status.md` | 只写 `reference/tagging_tasks/`、`reference/agent_bridge/sidecar_status.md`、`data/overrides/`、`data/checks/`（**不写 `docs/TASK_BOARD.md`**） |
-| UI / 剧情演出主线（Windows） | **阶段⑥ Wave 6A 已完成并本地入库**（全门禁 45 文件 / 569 单测 + 5/5 靶向 E2E + 两楼真档实测通过） | 开展 **Wave 6B** 架构定稿（正文锚点 `ref`、Coding-Agent 增量写稿与完工门禁、DeepSeek V4.1 特性、只读 `/worldbook/`、断点续播）并合流旁路新交付的 BGM/通用 NPC/角色状态数据 | 只读 `data/`，只写 `src/` / `docs/` / `reference/agent_bridge/mainline_status.md`，统一在里程碑维护 `docs/TASK_BOARD.md` |
+| 数据打标旁路（WSL2） | **背景 1,081 + 实体归并 40 + 角色状态 132 去重 + BGM 295 + 通用 NPC 526 全部交付**（`ab53845` → `abe5485`） | 完成 §17 冻结与 `data/generated/sfx_semantics.json`（1,586/1,586 全量生成），随后以 Neon 原地洗牌旧 DS 基线 B2/B3_s1 表情（保持 v3 Schema/路径不变）；日常互通写 `reference/agent_bridge/sidecar_status.md` | 只写 `reference/tagging_tasks/`、`reference/agent_bridge/sidecar_status.md`、`data/overrides/`、`data/checks/`（**不写 `docs/TASK_BOARD.md`**） |
+| UI / 剧情演出主线（Windows） | **阶段⑥ Wave 6B-1 已完成并过全门禁与 3 组真档验收**（46 文件 / 576 单测 + 5/5 E2E，#144 提速 35%、输出降 53%、pose 0→21、warnings 14→0） | 进入 **Wave 6B-2**（只读合流旁路 `generic_npc_semantics.json` 526 包、`bgm_semantics.json` 295 首、`da526b1` 132 去重/`april_fools`/`shadow_mask` 及后续 `sfx_semantics.json`）与 **Wave 6C**（`/api/files/*` COW 真持久化与断点续播） | 只读 `data/`，只写 `src/` / `docs/` / `reference/agent_bridge/mainline_status.md`，统一在里程碑维护 `docs/TASK_BOARD.md` |
 
 ## 2. 数据打标旁路
 
@@ -38,14 +38,20 @@
 - [x] 聚合弱证据子栏持久化：`aggregate_face_batch.py` 新增 `weakEvidence`（review 子栏 + report JSON）；`export_weak_evidence.py` 产出 `reference/tagging_tasks/portrait_face/reports/weak_evidence_existing.md`（B1 1 / B2 3 / B3 s1 51，合计 55，B3 含 7 条继承）。
 - [x] 名称补丁与核名规范：`avg_npc_298_1` → 宁辞秋；`avg_npc_2321_1` 目视终审为米格鲁（成年/精英干员形态，并入 `char_122_beagle`，本轮未重建 catalog）；规范 `docs/specs/portrait_face_tagging_spec.md` 升 v1.1，新增 §1.6「不确定角色必出图人工终审」，预览图 `reports/unmapped_review_b3_s2.png`。回归：`pytest scripts/python/tests` 412 passed。
 - [x] 历史批次归档：`reference/tagging_work/` → `reference/_deprecated_tagging_work_202611/`（只追溯，不再写入）。
-- [x] **旁路 MVP 全量交付（对照 `reference/tagging_tasks/reports/pipeline_progress.json`）**：
-  - Stage 1 四 Tab 统一人工审查台（`scripts/calibrator/`，`c9b3dfa` + 热修 `29c8cf3`）；
-  - Step A 多形态与视觉去重（`f75008e` + 返工 `e27af65`）：`data/overrides/character_states.json` 覆盖 **362** 包、识别 **130** 个视觉同图冗余包（`visualDuplicateOf`）、158 真差异包全量并排目视重审、**195** 组 4D `groupState`（0 validate errors）；
-  - Step B 核名全覆盖（`962f1b0` + 升级 `0fb4a9c`）：`data/overrides/character_names.json` 覆盖 **506** 条（484 条视觉精标初稿 + 22 条已有人工 `verified`）；
-  - MVP4 表情总表封装（`047613c`）：`data/generated/face_emotions.json`（schemaVersion 3，首批 **153** 包 / **195** 组 / **2,100** 条差分 / 1,712 missing，1,676,526 字节，两次构建 sha256 一致）；
-  - Step C 全量背景语义（`6999a25` → `9821b16` → `5754fcc` → `4f147f1` → `a95ab84` → `2433794` → `d0fee04`）：`data/generated/background_semantics.json` 覆盖 **1,081 / 1,081** 非纯色背景（含 100 张 online-only，全语料引用覆盖率 **100.00%**，0 Zod errors）。
+- [x] **旁路 MVP 与 P0 全量交付（由 Windows 主线据旁路提交与 `pipeline_progress.json` 统一合流登记）**：
+  - `ab53845`：`b3_s2` Neon 定向修复（3 包 239/239 PASS）+ 可复用质检 CLI 锁库；
+  - `c9b3dfa` + `29c8cf3`：`scripts/calibrator/` 升级为纯 Python 零依赖四 Tab 本地 Web 审查台（1,807/1,807 命中）；
+  - `6999a25` → `d0fee04`：`data/generated/background_semantics.json` 覆盖 **1,081 / 1,081** 全量非纯色背景（含 100 张 online-only，覆盖率 100.00%，0 Zod errors）；
+  - `962f1b0` → `0fb4a9c`：`data/overrides/character_names.json` 扩展至 **506** 条（484 未映射全量视觉初稿 + 22 人工 `verified`）；
+  - `f75008e` → `e27af65` → `da526b1`：`data/overrides/character_states.json` 完成净 **132** 视觉去重（`visualDuplicateOf`）、**183** 基础包着装锚点清零 `[常规]`、9 愚人节与特殊视觉标签、**195** 组 4D `groupState`；
+  - `047613c`：`data/generated/face_emotions.json` v3 封装首批 **153** 包 / **195** 组 / **2,100** 条差分（注：旁路抽检发现旧 DS 基线 B2/B3_s1 串格率 21.47%，SFX 完成后将用 Neon 原地洗牌，v3 Schema/路径不变）；
+  - `f3527fd` → `031c518`：落地 `docs/specs/TAGGING_PLAYBOOK_AND_PITFALLS.md`、冻结 `docs/DATA_SCHEMAS.md` §15/§16、`data/overrides/character_entities.json` 跨名归并 **40** 条（+23 别名回补）；
+  - `934272a`：**`data/generated/bgm_semantics.json` 295 / 295 全覆盖**；
+  - `abe5485`：**`data/generated/generic_npc_semantics.json` 526 / 526 全覆盖**（18 类受控 `role`）。
 
 ### 2.2 进行中
+
+- [ ] **§17 冻结与 `data/generated/sfx_semantics.json`（1,586 / 1,586 全量生成中）**；完成后启动 Neon 原地洗牌旧 DS 基线 B2/B3_s1 表情（保持 v3 Schema/路径不变）。
 
 - [ ] B1 10 页人工抽检（BASE 锚点、全差分分页、refband 不跨组、裁切包含眉眼鼻嘴下巴；已完成打标/合并）。
 - [ ] B2 30 包人工抽检（已完成打标/合并：107 页 / 398 条，mean 0.8752，needs_review 0；重点 8 个继承组与 6 个 4D pose 包）。
@@ -115,8 +121,14 @@
 - [x] 阶段③：Ranana 极简画布 + 0.3.9 核心交互 + 真源坐标/分层 + M5a-1 全量修复与真图验收（`29fee6d`）。
 - [x] 阶段④：全部 4 批次（4.1 动效+WebAudio / 4.2 叙事排版+过场 / 4.3 长尾特效+6 章回归 / 4.4 Canvas 2D 程序化粒子引擎）全部交付验收（`1ea8ed7`）。
 - [x] 阶段⑤（MVP 全闭环）：SillyTavern 原生扩展 + 酒馆助手单体包 + Spec v2 Batch 1–3 + Prompt 单真源 + 1:1 地点动效 + PC/移动端全屏与样式隔离 + 三人外扩全部落地并过真机零扣费复测（`ebd18ed`）。
-- [x] **阶段⑥ Wave 6A（止血松绑 + 跨名检索闭环 + Playground 评测闭环）**：默认对齐 `deepseek-flash` / `https://api.deepseek.com`、`maxOutputTokens` 默认 `0` 不传 `max_tokens` + `finish_reason === 'length'` 硬检测、思考模式 `reasoning_content` 条件回传与 `tools + tool_choice:'none'` 护 KV Cache、`Promise.all` 并发工具调用与 480s 超时、浏览器实时路径 `resolvePortraitEntity` + `{{user}}` 玩家立绘硬护栏；预标器折叠 `<konatan_planning~>` 等规划标签与 `>选项` 引用选项、VFS/检索工具限流松绑与 `vfs_grep` OR 回退、`default-prompts.json` 去重与 `/chat` 负边界；跨名实体主名选举与别名反写闭环；Playground 日志脱敏导出（`.json`/`.md`/落盘）+ 浏览器导入 + 零 LLM 预标预览 + `pnpm pg:eval` CLI 与两楼真档实测完成。
-- [ ] **阶段⑥ Wave 6B**：正文段落锚点 `ref` 引用、Coding-Agent 增量写稿与完工门禁、DeepSeek V4.1 特性适配、只读 `/worldbook/` 与同楼断点续播，并只读合流旁路新交付的 `bgm_semantics.json` / `generic_npc_semantics.json` / `character_states.json` 扩展标记。
+- [x] **阶段⑥ Wave 6A（止血松绑 + 跨名检索闭环 + Playground 评测闭环，`2b177d6`）**：默认对齐 `deepseek-flash` / `https://api.deepseek.com`、`maxOutputTokens` 默认 `0` 不传 `max_tokens` + `finish_reason === 'length'` 硬检测、思考模式 `reasoning_content` 条件回传与 `tools + tool_choice:'none'` 护 KV Cache、`Promise.all` 并发工具调用与 480s 超时、浏览器实时路径 `resolvePortraitEntity` + `{{user}}` 玩家立绘硬护栏；预标器折叠 `<konatan_planning~>` 等规划标签与 `>选项` 引用选项、VFS/检索工具限流松绑与 `vfs_grep` OR 回退、`default-prompts.json` 去重与 `/chat` 负边界；跨名实体主名选举与别名反写闭环；Playground 日志脱敏导出（`.json`/`.md`/落盘）+ 浏览器导入 + 零 LLM 预标预览 + `pnpm pg:eval` CLI 与两楼真档实测完成。
+- [x] **阶段⑥ Wave 6B-1（已完成 · 锚点引用 + Coding Agent 增量写稿 + Persona 只读挂点 + 持久化探路）**：`[S001..]` 安全引号锚点 + `ref`/`refs` 回填与物化 `expandedJsonl`、双路径写稿与共享 `DraftBeatStore` 长楼增量闭环（单批硬上限 60 拍 + 实时编译验收与 0 pose 演技密度回执 + `finish_script` 完工门禁与 2 次驳回逃生阀）、DeepSeek V4.1 适配（可选 `reasoningEffort` / 思考模型省 `temperature`）、0 命中模糊纠偏、`{{user}}` 三级立绘护栏（自定义 / 博士白名单 / 强制置空）、ST Persona（小笑脸）只读挂载（`/user/persona.md`）、`maxAgentTurns` 默认放宽至 `30`（上限 `100`）与 `vfs_read` 放宽至 `200 行 / 8000 字`、三宿主 `/api/files/*` COW 独立旁挂持久化只读探路；完成 #144 / #88 / #96 三楼真档回归实测（#144 提速 35%、输出降 53%、锚点 232/232、pose 0→21、warnings 14→0；#88 锚点 79/79、`flow.decision` 0→1；#96 锚点 131/131、KV 命中 97.2%、10 人群戏归属准确）。
+- [ ] **阶段⑥ Wave 6B-2（待旁路数据合流）**：合流 `generic_npc_semantics.json`（526 包，18 类受控 `role`）→ `/catalog/generic_npcs.tsv` + 同场多路人防撞脸规范；合流 295 首 `bgm_semantics.json`（严守无 `titleZh` 偏置）；落实 `april_fools` / `shadow_mask` 与 `da526b1` 132 去重修正；修复 `full` 模式隐藏 `/catalog/` 问题；消费 `sfx_semantics.json`（§17）。
+- [ ] **阶段⑥ Wave 6C-1（真永久化与多版本世界书锁态）**：独立旁挂文件持久化（ST 原生 `/api/files/upload` + `/api/files/delete` + `GET /user/files/<name>` COW 落盘，零主聊天 `.jsonl` 膨胀，IndexedDB 退居热缓存，跨域/TauriTavern 裁剪时优雅降级）+ 同楼断点续播 `lastBeatIndex`；消费旁路产出的多版本世界书 `comment/uid ↔ 角色立绘` 映射表（`comment → uid → 剥括号归一化名` 三层容错）开播前自动锁定多形态立绘；轻量自定义立绘/例外覆写入口。
+- [ ] **阶段⑥ Wave 6C-2（流式剧场与双端收官）**：播放器 `appendOps` + `playedSliceWatermark` 水位线锁（长楼首场写完即播）；原文 LOG 分页/虚拟滚动默认置底；真机移动端长表单输入与键盘弹起适配。
+- [ ] **阶段⑦ / P2 演出打磨与中长期演进登记**：
+  - **数据驱动效果器与视听文法优化**：基于官方完整剧情脚本数据统计常见演出组合模式，沉淀为 Harness 指导与效果器层确定性兜底——如 BGM 切换淡出/交融过渡、切地点时自动清空其余文本栏并留足转场停顿、爆破音效联动震屏、刀枪碰撞联动斩击/火花特效，以及对照官方剧情实录视频精修 Unity 风格粒子效果；
+  - 方舟原版风格 LOG 精修；多形态角色世界书精简切换面板与平稳吸收 `ST_Ark_StatusBar`；按需世界书检索 + 更强上下文关键信息检索 + 标签提取/记忆召回与自动化剧情状态账本；TauriTavern WebView2 CDP 自动化测试。
 
 ## 4. 里程碑对照
 
@@ -242,3 +254,13 @@
     - **Floor #144（18,363 原始字 / 12,970 纯正文）**：CoT `<konatan_planning~>` 折叠 `4,676→338 字`、选项识别 `4/4`；8 轮 / 16 并发工具 / 169.4s，KV 命中率 **`86.9%`**（较基线 `67.3%` +19.6 pct，T2–T8 `91.2%–98.8%`），261/261 行 0 拒绝 0 截断，**4 次背景切场（2 图）+ 4 地点条 + 4 BGM + 12 SFX + 18 特效 + 终拍 4 选项 + 记事板**（基线仅 1 背景 0 SFX）；同时观测到 13K 单轮末拍 25.9K 思考膨胀与 14 条顶层 `payload.emotion` 偷懒警告，为 Wave 6B 提供实测依据。
     - **Floor #88（中等楼：4,122 原始字 / 2,879 纯正文）**：3 轮 / 6 并发工具 / 71.8s，KV 命中率 **`90.9%`**，84/84 行 0 拒绝 0 降级 0 告警，**2 场景背景 + 2 地点条 + 11 次换姿 + 3 BGM + 8 SFX + 6 特效**。
   - **门禁**：触及文件 Biome 0 错、`pnpm typecheck` 通过、`pnpm guard` ok、`pnpm test --run` 45 文件 / 569 用例全绿、`pnpm build` verify ok、靶向 Playwright E2E 5/5（`director-testbench` + `st-mvp-host`）全绿。
+- 2026-11-30（阶段⑥ Wave 6B-1 完工验收 + 旁路进度汇总 + 安全白名单提交，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，未 push、严守双轨隔离）：
+  - **锚点安全切分 + 编译器 `ref`/`refs` 回填 + 三级 `{{user}}` 护栏 + 零命中模糊纠偏**：`block-pretagger.ts` 实现安全引号切分 `[S001..]`（行内专名不切碎、失衡引号保底单段）、段落大纲与 `/current/floor.md`；`from-annotations.ts` 支持 `ref`/`refs` 回填、自包含 `expandedJsonl` 物化、`structuralErrors`（显式拦截顶层 `emotion`）与三级 `{{user}}` 立绘护栏（自定义 > 博士官方白名单 `avg_npc_048`/`avg_npc_2250_1` > 全拦保对白）；`tools.ts`/`vfs-tools.ts` 0 命中自动附 `searchedScope` 与最多 5 条模糊纠偏建议。
+  - **共享 Coding-Agent 增量写稿 + DeepSeek V4.1 对齐 + Persona 只读挂点 + 窗口/轮次放宽**：新增双端共享 `src/core/director/draft-store.ts`（`>3,500` 字自动切增量通道、单批硬上限 60 拍、实时编译回执 + `≥20` 已打标对白 `0 pose` 提醒、`finish_script` 完结门禁 + 2 次驳回逃生口、快速通道质量自修门禁）；默认省略思考模型 `temperature` 并提供可选 `reasoningEffort`；新增 `readStUserPersona` 按需挂载 `/user/persona.md`（留空零挂载零提示）；收口微调 `maxAgentTurns` 默认 `30`（上限 `100`）、`vfs_read` 单次上限放宽至 `200 行 / 8000 字`，并修正 `summarizeCompiledScript` 匹配真实 IR op `flow.decision` / `stage.effect`。
+  - **三宿主持久化只读探路结论（为 Wave 6C 铺路）**：确认原生 ST `POST /api/files/upload` + `POST /api/files/delete` + `GET /user/files/<name>`（配合 `ctx.getRequestHeaders()` CSRF + COW 新文件名 + `extension_settings` 轻量指针）零膨胀可行；TavernHelper 建议 feature-detect 后直走同源 `hostWindow.fetch` 避开旧版 `deleteTavernFile` 路径前缀 Bug；TauriTavern 若裁剪 `/api/files/*` 则无阻塞降级为 IndexedDB + JSON 导入/导出。
+  - **真档 3 楼实测对比基线（`deepseek-flash` · `tiered` · 不传 `max_tokens` · `--user-name 艾瑟恩`）**：
+    - **Floor #144（12,970 纯正文 · `incremental`）**：耗时 `169.4s → 110.1s`（**-35.0%**），6 批 `[34,43,44,50,38,20]`，锚点覆盖 **232/232 (100.0%)**，输出 `45,129 → 21,053 tok`（**-53.3%**，思考 `30,458 → 12,225`），KV 命中 `86.9% → 93.4%`（写稿轮 97.3%–99.7%），`pose` **0 → 21**，顶层 `emotion` 警告 **14 → 0**，估算费用 `¥0.1424`。
+    - **Floor #88（2,879 纯正文 · `fast`）**：耗时 `76.4s`，3 轮 / 7 工具（0 零命中），锚点覆盖 **79/79 (100.0%)**，输出 `17,059 → 13,809 tok`（-19.0%），KV 命中 **92.2%**，**`flow.decision` 0 → 1**，`pose` 11 → 16，warnings 0，估算费用 `¥0.0625`。
+    - **Floor #96（5,810 纯正文 · 多人密集对话 · `incremental`）**：耗时 `98.7s`，13 轮 / 4 批 `[32,29,41,29]`，锚点覆盖 **131/131 (100.0%, ref=129+skip=2 分隔符)**，KV 命中 **97.2%**，5 场景 / 4 角色入场 / 14 换姿 / 7 BGM / 25 SFX / 1 选项 / 0 警告，10 人群戏说话人归属抽检零错位，估算费用 `¥0.1012`。
+  - **旁路里程碑合流记账**：同步登记 `ab53845` → `abe5485` 全系列交付（含 BGM 295/295、通用 NPC 526/526、实体归并 40 条、状态 132 去重及 §17 SFX 1,586 进行中），并于阶段⑦ / P2 登记「数据驱动效果器与视听文法优化」。
+  - **门禁**：`pnpm prompt:dump`、`pnpm build` verify ok、触及文件 Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok、`pnpm test --run` 46 文件 / 576 用例全绿（Wave 6B-1 验收阶段靶向 Playwright E2E 5/5 全绿）。

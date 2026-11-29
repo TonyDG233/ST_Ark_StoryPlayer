@@ -15,6 +15,7 @@
 import type { DirectorCatalogBundle } from './catalog-adapter';
 import { DEFAULT_DIRECTOR_PROMPTS, joinPromptLines } from './default-prompts';
 import { FULL_EFFECTOR_PLAYBOOK_MD } from './effector-playbook';
+import { computeFuzzySimilarity } from './tools';
 
 export interface VfsChatFloorInput {
   readonly mesId: number;
@@ -48,8 +49,8 @@ export type VfsToolRunResult =
   | { readonly ok: true; readonly result: unknown }
   | { readonly ok: false; readonly error: string };
 
-const MAX_READ_LINES = 120;
-const MAX_READ_CHARS = 6000;
+const MAX_READ_LINES = 200;
+const MAX_READ_CHARS = 8000;
 const DEFAULT_GREP_LIMIT = 12;
 const MAX_GREP_LIMIT = 25;
 const MAX_GREP_HIT_CHARS = 400;
@@ -97,7 +98,7 @@ export const VFS_OPENAI_TOOLS: readonly VfsOpenAiToolDefinition[] = [
           lineCount: {
             type: 'integer',
             minimum: 1,
-            maximum: 120,
+            maximum: 200,
             description: DEFAULT_DIRECTOR_PROMPTS.tools.vfs_read.params.lineCount,
           },
         },
@@ -194,6 +195,10 @@ export function buildDirectorVfs(options: {
   readonly currentMesId?: number | null;
   /** full 模式下资产全量已在 System Prompt 中，可跳过冗余 TSV 装配进一步省内存。 */
   readonly includeCatalogTsv?: boolean;
+  /** 增量模式挂载当前楼层带锚点原文至 `/current/floor.md`。 */
+  readonly currentFloorMarkdown?: string | null;
+  /** 可选 SillyTavern Persona（小笑脸）只读文本；非空时挂载至 `/user/persona.md`，留空时完全不挂载。 */
+  readonly userPersona?: string | null;
 }): DirectorVfs {
   const files: Record<string, string> = {};
   const includeCatalog = options.includeCatalogTsv !== false;
@@ -280,6 +285,23 @@ export function buildDirectorVfs(options: {
   }
   files['/chat/index'] = indexRows.join('\n');
 
+  const currentFloorMd =
+    typeof options.currentFloorMarkdown === 'string' &&
+    options.currentFloorMarkdown.trim().length > 0
+      ? options.currentFloorMarkdown.trim()
+      : null;
+  if (currentFloorMd !== null) {
+    files['/current/floor.md'] = currentFloorMd;
+  }
+
+  const personaText =
+    typeof options.userPersona === 'string' && options.userPersona.trim().length > 0
+      ? options.userPersona.trim()
+      : null;
+  if (personaText !== null) {
+    files['/user/persona.md'] = personaText;
+  }
+
   const catalogEntries = includeCatalog
     ? [
         '/catalog/characters.tsv',
@@ -288,10 +310,18 @@ export function buildDirectorVfs(options: {
         ...(options.bundle.sfx.length > 0 ? ['/catalog/sfx.tsv'] : []),
       ]
     : [];
+  const rootEntries: string[] = ['/chat'];
+  if (includeCatalog) rootEntries.push('/catalog');
+  if (currentFloorMd !== null) rootEntries.push('/current');
+  if (personaText !== null) rootEntries.push('/user');
+  rootEntries.push('/docs');
+
   const directories: Record<string, readonly string[]> = {
-    '/': includeCatalog ? ['/chat', '/catalog', '/docs'] : ['/chat', '/docs'],
+    '/': rootEntries,
     '/chat': chatEntries,
     ...(includeCatalog ? { '/catalog': catalogEntries } : {}),
+    ...(currentFloorMd !== null ? { '/current': ['/current/floor.md'] } : {}),
+    ...(personaText !== null ? { '/user': ['/user/persona.md'] } : {}),
     '/docs': ['/docs/effectors.md'],
   };
 
@@ -526,6 +556,60 @@ export function runVfsTool(
     }
   }
 
+  // 仍然零命中时，返回最相近的最多 5 条模糊纠偏建议，避免工具返空导致模型放弃检索
+  let suggestions: Array<{ path: string; line: number; text: string }> | undefined;
+  let searchedScope: string | undefined;
+  if (matches.length === 0) {
+    searchedScope = candidatePaths.join(', ');
+    const queryTerms = rawPattern
+      .replace(/[|*+?()[\]^$]/gu, ' ')
+      .split(/\s+/u)
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+    const fuzzyCandidates: Array<{ path: string; line: number; text: string; score: number }> = [];
+    if (queryTerms.length > 0) {
+      for (const filePath of candidatePaths) {
+        const content = vfs.files[filePath] ?? '';
+        const lines = content.split('\n');
+        const isTsv = filePath.endsWith('.tsv');
+        for (let i = 0; i < lines.length; i += 1) {
+          if (i === 0 && isTsv) continue;
+          const lineText = lines[i] ?? '';
+          if (lineText.trim().length === 0) continue;
+          const segments = isTsv ? lineText.split('\t') : [lineText];
+          let bestScore = 0;
+          for (const term of queryTerms) {
+            for (const seg of segments) {
+              const s = computeFuzzySimilarity(term, seg);
+              if (s > bestScore) bestScore = s;
+            }
+          }
+          if (bestScore >= 0.28) {
+            fuzzyCandidates.push({
+              path: filePath,
+              line: i + 1,
+              text: formatSnippet(lines, i),
+              score: bestScore,
+            });
+          }
+        }
+      }
+      fuzzyCandidates.sort((a, b) => b.score - a.score || a.line - b.line);
+      suggestions = fuzzyCandidates.slice(0, 5).map(({ path, line, text }) => ({
+        path,
+        line,
+        text,
+      }));
+      for (const s of suggestions) {
+        accChars += s.text.length;
+      }
+    }
+    note =
+      suggestions !== undefined && suggestions.length > 0
+        ? `精确检索零命中（已扫描 ${searchedScope}），以上 suggestions 为最相近候选；可换更短/更通用词重试。`
+        : `精确检索零命中（已扫描 ${searchedScope}），可缩短关键词、去掉修饰词或改用英文/中文同义词重试。`;
+  }
+
   state.totalOutputChars += accChars;
   return {
     ok: true,
@@ -534,6 +618,8 @@ export function runVfsTool(
       pattern: rawPattern,
       matches,
       truncated,
+      ...(searchedScope === undefined ? {} : { searchedScope }),
+      ...(suggestions === undefined ? {} : { suggestions }),
       ...(fallbackMode === undefined ? {} : { fallbackMode }),
       ...(note === undefined ? {} : { note }),
     },

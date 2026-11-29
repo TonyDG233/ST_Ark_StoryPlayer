@@ -6,7 +6,7 @@ import {
 } from '../../scripts/playground/director-runner.mjs';
 
 describe('director-runner 统计汇总与导出脱敏', () => {
-  it('summarizeCompiledScript 准确统计 choice.offer 分支选项与其他演出指标', () => {
+  it('summarizeCompiledScript 准确统计 flow.decision 分支选项与其他演出指标', () => {
     const summary = summarizeCompiledScript({
       irVersion: 1,
       source: 'annotations',
@@ -20,7 +20,7 @@ describe('director-runner 统计汇总与导出脱敏', () => {
         { op: 'text.narrate', text: '微风吹过枯黄的草坡。' },
         { op: 'text.say', speaker: '拉芙希妮', text: '我们该出发了。' },
         { op: 'camera.shake', amplitude: 12, durationMs: 200 },
-        { op: 'choice.offer', options: ['继续观察', '立刻撤离'] },
+        { op: 'flow.decision', options: ['继续观察', '立刻撤离'], values: ['1', '2'] },
         { op: 'actor.exit', slot: 1 },
       ],
     });
@@ -56,7 +56,7 @@ describe('director-runner 统计汇总与导出脱敏', () => {
         script: {
           irVersion: 1,
           source: 'annotations',
-          ops: [{ op: 'choice.offer', options: ['A', 'B'] }],
+          ops: [{ op: 'flow.decision', options: ['A', 'B'], values: ['1', '2'] }],
         },
         stats: { lines: 1, accepted: 1, rejected: 0, degraded: 0 },
         usage: { promptTokens: 100, cacheHitTokens: 80, cacheHitRate: 80, completionTokens: 20 },

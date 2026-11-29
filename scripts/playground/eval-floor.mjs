@@ -29,8 +29,10 @@ function printUsage() {
       '  --mode <tiered|full>        索引模式（默认 tiered）',
       '  --model <name>              覆盖模型名（默认读取 .env.local 或 deepseek-flash）',
       '  --api-base <url>            覆盖 API Base URL',
-      '  --max-agent-turns <N>       覆盖最大 Agent 轮次',
+      '  --max-agent-turns <N>       覆盖最大 Agent 轮次（1-100，默认 30）',
       '  --max-output-tokens <N>     可选 max_tokens（默认 0=不限制，请求体不传 max_tokens）',
+      '  --reasoning-effort <lvl>    可选思考深度（low|high|max；默认不传）',
+      '  --persona <text>            可选玩家 Persona 测试文本（默认空，不挂载 /user/persona.md）',
       '  --user-name <name>          覆盖玩家名（默认从会话头 user_name 提取）',
       '  --out-dir <path>            导出目录（默认 reference/playground_exports）',
       '  --tag <label>               可选导出文件名标签',
@@ -48,6 +50,8 @@ function parseCliArgs(argv) {
     apiBase: '',
     maxAgentTurns: undefined,
     maxOutputTokens: 0,
+    reasoningEffort: '',
+    persona: '',
     userName: '',
     outDir: DEFAULT_OUT_DIR,
     tag: '',
@@ -101,6 +105,16 @@ function parseCliArgs(argv) {
     }
     if (arg === '--max-output-tokens') {
       opts.maxOutputTokens = Number.parseInt(takeValue(i, arg), 10);
+      i += 1;
+      continue;
+    }
+    if (arg === '--reasoning-effort') {
+      opts.reasoningEffort = takeValue(i, arg).trim();
+      i += 1;
+      continue;
+    }
+    if (arg === '--persona') {
+      opts.persona = takeValue(i, arg);
       i += 1;
       continue;
     }
@@ -248,6 +262,8 @@ async function main() {
       ? { maxAgentTurns: opts.maxAgentTurns }
       : {}),
     ...(opts.maxOutputTokens > 0 ? { maxOutputTokens: opts.maxOutputTokens } : {}),
+    ...(opts.reasoningEffort ? { reasoningEffort: opts.reasoningEffort } : {}),
+    ...(opts.persona ? { userPersona: opts.persona } : {}),
     ...(userName ? { userName } : {}),
     recentFloors,
     currentMesId: opts.floor,
@@ -285,12 +301,19 @@ async function main() {
   const relJson = path.relative(ROOT_DIR, jsonAbs).replaceAll('\\', '/');
   const relMd = path.relative(ROOT_DIR, mdAbs).replaceAll('\\', '/');
 
+  const cov = result.anchorCoverage ?? null;
+  const covLine = cov
+    ? `${cov.covered}/${cov.total} (${(cov.ratio * 100).toFixed(1)}%, ref=${cov.referenced}, skip=${cov.skipped})`
+    : '-';
   console.log('\n========== [pg:eval] 评测完成 ==========');
   console.log(
-    `Floor #${opts.floor} | mode=${result.mode} | model=${result.model} | latency=${result.latencyMs}ms`,
+    `Floor #${opts.floor} | mode=${result.mode} | writeMode=${result.writeMode} | model=${result.model} | latency=${result.latencyMs}ms`,
   );
   console.log(
-    `Turns=${result.modelTurns} | ToolCalls=${result.toolCallCount} | Repaired=${result.repaired} | Truncated=${result.truncated} | finishReasons=${result.finishReasons.join('->')}`,
+    `Turns=${result.modelTurns} | ToolCalls=${result.toolCallCount} (zeroHit=${result.zeroHitToolCalls ?? 0}) | Batches=[${(result.batchSizes ?? []).join(',')}] | Repaired=${result.repaired} | Truncated=${result.truncated} | finishReasons=${result.finishReasons.join('->')}`,
+  );
+  console.log(
+    `Anchors: ${covLine}${cov?.missingRanges?.length ? ` | missing=${cov.missingRanges.slice(0, 6).join(',')}` : ''}`,
   );
   console.log(
     `Tokens: prompt=${result.usage.promptTokens} (hit=${result.usage.cacheHitTokens} / ${result.usage.cacheHitRate}%) | completion=${result.usage.completionTokens} (reasoning=${result.usage.reasoningTokens})`,

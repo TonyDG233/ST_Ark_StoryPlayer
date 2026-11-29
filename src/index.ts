@@ -82,6 +82,7 @@ export {
   readStExtensionSettings,
   readStFloorMessage,
   readStHostNames,
+  readStUserPersona,
   registerTavernHelperScriptButton,
   resolveHostEnvironment,
   ST_EXTENSION_SETTINGS_KEY,
@@ -117,9 +118,12 @@ export {
   type StoryPlayerSnapshot,
 } from './app/player-controller';
 export {
+  type AnchorTextEntry,
   compileFromAnnotations,
   DIRECTOR_THREE_ACTOR_SPREAD_X,
   EMOTION_NAMES,
+  isDoctorPlayerIdentity,
+  OFFICIAL_DOCTOR_PORTRAIT_IDS,
   stripMatchingOuterQuotes,
 } from './core/compile/from-annotations';
 export { compileFromDsl } from './core/compile/from-dsl';
@@ -146,7 +150,10 @@ export {
   type PretagBlockHint,
   type PretaggedBlock,
   type PretaggedFloorResult,
+  type ProseAnchor,
+  type ProseOutlineItem,
   pretagFloorMessage,
+  splitParagraphIntoSafeSegments,
 } from './core/director/block-pretagger';
 export {
   type BackgroundMeta,
@@ -195,6 +202,34 @@ export {
   renderPromptTemplate,
 } from './core/director/default-prompts';
 export {
+  ACTING_DENSITY_DIALOGUE_THRESHOLD,
+  type CreateDraftBeatStoreOptions,
+  createDraftBeatStore,
+  type DirectorWriteMode,
+  type DraftBatchStats,
+  type DraftBeatInput,
+  type DraftBeatStore,
+  type DraftOpenAiToolDefinition,
+  type DraftStoreFinalSnapshot,
+  type DraftStoreToolResult,
+  type DraftWriteToolName,
+  evaluateFastPathQuality,
+  FAST_PATH_COVERAGE_THRESHOLD,
+  type FastPathQualityReport,
+  FINISH_COVERAGE_THRESHOLD,
+  formatAnchorRanges,
+  INCREMENTAL_PROSE_THRESHOLD_CHARS,
+  INCREMENTAL_WRITE_OPENAI_TOOLS,
+  isDraftWriteToolName,
+  isThinkingModelName,
+  MAX_APPEND_BATCH_BEATS,
+  MAX_FINISH_REJECTIONS,
+  normalizeReasoningEffort,
+  type ReasoningEffort,
+  selectDirectorWriteMode,
+  shouldOmitTemperature,
+} from './core/director/draft-store';
+export {
   COMPACT_EFFECTOR_PLAYBOOK,
   FULL_EFFECTOR_PLAYBOOK_MD,
 } from './core/director/effector-playbook';
@@ -216,7 +251,7 @@ export {
   isRuntimeCatalogPackage,
   type RuntimeCatalogPackage,
 } from './core/director/runtime-catalog';
-export { runTool } from './core/director/tools';
+export { computeFuzzySimilarity, runTool } from './core/director/tools';
 export {
   buildDirectorVfs,
   createVfsToolExecutionState,

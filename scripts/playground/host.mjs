@@ -32,6 +32,8 @@ const directorModelEl = document.getElementById('director-model');
 const directorApiKeyEl = document.getElementById('director-api-key');
 const directorUserNameEl = document.getElementById('director-user-name');
 const directorMaxOutputEl = document.getElementById('director-max-output');
+const directorReasoningEffortEl = document.getElementById('director-reasoning-effort');
+const directorPersonaEl = document.getElementById('director-persona');
 const directorIndexBadgeEl = document.getElementById('director-index-badge');
 const localChatBoxEl = document.getElementById('director-local-chat-box');
 const localChatImportBtn = document.getElementById('local-chat-import-btn');
@@ -220,7 +222,7 @@ let extSettings =
         apiKey: '',
         indexMode: 'tiered',
         maxToolTurns: 3,
-        maxAgentTurns: 15,
+        maxAgentTurns: 30,
         maxContextTokens: 400000,
         maxOutputTokens: 0,
         enablePrtsWikiSearch: true,
@@ -1069,6 +1071,14 @@ async function runDirector(payload = {}, options = {}) {
       ? payload.maxOutputTokens
       : Number.parseInt(directorMaxOutputEl?.value ?? '', 10);
   const maxOutputTokens = Number.isFinite(rawMaxOut) && rawMaxOut > 0 ? rawMaxOut : 0;
+  const reasoningEffort =
+    typeof payload.reasoningEffort === 'string'
+      ? payload.reasoningEffort.trim()
+      : (directorReasoningEffortEl?.value ?? '');
+  const userPersona =
+    typeof payload.userPersona === 'string'
+      ? payload.userPersona.trim()
+      : (directorPersonaEl?.value.trim() ?? '');
 
   setStatus(`AI 导演调度中（${mode}）…`);
   if (directorRunBtn) directorRunBtn.disabled = true;
@@ -1081,6 +1091,8 @@ async function runDirector(payload = {}, options = {}) {
     ...(apiKey ? { apiKey } : {}),
     ...(userName ? { userName } : {}),
     ...(maxOutputTokens > 0 ? { maxOutputTokens } : {}),
+    ...(reasoningEffort ? { reasoningEffort } : {}),
+    ...(userPersona ? { userPersona } : {}),
     ...(loadedLocalRecentFloors.length > 0 ? { recentFloors: loadedLocalRecentFloors } : {}),
     ...(loadedLocalVariables !== null ? { variables: loadedLocalVariables } : {}),
     ...(loadedLocalMesId !== null ? { currentMesId: loadedLocalMesId } : {}),
@@ -1468,7 +1480,7 @@ directorModeEl?.addEventListener('change', () => {
   extSettings = {
     ...extSettings,
     indexMode: nextMode,
-    maxAgentTurns: nextMode === 'full' ? 1 : 15,
+    maxAgentTurns: nextMode === 'full' ? 1 : 30,
   };
   if (typeof player.writeStExtensionSettings === 'function') {
     extSettings = player.writeStExtensionSettings(extSettings, window);

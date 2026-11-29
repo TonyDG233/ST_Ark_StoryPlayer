@@ -27,10 +27,45 @@ export interface InitialStageActor {
   readonly portraitId: string;
 }
 
+export interface AnchorTextEntry {
+  readonly text: string;
+  readonly paragraphIndex?: number;
+}
+
+/** 官方默认「博士」立绘白名单（仅在未指定玩家自定义立绘且玩家身份确认为博士时放行）。 */
+export const OFFICIAL_DOCTOR_PORTRAIT_IDS: ReadonlySet<string> = new Set([
+  'avg_npc_048',
+  'avg_npc_2250_1',
+]);
+
+const DOCTOR_IDENTITY_TOKENS: ReadonlySet<string> = new Set(['博士', 'doctor', 'doc', 'dr.', 'dr']);
+
+/** 判断当前玩家身份是否为官方默认「博士」。 */
+export function isDoctorPlayerIdentity(
+  playerNames?: readonly string[],
+  explicitIsDoctor?: boolean,
+): boolean {
+  if (explicitIsDoctor === true) {
+    return true;
+  }
+  if (playerNames === undefined) {
+    return false;
+  }
+  for (const raw of playerNames) {
+    const token = raw.trim().replace(/#.*$/u, '').trim().toLowerCase();
+    if (DOCTOR_IDENTITY_TOKENS.has(token)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export interface CompileAnnotationsInput {
   jsonl: string;
   allowedAssets: AllowedAssets;
   emotionMap?: EmotionMap;
+  /** 可选原文锚点表（S001..Snnn）：当标注使用 `ref` / `refs` 时由编译器确定性回填原文。 */
+  anchors?: Readonly<Record<string, AnchorTextEntry>>;
   /** 可选角色引用解析器：把「角色名」「角色名#状态」或大小写不敏感 packId 解析为规范 portraitId。 */
   resolvePortrait?: (rawRef: string) => string | null;
   /** 可选说话人与在场立绘匹配器：防止角色立绘在场发言时被误设为 focus="none" 压暗。 */
@@ -39,8 +74,12 @@ export interface CompileAnnotationsInput {
   resolvePortraitEntity?: (portraitId: string) => string | null;
   /** 可选主角/玩家名称列表（含 `{{user}}`、运行时用户名等）：确定性禁止 AI 给玩家绑定立绘。 */
   playerNames?: readonly string[];
-  /** 若用户显式为玩家绑定了专属立绘 packId，放行该立绘不被主角护栏拦截。 */
+  /** 若用户显式为玩家绑定了专属立绘 packId，严格优先放行该立绘（Tier 1）。 */
+  userCustomPortraitId?: string | null;
+  /** `userCustomPortraitId` 的兼容别名。 */
   boundPlayerPortrait?: string | null;
+  /** 显式声明当前玩家身份是否为官方「博士」（用于 Tier 2 官方博士立绘白名单放行）。 */
+  isUserDoctor?: boolean;
   /** 上一楼遗留的在场立绘（用于跨楼 stage.set 硬切场清退与同场发言焦点纠偏）。 */
   initialActors?: readonly InitialStageActor[];
   /**
@@ -65,6 +104,12 @@ export interface CompileAnnotationsResult {
   scratchpadNote: string | null;
   /** 本次编译触发主角/玩家立绘确定性硬护栏拦截的次数。 */
   playerPortraitBlockedCount: number;
+  /** 本次通过 `ref`/`refs` 成功引用的唯一锚点 ID 列表（按引用顺序）。 */
+  referencedAnchors: string[];
+  /** 结构化可纠偏错误（顶层误写 emotion、未知锚点、玩家立绘违禁、幻觉资源、非法 JSONL 等）。 */
+  structuralErrors: string[];
+  /** 将所有 `ref`/`refs` 展开回填为完整 `text` 的自包含 JSONL（用于无损落盘与导出重放）。 */
+  expandedJsonl: string;
   warnings: string[];
   infos: string[];
   repairHint: string | null;
@@ -116,6 +161,8 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'location',
   'speaker',
   'text',
+  'ref',
+  'refs',
   'actors',
   'focus',
   'cameraShake',
@@ -148,11 +195,16 @@ interface CompileContext {
   ops: StageOp[];
   warnings: string[];
   infos: string[];
+  structuralErrors: string[];
+  referencedAnchors: string[];
+  referencedAnchorSet: Set<string>;
+  expandedLines: string[];
   degraded: number;
   backgrounds: ReadonlySet<string>;
   portraits: ReadonlySet<string>;
   bgms: ReadonlySet<string>;
   sfxByLower: ReadonlyMap<string, string>;
+  anchors: Readonly<Record<string, AnchorTextEntry>> | undefined;
   emotionMap: EmotionMap | undefined;
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
@@ -160,6 +212,7 @@ interface CompileContext {
   playerNamesNormalized: ReadonlySet<string>;
   playerRawNames: readonly string[];
   boundPlayerPortraitLower: string | null;
+  isUserDoctor: boolean;
   playerPortraitBlocked: number;
   silentMissingEmotionMap: boolean;
   maxBeatChars: number;
@@ -199,6 +252,7 @@ function toSlot(value: number | undefined): 0 | 1 | 2 | 3 | undefined {
 function degrade(context: CompileContext, message: string): void {
   context.degraded += 1;
   context.warnings.push(message);
+  context.structuralErrors.push(message);
 }
 
 function pushOp(context: CompileContext, slice: number, op: StageOp): void {
@@ -466,17 +520,34 @@ function isBlockedPlayerPortrait(
   context: CompileContext,
   rawPortraitId: string,
   resolvedPortraitId: string | null,
+  currentBeatIsPlayerSpeaker: boolean,
 ): boolean {
-  if (context.playerNamesNormalized.size === 0) {
+  if (context.playerNamesNormalized.size === 0 && !context.isUserDoctor) {
     return false;
   }
+  const rawLower = rawPortraitId.trim().toLowerCase();
+  const resolvedLower = resolvedPortraitId?.toLowerCase() ?? null;
+
+  // Tier 1: 用户显式配置专属玩家立绘 → 严格放行该立绘包
   if (
     context.boundPlayerPortraitLower !== null &&
-    (rawPortraitId.trim().toLowerCase() === context.boundPlayerPortraitLower ||
-      resolvedPortraitId?.toLowerCase() === context.boundPlayerPortraitLower)
+    (rawLower === context.boundPlayerPortraitLower ||
+      resolvedLower === context.boundPlayerPortraitLower)
   ) {
     return false;
   }
+
+  // Tier 2: 未配置专属立绘且玩家身份为官方「博士」 → 仅放行官方博士立绘白名单
+  if (
+    context.boundPlayerPortraitLower === null &&
+    context.isUserDoctor &&
+    resolvedLower !== null &&
+    OFFICIAL_DOCTOR_PORTRAIT_IDS.has(resolvedLower)
+  ) {
+    return false;
+  }
+
+  // Tier 3（及其他非白名单情况）：命中玩家名 / 玩家实体匹配 / 非博士玩家发言时套用博士立绘 → 确定性拦截
   if (isPlayerNameRef(context, rawPortraitId)) {
     return true;
   }
@@ -487,6 +558,15 @@ function isBlockedPlayerPortrait(
       }
     }
   }
+  if (
+    currentBeatIsPlayerSpeaker &&
+    context.boundPlayerPortraitLower === null &&
+    !context.isUserDoctor &&
+    resolvedLower !== null &&
+    OFFICIAL_DOCTOR_PORTRAIT_IDS.has(resolvedLower)
+  ) {
+    return true;
+  }
   return false;
 }
 
@@ -496,31 +576,25 @@ function processEnterActor(
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
   blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
+  currentBeatIsPlayerSpeaker: boolean,
 ): void {
   const rawPortraitId = asNonEmptyString(item.portraitId);
   if (rawPortraitId === undefined) {
     degrade(context, `slice ${slice}：enter 缺少合法 portraitId，已丢弃该元素`);
     return;
   }
-  if (isBlockedPlayerPortrait(context, rawPortraitId, null)) {
+  const portraitId = resolvePortraitId(context, slice, rawPortraitId);
+  if (isBlockedPlayerPortrait(context, rawPortraitId, portraitId, currentBeatIsPlayerSpeaker)) {
     context.playerPortraitBlocked += 1;
     blockedPlayerSlots.add(slot);
-    context.warnings.push(
-      `slice ${slice}：检测到试图为主角/玩家 "${rawPortraitId}" 绑定入场立绘，已确定性拦截（保留对白与旁白）`,
-    );
+    const label = portraitId ?? rawPortraitId;
+    const msg = `slice ${slice}：检测到试图为主角/玩家 "${label}" 绑定入场立绘，已确定性拦截（保留对白与旁白）`;
+    context.warnings.push(msg);
+    context.structuralErrors.push(msg);
     return;
   }
-  const portraitId = resolvePortraitId(context, slice, rawPortraitId);
   if (portraitId === null) {
     degrade(context, `slice ${slice}：立绘 id "${rawPortraitId}" 不在白名单，已丢弃该元素`);
-    return;
-  }
-  if (isBlockedPlayerPortrait(context, rawPortraitId, portraitId)) {
-    context.playerPortraitBlocked += 1;
-    blockedPlayerSlots.add(slot);
-    context.warnings.push(
-      `slice ${slice}：立绘 "${portraitId}" 命中主角/玩家身份护栏，已确定性拦截入场（保留对白与旁白）`,
-    );
     return;
   }
   const expr = resolveActorEmotion(context, slice, portraitId, item);
@@ -539,6 +613,7 @@ function processPoseActor(
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
   blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
+  currentBeatIsPlayerSpeaker: boolean,
 ): void {
   let portraitId: string | undefined;
   let portraitDropped = false;
@@ -547,25 +622,20 @@ function processPoseActor(
     if (parsed === undefined) {
       degrade(context, `slice ${slice}：pose 的 portraitId 非法，已丢弃该值`);
       portraitDropped = true;
-    } else if (isBlockedPlayerPortrait(context, parsed, null)) {
-      context.playerPortraitBlocked += 1;
-      blockedPlayerSlots.add(slot);
-      context.warnings.push(
-        `slice ${slice}：检测到试图为主角/玩家 "${parsed}" 绑定换姿立绘，已确定性拦截（保留对白与旁白）`,
-      );
-      return;
     } else {
       const resolved = resolvePortraitId(context, slice, parsed);
+      if (isBlockedPlayerPortrait(context, parsed, resolved, currentBeatIsPlayerSpeaker)) {
+        context.playerPortraitBlocked += 1;
+        blockedPlayerSlots.add(slot);
+        const label = resolved ?? parsed;
+        const msg = `slice ${slice}：检测到试图为主角/玩家 "${label}" 绑定换姿立绘，已确定性拦截（保留对白与旁白）`;
+        context.warnings.push(msg);
+        context.structuralErrors.push(msg);
+        return;
+      }
       if (resolved === null) {
         degrade(context, `slice ${slice}：立绘 id "${parsed}" 不在白名单，已丢弃该值`);
         portraitDropped = true;
-      } else if (isBlockedPlayerPortrait(context, parsed, resolved)) {
-        context.playerPortraitBlocked += 1;
-        blockedPlayerSlots.add(slot);
-        context.warnings.push(
-          `slice ${slice}：立绘 "${resolved}" 命中主角/玩家身份护栏，已确定性拦截换姿（保留对白与旁白）`,
-        );
-        return;
       } else {
         portraitId = resolved;
       }
@@ -625,6 +695,7 @@ function processActor(
   index: number,
   raw: unknown,
   blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
+  currentBeatIsPlayerSpeaker: boolean,
 ): void {
   if (!isRecord(raw)) {
     degrade(context, `slice ${slice}：actors[${index}] 不是对象，已丢弃`);
@@ -641,11 +712,11 @@ function processActor(
     return;
   }
   if (action === 'enter') {
-    processEnterActor(context, slice, raw, slot, blockedPlayerSlots);
+    processEnterActor(context, slice, raw, slot, blockedPlayerSlots, currentBeatIsPlayerSpeaker);
     return;
   }
   if (action === 'pose') {
-    processPoseActor(context, slice, raw, slot, blockedPlayerSlots);
+    processPoseActor(context, slice, raw, slot, blockedPlayerSlots, currentBeatIsPlayerSpeaker);
     return;
   }
   processExitActor(context, slice, raw, slot);
@@ -656,13 +727,14 @@ function processActors(
   slice: number,
   raw: unknown,
   blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
+  currentBeatIsPlayerSpeaker: boolean,
 ): void {
   if (!Array.isArray(raw)) {
     degrade(context, `slice ${slice}：actors 不是数组，已丢弃`);
     return;
   }
   for (let index = 0; index < raw.length; index += 1) {
-    processActor(context, slice, index, raw[index], blockedPlayerSlots);
+    processActor(context, slice, index, raw[index], blockedPlayerSlots, currentBeatIsPlayerSpeaker);
   }
 }
 
@@ -1082,17 +1154,96 @@ function findMatchingActiveSlot(
   return undefined;
 }
 
-function processStagePayload(
+function resolveAnchorRefsIntoPayload(
   context: CompileContext,
   slice: number,
   payload: Record<string, unknown>,
-  isHardSceneReset: boolean,
-): void {
-  for (const key of Object.keys(payload)) {
-    if (!STAGE_PAYLOAD_KEYS.has(key)) {
-      context.warnings.push(`slice ${slice}：未知 payload 键 "${key}" 已忽略`);
+): Record<string, unknown> {
+  const hasRef = payload.ref !== undefined;
+  const hasRefs = payload.refs !== undefined;
+  if (!hasRef && !hasRefs) {
+    return payload;
+  }
+
+  const requestedIds: string[] = [];
+  if (hasRef) {
+    const single = asNonEmptyString(payload.ref);
+    if (single === undefined) {
+      degrade(context, `slice ${slice}：ref 非法（应为非空锚点 ID 如 "S001"），已忽略`);
+    } else {
+      requestedIds.push(single.trim());
     }
   }
+  if (hasRefs) {
+    if (!Array.isArray(payload.refs) || payload.refs.length === 0) {
+      degrade(context, `slice ${slice}：refs 非法（应为非空锚点 ID 数组），已忽略`);
+    } else {
+      for (const item of payload.refs) {
+        const id = asNonEmptyString(item);
+        if (id === undefined) {
+          degrade(context, `slice ${slice}：refs 中包含非法锚点 ID，已忽略`);
+        } else {
+          requestedIds.push(id.trim());
+        }
+      }
+    }
+  }
+
+  const resolvedEntries: AnchorTextEntry[] = [];
+  for (const id of requestedIds) {
+    const entry = context.anchors?.[id];
+    if (entry === undefined) {
+      degrade(context, `slice ${slice}：未知锚点引用 "${id}"，已丢弃`);
+      continue;
+    }
+    if (!context.referencedAnchorSet.has(id)) {
+      context.referencedAnchorSet.add(id);
+      context.referencedAnchors.push(id);
+    }
+    resolvedEntries.push(entry);
+  }
+
+  if (resolvedEntries.length === 0) {
+    return payload;
+  }
+
+  let joined = resolvedEntries[0]?.text ?? '';
+  for (let i = 1; i < resolvedEntries.length; i += 1) {
+    const prev = resolvedEntries[i - 1];
+    const curr = resolvedEntries[i];
+    if (curr === undefined) continue;
+    const sameParagraph =
+      prev !== undefined &&
+      prev.paragraphIndex !== undefined &&
+      curr.paragraphIndex !== undefined &&
+      prev.paragraphIndex === curr.paragraphIndex;
+    joined += sameParagraph ? curr.text : `\n${curr.text}`;
+  }
+
+  const nextPayload: Record<string, unknown> = { ...payload, text: joined };
+  delete nextPayload.ref;
+  delete nextPayload.refs;
+  return nextPayload;
+}
+
+function processStagePayload(
+  context: CompileContext,
+  slice: number,
+  rawPayload: Record<string, unknown>,
+  isHardSceneReset: boolean,
+): Record<string, unknown> {
+  for (const key of Object.keys(rawPayload)) {
+    if (!STAGE_PAYLOAD_KEYS.has(key)) {
+      const msg =
+        key === 'emotion'
+          ? `slice ${slice}：顶层禁止写 "emotion" 字段，请将 emotion 放进 actors[{ action:"pose"|"enter", slot, portraitId?, emotion }] 内`
+          : `slice ${slice}：未知 payload 键 "${key}" 已忽略`;
+      context.warnings.push(msg);
+      context.structuralErrors.push(msg);
+    }
+  }
+
+  const payload = resolveAnchorRefsIntoPayload(context, slice, rawPayload);
 
   // 单拍过场报幕（subtitle / sticker）在推进到下一节拍或硬切场时自动淡出回收，绝不常驻卡死屏幕。
   if (context.activeSubtitle && payload.subtitle === undefined) {
@@ -1152,8 +1303,11 @@ function processStagePayload(
   const prevSlot2Active = context.activeActors.has(2);
   const actorsStartOpIdx = context.ops.length;
   const blockedPlayerSlots = new Set<0 | 1 | 2 | 3>();
+  const rawSpeaker = asNonEmptyString(payload.speaker);
+  const currentBeatIsPlayerSpeaker =
+    rawSpeaker !== undefined && isPlayerNameRef(context, rawSpeaker);
   if (payload.actors !== undefined) {
-    processActors(context, slice, payload.actors, blockedPlayerSlots);
+    processActors(context, slice, payload.actors, blockedPlayerSlots, currentBeatIsPlayerSpeaker);
   }
   syncThreeActorHorizontalSpread(
     context,
@@ -1240,6 +1394,7 @@ function processStagePayload(
   if (payload.decision !== undefined) {
     processDecision(context, slice, payload.decision);
   }
+  return payload;
 }
 
 function syncThreeActorHorizontalSpread(
@@ -1363,20 +1518,47 @@ function processScratchpad(
 
 function processAnnotation(annotation: SliceAnnotation, context: CompileContext): void {
   switch (annotation.op) {
-    case 'stage.set':
-      processStagePayload(context, annotation.slice, annotation.payload, true);
+    case 'stage.set': {
+      const effectivePayload = processStagePayload(
+        context,
+        annotation.slice,
+        annotation.payload,
+        true,
+      );
+      context.expandedLines.push(
+        JSON.stringify({ op: annotation.op, slice: annotation.slice, payload: effectivePayload }),
+      );
       return;
-    case 'stage.patch':
-      processStagePayload(context, annotation.slice, annotation.payload, false);
+    }
+    case 'stage.patch': {
+      const effectivePayload = processStagePayload(
+        context,
+        annotation.slice,
+        annotation.payload,
+        false,
+      );
+      context.expandedLines.push(
+        JSON.stringify({ op: annotation.op, slice: annotation.slice, payload: effectivePayload }),
+      );
       return;
+    }
     case 'stage.clear':
       processClear(context, annotation.slice);
+      context.expandedLines.push(
+        JSON.stringify({ op: annotation.op, slice: annotation.slice, payload: annotation.payload }),
+      );
       return;
     case 'director.scratchpad':
       processScratchpad(context, annotation.slice, annotation.payload);
+      context.expandedLines.push(
+        JSON.stringify({ op: annotation.op, slice: annotation.slice, payload: annotation.payload }),
+      );
       return;
     case 'meta.set':
       degrade(context, `slice ${annotation.slice}：meta.set 不产生 IR，已降级`);
+      context.expandedLines.push(
+        JSON.stringify({ op: annotation.op, slice: annotation.slice, payload: annotation.payload }),
+      );
       return;
   }
 }
@@ -1427,20 +1609,27 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
       }
     }
   }
+  const customPortraitRaw = input.userCustomPortraitId ?? input.boundPlayerPortrait;
   const boundPlayerPortraitLower =
-    typeof input.boundPlayerPortrait === 'string' && input.boundPlayerPortrait.trim().length > 0
-      ? input.boundPlayerPortrait.trim().toLowerCase()
+    typeof customPortraitRaw === 'string' && customPortraitRaw.trim().length > 0
+      ? customPortraitRaw.trim().toLowerCase()
       : null;
+  const isUserDoctor = isDoctorPlayerIdentity(input.playerNames, input.isUserDoctor);
 
   const context: CompileContext = {
     ops: [],
     warnings: [...parsed.warnings],
     infos: [],
+    structuralErrors: parsed.rejected.length > 0 ? [...parsed.warnings] : [],
+    referencedAnchors: [],
+    referencedAnchorSet: new Set<string>(),
+    expandedLines: [],
     degraded: 0,
     backgrounds: new Set(input.allowedAssets.backgrounds),
     portraits: new Set(input.allowedAssets.portraits),
     bgms: new Set(input.allowedAssets.bgms),
     sfxByLower,
+    anchors: input.anchors,
     emotionMap: input.emotionMap,
     resolvePortrait: input.resolvePortrait,
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
@@ -1448,6 +1637,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     playerNamesNormalized,
     playerRawNames,
     boundPlayerPortraitLower,
+    isUserDoctor,
     playerPortraitBlocked: 0,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
     maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,
@@ -1488,6 +1678,9 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     sliceToOpRange,
     scratchpadNote: context.scratchpadNote,
     playerPortraitBlockedCount: context.playerPortraitBlocked,
+    referencedAnchors: context.referencedAnchors,
+    structuralErrors: context.structuralErrors,
+    expandedJsonl: context.expandedLines.join('\n'),
     warnings: context.warnings,
     infos: context.infos,
     repairHint,

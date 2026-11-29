@@ -37,6 +37,7 @@ import {
   readStExtensionSettings,
   readStFloorMessage,
   readStHostNames,
+  readStUserPersona,
   registerTavernHelperScriptButton,
   resolveHostEnvironment,
   type StHostEventSubscription,
@@ -1161,6 +1162,7 @@ export function createStExtensionRuntime(
         }));
 
         const hostNames = readStHostNames(win);
+        const userPersona = readStUserPersona(win);
         const playerNames = [
           '{{user}}',
           ...(hostNames.userName ? [hostNames.userName] : []),
@@ -1177,6 +1179,7 @@ export function createStExtensionRuntime(
           currentMesId: floor.mesId,
           variables: floor.variables,
           playerNames,
+          ...(userPersona.length > 0 ? { userPersona } : {}),
           logger,
           ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
         });

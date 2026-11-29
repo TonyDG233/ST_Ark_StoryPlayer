@@ -35,18 +35,23 @@
       "- effect: { \"name\": \"slash\" | \"spark\" | \"glitch\" }",
       "- curtain: { \"alpha\": 0..0.65 }",
       "- actors: Array<{ \"action\": \"enter\" | \"pose\" | \"exit\", \"slot\": 0 | 1 | 2, \"portraitId\"?: string, \"emotion\"?: string }>",
-      "  - 站位与去重：单人=1(中)，双人=0(左)&2(右)，三人=0/1/2。严禁同一角色（含本名/代号/不同形态）同时占据两槽；换位或换形态须先 exit 或同槽 pose；无立绘原创角色或玩家/主角 `{{user}}` 保持无立绘，切勿借其他立绘凑位。",
-      "  - 选态与表情：默认优先选用 [常规] 基础形态包，除非正文明确描写异格称号、换装、幼年或战损；确认形态后写入 director.scratchpad 跨楼继承。emotion 只能取 13 核心情绪之一：{{emotions}}。",
+      "  - 站位与去重：单人=1(中)，双人=0(左)&2(右)，三人=0/1/2。严禁同一角色（含本名/代号/不同形态）同时占据两槽；换位或换形态须先 exit 或同槽 pose；无立绘原创角色保持无立绘，切勿借其他立绘凑位。",
+      "  - 玩家/主角（`{{user}}`）立绘三级规则：仅当用户配置专属玩家立绘、或玩家身份明确为官方「博士」（仅允许官方博士立绘包）时可安排主角入场；其余原创主角/未指定立绘情况一律保持无立绘（仅保留 speaker 与对白/旁白）。",
+      "  - 选态与表情：默认优先选用 [常规] 基础形态包，除非正文明确描写异格称号、换装、幼年或战损；确认形态后写入 director.scratchpad 跨楼继承。emotion 只能取 13 核心情绪之一：{{emotions}}，且**必须写在 actors 数组元素内**（`actors: [{action:\"pose\"|\"enter\", slot, emotion}]`），严禁将 emotion 放在 payload 顶层！",
       "- focus: 0 | 1 | 2 | \"all\" | \"none\"（当前发言焦点槽位，非焦点自动变暗；发言人立绘仍在场时严禁设 focus=\"none\"，画外音/离场独白须先 exit 或 stage.set 清场）",
       "- cameraShake: { \"amplitude\": 8..32, \"durationMs\": 180..450 }",
       "- flash: { \"color\": \"#ffffff\" | \"#cc2222\", \"durationMs\": 120..220 }",
       "- fade: { \"direction\": \"in\" | \"out\", \"color\": \"#000000\", \"durationMs\": 250..600 }",
       "- subtitle / sticker: string（居中无框叙事字幕或极短浮字，下一拍或 stage.set 自动回收；转场切地点请优先用 stage.set + background + location，勿用 stage.patch + subtitle 敷衍）",
       "- speaker: string（仅角色开口说话时填写；旁白/动作/心理必须省略 speaker；玩家/主角口语填 \"{{user}}\" 并设 focus=\"none\"）",
-      "- text: string（忠实原意，不续写剧情；带 speaker 的台词剥离外层双引号）",
+      "- ref / refs（强烈推荐，零改写高保真）：当正文已标注 `[S001]`、`[S002]` 等锚点时，在 payload 中优先填 `\"ref\": \"S001\"` 或 `\"refs\": [\"S001\", \"S002\"]`，编译器会自动按原文一字不差回填 `text`（同段无缝拼接、跨段换行、带 speaker 自动剥外层引号、超长句自动拆拍）。仅当需要将单句锚点进一步微调拆分或输出纯特效帧时才手写 `text`。",
+      "- text: string（未使用 ref/refs 时填写；忠实原意，不续写剧情；带 speaker 的台词剥离外层双引号）",
       "- decision: { \"options\": string[] }（仅当原文确有玩家选项块时，在终拍输出 2-6 个选项）",
-      "director.scratchpad 控制帧（可选，置于末行）：",
-      "- {\"slice\": <n>, \"op\": \"director.scratchpad\", \"payload\": {\"note\": \"【场景时间】... 【在场与近期角色】... 【导演备忘】...\"}}（≤ 300 字，供下一楼无状态延续）"
+      "director.scratchpad 控制帧（可选，置于末行；增量模式则在 finish_script 的 scratchpad 参数传入）：",
+      "- {\"slice\": <n>, \"op\": \"director.scratchpad\", \"payload\": {\"note\": \"【场景时间】... 【在场与近期角色】... 【导演备忘】...\"}}（≤ 300 字，供下一楼无状态延续）",
+      "## 增量分段写稿工作流（仅当工具列表包含 append_beats / patch_beats / finish_script 时生效）",
+      "- 长楼层完整锚点原文挂载在 `/current/floor.md`，User Prompt 提供按自然段聚合的锚点大纲。",
+      "- 推荐节奏：1) 用 `vfs_read(\"/current/floor.md\", startLine, lineCount)` 读取当前 1–2 个场景段落；2) 并发调用检索工具查清该场景涉及的角色立绘包、背景、BGM 与音效；3) 调用 `append_beats` 写入该场 25–50 拍（单次上限 60 拍），优先用 `ref`/`refs` 引用锚点并丰富表情 `pose` 切换；4) 检查工具返回的编译回执，若有 `errors` 或漏写立即用 `patch_beats` 修正；5) 顺次处理下一段直至覆盖全楼所有正文锚点及末尾选项 `decision`，最后调用 `finish_script` 完结。"
     ],
     "pacingAndRules": [
       "## 节拍切分、对话旁白分离与区块裁定",
@@ -132,8 +137,10 @@
     "recentAssetsPrefix": "[近期已用资产]",
     "lastLineAnchorPrefix": "[上一楼末句锚点]",
     "scratchpadPrefix": "[导演记事板]",
+    "personaHint": "[玩家人格面具] 玩家人格面具（小笑脸，仅供参考、用户也可能把自设写在世界书里）：已挂载 /user/persona.md",
     "statusCluesPrefix": "[状态栏场景线索]",
-    "currentFloorHeader": "[当前楼层正文]"
+    "currentFloorHeader": "[当前楼层正文]",
+    "incrementalFloorHeader": "[当前楼层大纲（长楼增量模式：完整带锚点原文已挂载至 /current/floor.md，请分段 vfs_read 后用 append_beats 分批写入，最后调用 finish_script）]"
   },
   "vfs": {
     "chatSchemaDoc": [
@@ -152,17 +159,17 @@
   },
   "tools": {
     "vfs_ls": {
-      "description": "列出只读虚拟文件目录内容。可用目录：/、/chat、/docs（tiered 模式下额外挂载 /catalog，含 characters/backgrounds/bgm/sfx.tsv）。",
+      "description": "列出只读虚拟文件目录内容。可用目录：/、/chat、/docs（按模式额外挂载 /catalog、长楼增量模式的 /current 及存在人格面具时的 /user）。",
       "params": {
-        "path": "目录路径，如 \"/\"、\"/chat\"、\"/docs\"（tiered 模式含 \"/catalog\"）"
+        "path": "目录路径，如 \"/\"、\"/chat\"、\"/current\"、\"/docs\"（tiered 模式含 \"/catalog\"）"
       }
     },
     "vfs_read": {
-      "description": "分窗读取虚拟文件内容（如 /chat/schema、/chat/index、/chat/floor_<N>.txt、/docs/effectors.md，tiered 模式另含 /catalog/*.tsv）。单次最多 120 行 / 6000 字符，支持按 nextStartLine 续读。",
+      "description": "分窗读取虚拟文件内容（如长楼增量模式的 /current/floor.md、可选的 /user/persona.md、/chat/floor_<N>.txt、/docs/effectors.md，tiered 模式另含 /catalog/*.tsv）。单次最多 200 行 / 8000 字符，支持按 nextStartLine 续读。",
       "params": {
-        "path": "虚拟文件路径，如 \"/chat/floor_5.txt\"、\"/chat/schema\" 或 \"/docs/effectors.md\"",
+        "path": "虚拟文件路径，如 \"/current/floor.md\"、\"/chat/floor_5.txt\"、\"/user/persona.md\" 或 \"/docs/effectors.md\"",
         "startLine": "起始行号（从 1 开始，默认 1）",
-        "lineCount": "读取行数（默认 60，上限 120）"
+        "lineCount": "读取行数（默认 60，上限 200）"
       }
     },
     "vfs_grep": {
@@ -202,6 +209,26 @@
         "mood": "情绪词，如 战斗、紧张、日常、悲伤、悬疑、平静",
         "region": "可选地域名",
         "intensity": "强度 1(舒缓)-3(激烈)"
+      }
+    },
+    "append_beats": {
+      "description": "增量模式专用：按场次向当前楼层剧本草稿追加一批结构化舞台节拍（单次建议 25–50 拍，硬上限 60 拍），立即返回编译校验回执、锚点覆盖进度与下一未覆盖锚点。",
+      "params": {
+        "beats": "结构化节拍对象数组（每项含 op 与 payload；优先使用 ref/refs 引用 [S001..] 锚点，emotion 写在 actors 内）"
+      }
+    },
+    "patch_beats": {
+      "description": "增量模式专用：按 1-based 拍号区间 [startIndex, endIndex] 精准替换或修复已写入草稿的指定节拍（用于修正报错、补齐表情 pose 或修改误判归属）。",
+      "params": {
+        "startIndex": "起始拍号（1-based，包含）",
+        "endIndex": "结束拍号（1-based，包含）",
+        "beats": "替换后的结构化节拍对象数组（空数组表示删除该区间）"
+      }
+    },
+    "finish_script": {
+      "description": "增量模式专用：全楼锚点与末尾选项全部写完且无遗留错误后调用，触发终检门禁并锁定最终剧本；可附带跨楼导演记事板 scratchpad。",
+      "params": {
+        "scratchpad": "可选跨楼延续记事板摘要（≤ 300 字，记录当前场景时间、在场与近期角色状态与导演备忘）"
       }
     }
   },

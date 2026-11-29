@@ -35,6 +35,7 @@ export interface StContext {
   eventSource: StEventSource | null;
   eventTypes: Record<string, string>;
   extensionSettings: Record<string, unknown>;
+  powerUserSettings?: Readonly<Record<string, unknown>>;
   saveSettingsDebounced?: () => void;
   getRequestHeaders?: () => Record<string, string>;
   getCurrentChatId?: () => string | undefined;
@@ -83,6 +84,7 @@ declare global {
   interface Window {
     SillyTavern?: SillyTavernHostApi;
     TavernHelper?: TavernHelperLite;
+    power_user?: Readonly<Record<string, unknown>>;
     toastr?: StToastrLite;
     tavern_events?: Readonly<Record<string, string>>;
     eventOn?: (event: string, handler: (...args: unknown[]) => void) => StEventOnReturn | undefined;

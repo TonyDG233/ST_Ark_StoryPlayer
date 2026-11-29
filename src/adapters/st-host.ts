@@ -16,6 +16,7 @@ import {
   DEFAULT_MAX_CONTEXT_TOKENS,
   DEFAULT_MAX_OUTPUT_TOKENS,
 } from '../core/director/compact-index';
+import { normalizeReasoningEffort, type ReasoningEffort } from '../core/director/draft-store';
 import type { StChatMessageLite, StContext, StEventOnReturn, StToastrLite } from '../types/st-host';
 import { hashFloorText } from './director-cache';
 import type { RuntimeLogger } from './runtime-logger';
@@ -118,6 +119,7 @@ export interface ArkExtensionSettings {
   readonly maxAgentTurns: number;
   readonly maxContextTokens: number;
   readonly maxOutputTokens: number;
+  readonly reasoningEffort: ReasoningEffort;
   readonly enablePrtsWikiSearch: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
@@ -135,6 +137,7 @@ export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
   maxAgentTurns: DEFAULT_MAX_AGENT_TURNS,
   maxContextTokens: DEFAULT_MAX_CONTEXT_TOKENS,
   maxOutputTokens: DEFAULT_MAX_OUTPUT_TOKENS,
+  reasoningEffort: '',
   enablePrtsWikiSearch: true,
   prtsOnlineAssets: true,
   bindUserMacro: true,
@@ -297,6 +300,7 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
   const maxOutputTokens = clampMaxOutputTokens(
     typeof obj.maxOutputTokens === 'number' ? obj.maxOutputTokens : undefined,
   );
+  const reasoningEffort = normalizeReasoningEffort(obj.reasoningEffort);
   const enablePrtsWikiSearch =
     typeof obj.enablePrtsWikiSearch === 'boolean'
       ? obj.enablePrtsWikiSearch
@@ -329,6 +333,7 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     maxAgentTurns,
     maxContextTokens,
     maxOutputTokens,
+    reasoningEffort,
     enablePrtsWikiSearch,
     prtsOnlineAssets,
     bindUserMacro,
@@ -479,6 +484,36 @@ export function readStHostNames(win?: Window | null): {
     ...(userName === undefined ? {} : { userName }),
     ...(charName === undefined ? {} : { charName }),
   };
+}
+
+const MAX_ST_PERSONA_CHARS = 4000;
+
+/**
+ * 只读安全读取 SillyTavern 当前激活的 Persona（小笑脸）描述文本：
+ * - 优先读 `ctx.powerUserSettings.persona_description`，回退探测宿主窗口 `power_user.persona_description`；
+ * - 任何缺失、空白或跨域异常一律返回空字符串 `""`，绝不抛错也不写入宿主。
+ */
+export function readStUserPersona(win?: Window | null): string {
+  try {
+    const ctx = getStContext(win);
+    const fromCtx = ctx?.powerUserSettings?.persona_description;
+    if (typeof fromCtx === 'string' && fromCtx.trim().length > 0) {
+      return fromCtx.trim().slice(0, MAX_ST_PERSONA_CHARS);
+    }
+  } catch {
+    // 忽略上下文读取异常
+  }
+  for (const candidate of getCandidateWindows(win)) {
+    try {
+      const fromWin = candidate.power_user?.persona_description;
+      if (typeof fromWin === 'string' && fromWin.trim().length > 0) {
+        return fromWin.trim().slice(0, MAX_ST_PERSONA_CHARS);
+      }
+    } catch {
+      // 忽略跨域窗口读取异常
+    }
+  }
+  return '';
 }
 
 function buildSnapshotFromChatItem(

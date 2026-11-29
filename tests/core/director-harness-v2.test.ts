@@ -391,9 +391,10 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(DIRECTOR_OPENAI_TOOLS).toHaveLength(7);
 
     // 预算钳位校验
-    expect(DEFAULT_MAX_AGENT_TURNS).toBe(15);
+    expect(DEFAULT_MAX_AGENT_TURNS).toBe(30);
     expect(DEFAULT_MAX_CONTEXT_TOKENS).toBe(400_000);
-    expect(clampMaxAgentTurns(99)).toBe(30);
+    expect(clampMaxAgentTurns(99)).toBe(99);
+    expect(clampMaxAgentTurns(150)).toBe(100);
     expect(clampMaxContextTokens(500)).toBe(8_000);
 
     // 确认空 bundle 仍可安全构图
