@@ -32,6 +32,10 @@ export interface AnchorTextEntry {
   readonly paragraphIndex?: number;
 }
 
+export type CharacterLockRule =
+  | { readonly mode: 'bind'; readonly packId: string }
+  | { readonly mode: 'none' };
+
 /** 官方默认「博士」立绘白名单（仅在未指定玩家自定义立绘且玩家身份确认为博士时放行）。 */
 export const OFFICIAL_DOCTOR_PORTRAIT_IDS: ReadonlySet<string> = new Set([
   'avg_npc_048',
@@ -82,6 +86,8 @@ export interface CompileAnnotationsInput {
   boundPlayerPortrait?: string | null;
   /** 显式声明当前玩家身份是否为官方「博士」（用于 Tier 2 官方博士立绘白名单放行）。 */
   isUserDoctor?: boolean;
+  /** 本聊级角色立绘锁定表（键为角色名/代称/packId，值可强制绑定指定 packId/URL 或强制无立绘）。 */
+  characterLocks?: Readonly<Record<string, CharacterLockRule>>;
   /** 上一楼遗留的在场立绘（用于跨楼 stage.set 硬切场清退与同场发言焦点纠偏）。 */
   initialActors?: readonly InitialStageActor[];
   /**
@@ -216,6 +222,12 @@ interface CompileContext {
   playerRawNames: readonly string[];
   boundPlayerPortraitLower: string | null;
   isUserDoctor: boolean;
+  characterLocks: ReadonlyArray<{
+    readonly key: string;
+    readonly keyLower: string;
+    readonly rule: CharacterLockRule;
+  }>;
+  customAllowedPortraitUrls: ReadonlySet<string>;
   playerPortraitBlocked: number;
   silentMissingEmotionMap: boolean;
   maxBeatChars: number;
@@ -312,7 +324,15 @@ function resolveEmotion(
   return undefined;
 }
 
+function isCustomPortraitUrl(raw: string): boolean {
+  return /^(?:https?:\/\/|data:image\/|\/)/iu.test(raw.trim());
+}
+
 function resolvePortraitId(context: CompileContext, slice: number, rawId: string): string | null {
+  const trimmed = rawId.trim();
+  if (context.customAllowedPortraitUrls.has(trimmed)) {
+    return trimmed;
+  }
   if (context.portraits.has(rawId)) {
     return rawId;
   }
@@ -579,6 +599,41 @@ function isBlockedPlayerPortrait(
   return false;
 }
 
+function findMatchingCharacterLock(
+  context: CompileContext,
+  rawPortraitId: string,
+  resolvedPortraitId: string | null,
+  currentSpeaker?: string,
+): { readonly key: string; readonly rule: CharacterLockRule } | null {
+  if (context.characterLocks.length === 0) {
+    return null;
+  }
+  const rawNorm = normalizePlayerNameToken(rawPortraitId);
+  const resolvedLower = resolvedPortraitId?.toLowerCase() ?? null;
+  const speakerNorm = currentSpeaker !== undefined ? normalizePlayerNameToken(currentSpeaker) : '';
+  for (const item of context.characterLocks) {
+    if (item.keyLower === rawNorm || (resolvedLower !== null && item.keyLower === resolvedLower)) {
+      return { key: item.key, rule: item.rule };
+    }
+    if (
+      resolvedPortraitId !== null &&
+      context.matchSpeakerToPortrait?.(item.key, resolvedPortraitId) === true
+    ) {
+      return { key: item.key, rule: item.rule };
+    }
+    if (
+      speakerNorm.length > 0 &&
+      item.keyLower === speakerNorm &&
+      (resolvedPortraitId === null ||
+        context.matchSpeakerToPortrait === undefined ||
+        context.matchSpeakerToPortrait(currentSpeaker ?? '', resolvedPortraitId))
+    ) {
+      return { key: item.key, rule: item.rule };
+    }
+  }
+  return null;
+}
+
 function processEnterActor(
   context: CompileContext,
   slice: number,
@@ -586,13 +641,33 @@ function processEnterActor(
   slot: 0 | 1 | 2 | 3,
   blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
   currentBeatIsPlayerSpeaker: boolean,
+  currentSpeaker?: string,
 ): void {
   const rawPortraitId = asNonEmptyString(item.portraitId);
   if (rawPortraitId === undefined) {
     degrade(context, `slice ${slice}：enter 缺少合法 portraitId，已丢弃该元素`);
     return;
   }
-  const portraitId = resolvePortraitId(context, slice, rawPortraitId);
+  let portraitId = resolvePortraitId(context, slice, rawPortraitId);
+  const matchedLock = findMatchingCharacterLock(context, rawPortraitId, portraitId, currentSpeaker);
+  if (matchedLock !== null) {
+    if (matchedLock.rule.mode === 'none') {
+      blockedPlayerSlots.add(slot);
+      context.infos.push(
+        `slice ${slice}：命中本聊立绘锁定 "${matchedLock.key}=无立绘"，已拦截入场`,
+      );
+      return;
+    }
+    const lockedTarget = resolvePortraitId(context, slice, matchedLock.rule.packId);
+    if (lockedTarget !== null) {
+      if (lockedTarget !== portraitId) {
+        context.infos.push(
+          `slice ${slice}：命中本聊立绘锁定 "${matchedLock.key}→${lockedTarget}"，已确定性覆写`,
+        );
+      }
+      portraitId = lockedTarget;
+    }
+  }
   if (isBlockedPlayerPortrait(context, rawPortraitId, portraitId, currentBeatIsPlayerSpeaker)) {
     context.playerPortraitBlocked += 1;
     blockedPlayerSlots.add(slot);
@@ -623,6 +698,7 @@ function processPoseActor(
   slot: 0 | 1 | 2 | 3,
   blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
   currentBeatIsPlayerSpeaker: boolean,
+  currentSpeaker?: string,
 ): void {
   let portraitId: string | undefined;
   let portraitDropped = false;
@@ -632,7 +708,25 @@ function processPoseActor(
       degrade(context, `slice ${slice}：pose 的 portraitId 非法，已丢弃该值`);
       portraitDropped = true;
     } else {
-      const resolved = resolvePortraitId(context, slice, parsed);
+      let resolved = resolvePortraitId(context, slice, parsed);
+      const matchedLock = findMatchingCharacterLock(context, parsed, resolved, currentSpeaker);
+      if (matchedLock !== null) {
+        if (matchedLock.rule.mode === 'none') {
+          blockedPlayerSlots.add(slot);
+          if (context.activeActors.has(slot)) {
+            pushOp(context, slice, { op: 'actor.exit', slot });
+            context.activeActors.delete(slot);
+          }
+          context.infos.push(
+            `slice ${slice}：命中本聊立绘锁定 "${matchedLock.key}=无立绘"，已拦截换姿`,
+          );
+          return;
+        }
+        const lockedTarget = resolvePortraitId(context, slice, matchedLock.rule.packId);
+        if (lockedTarget !== null) {
+          resolved = lockedTarget;
+        }
+      }
       if (isBlockedPlayerPortrait(context, parsed, resolved, currentBeatIsPlayerSpeaker)) {
         context.playerPortraitBlocked += 1;
         blockedPlayerSlots.add(slot);
@@ -705,6 +799,7 @@ function processActor(
   raw: unknown,
   blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
   currentBeatIsPlayerSpeaker: boolean,
+  currentSpeaker?: string,
 ): void {
   if (!isRecord(raw)) {
     degrade(context, `slice ${slice}：actors[${index}] 不是对象，已丢弃`);
@@ -721,11 +816,27 @@ function processActor(
     return;
   }
   if (action === 'enter') {
-    processEnterActor(context, slice, raw, slot, blockedPlayerSlots, currentBeatIsPlayerSpeaker);
+    processEnterActor(
+      context,
+      slice,
+      raw,
+      slot,
+      blockedPlayerSlots,
+      currentBeatIsPlayerSpeaker,
+      currentSpeaker,
+    );
     return;
   }
   if (action === 'pose') {
-    processPoseActor(context, slice, raw, slot, blockedPlayerSlots, currentBeatIsPlayerSpeaker);
+    processPoseActor(
+      context,
+      slice,
+      raw,
+      slot,
+      blockedPlayerSlots,
+      currentBeatIsPlayerSpeaker,
+      currentSpeaker,
+    );
     return;
   }
   processExitActor(context, slice, raw, slot);
@@ -737,13 +848,22 @@ function processActors(
   raw: unknown,
   blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
   currentBeatIsPlayerSpeaker: boolean,
+  currentSpeaker?: string,
 ): void {
   if (!Array.isArray(raw)) {
     degrade(context, `slice ${slice}：actors 不是数组，已丢弃`);
     return;
   }
   for (let index = 0; index < raw.length; index += 1) {
-    processActor(context, slice, index, raw[index], blockedPlayerSlots, currentBeatIsPlayerSpeaker);
+    processActor(
+      context,
+      slice,
+      index,
+      raw[index],
+      blockedPlayerSlots,
+      currentBeatIsPlayerSpeaker,
+      currentSpeaker,
+    );
   }
 }
 
@@ -1316,7 +1436,14 @@ function processStagePayload(
   const currentBeatIsPlayerSpeaker =
     rawSpeaker !== undefined && isPlayerNameRef(context, rawSpeaker);
   if (payload.actors !== undefined) {
-    processActors(context, slice, payload.actors, blockedPlayerSlots, currentBeatIsPlayerSpeaker);
+    processActors(
+      context,
+      slice,
+      payload.actors,
+      blockedPlayerSlots,
+      currentBeatIsPlayerSpeaker,
+      rawSpeaker,
+    );
   }
   syncThreeActorHorizontalSpread(
     context,
@@ -1619,11 +1746,44 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     }
   }
   const customPortraitRaw = input.userCustomPortraitId ?? input.boundPlayerPortrait;
-  const boundPlayerPortraitLower =
+  const customPortraitTrimmed =
     typeof customPortraitRaw === 'string' && customPortraitRaw.trim().length > 0
-      ? customPortraitRaw.trim().toLowerCase()
+      ? customPortraitRaw.trim()
       : null;
+  const boundPlayerPortraitLower =
+    customPortraitTrimmed !== null ? customPortraitTrimmed.toLowerCase() : null;
   const isUserDoctor = isDoctorPlayerIdentity(input.playerNames, input.isUserDoctor);
+
+  const customAllowedPortraitUrls = new Set<string>();
+  if (customPortraitTrimmed !== null && isCustomPortraitUrl(customPortraitTrimmed)) {
+    customAllowedPortraitUrls.add(customPortraitTrimmed);
+  }
+  const characterLocks: Array<{
+    readonly key: string;
+    readonly keyLower: string;
+    readonly rule: CharacterLockRule;
+  }> = [];
+  if (input.characterLocks !== undefined) {
+    for (const [rawKey, rule] of Object.entries(input.characterLocks)) {
+      const cleanKey = rawKey.trim();
+      const keyLower = normalizePlayerNameToken(cleanKey);
+      if (cleanKey.length === 0 || keyLower.length === 0) continue;
+      if (rule.mode === 'bind') {
+        const cleanPack = rule.packId.trim();
+        if (cleanPack.length === 0) continue;
+        if (isCustomPortraitUrl(cleanPack)) {
+          customAllowedPortraitUrls.add(cleanPack);
+        }
+        characterLocks.push({
+          key: cleanKey,
+          keyLower,
+          rule: { mode: 'bind', packId: cleanPack },
+        });
+      } else {
+        characterLocks.push({ key: cleanKey, keyLower, rule: { mode: 'none' } });
+      }
+    }
+  }
 
   const context: CompileContext = {
     ops: [],
@@ -1648,6 +1808,8 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     playerRawNames,
     boundPlayerPortraitLower,
     isUserDoctor,
+    characterLocks,
+    customAllowedPortraitUrls,
     playerPortraitBlocked: 0,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
     maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,

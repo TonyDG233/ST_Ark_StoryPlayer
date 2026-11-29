@@ -26,6 +26,7 @@ import {
   type SkinExtensionSettings,
   type SkinHistoryItem,
   type SkinOverlayMode,
+  type SkinPortraitOverrides,
   type SkinPreferences,
 } from '../ui/skin/skin';
 import { createStageRenderer, type StageRenderer } from '../ui/stage-renderer';
@@ -49,6 +50,12 @@ export interface StoryPlayerControllerOptions {
   readonly onRefreshFloorButton?: () => number | null;
   readonly onJumpToRenderedFloor?: (mesId: number) => void;
   readonly onRedirectActiveFloor?: () => void;
+  readonly portraitOverrides?: SkinPortraitOverrides;
+  readonly onPortraitOverridesChange?: (next: SkinPortraitOverrides) => void | Promise<void>;
+  readonly onExportSidecarArchive?: () => Promise<string> | string;
+  readonly onImportSidecarArchive?: (
+    rawJson: string,
+  ) => Promise<{ readonly hydratedCount: number }> | { readonly hydratedCount: number };
   readonly onOverlayChange?: (mode: SkinOverlayMode) => void;
   readonly onExit?: () => void;
   readonly onToggleFullscreen?: () => void;
@@ -78,7 +85,10 @@ export interface StoryPlayerSnapshot {
 export interface StoryPlayerController {
   readonly renderer: StageRenderer;
   readonly skin: AvgSkin;
-  load(script: StageScript, options?: { startImmediately?: boolean }): Promise<void>;
+  load(
+    script: StageScript,
+    options?: { readonly startImmediately?: boolean; readonly startBeatIndex?: number },
+  ): Promise<void>;
   advance(): Promise<void>;
   prev(): Promise<void>;
   skip(): Promise<void>;
@@ -798,6 +808,108 @@ export function createStoryPlayerController(
     await stepUntilStop(runToken, false);
   }
 
+  async function fastForwardToBeat(token: number, targetBeat: number): Promise<void> {
+    phase = 'playing';
+    while (!disposed && token === runToken) {
+      cursor += 1;
+      if (cursor >= script.ops.length) {
+        break;
+      }
+      const op = script.ops[cursor];
+      if (op === undefined) continue;
+      if (op.op === 'flow.predicate') {
+        predicateActive = shouldRunPredicate(op.references);
+        continue;
+      }
+      if (op.op === 'flow.label') continue;
+      if (op.op === 'flow.warp') {
+        if (predicateActive && warpCount < 16) {
+          const targetIdx = labelMap.get(op.target);
+          if (targetIdx !== undefined) {
+            warpCount += 1;
+            cursor = targetIdx;
+            continue;
+          }
+        }
+        continue;
+      }
+      if (op.op === 'flow.theater') {
+        theaterMode = op.enabled;
+        skin.element.toggleAttribute('data-theater', theaterMode);
+        continue;
+      }
+      if (!predicateActive) continue;
+      if (op.op === 'flow.decision') {
+        // 遇到交互选项时回退一步并停靠在该选项前的最后一句
+        cursor -= 1;
+        break;
+      }
+      executedOps.push(op);
+      if (op.op === 'text.say' || op.op === 'text.narrate') {
+        multilineBuffer = '';
+        multilineOpen = false;
+        const speaker = op.op === 'text.say' ? expand(op.speaker) : null;
+        const expandedText = expand(op.text);
+        history.push({
+          opIndex: cursor,
+          speaker,
+          text: expandedText,
+          decisionValue: activeDecisionValue,
+          executedOps: [...executedOps],
+        });
+        currentHistoryIndex = history.length - 1;
+        if (currentHistoryIndex >= targetBeat) {
+          break;
+        }
+        continue;
+      }
+      if (op.op === 'text.multiline') {
+        const speaker = op.speaker !== undefined ? expand(op.speaker) : currentSpeaker;
+        const expandedPart = expand(op.text);
+        const combined = multilineOpen ? `${multilineBuffer}${expandedPart}` : expandedPart;
+        multilineBuffer = op.end ? '' : combined;
+        multilineOpen = !op.end;
+        if (history.length > 0 && !op.end && history[history.length - 1]?.speaker === speaker) {
+          const prev = history[history.length - 1];
+          if (prev !== undefined) {
+            history[history.length - 1] = {
+              ...prev,
+              opIndex: cursor,
+              text: combined,
+              executedOps: [...executedOps],
+            };
+          }
+        } else {
+          history.push({
+            opIndex: cursor,
+            speaker,
+            text: combined,
+            decisionValue: activeDecisionValue,
+            executedOps: [...executedOps],
+          });
+          currentHistoryIndex = history.length - 1;
+        }
+        if (op.end && currentHistoryIndex >= targetBeat) {
+          break;
+        }
+      }
+    }
+
+    const landed = history[currentHistoryIndex];
+    if (landed !== undefined) {
+      const snapState = stageAt(landed.executedOps, landed.executedOps.length - 1);
+      const snapWarnings = await renderer.applySnapshot(snapState);
+      if (snapWarnings.length > 0) {
+        warnings.push(...snapWarnings);
+      }
+      enterDialogue(landed.speaker, landed.text, landed.opIndex, false, true);
+      return;
+    }
+    cursor = -1;
+    executedOps = [];
+    await stepUntilStop(token, false);
+  }
+
   async function restoreHistoryEntry(entryIndex: number, jumpToLastPage: boolean): Promise<void> {
     const entry = history[entryIndex];
     if (entry === undefined) {
@@ -911,6 +1023,18 @@ export function createStoryPlayerController(
     ...(options.onRedirectActiveFloor === undefined
       ? {}
       : { onRedirectActiveFloor: options.onRedirectActiveFloor }),
+    ...(options.portraitOverrides === undefined
+      ? {}
+      : { portraitOverrides: options.portraitOverrides }),
+    ...(options.onPortraitOverridesChange === undefined
+      ? {}
+      : { onPortraitOverridesChange: options.onPortraitOverridesChange }),
+    ...(options.onExportSidecarArchive === undefined
+      ? {}
+      : { onExportSidecarArchive: options.onExportSidecarArchive }),
+    ...(options.onImportSidecarArchive === undefined
+      ? {}
+      : { onImportSidecarArchive: options.onImportSidecarArchive }),
     onPreferencesChange: (next) => {
       prefs = { ...next };
       renderer.setVignetteAlpha(prefs.dialogAlpha);
@@ -1069,7 +1193,16 @@ export function createStoryPlayerController(
       syncUi();
 
       if (loadOptions?.startImmediately !== false) {
-        await stepUntilStop(token, false);
+        const targetBeat =
+          typeof loadOptions?.startBeatIndex === 'number' &&
+          Number.isFinite(loadOptions.startBeatIndex)
+            ? Math.trunc(loadOptions.startBeatIndex)
+            : 0;
+        if (targetBeat > 0 && targetBeat < totalDialogues) {
+          await fastForwardToBeat(token, targetBeat);
+        } else {
+          await stepUntilStop(token, false);
+        }
       }
     },
     async advance() {

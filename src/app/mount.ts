@@ -17,6 +17,11 @@ import {
 } from '../adapters/browser-director';
 import { createCatalogAssetResolver } from '../adapters/catalog-asset-resolver';
 import {
+  type ChatSidecarStorage,
+  cacheEntryToSidecarFloor,
+  createChatSidecarStorage,
+} from '../adapters/chat-sidecar-storage';
+import {
   buildFloorCacheKey,
   createFloorDirectorCache,
   extractUsedAssetsSummary,
@@ -111,6 +116,7 @@ export interface StExtensionRuntimeOptions {
   readonly baseUrl?: string;
   readonly fetchImpl?: typeof fetch;
   readonly cache?: FloorDirectorCache;
+  readonly sidecarStorage?: ChatSidecarStorage;
   readonly localAssetOverride?: AssetResolver;
   readonly instant?: boolean;
   readonly autoAttachChat?: boolean;
@@ -155,6 +161,7 @@ export interface StExtensionRuntime {
   readonly frame: StageFrame;
   readonly controller: StoryPlayerController;
   readonly cache: FloorDirectorCache;
+  readonly sidecarStorage: ChatSidecarStorage;
   readonly logger: RuntimeLogger;
   readonly inIframe: boolean;
   getSettings(): ArkExtensionSettings;
@@ -311,11 +318,21 @@ export function createStExtensionRuntime(
   }
 
   const cache = options.cache ?? createFloorDirectorCache();
+  const sidecarStorage =
+    options.sidecarStorage ??
+    createChatSidecarStorage({
+      win,
+      logger,
+    });
   let loadedCatalogs: LoadedRuntimeCatalogs | null = null;
   let catalogsPromise: Promise<LoadedRuntimeCatalogs> | null = null;
   let activeCatalogResolver: AssetResolver | null = null;
   let disposed = false;
   let activeMesId: number | null = null;
+  let activeChatIdentity: string | null = null;
+  let activeCacheKey: string | null = null;
+  let resumeBannerBeat: number | null = null;
+  const hydratedChats = new Set<string>();
   let isGenerating = false;
   let pendingInlineSend = false;
   let pendingInlineSendBaselineMesId: number | null = null;
@@ -371,11 +388,17 @@ export function createStExtensionRuntime(
   statusSettingsBtn.className = 'ark-sp-status-btn';
   statusSettingsBtn.textContent = '打开设置';
   statusSettingsBtn.hidden = true;
+  const statusReplayBtn = doc.createElement('button');
+  statusReplayBtn.type = 'button';
+  statusReplayBtn.className = 'ark-sp-status-btn';
+  statusReplayBtn.dataset.arkAction = 'resume-replay-from-start';
+  statusReplayBtn.textContent = '从头重播';
+  statusReplayBtn.hidden = true;
   const statusCloseBtn = doc.createElement('button');
   statusCloseBtn.type = 'button';
   statusCloseBtn.className = 'ark-sp-status-btn';
   statusCloseBtn.textContent = '关闭';
-  statusBanner.append(statusText, statusSettingsBtn, statusCloseBtn);
+  statusBanner.append(statusText, statusReplayBtn, statusSettingsBtn, statusCloseBtn);
   viewportEl.appendChild(statusBanner);
 
   const frame = createStageFrame({ doc, container: viewportEl });
@@ -400,14 +423,35 @@ export function createStExtensionRuntime(
     };
   }
 
-  function showStatus(message: string, showSettingsShortcut = false): void {
+  function showStatus(
+    message: string,
+    showSettingsShortcut = false,
+    showReplayShortcut = false,
+  ): void {
     statusText.textContent = message;
     statusSettingsBtn.hidden = !showSettingsShortcut;
+    statusReplayBtn.hidden = !showReplayShortcut;
     statusBanner.hidden = false;
   }
 
   function hideStatus(): void {
+    resumeBannerBeat = null;
+    statusReplayBtn.hidden = true;
     statusBanner.hidden = true;
+  }
+
+  async function ensureChatHydrated(chatIdentity: string): Promise<void> {
+    if (!hydratedChats.has(chatIdentity)) {
+      hydratedChats.add(chatIdentity);
+      try {
+        await sidecarStorage.hydrateCache(chatIdentity, cache);
+      } catch (err) {
+        logger.warn('cache', '尝试从独立旁挂文件水合热缓存失败', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+    controller.skin.setPortraitOverrides(sidecarStorage.getPortraitOverrides(chatIdentity));
   }
 
   function readViewportSize(): { readonly width: number; readonly height: number } {
@@ -564,6 +608,8 @@ export function createStExtensionRuntime(
     root.removeAttribute('data-ark-force-landscape');
     root.hidden = true;
     releaseNativeFullscreenAndOrientation();
+    // 退出剧场时立即冲刷防抖队列，确保当前楼层断点与立绘锁定落盘不丢失
+    void sidecarStorage.flush(activeChatIdentity ?? undefined);
   }
 
   function syncInlineComposerAvailability(): void {
@@ -738,6 +784,15 @@ export function createStExtensionRuntime(
         label: '缓存后端',
         value: `${cache.backend} · 本聊 ${chatCached} 条 / 总计 ${totalCached} 条`,
       },
+      {
+        label: '旁挂硬盘持久化',
+        value: (() => {
+          const st = sidecarStorage.getBackendStatus(chatIdentity);
+          return st.available
+            ? `tavern-files (COW) · ${st.pointerFilename ?? '未落盘'}`
+            : `indexeddb-only (降级${st.lastError ? `: ${st.lastError}` : ''})`;
+        })(),
+      },
     ];
 
     const catalogs =
@@ -852,6 +907,59 @@ export function createStExtensionRuntime(
           logger.warn('ui', w);
         }
       }
+      if (
+        resumeBannerBeat !== null &&
+        snapshot.phase === 'waiting_input' &&
+        snapshot.dialogueIndex !== resumeBannerBeat
+      ) {
+        hideStatus();
+      }
+      if (activeChatIdentity !== null && activeMesId !== null) {
+        if (snapshot.phase === 'waiting_input' && snapshot.dialogueIndex >= 0) {
+          sidecarStorage.updateFloorBeatIndex(
+            activeChatIdentity,
+            activeMesId,
+            snapshot.dialogueIndex,
+            cache,
+            activeCacheKey ?? undefined,
+          );
+        } else if (snapshot.phase === 'ended') {
+          sidecarStorage.updateFloorBeatIndex(
+            activeChatIdentity,
+            activeMesId,
+            0,
+            cache,
+            activeCacheKey ?? undefined,
+          );
+        }
+      }
+    },
+    portraitOverrides: sidecarStorage.getPortraitOverrides(readStChatIdentity(win)),
+    onPortraitOverridesChange: async (nextOverrides) => {
+      const chatId = readStChatIdentity(win);
+      await sidecarStorage.updatePortraitOverrides(chatId, nextOverrides, { immediate: true });
+      logger.info('host', '已更新本聊立绘锁定配置', {
+        chatIdentity: chatId,
+        hasUserCustom: Boolean(nextOverrides.userCustomPortraitId),
+        lockCount: Object.keys(nextOverrides.characterLocks).length,
+      });
+    },
+    onExportSidecarArchive: async () => {
+      const chatId = readStChatIdentity(win);
+      return sidecarStorage.exportArchiveJson(chatId, cache);
+    },
+    onImportSidecarArchive: async (rawJson) => {
+      const chatId = readStChatIdentity(win);
+      const res = await sidecarStorage.importArchiveJson(rawJson, cache, chatId);
+      hydratedChats.add(chatId);
+      controller.skin.setPortraitOverrides(res.archive.portraitOverrides);
+      await syncLatestFloorCacheVisualState();
+      await syncChatLogContextToSkin();
+      logger.info('cache', '已手动导入本聊独立归档 JSON', {
+        chatIdentity: chatId,
+        hydratedCount: res.hydratedCount,
+      });
+      return { hydratedCount: res.hydratedCount };
     },
     onExtensionSettingsChange: (next) => {
       settings = writeStExtensionSettings(next, win);
@@ -932,6 +1040,20 @@ export function createStExtensionRuntime(
     event.stopPropagation();
     hideStatus();
     openSettings('director');
+  });
+  statusReplayBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    hideStatus();
+    if (activeChatIdentity !== null && activeMesId !== null) {
+      sidecarStorage.updateFloorBeatIndex(
+        activeChatIdentity,
+        activeMesId,
+        0,
+        cache,
+        activeCacheKey ?? undefined,
+      );
+    }
+    void controller.replay();
   });
   statusCloseBtn.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -1016,6 +1138,10 @@ export function createStExtensionRuntime(
       showStatus('正在加载运行时导演目录…', false);
     }
 
+    // 首次访问本聊时先尝试从独立旁挂文件水合 IndexedDB 热缓存并同步立绘锁定
+    await ensureChatHydrated(floor.chatIdentity);
+    const portraitOverrides = sidecarStorage.getPortraitOverrides(floor.chatIdentity);
+
     const cacheKey = buildFloorCacheKey({
       chatIdentity: floor.chatIdentity,
       mesId: floor.mesId,
@@ -1046,8 +1172,14 @@ export function createStExtensionRuntime(
             catalogs,
             previousStage: cached.startSnapshot ?? null,
             playerNames,
+            ...(portraitOverrides.userCustomPortraitId
+              ? { userCustomPortraitId: portraitOverrides.userCustomPortraitId }
+              : {}),
+            characterLocks: portraitOverrides.characterLocks,
           });
           activeMesId = floor.mesId;
+          activeChatIdentity = floor.chatIdentity;
+          activeCacheKey = cacheKey;
           hideStatus();
           syncInlineComposerAvailability();
           await controller.load(compiled.playableScript, { startImmediately: true });
@@ -1081,7 +1213,18 @@ export function createStExtensionRuntime(
             catalogs,
             previousStage,
             playerNames,
+            ...(portraitOverrides.userCustomPortraitId
+              ? { userCustomPortraitId: portraitOverrides.userCustomPortraitId }
+              : {}),
+            characterLocks: portraitOverrides.characterLocks,
           });
+          const sidecarFloor = sidecarStorage.getCachedArchive(floor.chatIdentity)?.floors[
+            String(floor.mesId)
+          ];
+          const savedBeatIndex = Math.max(
+            0,
+            cached.lastBeatIndex ?? sidecarFloor?.lastBeatIndex ?? 0,
+          );
           lastDirectorMetrics = {
             mesId: floor.mesId,
             mode: cached.mode,
@@ -1097,13 +1240,28 @@ export function createStExtensionRuntime(
             mesId: floor.mesId,
             swipeId: floor.swipeId,
             ops: compiled.playableScript.ops.length,
+            resumeBeat: savedBeatIndex,
             source,
           });
           if (openStage) {
             activeMesId = floor.mesId;
+            activeChatIdentity = floor.chatIdentity;
+            activeCacheKey = cacheKey;
             hideStatus();
             syncInlineComposerAvailability();
-            await controller.load(compiled.playableScript, { startImmediately: true });
+            await controller.load(compiled.playableScript, {
+              startImmediately: true,
+              ...(savedBeatIndex > 0 ? { startBeatIndex: savedBeatIndex } : {}),
+            });
+            const landedSnap = controller.getSnapshot();
+            if (savedBeatIndex > 0 && landedSnap.dialogueIndex > 0) {
+              resumeBannerBeat = landedSnap.dialogueIndex;
+              showStatus(
+                `已恢复上次阅读位置（第 ${landedSnap.dialogueIndex + 1} / ${landedSnap.totalDialogues} 拍）`,
+                false,
+                true,
+              );
+            }
             await syncChatLogContextToSkin();
           }
           return {
@@ -1179,6 +1337,10 @@ export function createStExtensionRuntime(
           currentMesId: floor.mesId,
           variables: floor.variables,
           playerNames,
+          ...(portraitOverrides.userCustomPortraitId
+            ? { userCustomPortraitId: portraitOverrides.userCustomPortraitId }
+            : {}),
+          characterLocks: portraitOverrides.characterLocks,
           ...(userPersona.length > 0 ? { userPersona } : {}),
           logger,
           ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
@@ -1190,29 +1352,36 @@ export function createStExtensionRuntime(
           result.nextStageSnapshot,
         );
         const nextScratchpad = result.scratchpadNote ?? prevScratchpad;
-        await cache.put(
-          {
-            schemaVersion: 2,
-            key: cacheKey,
-            chatIdentity: floor.chatIdentity,
-            mesId: floor.mesId,
-            swipeId: floor.swipeId,
-            contentHash: floor.contentHash,
-            mode: result.mode,
-            jsonl: result.jsonl,
-            startSnapshot: previousStage,
-            endSnapshot: result.nextStageSnapshot,
-            nextStageSnapshot: result.nextStageSnapshot,
-            usedAssetsSummary,
-            directorScratchpad: nextScratchpad,
-            warnings: result.warnings,
-            infos: result.infos,
-            createdAt: nowIso,
-            updatedAt: nowIso,
-            lastAccessedAt: nowIso,
-          },
-          floor.chatIdentity,
-        );
+        const newCacheEntry = {
+          schemaVersion: 2 as const,
+          key: cacheKey,
+          chatIdentity: floor.chatIdentity,
+          mesId: floor.mesId,
+          swipeId: floor.swipeId,
+          contentHash: floor.contentHash,
+          mode: result.mode,
+          jsonl: result.jsonl,
+          startSnapshot: previousStage,
+          endSnapshot: result.nextStageSnapshot,
+          nextStageSnapshot: result.nextStageSnapshot,
+          usedAssetsSummary,
+          directorScratchpad: nextScratchpad,
+          lastBeatIndex: 0,
+          warnings: result.warnings,
+          infos: result.infos,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          lastAccessedAt: nowIso,
+        };
+        await cache.put(newCacheEntry, floor.chatIdentity);
+        // 同步写入独立旁挂文件（COW，不阻塞剧场首帧展示）
+        void sidecarStorage
+          .upsertFloor(floor.chatIdentity, cacheEntryToSidecarFloor(newCacheEntry), {
+            immediate: true,
+          })
+          .catch(() => {
+            // 降级保留在 IndexedDB 热缓存
+          });
 
         lastDirectorMetrics = {
           mesId: floor.mesId,
@@ -1238,6 +1407,8 @@ export function createStExtensionRuntime(
 
         if (openStage) {
           activeMesId = floor.mesId;
+          activeChatIdentity = floor.chatIdentity;
+          activeCacheKey = cacheKey;
           hideStatus();
           syncInlineComposerAvailability();
           await controller.load(result.playableScript, { startImmediately: true });
@@ -1374,17 +1545,23 @@ export function createStExtensionRuntime(
       logger,
       handlers: {
         onChatChanged: () => {
+          void sidecarStorage.flush(activeChatIdentity ?? undefined);
           isGenerating = false;
           pendingInlineSend = false;
           pendingInlineSendBaselineMesId = null;
           controller.skin.setComposerBusy(false);
           clearAutoTriggerTimer();
           activeMesId = null;
+          activeChatIdentity = null;
+          activeCacheKey = null;
           syncInlineComposerAvailability();
-          logger.info('event', '检测到聊天切换', { chatIdentity: readStChatIdentity(win) });
+          const nextChatId = readStChatIdentity(win);
+          logger.info('event', '检测到聊天切换', { chatIdentity: nextChatId });
           latestFloorButton?.refresh();
-          void syncLatestFloorCacheVisualState();
-          void syncChatLogContextToSkin();
+          void ensureChatHydrated(nextChatId).then(() => {
+            void syncLatestFloorCacheVisualState();
+            void syncChatLogContextToSkin();
+          });
         },
         onGenerationStarted: () => {
           isGenerating = true;
@@ -1465,6 +1642,7 @@ export function createStExtensionRuntime(
           const deletedId = parseMesIdArg(arg);
           const chatIdentity = readStChatIdentity(win);
           if (deletedId !== null) {
+            void sidecarStorage.deleteFloorsFromMesId(chatIdentity, deletedId);
             void cache.deleteFromMesId(chatIdentity, deletedId).then((removed) => {
               logger.info('cache', '楼层删除已清理后续失效缓存', {
                 deletedMesId: deletedId,
@@ -1522,6 +1700,7 @@ export function createStExtensionRuntime(
     frame,
     controller,
     cache,
+    sidecarStorage,
     logger,
     inIframe,
     getSettings: () => ({ ...settings }),
@@ -1545,6 +1724,8 @@ export function createStExtensionRuntime(
     getLogs: () => logger.getEntries(),
     dispose() {
       if (disposed) return;
+      void sidecarStorage.flush(activeChatIdentity ?? undefined);
+      sidecarStorage.dispose();
       disposed = true;
       clearAutoTriggerTimer();
       inFlightDirects.clear();

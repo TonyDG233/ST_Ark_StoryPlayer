@@ -2700,3 +2700,65 @@
     animation: none;
   }
 }
+
+/* Wave 6C-1A: 本聊立绘自定义与角色锁定轻量内联区 */
+.ark-sp-override-bar,
+.ark-sp-override-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ark-sp-override-bar > input,
+.ark-sp-override-form > input {
+  flex: 1 1 120px;
+  min-width: 110px;
+}
+
+.ark-sp-set-select {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(18, 18, 24, 0.9);
+  color: #f2f2f6;
+  font-size: 13px;
+}
+
+.ark-sp-override-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ark-sp-override-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  color: #ececf0;
+}
+
+.ark-sp-override-rm {
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 207, 40, 0.45);
+  background: transparent;
+  color: var(--ark-sp-accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ark-sp-override-rm:hover {
+  background: rgba(255, 207, 40, 0.14);
+}
+
+.ark-sp-override-empty {
+  font-size: 12px;
+  color: var(--ark-sp-text-dim);
+}

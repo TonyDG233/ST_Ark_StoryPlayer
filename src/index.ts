@@ -27,6 +27,26 @@ export {
   type TavernFileArchiveAdapterHooks,
 } from './adapters/chat-archive-persistence';
 export {
+  CHAT_SIDECAR_SCHEMA_VERSION,
+  type CharacterPortraitLock,
+  type ChatPortraitOverrides,
+  type ChatSidecarArchive,
+  type ChatSidecarFloorRecord,
+  type ChatSidecarStorage,
+  type ChatSidecarStorageOptions,
+  cacheEntryToSidecarFloor,
+  computeChatHash,
+  createChatSidecarStorage,
+  createEmptyChatSidecarArchive,
+  DEFAULT_SIDECAR_DEBOUNCE_MS,
+  encodeUtf8ToBase64,
+  isValidChatSidecarArchive,
+  normalizeChatSidecarArchive,
+  normalizePortraitOverrides,
+  type SidecarBackendStatus,
+  sidecarFloorToCacheEntry,
+} from './adapters/chat-sidecar-storage';
+export {
   buildFloorCacheKey,
   createFloorDirectorCache,
   DEFAULT_MAX_CACHE_BYTES,
@@ -80,8 +100,10 @@ export {
   readStChatFloors,
   readStChatIdentity,
   readStExtensionSettings,
+  readStFilePointers,
   readStFloorMessage,
   readStHostNames,
+  readStRequestHeaders,
   readStUserPersona,
   registerTavernHelperScriptButton,
   resolveHostEnvironment,
@@ -95,6 +117,7 @@ export {
   TAVERN_HELPER_MAIN_BUTTON_NAME,
   type TavernHelperButtonRegistration,
   writeStExtensionSettings,
+  writeStFilePointer,
 } from './adapters/st-host';
 export {
   ARK_HOST_RUNTIME_KEY,
@@ -119,6 +142,7 @@ export {
 } from './app/player-controller';
 export {
   type AnchorTextEntry,
+  type CharacterLockRule,
   compileFromAnnotations,
   DIRECTOR_THREE_ACTOR_SPREAD_X,
   EMOTION_NAMES,

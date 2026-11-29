@@ -131,6 +131,15 @@ export interface SkinChatLogContext {
   readonly renderedFloors: readonly SkinRenderedFloorItem[];
 }
 
+export type SkinPortraitLock =
+  | { readonly mode: 'bind'; readonly packId: string }
+  | { readonly mode: 'none' };
+
+export interface SkinPortraitOverrides {
+  readonly userCustomPortraitId?: string;
+  readonly characterLocks: Readonly<Record<string, SkinPortraitLock>>;
+}
+
 export interface AvgSkinOptions {
   readonly doc: Document;
   readonly onPrev: () => void;
@@ -156,6 +165,12 @@ export interface AvgSkinOptions {
   readonly onRefreshFloorButton?: () => number | null;
   readonly onJumpToRenderedFloor?: (mesId: number) => void;
   readonly onRedirectActiveFloor?: () => void;
+  readonly portraitOverrides?: SkinPortraitOverrides;
+  readonly onPortraitOverridesChange?: (next: SkinPortraitOverrides) => void | Promise<void>;
+  readonly onExportSidecarArchive?: () => Promise<string> | string;
+  readonly onImportSidecarArchive?: (
+    rawJson: string,
+  ) => Promise<{ readonly hydratedCount: number }> | { readonly hydratedCount: number };
 }
 
 export type SkinOverlayMode = 'none' | 'history' | 'settings';
@@ -186,6 +201,7 @@ export interface AvgSkin {
   setComposerValue(value: string, focus?: boolean): void;
   setPreferences(prefs: SkinPreferences): void;
   setExtensionSettings(next: SkinExtensionSettings): void;
+  setPortraitOverrides(next: SkinPortraitOverrides): void;
   setFullscreenState(active: boolean, visible?: boolean): void;
   setVisible(visible: boolean): void;
   dispose(): void;
@@ -1148,6 +1164,13 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   // ===== AI 导演与酒馆扩展配置 + 运行诊断（收束到播放器设置三 Tab 抽屉内） =====
   let currentExtSettings: SkinExtensionSettings | null =
     options.extensionSettings !== undefined ? { ...options.extensionSettings } : null;
+  let currentPortraitOverrides: SkinPortraitOverrides = {
+    ...(options.portraitOverrides?.userCustomPortraitId
+      ? { userCustomPortraitId: options.portraitOverrides.userCustomPortraitId }
+      : {}),
+    characterLocks: { ...(options.portraitOverrides?.characterLocks ?? {}) },
+  };
+  let syncPortraitOverridesUi: (() => void) | null = null;
   const extSyncers: Array<() => void> = [];
   let renderDiagnosticsPane: (() => void) | null = null;
 
@@ -1431,6 +1454,190 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       },
     );
 
+    // ===== 本聊立绘自定义与角色锁定（轻量内联区，零弹窗） =====
+    if (options.onPortraitOverridesChange !== undefined) {
+      const overrideHeading = doc.createElement('div');
+      overrideHeading.className = 'ark-sp-set-heading';
+      overrideHeading.textContent = '本聊立绘锁定与主角外观（仅作用于当前聊天）';
+      extSection.appendChild(overrideHeading);
+
+      const userRow = doc.createElement('div');
+      userRow.className = 'ark-sp-set-row';
+      const userLabel = doc.createElement('div');
+      userLabel.className = 'ark-sp-set-label';
+      userLabel.textContent = '{{user}} 专属立绘（packId 或图片 URL，留空自动按博士/无立绘规则）';
+      const userBar = doc.createElement('div');
+      userBar.className = 'ark-sp-override-bar';
+      const userInput = doc.createElement('input');
+      userInput.type = 'text';
+      userInput.className = 'ark-sp-set-input';
+      userInput.dataset.arkPortraitOverride = 'user';
+      userInput.placeholder = '如 avg_npc_048 或 https://.../portrait.png';
+      userInput.spellcheck = false;
+      userInput.addEventListener('click', (event) => event.stopPropagation());
+      const userSaveBtn = doc.createElement('button');
+      userSaveBtn.type = 'button';
+      userSaveBtn.className = 'ark-sp-set-action';
+      userSaveBtn.dataset.arkAction = 'save-user-portrait';
+      userSaveBtn.textContent = '保存';
+      const overrideHint = doc.createElement('div');
+      overrideHint.className = 'ark-sp-set-hint';
+
+      const emitPortraitOverrides = (next: SkinPortraitOverrides, tip: string): void => {
+        currentPortraitOverrides = {
+          ...(next.userCustomPortraitId ? { userCustomPortraitId: next.userCustomPortraitId } : {}),
+          characterLocks: { ...next.characterLocks },
+        };
+        syncPortraitOverridesUi?.();
+        void Promise.resolve(options.onPortraitOverridesChange?.(currentPortraitOverrides))
+          .then(() => {
+            overrideHint.textContent = tip;
+          })
+          .catch(() => {
+            overrideHint.textContent = '保存立绘锁定失败';
+          });
+      };
+
+      userSaveBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const val = userInput.value.trim();
+        emitPortraitOverrides(
+          {
+            ...(val.length > 0 ? { userCustomPortraitId: val } : {}),
+            characterLocks: { ...currentPortraitOverrides.characterLocks },
+          },
+          val.length > 0 ? `已保存玩家专属立绘：${val}` : '已清除玩家专属立绘（恢复默认规则）',
+        );
+      });
+      userBar.append(userInput, userSaveBtn);
+      userRow.append(userLabel, userBar);
+      extSection.appendChild(userRow);
+
+      const lockAddRow = doc.createElement('div');
+      lockAddRow.className = 'ark-sp-set-row';
+      const lockAddLabel = doc.createElement('div');
+      lockAddLabel.className = 'ark-sp-set-label';
+      lockAddLabel.textContent = '角色立绘锁定（强制绑定指定立绘包或强制无立绘）';
+      const lockForm = doc.createElement('div');
+      lockForm.className = 'ark-sp-override-form';
+      const lockNameInput = doc.createElement('input');
+      lockNameInput.type = 'text';
+      lockNameInput.className = 'ark-sp-set-input';
+      lockNameInput.dataset.arkPortraitLock = 'name';
+      lockNameInput.placeholder = '角色名（如 苇草）';
+      lockNameInput.addEventListener('click', (event) => event.stopPropagation());
+
+      const lockModeSelect = doc.createElement('select');
+      lockModeSelect.className = 'ark-sp-set-select';
+      lockModeSelect.dataset.arkPortraitLock = 'mode';
+      lockModeSelect.addEventListener('click', (event) => event.stopPropagation());
+      const optBind = doc.createElement('option');
+      optBind.value = 'bind';
+      optBind.textContent = '绑定立绘';
+      const optNone = doc.createElement('option');
+      optNone.value = 'none';
+      optNone.textContent = '无立绘';
+      lockModeSelect.append(optBind, optNone);
+
+      const lockPackInput = doc.createElement('input');
+      lockPackInput.type = 'text';
+      lockPackInput.className = 'ark-sp-set-input';
+      lockPackInput.dataset.arkPortraitLock = 'packId';
+      lockPackInput.placeholder = 'packId 或 URL';
+      lockPackInput.spellcheck = false;
+      lockPackInput.addEventListener('click', (event) => event.stopPropagation());
+
+      lockModeSelect.addEventListener('change', () => {
+        lockPackInput.disabled = lockModeSelect.value === 'none';
+      });
+
+      const lockAddBtn = doc.createElement('button');
+      lockAddBtn.type = 'button';
+      lockAddBtn.className = 'ark-sp-set-action';
+      lockAddBtn.dataset.arkAction = 'add-character-lock';
+      lockAddBtn.textContent = '添加';
+      lockAddBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const name = lockNameInput.value.trim();
+        if (name.length === 0) {
+          overrideHint.textContent = '请填写角色名';
+          return;
+        }
+        const mode = lockModeSelect.value === 'none' ? 'none' : 'bind';
+        const packId = lockPackInput.value.trim();
+        if (mode === 'bind' && packId.length === 0) {
+          overrideHint.textContent = '绑定模式需填写 packId 或图片 URL';
+          return;
+        }
+        const nextLocks: Record<string, SkinPortraitLock> = {
+          ...currentPortraitOverrides.characterLocks,
+          [name]: mode === 'none' ? { mode: 'none' } : { mode: 'bind', packId },
+        };
+        lockNameInput.value = '';
+        lockPackInput.value = '';
+        emitPortraitOverrides(
+          {
+            ...(currentPortraitOverrides.userCustomPortraitId
+              ? { userCustomPortraitId: currentPortraitOverrides.userCustomPortraitId }
+              : {}),
+            characterLocks: nextLocks,
+          },
+          mode === 'none' ? `已锁定「${name}」为无立绘` : `已锁定「${name}」→ ${packId}`,
+        );
+      });
+
+      lockForm.append(lockNameInput, lockModeSelect, lockPackInput, lockAddBtn);
+      const lockList = doc.createElement('ul');
+      lockList.className = 'ark-sp-override-list';
+      lockAddRow.append(lockAddLabel, lockForm, lockList, overrideHint);
+      extSection.appendChild(lockAddRow);
+
+      syncPortraitOverridesUi = () => {
+        const nextUser = currentPortraitOverrides.userCustomPortraitId ?? '';
+        if (userInput.value !== nextUser) {
+          userInput.value = nextUser;
+        }
+        lockList.replaceChildren();
+        const entries = Object.entries(currentPortraitOverrides.characterLocks);
+        if (entries.length === 0) {
+          const empty = doc.createElement('li');
+          empty.className = 'ark-sp-override-empty';
+          empty.textContent = '当前聊天未设置角色立绘锁定';
+          lockList.appendChild(empty);
+          return;
+        }
+        for (const [charName, rule] of entries) {
+          const li = doc.createElement('li');
+          li.className = 'ark-sp-override-item';
+          li.dataset.arkLockKey = charName;
+          const desc = doc.createElement('span');
+          desc.textContent =
+            rule.mode === 'none' ? `${charName} → 强制无立绘` : `${charName} → ${rule.packId}`;
+          const rmBtn = doc.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'ark-sp-override-rm';
+          rmBtn.textContent = '移除';
+          rmBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const nextLocks = { ...currentPortraitOverrides.characterLocks };
+            delete nextLocks[charName];
+            emitPortraitOverrides(
+              {
+                ...(currentPortraitOverrides.userCustomPortraitId
+                  ? { userCustomPortraitId: currentPortraitOverrides.userCustomPortraitId }
+                  : {}),
+                characterLocks: nextLocks,
+              },
+              `已移除「${charName}」的立绘锁定`,
+            );
+          });
+          li.append(desc, rmBtn);
+          lockList.appendChild(li);
+        }
+      };
+      syncPortraitOverridesUi();
+    }
+
     if (options.onClearDirectorCache !== undefined) {
       const cacheRow = doc.createElement('div');
       cacheRow.className = 'ark-sp-set-row';
@@ -1489,6 +1696,73 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     diagStatusHint.className = 'ark-sp-set-hint';
 
     diagActionBar.append(diagRefreshBtn, diagRescanBtn, diagCopyBtn);
+
+    if (options.onExportSidecarArchive !== undefined) {
+      const exportArchiveBtn = doc.createElement('button');
+      exportArchiveBtn.type = 'button';
+      exportArchiveBtn.className = 'ark-sp-set-action';
+      exportArchiveBtn.dataset.arkAction = 'export-sidecar-archive';
+      exportArchiveBtn.textContent = '导出本聊归档 (.json)';
+      exportArchiveBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        void Promise.resolve(options.onExportSidecarArchive?.())
+          .then((jsonText) => {
+            if (!jsonText) {
+              diagStatusHint.textContent = '当前聊天无可导出的归档数据';
+              return;
+            }
+            try {
+              const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const link = doc.createElement('a');
+              link.href = url;
+              link.download = `ark_stage_archive_${Date.now()}.json`;
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              diagStatusHint.textContent = `已导出本聊独立归档 JSON（${Math.round(jsonText.length / 1024)} KB）`;
+            } catch {
+              diagStatusHint.textContent = '已生成归档 JSON，但当前环境限制自动下载';
+            }
+          })
+          .catch((err) => {
+            diagStatusHint.textContent = `导出归档失败：${err instanceof Error ? err.message : String(err)}`;
+          });
+      });
+      diagActionBar.appendChild(exportArchiveBtn);
+    }
+
+    if (options.onImportSidecarArchive !== undefined) {
+      const importInput = doc.createElement('input');
+      importInput.type = 'file';
+      importInput.accept = '.json,application/json';
+      importInput.hidden = true;
+      importInput.dataset.arkAction = 'import-sidecar-file-input';
+      importInput.addEventListener('change', () => {
+        const file = importInput.files?.[0];
+        importInput.value = '';
+        if (!file) return;
+        void file
+          .text()
+          .then((raw) => options.onImportSidecarArchive?.(raw))
+          .then((res) => {
+            diagStatusHint.textContent = `导入成功：已恢复 ${res?.hydratedCount ?? 0} 个楼层缓存与立绘锁定`;
+            renderDiagnosticsPane?.();
+          })
+          .catch((err) => {
+            diagStatusHint.textContent = `导入归档失败：${err instanceof Error ? err.message : String(err)}`;
+          });
+      });
+      const importArchiveBtn = doc.createElement('button');
+      importArchiveBtn.type = 'button';
+      importArchiveBtn.className = 'ark-sp-set-action';
+      importArchiveBtn.dataset.arkAction = 'import-sidecar-archive';
+      importArchiveBtn.textContent = '导入本聊归档 (.json)';
+      importArchiveBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        importInput.click();
+      });
+      diagActionBar.append(importArchiveBtn, importInput);
+    }
 
     const diagCards = doc.createElement('div');
     diagCards.className = 'ark-sp-diag-cards';
@@ -1940,6 +2214,14 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     }
   }
 
+  function setPortraitOverrides(next: SkinPortraitOverrides): void {
+    currentPortraitOverrides = {
+      ...(next.userCustomPortraitId ? { userCustomPortraitId: next.userCustomPortraitId } : {}),
+      characterLocks: { ...next.characterLocks },
+    };
+    syncPortraitOverridesUi?.();
+  }
+
   function setFullscreenState(active: boolean, visible = true): void {
     if (fullscreenBtn === null) {
       return;
@@ -1996,6 +2278,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     setComposerValue,
     setPreferences,
     setExtensionSettings,
+    setPortraitOverrides,
     setFullscreenState,
     setVisible,
     dispose,

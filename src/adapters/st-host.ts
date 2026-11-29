@@ -23,7 +23,9 @@ import type { RuntimeLogger } from './runtime-logger';
 
 export const ST_EXTENSION_SETTINGS_KEY = 'st_ark_story_player';
 export const ST_LOCAL_SETTINGS_STORAGE_KEY = 'ark-sp:extension-settings:v1';
+export const ST_LOCAL_FILE_POINTERS_STORAGE_KEY = 'ark-sp:file-pointers:v1';
 export const MAX_EXTENSION_SETTINGS_BYTES = 8 * 1024;
+const MAX_FILE_POINTER_ENTRIES = 40;
 export const TAVERN_HELPER_MAIN_BUTTON_NAME = 'Ark播放器';
 export const API_KEY_OBFUSCATION_PREFIX = 'obf:v1:';
 
@@ -385,6 +387,117 @@ export function readStExtensionSettings(win?: Window | null): ArkExtensionSettin
   return { ...DEFAULT_ARK_EXTENSION_SETTINGS };
 }
 
+function sanitizeFilePointers(raw: unknown): Record<string, string> {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    return {};
+  }
+  const entries = Object.entries(raw as Record<string, unknown>).filter(
+    ([k, v]) =>
+      k.trim().length > 0 &&
+      typeof v === 'string' &&
+      v.trim().length > 0 &&
+      /^ark_stage_[a-zA-Z0-9_-]+\.json$/u.test(v.trim()),
+  );
+  const sliced = entries.slice(-MAX_FILE_POINTER_ENTRIES);
+  const out: Record<string, string> = {};
+  for (const [k, v] of sliced) {
+    out[k.trim()] = (v as string).trim();
+  }
+  return out;
+}
+
+/** 读取 SillyTavern 请求头（含 CSRF Token），宿主缺失时返回空对象。 */
+export function readStRequestHeaders(win?: Window | null): Record<string, string> {
+  const ctx = getStContext(win);
+  if (ctx !== null && typeof ctx.getRequestHeaders === 'function') {
+    try {
+      const headers = ctx.getRequestHeaders();
+      if (headers !== null && typeof headers === 'object' && !Array.isArray(headers)) {
+        const out: Record<string, string> = {};
+        for (const [k, v] of Object.entries(headers)) {
+          if (typeof v === 'string') {
+            out[k] = v;
+          }
+        }
+        return out;
+      }
+    } catch {
+      // 忽略宿主请求头读取异常
+    }
+  }
+  return {};
+}
+
+/** 读取 `extension_settings['st_ark_story_player'].filePointers`（`chatHash -> filename` 轻量指针）。 */
+export function readStFilePointers(win?: Window | null): Record<string, string> {
+  const ctx = getStContext(win);
+  if (ctx?.extensionSettings && typeof ctx.extensionSettings === 'object') {
+    const raw = ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY];
+    if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
+      const pointers = sanitizeFilePointers((raw as Record<string, unknown>).filePointers);
+      if (Object.keys(pointers).length > 0) {
+        return pointers;
+      }
+    }
+  }
+  const target = win ?? (typeof window !== 'undefined' ? window : null);
+  try {
+    const stored = target?.localStorage?.getItem(ST_LOCAL_FILE_POINTERS_STORAGE_KEY);
+    if (stored) {
+      return sanitizeFilePointers(JSON.parse(stored));
+    }
+  } catch {
+    // 忽略受限存储异常
+  }
+  return {};
+}
+
+/** 原子更新单个 `chatHash -> filename` 轻量指针并触发宿主防抖保存（严格控制 ≤ 40 条且 < 8 KB）。 */
+export function writeStFilePointer(
+  chatHash: string,
+  filename: string | null,
+  win?: Window | null,
+): Record<string, string> {
+  const key = chatHash.trim();
+  const next = { ...readStFilePointers(win) };
+  if (key.length > 0) {
+    if (filename === null || filename.trim().length === 0) {
+      delete next[key];
+    } else {
+      // 重新插入至末尾，保证按最近使用裁剪
+      delete next[key];
+      next[key] = filename.trim();
+    }
+  }
+  const bounded = sanitizeFilePointers(next);
+
+  const ctx = getStContext(win);
+  if (ctx?.extensionSettings && typeof ctx.extensionSettings === 'object') {
+    const existing = ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY];
+    const baseObj =
+      existing !== null && typeof existing === 'object' && !Array.isArray(existing)
+        ? { ...(existing as Record<string, unknown>) }
+        : { ...toPersistedSettingsPayload(readStExtensionSettings(win)) };
+    const candidate = { ...baseObj, filePointers: bounded };
+    if (JSON.stringify(candidate).length <= MAX_EXTENSION_SETTINGS_BYTES) {
+      ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = candidate;
+      try {
+        ctx.saveSettingsDebounced?.();
+      } catch {
+        // 宿主保存回调异常时静默忽略
+      }
+    }
+  }
+
+  const target = win ?? (typeof window !== 'undefined' ? window : null);
+  try {
+    target?.localStorage?.setItem(ST_LOCAL_FILE_POINTERS_STORAGE_KEY, JSON.stringify(bounded));
+  } catch {
+    // 忽略受限存储异常
+  }
+  return bounded;
+}
+
 export function writeStExtensionSettings(
   next: Partial<ArkExtensionSettings>,
   win?: Window | null,
@@ -394,14 +507,19 @@ export function writeStExtensionSettings(
     ...next,
   });
   const persisted = toPersistedSettingsPayload(merged);
-  const serialized = JSON.stringify(persisted);
+  const existingPointers = readStFilePointers(win);
+  const persistedWithPointers =
+    Object.keys(existingPointers).length > 0
+      ? { ...persisted, filePointers: existingPointers }
+      : persisted;
+  const serialized = JSON.stringify(persistedWithPointers);
   if (serialized.length > MAX_EXTENSION_SETTINGS_BYTES) {
     throw new Error(`扩展设置超过 ${MAX_EXTENSION_SETTINGS_BYTES} 字节轻量红线`);
   }
 
   const ctx = getStContext(win);
   if (ctx?.extensionSettings && typeof ctx.extensionSettings === 'object') {
-    ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = { ...persisted };
+    ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = { ...persistedWithPointers };
     try {
       ctx.saveSettingsDebounced?.();
     } catch {
@@ -411,7 +529,7 @@ export function writeStExtensionSettings(
 
   const target = win ?? (typeof window !== 'undefined' ? window : null);
   try {
-    target?.localStorage?.setItem(ST_LOCAL_SETTINGS_STORAGE_KEY, serialized);
+    target?.localStorage?.setItem(ST_LOCAL_SETTINGS_STORAGE_KEY, JSON.stringify(persisted));
   } catch {
     // 忽略受限存储异常
   }

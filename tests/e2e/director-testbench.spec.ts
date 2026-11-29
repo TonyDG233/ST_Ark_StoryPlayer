@@ -273,8 +273,8 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
         { timeout: 10_000 },
       );
 
-      // 验证工具调用确实命中了真实目录数据（tiered 模式含 VFS 3 工具 + PRTS Wiki 1 工具 + 兼容 3 语义检索工具 = 7 工具）
-      expect(mock.requests[0]?.tools?.length).toBe(7);
+      // 验证工具调用确实命中了真实目录数据（tiered 模式含 VFS 3 工具 + search_generic_npcs + PRTS Wiki + 3 语义检索工具 = 8 工具）
+      expect(mock.requests[0]?.tools?.length).toBe(8);
       const toolMsgs = mock.requests[1]?.messages.filter((m) => m.role === 'tool') ?? [];
       expect(toolMsgs.length).toBe(2);
       expect(toolMsgs[0]?.content).toContain('avg_003_kalts_1');
@@ -326,8 +326,8 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
         { timeout: 10_000 },
       );
 
-      // full 模式保留 4 个轻量工具（vfs_ls / vfs_read / vfs_grep / search_prts_wiki）
-      expect(mock.requests[3]?.tools?.length).toBe(4);
+      // full 模式保留 5 个轻量工具（vfs_ls / vfs_read / vfs_grep / search_generic_npcs / search_prts_wiki）
+      expect(mock.requests[3]?.tools?.length).toBe(5);
       expect(mock.requests[4]?.messages.some((m) => (m.content ?? '').includes('修复提示'))).toBe(
         true,
       );

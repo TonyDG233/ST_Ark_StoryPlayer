@@ -6,6 +6,7 @@
  * - User Prompt 极薄无状态：仅含「上一楼压缩舞台快照（<=150 tokens）」+「当前楼层正文」，绝不拼接历史聊天。
  */
 
+import type { CharacterLockRule } from '../compile/from-annotations';
 import { CORE_EMOTION_NAMES } from '../data/catalogs';
 import type { StageState } from '../stage/stage-at';
 import { type PretaggedFloorResult, pretagFloorMessage } from './block-pretagger';
@@ -567,6 +568,11 @@ export function buildDirectorFloorPrompt(options: {
   readonly writeMode?: DirectorWriteMode;
   /** 若当前挂载了 `/user/persona.md`，仅注入 1 行轻量提示；留空时完全不输出任何占位文本。 */
   readonly hasUserPersona?: boolean;
+  /** 可选本聊级立绘锁定覆盖（玩家专属立绘 / 角色强制绑定或强制无立绘），非空时在 User Prompt 注入 1 行精简约束。 */
+  readonly portraitOverrides?: {
+    readonly userCustomPortraitId?: string;
+    readonly characterLocks?: Readonly<Record<string, CharacterLockRule>>;
+  } | null;
   /** 预留给后续阶段的自定义提示词扩展口（当前默认不启用）。 */
   readonly customPromptProfile?: CustomDirectorPromptProfile | null;
 }): DirectorFloorPrompt {
@@ -614,6 +620,27 @@ export function buildDirectorFloorPrompt(options: {
 
   if (options.hasUserPersona === true) {
     userLines.push(up.personaHint);
+  }
+
+  if (options.portraitOverrides !== undefined && options.portraitOverrides !== null) {
+    const lockParts: string[] = [];
+    const customUser = options.portraitOverrides.userCustomPortraitId?.trim();
+    if (customUser && customUser.length > 0) {
+      lockParts.push(`玩家专属立绘=${customUser}`);
+    }
+    const locks = options.portraitOverrides.characterLocks;
+    if (locks !== undefined) {
+      const lockItems = Object.entries(locks)
+        .filter(([k]) => k.trim().length > 0)
+        .sort(([a], [b]) => compareAsc(a, b))
+        .map(([k, rule]) => (rule.mode === 'none' ? `${k}=无立绘` : `${k}=${rule.packId}`));
+      if (lockItems.length > 0) {
+        lockParts.push(`角色锁定: ${lockItems.join(', ')}`);
+      }
+    }
+    if (lockParts.length > 0) {
+      userLines.push(`[本聊立绘锁定] ${lockParts.join(' | ')}`);
+    }
   }
 
   if (pretag.statusClues.length > 0) {

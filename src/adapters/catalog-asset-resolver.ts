@@ -80,7 +80,7 @@ export function createCatalogAssetResolver(sources: CatalogAssetResolverSources)
     if (trimmed.length === 0) {
       return null;
     }
-    if (/^https?:\/\//iu.test(trimmed)) {
+    if (/^(?:https?:\/\/|data:image\/|\/)/iu.test(trimmed)) {
       return trimmed;
     }
 

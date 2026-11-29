@@ -36,6 +36,8 @@ export interface FloorDirectorCacheEntry {
   readonly usedAssetsSummary?: UsedAssetsSummary;
   /** 预留给 Batch 2 导演专属可编辑记事板（按楼层演进）。 */
   readonly directorScratchpad?: string | null;
+  /** 本楼上次停靠的逻辑节拍索引（0-based；终拍自动归 0，供跨刷新断点续播）。 */
+  readonly lastBeatIndex?: number;
   readonly warnings: readonly string[];
   readonly infos: readonly string[];
   readonly createdAt?: string;
@@ -192,6 +194,11 @@ export function normalizeFloorCacheEntry(
       portraitPacks: endSnapshot.actors.map((a) => a.portraitId),
     },
     ...(raw.directorScratchpad === undefined ? {} : { directorScratchpad: raw.directorScratchpad }),
+    ...(typeof raw.lastBeatIndex === 'number' &&
+    Number.isFinite(raw.lastBeatIndex) &&
+    raw.lastBeatIndex >= 0
+      ? { lastBeatIndex: Math.trunc(raw.lastBeatIndex) }
+      : {}),
     warnings: [...raw.warnings],
     infos: [...raw.infos],
     createdAt,

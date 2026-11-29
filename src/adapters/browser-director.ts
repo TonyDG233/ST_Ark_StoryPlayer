@@ -5,7 +5,7 @@
  * - 复用 `src/core/director/*` 纯逻辑执行受控微 Agent（最多 2-3 轮 Tool Call + 最多 1 轮格式自修）。
  */
 
-import { compileFromAnnotations } from '../core/compile/from-annotations';
+import { type CharacterLockRule, compileFromAnnotations } from '../core/compile/from-annotations';
 import {
   tryParseBackgroundSemanticsFile,
   tryParseBgmSemanticsFile,
@@ -390,7 +390,9 @@ export function compileCachedFloorJsonl(options: {
   readonly catalogs: LoadedRuntimeCatalogs;
   readonly previousStage?: CompressedStageSnapshot | null;
   readonly playerNames?: readonly string[];
+  readonly userCustomPortraitId?: string | null;
   readonly boundPlayerPortrait?: string | null;
+  readonly characterLocks?: Readonly<Record<string, CharacterLockRule>>;
 }): {
   readonly script: StageScript;
   readonly playableScript: StageScript;
@@ -400,6 +402,7 @@ export function compileCachedFloorJsonl(options: {
   readonly warnings: readonly string[];
   readonly infos: readonly string[];
 } {
+  const customPortrait = options.userCustomPortraitId ?? options.boundPlayerPortrait;
   const compiled = compileFromAnnotations({
     jsonl: stripCodeFence(options.jsonl),
     allowedAssets: options.catalogs.bundle.allowedAssets,
@@ -409,9 +412,8 @@ export function compileCachedFloorJsonl(options: {
     resolvePortraitEntity: (id) => options.catalogs.bundle.packMeta[id]?.entityId ?? null,
     isGenericNpcPortrait: options.catalogs.bundle.isGenericNpcPortrait,
     playerNames: normalizePlayerNames(options.playerNames),
-    ...(options.boundPlayerPortrait === undefined
-      ? {}
-      : { boundPlayerPortrait: options.boundPlayerPortrait }),
+    ...(customPortrait === undefined ? {} : { userCustomPortraitId: customPortrait }),
+    ...(options.characterLocks === undefined ? {} : { characterLocks: options.characterLocks }),
     ...(options.previousStage?.actors ? { initialActors: options.previousStage.actors } : {}),
     silentMissingEmotionMap: true,
   });
@@ -444,6 +446,7 @@ export async function runBrowserDirectorFloor(options: {
   readonly playerNames?: readonly string[];
   readonly userCustomPortraitId?: string | null;
   readonly boundPlayerPortrait?: string | null;
+  readonly characterLocks?: Readonly<Record<string, CharacterLockRule>>;
   readonly isUserDoctor?: boolean;
   readonly userPersona?: string | null;
   readonly timeoutMs?: number;
@@ -483,6 +486,7 @@ export async function runBrowserDirectorFloor(options: {
       : '';
   const hasUserPersona = userPersona.length > 0;
   const compactIndex = catalogs.compactIndexes[mode];
+  const customPortrait = options.userCustomPortraitId ?? options.boundPlayerPortrait;
   const floorPrompt = buildDirectorFloorPrompt({
     compactIndex,
     prose,
@@ -492,6 +496,14 @@ export async function runBrowserDirectorFloor(options: {
     variables: options.variables,
     maxAgentTurns,
     hasUserPersona,
+    ...(customPortrait || options.characterLocks
+      ? {
+          portraitOverrides: {
+            ...(customPortrait ? { userCustomPortraitId: customPortrait } : {}),
+            ...(options.characterLocks ? { characterLocks: options.characterLocks } : {}),
+          },
+        }
+      : {}),
   });
   const writeMode = floorPrompt.writeMode;
   const activeTools = getDirectorToolsForMode(mode, {
@@ -617,7 +629,6 @@ export async function runBrowserDirectorFloor(options: {
   });
 
   const initialActors = options.previousStage?.actors;
-  const customPortrait = options.userCustomPortraitId ?? options.boundPlayerPortrait;
   const compileBase = {
     allowedAssets: catalogs.bundle.allowedAssets,
     emotionMap: catalogs.bundle.emotionMap,
@@ -627,6 +638,7 @@ export async function runBrowserDirectorFloor(options: {
     isGenericNpcPortrait: catalogs.bundle.isGenericNpcPortrait,
     playerNames: effectivePlayerNames,
     ...(customPortrait === undefined ? {} : { userCustomPortraitId: customPortrait }),
+    ...(options.characterLocks === undefined ? {} : { characterLocks: options.characterLocks }),
     ...(options.isUserDoctor === undefined ? {} : { isUserDoctor: options.isUserDoctor }),
     ...(initialActors ? { initialActors } : {}),
     silentMissingEmotionMap: true,
