@@ -1216,3 +1216,46 @@ pnpm check        # Biome + tsc + guard
   }
 }
 ```
+
+## 17. `sfx_semantics.json`（旁路语义表，已冻结）
+
+> 契约状态：**已获主线确认冻结（2026-11-30）**，供主线 Wave 6B-2 热插拔消费。
+> 路径：`data/generated/sfx_semantics.json`
+> 校验脚本：`scripts/python/tagging/validate_sfx_results.py`
+> 上下文与声学指纹生成：`scripts/python/tagging/build_sfx_context.py`（上下文与声学特征仅落 `reference/tagging_tasks/sfx/` 隔离区，永不入库）
+
+### 17.1 顶层结构
+
+与 `background_semantics.json` / `bgm_semantics.json` / `generic_npc_semantics.json` 一致，顶层为纯映射表 `Record<sfxKey, SfxSemanticEntry>`（键集合严格覆盖 `data/generated/sfx_catalog.json` 的 `sfx` 与 `missing` 全部 1,586 条；按键排序、2 空格缩进、末尾换行、无时间戳）。
+
+### 17.2 条目字段（`SfxSemanticEntry`）
+
+| 字段 | 类型 | 可空 | 规则与说明 |
+| --- | --- | --- | --- |
+| `category` | enum | 否 | 8 类受控英文大类之一：`combat` / `arts_magic` / `movement` / `object` / `environment` / `comm_ui` / `body_voice` / `stinger` |
+| `nameZh` | string | 否 | **3–10 字**简明中文声效名（如 `"重型金属门液压开启"`、`"源石法术蓄力爆鸣"`）；严禁包含对话引号 |
+| `scenes` | array\<string\> | 否 | 恰好 **2–4** 个非空去重典型触发动作或演出情境；严禁包含对话引号 |
+| `intensity` | enum | 否 | `"calm"` / `"mid"` / `"intense"`（与 BGM 三档强度枚举完全一致） |
+| `isLoopable` | boolean | 否 | 是否适合作为循环环境/持续铺底音使用（`true` = 循环铺底，`false` = 单发瞬态） |
+| `keywords` | array\<string\> | 否 | 恰好 **3–6** 个非空去重检索同义词与拟声词（如 `["爆炸", "轰鸣", "炮击"]`）；严禁包含对话引号 |
+
+### 17.3 归类与循环边界说明（30 条试点定稿）
+
+1. **`body_voice` 边界**：除人体生理/发声（心跳、呼吸、咳嗽、惨叫、叹气、笑声）外，明确涵盖**非人/异兽嘶鸣**（如 `mon3tr_n`）与**掌掴类肢体情绪碰撞**（如 `d_avg_slap`）；正规冷热兵器交锋与拳脚格斗（`fightgeneral` / `d_gen_sheildimpact`）归 `combat`。
+2. **`arts_magic` 与 `combat` 切分**：凡涉及源石技艺施法、护盾强化、超自然元素能量释放与爆发（如 `b_char_defboost`、`p_skill_chimera`、`e_atk_magic_*`）归 `arts_magic`；物理冷热兵器、箭矢、枪械与常规爆破归 `combat`。
+3. **`isLoopable` 判定**：严格按「声学与用法上是否可循环铺底」综合判定（结合 `_loop`/`_amb` 命名、剧本 `[PlaySound(..., loop=true)]` 占比及 WAV 尾段能量比 `tailEnergyRatio`），不唯时长论（例如 10.6s 自然衰减的仪式钟鸣 `d_avg_bigbell` 为 `false`，而风雪 `d_avg_snowstormflp`、心跳 `d_gen_heartbeat`、警报 `alarmenter` 为 `true`）。
+
+### 17.4 样例
+
+```json
+{
+  "d_gen_explo_n": {
+    "category": "combat",
+    "nameZh": "剧烈爆炸冲击轰鸣",
+    "scenes": ["炸药炮弹猛烈引爆", "战场炮火轰塌防线", "白闪震屏高危爆破"],
+    "intensity": "intense",
+    "isLoopable": false,
+    "keywords": ["爆炸", "轰鸣", "炮击", "爆破", "巨响"]
+  }
+}
+```
