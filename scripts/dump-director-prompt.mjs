@@ -78,9 +78,12 @@ export async function generateDirectorPromptPreview() {
     throw new Error('缺少 dist/runtime-catalogs.json，请先执行 pnpm build');
   }
 
-  const [bgSem, faceEmotions] = await Promise.all([
+  const [bgSem, faceEmotions, bgmSem, genericNpcSem, sfxSem] = await Promise.all([
     readOptionalJson(path.join(distDir, 'background_semantics.json')),
     readOptionalJson(path.join(distDir, 'face_emotions.json')),
+    readOptionalJson(path.join(distDir, 'bgm_semantics.json')),
+    readOptionalJson(path.join(distDir, 'generic_npc_semantics.json')),
+    readOptionalJson(path.join(distDir, 'sfx_semantics.json')),
   ]);
 
   const entryUrl = pathToFileURL(path.join(distDir, 'tavernhelper', 'index.js')).href;
@@ -89,6 +92,9 @@ export async function generateDirectorPromptPreview() {
   const expanded = mod.expandRuntimeCatalogPackage(runtimePkg, {
     backgroundSemantics: mod.tryParseBackgroundSemanticsFile(bgSem),
     faceEmotions: mod.tryParseFaceEmotionsFile(faceEmotions),
+    bgmSemantics: mod.tryParseBgmSemanticsFile(bgmSem),
+    genericNpcSemantics: mod.tryParseGenericNpcSemanticsFile(genericNpcSem),
+    sfxSemantics: mod.tryParseSfxSemanticsFile(sfxSem),
   });
 
   const tieredIndex = mod.buildCompactDirectorIndex(expanded.bundle, 'tiered');
@@ -177,7 +183,7 @@ export async function generateDirectorPromptPreview() {
     '================================================================================',
     '',
     '## 一、目录覆盖与 Token 统计摘要',
-    `- 全量目录统计：规范实体=${summary.catalogStats.mappedEntities} | 立绘包=${summary.catalogStats.characterPacks} | 已过滤视觉重复包=${summary.catalogStats.dedupedDuplicatePacks} | 场景背景=${summary.catalogStats.sceneBackgrounds}（语义覆盖=${summary.catalogStats.semanticTaggedBackgrounds}） | BGM=${summary.catalogStats.bgmTracks} | SFX=${summary.catalogStats.sfxTracks} | 表情已标包=${summary.catalogStats.faceTaggedPacks}`,
+    `- 全量目录统计：规范实体=${summary.catalogStats.mappedEntities} | 立绘包=${summary.catalogStats.characterPacks}（含泛化路人=${summary.catalogStats.genericNpcPacks}） | 已过滤视觉重复包=${summary.catalogStats.dedupedDuplicatePacks} | 场景背景=${summary.catalogStats.sceneBackgrounds}（语义覆盖=${summary.catalogStats.semanticTaggedBackgrounds}） | BGM=${summary.catalogStats.bgmTracks}（语义覆盖=${summary.catalogStats.semanticTaggedBgms}） | SFX=${summary.catalogStats.sfxTracks}（语义覆盖=${summary.catalogStats.semanticTaggedSfx}） | 表情已标包=${summary.catalogStats.faceTaggedPacks}`,
     `- [full 默认模式]   System=${summary.full.systemTokens} tok（规则+效果器手册=${summary.full.rulesAndPlaybookTokens} [其中手册=${summary.full.playbookTokens}] + 全量字典=${summary.full.indexTokens} [角色=${summary.full.charactersTokens} / 背景=${summary.full.backgroundsTokens} / BGM=${summary.full.bgmsTokens} / SFX=${fullIndex.stats.estimatedTokens.sfx}]） | Tools(${summary.full.toolCount})=${summary.full.toolsTokens} tok | User=${summary.full.userTokens} tok | 合计=${summary.full.totalWithToolsTokens} tok`,
     `- [full 字典覆盖]   实体=${summary.full.entities} | 代表立绘包=${summary.full.packs} | 背景=${summary.full.backgrounds} | BGM=${summary.full.bgms} | SFX=${fullIndex.stats.sfx}`,
     `- [tiered 可选模式] System=${summary.tiered.systemTokens} tok（精简字典=${summary.tiered.indexTokens} [角色=${summary.tiered.charactersTokens} / 背景=${summary.tiered.backgroundsTokens} / BGM=${summary.tiered.bgmsTokens} / SFX=${tieredIndex.stats.estimatedTokens.sfx}]） | Tools(${summary.tiered.toolCount})=${summary.tiered.toolsTokens} tok | User=${summary.tiered.userTokens} tok | 合计=${summary.tiered.totalWithToolsTokens} tok`,

@@ -8,9 +8,12 @@
 
 import {
   EMBEDDED_BG_SEMANTICS_GZIP_B64,
+  EMBEDDED_BGM_SEMANTICS_GZIP_B64,
   EMBEDDED_FACE_EMOTIONS_GZIP_B64,
+  EMBEDDED_GENERIC_NPC_SEMANTICS_GZIP_B64,
   EMBEDDED_INLINE_CSS,
   EMBEDDED_RUNTIME_CATALOGS_GZIP_B64,
+  EMBEDDED_SFX_SEMANTICS_GZIP_B64,
 } from 'ark:embedded-assets';
 import {
   bootstrapSelfContained,
@@ -29,6 +32,9 @@ export function startTavernHelperBundle(): StExtensionRuntime | null {
       runtimeCatalogsGzipB64: EMBEDDED_RUNTIME_CATALOGS_GZIP_B64,
       faceEmotionsGzipB64: EMBEDDED_FACE_EMOTIONS_GZIP_B64,
       backgroundSemanticsGzipB64: EMBEDDED_BG_SEMANTICS_GZIP_B64,
+      bgmSemanticsGzipB64: EMBEDDED_BGM_SEMANTICS_GZIP_B64,
+      genericNpcSemanticsGzipB64: EMBEDDED_GENERIC_NPC_SEMANTICS_GZIP_B64,
+      sfxSemanticsGzipB64: EMBEDDED_SFX_SEMANTICS_GZIP_B64,
     },
   });
 }

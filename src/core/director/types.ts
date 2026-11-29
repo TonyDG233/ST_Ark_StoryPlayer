@@ -9,6 +9,18 @@ export interface CharacterEntry {
   form?: string;
   aliases: string[];
   emotions: string[];
+  specialTags?: string[];
+  visualEffect?: string;
+}
+
+export interface GenericNpcEntry {
+  packId: string;
+  region: string;
+  role: string;
+  gender: 'male' | 'female' | 'unknown';
+  ageGroup: 'child' | 'youth' | 'adult' | 'elder' | 'unknown';
+  visualBrief: string;
+  keywords: string[];
 }
 
 export interface BackgroundEntry {
@@ -25,6 +37,11 @@ export interface BgmEntry {
   mood: string[];
   region?: string;
   intensity?: 1 | 2 | 3;
+  titleZh?: string;
+  scenes?: string[];
+  keywords?: string[];
+  summary?: string;
+  contrastUse?: string;
 }
 
 export interface CgEntry {
@@ -35,6 +52,7 @@ export interface CgEntry {
 
 export interface DirectorIndex {
   characters: CharacterEntry[];
+  genericNpcs?: GenericNpcEntry[];
   backgrounds: BackgroundEntry[];
   bgms: BgmEntry[];
   cgs: CgEntry[];
@@ -51,6 +69,7 @@ export const MAX_TOOL_TURNS = 2;
 
 export type ToolName =
   | 'search_characters'
+  | 'search_generic_npcs'
   | 'search_backgrounds'
   | 'search_bgm'
   | 'search_cg'

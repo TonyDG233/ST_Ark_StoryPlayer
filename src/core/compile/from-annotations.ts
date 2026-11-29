@@ -72,6 +72,8 @@ export interface CompileAnnotationsInput {
   matchSpeakerToPortrait?: (speaker: string, portraitId: string) => boolean;
   /** 可选立绘所属实体解析器：用于同屏同角色防分身去重（不同形态包同属一 entityId 时自动清退旧槽）。 */
   resolvePortraitEntity?: (portraitId: string) => string | null;
+  /** 可选泛化路人 NPC 判定器：同场同一路人包占用两槽时发出防撞脸结构化告警。 */
+  isGenericNpcPortrait?: (portraitId: string) => boolean;
   /** 可选主角/玩家名称列表（含 `{{user}}`、运行时用户名等）：确定性禁止 AI 给玩家绑定立绘。 */
   playerNames?: readonly string[];
   /** 若用户显式为玩家绑定了专属立绘 packId，严格优先放行该立绘（Tier 1）。 */
@@ -209,6 +211,7 @@ interface CompileContext {
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
   resolvePortraitEntity: ((portraitId: string) => string | null) | undefined;
+  isGenericNpcPortrait: ((portraitId: string) => boolean) | undefined;
   playerNamesNormalized: ReadonlySet<string>;
   playerRawNames: readonly string[];
   boundPlayerPortraitLower: string | null;
@@ -497,9 +500,15 @@ function evictDuplicateActorSlots(
     if (samePack || sameEntity) {
       pushOp(context, slice, { op: 'actor.exit', slot: otherSlot });
       context.activeActors.delete(otherSlot);
-      context.infos.push(
-        `slice ${slice}：同角色 "${portraitId}" 已在 slot ${otherSlot}（${otherPortraitId}）在场，已自动清退旧槽防分身`,
-      );
+      if (samePack && context.isGenericNpcPortrait?.(portraitId) === true) {
+        const msg = `slice ${slice}：同场多路人撞脸告警——泛化 NPC "${portraitId}" 已在 slot ${otherSlot} 在场，已自动清退旧槽；请为同场不同无名路人分别挑选不同的 packId`;
+        context.warnings.push(msg);
+        context.structuralErrors.push(msg);
+      } else {
+        context.infos.push(
+          `slice ${slice}：同角色 "${portraitId}" 已在 slot ${otherSlot}（${otherPortraitId}）在场，已自动清退旧槽防分身`,
+        );
+      }
     }
   }
 }
@@ -1634,6 +1643,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     resolvePortrait: input.resolvePortrait,
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
     resolvePortraitEntity: input.resolvePortraitEntity,
+    isGenericNpcPortrait: input.isGenericNpcPortrait,
     playerNamesNormalized,
     playerRawNames,
     boundPlayerPortraitLower,

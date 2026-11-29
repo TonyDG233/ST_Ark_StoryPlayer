@@ -88,18 +88,25 @@ export async function getDirectorBundleAndIndexes(rootDir) {
       const distDir = path.join(rootDir, 'dist');
       const genDir = path.join(rootDir, 'data', 'generated');
 
-      // 优先复用生产构建生成的 dist/runtime-catalogs.json（含旁路去重 + groups.sceneUsage + 1,081 背景全集）
-      const [runtimePkg, distBgSem, distFaceEmotions] = await Promise.all([
-        readOptionalJson(path.join(distDir, 'runtime-catalogs.json')),
-        readOptionalJson(path.join(distDir, 'background_semantics.json')),
-        readOptionalJson(path.join(distDir, 'face_emotions.json')),
-      ]);
+      // 优先复用生产构建生成的 dist/runtime-catalogs.json（含旁路去重 + groups.sceneUsage + 1,081 背景 + 295 BGM + 526 路人 NPC）
+      const [runtimePkg, distBgSem, distFaceEmotions, distBgmSem, distGenericNpcSem, distSfxSem] =
+        await Promise.all([
+          readOptionalJson(path.join(distDir, 'runtime-catalogs.json')),
+          readOptionalJson(path.join(distDir, 'background_semantics.json')),
+          readOptionalJson(path.join(distDir, 'face_emotions.json')),
+          readOptionalJson(path.join(distDir, 'bgm_semantics.json')),
+          readOptionalJson(path.join(distDir, 'generic_npc_semantics.json')),
+          readOptionalJson(path.join(distDir, 'sfx_semantics.json')),
+        ]);
 
       let bundle = null;
       if (runtimePkg && core.isRuntimeCatalogPackage(runtimePkg)) {
         const expanded = core.expandRuntimeCatalogPackage(runtimePkg, {
           backgroundSemantics: core.tryParseBackgroundSemanticsFile(distBgSem),
           faceEmotions: core.tryParseFaceEmotionsFile(distFaceEmotions),
+          bgmSemantics: core.tryParseBgmSemanticsFile(distBgmSem),
+          genericNpcSemantics: core.tryParseGenericNpcSemanticsFile(distGenericNpcSem),
+          sfxSemantics: core.tryParseSfxSemanticsFile(distSfxSem),
         });
         bundle = expanded.bundle;
       } else {
@@ -112,6 +119,9 @@ export async function getDirectorBundleAndIndexes(rootDir) {
           rawLayouts,
           rawFaceEmotions,
           rawBgSemantics,
+          rawBgmSemantics,
+          rawGenericNpcSemantics,
+          rawSfxSemantics,
         ] = await Promise.all([
           readFile(path.join(genDir, 'character_catalog.json'), 'utf8').then(JSON.parse),
           readFile(path.join(genDir, 'background_catalog.json'), 'utf8').then(JSON.parse),
@@ -121,6 +131,9 @@ export async function getDirectorBundleAndIndexes(rootDir) {
           readOptionalJson(path.join(genDir, 'portrait_layouts.json')),
           readOptionalJson(path.join(genDir, 'face_emotions.json')),
           readOptionalJson(path.join(genDir, 'background_semantics.json')),
+          readOptionalJson(path.join(genDir, 'bgm_semantics.json')),
+          readOptionalJson(path.join(genDir, 'generic_npc_semantics.json')),
+          readOptionalJson(path.join(genDir, 'sfx_semantics.json')),
         ]);
 
         const characters = core.parseCharacterCatalogFile(rawChars);
@@ -131,6 +144,9 @@ export async function getDirectorBundleAndIndexes(rootDir) {
         const portraitLayouts = rawLayouts ? core.parsePortraitLayoutsFile(rawLayouts) : null;
         const faceEmotions = core.tryParseFaceEmotionsFile(rawFaceEmotions);
         const backgroundSemantics = core.tryParseBackgroundSemanticsFile(rawBgSemantics);
+        const bgmSemantics = core.tryParseBgmSemanticsFile(rawBgmSemantics);
+        const genericNpcSemantics = core.tryParseGenericNpcSemanticsFile(rawGenericNpcSemantics);
+        const sfxSemantics = core.tryParseSfxSemanticsFile(rawSfxSemantics);
 
         bundle = core.buildDirectorCatalogBundle({
           characters,
@@ -141,6 +157,9 @@ export async function getDirectorBundleAndIndexes(rootDir) {
           portraitLayouts,
           faceEmotions,
           backgroundSemantics,
+          bgmSemantics,
+          genericNpcSemantics,
+          sfxSemantics,
         });
       }
 
@@ -482,6 +501,7 @@ export async function runDirectorFloor(rootDir, requestBody) {
     resolvePortrait: bundle.resolvePortraitRef,
     matchSpeakerToPortrait: bundle.matchSpeakerToPortrait,
     resolvePortraitEntity: (id) => bundle.packMeta[id]?.entityId ?? null,
+    isGenericNpcPortrait: bundle.isGenericNpcPortrait,
     playerNames: effectivePlayerNames,
     ...(customPortrait !== undefined ? { userCustomPortraitId: customPortrait } : {}),
     ...(typeof requestBody?.isUserDoctor === 'boolean'

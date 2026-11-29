@@ -11,14 +11,17 @@ import type {
   BackgroundSemanticEntry,
   BgmCatalogEntry,
   BgmCatalogFile,
+  BgmSemanticEntry,
   CharacterCatalogEntry,
   CharacterCatalogFile,
   FaceEmotionsFile,
+  GenericNpcSemanticEntry,
   PortraitLayoutPack,
   PortraitLayoutsFile,
   PortraitSprite,
   SfxCatalogEntry,
   SfxCatalogFile,
+  SfxSemanticEntry,
 } from '../data/catalogs';
 import { buildDirectorCatalogBundle, type DirectorCatalogBundle } from './catalog-adapter';
 
@@ -33,6 +36,10 @@ export interface CompactRuntimeCharacterPack {
   readonly dupOf?: string;
   /** 同包多套组精炼形态标签（由 `character_states.json` `groups[].shortLabel` 注入）。 */
   readonly groups?: readonly string[];
+  /** 特殊视觉标签（如 `april_fools`、`shadow_mask`、`spectral_form`、`hologram`）。 */
+  readonly tags?: readonly string[];
+  /** 视觉渲染特效提示（如 `shadow_mask`、`spectral`、`hologram`）。 */
+  readonly vfx?: string;
   readonly freq: number;
   readonly defaultSprite?: string;
 }
@@ -166,21 +173,33 @@ function runtimeRoleRank(role: string): number {
   return RUNTIME_ENTITY_ROLE_PRIORITY[role] ?? 6;
 }
 
+function runtimeSpecialRank(tags?: readonly string[], vfx?: string): number {
+  if (tags?.includes('april_fools')) return 2;
+  if (tags?.includes('shadow_mask') || vfx === 'shadow_mask') return 1;
+  return 0;
+}
+
 /**
  * 将压缩运行时索引展开为正式 `DirectorCatalogBundle` 与资源解析表，
- * 同时无缝热合并未来旁路落盘的 `face_emotions.json` 与 `background_semantics.json`。
+ * 同时无缝热合并旁路落盘的 `face_emotions.json`、`background_semantics.json`、
+ * `bgm_semantics.json`、`generic_npc_semantics.json` 与 `sfx_semantics.json`。
  */
 export function expandRuntimeCatalogPackage(
   pkg: RuntimeCatalogPackage,
   extras?: {
     readonly faceEmotions?: FaceEmotionsFile | null;
     readonly backgroundSemantics?: Readonly<Record<string, BackgroundSemanticEntry>> | null;
+    readonly bgmSemantics?: Readonly<Record<string, BgmSemanticEntry>> | null;
+    readonly genericNpcSemantics?: Readonly<Record<string, GenericNpcSemanticEntry>> | null;
+    readonly sfxSemantics?: Readonly<Record<string, SfxSemanticEntry>> | null;
   },
 ): ExpandedRuntimeCatalogs {
   const charMap: Record<string, CharacterCatalogEntry> = {};
   const entityMap: CharacterCatalogFile['entities'] = {};
-  const entityBestCandidate: Record<string, { dupRank: number; roleRank: number; freq: number }> =
-    {};
+  const entityBestCandidate: Record<
+    string,
+    { dupRank: number; specialRank: number; roleRank: number; freq: number }
+  > = {};
 
   for (const item of pkg.characters) {
     charMap[item.id] = {
@@ -221,10 +240,13 @@ export function expandRuntimeCatalogPackage(
       ...(item.groups === undefined || item.groups.length === 0
         ? {}
         : { groupLabels: [...item.groups] }),
+      ...(item.tags === undefined || item.tags.length === 0 ? {} : { specialTags: [...item.tags] }),
+      ...(item.vfx === undefined ? {} : { visualEffect: item.vfx }),
     };
 
     const cand = {
       dupRank: item.dupOf === undefined ? 0 : 1,
+      specialRank: runtimeSpecialRank(item.tags, item.vfx),
       roleRank: runtimeRoleRank(item.role),
       freq: item.freq,
     };
@@ -243,8 +265,14 @@ export function expandRuntimeCatalogPackage(
       const isBetter =
         best === undefined ||
         cand.dupRank < best.dupRank ||
-        (cand.dupRank === best.dupRank && cand.roleRank < best.roleRank) ||
-        (cand.dupRank === best.dupRank && cand.roleRank === best.roleRank && cand.freq > best.freq);
+        (cand.dupRank === best.dupRank && cand.specialRank < best.specialRank) ||
+        (cand.dupRank === best.dupRank &&
+          cand.specialRank === best.specialRank &&
+          cand.roleRank < best.roleRank) ||
+        (cand.dupRank === best.dupRank &&
+          cand.specialRank === best.specialRank &&
+          cand.roleRank === best.roleRank &&
+          cand.freq > best.freq);
       if (isBetter) {
         existingEntity.canonicalName = item.name;
         entityBestCandidate[item.entityId] = cand;
@@ -427,6 +455,9 @@ export function expandRuntimeCatalogPackage(
     portraitLayouts,
     faceEmotions: extras?.faceEmotions ?? null,
     backgroundSemantics: extras?.backgroundSemantics ?? null,
+    bgmSemantics: extras?.bgmSemantics ?? null,
+    genericNpcSemantics: extras?.genericNpcSemantics ?? null,
+    sfxSemantics: extras?.sfxSemantics ?? null,
   });
 
   return {

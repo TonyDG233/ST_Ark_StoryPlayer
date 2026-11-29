@@ -201,10 +201,11 @@ export function buildDirectorVfs(options: {
   readonly userPersona?: string | null;
 }): DirectorVfs {
   const files: Record<string, string> = {};
-  const includeCatalog = options.includeCatalogTsv !== false;
+  const includeFullCatalog = options.includeCatalogTsv !== false;
+  const catalogEntries: string[] = [];
 
-  if (includeCatalog) {
-    // 1. /catalog/characters.tsv（已过滤 visualDuplicateOf 冗余包）
+  if (includeFullCatalog) {
+    // 1. /catalog/characters.tsv（已过滤 visualDuplicateOf 冗余包，保留 april_fools / shadow_mask 标注）
     const charRows: string[] = ['entityId\tname\tpackId\tstateLabel\taliases'];
     for (const entity of options.bundle.entities) {
       const aliasText = entity.aliases.slice(0, 6).join(',');
@@ -218,6 +219,7 @@ export function buildDirectorVfs(options: {
       }
     }
     files['/catalog/characters.tsv'] = charRows.join('\n');
+    catalogEntries.push('/catalog/characters.tsv');
 
     // 2. /catalog/backgrounds.tsv（全量 1,081 语义标签与关键词）
     const bgRows: string[] = ['id\tregion\tsetting\ttime\tlabel\tkeywords'];
@@ -232,25 +234,53 @@ export function buildDirectorVfs(options: {
       );
     }
     files['/catalog/backgrounds.tsv'] = bgRows.join('\n');
+    catalogEntries.push('/catalog/backgrounds.tsv');
+  }
 
-    // 3. /catalog/bgm.tsv
-    const bgmRows: string[] = ['key\tmood\tregion\tintensity\tdisplayName'];
-    for (const bgm of options.bundle.bgms) {
-      bgmRows.push(
-        `${bgm.key}\t${bgm.mood.slice(0, 5).join(',')}\t${bgm.region ?? ''}\t${bgm.intensity}\t${bgm.displayName ?? ''}`,
+  // 3. /catalog/generic_npcs.tsv（tiered 与 full 双模式常驻，零静态 System Prompt 膨胀）
+  const genericNpcRows: string[] = [
+    'packId\tregion\trole\tgender\tageGroup\tvisualBrief\tkeywords',
+  ];
+  for (const npc of options.bundle.genericNpcs) {
+    genericNpcRows.push(
+      `${npc.packId}\t${npc.region}\t${npc.role}\t${npc.gender}\t${npc.ageGroup}\t${npc.visualBrief}\t${npc.keywords.join(',')}`,
+    );
+  }
+  files['/catalog/generic_npcs.tsv'] = genericNpcRows.join('\n');
+  catalogEntries.push('/catalog/generic_npcs.tsv');
+
+  // 4. /catalog/bgm.tsv（tiered 与 full 双模式挂载完整 295 首 BGM 语义详情：scenes/summary/contrastUse/keywords）
+  const bgmRows: string[] = [
+    'key\ttitleZh\tregion\tintensity\tmoods\tscenes\tsummary\tcontrastUse\tkeywords',
+  ];
+  for (const bgm of options.bundle.bgms) {
+    const title = bgm.titleZh ?? bgm.displayName ?? '';
+    const moods = bgm.mood.slice(0, 5).join(',');
+    const scenes = (bgm.scenes ?? []).join(',');
+    const summary = (bgm.summary ?? '').replace(/[\r\n\t]+/gu, ' ').trim();
+    const contrastUse = (bgm.contrastUse ?? '').replace(/[\r\n\t]+/gu, ' ').trim();
+    const keywords = (bgm.keywords ?? []).join(',');
+    bgmRows.push(
+      `${bgm.key}\t${title}\t${bgm.region ?? ''}\t${bgm.intensity}\t${moods}\t${scenes}\t${summary}\t${contrastUse}\t${keywords}`,
+    );
+  }
+  files['/catalog/bgm.tsv'] = bgmRows.join('\n');
+  catalogEntries.push('/catalog/bgm.tsv');
+
+  // 5. /catalog/sfx.tsv（tiered 与 full 双模式挂载全量 SFX，§17 sfx_semantics.json 就绪后自动透出中文语义列）
+  if (options.bundle.sfx.length > 0) {
+    const sfxRows: string[] = ['key\tcategory\tdurSec\tfreq\tnameZh\tscenes\tkeywords'];
+    for (const sfx of options.bundle.sfx) {
+      const durSec = (sfx.durationMs / 1000).toFixed(1);
+      const nameZh = sfx.nameZh ?? '';
+      const scenes = (sfx.scenes ?? []).join(',');
+      const keywords = (sfx.keywords ?? []).join(',');
+      sfxRows.push(
+        `${sfx.key}\t${sfx.category}\t${durSec}\t${sfx.frequency}\t${nameZh}\t${scenes}\t${keywords}`,
       );
     }
-    files['/catalog/bgm.tsv'] = bgmRows.join('\n');
-
-    // 4. /catalog/sfx.tsv（tiered 渐进式披露模式挂载全量音效草稿，按频次降序）
-    if (options.bundle.sfx.length > 0) {
-      const sfxRows: string[] = ['key\tcategory\tdurSec\tfreq'];
-      for (const sfx of options.bundle.sfx) {
-        const durSec = (sfx.durationMs / 1000).toFixed(1);
-        sfxRows.push(`${sfx.key}\t${sfx.category}\t${durSec}\t${sfx.frequency}`);
-      }
-      files['/catalog/sfx.tsv'] = sfxRows.join('\n');
-    }
+    files['/catalog/sfx.tsv'] = sfxRows.join('\n');
+    catalogEntries.push('/catalog/sfx.tsv');
   }
 
   // 5. /docs/effectors.md
@@ -302,16 +332,9 @@ export function buildDirectorVfs(options: {
     files['/user/persona.md'] = personaText;
   }
 
-  const catalogEntries = includeCatalog
-    ? [
-        '/catalog/characters.tsv',
-        '/catalog/backgrounds.tsv',
-        '/catalog/bgm.tsv',
-        ...(options.bundle.sfx.length > 0 ? ['/catalog/sfx.tsv'] : []),
-      ]
-    : [];
+  const hasCatalog = catalogEntries.length > 0;
   const rootEntries: string[] = ['/chat'];
-  if (includeCatalog) rootEntries.push('/catalog');
+  if (hasCatalog) rootEntries.push('/catalog');
   if (currentFloorMd !== null) rootEntries.push('/current');
   if (personaText !== null) rootEntries.push('/user');
   rootEntries.push('/docs');
@@ -319,7 +342,7 @@ export function buildDirectorVfs(options: {
   const directories: Record<string, readonly string[]> = {
     '/': rootEntries,
     '/chat': chatEntries,
-    ...(includeCatalog ? { '/catalog': catalogEntries } : {}),
+    ...(hasCatalog ? { '/catalog': catalogEntries } : {}),
     ...(currentFloorMd !== null ? { '/current': ['/current/floor.md'] } : {}),
     ...(personaText !== null ? { '/user': ['/user/persona.md'] } : {}),
     '/docs': ['/docs/effectors.md'],

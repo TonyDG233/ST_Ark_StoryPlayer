@@ -36,6 +36,7 @@
       "- curtain: { \"alpha\": 0..0.65 }",
       "- actors: Array<{ \"action\": \"enter\" | \"pose\" | \"exit\", \"slot\": 0 | 1 | 2, \"portraitId\"?: string, \"emotion\"?: string }>",
       "  - 站位与去重：单人=1(中)，双人=0(左)&2(右)，三人=0/1/2。严禁同一角色（含本名/代号/不同形态）同时占据两槽；换位或换形态须先 exit 或同槽 pose；无立绘原创角色保持无立绘，切勿借其他立绘凑位。",
+      "  - 泛化路人/士兵/市民 NPC：526 个通用路人立绘未写入上方静态表，需使用 `search_generic_npcs` 或 `vfs_grep(\"/catalog/generic_npcs.tsv\", ...)` 按地域/职业/性别/关键词检索。**同场防撞脸硬规**：同场出现多名无名路人（如士兵甲与士兵乙、多名市民）时，务必为不同路人挑选不同的 `packId`，严禁同一泛化路人包同时占据两个槽位。",
       "  - 玩家/主角（`{{user}}`）立绘三级规则：仅当用户配置专属玩家立绘、或玩家身份明确为官方「博士」（仅允许官方博士立绘包）时可安排主角入场；其余原创主角/未指定立绘情况一律保持无立绘（仅保留 speaker 与对白/旁白）。",
       "  - 选态与表情：默认优先选用 [常规] 基础形态包，除非正文明确描写异格称号、换装、幼年或战损；确认形态后写入 director.scratchpad 跨楼继承。emotion 只能取 13 核心情绪之一：{{emotions}}，且**必须写在 actors 数组元素内**（`actors: [{action:\"pose\"|\"enter\", slot, emotion}]`），严禁将 emotion 放在 payload 顶层！",
       "- focus: 0 | 1 | 2 | \"all\" | \"none\"（当前发言焦点槽位，非焦点自动变暗；发言人立绘仍在场时严禁设 focus=\"none\"，画外音/离场独白须先 exit 或 stage.set 清场）",
@@ -68,16 +69,16 @@
     "toolPolicy": {
       "full": [
         "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标：",
-        "- 当前模式已内置全量角色、全量场景背景、全量 BGM 与全量音效静态字典，先通读本楼正文，梳理需要的场景、人物与配乐后再编排；",
+        "- 当前模式已内置全量有名角色、全量场景背景、全量 BGM 简表与全量音效静态字典，同时已挂载 `/catalog/generic_npcs.tsv`（526 路人 NPC）、完整语义 `/catalog/bgm.tsv` 与 `/catalog/sfx.tsv`；需要泛化路人立绘时请主动调用 `search_generic_npcs` 或 `vfs_grep(\"/catalog/generic_npcs.tsv\", ...)`，需要查阅 BGM 详细摘要或反差配乐建议时可查阅 `/catalog/bgm.tsv`；",
         "- 仅当当前楼层缺少前文交代的人物形态/衣着/伏笔线索时，才查阅 `/chat`（注意：`/chat/floor_*.txt` 只存原始聊天正文，不含 `avg_*` 资产 ID 或舞台 JSONL，严禁在 `/chat` 中搜索 `avg_*` ID 或玩家扮演元信息）；如需特效细节可查 `/docs/effectors.md`；",
-        "- 对尚未完成中文打标的英文 BGM key，严禁凭字面盲猜曲风，不确定时主动调用 `search_prts_wiki` 核验（自动缓存复用）；确认真实曲风后鼓励顺应氛围或做富有戏剧张力的反差配乐；",
-        "- 严禁编造字典外 ID。"
+        "- 对仍需进一步核验所属活动或曲风的 BGM key，严禁凭字面盲猜，不确定时主动调用 `search_prts_wiki` 核验（自动缓存复用）；确认真实曲风后鼓励顺应氛围或做富有戏剧张力的反差配乐；",
+        "- 严禁编造字典或工具结果之外的 ID。"
       ],
       "tiered": [
         "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标，绝不盲猜资产：",
-        "- 开工前先完整通读当前楼层正文，梳理本楼出现的新地点、所有发言角色与关键 NPC、所需音效与情绪转折点，然后**在一轮内并发调用** `search_characters` / `search_backgrounds` / `search_bgm` / `vfs_grep(\"/catalog/*.tsv\", ...)` 一次性核准所需真实 ID；编排中途若对某素材仍有把握不足，请继续调用工具核实，不要勉强凑合；",
+        "- 开工前先完整通读当前楼层正文，梳理本楼出现的新地点、所有发言角色与泛化路人 NPC、所需音效与情绪转折点，然后**在一轮内并发调用** `search_characters` / `search_generic_npcs` / `search_backgrounds` / `search_bgm` / `vfs_grep(\"/catalog/*.tsv\", ...)` 一次性核准所需真实 ID；编排中途若对某素材仍有把握不足，请继续调用工具核实，不要勉强凑合；",
         "- 仅当当前楼层未交代某角色的既往服装、形态或前情伏笔时，才通过 `vfs_grep(\"/chat\", ...)` / `vfs_read` 回溯前序聊天（注意：`/chat/floor_*.txt` 仅含原始聊天正文，绝不含 `avg_*` 素材 ID 或舞台 JSONL，严禁在 `/chat` 中检索 `avg_*` ID 或玩家扮演元信息）；如需特效细节可查阅 `/docs/effectors.md`；",
-        "- 对未标明中文氛围的英文 BGM key，严禁凭字面盲猜曲风，不确定时主动调用 `search_prts_wiki` 核验（自动缓存复用）；确认真实曲风后鼓励顺应氛围或做富有戏剧张力的反差配乐；",
+        "- 对仍需进一步核验所属活动或曲风的 BGM key，严禁凭字面盲猜，不确定时主动调用 `search_prts_wiki` 核验（自动缓存复用）；确认真实曲风后鼓励顺应氛围或做富有戏剧张力的反差配乐；",
         "- 严禁编造字典或工具结果之外的 ID。"
       ]
     }
@@ -159,23 +160,23 @@
   },
   "tools": {
     "vfs_ls": {
-      "description": "列出只读虚拟文件目录内容。可用目录：/、/chat、/docs（按模式额外挂载 /catalog、长楼增量模式的 /current 及存在人格面具时的 /user）。",
+      "description": "列出只读虚拟文件目录内容。可用目录：/、/chat、/catalog、/docs（长楼增量模式额外挂载 /current，存在人格面具时挂载 /user）。",
       "params": {
-        "path": "目录路径，如 \"/\"、\"/chat\"、\"/current\"、\"/docs\"（tiered 模式含 \"/catalog\"）"
+        "path": "目录路径，如 \"/\"、\"/chat\"、\"/catalog\"、\"/current\"、\"/docs\""
       }
     },
     "vfs_read": {
-      "description": "分窗读取虚拟文件内容（如长楼增量模式的 /current/floor.md、可选的 /user/persona.md、/chat/floor_<N>.txt、/docs/effectors.md，tiered 模式另含 /catalog/*.tsv）。单次最多 200 行 / 8000 字符，支持按 nextStartLine 续读。",
+      "description": "分窗读取虚拟文件内容（如长楼增量模式的 /current/floor.md、可选的 /user/persona.md、/chat/floor_<N>.txt、/docs/effectors.md、/catalog/*.tsv）。单次最多 200 行 / 8000 字符，支持按 nextStartLine 续读。",
       "params": {
-        "path": "虚拟文件路径，如 \"/current/floor.md\"、\"/chat/floor_5.txt\"、\"/user/persona.md\" 或 \"/docs/effectors.md\"",
+        "path": "虚拟文件路径，如 \"/current/floor.md\"、\"/chat/floor_5.txt\"、\"/catalog/bgm.tsv\" 或 \"/docs/effectors.md\"",
         "startLine": "起始行号（从 1 开始，默认 1）",
         "lineCount": "读取行数（默认 60，上限 200）"
       }
     },
     "vfs_grep": {
-      "description": "按关键词或正则跨楼检索聊天记录（/chat，仅含原始剧情文本，不含 avg_* 资产 ID）或检索资产表（tiered 模式下支持 /catalog/characters.tsv、backgrounds.tsv、bgm.tsv、sfx.tsv）。多词空格默认 AND，若零命中自动降级为 OR 按命中词数降序返回。",
+      "description": "按关键词或正则跨楼检索聊天记录（/chat，仅含原始剧情文本，不含 avg_* 资产 ID）或检索资产表（/catalog/generic_npcs.tsv、bgm.tsv、sfx.tsv，tiered 模式另含 characters.tsv、backgrounds.tsv）。多词空格默认 AND，若零命中自动降级为 OR 按命中词数降序返回。",
       "params": {
-        "path": "目标文件或目录路径，如 \"/chat\"、\"/chat/floor_5.txt\" 或 \"/catalog/sfx.tsv\"",
+        "path": "目标文件或目录路径，如 \"/chat\"、\"/catalog/generic_npcs.tsv\"、\"/catalog/bgm.tsv\" 或 \"/catalog/sfx.tsv\"",
         "pattern": "关键词（空格分隔多项优先 AND，零命中自动回退 OR 排序）或简单正则模式（大小写不敏感）",
         "limit": "最多返回条数（默认 12，上限 25）",
         "contextLines": "每条命中前后附带上下文行数（默认 0，最多 2）"
@@ -190,9 +191,18 @@
       }
     },
     "search_characters": {
-      "description": "按角色中文名、别称或立绘 ID 检索全量去重角色立绘包及其形态标签。",
+      "description": "按角色中文名、别称或立绘 ID 检索全量去重有名角色立绘包及其形态标签。",
       "params": {
         "query": "角色名、别称或关键词"
+      }
+    },
+    "search_generic_npcs": {
+      "description": "按地域、职业身份、性别或外貌关键词检索 526 个泛化路人/士兵/市民/研究员 NPC 立绘包（同场多名无名路人请分别挑选不同 packId 防撞脸）。",
+      "params": {
+        "region": "可选地域或阵营，如 罗德岛、维多利亚、龙门、乌萨斯、拉特兰、卡西米尔、通用",
+        "role": "可选职业身份（18 枚举）：士兵、佣兵、警卫、骑士武人、平民、学生、村长长老、贵族官员、医生科研、商贩工人、演艺文媒、帮派匪徒、囚犯、感染者、宗教人员、动物生物、机械无人机、灵体异类",
+        "gender": "可选性别：male / female / unknown（或 男 / 女）",
+        "keywords": "可选外貌或服装关键词数组，如 [\"防毒面具\", \"白大褂\", \"兜帽\"]"
       }
     },
     "search_backgrounds": {
@@ -204,9 +214,9 @@
       }
     },
     "search_bgm": {
-      "description": "按氛围情绪、地域与强度（1-3）检索全量 BGM key。",
+      "description": "按氛围情绪/场景、地域与强度（1-3）检索全量 295 首 BGM key（不因有无中文官方曲名而偏置排序）。",
       "params": {
-        "mood": "情绪词，如 战斗、紧张、日常、悲伤、悬疑、平静",
+        "mood": "情绪或适用场景词，如 战斗、紧张、日常、悲伤、悬疑、平静、潜行",
         "region": "可选地域名",
         "intensity": "强度 1(舒缓)-3(激烈)"
       }

@@ -130,7 +130,11 @@ export { compileFromDsl } from './core/compile/from-dsl';
 export {
   type BackgroundCatalogEntry,
   type BackgroundSemanticEntry,
+  type BgmSemanticEntry,
   CORE_EMOTION_NAMES,
+  GENERIC_NPC_ROLES,
+  type GenericNpcRole,
+  type GenericNpcSemanticEntry,
   normalizeAvailability,
   parseAlterGroupsFile,
   parseBackgroundCatalogFile,
@@ -141,8 +145,12 @@ export {
   parseGeneratedSourceVersionFile,
   parsePortraitLayoutsFile,
   parseSfxCatalogFile,
+  type SfxSemanticEntry,
   tryParseBackgroundSemanticsFile,
+  tryParseBgmSemanticsFile,
   tryParseFaceEmotionsFile,
+  tryParseGenericNpcSemanticsFile,
+  tryParseSfxSemanticsFile,
 } from './core/data/catalogs';
 export { parseSourceVersionFile } from './core/data/schema';
 export {
@@ -165,7 +173,10 @@ export {
   type DirectorCatalogSources,
   deriveBackgroundSemantics,
   deriveBgmSemantics,
+  deriveSfxMeta,
   formatPackStateLabel,
+  type GenericNpcMeta,
+  type SfxMeta,
 } from './core/director/catalog-adapter';
 export {
   buildCompactDirectorIndex,
@@ -194,6 +205,7 @@ export {
   MIN_CONTEXT_TOKENS,
   MIN_OUTPUT_TOKENS,
   type RecentAssetsContext,
+  SEARCH_GENERIC_NPCS_TOOL,
 } from './core/director/compact-index';
 export {
   DEFAULT_DIRECTOR_PROMPTS,
@@ -251,7 +263,12 @@ export {
   isRuntimeCatalogPackage,
   type RuntimeCatalogPackage,
 } from './core/director/runtime-catalog';
-export { computeFuzzySimilarity, runTool } from './core/director/tools';
+export {
+  computeFuzzySimilarity,
+  type GenericNpcHit,
+  runTool,
+  searchGenericNpcs,
+} from './core/director/tools';
 export {
   buildDirectorVfs,
   createVfsToolExecutionState,

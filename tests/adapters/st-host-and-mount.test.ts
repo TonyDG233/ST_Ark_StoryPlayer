@@ -655,7 +655,13 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
           headers: { 'Content-Type': 'application/json' },
         });
       }
-      if (url.endsWith('face_emotions.json') || url.endsWith('background_semantics.json')) {
+      if (
+        url.endsWith('face_emotions.json') ||
+        url.endsWith('background_semantics.json') ||
+        url.endsWith('bgm_semantics.json') ||
+        url.endsWith('generic_npc_semantics.json') ||
+        url.endsWith('sfx_semantics.json')
+      ) {
         return new Response('not found', { status: 404 });
       }
       const parsed = JSON.parse(String(init?.body ?? '{}')) as {

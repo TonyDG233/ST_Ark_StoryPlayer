@@ -264,6 +264,8 @@ export const CharacterCatalogEntrySchema = z
     visualDiff: z.string().nullable().optional(),
     visualDuplicateOf: NonEmptyStringSchema.optional(),
     groupLabels: z.array(NonEmptyStringSchema).optional(),
+    specialTags: z.array(NonEmptyStringSchema).optional(),
+    visualEffect: NonEmptyStringSchema.optional(),
   })
   .strict();
 
@@ -787,6 +789,73 @@ export type FaceEmotionItem = z.infer<typeof FaceEmotionItemSchema>;
 export type FaceGroupState = z.infer<typeof FaceGroupStateSchema>;
 export type FaceEmotionsFile = z.infer<typeof FaceEmotionsFileSchema>;
 
+// ===== 10. 旁路语义表：§15 `bgm_semantics.json` / §16 `generic_npc_semantics.json` / §17 `sfx_semantics.json` =====
+
+export const BgmSemanticEntrySchema = z.object({
+  titleZh: NonEmptyStringSchema.nullable(),
+  activity: NonEmptyStringSchema.nullable(),
+  region: NonEmptyStringSchema.nullable(),
+  moods: z.array(NonEmptyStringSchema).min(1),
+  scenes: z.array(NonEmptyStringSchema).min(1),
+  intensity: z.enum(['calm', 'mid', 'intense']),
+  summary: NonEmptyStringSchema,
+  contrastUse: NonEmptyStringSchema.nullable(),
+  keywords: z.array(NonEmptyStringSchema).min(1),
+});
+
+export type BgmSemanticEntry = z.infer<typeof BgmSemanticEntrySchema>;
+
+export const GENERIC_NPC_ROLES = [
+  '士兵',
+  '佣兵',
+  '警卫',
+  '骑士武人',
+  '平民',
+  '学生',
+  '村长长老',
+  '贵族官员',
+  '医生科研',
+  '商贩工人',
+  '演艺文媒',
+  '帮派匪徒',
+  '囚犯',
+  '感染者',
+  '宗教人员',
+  '动物生物',
+  '机械无人机',
+  '灵体异类',
+] as const;
+
+export const GenericNpcRoleSchema = z.enum(GENERIC_NPC_ROLES);
+export type GenericNpcRole = z.infer<typeof GenericNpcRoleSchema>;
+
+export const GenericNpcSemanticEntrySchema = z.object({
+  region: NonEmptyStringSchema,
+  role: GenericNpcRoleSchema,
+  gender: z.enum(['male', 'female', 'unknown']),
+  ageGroup: z.enum(['child', 'youth', 'adult', 'elder', 'unknown']),
+  visualBrief: NonEmptyStringSchema,
+  keywords: z.array(NonEmptyStringSchema).min(1),
+});
+
+export type GenericNpcSemanticEntry = z.infer<typeof GenericNpcSemanticEntrySchema>;
+
+export const SfxSemanticEntrySchema = z.object({
+  category: NonEmptyStringSchema,
+  nameZh: NonEmptyStringSchema,
+  scenes: z.array(NonEmptyStringSchema).min(1),
+  intensity: z.union([
+    z.enum(['calm', 'mid', 'intense']),
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+  ]),
+  isLoopable: z.boolean(),
+  keywords: z.array(NonEmptyStringSchema).min(1),
+});
+
+export type SfxSemanticEntry = z.infer<typeof SfxSemanticEntrySchema>;
+
 export type CatalogFileName =
   | 'portraitLayouts'
   | 'characterCatalog'
@@ -914,6 +983,102 @@ export function tryParseBackgroundSemanticsFile(
         out[id] = entry;
         count += 1;
       }
+    }
+  }
+  return count > 0 ? out : null;
+}
+
+/** 可选旁路 BGM 语义表（§15 `data/generated/bgm_semantics.json`）宽容解析器。 */
+export function tryParseBgmSemanticsFile(
+  input: unknown,
+): Readonly<Record<string, BgmSemanticEntry>> | null {
+  if (!isPlainRecord(input)) {
+    return null;
+  }
+  const rawMap =
+    (isPlainRecord(input.bgm) && input.bgm) ||
+    (isPlainRecord(input.entries) && input.entries) ||
+    (isPlainRecord(input.items) && input.items) ||
+    input;
+  const out: Record<string, BgmSemanticEntry> = {};
+  let count = 0;
+  for (const [key, value] of Object.entries(rawMap)) {
+    if (
+      key === 'schemaVersion' ||
+      key === 'sourceVersion' ||
+      key === 'generatedAt' ||
+      !isPlainRecord(value)
+    ) {
+      continue;
+    }
+    const parsed = BgmSemanticEntrySchema.safeParse(value);
+    if (parsed.success) {
+      out[key] = parsed.data;
+      count += 1;
+    }
+  }
+  return count > 0 ? out : null;
+}
+
+/** 可选旁路通用 NPC 语义表（§16 `data/generated/generic_npc_semantics.json`）宽容解析器。 */
+export function tryParseGenericNpcSemanticsFile(
+  input: unknown,
+): Readonly<Record<string, GenericNpcSemanticEntry>> | null {
+  if (!isPlainRecord(input)) {
+    return null;
+  }
+  const rawMap =
+    (isPlainRecord(input.npcs) && input.npcs) ||
+    (isPlainRecord(input.entries) && input.entries) ||
+    (isPlainRecord(input.items) && input.items) ||
+    input;
+  const out: Record<string, GenericNpcSemanticEntry> = {};
+  let count = 0;
+  for (const [packId, value] of Object.entries(rawMap)) {
+    if (
+      packId === 'schemaVersion' ||
+      packId === 'sourceVersion' ||
+      packId === 'generatedAt' ||
+      !isPlainRecord(value)
+    ) {
+      continue;
+    }
+    const parsed = GenericNpcSemanticEntrySchema.safeParse(value);
+    if (parsed.success) {
+      out[packId] = parsed.data;
+      count += 1;
+    }
+  }
+  return count > 0 ? out : null;
+}
+
+/** 可选旁路 SFX 语义表（§17 `data/generated/sfx_semantics.json`）预埋热插拔解析器。 */
+export function tryParseSfxSemanticsFile(
+  input: unknown,
+): Readonly<Record<string, SfxSemanticEntry>> | null {
+  if (!isPlainRecord(input)) {
+    return null;
+  }
+  const rawMap =
+    (isPlainRecord(input.sfx) && input.sfx) ||
+    (isPlainRecord(input.entries) && input.entries) ||
+    (isPlainRecord(input.items) && input.items) ||
+    input;
+  const out: Record<string, SfxSemanticEntry> = {};
+  let count = 0;
+  for (const [key, value] of Object.entries(rawMap)) {
+    if (
+      key === 'schemaVersion' ||
+      key === 'sourceVersion' ||
+      key === 'generatedAt' ||
+      !isPlainRecord(value)
+    ) {
+      continue;
+    }
+    const parsed = SfxSemanticEntrySchema.safeParse(value);
+    if (parsed.success) {
+      out[key] = parsed.data;
+      count += 1;
     }
   }
   return count > 0 ? out : null;

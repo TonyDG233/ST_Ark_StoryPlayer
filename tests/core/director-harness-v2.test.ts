@@ -383,12 +383,18 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     const fullTools = getDirectorToolsForMode('full', { enablePrtsWikiSearch: true }).map(
       (t) => t.function.name,
     );
-    expect(fullTools).toEqual(['vfs_ls', 'vfs_read', 'vfs_grep', 'search_prts_wiki']);
+    expect(fullTools).toEqual([
+      'vfs_ls',
+      'vfs_read',
+      'vfs_grep',
+      'search_generic_npcs',
+      'search_prts_wiki',
+    ]);
     const tieredTools = getDirectorToolsForMode('tiered', { enablePrtsWikiSearch: true }).map(
       (t) => t.function.name,
     );
-    expect(tieredTools).toHaveLength(7);
-    expect(DIRECTOR_OPENAI_TOOLS).toHaveLength(7);
+    expect(tieredTools).toHaveLength(8);
+    expect(DIRECTOR_OPENAI_TOOLS).toHaveLength(8);
 
     // 预算钳位校验
     expect(DEFAULT_MAX_AGENT_TURNS).toBe(30);
@@ -852,6 +858,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       'vfs_ls',
       'vfs_read',
       'vfs_grep',
+      'search_generic_npcs',
       'search_prts_wiki',
     ]);
     expect(result.mode).toBe('full');
@@ -908,7 +915,11 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     const lsFullRoot = runVfsTool('vfs_ls', { path: '/' }, fullVfs, fullState);
     expect(lsFullRoot.ok).toBe(true);
     if (lsFullRoot.ok) {
-      expect((lsFullRoot.result as { entries: string[] }).entries).toEqual(['/chat', '/docs']);
+      expect((lsFullRoot.result as { entries: string[] }).entries).toEqual([
+        '/chat',
+        '/catalog',
+        '/docs',
+      ]);
     }
     fullVfs.dispose();
 

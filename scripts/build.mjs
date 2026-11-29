@@ -63,6 +63,9 @@ function createEmbeddedAssetsPlugin(payload) {
           `export const EMBEDDED_RUNTIME_CATALOGS_GZIP_B64 = ${JSON.stringify(payload.runtimeCatalogsGzipB64)};`,
           `export const EMBEDDED_FACE_EMOTIONS_GZIP_B64 = ${JSON.stringify(payload.faceEmotionsGzipB64)};`,
           `export const EMBEDDED_BG_SEMANTICS_GZIP_B64 = ${JSON.stringify(payload.backgroundSemanticsGzipB64)};`,
+          `export const EMBEDDED_BGM_SEMANTICS_GZIP_B64 = ${JSON.stringify(payload.bgmSemanticsGzipB64)};`,
+          `export const EMBEDDED_GENERIC_NPC_SEMANTICS_GZIP_B64 = ${JSON.stringify(payload.genericNpcSemanticsGzipB64)};`,
+          `export const EMBEDDED_SFX_SEMANTICS_GZIP_B64 = ${JSON.stringify(payload.sfxSemanticsGzipB64)};`,
         ].join('\n'),
         loader: 'js',
       }));
@@ -233,6 +236,13 @@ async function buildRuntimeCatalogPackage(version) {
         stateOv.visualDuplicateOf.trim().length > 0
           ? stateOv.visualDuplicateOf.trim()
           : undefined;
+      const specialTags = Array.isArray(stateOv?.specialTags)
+        ? stateOv.specialTags.filter((t) => typeof t === 'string' && t.trim().length > 0)
+        : undefined;
+      const visualEffect =
+        typeof stateOv?.visualEffect === 'string' && stateOv.visualEffect.trim().length > 0
+          ? stateOv.visualEffect.trim()
+          : undefined;
       const groups = groupLabelsByPack.get(id);
       const layout = layoutDoc?.portraits?.[id];
       const defaultSprite =
@@ -249,6 +259,8 @@ async function buildRuntimeCatalogPackage(version) {
         ...(stateLabel ? { state: stateLabel } : {}),
         ...(dupOf ? { dupOf } : {}),
         ...(groups && groups.length > 0 ? { groups } : {}),
+        ...(specialTags && specialTags.length > 0 ? { tags: specialTags } : {}),
+        ...(visualEffect ? { vfx: visualEffect } : {}),
         freq: Number(entry.frequency ?? 0),
         ...(defaultSprite ? { defaultSprite } : {}),
       });
@@ -419,14 +431,23 @@ async function buildTavernHelperSelfContained(version, runtimeJson) {
     'base64',
   );
 
-  const [faceBuf, bgSemBuf] = await Promise.all([
+  const [faceBuf, bgSemBuf, bgmSemBuf, genericNpcSemBuf, sfxSemBuf] = await Promise.all([
     readOptionalBuffer(path.join(generatedDir, 'face_emotions.json')),
     readOptionalBuffer(path.join(generatedDir, 'background_semantics.json')),
+    readOptionalBuffer(path.join(generatedDir, 'bgm_semantics.json')),
+    readOptionalBuffer(path.join(generatedDir, 'generic_npc_semantics.json')),
+    readOptionalBuffer(path.join(generatedDir, 'sfx_semantics.json')),
   ]);
   const faceEmotionsGzipB64 =
     faceBuf !== null ? gzipSync(faceBuf, { level: 9 }).toString('base64') : null;
   const backgroundSemanticsGzipB64 =
     bgSemBuf !== null ? gzipSync(bgSemBuf, { level: 9 }).toString('base64') : null;
+  const bgmSemanticsGzipB64 =
+    bgmSemBuf !== null ? gzipSync(bgmSemBuf, { level: 9 }).toString('base64') : null;
+  const genericNpcSemanticsGzipB64 =
+    genericNpcSemBuf !== null ? gzipSync(genericNpcSemBuf, { level: 9 }).toString('base64') : null;
+  const sfxSemanticsGzipB64 =
+    sfxSemBuf !== null ? gzipSync(sfxSemBuf, { level: 9 }).toString('base64') : null;
 
   const bundlePath = path.join(distDir, 'tavernhelper', 'ark-story-player.bundle.js');
   await esbuild.build({
@@ -449,6 +470,9 @@ async function buildTavernHelperSelfContained(version, runtimeJson) {
         runtimeCatalogsGzipB64: runtimeGzipB64,
         faceEmotionsGzipB64,
         backgroundSemanticsGzipB64,
+        bgmSemanticsGzipB64,
+        genericNpcSemanticsGzipB64,
+        sfxSemanticsGzipB64,
       }),
     ],
     define: {
@@ -500,8 +524,14 @@ async function copyAssets(version) {
   const runtimeJson = JSON.stringify(runtimeCatalog);
   await writeFile(path.join(distDir, 'runtime-catalogs.json'), runtimeJson, 'utf8');
 
-  // 旁路热插拔文件：若未来已落盘则自动随 dist/ 复制，缺失静默跳过零报错
-  const optionalSidecarFiles = ['face_emotions.json', 'background_semantics.json'];
+  // 旁路热插拔文件：若已落盘则自动随 dist/ 复制，缺失静默跳过零报错（含 §17 sfx_semantics.json 预留）
+  const optionalSidecarFiles = [
+    'face_emotions.json',
+    'background_semantics.json',
+    'bgm_semantics.json',
+    'generic_npc_semantics.json',
+    'sfx_semantics.json',
+  ];
   const copiedOptional = [];
   for (const name of optionalSidecarFiles) {
     const srcPath = path.join(generatedDir, name);

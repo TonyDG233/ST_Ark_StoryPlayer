@@ -4,4 +4,7 @@ declare module 'ark:embedded-assets' {
   export const EMBEDDED_RUNTIME_CATALOGS_GZIP_B64: string;
   export const EMBEDDED_FACE_EMOTIONS_GZIP_B64: string | null;
   export const EMBEDDED_BG_SEMANTICS_GZIP_B64: string | null;
+  export const EMBEDDED_BGM_SEMANTICS_GZIP_B64: string | null;
+  export const EMBEDDED_GENERIC_NPC_SEMANTICS_GZIP_B64: string | null;
+  export const EMBEDDED_SFX_SEMANTICS_GZIP_B64: string | null;
 }

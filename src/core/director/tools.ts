@@ -4,6 +4,7 @@
  */
 
 import { type ZodType, z } from 'zod';
+import { GENERIC_NPC_ROLES } from '../data/catalogs';
 import type {
   BackgroundEntry,
   BgmEntry,
@@ -11,6 +12,7 @@ import type {
   CharacterEntry,
   DirectorContextSnapshot,
   DirectorIndex,
+  GenericNpcEntry,
   ToolName,
 } from './types';
 
@@ -35,6 +37,19 @@ export interface BgmHit {
   mood: string[];
   region?: string;
   intensity?: BgmEntry['intensity'];
+  titleZh?: string;
+  scenes?: string[];
+  summary?: string;
+  score: number;
+}
+
+export interface GenericNpcHit {
+  packId: string;
+  region: string;
+  role: string;
+  gender: string;
+  ageGroup: string;
+  visualBrief: string;
   score: number;
 }
 
@@ -51,6 +66,7 @@ export type ToolRunResult = { ok: true; result: unknown } | { ok: false; error: 
 const CHARACTER_LIMIT = 12;
 const BACKGROUND_LIMIT = 15;
 const BGM_LIMIT = 15;
+const GENERIC_NPC_LIMIT = 15;
 const CG_LIMIT = 5;
 const CONTEXT_LIMIT = 5;
 const CONTEXT_LINE_CHARS = 200;
@@ -240,12 +256,21 @@ function buildBgmZeroHitFallback(
   index: DirectorIndex,
 ): Record<string, unknown> {
   const queries = [args.mood, args.region ?? '']
+    .flatMap((t) => t.split(/\s+/u))
     .map((t) => normalize(t))
     .filter((t) => t.length > 0);
   const ranked = index.bgms
     .map((entry) => ({
       entry,
-      score: bestFieldSimilarity(queries, [entry.key, entry.region ?? '', ...entry.mood]),
+      // 严禁按 titleZh 计分，保持对无官方中文名曲目的零偏置
+      score: bestFieldSimilarity(queries, [
+        entry.key,
+        entry.region ?? '',
+        ...entry.mood,
+        ...(entry.scenes ?? []),
+        ...(entry.keywords ?? []),
+        entry.summary ?? '',
+      ]),
     }))
     .filter((item) => item.score >= 0.15)
     .sort((a, b) =>
@@ -268,9 +293,50 @@ function buildBgmZeroHitFallback(
       key: item.entry.key,
       mood: [...item.entry.mood],
       ...(item.entry.region !== undefined ? { region: item.entry.region } : {}),
+      ...(item.entry.scenes !== undefined ? { scenes: [...item.entry.scenes] } : {}),
     })),
     ...(availableMoods.length > 0 ? { availableMoods } : {}),
     hint: '精确情绪标签未命中；请改用上方可用情绪词或调用 vfs_grep("/catalog/bgm.tsv", ...)。',
+  };
+}
+
+function buildGenericNpcZeroHitFallback(
+  args: { region?: string; role?: string; gender?: string; keywords?: string[] },
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const pool = index.genericNpcs ?? [];
+  const queries = [args.region ?? '', args.role ?? '', ...(args.keywords ?? [])]
+    .flatMap((t) => t.split(/\s+/u))
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const ranked = pool
+    .map((entry) => ({
+      entry,
+      score: bestFieldSimilarity(queries, [
+        entry.region,
+        entry.role,
+        entry.visualBrief,
+        ...entry.keywords,
+      ]),
+    }))
+    .filter((item) => item.score >= 0.18)
+    .sort((a, b) =>
+      b.score !== a.score ? b.score - a.score : compareIds(a.entry.packId, b.entry.packId),
+    )
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  return {
+    hits: [],
+    searchedScope: `generic_npcs(${pool.length})`,
+    suggestions: ranked.map((item) => ({
+      packId: item.entry.packId,
+      region: item.entry.region,
+      role: item.entry.role,
+      gender: item.entry.gender,
+      visualBrief: item.entry.visualBrief,
+    })),
+    availableRoles: [...GENERIC_NPC_ROLES],
+    hint: '未命中精确路人包；可放宽地域/性别条件、参考 availableRoles，或调用 vfs_grep("/catalog/generic_npcs.tsv", ...)。',
   };
 }
 
@@ -298,15 +364,34 @@ function dedupeNormalized(values: readonly string[] | undefined): string[] {
   return deduped;
 }
 
+const APRIL_FOOLS_QUERY_RE = /愚人节|整活|大头|april/iu;
+
+function isAprilFoolsEntry(entry: CharacterEntry): boolean {
+  return (
+    entry.specialTags?.includes('april_fools') === true ||
+    entry.form?.includes('愚人节整活') === true
+  );
+}
+
 function scoreCharacter(entry: CharacterEntry, query: string): number {
+  let baseScore = 0;
   if (normalize(entry.name) === query) {
-    return 3;
+    baseScore = 3;
+  } else if (entry.aliases.some((alias) => normalize(alias) === query)) {
+    baseScore = 2;
+  } else {
+    const fields = [entry.id, entry.name, entry.form ?? '', ...entry.aliases];
+    baseScore = fields.some((field) => normalize(field).includes(query)) ? 1 : 0;
   }
-  if (entry.aliases.some((alias) => normalize(alias) === query)) {
-    return 2;
+  if (baseScore === 0) return 0;
+  if (
+    isAprilFoolsEntry(entry) &&
+    !APRIL_FOOLS_QUERY_RE.test(query) &&
+    normalize(entry.id) !== query
+  ) {
+    return 0.5;
   }
-  const fields = [entry.id, entry.name, entry.form ?? '', ...entry.aliases];
-  return fields.some((field) => normalize(field).includes(query)) ? 1 : 0;
+  return baseScore;
 }
 
 function toCharacterHit(entry: CharacterEntry): CharacterHit {
@@ -322,6 +407,7 @@ export function searchCharacters(args: { query: string }, index: DirectorIndex):
   if (query.length === 0) {
     return [];
   }
+  const allowAprilFoolsBoost = APRIL_FOOLS_QUERY_RE.test(query);
 
   const scores = new Map<string, number>();
   const entriesById = new Map<string, CharacterEntry>();
@@ -350,7 +436,8 @@ export function searchCharacters(args: { query: string }, index: DirectorIndex):
         entry.aliases.some((alias) => matchedAliases.has(normalize(alias))) ||
         matchedAliases.has(normalize(entry.name));
       if (expanded) {
-        scores.set(entry.id, 2);
+        const demoted = isAprilFoolsEntry(entry) && !allowAprilFoolsBoost;
+        scores.set(entry.id, demoted ? 0.5 : 2);
       }
     }
   }
@@ -445,6 +532,15 @@ function toBgmHit(entry: BgmEntry, score: number): BgmHit {
   if (entry.intensity !== undefined) {
     hit.intensity = entry.intensity;
   }
+  if (entry.titleZh !== undefined) {
+    hit.titleZh = entry.titleZh;
+  }
+  if (entry.scenes !== undefined && entry.scenes.length > 0) {
+    hit.scenes = [...entry.scenes];
+  }
+  if (entry.summary !== undefined) {
+    hit.summary = entry.summary;
+  }
   return hit;
 }
 
@@ -452,19 +548,31 @@ export function searchBgm(
   args: { mood: string; region?: string; intensity?: 1 | 2 | 3 },
   index: DirectorIndex,
 ): BgmHit[] {
-  const mood = normalize(args.mood);
-  if (mood.length === 0) {
+  const moodTokens = dedupeNormalized(args.mood.split(/\s+/u));
+  if (moodTokens.length === 0) {
     return [];
   }
   const region = normalize(args.region ?? '');
 
   const scored: { entry: BgmEntry; score: number }[] = [];
   for (const entry of index.bgms) {
-    const moodHit = entry.mood.some((item) => normalize(item).includes(mood));
-    if (!moodHit) {
+    // 严格零 titleZh 权重偏置：仅按 moods / scenes / keywords / summary + region + intensity 打分
+    let semanticScore = 0;
+    for (const token of moodTokens) {
+      if (entry.mood.some((item) => normalize(item).includes(token))) {
+        semanticScore += 3;
+      } else if (entry.scenes?.some((item) => normalize(item).includes(token))) {
+        semanticScore += 2;
+      } else if (entry.keywords?.some((item) => normalize(item).includes(token))) {
+        semanticScore += 2;
+      } else if (entry.summary !== undefined && normalize(entry.summary).includes(token)) {
+        semanticScore += 1;
+      }
+    }
+    if (semanticScore === 0) {
       continue;
     }
-    let score = 0;
+    let score = semanticScore;
     if (region.length > 0 && entry.region !== undefined) {
       if (normalize(entry.region).includes(region)) {
         score += 2;
@@ -489,6 +597,97 @@ export function searchBgm(
     )
     .slice(0, BGM_LIMIT)
     .map((item) => toBgmHit(item.entry, item.score));
+}
+
+function normalizeGenderFilter(raw?: string): string {
+  const clean = normalize(raw ?? '');
+  if (clean === '男' || clean === '男性' || clean === 'm' || clean === 'male') return 'male';
+  if (clean === '女' || clean === '女性' || clean === 'f' || clean === 'female') return 'female';
+  if (clean === '未知' || clean === '中性' || clean === '蒙面' || clean === 'unknown') {
+    return 'unknown';
+  }
+  return clean;
+}
+
+function toGenericNpcHit(entry: GenericNpcEntry, score: number): GenericNpcHit {
+  return {
+    packId: entry.packId,
+    region: entry.region,
+    role: entry.role,
+    gender: entry.gender,
+    ageGroup: entry.ageGroup,
+    visualBrief: entry.visualBrief,
+    score,
+  };
+}
+
+export function searchGenericNpcs(
+  args: { region?: string; role?: string; gender?: string; keywords?: string[] },
+  index: DirectorIndex,
+): GenericNpcHit[] {
+  const pool = index.genericNpcs ?? [];
+  const region = normalize(args.region ?? '');
+  const role = normalize(args.role ?? '');
+  const gender = normalizeGenderFilter(args.gender);
+  const keywords = dedupeNormalized(args.keywords);
+  if (region.length === 0 && role.length === 0 && gender.length === 0 && keywords.length === 0) {
+    return [];
+  }
+
+  const scored: { entry: GenericNpcEntry; score: number }[] = [];
+  for (const entry of pool) {
+    let score = 0;
+    let roleMatched = false;
+    let regionMatched = false;
+
+    if (region.length > 0 && normalize(entry.region).includes(region)) {
+      score += 3;
+      regionMatched = true;
+    }
+    if (role.length > 0) {
+      const entryRole = normalize(entry.role);
+      if (entryRole === role) {
+        score += 4;
+        roleMatched = true;
+      } else if (entryRole.includes(role) || role.includes(entryRole)) {
+        score += 2;
+        roleMatched = true;
+      }
+    }
+    if (gender.length > 0 && normalizeGenderFilter(entry.gender) === gender) {
+      score += 2;
+    }
+    let kwHits = 0;
+    for (const kw of keywords) {
+      const hit =
+        normalize(entry.visualBrief).includes(kw) ||
+        normalize(entry.role).includes(kw) ||
+        normalize(entry.region).includes(kw) ||
+        entry.keywords.some((item) => normalize(item).includes(kw));
+      if (hit) {
+        score += 2;
+        kwHits += 1;
+      }
+    }
+
+    // 仅性别命中而所有实质筛选词（region/role/keywords）全部失配时不返回噪声结果
+    const hasContentFilter = region.length > 0 || role.length > 0 || keywords.length > 0;
+    if (hasContentFilter && !regionMatched && !roleMatched && kwHits === 0) {
+      continue;
+    }
+    if (score > 0) {
+      scored.push({ entry, score });
+    }
+  }
+
+  return scored
+    .sort((left, right) =>
+      right.score !== left.score
+        ? right.score - left.score
+        : compareIds(left.entry.packId, right.entry.packId),
+    )
+    .slice(0, GENERIC_NPC_LIMIT)
+    .map((item) => toGenericNpcHit(item.entry, item.score));
 }
 
 function toCgHit(entry: CgEntry, keywordHits: number, characterHits: number): CgHit {
@@ -570,6 +769,14 @@ const SearchBgmArgsSchema = z
     intensity: IntensitySchema.optional(),
   })
   .strict();
+const SearchGenericNpcsArgsSchema = z
+  .object({
+    region: z.string().optional(),
+    role: z.string().optional(),
+    gender: z.string().optional(),
+    keywords: z.array(z.string()).optional(),
+  })
+  .strict();
 const SearchCgArgsSchema = z
   .object({
     keywords: z.array(z.string()),
@@ -587,6 +794,7 @@ export const ToolArgsSchemas: Record<ToolName, ZodType> = {
   search_characters: SearchCharactersArgsSchema,
   search_backgrounds: SearchBackgroundsArgsSchema,
   search_bgm: SearchBgmArgsSchema,
+  search_generic_npcs: SearchGenericNpcsArgsSchema,
   search_cg: SearchCgArgsSchema,
   query_context: QueryContextArgsSchema,
 };
@@ -640,6 +848,20 @@ export function runTool(
       const hits = searchBgm(parsed.data, deps.index);
       if (hits.length === 0 && parsed.data.mood.trim().length > 0) {
         return { ok: true, result: buildBgmZeroHitFallback(parsed.data, deps.index) };
+      }
+      return { ok: true, result: hits };
+    }
+    case 'search_generic_npcs': {
+      const parsed = SearchGenericNpcsArgsSchema.safeParse(rawArgs);
+      if (!parsed.success) return formatZodInvalidArgs(parsed.error);
+      const hits = searchGenericNpcs(parsed.data, deps.index);
+      const hasFilter =
+        (parsed.data.region?.trim().length ?? 0) > 0 ||
+        (parsed.data.role?.trim().length ?? 0) > 0 ||
+        (parsed.data.gender?.trim().length ?? 0) > 0 ||
+        (parsed.data.keywords?.some((k) => k.trim().length > 0) ?? false);
+      if (hits.length === 0 && hasFilter) {
+        return { ok: true, result: buildGenericNpcZeroHitFallback(parsed.data, deps.index) };
       }
       return { ok: true, result: hits };
     }

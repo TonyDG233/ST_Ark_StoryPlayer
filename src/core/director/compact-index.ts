@@ -191,14 +191,28 @@ export function estimateDeepSeekTokens(text: string): number {
   return Math.ceil(cjk * 0.62 + other * 0.3);
 }
 
-/** 过滤视觉重复包与冗余早期 NPC 重复包，仅保留主常规包 + 所有差异形态（异格/早年/换装/战损/伪装）。 */
+/**
+ * 过滤视觉重复包、愚人节整活包与冗余早期 NPC 重复包：
+ * - `april_fools` 永不进入静态 System Prompt（仍保留在白名单、`/catalog/characters.tsv` 与 `search_characters`）；
+ * - `shadow_mask` 永不取代常规基础包；
+ * - 保留主常规包 + 所有差异形态（异格/早年/换装/战损/伪装）。
+ */
 function pickRepresentativePacks(entity: CharacterEntitySummary): readonly CharacterPackMeta[] {
-  const nonDup = entity.packs.filter((p) => p.visualDuplicateOf === undefined);
-  const pool = nonDup.length > 0 ? nonDup : entity.packs;
+  const withoutAprilFools = entity.packs.filter(
+    (p) => p.specialTags?.includes('april_fools') !== true,
+  );
+  if (withoutAprilFools.length === 0) {
+    return [];
+  }
+  const nonDup = withoutAprilFools.filter((p) => p.visualDuplicateOf === undefined);
+  const pool = nonDup.length > 0 ? nonDup : withoutAprilFools;
   const picked: CharacterPackMeta[] = [];
   let hasRegular = false;
   for (const pack of pool) {
+    const isShadowMask =
+      pack.specialTags?.includes('shadow_mask') === true || pack.visualEffect === 'shadow_mask';
     const isRegular =
+      !isShadowMask &&
       (pack.packRole === 'story_default' ||
         pack.packRole === 'operator' ||
         pack.packRole === 'early_npc') &&
@@ -215,8 +229,9 @@ function pickRepresentativePacks(entity: CharacterEntitySummary): readonly Chara
   return picked.length > 0 ? picked : pool.slice(0, 1);
 }
 
-function formatCharacterLine(entity: CharacterEntitySummary): string {
+function formatCharacterLine(entity: CharacterEntitySummary): string | null {
   const packs = pickRepresentativePacks(entity);
+  if (packs.length === 0) return null;
   const packTokens = packs.map((pack) => {
     const tag = pack.stateLabel.length > 0 ? pack.stateLabel : '常规';
     return `${pack.packId}[${tag}]`;
@@ -255,6 +270,44 @@ function formatGroupedBackgrounds(items: readonly BackgroundMeta[]): string {
   return lines.join('\n');
 }
 
+function formatBgmShortLabel(bgm: BgmMeta): string {
+  const scenesShort =
+    bgm.scenes && bgm.scenes.length > 0
+      ? bgm.scenes
+          .slice(0, 2)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0)
+          .join('/')
+      : '';
+  const summaryClause =
+    bgm.summary !== undefined && bgm.summary.trim().length > 0
+      ? (bgm.summary
+          .trim()
+          .split(/[，。；、,.!?;]/u)[0]
+          ?.trim()
+          .slice(0, 12) ?? '')
+      : '';
+  const sceneHint = scenesShort.length > 0 ? scenesShort : summaryClause;
+
+  if (bgm.titleZh && bgm.titleZh.trim().length > 0) {
+    const title = bgm.titleZh.trim();
+    return sceneHint.length > 0 && !title.includes(sceneHint) ? `${title}·${sceneHint}` : title;
+  }
+  if (bgm.displayName && bgm.displayName.trim().length > 0) {
+    const dn = bgm.displayName.trim();
+    return sceneHint.length > 0 && !dn.includes(sceneHint) ? `${dn}·${sceneHint}` : dn;
+  }
+  if (sceneHint.length > 0) {
+    return sceneHint;
+  }
+  const moodShort = bgm.mood
+    .slice(0, 2)
+    .map((m) => m.trim())
+    .filter((m) => m.length > 0)
+    .join('/');
+  return moodShort.length > 0 ? moodShort : '氛围';
+}
+
 function formatGroupedBgms(items: readonly BgmMeta[]): string {
   const byMood = new Map<string, BgmMeta[]>();
   for (const item of items) {
@@ -268,10 +321,7 @@ function formatGroupedBgms(items: readonly BgmMeta[]): string {
   for (const mood of moodNames) {
     const list = byMood.get(mood) ?? [];
     const sorted = [...list].sort((a, b) => compareAsc(a.key, b.key));
-    const entries = sorted.map((bgm) => {
-      const suffix = bgm.displayName ? `(${bgm.displayName})` : '';
-      return `${bgm.key}${suffix}`;
-    });
+    const entries = sorted.map((bgm) => `${bgm.key}(${formatBgmShortLabel(bgm)})`);
     lines.push(`[${mood}] ${entries.join(', ')}`);
   }
   return lines.join('\n');
@@ -321,7 +371,10 @@ export function buildCompactDirectorIndex(
     mode === 'full' ? bundle.sfx.length : (limits.maxSfx ?? DEFAULT_TIERED_LIMITS.maxSfx);
 
   // 先按频次截取 Top-N，再按固定字典序排列，确保每次运行字节逐字一致以命中 KV Cache。
-  const pickedEntities = bundle.entities
+  const eligibleEntities = bundle.entities.filter(
+    (entity) => pickRepresentativePacks(entity).length > 0,
+  );
+  const pickedEntities = eligibleEntities
     .slice(0, maxCharacters)
     .sort((a, b) => compareAsc(a.entityId, b.entityId));
   const pickedBackgrounds = bundle.backgrounds.slice(0, maxBackgrounds);
@@ -329,10 +382,13 @@ export function buildCompactDirectorIndex(
   const pickedSfx = bundle.sfx.slice(0, maxSfx);
 
   let packCount = 0;
-  const charLines = pickedEntities.map((entity) => {
+  const charLines: string[] = [];
+  for (const entity of pickedEntities) {
+    const line = formatCharacterLine(entity);
+    if (line === null) continue;
     packCount += pickRepresentativePacks(entity).length;
-    return formatCharacterLine(entity);
-  });
+    charLines.push(line);
+  }
 
   const charactersSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.characters}\n${charLines.join('\n')}`;
   const backgroundsSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.backgrounds}\n${formatGroupedBackgrounds(pickedBackgrounds)}`;
@@ -583,7 +639,39 @@ export function buildDirectorFloorPrompt(options: {
   };
 }
 
-/** 兼容语义检索工具（仅 tiered 模式注入；full 模式已内置全量静态字典无需重复检索）。 */
+/** 泛化路人 NPC 检索工具（`tiered` 与 `full` 双模式均可用，不占用静态 System Prompt 预算）。 */
+export const SEARCH_GENERIC_NPCS_TOOL: OpenAiToolDefinition = {
+  type: 'function',
+  function: {
+    name: 'search_generic_npcs',
+    description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.description,
+    parameters: {
+      type: 'object',
+      properties: {
+        region: {
+          type: 'string',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.params.region,
+        },
+        role: {
+          type: 'string',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.params.role,
+        },
+        gender: {
+          type: 'string',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.params.gender,
+        },
+        keywords: {
+          type: 'array',
+          items: { type: 'string' },
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.params.keywords,
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+};
+
+/** 兼容语义检索工具（仅 tiered 模式注入；full 模式已内置全量有名角色/背景/BGM 静态字典）。 */
 const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
   {
     type: 'function',
@@ -659,7 +747,7 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
   },
 ];
 
-/** 按索引模式、写稿通道与开关动态组装工具列表：`full` 保留 VFS（/chat & /docs）+ PRTS Wiki；`tiered` 额外包含本地目录检索；`incremental` 额外挂载增量写稿三工具。 */
+/** 按索引模式、写稿通道与开关动态组装工具列表：`full` 保留 VFS（/chat、/catalog、/docs）+ `search_generic_npcs` + PRTS Wiki；`tiered` 额外包含有名角色/背景/BGM 检索；`incremental` 额外挂载增量写稿三工具。 */
 export function getDirectorToolsForMode(
   mode: CompactIndexMode,
   options?: {
@@ -668,7 +756,7 @@ export function getDirectorToolsForMode(
   },
 ): readonly OpenAiToolDefinition[] {
   const withWiki = options?.enablePrtsWikiSearch !== false;
-  const base: OpenAiToolDefinition[] = [...VFS_OPENAI_TOOLS];
+  const base: OpenAiToolDefinition[] = [...VFS_OPENAI_TOOLS, SEARCH_GENERIC_NPCS_TOOL];
   if (withWiki) {
     base.push(PRTS_WIKI_OPENAI_TOOL);
   }

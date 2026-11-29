@@ -163,16 +163,16 @@ describe('searchBgm', () => {
     expect(searchBgm({ mood: 'batt' }, INDEX).map((hit) => hit.key)).toEqual(['bgm-battle']);
   });
 
-  it('region +2、intensity 相等 +2、相邻 +1 累加', () => {
+  it('mood +3、region +2、intensity 相等 +2、相邻 +1 累加', () => {
     const hits = searchBgm({ mood: 'calm', region: '城邦', intensity: 2 }, INDEX);
     expect(hits.map((hit) => hit.key)).toEqual(['bgm-city', 'bgm-forest']);
-    expect(hits.map((hit) => hit.score)).toEqual([3, 2]);
+    expect(hits.map((hit) => hit.score)).toEqual([6, 5]);
   });
 
   it('intensity 相差 2 不加分，但 mood 命中仍保留候选', () => {
     const hits = searchBgm({ mood: 'calm', intensity: 3 }, INDEX);
     expect(hits.map((hit) => hit.key)).toEqual(['bgm-forest', 'bgm-city']);
-    expect(hits.map((hit) => hit.score)).toEqual([1, 0]);
+    expect(hits.map((hit) => hit.score)).toEqual([4, 3]);
   });
 
   it('Top 15：同分按 key 字典序截断', () => {

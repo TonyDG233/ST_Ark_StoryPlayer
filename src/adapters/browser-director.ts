@@ -6,7 +6,13 @@
  */
 
 import { compileFromAnnotations } from '../core/compile/from-annotations';
-import { tryParseBackgroundSemanticsFile, tryParseFaceEmotionsFile } from '../core/data/catalogs';
+import {
+  tryParseBackgroundSemanticsFile,
+  tryParseBgmSemanticsFile,
+  tryParseFaceEmotionsFile,
+  tryParseGenericNpcSemanticsFile,
+  tryParseSfxSemanticsFile,
+} from '../core/data/catalogs';
 import {
   buildCompactDirectorIndex,
   buildDirectorFloorPrompt,
@@ -60,6 +66,9 @@ export interface EmbeddedRuntimeAssets {
   readonly runtimeCatalogsGzipB64?: string;
   readonly faceEmotionsGzipB64?: string | null;
   readonly backgroundSemanticsGzipB64?: string | null;
+  readonly bgmSemanticsGzipB64?: string | null;
+  readonly genericNpcSemanticsGzipB64?: string | null;
+  readonly sfxSemanticsGzipB64?: string | null;
   /** 无 `DecompressionStream` 环境时的明文 JSON 安全回退。 */
   readonly runtimeCatalogsJson?: RuntimeCatalogPackage;
 }
@@ -229,32 +238,28 @@ export async function loadRuntimeDirectorCatalogs(options?: {
       throw new Error('内嵌 runtime-catalogs 格式不合法');
     }
 
-    let rawFaces: unknown = null;
-    let rawBgSem: unknown = null;
-    if (
-      typeof embedded.faceEmotionsGzipB64 === 'string' &&
-      embedded.faceEmotionsGzipB64.length > 0
-    ) {
+    const decodeOptionalEmbedded = async (b64?: string | null): Promise<unknown> => {
+      if (typeof b64 !== 'string' || b64.length === 0) return null;
       try {
-        rawFaces = await decodeGzipBase64Json(embedded.faceEmotionsGzipB64);
+        return await decodeGzipBase64Json(b64);
       } catch {
-        rawFaces = null;
+        return null;
       }
-    }
-    if (
-      typeof embedded.backgroundSemanticsGzipB64 === 'string' &&
-      embedded.backgroundSemanticsGzipB64.length > 0
-    ) {
-      try {
-        rawBgSem = await decodeGzipBase64Json(embedded.backgroundSemanticsGzipB64);
-      } catch {
-        rawBgSem = null;
-      }
-    }
+    };
+    const [rawFaces, rawBgSem, rawBgmSem, rawGenericNpcSem, rawSfxSem] = await Promise.all([
+      decodeOptionalEmbedded(embedded.faceEmotionsGzipB64),
+      decodeOptionalEmbedded(embedded.backgroundSemanticsGzipB64),
+      decodeOptionalEmbedded(embedded.bgmSemanticsGzipB64),
+      decodeOptionalEmbedded(embedded.genericNpcSemanticsGzipB64),
+      decodeOptionalEmbedded(embedded.sfxSemanticsGzipB64),
+    ]);
 
     const expanded = expandRuntimeCatalogPackage(rawPkg, {
       faceEmotions: tryParseFaceEmotionsFile(rawFaces),
       backgroundSemantics: tryParseBackgroundSemanticsFile(rawBgSem),
+      bgmSemantics: tryParseBgmSemanticsFile(rawBgmSem),
+      genericNpcSemantics: tryParseGenericNpcSemanticsFile(rawGenericNpcSem),
+      sfxSemantics: tryParseSfxSemanticsFile(rawSfxSem),
     });
 
     return {
@@ -282,16 +287,25 @@ export async function loadRuntimeDirectorCatalogs(options?: {
   }
 
   // 旁路文件完全可选：缺失 404 时静默忽略，零报错
-  const [rawFaces, rawBgSem] = await Promise.all([
+  const [rawFaces, rawBgSem, rawBgmSem, rawGenericNpcSem, rawSfxSem] = await Promise.all([
     fetchOptionalJson(`${baseUrl}face_emotions.json`, fetchImpl),
     fetchOptionalJson(`${baseUrl}background_semantics.json`, fetchImpl),
+    fetchOptionalJson(`${baseUrl}bgm_semantics.json`, fetchImpl),
+    fetchOptionalJson(`${baseUrl}generic_npc_semantics.json`, fetchImpl),
+    fetchOptionalJson(`${baseUrl}sfx_semantics.json`, fetchImpl),
   ]);
   const faceEmotions = tryParseFaceEmotionsFile(rawFaces);
   const backgroundSemantics = tryParseBackgroundSemanticsFile(rawBgSem);
+  const bgmSemantics = tryParseBgmSemanticsFile(rawBgmSem);
+  const genericNpcSemantics = tryParseGenericNpcSemanticsFile(rawGenericNpcSem);
+  const sfxSemantics = tryParseSfxSemanticsFile(rawSfxSem);
 
   const expanded = expandRuntimeCatalogPackage(rawPkg, {
     faceEmotions,
     backgroundSemantics,
+    bgmSemantics,
+    genericNpcSemantics,
+    sfxSemantics,
   });
 
   return {
@@ -393,6 +407,7 @@ export function compileCachedFloorJsonl(options: {
     resolvePortrait: options.catalogs.bundle.resolvePortraitRef,
     matchSpeakerToPortrait: options.catalogs.bundle.matchSpeakerToPortrait,
     resolvePortraitEntity: (id) => options.catalogs.bundle.packMeta[id]?.entityId ?? null,
+    isGenericNpcPortrait: options.catalogs.bundle.isGenericNpcPortrait,
     playerNames: normalizePlayerNames(options.playerNames),
     ...(options.boundPlayerPortrait === undefined
       ? {}
@@ -609,6 +624,7 @@ export async function runBrowserDirectorFloor(options: {
     resolvePortrait: catalogs.bundle.resolvePortraitRef,
     matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
     resolvePortraitEntity: (id: string) => catalogs.bundle.packMeta[id]?.entityId ?? null,
+    isGenericNpcPortrait: catalogs.bundle.isGenericNpcPortrait,
     playerNames: effectivePlayerNames,
     ...(customPortrait === undefined ? {} : { userCustomPortraitId: customPortrait }),
     ...(options.isUserDoctor === undefined ? {} : { isUserDoctor: options.isUserDoctor }),

@@ -13,16 +13,26 @@ import type {
   BackgroundSemanticEntry,
   BgmCatalogEntry,
   BgmCatalogFile,
+  BgmSemanticEntry,
   CgCatalogFile,
   CharacterCatalogEntry,
   CharacterCatalogFile,
   CoreEmotion,
   FaceEmotionsFile,
+  GenericNpcSemanticEntry,
   PortraitLayoutsFile,
   SfxCatalogEntry,
   SfxCatalogFile,
+  SfxSemanticEntry,
 } from '../data/catalogs';
-import type { BackgroundEntry, BgmEntry, CgEntry, CharacterEntry, DirectorIndex } from './types';
+import type {
+  BackgroundEntry,
+  BgmEntry,
+  CgEntry,
+  CharacterEntry,
+  DirectorIndex,
+  GenericNpcEntry,
+} from './types';
 
 export interface DirectorCatalogSources {
   readonly characters: CharacterCatalogFile;
@@ -33,6 +43,9 @@ export interface DirectorCatalogSources {
   readonly portraitLayouts?: PortraitLayoutsFile | null;
   readonly faceEmotions?: FaceEmotionsFile | null;
   readonly backgroundSemantics?: Readonly<Record<string, BackgroundSemanticEntry>> | null;
+  readonly bgmSemantics?: Readonly<Record<string, BgmSemanticEntry>> | null;
+  readonly genericNpcSemantics?: Readonly<Record<string, GenericNpcSemanticEntry>> | null;
+  readonly sfxSemantics?: Readonly<Record<string, SfxSemanticEntry>> | null;
 }
 
 export interface CharacterPackMeta {
@@ -43,9 +56,22 @@ export interface CharacterPackMeta {
   readonly stateLabel: string;
   readonly visualDuplicateOf?: string;
   readonly groupLabels?: readonly string[];
+  readonly specialTags?: readonly string[];
+  readonly visualEffect?: string;
+  readonly isGenericNpc?: boolean;
   readonly frequency: number;
   readonly hasFaceEmotions: boolean;
   readonly emotions: readonly CoreEmotion[];
+}
+
+export interface GenericNpcMeta {
+  readonly packId: string;
+  readonly region: string;
+  readonly role: string;
+  readonly gender: string;
+  readonly ageGroup: string;
+  readonly visualBrief: string;
+  readonly keywords: readonly string[];
 }
 
 export interface CharacterEntitySummary {
@@ -71,10 +97,17 @@ export interface BackgroundMeta {
 export interface BgmMeta {
   readonly key: string;
   readonly displayName?: string;
+  readonly titleZh?: string;
+  readonly activity?: string;
   readonly mood: readonly string[];
+  readonly scenes?: readonly string[];
+  readonly summary?: string;
+  readonly contrastUse?: string;
+  readonly keywords?: readonly string[];
   readonly region?: string;
   readonly intensity: 1 | 2 | 3;
   readonly frequency: number;
+  readonly semanticSource: 'sidecar' | 'heuristic';
 }
 
 export type SfxCategory = 'env' | 'move' | 'door_obj' | 'combat' | 'alert_fx' | 'other';
@@ -85,6 +118,11 @@ export interface SfxMeta {
   readonly durationMs: number;
   readonly frequency: number;
   readonly isLoop: boolean;
+  readonly nameZh?: string;
+  readonly scenes?: readonly string[];
+  readonly intensity?: string;
+  readonly keywords?: readonly string[];
+  readonly semanticSource: 'sidecar' | 'heuristic';
 }
 
 export interface DirectorCatalogBundle {
@@ -94,6 +132,7 @@ export interface DirectorCatalogBundle {
   readonly defaultSprites: Readonly<Record<string, string>>;
   readonly entities: readonly CharacterEntitySummary[];
   readonly packMeta: Readonly<Record<string, CharacterPackMeta>>;
+  readonly genericNpcs: readonly GenericNpcMeta[];
   readonly backgrounds: readonly BackgroundMeta[];
   readonly bgms: readonly BgmMeta[];
   readonly sfx: readonly SfxMeta[];
@@ -101,14 +140,18 @@ export interface DirectorCatalogBundle {
     readonly characterPacks: number;
     readonly mappedEntities: number;
     readonly dedupedDuplicatePacks: number;
+    readonly genericNpcPacks: number;
     readonly sceneBackgrounds: number;
     readonly bgmTracks: number;
+    readonly semanticTaggedBgms: number;
     readonly sfxTracks: number;
+    readonly semanticTaggedSfx: number;
     readonly faceTaggedPacks: number;
     readonly semanticTaggedBackgrounds: number;
   };
   resolvePortraitRef(rawRef: string): string | null;
   matchSpeakerToPortrait(speaker: string, portraitId: string): boolean;
+  isGenericNpcPortrait(portraitId: string): boolean;
 }
 
 const ROLE_PRIORITY: Readonly<Record<CharacterCatalogEntry['packRole'], number>> = {
@@ -379,8 +422,66 @@ function getBgmFrequency(entry: BgmCatalogEntry): number {
   return typeof entry.frequency === 'number' ? entry.frequency : entry.frequency.key;
 }
 
-export function deriveBgmSemantics(key: string, entry: BgmCatalogEntry): BgmMeta {
+function mapBgmIntensity(raw: BgmSemanticEntry['intensity']): 1 | 2 | 3 {
+  if (raw === 'calm') return 1;
+  if (raw === 'intense') return 3;
+  return 2;
+}
+
+export function deriveBgmSemantics(
+  key: string,
+  entry: BgmCatalogEntry,
+  sidecar?: BgmSemanticEntry | null,
+): BgmMeta {
   const lower = `${key} ${entry.displayName ?? ''} ${entry.bank ?? ''}`.toLowerCase();
+  let heuristicRegion: string | undefined;
+  for (const [pattern, name] of REGION_RULES) {
+    if (pattern.test(lower)) {
+      heuristicRegion = name;
+      break;
+    }
+  }
+
+  if (sidecar !== undefined && sidecar !== null) {
+    const moods = dedupeStrings(sidecar.moods);
+    const scenes = dedupeStrings(sidecar.scenes);
+    const keywords = dedupeStrings(sidecar.keywords);
+    const titleZh =
+      typeof sidecar.titleZh === 'string' && sidecar.titleZh.trim().length > 0
+        ? sidecar.titleZh.trim()
+        : undefined;
+    const activity =
+      typeof sidecar.activity === 'string' && sidecar.activity.trim().length > 0
+        ? sidecar.activity.trim()
+        : undefined;
+    const region =
+      typeof sidecar.region === 'string' && sidecar.region.trim().length > 0
+        ? sidecar.region.trim()
+        : heuristicRegion;
+    const summary = sidecar.summary.trim();
+    const contrastUse =
+      typeof sidecar.contrastUse === 'string' && sidecar.contrastUse.trim().length > 0
+        ? sidecar.contrastUse.trim()
+        : undefined;
+
+    return {
+      key,
+      ...(entry.displayName === undefined ? {} : { displayName: entry.displayName }),
+      ...(titleZh === undefined ? {} : { titleZh }),
+      ...(activity === undefined ? {} : { activity }),
+      // 严禁将 titleZh 注入 mood，确保检索引擎不对有无中文官方译名产生排序偏置
+      mood: moods.length > 0 ? moods : ['氛围'],
+      ...(scenes.length === 0 ? {} : { scenes }),
+      ...(summary.length === 0 ? {} : { summary }),
+      ...(contrastUse === undefined ? {} : { contrastUse }),
+      ...(keywords.length === 0 ? {} : { keywords }),
+      ...(region === undefined ? {} : { region }),
+      intensity: mapBgmIntensity(sidecar.intensity),
+      frequency: getBgmFrequency(entry),
+      semanticSource: 'sidecar',
+    };
+  }
+
   const moods: string[] = [];
   let intensity: 1 | 2 | 3 = 2;
 
@@ -415,13 +516,6 @@ export function deriveBgmSemantics(key: string, entry: BgmCatalogEntry): BgmMeta
     intensity = 2;
   }
 
-  let region: string | undefined;
-  for (const [pattern, name] of REGION_RULES) {
-    if (pattern.test(lower)) {
-      region = name;
-      break;
-    }
-  }
   if (entry.displayName !== undefined) {
     moods.push(entry.displayName);
   }
@@ -430,54 +524,99 @@ export function deriveBgmSemantics(key: string, entry: BgmCatalogEntry): BgmMeta
     key,
     ...(entry.displayName === undefined ? {} : { displayName: entry.displayName }),
     mood: dedupeStrings(moods),
-    ...(region === undefined ? {} : { region }),
+    ...(heuristicRegion === undefined ? {} : { region: heuristicRegion }),
     intensity,
     frequency: getBgmFrequency(entry),
+    semanticSource: 'heuristic',
   };
 }
 
-export function deriveSfxMeta(key: string, entry: SfxCatalogEntry): SfxMeta {
-  const lower = key.toLowerCase();
-  const isLoop = /loop/u.test(lower) || entry.online?.loop !== undefined;
-  let category: SfxCategory = 'other';
+function mapSfxSidecarCategory(raw: string | undefined, fallback: SfxCategory): SfxCategory {
+  if (!raw) return fallback;
+  const lower = raw.trim().toLowerCase();
   if (
-    isLoop ||
+    lower === 'env' ||
+    lower === 'move' ||
+    lower === 'door_obj' ||
+    lower === 'combat' ||
+    lower === 'alert_fx' ||
+    lower === 'other'
+  ) {
+    return lower;
+  }
+  if (/env|amb|weather|nature|crowd|bg/u.test(lower)) return 'env';
+  if (/move|step|foot|walk|run|body|cloth/u.test(lower)) return 'move';
+  if (/door|obj|item|prop|comm|ui|mech|tech/u.test(lower)) return 'door_obj';
+  if (/combat|weapon|fight|hit|explo|battle|gun|blade|magic|arts/u.test(lower)) return 'combat';
+  if (/alert|alarm|fx|stinger|shock|heartbeat|signal|trans/u.test(lower)) return 'alert_fx';
+  return fallback;
+}
+
+export function deriveSfxMeta(
+  key: string,
+  entry: SfxCatalogEntry,
+  sidecar?: SfxSemanticEntry | null,
+): SfxMeta {
+  const lower = key.toLowerCase();
+  const heuristicLoop = /loop/u.test(lower) || entry.online?.loop !== undefined;
+  let heuristicCategory: SfxCategory = 'other';
+  if (
+    heuristicLoop ||
     /amb|rain|wind|blizzard|snowstorm|storm|thunder|beach|ocean|sea|wave|river|forest|night|firestorm|crowd|city|street|cafe|bar|engine|ship|train|bird|cricket|waterfall|desert|harbor|clock/u.test(
       lower,
     ) ||
     entry.durationMs >= 7000
   ) {
-    category = 'env';
+    heuristicCategory = 'env';
   } else if (
     /walk|run|footstep|step|cloth|cloak|bodyfall|jump|slide|crawl|horse|hoof/u.test(lower)
   ) {
-    category = 'move';
+    heuristicCategory = 'move';
   } else if (
     /door|knock|lock|key|glass|bottle|paper|book|pen|chair|table|cup|phone|radio|transmission|keyboard|computer|switch|button|elevator|camera|photo|coin|lighter|match/u.test(
       lower,
     )
   ) {
-    category = 'door_obj';
+    heuristicCategory = 'door_obj';
   } else if (
     /sword|blade|knife|slash|cut|gun|shot|rifle|pistol|arrow|bow|spear|shield|punch|hit|kick|fight|battle|explo|bomb|cannon|flame|magic|originium|arts|laser|electric|shock|smash|crash|break|ballista|armor|weapon/u.test(
       lower,
     )
   ) {
-    category = 'combat';
+    heuristicCategory = 'combat';
   } else if (
     /alarm|alert|siren|beep|glitch|static|flashback|heartbeat|breath|gasp|bell|chime|whistle|horn|earthquake|rumble|ring|signal|device/u.test(
       lower,
     )
   ) {
-    category = 'alert_fx';
+    heuristicCategory = 'alert_fx';
+  }
+
+  if (sidecar !== undefined && sidecar !== null) {
+    const nameZh = sidecar.nameZh.trim();
+    const scenes = dedupeStrings(sidecar.scenes);
+    const keywords = dedupeStrings(sidecar.keywords);
+    return {
+      key,
+      category: mapSfxSidecarCategory(sidecar.category, heuristicCategory),
+      durationMs: entry.durationMs,
+      frequency: entry.frequency.key,
+      isLoop: sidecar.isLoopable ?? heuristicLoop,
+      ...(nameZh.length === 0 ? {} : { nameZh }),
+      ...(scenes.length === 0 ? {} : { scenes }),
+      ...(sidecar.intensity !== undefined ? { intensity: String(sidecar.intensity) } : {}),
+      ...(keywords.length === 0 ? {} : { keywords }),
+      semanticSource: 'sidecar',
+    };
   }
 
   return {
     key,
-    category,
+    category: heuristicCategory,
     durationMs: entry.durationMs,
     frequency: entry.frequency.key,
-    isLoop,
+    isLoop: heuristicLoop,
+    semanticSource: 'heuristic',
   };
 }
 
@@ -541,6 +680,20 @@ function buildEmotionMapFromFaceEmotions(
   return out;
 }
 
+function hasAprilFoolsSpecialTag(tags?: readonly string[]): boolean {
+  return tags?.includes('april_fools') === true;
+}
+
+function hasShadowMaskSpecialTag(tags?: readonly string[], visualEffect?: string): boolean {
+  return tags?.includes('shadow_mask') === true || visualEffect === 'shadow_mask';
+}
+
+function getSpecialPackRank(tags?: readonly string[], visualEffect?: string): number {
+  if (hasAprilFoolsSpecialTag(tags)) return 2;
+  if (hasShadowMaskSpecialTag(tags, visualEffect)) return 1;
+  return 0;
+}
+
 /**
  * 汇总全套派生目录，产出解耦的导演索引、白名单、情绪映射与角色名/状态解析器。
  */
@@ -551,9 +704,14 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
 
   // 先建立各包标准基准贴图映射（供未标表情时确认默认立绘）
   const allPackIds = Object.keys(sources.characters.characters).sort(compareAsc);
+  const allowedPortraitSet = new Set<string>(allPackIds);
+  const genericNpcPackLowerSet = new Set<string>();
   for (const packId of allPackIds) {
     const layout = sources.portraitLayouts?.portraits[packId];
     const catalogEntry = sources.characters.characters[packId];
+    if (catalogEntry?.isGenericNpc === true) {
+      genericNpcPackLowerSet.add(packId.toLowerCase());
+    }
     const baseSprite =
       layout?.bodySprite ??
       layout?.sprites.find((s) => s.isBody || s.isWholeBody)?.name ??
@@ -593,7 +751,9 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     if (entries.length === 0) continue;
 
     const hasPrimaryDefault = entries.some(
-      (x) => x.entry.packRole === 'story_default' || x.entry.packRole === 'operator',
+      (x) =>
+        (x.entry.packRole === 'story_default' || x.entry.packRole === 'operator') &&
+        getSpecialPackRank(x.entry.specialTags, x.entry.visualEffect) === 0,
     );
     const canonicalName =
       entityRecord?.canonicalName ??
@@ -606,8 +766,20 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         const ems = Object.keys(emotionMap[id] ?? {}) as CoreEmotion[];
         const baseState = formatPackStateLabel(entry, hasPrimaryDefault);
         const groupLabels = dedupeStrings(entry.groupLabels ?? []).filter((g) => g !== baseState);
-        const mergedStateLabel =
+        const specialTags = dedupeStrings(entry.specialTags ?? []);
+        const visualEffect =
+          typeof entry.visualEffect === 'string' && entry.visualEffect.trim().length > 0
+            ? entry.visualEffect.trim()
+            : undefined;
+        const isAprilFools = hasAprilFoolsSpecialTag(specialTags);
+        const isShadowMask = hasShadowMaskSpecialTag(specialTags, visualEffect);
+        let mergedStateLabel =
           groupLabels.length > 0 ? `${baseState}·${groupLabels.slice(0, 3).join('/')}` : baseState;
+        if (isAprilFools && !mergedStateLabel.includes('愚人节整活·非正剧')) {
+          mergedStateLabel = `${mergedStateLabel} [愚人节整活·非正剧]`;
+        } else if (isShadowMask && !mergedStateLabel.includes('剪影遮罩·未露面')) {
+          mergedStateLabel = `${mergedStateLabel} [剪影遮罩·未露面]`;
+        }
         const meta: CharacterPackMeta = {
           packId: id,
           entityId,
@@ -618,6 +790,8 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
             ? {}
             : { visualDuplicateOf: entry.visualDuplicateOf }),
           ...(groupLabels.length === 0 ? {} : { groupLabels }),
+          ...(specialTags.length === 0 ? {} : { specialTags }),
+          ...(visualEffect === undefined ? {} : { visualEffect }),
           frequency: entry.frequency,
           hasFaceEmotions: ems.length > 0,
           emotions: ems,
@@ -629,6 +803,9 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         const aDup = a.visualDuplicateOf !== undefined ? 1 : 0;
         const bDup = b.visualDuplicateOf !== undefined ? 1 : 0;
         if (aDup !== bDup) return aDup - bDup;
+        const aSpec = getSpecialPackRank(a.specialTags, a.visualEffect);
+        const bSpec = getSpecialPackRank(b.specialTags, b.visualEffect);
+        if (aSpec !== bSpec) return aSpec - bSpec;
         const rp = ROLE_PRIORITY[a.packRole] - ROLE_PRIORITY[b.packRole];
         if (rp !== 0) return rp;
         if (b.frequency !== a.frequency) return b.frequency - a.frequency;
@@ -717,7 +894,67 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       ...(meta?.stateLabel ? { form: meta.stateLabel } : {}),
       aliases,
       emotions: [...(meta?.emotions ?? [])],
+      ...(meta?.specialTags && meta.specialTags.length > 0
+        ? { specialTags: [...meta.specialTags] }
+        : {}),
+      ...(meta?.visualEffect !== undefined ? { visualEffect: meta.visualEffect } : {}),
     });
+  }
+
+  // 泛化人群 / 通用路人 NPC（§16）：零静态 System Prompt 注入，全量纳入白名单、默认贴图、VFS 与结构化检索
+  const genericNpcsMeta: GenericNpcMeta[] = [];
+  const indexGenericNpcs: GenericNpcEntry[] = [];
+  if (sources.genericNpcSemantics !== null && sources.genericNpcSemantics !== undefined) {
+    for (const packId of Object.keys(sources.genericNpcSemantics).sort(compareAsc)) {
+      const sem = sources.genericNpcSemantics[packId];
+      if (sem === undefined) continue;
+      const keywords = dedupeStrings(sem.keywords);
+      genericNpcsMeta.push({
+        packId,
+        region: sem.region.trim(),
+        role: sem.role,
+        gender: sem.gender,
+        ageGroup: sem.ageGroup,
+        visualBrief: sem.visualBrief.trim(),
+        keywords,
+      });
+      indexGenericNpcs.push({
+        packId,
+        region: sem.region.trim(),
+        role: sem.role,
+        gender: sem.gender,
+        ageGroup: sem.ageGroup,
+        visualBrief: sem.visualBrief.trim(),
+        keywords,
+      });
+      allowedPortraitSet.add(packId);
+      genericNpcPackLowerSet.add(packId.toLowerCase());
+      if (!packIdByLower.has(packId.toLowerCase())) {
+        packIdByLower.set(packId.toLowerCase(), packId);
+      }
+      if (defaultSprites[packId] === undefined) {
+        const layout = sources.portraitLayouts?.portraits[packId];
+        defaultSprites[packId] =
+          layout?.bodySprite ??
+          layout?.sprites.find((s) => s.isBody || s.isWholeBody)?.name ??
+          layout?.sprites[0]?.name ??
+          '1$1';
+      }
+      if (packMeta[packId] === undefined) {
+        const ems = Object.keys(emotionMap[packId] ?? {}) as CoreEmotion[];
+        packMeta[packId] = {
+          packId,
+          entityId: packId,
+          name: sem.visualBrief.trim() || sem.role,
+          packRole: 'story_default',
+          stateLabel: `${sem.region.trim()}·${sem.role}`,
+          isGenericNpc: true,
+          frequency: 0,
+          hasFaceEmotions: ems.length > 0,
+          emotions: ems,
+        };
+      }
+    }
   }
 
   // 背景目录（合并旁路语义 > catalog 字段 > 确定性词根初分）
@@ -757,29 +994,40 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     b.frequency !== a.frequency ? b.frequency - a.frequency : compareAsc(a.id, b.id),
   );
 
-  // BGM 目录
+  // BGM 目录（热合并 §15 bgm_semantics.json）
   const allBgmKeys = Object.keys(sources.bgms.bgm).sort(compareAsc);
   const bgmsMeta: BgmMeta[] = [];
   const indexBgms: BgmEntry[] = [];
+  let semanticTaggedBgms = 0;
   for (const key of allBgmKeys) {
     const entry = sources.bgms.bgm[key];
     if (entry === undefined) continue;
-    const meta = deriveBgmSemantics(key, entry);
+    const sidecar = sources.bgmSemantics?.[key] ?? null;
+    const meta = deriveBgmSemantics(key, entry, sidecar);
+    if (meta.semanticSource === 'sidecar') {
+      semanticTaggedBgms += 1;
+    }
     bgmsMeta.push(meta);
     indexBgms.push({
       key: meta.key,
       mood: [...meta.mood],
       ...(meta.region === undefined ? {} : { region: meta.region }),
       intensity: meta.intensity,
+      ...(meta.titleZh === undefined ? {} : { titleZh: meta.titleZh }),
+      ...(meta.scenes === undefined ? {} : { scenes: [...meta.scenes] }),
+      ...(meta.keywords === undefined ? {} : { keywords: [...meta.keywords] }),
+      ...(meta.summary === undefined ? {} : { summary: meta.summary }),
+      ...(meta.contrastUse === undefined ? {} : { contrastUse: meta.contrastUse }),
     });
   }
   bgmsMeta.sort((a, b) =>
     b.frequency !== a.frequency ? b.frequency - a.frequency : compareAsc(a.key, b.key),
   );
 
-  // SFX 草稿目录（可选；仅纳入带 online 可播链的条目，按频次降序供渐进式披露 VFS 检索）
+  // SFX 目录（可选；仅纳入带 online 可播链的条目，热合并 §17 sfx_semantics.json）
   const sfxMeta: SfxMeta[] = [];
   const allSfxKeys: string[] = [];
+  let semanticTaggedSfx = 0;
   if (sources.sfx !== null && sources.sfx !== undefined) {
     for (const key of Object.keys(sources.sfx.sfx).sort(compareAsc)) {
       const entry = sources.sfx.sfx[key];
@@ -793,7 +1041,12 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         continue;
       }
       allSfxKeys.push(key);
-      sfxMeta.push(deriveSfxMeta(key, entry));
+      const sidecar = sources.sfxSemantics?.[key] ?? null;
+      const meta = deriveSfxMeta(key, entry, sidecar);
+      if (meta.semanticSource === 'sidecar') {
+        semanticTaggedSfx += 1;
+      }
+      sfxMeta.push(meta);
     }
   }
   sfxMeta.sort((a, b) =>
@@ -812,6 +1065,16 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         characters: [...(cg.nearbyCharacters ?? [])],
       });
     }
+  }
+
+  const allAllowedPortraits = [...allowedPortraitSet].sort(compareAsc);
+
+  function isGenericNpcPortrait(portraitId: string): boolean {
+    const trimmed = portraitId.trim().toLowerCase();
+    if (trimmed.length === 0) return false;
+    if (genericNpcPackLowerSet.has(trimmed)) return true;
+    const canonical = packIdByLower.get(trimmed);
+    return canonical !== undefined && packMeta[canonical]?.isGenericNpc === true;
   }
 
   function resolvePortraitRef(rawRef: string): string | null {
@@ -899,10 +1162,11 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       backgrounds: indexBackgrounds,
       bgms: indexBgms,
       cgs: indexCgs,
+      genericNpcs: indexGenericNpcs,
     },
     allowedAssets: {
       backgrounds: allBgIds,
-      portraits: allPackIds,
+      portraits: allAllowedPortraits,
       bgms: allBgmKeys,
       ...(allSfxKeys.length > 0 ? { sfx: allSfxKeys } : {}),
     },
@@ -910,20 +1174,25 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     defaultSprites,
     entities,
     packMeta,
+    genericNpcs: genericNpcsMeta,
     backgrounds: backgroundsMeta,
     bgms: bgmsMeta,
     sfx: sfxMeta,
     stats: {
-      characterPacks: allPackIds.length,
+      characterPacks: allAllowedPortraits.length,
       mappedEntities: entities.length,
       dedupedDuplicatePacks,
+      genericNpcPacks: genericNpcsMeta.length,
       sceneBackgrounds: backgroundsMeta.length,
       bgmTracks: bgmsMeta.length,
+      semanticTaggedBgms,
       sfxTracks: sfxMeta.length,
+      semanticTaggedSfx,
       faceTaggedPacks: Object.keys(emotionMap).length,
       semanticTaggedBackgrounds,
     },
     resolvePortraitRef,
     matchSpeakerToPortrait,
+    isGenericNpcPortrait,
   };
 }
