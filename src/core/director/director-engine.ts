@@ -246,6 +246,44 @@ export interface LineCoverageStats {
   readonly missingRanges: readonly string[];
 }
 
+export interface DirectorStageProgressEvent {
+  readonly stage:
+    | 'stage1_start'
+    | 'stage1_tool'
+    | 'stage1_ready'
+    | 'stage2_batch_start'
+    | 'stage2_batch_done'
+    | 'single_start'
+    | 'done'
+    | 'aborted';
+  readonly batchIndex?: number;
+  readonly totalBatches?: number;
+  readonly toolName?: string;
+  readonly acceptedAssetsCount?: number;
+  readonly startLine?: number;
+  readonly endLine?: number;
+  readonly message: string;
+}
+
+export interface DirectorBatchCompiledEvent {
+  readonly batchIndex: number;
+  readonly totalBatches: number;
+  readonly startLine: number;
+  readonly endLine: number;
+  readonly isFinal: boolean;
+  readonly failed: boolean;
+  readonly partial: boolean;
+  /** 本批新增的增量 StageOp[]（不含前序批，也不含 seedOps）。 */
+  readonly newOps: readonly StageOp[];
+  /** 仅首批（batchIndex === 0）可能非空：上一楼继承的 seedOps。 */
+  readonly seedOps: readonly StageOp[];
+  readonly batchJsonl: string;
+  readonly sliceRange: { readonly start: number; readonly end: number };
+  readonly acceptedLines: number;
+  readonly warnings: readonly string[];
+  readonly durationMs: number;
+}
+
 export interface DirectorEngineInput {
   readonly prose: string;
   readonly bundle: DirectorCatalogBundle;
@@ -269,6 +307,8 @@ export interface DirectorEngineInput {
   readonly fetchImpl: typeof fetch;
   readonly searchPrtsWikiImpl?: PrtsWikiSearchDelegate | null;
   readonly onTraceStep?: (step: DirectorEngineTraceStep) => void;
+  readonly onStageProgress?: (event: DirectorStageProgressEvent) => void;
+  readonly onBatchCompiled?: (event: DirectorBatchCompiledEvent) => void | Promise<void>;
 }
 
 export interface DirectorEngineResult {
@@ -1538,7 +1578,19 @@ export async function runDirectorEngine(
       // ============================================================
       // 阶段一：全楼素材规划（默认思考深度 · 产出并核验《本楼素材通告单》）
       // ============================================================
+      const emitProgress = (event: DirectorStageProgressEvent): void => {
+        try {
+          options.onStageProgress?.(event);
+        } catch {
+          // 忽略外部进度监听异常
+        }
+      };
+
       const stage1Start = Date.now();
+      emitProgress({
+        stage: 'stage1_start',
+        message: '选材检索中（阶段一全楼素材规划）…',
+      });
       const stage1Usage = createUsageAcc();
       const maxStage1Turns = Math.min(Math.max(4, Math.floor(maxAgentTurns * 0.4)), 10);
       const stage1Tools = getDirectorToolsForMode(mode, {
@@ -1630,6 +1682,15 @@ export async function runDirectorEngine(
         }
 
         stage1Messages.push(buildAssistantHistoryEntry(msg, toolCalls));
+        const firstToolName =
+          typeof toolCalls[0]?.function?.name === 'string' ? toolCalls[0].function.name : undefined;
+        emitProgress({
+          stage: 'stage1_tool',
+          ...(firstToolName ? { toolName: firstToolName } : {}),
+          message: firstToolName
+            ? `选材检索中（${firstToolName} 等 ${toolCalls.length} 项）…`
+            : `选材检索中（${toolCalls.length} 项工具）…`,
+        });
         const tcRes = await executeReadOnlyToolCalls(
           'stage1',
           undefined,
@@ -1728,10 +1789,20 @@ export async function runDirectorEngine(
               },
             ];
 
-      const runningOps: StageOp[] = [...buildSeedOpsFromSnapshot(options.previousStage)];
+      const initialSeedOps = buildSeedOpsFromSnapshot(options.previousStage);
+      const runningOps: StageOp[] = [...initialSeedOps];
       const runningActorEmotions = new Map<number, string>();
       let lastTailBeats: Array<{ speaker?: string; text: string }> = [];
       const collectedBatchJsonl: string[] = [];
+      let nextBatchStartSlice = 1;
+      let emittedStreamStart = false;
+
+      emitProgress({
+        stage: 'stage1_ready',
+        totalBatches: effectiveBatches.length,
+        acceptedAssetsCount,
+        message: `素材通告单已就绪（${acceptedAssetsCount} 项），准备生成第 1/${effectiveBatches.length} 批…`,
+      });
 
       const choiceBlocks = pretag.blocks.filter((b) => b.hint === 'probable_choices');
       const trailingChoiceText =
@@ -1740,6 +1811,40 @@ export async function runDirectorEngine(
       for (let bIdx = 0; bIdx < effectiveBatches.length; bIdx += 1) {
         const batch = effectiveBatches[bIdx];
         if (batch === undefined) continue;
+
+        if (options.signal?.aborted) {
+          partial = true;
+          runtimeWarnings.push(
+            `阶段二批次 ${bIdx + 1}/${effectiveBatches.length}（${formatLineId(batch.startLine)}..${formatLineId(batch.endLine)}）因主动中止未执行！`,
+          );
+          if (emittedStreamStart) {
+            await options.onBatchCompiled?.({
+              batchIndex: bIdx,
+              totalBatches: effectiveBatches.length,
+              startLine: batch.startLine,
+              endLine: batch.endLine,
+              isFinal: true,
+              failed: true,
+              partial: true,
+              newOps: [],
+              seedOps: [],
+              batchJsonl: '',
+              sliceRange: { start: nextBatchStartSlice, end: nextBatchStartSlice - 1 },
+              acceptedLines: 0,
+              warnings: ['流式生成已中止，保留已完成的演出批次'],
+              durationMs: 0,
+            });
+          }
+          emitProgress({
+            stage: 'aborted',
+            batchIndex: bIdx,
+            totalBatches: effectiveBatches.length,
+            startLine: batch.startLine,
+            endLine: batch.endLine,
+            message: '生成已中止，保留已完成批次',
+          });
+          break;
+        }
 
         if (modelTurns >= maxAgentTurns) {
           partial = true;
@@ -1765,8 +1870,37 @@ export async function runDirectorEngine(
             completionTokens: 0,
             reasoningTokens: 0,
           });
+          if (emittedStreamStart) {
+            await options.onBatchCompiled?.({
+              batchIndex: bIdx,
+              totalBatches: effectiveBatches.length,
+              startLine: batch.startLine,
+              endLine: batch.endLine,
+              isFinal: true,
+              failed: true,
+              partial: true,
+              newOps: [],
+              seedOps: [],
+              batchJsonl: '',
+              sliceRange: { start: nextBatchStartSlice, end: nextBatchStartSlice - 1 },
+              acceptedLines: 0,
+              warnings: ['已达最大轮次上限，保留已完成批次'],
+              durationMs: 0,
+            });
+          }
           break;
         }
+
+        emitProgress({
+          stage: 'stage2_batch_start',
+          batchIndex: bIdx,
+          totalBatches: effectiveBatches.length,
+          startLine: batch.startLine,
+          endLine: batch.endLine,
+          message: emittedStreamStart
+            ? `已开播（后台补齐第 ${bIdx + 1}/${effectiveBatches.length} 批）…`
+            : `正在生成第 ${bIdx + 1}/${effectiveBatches.length} 批…`,
+        });
 
         const batchStart = Date.now();
         const batchUsage = createUsageAcc();
@@ -1831,62 +1965,125 @@ export async function runDirectorEngine(
         let batchLastMsg: { content?: string | null; reasoning_content?: string | null } = {};
         let batchTruncated = false;
         let batchRepaired = false;
+        let batchRequestError: string | null = null;
 
-        while (batchTurns < maxBatchTurns && modelTurns < maxAgentTurns) {
-          const allowBatchTools =
-            stage2Tools.length > 0 &&
-            batchTurns < maxBatchTurns - 1 &&
-            modelTurns < maxAgentTurns - 1;
-          const { data, turnUsage, durationMs } = await callChat({
-            messages: batchMessages,
-            tools: stage2Tools,
-            allowTools: allowBatchTools,
-            effort: stage2ReasoningEffort,
-          });
-          modelTurns += 1;
-          batchTurns += 1;
-          addToUsageAcc(batchUsage, turnUsage);
+        try {
+          while (batchTurns < maxBatchTurns && modelTurns < maxAgentTurns) {
+            const allowBatchTools =
+              stage2Tools.length > 0 &&
+              batchTurns < maxBatchTurns - 1 &&
+              modelTurns < maxAgentTurns - 1;
+            const { data, turnUsage, durationMs } = await callChat({
+              messages: batchMessages,
+              tools: stage2Tools,
+              allowTools: allowBatchTools,
+              effort: stage2ReasoningEffort,
+            });
+            modelTurns += 1;
+            batchTurns += 1;
+            addToUsageAcc(batchUsage, turnUsage);
 
-          const choice = data.choices?.[0];
-          const finishReason =
-            typeof choice?.finish_reason === 'string' ? choice.finish_reason : '';
-          if (finishReason.length > 0) finishReasons.push(finishReason);
-          const msg = choice?.message ?? {};
-          batchLastMsg = msg;
-          const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
-          const hasTools = allowBatchTools && toolCalls.length > 0;
-          batchRawOutput = typeof msg.content === 'string' ? msg.content : '';
+            const choice = data.choices?.[0];
+            const finishReason =
+              typeof choice?.finish_reason === 'string' ? choice.finish_reason : '';
+            if (finishReason.length > 0) finishReasons.push(finishReason);
+            const msg = choice?.message ?? {};
+            batchLastMsg = msg;
+            const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
+            const hasTools = allowBatchTools && toolCalls.length > 0;
+            batchRawOutput = typeof msg.content === 'string' ? msg.content : '';
 
-          if (finishReason === 'length') {
-            truncated = true;
-            batchTruncated = true;
-            partial = true;
-            runtimeWarnings.push(
-              `阶段二批次 ${bIdx + 1}/${effectiveBatches.length} 输出触及长度上限（finish_reason="length"），该批后半段可能缺失！`,
-            );
+            if (finishReason === 'length') {
+              truncated = true;
+              batchTruncated = true;
+              partial = true;
+              runtimeWarnings.push(
+                `阶段二批次 ${bIdx + 1}/${effectiveBatches.length} 输出触及长度上限（finish_reason="length"），该批后半段可能缺失！`,
+              );
+            }
+
+            emitTrace({
+              turn: modelTurns,
+              stage: 'stage2',
+              batchIndex: bIdx,
+              kind: 'model_turn',
+              durationMs,
+              ...(finishReason.length > 0 ? { finishReason } : {}),
+              ...(turnUsage.reasoningTokens > 0
+                ? { reasoningTokens: turnUsage.reasoningTokens }
+                : {}),
+              turnUsage,
+              ...(batchRawOutput.length > 0 ? { outputPreview: batchRawOutput.slice(0, 400) } : {}),
+            });
+
+            if (!hasTools) {
+              break;
+            }
+
+            batchMessages.push(buildAssistantHistoryEntry(msg, toolCalls));
+            const tcRes = await executeReadOnlyToolCalls('stage2', bIdx, toolCalls, batchMessages);
+            batchExtraTools += tcRes.callsExecuted;
           }
+        } catch (err) {
+          // 边界 4：若此前已有成功批次，捕获本批网络/中止异常并保留已完成批次（partial: true）；若首批即失败则正常抛出
+          if (collectedBatchJsonl.length === 0) {
+            throw err;
+          }
+          batchRequestError = err instanceof Error ? err.message : String(err);
+        }
 
-          emitTrace({
-            turn: modelTurns,
-            stage: 'stage2',
+        if (batchRequestError !== null) {
+          partial = true;
+          runtimeWarnings.push(
+            `阶段二批次 ${bIdx + 1}/${effectiveBatches.length}（${formatLineId(batch.startLine)}..${formatLineId(batch.endLine)}）中途失败：${batchRequestError}，已保留前序完成批次`,
+          );
+          stage2BatchesStats.push({
             batchIndex: bIdx,
-            kind: 'model_turn',
-            durationMs,
-            ...(finishReason.length > 0 ? { finishReason } : {}),
-            ...(turnUsage.reasoningTokens > 0
-              ? { reasoningTokens: turnUsage.reasoningTokens }
-              : {}),
-            turnUsage,
-            ...(batchRawOutput.length > 0 ? { outputPreview: batchRawOutput.slice(0, 400) } : {}),
+            startLine: batch.startLine,
+            endLine: batch.endLine,
+            lineCount: batch.lines.length,
+            charCount: batch.charCount,
+            turns: batchTurns,
+            extraToolCalls: batchExtraTools,
+            repaired: false,
+            acceptedLines: 0,
+            rejectedLines: 0,
+            truncated: batchTruncated,
+            failed: true,
+            durationMs: Date.now() - batchStart,
+            promptTokens: batchUsage.promptTokens,
+            cacheHitTokens: batchUsage.cacheHitTokens,
+            completionTokens: batchUsage.completionTokens,
+            reasoningTokens: batchUsage.reasoningTokens,
           });
-
-          if (!hasTools) {
-            break;
+          if (emittedStreamStart) {
+            await options.onBatchCompiled?.({
+              batchIndex: bIdx,
+              totalBatches: effectiveBatches.length,
+              startLine: batch.startLine,
+              endLine: batch.endLine,
+              isFinal: true,
+              failed: true,
+              partial: true,
+              newOps: [],
+              seedOps: [],
+              batchJsonl: '',
+              sliceRange: { start: nextBatchStartSlice, end: nextBatchStartSlice - 1 },
+              acceptedLines: 0,
+              warnings: [batchRequestError],
+              durationMs: Date.now() - batchStart,
+            });
           }
-
-          batchMessages.push(buildAssistantHistoryEntry(msg, toolCalls));
-          const tcRes = await executeReadOnlyToolCalls('stage2', bIdx, toolCalls, batchMessages);
-          batchExtraTools += tcRes.callsExecuted;
+          emitProgress({
+            stage: 'aborted',
+            batchIndex: bIdx,
+            totalBatches: effectiveBatches.length,
+            startLine: batch.startLine,
+            endLine: batch.endLine,
+            message: `第 ${bIdx + 1}/${effectiveBatches.length} 批生成中断，已保留前序演出`,
+          });
+          batchMessages.length = 0;
+          break;
         }
 
         // 编译校验当前单批输出
@@ -1902,6 +2099,7 @@ export async function runDirectorEngine(
           ...compileBase,
           jsonl: batchJsonl,
           initialActors: batchInitialActors,
+          startSlice: nextBatchStartSlice,
         });
 
         // 仅当该单批 0 有效拍时，对本单批执行最多 1 次轻量自修（绝不重跑整楼）
@@ -1922,53 +2120,67 @@ export async function runDirectorEngine(
               },
             ),
           });
-          const {
-            data: repairData,
-            turnUsage: repairUsage,
-            durationMs: repairMs,
-          } = await callChat({
-            messages: batchMessages,
-            tools: stage2Tools,
-            allowTools: false,
-            effort: stage2ReasoningEffort,
-            temperature: 0.1,
-          });
-          modelTurns += 1;
-          batchTurns += 1;
-          addToUsageAcc(batchUsage, repairUsage);
-          const repairChoice = repairData.choices?.[0];
-          const repairFinish =
-            typeof repairChoice?.finish_reason === 'string' ? repairChoice.finish_reason : '';
-          if (repairFinish.length > 0) finishReasons.push(repairFinish);
-          if (repairFinish === 'length') {
-            truncated = true;
-            batchTruncated = true;
+          try {
+            const {
+              data: repairData,
+              turnUsage: repairUsage,
+              durationMs: repairMs,
+            } = await callChat({
+              messages: batchMessages,
+              tools: stage2Tools,
+              allowTools: false,
+              effort: stage2ReasoningEffort,
+              temperature: 0.1,
+            });
+            modelTurns += 1;
+            batchTurns += 1;
+            addToUsageAcc(batchUsage, repairUsage);
+            const repairChoice = repairData.choices?.[0];
+            const repairFinish =
+              typeof repairChoice?.finish_reason === 'string' ? repairChoice.finish_reason : '';
+            if (repairFinish.length > 0) finishReasons.push(repairFinish);
+            if (repairFinish === 'length') {
+              truncated = true;
+              batchTruncated = true;
+              partial = true;
+            }
+            const candidateJsonl = stripCodeFence(repairChoice?.message?.content ?? '');
+            const candidateCompiled = compileFromAnnotations({
+              ...compileBase,
+              jsonl: candidateJsonl,
+              initialActors: batchInitialActors,
+              startSlice: nextBatchStartSlice,
+            });
+            if (candidateCompiled.stats.accepted > 0 && candidateCompiled.script.ops.length > 0) {
+              batchJsonl = candidateJsonl;
+              batchCompiled = candidateCompiled;
+            }
+            emitTrace({
+              turn: modelTurns,
+              stage: 'stage2',
+              batchIndex: bIdx,
+              kind: 'format_repair',
+              durationMs: repairMs,
+              ...(repairFinish.length > 0 ? { finishReason: repairFinish } : {}),
+              turnUsage: repairUsage,
+              outputPreview: candidateJsonl.slice(0, 400),
+            });
+          } catch (repairErr) {
+            if (collectedBatchJsonl.length === 0) {
+              throw repairErr;
+            }
             partial = true;
+            runtimeWarnings.push(
+              `阶段二批次 ${bIdx + 1}/${effectiveBatches.length} 自修请求失败：${repairErr instanceof Error ? repairErr.message : String(repairErr)}`,
+            );
           }
-          const candidateJsonl = stripCodeFence(repairChoice?.message?.content ?? '');
-          const candidateCompiled = compileFromAnnotations({
-            ...compileBase,
-            jsonl: candidateJsonl,
-            initialActors: batchInitialActors,
-          });
-          if (candidateCompiled.stats.accepted > 0 && candidateCompiled.script.ops.length > 0) {
-            batchJsonl = candidateJsonl;
-            batchCompiled = candidateCompiled;
-          }
-          emitTrace({
-            turn: modelTurns,
-            stage: 'stage2',
-            batchIndex: bIdx,
-            kind: 'format_repair',
-            durationMs: repairMs,
-            ...(repairFinish.length > 0 ? { finishReason: repairFinish } : {}),
-            turnUsage: repairUsage,
-            outputPreview: candidateJsonl.slice(0, 400),
-          });
         }
 
+        const batchDurationMs = Date.now() - batchStart;
         const batchFailed =
           batchCompiled.stats.accepted === 0 || batchCompiled.script.ops.length === 0;
+        const batchStartSlice = nextBatchStartSlice;
+        let batchEndSlice = batchStartSlice - 1;
         if (batchFailed) {
           partial = true;
           runtimeWarnings.push(
@@ -1978,6 +2190,8 @@ export async function runDirectorEngine(
           collectedBatchJsonl.push(batchJsonl);
           batchSizes.push(batchCompiled.stats.accepted);
           runningOps.push(...batchCompiled.script.ops);
+          batchEndSlice = batchStartSlice + batchCompiled.stats.accepted - 1;
+          nextBatchStartSlice = batchEndSlice + 1;
 
           // 记录本批尾的对话衔接与表情状态
           const tailDialogues: Array<{ speaker?: string; text: string }> = [];
@@ -2008,22 +2222,69 @@ export async function runDirectorEngine(
           rejectedLines: batchCompiled.stats.rejected,
           truncated: batchTruncated,
           failed: batchFailed,
-          durationMs: Date.now() - batchStart,
+          durationMs: batchDurationMs,
           promptTokens: batchUsage.promptTokens,
           cacheHitTokens: batchUsage.cacheHitTokens,
           completionTokens: batchUsage.completionTokens,
           reasoningTokens: batchUsage.reasoningTokens,
         });
 
+        const isFirstValidBatch = !emittedStreamStart && !batchFailed;
+        if (isFirstValidBatch) {
+          emittedStreamStart = true;
+        }
+        if (emittedStreamStart || isLastBatch) {
+          await options.onBatchCompiled?.({
+            batchIndex: bIdx,
+            totalBatches: effectiveBatches.length,
+            startLine: batch.startLine,
+            endLine: batch.endLine,
+            isFinal: isLastBatch,
+            failed: batchFailed,
+            partial,
+            newOps: batchFailed ? [] : batchCompiled.script.ops,
+            seedOps: isFirstValidBatch ? initialSeedOps : [],
+            batchJsonl: batchFailed ? '' : batchJsonl,
+            sliceRange: { start: batchStartSlice, end: batchEndSlice },
+            acceptedLines: batchCompiled.stats.accepted,
+            warnings: batchCompiled.warnings,
+            durationMs: batchDurationMs,
+          });
+        }
+        emitProgress({
+          stage: 'stage2_batch_done',
+          batchIndex: bIdx,
+          totalBatches: effectiveBatches.length,
+          startLine: batch.startLine,
+          endLine: batch.endLine,
+          message: isLastBatch
+            ? '全楼演出生成完毕'
+            : `已开播（已完成 ${bIdx + 1}/${effectiveBatches.length} 批，继续补齐后续）…`,
+        });
+
         // 批次结束立刻释放本批上下文内存
         batchMessages.length = 0;
       }
+
+      emitProgress({
+        stage: 'done',
+        totalBatches: effectiveBatches.length,
+        message: partial ? '本楼部分批次已生成完成' : '全楼演出生成完毕',
+      });
 
       finalJsonl = collectedBatchJsonl.join('\n');
     } else {
       // ============================================================
       // 单阶段通道（full 模式或显式 single 模式）
       // ============================================================
+      try {
+        options.onStageProgress?.({
+          stage: 'single_start',
+          message: `单阶段导演生成中（${mode} · ${settings.model}）…`,
+        });
+      } catch {
+        // 忽略外部进度监听异常
+      }
       const floorPrompt = buildDirectorFloorPrompt({
         compactIndex,
         prose,

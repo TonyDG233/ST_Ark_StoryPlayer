@@ -24,6 +24,7 @@ const SLICE_OP_SET: ReadonlySet<string> = new Set<string>(SLICE_OPS);
 const FLAT_BEAT_KNOWN_KEYS: ReadonlySet<string> = new Set([
   'background',
   'bgm',
+  'bgmFadeMs',
   'sfx',
   'location',
   'speaker',

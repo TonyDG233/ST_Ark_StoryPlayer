@@ -136,6 +136,7 @@ export {
   type StExtensionRuntimeOptions,
 } from './app/mount';
 export {
+  type AppendOpsMeta,
   createStoryPlayerController,
   type StoryPlayerController,
   type StoryPlayerControllerOptions,
@@ -249,12 +250,14 @@ export {
   renderPromptTemplate,
 } from './core/director/default-prompts';
 export {
+  type DirectorBatchCompiledEvent,
   type DirectorEngineInput,
   type DirectorEngineResult,
   type DirectorEngineSettings,
   type DirectorEngineTraceStep,
   type DirectorEngineUsage,
   type DirectorPipelineMode,
+  type DirectorStageProgressEvent,
   formatLineRanges,
   formatValidatedAssetSheetMarkdown,
   type LineCoverageStats,

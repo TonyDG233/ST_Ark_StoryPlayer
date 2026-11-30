@@ -64,8 +64,22 @@ export interface StoryPlayerControllerOptions {
   readonly onStateChange?: (snapshot: StoryPlayerSnapshot) => void;
 }
 
+export interface AppendOpsMeta {
+  readonly isFinal?: boolean;
+  readonly batchIndex?: number;
+  readonly totalBatches?: number;
+  readonly partial?: boolean;
+  readonly statusLabel?: string | null;
+}
+
 export interface StoryPlayerSnapshot {
-  readonly phase: 'idle' | 'playing' | 'waiting_input' | 'waiting_decision' | 'ended';
+  readonly phase:
+    | 'idle'
+    | 'playing'
+    | 'waiting_input'
+    | 'waiting_decision'
+    | 'waiting_stream'
+    | 'ended';
   readonly opIndex: number;
   readonly totalOps: number;
   readonly dialogueIndex: number;
@@ -80,6 +94,10 @@ export interface StoryPlayerSnapshot {
   readonly overlay: SkinOverlayMode;
   readonly decisionOptions: readonly string[] | null;
   readonly warnings: readonly string[];
+  readonly streaming: boolean;
+  readonly streamStatusLabel: string | null;
+  readonly playedSliceWatermark: number;
+  readonly partialStream: boolean;
 }
 
 export interface StoryPlayerController {
@@ -87,8 +105,14 @@ export interface StoryPlayerController {
   readonly skin: AvgSkin;
   load(
     script: StageScript,
-    options?: { readonly startImmediately?: boolean; readonly startBeatIndex?: number },
+    options?: {
+      readonly startImmediately?: boolean;
+      readonly startBeatIndex?: number;
+      readonly streaming?: boolean;
+      readonly streamStatusLabel?: string | null;
+    },
   ): Promise<void>;
+  appendOps(newOps: readonly StageOp[], meta?: AppendOpsMeta): Promise<void>;
   advance(): Promise<void>;
   prev(): Promise<void>;
   skip(): Promise<void>;
@@ -250,9 +274,14 @@ export function createStoryPlayerController(
     return expandStoryMacros(raw, activeMacros);
   }
 
-  let script: StageScript = { irVersion: 1, source: 'dsl', ops: [] };
+  let mutableOps: StageOp[] = [];
+  let script: StageScript = { irVersion: 1, source: 'dsl', ops: mutableOps };
   let phase: StoryPlayerSnapshot['phase'] = 'idle';
   let cursor = -1;
+  let playedSliceWatermark = -1;
+  let streamFinal = true;
+  let partialStream = false;
+  let streamStatusLabel: string | null = null;
   let totalDialogues = 0;
   let activeDecisionValue: string | null = null;
   let predicateActive = true;
@@ -332,14 +361,24 @@ export function createStoryPlayerController(
     const lineNum = Math.max(0, currentHistoryIndex + 1);
     const pageSuffix =
       currentPages.length > 1 ? ` · 页 ${pageIndex + 1}/${currentPages.length}` : '';
-    skin.setProgress(`${lineNum} / ${totalDialogues}${pageSuffix}`);
+    const streamSuffix = streamFinal ? '' : '+';
+    skin.setProgress(`${lineNum} / ${totalDialogues}${streamSuffix}${pageSuffix}`);
   }
 
   function syncUi(): void {
     skin.setAuto(auto);
     skin.setPrevDisabled(currentHistoryIndex <= 0 && pageIndex <= 0);
-    skin.setSkipDisabled(phase === 'ended' || phase === 'idle' || phase === 'waiting_decision');
+    skin.setSkipDisabled(
+      phase === 'ended' ||
+        phase === 'idle' ||
+        phase === 'waiting_decision' ||
+        phase === 'waiting_stream',
+    );
     skin.setEnded(phase === 'ended');
+    skin.setStreamStatus(
+      phase === 'waiting_stream' ? (streamStatusLabel ?? '正在生成后续演出…') : streamStatusLabel,
+      phase === 'waiting_stream',
+    );
     updateProgressLabel();
     options.onStateChange?.(getSnapshot());
   }
@@ -485,8 +524,11 @@ export function createStoryPlayerController(
 
   /** 判断某条 flow.decision 是否位于脚本终态（其后不再有分支 Predicate 或后续叙事/对话指令）。 */
   function isTerminalDecisionOp(opIndex: number): boolean {
-    for (let i = opIndex + 1; i < script.ops.length; i += 1) {
-      const next = script.ops[i];
+    if (!streamFinal) {
+      return false;
+    }
+    for (let i = opIndex + 1; i < mutableOps.length; i += 1) {
+      const next = mutableOps[i];
       if (next === undefined) continue;
       if (
         next.op === 'flow.predicate' ||
@@ -509,7 +551,26 @@ export function createStoryPlayerController(
 
     while (!disposed && token === runToken) {
       cursor += 1;
-      if (cursor >= script.ops.length) {
+      if (cursor >= mutableOps.length) {
+        if (!streamFinal) {
+          // 边界 2（追尾等待态）：用户追上当前已落盘末拍且后台尚未完结，停留在当前拍等待后续 appendOps，绝不误判播完！
+          cursor = mutableOps.length - 1;
+          clearAutoTimer();
+          clearTypeTimer();
+          if (skipMode && history.length > 0) {
+            const snapState = stageAt(executedOps, executedOps.length - 1);
+            await renderer.applySnapshot(snapState);
+            const last = history[history.length - 1];
+            if (last !== undefined) {
+              currentHistoryIndex = history.length - 1;
+              enterDialogue(last.speaker, last.text, last.opIndex, false, true);
+            }
+          }
+          phase = 'waiting_stream';
+          streamStatusLabel = '正在生成后续演出…';
+          syncUi();
+          return;
+        }
         phase = 'ended';
         auto = false;
         clearAutoTimer();
@@ -532,7 +593,10 @@ export function createStoryPlayerController(
         return;
       }
 
-      const op = script.ops[cursor];
+      if (cursor > playedSliceWatermark) {
+        playedSliceWatermark = cursor;
+      }
+      const op = mutableOps[cursor];
       if (op === undefined) {
         continue;
       }
@@ -779,7 +843,12 @@ export function createStoryPlayerController(
   }
 
   async function advanceInternal(fromAuto: boolean): Promise<void> {
-    if (disposed || phase === 'idle' || phase === 'waiting_decision') {
+    if (
+      disposed ||
+      phase === 'idle' ||
+      phase === 'waiting_decision' ||
+      phase === 'waiting_stream'
+    ) {
       return;
     }
     if (phase === 'playing') {
@@ -1136,7 +1205,7 @@ export function createStoryPlayerController(
     return {
       phase,
       opIndex: cursor,
-      totalOps: script.ops.length,
+      totalOps: mutableOps.length,
       dialogueIndex: currentHistoryIndex,
       totalDialogues,
       pageIndex,
@@ -1149,7 +1218,25 @@ export function createStoryPlayerController(
       overlay: skin.getOverlay(),
       decisionOptions: pendingDecision?.options ?? null,
       warnings: [...warnings],
+      streaming: !streamFinal,
+      streamStatusLabel,
+      playedSliceWatermark,
+      partialStream,
     };
+  }
+
+  function countDialogueOps(ops: readonly StageOp[]): number {
+    let count = 0;
+    for (const op of ops) {
+      if (
+        op.op === 'text.say' ||
+        op.op === 'text.narrate' ||
+        (op.op === 'text.multiline' && op.end)
+      ) {
+        count += 1;
+      }
+    }
+    return count;
   }
 
   const controller: StoryPlayerController = {
@@ -1161,10 +1248,11 @@ export function createStoryPlayerController(
       renderer.cancelPendingWaits();
       clearTypeTimer();
       clearAutoTimer();
-      script = nextScript;
+      mutableOps = [...nextScript.ops];
+      script = { ...nextScript, ops: mutableOps };
       labelMap = new Map<string, number>();
-      for (let i = 0; i < nextScript.ops.length; i += 1) {
-        const item = nextScript.ops[i];
+      for (let i = 0; i < mutableOps.length; i += 1) {
+        const item = mutableOps[i];
         if (item?.op === 'flow.label') {
           labelMap.set(item.id, i);
         }
@@ -1176,12 +1264,11 @@ export function createStoryPlayerController(
       multilineOpen = false;
       phase = 'idle';
       cursor = -1;
-      totalDialogues = nextScript.ops.filter(
-        (op) =>
-          op.op === 'text.say' ||
-          op.op === 'text.narrate' ||
-          (op.op === 'text.multiline' && op.end),
-      ).length;
+      playedSliceWatermark = -1;
+      streamFinal = loadOptions?.streaming !== true;
+      partialStream = false;
+      streamStatusLabel = loadOptions?.streamStatusLabel ?? null;
+      totalDialogues = countDialogueOps(mutableOps);
       activeDecisionValue = null;
       predicateActive = true;
       pendingDecision = null;
@@ -1208,6 +1295,7 @@ export function createStoryPlayerController(
       skin.setText('');
       skin.setAdvance(false);
       skin.setEnded(false);
+      skin.setStreamStatus(streamStatusLabel, false);
       syncUi();
 
       if (loadOptions?.startImmediately !== false) {
@@ -1222,6 +1310,66 @@ export function createStoryPlayerController(
           await stepUntilStop(token, false);
         }
       }
+    },
+    async appendOps(newOps, meta) {
+      if (disposed || phase === 'idle') {
+        return;
+      }
+      // 水位线只读锁：严格仅向尾部纯内存追加，绝不改写 <= playedSliceWatermark 的前序指令，也不重置渲染器。
+      if (cursor > playedSliceWatermark) {
+        playedSliceWatermark = cursor;
+      }
+      const startIdx = mutableOps.length;
+      if (newOps.length > 0) {
+        for (let i = 0; i < newOps.length; i += 1) {
+          const item = newOps[i];
+          if (item === undefined) continue;
+          mutableOps.push(item);
+          if (item.op === 'flow.label') {
+            labelMap.set(item.id, startIdx + i);
+          }
+        }
+        totalDialogues += countDialogueOps(newOps);
+      }
+
+      if (meta?.isFinal === true) {
+        streamFinal = true;
+      }
+      if (meta?.partial === true) {
+        partialStream = true;
+      }
+      if (meta?.statusLabel !== undefined) {
+        streamStatusLabel = meta.statusLabel;
+      } else if (streamFinal) {
+        streamStatusLabel = null;
+      } else if (
+        typeof meta?.batchIndex === 'number' &&
+        typeof meta?.totalBatches === 'number' &&
+        meta.totalBatches > 0
+      ) {
+        const nextBatchNum = Math.min(meta.totalBatches, meta.batchIndex + 2);
+        streamStatusLabel = `已开播（后台补齐第 ${nextBatchNum}/${meta.totalBatches} 批）…`;
+      }
+
+      if (phase === 'waiting_stream') {
+        if (newOps.length > 0) {
+          // 新批次到达，自动解除追尾等待态并无缝推进到刚追加的首条新拍
+          runToken += 1;
+          await stepUntilStop(runToken, false);
+          return;
+        }
+        if (streamFinal) {
+          // 后续批次为空或中途异常收束：平滑进入 ended，不卡死在等待态
+          phase = 'ended';
+          auto = false;
+          clearAutoTimer();
+          clearTypeTimer();
+          syncUi();
+          return;
+        }
+      }
+
+      syncUi();
     },
     async advance() {
       await advanceInternal(false);
@@ -1251,7 +1399,13 @@ export function createStoryPlayerController(
       }
     },
     async skip() {
-      if (disposed || phase === 'idle' || phase === 'ended' || phase === 'waiting_decision') {
+      if (
+        disposed ||
+        phase === 'idle' ||
+        phase === 'ended' ||
+        phase === 'waiting_decision' ||
+        phase === 'waiting_stream'
+      ) {
         return;
       }
       runToken += 1;

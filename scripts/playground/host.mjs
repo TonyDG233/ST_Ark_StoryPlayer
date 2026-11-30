@@ -387,7 +387,13 @@ async function loadScriptIntoPlayer(script, meta, options = {}) {
   }
   lastMeta = meta;
   const ctrl = ensureController(Boolean(options.instant));
-  await ctrl.load(script, { startImmediately: true });
+  await ctrl.load(script, {
+    startImmediately: true,
+    ...(typeof options.streaming === 'boolean' ? { streaming: options.streaming } : {}),
+    ...(options.streamStatusLabel !== undefined
+      ? { streamStatusLabel: options.streamStatusLabel }
+      : {}),
+  });
   return lastDiagnostics;
 }
 
@@ -1391,15 +1397,146 @@ async function runDirector(payload = {}, options = {}) {
     maxAgentTurns: reqBodyObj.maxAgentTurns ?? null,
     apiBase,
   };
+  const streamingEl = document.getElementById('director-streaming');
+  const useStream =
+    options.autoPlay !== false &&
+    (typeof payload.streaming === 'boolean'
+      ? payload.streaming
+      : streamingEl
+        ? Boolean(streamingEl.checked)
+        : true);
+
+  let streamLoaded = false;
+  let data = null;
+
   try {
-    const resp = await fetch('/api/director/run', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: reqBodyStr,
-    });
-    const data = await resp.json();
-    if (!resp.ok || !data.ok) {
-      throw new Error(data.error ?? `HTTP ${resp.status}`);
+    if (useStream) {
+      const resp = await fetch('/api/director/run-stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: reqBodyStr,
+      });
+      if (!resp.ok || !resp.body) {
+        let errText = `HTTP ${resp.status}`;
+        try {
+          const j = await resp.json();
+          if (j?.error) errText = j.error;
+        } catch {
+          // 忽略非 JSON 错误体
+        }
+        throw new Error(errText);
+      }
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let sseBuf = '';
+      let streamErr = null;
+
+      const handleSseBlock = async (block) => {
+        const lines = block.split(/\r?\n/);
+        let evName = 'message';
+        const dataLines = [];
+        for (const line of lines) {
+          if (line.startsWith('event:')) evName = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+        }
+        if (dataLines.length === 0) return;
+        const parsed = JSON.parse(dataLines.join('\n'));
+        if (evName === 'progress') {
+          if (parsed?.message) setStatus(parsed.message);
+          if (
+            streamLoaded &&
+            controller &&
+            (parsed.stage === 'stage2_batch_start' || parsed.stage === 'stage2_batch_done')
+          ) {
+            const snap = controller.getSnapshot();
+            if (snap.streaming && snap.phase !== 'waiting_stream') {
+              controller.skin.setStreamStatus(parsed.message, false);
+            }
+          }
+          return;
+        }
+        if (evName === 'batch') {
+          const nextLabel = parsed.isFinal
+            ? parsed.partial
+              ? `部分完成（至 L${String(parsed.endLine).padStart(3, '0')}）`
+              : null
+            : `已开播（后台补齐第 ${Math.min(parsed.totalBatches, parsed.batchIndex + 2)}/${parsed.totalBatches} 批）…`;
+          if (!streamLoaded) {
+            if (!parsed.failed && Array.isArray(parsed.newOps) && parsed.newOps.length > 0) {
+              streamLoaded = true;
+              setExpectedBanner('', '');
+              await loadScriptIntoPlayer(
+                {
+                  irVersion: 1,
+                  source: 'annotations',
+                  ops: [...(parsed.seedOps ?? []), ...parsed.newOps],
+                },
+                {
+                  source: 'director',
+                  label: `AI 导演(${mode}·流式)`,
+                  compileWarnings: parsed.warnings ?? [],
+                  stats: {},
+                },
+                {
+                  instant: Boolean(options.instant),
+                  streaming: !parsed.isFinal,
+                  streamStatusLabel: nextLabel,
+                },
+              );
+            }
+          } else if (controller) {
+            await controller.appendOps(parsed.newOps ?? [], {
+              isFinal: Boolean(parsed.isFinal),
+              batchIndex: parsed.batchIndex,
+              totalBatches: parsed.totalBatches,
+              partial: Boolean(parsed.partial),
+              statusLabel: nextLabel,
+            });
+          }
+          return;
+        }
+        if (evName === 'done') {
+          data = parsed;
+          return;
+        }
+        if (evName === 'error') {
+          streamErr = parsed?.error ?? '流式导演执行失败';
+        }
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        sseBuf += decoder.decode(value, { stream: true });
+        let sepIdx = sseBuf.indexOf('\n\n');
+        while (sepIdx !== -1) {
+          const block = sseBuf.slice(0, sepIdx).trim();
+          sseBuf = sseBuf.slice(sepIdx + 2);
+          if (block.length > 0) {
+            await handleSseBlock(block);
+          }
+          sepIdx = sseBuf.indexOf('\n\n');
+        }
+      }
+      if (sseBuf.trim().length > 0) {
+        await handleSseBlock(sseBuf.trim());
+      }
+      if (streamErr) {
+        throw new Error(streamErr);
+      }
+      if (!data?.ok) {
+        throw new Error(data?.error ?? '流式响应未返回最终结果');
+      }
+    } else {
+      const resp = await fetch('/api/director/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: reqBodyStr,
+      });
+      data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.error ?? `HTTP ${resp.status}`);
+      }
     }
     lastDirectorResult = data;
 
@@ -1487,22 +1624,30 @@ async function runDirector(payload = {}, options = {}) {
 
     const scriptToPlay = data.playableScript ?? data.script;
     if (options.autoPlay !== false && scriptToPlay && Array.isArray(scriptToPlay.ops)) {
-      setExpectedBanner('', '');
-      await loadScriptIntoPlayer(
-        scriptToPlay,
-        {
-          source: 'director',
-          label: `AI 导演(${data.mode})`,
-          compileWarnings: data.warnings ?? [],
-          stats: {
-            ...(data.stats ?? {}),
-            latencyMs: data.latencyMs,
-            cacheHitRate: data.usage?.cacheHitRate ?? 0,
-            infos: data.infos?.length ?? 0,
+      if (!streamLoaded) {
+        setExpectedBanner('', '');
+        await loadScriptIntoPlayer(
+          scriptToPlay,
+          {
+            source: 'director',
+            label: `AI 导演(${data.mode})`,
+            compileWarnings: data.warnings ?? [],
+            stats: {
+              ...(data.stats ?? {}),
+              latencyMs: data.latencyMs,
+              cacheHitRate: data.usage?.cacheHitRate ?? 0,
+              infos: data.infos?.length ?? 0,
+            },
           },
-        },
-        { instant: Boolean(options.instant) },
-      );
+          { instant: Boolean(options.instant) },
+        );
+      } else if (controller?.getSnapshot().streaming) {
+        await controller.appendOps([], {
+          isFinal: true,
+          partial: Boolean(data.partial),
+          statusLabel: data.partial ? `部分完成（${data.completedLineRange ?? '前序批次'}）` : null,
+        });
+      }
     }
     return data;
   } catch (err) {

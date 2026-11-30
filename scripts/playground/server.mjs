@@ -1240,6 +1240,52 @@ function createHandler(getVersion) {
       return;
     }
 
+    if (method === 'POST' && pathname === '/api/director/run-stream') {
+      const abortController = new AbortController();
+      // 注意：Node.js 18+ 中 request.on('close') 会在 POST body 读完时立即触发，
+      // 客户端断连必须监听 response.on('close') 且核验 !response.writableEnded。
+      response.on('close', () => {
+        if (!response.writableEnded) {
+          abortController.abort();
+        }
+      });
+      let body;
+      try {
+        body = await readJsonBody(request);
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        sendJson(response, 400, { ok: false, error: detail });
+        return;
+      }
+      response.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      const writeSse = (eventName, payload) => {
+        if (response.writableEnded) return;
+        response.write(`event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`);
+      };
+      try {
+        const result = await runDirectorFloor(ROOT_DIR, body, {
+          signal: abortController.signal,
+          onStageProgress: (ev) => writeSse('progress', ev),
+          onBatchCompiled: (ev) => writeSse('batch', ev),
+        });
+        writeSse('done', result);
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        console.error(`[local-server] director stream failed: ${detail}`);
+        writeSse('error', { ok: false, error: detail });
+      } finally {
+        if (!response.writableEnded) {
+          response.end();
+        }
+      }
+      return;
+    }
+
     if (method === 'POST' && pathname === '/api/director/run') {
       try {
         const body = await readJsonBody(request);

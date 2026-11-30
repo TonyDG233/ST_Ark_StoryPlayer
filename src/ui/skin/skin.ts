@@ -70,6 +70,7 @@ export interface SkinExtensionSettings {
   readonly bindUserMacro: boolean;
   readonly triggerMode?: 'manual' | 'auto_prefetch' | 'auto_play';
   readonly worldbookPortraitMode?: 'annotate' | 'lock' | 'off';
+  readonly streamingPlayback?: boolean;
   readonly showBootToast?: boolean;
   readonly debugLogs?: boolean;
 }
@@ -194,6 +195,7 @@ export interface AvgSkin {
   setPrevDisabled(disabled: boolean): void;
   setSkipDisabled(disabled: boolean): void;
   setProgress(label: string): void;
+  setStreamStatus(label: string | null, waiting?: boolean): void;
   setDecision(decision: SkinDecisionState | null): void;
   setHistory(items: readonly SkinHistoryItem[]): void;
   setChatLogContext(ctx: SkinChatLogContext | null): void;
@@ -444,6 +446,13 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   progress.className = 'ark-sp-progress';
   progress.setAttribute('role', 'status');
   progress.setAttribute('aria-live', 'polite');
+
+  // 流式边写边播非阻塞状态浮标（后台补批 / 追尾等待提示）
+  const streamBadge = doc.createElement('div');
+  streamBadge.className = 'ark-sp-stream-badge';
+  streamBadge.setAttribute('role', 'status');
+  streamBadge.setAttribute('aria-live', 'polite');
+  streamBadge.hidden = true;
 
   // ===== 居中 Decision 选项面板 =====
   const branch = doc.createElement('aside');
@@ -1686,9 +1695,25 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       (val) => emitExtSettings({ stage2ReasoningEffort: val }),
     );
 
+    const streamingPlaybackRow = makeChoiceRow<'on' | 'off'>(
+      '流式边写边播',
+      [
+        { value: 'on', label: '开启(首批先播)' },
+        { value: 'off', label: '关闭(整楼写完再播)' },
+      ],
+      () => (currentExtSettings?.streamingPlayback !== false ? 'on' : 'off'),
+      (val) => emitExtSettings({ streamingPlayback: val === 'on' }),
+    );
+    const streamingNote = doc.createElement('div');
+    streamingNote.className = 'ark-sp-set-hint ark-sp-set-note';
+    streamingNote.textContent =
+      '开启后长楼阶段二第 1 批出稿即刻开播，后台继续无闪烁追加后续批次；若希望等全楼编完再统一开播可关闭。';
+    streamingPlaybackRow.row.appendChild(streamingNote);
+
     for (const item of [
       triggerRow,
       modeRow,
+      streamingPlaybackRow,
       worldbookModeRow,
       reasoningEffortRow,
       stage2ReasoningEffortRow,
@@ -2367,6 +2392,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     caption,
     endDock,
     progress,
+    streamBadge,
     restoreBtn,
     historyPanel,
     settingsPanel,
@@ -2421,6 +2447,18 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
 
   function setProgress(label: string): void {
     progress.textContent = label;
+  }
+
+  function setStreamStatus(label: string | null, waiting = false): void {
+    if (label === null || label.trim().length === 0) {
+      streamBadge.textContent = '';
+      streamBadge.hidden = true;
+      streamBadge.removeAttribute('data-waiting');
+      return;
+    }
+    streamBadge.textContent = label;
+    streamBadge.hidden = false;
+    streamBadge.toggleAttribute('data-waiting', waiting);
   }
 
   function setDecision(decision: SkinDecisionState | null): void {
@@ -2668,6 +2706,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     setPrevDisabled,
     setSkipDisabled,
     setProgress,
+    setStreamStatus,
     setDecision,
     setHistory,
     setChatLogContext,

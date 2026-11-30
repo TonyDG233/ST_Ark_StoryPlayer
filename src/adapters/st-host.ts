@@ -132,6 +132,8 @@ export interface ArkExtensionSettings {
   readonly bindUserMacro: boolean;
   readonly triggerMode: DirectorTriggerMode;
   readonly worldbookPortraitMode: WorldbookPortraitMode;
+  /** 流式边写边播开关（默认 true：阶段二首批出稿即开播；关闭则等整楼写完后再开播）。 */
+  readonly streamingPlayback: boolean;
   readonly showBootToast: boolean;
   readonly debugLogs: boolean;
 }
@@ -152,6 +154,7 @@ export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
   bindUserMacro: true,
   triggerMode: 'manual',
   worldbookPortraitMode: 'annotate',
+  streamingPlayback: true,
   showBootToast: true,
   debugLogs: false,
 };
@@ -333,6 +336,10 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
       ? obj.triggerMode
       : 'manual';
   const worldbookPortraitMode = normalizeWorldbookPortraitMode(obj.worldbookPortraitMode);
+  const streamingPlayback =
+    typeof obj.streamingPlayback === 'boolean'
+      ? obj.streamingPlayback
+      : DEFAULT_ARK_EXTENSION_SETTINGS.streamingPlayback;
   const showBootToast =
     typeof obj.showBootToast === 'boolean'
       ? obj.showBootToast
@@ -356,6 +363,7 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     bindUserMacro,
     triggerMode,
     worldbookPortraitMode,
+    streamingPlayback,
     showBootToast,
     debugLogs,
   };

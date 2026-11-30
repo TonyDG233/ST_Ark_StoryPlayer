@@ -917,7 +917,7 @@ export function createStExtensionRuntime(
       ) {
         hideStatus();
       }
-      if (activeChatIdentity !== null && activeMesId !== null) {
+      if (activeChatIdentity !== null && activeMesId !== null && !snapshot.streaming) {
         if (snapshot.phase === 'waiting_input' && snapshot.dialogueIndex >= 0) {
           sidecarStorage.updateFloorBeatIndex(
             activeChatIdentity,
@@ -1346,6 +1346,8 @@ export function createStExtensionRuntime(
           ...(hostNames.userName ? [hostNames.userName] : []),
           ...(!settings.bindUserMacro ? ['博士'] : []),
         ];
+        const useStreamingPlayback = settings.streamingPlayback !== false && openStage;
+        let streamLoaded = false;
         const result: BrowserDirectorRunResult = await runBrowserDirectorFloor({
           prose: floor.text,
           catalogs,
@@ -1365,6 +1367,60 @@ export function createStExtensionRuntime(
           ...(userPersona.length > 0 ? { userPersona } : {}),
           logger,
           ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+          onStageProgress: (ev) => {
+            if (!openStage || disposed) return;
+            if (!streamLoaded) {
+              showStatus(ev.message, false);
+            } else if (ev.stage === 'stage2_batch_start' || ev.stage === 'stage2_batch_done') {
+              const snap = controller.getSnapshot();
+              if (snap.phase !== 'waiting_stream' && snap.streaming) {
+                controller.skin.setStreamStatus(ev.message, false);
+              }
+            }
+          },
+          ...(useStreamingPlayback
+            ? {
+                onBatchCompiled: async (batchEv) => {
+                  if (disposed) return;
+                  const nextStatusLabel = batchEv.isFinal
+                    ? batchEv.partial
+                      ? `部分完成（至 L${String(batchEv.endLine).padStart(3, '0')}），可继续观看或重导`
+                      : null
+                    : `已开播（后台补齐第 ${Math.min(batchEv.totalBatches, batchEv.batchIndex + 2)}/${batchEv.totalBatches} 批）…`;
+                  if (!streamLoaded) {
+                    if (batchEv.failed || batchEv.newOps.length === 0) {
+                      return;
+                    }
+                    streamLoaded = true;
+                    activeMesId = floor.mesId;
+                    activeChatIdentity = floor.chatIdentity;
+                    activeCacheKey = cacheKey;
+                    hideStatus();
+                    syncInlineComposerAvailability();
+                    await controller.load(
+                      {
+                        irVersion: 1,
+                        source: 'annotations',
+                        ops: [...batchEv.seedOps, ...batchEv.newOps],
+                      },
+                      {
+                        startImmediately: true,
+                        streaming: !batchEv.isFinal,
+                        streamStatusLabel: nextStatusLabel,
+                      },
+                    );
+                    return;
+                  }
+                  await controller.appendOps(batchEv.newOps, {
+                    isFinal: batchEv.isFinal,
+                    batchIndex: batchEv.batchIndex,
+                    totalBatches: batchEv.totalBatches,
+                    partial: batchEv.partial,
+                    statusLabel: nextStatusLabel,
+                  });
+                },
+              }
+            : {}),
         });
 
         const nowIso = new Date().toISOString();
@@ -1373,6 +1429,10 @@ export function createStExtensionRuntime(
           result.nextStageSnapshot,
         );
         const nextScratchpad = result.scratchpadNote ?? prevScratchpad;
+        const liveBeatIndex =
+          streamLoaded && activeMesId === floor.mesId
+            ? Math.max(0, controller.getSnapshot().dialogueIndex)
+            : 0;
         const newCacheEntry = {
           schemaVersion: 2 as const,
           key: cacheKey,
@@ -1387,22 +1447,32 @@ export function createStExtensionRuntime(
           nextStageSnapshot: result.nextStageSnapshot,
           usedAssetsSummary,
           directorScratchpad: nextScratchpad,
-          lastBeatIndex: 0,
+          lastBeatIndex: liveBeatIndex,
           warnings: result.warnings,
           infos: result.infos,
           createdAt: nowIso,
           updatedAt: nowIso,
           lastAccessedAt: nowIso,
         };
-        await cache.put(newCacheEntry, floor.chatIdentity);
-        // 同步写入独立旁挂文件（COW，不阻塞剧场首帧展示）
-        void sidecarStorage
-          .upsertFloor(floor.chatIdentity, cacheEntryToSidecarFloor(newCacheEntry), {
-            immediate: true,
-          })
-          .catch(() => {
-            // 降级保留在 IndexedDB 热缓存
+
+        // 边界 3 & 边界 4：流式期间零 COW 上传；仅全楼完整完成（!result.partial）时落热缓存并统一执行 1 次 COW 落盘。
+        // 若中途失败/中止（partial === true），严禁覆盖此前已存在的完整存档或污染硬盘旁挂真源。
+        if (!result.partial) {
+          await cache.put(newCacheEntry, floor.chatIdentity);
+          void sidecarStorage
+            .upsertFloor(floor.chatIdentity, cacheEntryToSidecarFloor(newCacheEntry), {
+              immediate: true,
+            })
+            .catch(() => {
+              // 降级保留在 IndexedDB 热缓存
+            });
+        } else {
+          logger.warn('director', '楼层导演中途部分完成，已保留当前可播批次且不覆盖完整旁挂档', {
+            mesId: floor.mesId,
+            completedLineRange: result.completedLineRange ?? 'unknown',
+            ops: result.playableScript.ops.length,
           });
+        }
 
         lastDirectorMetrics = {
           mesId: floor.mesId,
@@ -1424,6 +1494,8 @@ export function createStExtensionRuntime(
           promptTokens: result.usage.promptTokens,
           cacheHitTokens: result.usage.cacheHitTokens,
           repaired: result.repaired,
+          partial: result.partial,
+          streamed: streamLoaded,
         });
 
         if (openStage) {
@@ -1432,7 +1504,24 @@ export function createStExtensionRuntime(
           activeCacheKey = cacheKey;
           hideStatus();
           syncInlineComposerAvailability();
-          await controller.load(result.playableScript, { startImmediately: true });
+          if (!streamLoaded) {
+            await controller.load(result.playableScript, {
+              startImmediately: true,
+              ...(result.partial
+                ? {
+                    streamStatusLabel: `部分完成（${result.completedLineRange ?? '前序批次'}），可继续观看或重导`,
+                  }
+                : {}),
+            });
+          } else if (controller.getSnapshot().streaming) {
+            await controller.appendOps([], {
+              isFinal: true,
+              partial: result.partial,
+              statusLabel: result.partial
+                ? `部分完成（${result.completedLineRange ?? '前序批次'}），可继续观看或重导`
+                : null,
+            });
+          }
           await syncChatLogContextToSkin();
         }
         return {

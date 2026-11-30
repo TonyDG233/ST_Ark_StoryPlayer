@@ -3006,3 +3006,30 @@
   font-size: 12px;
   color: var(--ark-sp-text-dim);
 }
+
+/* 流式边写边播非阻塞状态浮标（后台补批 / 追尾等待） */
+.ark-sp-stream-badge {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 5px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(14, 14, 18, 0.8);
+  color: rgba(240, 240, 244, 0.9);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ark-sp-stream-badge[data-waiting] {
+  border-color: rgba(255, 207, 40, 0.85);
+  background: rgba(24, 20, 12, 0.9);
+  color: var(--ark-sp-accent);
+}
+
+.ark-sp-skin[data-ui-hidden] .ark-sp-stream-badge {
+  visibility: hidden;
+}

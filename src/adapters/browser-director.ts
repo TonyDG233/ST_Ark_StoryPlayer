@@ -23,8 +23,10 @@ import {
 } from '../core/director/compact-index';
 import {
   buildSeedOpsFromSnapshot,
+  type DirectorBatchCompiledEvent,
   type DirectorEngineUsage,
   type DirectorPipelineMode,
+  type DirectorStageProgressEvent,
   type LineCoverageStats,
   runDirectorEngine,
   type Stage1ExecutionStats,
@@ -370,6 +372,8 @@ export async function runBrowserDirectorFloor(options: {
   readonly signal?: AbortSignal;
   readonly logger?: RuntimeLogger;
   readonly fetchImpl?: typeof fetch;
+  readonly onStageProgress?: (event: DirectorStageProgressEvent) => void;
+  readonly onBatchCompiled?: (event: DirectorBatchCompiledEvent) => void | Promise<void>;
 }): Promise<BrowserDirectorRunResult> {
   const fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
   const logger = options.logger;
@@ -416,6 +420,8 @@ export async function runBrowserDirectorFloor(options: {
     ...(options.signal === undefined ? {} : { signal: options.signal }),
     fetchImpl,
     searchPrtsWikiImpl: async (wikiOpts) => searchPrtsWiki(wikiOpts),
+    ...(options.onStageProgress === undefined ? {} : { onStageProgress: options.onStageProgress }),
+    ...(options.onBatchCompiled === undefined ? {} : { onBatchCompiled: options.onBatchCompiled }),
     onTraceStep: (step) => {
       if (step.kind === 'tool_call') {
         logger?.info('director', `Agent 工具调用（${step.stage}）：${step.toolName ?? ''}`, {

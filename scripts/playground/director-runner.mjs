@@ -276,7 +276,7 @@ export async function getCompactIndexPreview(rootDir, mode) {
 /**
  * 执行一次按楼层无状态导演调度（100% 复用 `core.runDirectorEngine`，与真酒馆浏览器端零漂移）。
  */
-export async function runDirectorFloor(rootDir, requestBody) {
+export async function runDirectorFloor(rootDir, requestBody, runtimeHooks = {}) {
   const prose = typeof requestBody?.prose === 'string' ? requestBody.prose.trim() : '';
   if (prose.length === 0) {
     throw new Error('prose 不能为空');
@@ -427,6 +427,13 @@ export async function runDirectorFloor(rootDir, requestBody) {
       ? { isUserDoctor: requestBody.isUserDoctor }
       : {}),
     ...(userPersona.length > 0 ? { userPersona } : {}),
+    ...(runtimeHooks.signal ? { signal: runtimeHooks.signal } : {}),
+    ...(typeof runtimeHooks.onStageProgress === 'function'
+      ? { onStageProgress: runtimeHooks.onStageProgress }
+      : {}),
+    ...(typeof runtimeHooks.onBatchCompiled === 'function'
+      ? { onBatchCompiled: runtimeHooks.onBatchCompiled }
+      : {}),
     fetchImpl: globalThis.fetch.bind(globalThis),
     searchPrtsWikiImpl: async (wikiOpts) =>
       core.searchPrtsWiki({
