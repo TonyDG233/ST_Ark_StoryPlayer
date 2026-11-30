@@ -3,9 +3,10 @@
 /**
  * 构建期 & 独立命令完整导演提示词审查导出器（`pnpm prompt:dump`）：
  * - 使用 100% 纯合成脱敏样例（绝不含任何真实角色卡正文、官方剧情原文或本机绝对路径）；
- * - 加载最新构建产物 `dist/runtime-catalogs.json` + 可选 `dist/background_semantics.json` + `dist/face_emotions.json`，
- *   调用正式 `dist/tavernhelper/index.js` 装配出与发给 DeepSeek/OpenAI 完全一致的完整请求快照；
- * - 输出至 gitignored 目录：`reference/prompt_preview/director_prompt_preview.txt`，方便人工与 Agent 审阅。
+ * - 默认按 `tiered` 模式拼装输出（可用 `--mode full` 切换全量模式）；
+ * - 末尾直接调用正式 `dist/tavernhelper/index.js` 运行时工具与内存 VFS / DraftBeatStore，
+ *   输出 100% 真实同源的「各工具实测查询返回案例」（纯本地内存执行，零 LLM 费用）；
+ * - 输出至 gitignored 目录：`reference/prompt_preview/director_prompt_preview.txt`。
  */
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -63,6 +64,18 @@ const SYNTHETIC_SAMPLE_VARIABLES = {
   },
 };
 
+function parseCliMode(argv) {
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--mode' && argv[i + 1]) {
+      return argv[i + 1] === 'full' ? 'full' : 'tiered';
+    }
+    if (argv[i]?.startsWith('--mode=')) {
+      return argv[i].slice('--mode='.length) === 'full' ? 'full' : 'tiered';
+    }
+  }
+  return 'tiered';
+}
+
 async function readOptionalJson(filePath) {
   try {
     return JSON.parse(await readFile(filePath, 'utf8'));
@@ -71,7 +84,310 @@ async function readOptionalJson(filePath) {
   }
 }
 
-export async function generateDirectorPromptPreview() {
+function buildRealToolExamplesSection(mod, bundle, promptObj) {
+  const toolDeps = {
+    index: bundle.index,
+    context: {
+      recentLines: ['凯尔希：“把三号观测站的最新回传频谱调出来。”'],
+      stage: SYNTHETIC_SAMPLE_PREV_STAGE,
+      variables: SYNTHETIC_SAMPLE_VARIABLES,
+    },
+  };
+
+  const vfs = mod.buildDirectorVfs({
+    bundle,
+    includeCatalogTsv: true,
+    currentFloorMarkdown: promptObj.pretag.formattedCurrentFloorVfs,
+    recentFloors: [
+      {
+        mesId: 1,
+        isUser: false,
+        speaker: '凯尔希',
+        text: '“把三号观测站的最新回传频谱调出来。”',
+      },
+    ],
+    currentMesId: 2,
+  });
+
+  const cases = [];
+  const recordCase = (id, title, toolName, args, rawOutput) => {
+    cases.push({ id, title, toolName, args, rawOutput });
+  };
+
+  try {
+    // 1. search_characters：多形态别名命中
+    {
+      const args = { query: '拉芙希妮' };
+      recordCase(
+        '5.1',
+        'search_characters — 多形态别名检索命中（含别名展开与立绘状态标签）',
+        'search_characters',
+        args,
+        mod.runTool('search_characters', args, toolDeps),
+      );
+    }
+
+    // 2. search_characters：零命中模糊候选回退
+    {
+      const args = { query: '阿米亚亚' };
+      recordCase(
+        '5.2',
+        'search_characters — 零命中容错回退（searchedScope + fuzzy suggestions）',
+        'search_characters',
+        args,
+        mod.runTool('search_characters', args, toolDeps),
+      );
+    }
+
+    // 3. search_backgrounds：区域+关键词检索
+    {
+      const args = { region: '维多利亚', keywords: ['村'] };
+      recordCase(
+        '5.3',
+        'search_backgrounds — 区域+关键词场景背景检索',
+        'search_backgrounds',
+        args,
+        mod.runTool('search_backgrounds', args, toolDeps),
+      );
+    }
+
+    // 4. search_bgm：情绪/强度检索（295 首中文语义，零 titleZh 偏置）
+    {
+      const args = { mood: '紧张 战斗', intensity: 3 };
+      recordCase(
+        '5.4',
+        'search_bgm — 情绪与强度检索（295 首 BGM 中文语义）',
+        'search_bgm',
+        args,
+        mod.runTool('search_bgm', args, toolDeps),
+      );
+    }
+
+    // 5. search_generic_npcs：结构化路人 NPC 检索（526 包）
+    {
+      const args = { region: '维多利亚', role: '士兵' };
+      recordCase(
+        '5.5',
+        'search_generic_npcs — 结构化泛化路人 NPC 检索（526 路人包）',
+        'search_generic_npcs',
+        args,
+        mod.runTool('search_generic_npcs', args, toolDeps),
+      );
+    }
+
+    // 6. vfs_grep：/catalog/sfx.tsv 中文 SFX 语义检索（热激活 fb3fba6）
+    {
+      const vfsState = mod.createVfsToolExecutionState();
+      const args = { path: '/catalog/sfx.tsv', pattern: '爆炸', maxMatches: 8 };
+      recordCase(
+        '5.6',
+        'vfs_grep — /catalog/sfx.tsv 中文 SFX 语义检索（热激活全量 SFX 语义）',
+        'vfs_grep',
+        args,
+        mod.runVfsTool('vfs_grep', args, vfs, vfsState),
+      );
+    }
+
+    // 7. vfs_grep：/catalog/bgm.tsv 全量 BGM 语义详情（含 contrastUse）
+    {
+      const vfsState = mod.createVfsToolExecutionState();
+      const args = { path: '/catalog/bgm.tsv', pattern: '反差', maxMatches: 6 };
+      recordCase(
+        '5.7',
+        'vfs_grep — /catalog/bgm.tsv 完整 BGM 语义与反差用法检索',
+        'vfs_grep',
+        args,
+        mod.runVfsTool('vfs_grep', args, vfs, vfsState),
+      );
+    }
+
+    // 8. vfs_read：/docs/effectors.md 完整效果器手册片段
+    {
+      const vfsState = mod.createVfsToolExecutionState();
+      const args = { path: '/docs/effectors.md', startLine: 1, lineCount: 35 };
+      recordCase(
+        '5.8',
+        'vfs_read — /docs/effectors.md 完整效果器手册按需读取',
+        'vfs_read',
+        args,
+        mod.runVfsTool('vfs_read', args, vfs, vfsState),
+      );
+    }
+
+    // 9. vfs_read：/current/floor.md 带 [S001] 锚点原文片段
+    {
+      const vfsState = mod.createVfsToolExecutionState();
+      const args = { path: '/current/floor.md', startLine: 1, lineCount: 30 };
+      recordCase(
+        '5.9',
+        'vfs_read — /current/floor.md 增量模式带 [S001] 锚点原文读取',
+        'vfs_read',
+        args,
+        mod.runVfsTool('vfs_read', args, vfs, vfsState),
+      );
+    }
+
+    // 10. DraftBeatStore：append_beats（含实时校验反馈 + batchStats + nextUncoveredAnchor）+ patch_beats + finish_script
+    {
+      const store = mod.createDraftBeatStore({
+        pretag: promptObj.pretag,
+        compileBase: {
+          allowedAssets: bundle.allowedAssets,
+          emotionMap: bundle.emotionMap,
+          defaultSprites: bundle.defaultSprites,
+          resolvePortraitRef: bundle.resolvePortraitRef,
+          matchSpeakerToPortrait: bundle.matchSpeakerToPortrait,
+        },
+        isFirstFloor: true,
+      });
+
+      const anchors = promptObj.pretag.anchors;
+      const firstRef = anchors[0]?.id ?? 'S001';
+      const secondRef = anchors[1]?.id ?? firstRef;
+      const remainingRefs = anchors.slice(2).map((a) => a.id);
+      const sampleBgmKey =
+        bundle.bgms.find((b) => b.key === 'tech' || b.key.includes('tech'))?.key ??
+        bundle.bgms[0]?.key ??
+        'tech';
+      const sampleBgId =
+        bundle.backgrounds.find((b) => b.id === 'bg_rhodesroom')?.id ??
+        bundle.backgrounds[0]?.id ??
+        'bg_rhodesroom';
+
+      const appendArgs1 = {
+        beats: [
+          {
+            op: 'stage.set',
+            payload: {
+              background: sampleBgId,
+              bgm: sampleBgmKey,
+              bgeffect: { name: 'rain' },
+              location: { title: '罗德岛舰桥', subtitle: '深夜·小雨' },
+              ref: firstRef,
+            },
+          },
+          {
+            op: 'stage.patch',
+            payload: {
+              actors: [
+                {
+                  action: 'enter',
+                  slot: 0,
+                  portraitId: 'avg_003_kalts_1',
+                  emotion: '严肃',
+                  focus: true,
+                },
+              ],
+              // 刻意注入 1 处顶层 emotion 错位，展示实时报错回执供人工审阅
+              emotion: '严肃',
+              speaker: '凯尔希',
+              ref: secondRef,
+            },
+          },
+        ],
+      };
+      const appendRes1 = store.runTool('append_beats', appendArgs1);
+      recordCase(
+        '5.10a',
+        'append_beats — 增量写稿实时编译回执（含顶层 emotion 报错提示 + batchStats + nextUncoveredAnchor）',
+        'append_beats',
+        appendArgs1,
+        appendRes1,
+      );
+
+      // 用 patch_beats 修复第 2 拍错位并补齐剩余锚点与选项，再调 finish_script 展示完结门禁通过回执
+      store.runTool('patch_beats', {
+        startIndex: 2,
+        endIndex: 2,
+        beats: [
+          {
+            op: 'stage.patch',
+            payload: {
+              actors: [
+                {
+                  action: 'enter',
+                  slot: 0,
+                  portraitId: 'avg_003_kalts_1',
+                  emotion: '严肃',
+                  focus: true,
+                },
+              ],
+              speaker: '凯尔希',
+              ref: secondRef,
+            },
+          },
+        ],
+      });
+
+      const tailBeats = remainingRefs.map((refId, idx) => ({
+        op: 'stage.patch',
+        payload: {
+          actors: [
+            {
+              action: idx === 0 ? 'pose' : 'enter',
+              slot: idx === 0 ? 0 : 2,
+              portraitId: idx === 0 ? 'avg_003_kalts_1' : 'char_002_amiya_1',
+              emotion: idx === 0 ? '沉思' : '严肃',
+              focus: true,
+            },
+          ],
+          speaker: idx === 0 ? '凯尔希' : '阿米娅',
+          ref: refId,
+        },
+      }));
+      if (promptObj.pretag.detectedChoices.length > 0) {
+        tailBeats.push({
+          op: 'stage.patch',
+          payload: {
+            decision: {
+              options: promptObj.pretag.detectedChoices.map((text) => text),
+            },
+          },
+        });
+      }
+      if (tailBeats.length > 0) {
+        store.runTool('append_beats', { beats: tailBeats });
+      }
+
+      const finishArgs = {
+        scratchpad: SYNTHETIC_SAMPLE_SCRATCHPAD,
+      };
+      const finishRes = store.runTool('finish_script', finishArgs);
+      recordCase(
+        '5.10b',
+        'finish_script — 完结门禁通过回执（锚点覆盖率 / 选项数 / 批次统计）',
+        'finish_script',
+        finishArgs,
+        finishRes,
+      );
+    }
+  } finally {
+    vfs.dispose();
+  }
+
+  const lines = [
+    '================================================================================',
+    '## 五、各工具实测查询返回案例（纯本地内存运行，与实战 100% 同源，零 LLM 费用）',
+    '================================================================================',
+    '说明：以下全部返回均直接由构建产物 `dist/tavernhelper/index.js` 在本地内存中实测运行产生，用于人工审查工具信息量与报错文案。',
+    '',
+  ];
+
+  const toc = [];
+  for (const item of cases) {
+    toc.push(`- ${item.id} ${item.title}`);
+    lines.push(`### ${item.id} ${item.title}`);
+    lines.push(`调用：\`${item.toolName}(${JSON.stringify(item.args)})\``);
+    lines.push('返回：');
+    lines.push(JSON.stringify(item.rawOutput, null, 2));
+    lines.push('');
+  }
+
+  return { lines, toc };
+}
+
+export async function generateDirectorPromptPreview(options = {}) {
+  const mode = options.mode === 'full' ? 'full' : 'tiered';
   const pkgPath = path.join(distDir, 'runtime-catalogs.json');
   const runtimePkg = await readOptionalJson(pkgPath);
   if (!runtimePkg) {
@@ -127,7 +443,18 @@ export async function generateDirectorPromptPreview() {
   const playbookTokens = mod.estimateDeepSeekTokens(mod.COMPACT_EFFECTOR_PLAYBOOK);
   const rulesOnlyTokens = fullPrompt.estimatedSystemTokens - fullIndex.stats.estimatedTokens.total;
 
+  const activePrompt = mode === 'full' ? fullPrompt : tieredPrompt;
+  const activeToolsJson = mode === 'full' ? fullToolsJson : tieredToolsJson;
+  const modeLabel = mode === 'full' ? 'full 可选全量模式' : 'tiered 默认模式';
+  const toolsLabel =
+    mode === 'full'
+      ? 'full 可选模式：VFS + 泛化路人检索 + PRTS Wiki 在线检索'
+      : 'tiered 默认模式：角色/背景/BGM/路人检索 + VFS + PRTS Wiki 在线检索';
+
+  const toolExamples = buildRealToolExamplesSection(mod, expanded.bundle, activePrompt);
+
   const summary = {
+    mode,
     version: runtimePkg.version,
     catalogStats: expanded.bundle.stats,
     tiered: {
@@ -139,6 +466,7 @@ export async function generateDirectorPromptPreview() {
       charactersTokens: tieredIndex.stats.estimatedTokens.characters,
       backgroundsTokens: tieredIndex.stats.estimatedTokens.backgrounds,
       bgmsTokens: tieredIndex.stats.estimatedTokens.bgms,
+      sfxTokens: tieredIndex.stats.estimatedTokens.sfx,
       toolsTokens: tieredToolsTokens,
       toolCount: tieredTools.length,
       userTokens: tieredPrompt.estimatedUserTokens,
@@ -148,6 +476,7 @@ export async function generateDirectorPromptPreview() {
       packs: tieredIndex.stats.characterPacks,
       backgrounds: tieredIndex.stats.backgrounds,
       bgms: tieredIndex.stats.bgms,
+      sfx: tieredIndex.stats.sfx,
     },
     full: {
       systemTokens: fullPrompt.estimatedSystemTokens,
@@ -157,6 +486,7 @@ export async function generateDirectorPromptPreview() {
       charactersTokens: fullIndex.stats.estimatedTokens.characters,
       backgroundsTokens: fullIndex.stats.estimatedTokens.backgrounds,
       bgmsTokens: fullIndex.stats.estimatedTokens.bgms,
+      sfxTokens: fullIndex.stats.estimatedTokens.sfx,
       toolsTokens: fullToolsTokens,
       toolCount: fullTools.length,
       userTokens: fullPrompt.estimatedUserTokens,
@@ -166,45 +496,51 @@ export async function generateDirectorPromptPreview() {
       packs: fullIndex.stats.characterPacks,
       backgrounds: fullIndex.stats.backgrounds,
       bgms: fullIndex.stats.bgms,
+      sfx: fullIndex.stats.sfx,
     },
     pretag: {
-      blockCount: fullPrompt.pretag.blocks.length,
-      hints: fullPrompt.pretag.blocks.map((b) => `${b.id}:${b.hint}`),
-      statusClues: fullPrompt.pretag.statusClues,
-      detectedChoices: fullPrompt.pretag.detectedChoices,
+      blockCount: activePrompt.pretag.blocks.length,
+      hints: activePrompt.pretag.blocks.map((b) => `${b.id}:${b.hint}`),
+      statusClues: activePrompt.pretag.statusClues,
+      detectedChoices: activePrompt.pretag.detectedChoices,
     },
+    toolExampleToc: toolExamples.toc,
   };
 
   const docLines = [
     '================================================================================',
-    `ARK STORY PLAYER DIRECTOR PROMPT PREVIEW (v${runtimePkg.version} · Harness v2.2)`,
+    `ARK STORY PLAYER DIRECTOR PROMPT PREVIEW (v${runtimePkg.version} · Harness v2.2 · 输出模式=${mode})`,
     '唯一默认提示词真源：src/core/director/default-prompts.json',
+    '命令行切换：pnpm prompt:dump（默认 tiered） | node scripts/dump-director-prompt.mjs --mode full',
     '声明：本文件仅使用纯合成脱敏样例，绝不含真实角色卡设定正文或官方剧情原文。',
     '================================================================================',
     '',
     '## 一、目录覆盖与 Token 统计摘要',
     `- 全量目录统计：规范实体=${summary.catalogStats.mappedEntities} | 立绘包=${summary.catalogStats.characterPacks}（含泛化路人=${summary.catalogStats.genericNpcPacks}） | 已过滤视觉重复包=${summary.catalogStats.dedupedDuplicatePacks} | 场景背景=${summary.catalogStats.sceneBackgrounds}（语义覆盖=${summary.catalogStats.semanticTaggedBackgrounds}） | BGM=${summary.catalogStats.bgmTracks}（语义覆盖=${summary.catalogStats.semanticTaggedBgms}） | SFX=${summary.catalogStats.sfxTracks}（语义覆盖=${summary.catalogStats.semanticTaggedSfx}） | 表情已标包=${summary.catalogStats.faceTaggedPacks}`,
-    `- [full 默认模式]   System=${summary.full.systemTokens} tok（规则+效果器手册=${summary.full.rulesAndPlaybookTokens} [其中手册=${summary.full.playbookTokens}] + 全量字典=${summary.full.indexTokens} [角色=${summary.full.charactersTokens} / 背景=${summary.full.backgroundsTokens} / BGM=${summary.full.bgmsTokens} / SFX=${fullIndex.stats.estimatedTokens.sfx}]） | Tools(${summary.full.toolCount})=${summary.full.toolsTokens} tok | User=${summary.full.userTokens} tok | 合计=${summary.full.totalWithToolsTokens} tok`,
-    `- [full 字典覆盖]   实体=${summary.full.entities} | 代表立绘包=${summary.full.packs} | 背景=${summary.full.backgrounds} | BGM=${summary.full.bgms} | SFX=${fullIndex.stats.sfx}`,
-    `- [tiered 可选模式] System=${summary.tiered.systemTokens} tok（精简字典=${summary.tiered.indexTokens} [角色=${summary.tiered.charactersTokens} / 背景=${summary.tiered.backgroundsTokens} / BGM=${summary.tiered.bgmsTokens} / SFX=${tieredIndex.stats.estimatedTokens.sfx}]） | Tools(${summary.tiered.toolCount})=${summary.tiered.toolsTokens} tok | User=${summary.tiered.userTokens} tok | 合计=${summary.tiered.totalWithToolsTokens} tok`,
-    `- [tiered 字典覆盖] 实体=${summary.tiered.entities} | 代表立绘包=${summary.tiered.packs} | 背景=${summary.tiered.backgrounds} | BGM=${summary.tiered.bgms} | SFX=${tieredIndex.stats.sfx}（其余按需 vfs_grep /catalog/sfx.tsv）`,
+    `- [tiered 默认模式] System=${summary.tiered.systemTokens} tok（规则+效果器手册=${summary.tiered.rulesAndPlaybookTokens} [其中手册=${summary.tiered.playbookTokens}] + 精简字典=${summary.tiered.indexTokens} [角色=${summary.tiered.charactersTokens} / 背景=${summary.tiered.backgroundsTokens} / BGM=${summary.tiered.bgmsTokens} / SFX=${summary.tiered.sfxTokens}]） | Tools(${summary.tiered.toolCount})=${summary.tiered.toolsTokens} tok | User=${summary.tiered.userTokens} tok | 合计=${summary.tiered.totalWithToolsTokens} tok`,
+    `- [tiered 字典覆盖] 实体=${summary.tiered.entities} | 代表立绘包=${summary.tiered.packs} | 背景=${summary.tiered.backgrounds} | BGM=${summary.tiered.bgms} | SFX=${summary.tiered.sfx}（其余按需通过工具或 vfs_grep /catalog/*.tsv 检索）`,
+    `- [full 可选模式]   System=${summary.full.systemTokens} tok（规则+效果器手册=${summary.full.rulesAndPlaybookTokens} [其中手册=${summary.full.playbookTokens}] + 全量字典=${summary.full.indexTokens} [角色=${summary.full.charactersTokens} / 背景=${summary.full.backgroundsTokens} / BGM=${summary.full.bgmsTokens} / SFX=${summary.full.sfxTokens}]） | Tools(${summary.full.toolCount})=${summary.full.toolsTokens} tok | User=${summary.full.userTokens} tok | 合计=${summary.full.totalWithToolsTokens} tok`,
+    `- [full 字典覆盖]   实体=${summary.full.entities} | 代表立绘包=${summary.full.packs} | 背景=${summary.full.backgrounds} | BGM=${summary.full.bgms} | SFX=${summary.full.sfx}`,
     `- [预分类器输出]    区块数=${summary.pretag.blockCount}（${summary.pretag.hints.join(', ')}） | 提取线索=${summary.pretag.statusClues.length} 条 | 检测选项=${summary.pretag.detectedChoices.length} 项`,
+    '- [实测工具案例目录]',
+    ...toolExamples.toc.map((line) => `  ${line}`),
     '',
     '================================================================================',
-    '## 二、SYSTEM PROMPT（full 默认模式 · 100% 静态前缀保 DeepSeek KV Cache）',
+    `## 二、SYSTEM PROMPT（${modeLabel} · 100% 静态前缀保 DeepSeek KV Cache）`,
     '================================================================================',
-    fullPrompt.system,
+    activePrompt.system,
     '',
     '================================================================================',
-    '## 三、OPENAI TOOLS DEFINITION（full 默认：VFS 聊天/文档检索 + PRTS Wiki 在线检索）',
+    `## 三、OPENAI TOOLS DEFINITION（${toolsLabel}）`,
     '================================================================================',
-    fullToolsJson,
+    activeToolsJson,
     '',
     '================================================================================',
     '## 四、USER PROMPT（动态段：快照 + 近用资产 + 记事板 + 状态线索 + 预标区块）',
     '================================================================================',
-    fullPrompt.user,
+    activePrompt.user,
     '',
+    ...toolExamples.lines,
   ];
 
   await mkdir(path.dirname(outFile), { recursive: true });
@@ -216,10 +552,11 @@ const isCli =
   process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isCli) {
-  generateDirectorPromptPreview()
+  const cliMode = parseCliMode(process.argv.slice(2));
+  generateDirectorPromptPreview({ mode: cliMode })
     .then(({ summary }) => {
       console.log(
-        `[prompt:dump] ok -> reference/prompt_preview/director_prompt_preview.txt | full=${summary.full.totalWithToolsTokens} tok (sys=${summary.full.systemTokens}, tools=${summary.full.toolsTokens}, user=${summary.full.userTokens}) | tiered=${summary.tiered.totalWithToolsTokens} tok | dedupedPacks=${summary.catalogStats.dedupedDuplicatePacks} | bgSemantics=${summary.catalogStats.semanticTaggedBackgrounds}/${summary.catalogStats.sceneBackgrounds}`,
+        `[prompt:dump] ok (mode=${summary.mode}) -> reference/prompt_preview/director_prompt_preview.txt | tiered=${summary.tiered.totalWithToolsTokens} tok (sys=${summary.tiered.systemTokens}, tools=${summary.tiered.toolsTokens}, user=${summary.tiered.userTokens}) | full=${summary.full.totalWithToolsTokens} tok | sfxSem=${summary.catalogStats.semanticTaggedSfx}/${summary.catalogStats.sfxTracks} | examples=${summary.toolExampleToc.length}`,
       );
     })
     .catch((err) => {

@@ -26,6 +26,169 @@ const CANDIDATE_STORY_DIRS = [
   path.join('reference', 'stories'),
 ];
 
+const CANDIDATE_META_DIRS = [
+  path.join('reference', 'game_assets'),
+  path.join('reference', 'game_assets', '2_mappings'),
+  path.join('reference', 'game_assets', '3_ui_and_specs'),
+  path.join('reference', 'game_assets', 'excel'),
+];
+
+/** 经 PRTS Wiki 核验的公开活动/主线章节元数据兜底表（仅含公开活动/关卡名，零剧情正文）。 */
+const VERIFIED_ACTIVITY_TITLES = {
+  act18mini: { name: '日暮寻路', prefix: '故事集' },
+  act29side: { name: '崔林特尔梅之金', prefix: 'ZT' },
+  act35side: { name: '太阳甩在身后', prefix: 'AS' },
+  act38side: { name: '揭幕者们', prefix: 'PV' },
+  act40side: { name: '相见欢', prefix: 'HS' },
+  act43side: { name: '红丝绒', prefix: 'AD' },
+  act49side: { name: '辞岁行', prefix: 'TA' },
+  act51side: { name: '人们，我们', prefix: 'SideStory' },
+};
+
+const VERIFIED_MAIN_CHAPTER_TITLES = {
+  13: '第十三章·恶兆湍流',
+  14: '第十四章·慈悲灯塔',
+  15: '第十五章·离解复合',
+};
+
+const VERIFIED_STAGE_TITLES = {
+  'main_13-02': '13-2 眼前的伤',
+  'main_14-10': '14-10 自光辉中奔涌',
+  'st_15-02': '15-2 执此剑者（剧情关）',
+  story_blkkgt_1_1: '锏 · 干员密录 1',
+};
+
+async function readOptionalJsonFile(filePath) {
+  try {
+    if (!existsSync(filePath)) return null;
+    return JSON.parse(await readFile(filePath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/** 自动探测本地可选官表 + bgm_semantics.json 聚合活动与关卡中文名（缺失时静默回退核验表）。 */
+async function loadOfficialTitleLookups() {
+  const activityTitles = new Map();
+  const storyTitles = new Map();
+
+  // 1. 尝试探测本地可选解包元数据表（story_review_table / activity_table / stage_table / handbook_info_table）
+  for (const relDir of CANDIDATE_META_DIRS) {
+    const absDir = path.join(rootDir, relDir);
+    if (!existsSync(absDir)) continue;
+
+    const reviewTable = await readOptionalJsonFile(path.join(absDir, 'story_review_table.json'));
+    if (reviewTable && typeof reviewTable === 'object') {
+      for (const [actId, group] of Object.entries(reviewTable)) {
+        if (!group || typeof group !== 'object') continue;
+        if (typeof group.name === 'string' && group.name.trim().length > 0) {
+          activityTitles.set(actId.toLowerCase(), group.name.trim());
+        }
+        const infos = Array.isArray(group.infoUnlockDatas) ? group.infoUnlockDatas : [];
+        for (const info of infos) {
+          if (!info || typeof info !== 'object') continue;
+          const storyTxt =
+            typeof info.storyTxt === 'string'
+              ? path.basename(info.storyTxt, '.txt').toLowerCase()
+              : '';
+          const code = typeof info.storyCode === 'string' ? info.storyCode.trim() : '';
+          const name = typeof info.storyName === 'string' ? info.storyName.trim() : '';
+          const avgTag = typeof info.avgTag === 'string' ? info.avgTag.trim() : '';
+          if (storyTxt && (code || name)) {
+            const groupName = typeof group.name === 'string' ? group.name.trim() : '';
+            const label = [groupName, [code, name].filter(Boolean).join(' '), avgTag]
+              .filter(Boolean)
+              .join(' · ');
+            storyTitles.set(storyTxt, label);
+          }
+        }
+      }
+    }
+
+    const actTable = await readOptionalJsonFile(path.join(absDir, 'activity_table.json'));
+    const basicInfo =
+      actTable?.basicInfo && typeof actTable.basicInfo === 'object' ? actTable.basicInfo : null;
+    if (basicInfo) {
+      for (const [actId, info] of Object.entries(basicInfo)) {
+        if (typeof info?.name === 'string' && info.name.trim().length > 0) {
+          const key = actId.toLowerCase();
+          if (!activityTitles.has(key)) activityTitles.set(key, info.name.trim());
+        }
+      }
+    }
+  }
+
+  // 2. 补充读取 data/generated/bgm_semantics.json 中的 activity 中文名
+  const bgmSem = await readOptionalJsonFile(
+    path.join(rootDir, 'data', 'generated', 'bgm_semantics.json'),
+  );
+  if (bgmSem && typeof bgmSem === 'object') {
+    for (const [k, v] of Object.entries(bgmSem)) {
+      if (!v || typeof v !== 'object' || typeof v.activity !== 'string') continue;
+      const prefix = k.split('_')[0]?.toLowerCase() ?? '';
+      if (/^act\d+/u.test(prefix) && !activityTitles.has(prefix)) {
+        activityTitles.set(prefix, v.activity.trim());
+      }
+    }
+  }
+
+  return { activityTitles, storyTitles };
+}
+
+function resolveOfficialChineseTitle(relPath, lookups) {
+  const stem = path.basename(relPath, '.txt').toLowerCase();
+  const exact = lookups.storyTitles.get(stem);
+  if (exact) return exact;
+
+  if (VERIFIED_STAGE_TITLES[stem]) {
+    return VERIFIED_STAGE_TITLES[stem];
+  }
+
+  // 主线关卡：level_main_13-02_beg / level_st_15-02
+  const mainMatch = /^level_(main|st|spst)_(\d+)-(\d+)(?:_(beg|end))?$/u.exec(stem);
+  if (mainMatch) {
+    const kind = mainMatch[1];
+    const chNum = Number(mainMatch[2]);
+    const stageNum = String(Number(mainMatch[3]));
+    const phase =
+      mainMatch[4] === 'beg' ? '（行动前）' : mainMatch[4] === 'end' ? '（行动后）' : '';
+    const chName = VERIFIED_MAIN_CHAPTER_TITLES[chNum] ?? `主线第${chNum}章`;
+    const stageKey = `${kind}_${mainMatch[2]}-${mainMatch[3]}`;
+    const stageTitle =
+      VERIFIED_STAGE_TITLES[stageKey] ??
+      (kind === 'st' ? `ST-${chNum}-${stageNum}` : `${chNum}-${stageNum}`);
+    return `${chName} · ${stageTitle}${phase}`;
+  }
+
+  // 活动关卡：level_act29side_09_end / level_act49side_st01 / level_act18mini_st05
+  const actMatch = /^level_(act\d+(?:side|mini|d\d+))_([a-z0-9-]+?)(?:_(beg|end))?$/u.exec(stem);
+  if (actMatch) {
+    const actCode = actMatch[1];
+    const stagePart = actMatch[2];
+    const phase = actMatch[3] === 'beg' ? '行动前' : actMatch[3] === 'end' ? '行动后' : '剧情段';
+    const fallback = VERIFIED_ACTIVITY_TITLES[actCode];
+    const actName = lookups.activityTitles.get(actCode) ?? fallback?.name ?? actCode;
+    const prefix = fallback?.prefix ?? '';
+    let stageCode = stagePart.toUpperCase();
+    if (/^\d+$/u.test(stagePart)) {
+      const num = Number(stagePart);
+      stageCode = prefix && /^[A-Z]{2,4}$/u.test(prefix) ? `${prefix}-${num}` : `第${num}关`;
+    } else if (/^st(\d+)$/iu.test(stagePart)) {
+      const num = Number(stagePart.slice(2));
+      stageCode = prefix && /^[A-Z]{2,4}$/u.test(prefix) ? `${prefix}-ST-${num}` : `ST-${num}`;
+    }
+    return `《${actName}》${stageCode}（${phase}）`;
+  }
+
+  // 干员密录：story_<char>_1_1
+  const memMatch = /^story_([a-z0-9]+)_(\d+)_(\d+)$/u.exec(stem);
+  if (memMatch) {
+    return `干员密录 (${memMatch[1]} #${memMatch[2]})`;
+  }
+
+  return stem;
+}
+
 function parseCliArgs(argv) {
   let storyDir = '';
   let outFile = path.join(rootDir, DEFAULT_OUT_REL);
@@ -482,11 +645,18 @@ async function analyzeStories(storyDir) {
         const score = diversityBonus + specialBonus + Math.min(count, 20);
         if (score > bestScore && tags.size >= 4) {
           bestScore = score;
+          const totalLines = Math.max(1, lines.length);
+          const winStart = Math.max(1, startLine - 2);
+          const winEnd = Math.min(totalLines, lastLine + 2);
+          const pctStart = Math.round((winStart / totalLines) * 100);
+          const pctEnd = Math.round((winEnd / totalLines) * 100);
           bestCandidate = {
             eventCode: deriveEventCode(relPath),
             relPath,
-            startLine: Math.max(1, startLine - 2),
-            endLine: Math.min(lines.length, lastLine + 2),
+            startLine: winStart,
+            endLine: winEnd,
+            totalLines,
+            progressLabel: `L${winStart}–L${winEnd} / ${totalLines} (约 ${pctStart}%–${pctEnd}%)`,
             score,
             tags,
             cmdSummary: [...cmdList].slice(0, 8).join(', '),
@@ -503,9 +673,14 @@ async function analyzeStories(storyDir) {
     }
   }
 
+  const titleLookups = await loadOfficialTitleLookups();
   const shortlist = [...bestWindowPerEvent.values()]
     .sort((a, b) => b.score - a.score || (a.relPath < b.relPath ? -1 : 1))
-    .slice(0, 15);
+    .slice(0, 15)
+    .map((item) => ({
+      ...item,
+      officialTitle: resolveOfficialChineseTitle(item.relPath, titleLookups),
+    }));
 
   return {
     fileCount: files.length,
@@ -659,11 +834,11 @@ function renderMarkdownReport(stats, relStoryDir) {
     '',
     '## 五、Top 15 推荐录屏片段清单（供人工录制官方客户端参考素材 · 零剧情正文）',
     '',
-    '| 排名 | 关卡/活动代号 | 脚本相对路径 | 行号区间 | 核心特效指令清单 | 推荐录制重点 |',
-    '| ---: | --- | --- | --- | --- | --- |',
+    '| 排名 | 官译活动/章节与关卡中文名 | 关卡/活动代号 | 脚本相对路径 | 脚本进度定位 | 核心特效指令清单 | 推荐录制重点 |',
+    '| ---: | --- | --- | --- | --- | --- | --- |',
     ...stats.shortlist.map(
       (item, idx) =>
-        `| ${idx + 1} | \`${item.eventCode}\` | \`${item.relPath}\` | L${item.startLine}–L${item.endLine} | \`${item.cmdSummary}\` | ${item.focus} |`,
+        `| ${idx + 1} | ${item.officialTitle} | \`${item.eventCode}\` | \`${item.relPath}\` | ${item.progressLabel} | \`${item.cmdSummary}\` | ${item.focus} |`,
     ),
     '',
   ];

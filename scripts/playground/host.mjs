@@ -710,8 +710,8 @@ function updateDirectorIndexBadge() {
     ? '密钥：.env.local 已就绪'
     : '密钥：请在上方输入或配置 .env.local';
   directorIndexBadgeEl.textContent =
-    `[${mode}] 估算 System ≈ ${idx.estimatedSystemTokens} tok（角色 ${idx.characterEntities} 实体/${idx.characterPacks} 包 · 背景 ${idx.backgrounds} · BGM ${idx.bgms}）\n` +
-    `全库：已标表情 ${cat.faceTaggedPacks}/${cat.characterPacks} 包 · 背景语义 ${cat.semanticTaggedBackgrounds}/${cat.sceneBackgrounds} · ${envHint}`;
+    `[${mode}] 估算 System ≈ ${idx.estimatedSystemTokens} tok（角色 ${idx.characterEntities} 实体/${idx.characterPacks} 包 · 背景 ${idx.backgrounds} · BGM ${idx.bgms} · SFX ${idx.sfx ?? 0}）\n` +
+    `全库：表情 ${cat.faceTaggedPacks}/${cat.characterPacks} · 通用NPC ${cat.genericNpcPacks ?? 0} · 背景语义 ${cat.semanticTaggedBackgrounds}/${cat.sceneBackgrounds} · BGM语义 ${cat.semanticTaggedBgms ?? 0}/${cat.bgmTracks ?? 0} · SFX语义 ${cat.semanticTaggedSfx ?? 0}/${cat.sfxTracks ?? 0} · ${envHint}`;
 }
 
 async function refreshLocalChatsList() {
