@@ -16,8 +16,12 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 from build_worldbook_portrait_map import (
     DEFAULT_CATALOG_PATH,
     DEFAULT_ENTITIES_PATH,
+    DEFAULT_LAYOUTS_PATH,
     DEFAULT_NAMES_PATH,
     DEFAULT_OUT_DIR,
+    DEFAULT_PRTS_CHAR_TABLE_PATH,
+    DEFAULT_PRTS_META_TABLE_PATH,
+    DEFAULT_PRTS_PATCH_TABLE_PATH,
     DEFAULT_STATES_PATH,
     load_unified_catalog,
 )
@@ -242,9 +246,13 @@ def main(argv: list[str] | None = None) -> int:
         help="待校验映射 JSON 路径",
     )
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG_PATH)
+    parser.add_argument("--layouts", type=Path, default=DEFAULT_LAYOUTS_PATH)
     parser.add_argument("--entities", type=Path, default=DEFAULT_ENTITIES_PATH)
     parser.add_argument("--names", type=Path, default=DEFAULT_NAMES_PATH)
     parser.add_argument("--states", type=Path, default=DEFAULT_STATES_PATH)
+    parser.add_argument("--prts-char-table", type=Path, default=DEFAULT_PRTS_CHAR_TABLE_PATH)
+    parser.add_argument("--prts-patch-table", type=Path, default=DEFAULT_PRTS_PATCH_TABLE_PATH)
+    parser.add_argument("--prts-meta-table", type=Path, default=DEFAULT_PRTS_META_TABLE_PATH)
     args = parser.parse_args(argv)
 
     doc = json.loads(args.target.read_text(encoding="utf-8"))
@@ -253,6 +261,10 @@ def main(argv: list[str] | None = None) -> int:
         entities_path=args.entities,
         names_path=args.names,
         states_path=args.states,
+        layouts_path=args.layouts,
+        prts_char_table_path=args.prts_char_table,
+        prts_patch_table_path=args.prts_patch_table,
+        prts_meta_table_path=args.prts_meta_table,
     )
     ent_ov = json.loads(args.entities.read_text(encoding="utf-8"))
     merged_from_ids = {
