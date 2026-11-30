@@ -61,7 +61,7 @@ export function clampMaxOutputTokens(raw?: number): number {
   return Math.min(MAX_ALLOWED_OUTPUT_TOKENS, Math.max(256, Math.trunc(raw)));
 }
 
-export type CompactIndexMode = 'tiered' | 'full';
+export type CompactIndexMode = 'd0' | 'tiered' | 'full';
 
 export interface CompactIndexLimits {
   readonly maxCharacters?: number;
@@ -351,14 +351,69 @@ function formatGroupedSfx(items: readonly SfxMeta[]): string {
   return lines.join('\n');
 }
 
+/** 构建 D0 零静态字典模式的 1 行库容与地域目录摘要（零静态资产 ID，~120 tokens）。 */
+export function buildD0CatalogDirectorySummary(bundle: DirectorCatalogBundle): string {
+  const regionCounts = new Map<string, number>();
+  for (const bg of bundle.backgrounds) {
+    const region = bg.region?.trim();
+    if (region && region.length > 0 && region !== '通用场景') {
+      regionCounts.set(region, (regionCounts.get(region) ?? 0) + 1);
+    }
+  }
+  const regions = [...regionCounts.entries()]
+    .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : compareAsc(a[0], b[0])))
+    .map(([r]) => r);
+  const regionText = regions.length > 0 ? `${regions.join('、')}、通用场景` : '通用场景';
+  return [
+    '## 素材库目录概况（D0 零静态字典：全量资产按需调用工具检索）',
+    `库容：有名角色 ${bundle.stats.mappedEntities} 位（${bundle.stats.characterPacks} 立绘包） | 泛化路人 NPC ${bundle.stats.genericNpcPacks} 位 | 场景背景 ${bundle.stats.sceneBackgrounds} 张 | BGM ${bundle.stats.bgmTracks} 首 | 音效 ${bundle.stats.sfxTracks} 条`,
+    `常用地域目录：${regionText}`,
+  ].join('\n');
+}
+
 /**
- * 构建 100% 字节序确定的紧凑索引文本（`tiered` 分级高频 / `full` 全量前缀缓存）。
+ * 构建 100% 字节序确定的紧凑索引文本（`d0` 零静态字典默认 / `tiered` 分级高频 / `full` 全量前缀缓存）。
  */
 export function buildCompactDirectorIndex(
   bundle: DirectorCatalogBundle,
-  mode: CompactIndexMode = 'tiered',
+  mode: CompactIndexMode = 'd0',
   limits: CompactIndexLimits = {},
 ): CompactDirectorIndex {
+  if (mode === 'd0') {
+    const text = buildD0CatalogDirectorySummary(bundle);
+    const totalTokens = estimateDeepSeekTokens(text);
+    return {
+      mode,
+      charactersSection: '',
+      backgroundsSection: '',
+      bgmsSection: '',
+      sfxSection: '',
+      text,
+      stats: {
+        mode,
+        characterEntities: 0,
+        characterPacks: 0,
+        backgrounds: 0,
+        bgms: 0,
+        sfx: 0,
+        chars: {
+          characters: 0,
+          backgrounds: 0,
+          bgms: 0,
+          sfx: 0,
+          total: text.length,
+        },
+        estimatedTokens: {
+          characters: 0,
+          backgrounds: 0,
+          bgms: 0,
+          sfx: 0,
+          total: totalTokens,
+        },
+      },
+    };
+  }
+
   const maxCharacters =
     mode === 'full'
       ? bundle.entities.length
@@ -493,12 +548,13 @@ export function formatCompressedStageSnapshot(snapshot?: CompressedStageSnapshot
 function buildStaticSystemRules(mode: CompactIndexMode, maxAgentTurns: number): string {
   const emotions = CORE_EMOTION_NAMES.join('、');
   const clampedTurns = clampMaxAgentTurns(maxAgentTurns);
-  const toolPolicy = renderPromptTemplate(
-    mode === 'tiered'
-      ? DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.tiered
-      : DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.full,
-    { maxAgentTurns: clampedTurns },
-  );
+  const toolPolicyTemplate =
+    mode === 'd0'
+      ? DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.d0
+      : mode === 'tiered'
+        ? DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.tiered
+        : DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.full;
+  const toolPolicy = renderPromptTemplate(toolPolicyTemplate, { maxAgentTurns: clampedTurns });
 
   return [
     joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.roleIntro),
@@ -511,42 +567,40 @@ function buildStaticSystemRules(mode: CompactIndexMode, maxAgentTurns: number): 
   ].join('\n');
 }
 
-function formatIncrementalOutlineForPrompt(pretag: PretaggedFloorResult): string {
+export function formatFloorOutlineForPrompt(pretag: PretaggedFloorResult): string {
   const lines: string[] = [];
+  const lastLineId = pretag.lines[pretag.lines.length - 1]?.id ?? 'L000';
   const totalLinesInVfs = pretag.formattedCurrentFloorVfs.split('\n').length;
   lines.push(
-    `总计：${pretag.anchors.length} 个锚点（S001..${pretag.anchors[pretag.anchors.length - 1]?.id ?? 'S000'}） / ${pretag.outline.length} 段 / ${pretag.proseChars} 字（/current/floor.md 共 ${totalLinesInVfs} 行）`,
+    `总计：${pretag.lines.length} 自然段（L001..${lastLineId}） / ${pretag.proseChars} 字（/current/floor.md 共 ${totalLinesInVfs} 行）`,
   );
 
-  // 段落较多时每 2-3 段折叠一行大纲，保持 User Prompt 精简且区间一目了然
-  const groupSize = pretag.outline.length > 70 ? 3 : pretag.outline.length > 35 ? 2 : 1;
+  // 段落较多时每 3-5 段折叠一行大纲，保持 User Prompt 精简且区间一目了然
+  const groupSize =
+    pretag.outline.length > 120
+      ? 5
+      : pretag.outline.length > 60
+        ? 3
+        : pretag.outline.length > 30
+          ? 2
+          : 1;
   for (let i = 0; i < pretag.outline.length; i += groupSize) {
     const slice = pretag.outline.slice(i, i + groupSize);
     const first = slice[0];
     const last = slice[slice.length - 1];
     if (first === undefined || last === undefined) continue;
     const rangeTag =
-      first.startAnchor === last.endAnchor
-        ? `[${first.startAnchor}]`
-        : `[${first.startAnchor}..${last.endAnchor}]`;
+      first.lineId === last.lineId ? `[${first.lineId}]` : `[${first.lineId}..${last.lineId}]`;
     const totalChars = slice.reduce((acc, item) => acc + item.charCount, 0);
-    const pLabel =
-      slice.length === 1
-        ? `P${first.paragraphIndex + 1}`
-        : `P${first.paragraphIndex + 1}-P${last.paragraphIndex + 1}`;
-    lines.push(`- ${pLabel} ${rangeTag} (${totalChars}字): ${first.preview}`);
+    lines.push(`- ${rangeTag} (${totalChars}字): ${first.preview}`);
   }
 
-  const nonProse = pretag.blocks.filter((b) => b.hint !== 'probable_prose');
-  if (nonProse.length > 0) {
-    const hintLabels = DEFAULT_DIRECTOR_PROMPTS.pretag.hintLabels;
+  const choiceBlocks = pretag.blocks.filter((b) => b.hint === 'probable_choices');
+  if (choiceBlocks.length > 0) {
     lines.push('');
-    lines.push('非正文辅助区块（含玩家选项/状态线索）：');
-    for (const b of nonProse) {
-      const tagInfo = b.tagName !== null ? ` tag=<${b.tagName}>` : '';
-      lines.push(
-        `[BLOCK ${b.id} hint=${b.hint}(${hintLabels[b.hint]})${tagInfo}]\n${b.text}\n[/BLOCK ${b.id}]`,
-      );
+    lines.push('疑似玩家选项（弱提示，若属剧情选项可转为终拍 decision）：');
+    for (const b of choiceBlocks) {
+      lines.push(b.rawText);
     }
   }
 
@@ -618,11 +672,15 @@ export function buildDirectorFloorPrompt(options: {
     typeof options.directorScratchpad === 'string' &&
     options.directorScratchpad.trim().length > 0
   ) {
-    userLines.push(`${up.scratchpadPrefix} ${options.directorScratchpad.trim().slice(0, 320)}`);
+    userLines.push(`${up.scratchpadPrefix} ${options.directorScratchpad.trim().slice(0, 600)}`);
   }
 
   if (options.hasUserPersona === true) {
     userLines.push(up.personaHint);
+  }
+
+  if (pretag.hasMetaVfs) {
+    userLines.push(up.metaVfsHint);
   }
 
   if (options.portraitOverrides !== undefined && options.portraitOverrides !== null) {
@@ -666,9 +724,9 @@ export function buildDirectorFloorPrompt(options: {
   }
 
   if (writeMode === 'incremental') {
-    userLines.push(up.incrementalFloorHeader, formatIncrementalOutlineForPrompt(pretag));
+    userLines.push(up.incrementalFloorHeader, formatFloorOutlineForPrompt(pretag));
   } else {
-    userLines.push(up.currentFloorHeader, pretag.formattedAnchoredForDirector);
+    userLines.push(up.currentFloorHeader, pretag.formattedLinesForDirector);
   }
   const user = userLines.join('\n');
 
@@ -873,7 +931,7 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
   },
 ];
 
-/** 按索引模式、写稿通道与开关动态组装工具列表：`full` 保留 VFS（/chat、/catalog、/docs）+ `search_generic_npcs` + `search_sfx` + PRTS Wiki；`tiered` 额外包含有名角色/背景/BGM 检索；`incremental` 额外挂载增量写稿三工具。 */
+/** 按索引模式、写稿通道与开关动态组装工具列表：`d0`/`tiered` 包含全套 5 检索工具 + VFS + 可选 PRTS Wiki；`full` 保留 VFS + `search_generic_npcs` + `search_sfx` + PRTS Wiki；`incremental` 额外挂载增量写稿三工具。 */
 export function getDirectorToolsForMode(
   mode: CompactIndexMode,
   options?: {
@@ -890,7 +948,7 @@ export function getDirectorToolsForMode(
   if (withWiki) {
     base.push(PRTS_WIKI_OPENAI_TOOL);
   }
-  if (mode === 'tiered') {
+  if (mode === 'd0' || mode === 'tiered') {
     base.push(...LEGACY_CATALOG_SEARCH_TOOLS);
   }
   if (options?.writeMode === 'incremental') {
@@ -899,8 +957,25 @@ export function getDirectorToolsForMode(
   return base;
 }
 
-/** 默认全量工具定义（`tiered` + PRTS Wiki，保持向后导出兼容）。 */
+/** 阶段二轻量逃生口检索工具（仅保留 5 项轻量资产检索 + 可选 PRTS Wiki，不含 VFS/写稿工具，避免阶段二重复扫读全文浪费 Token）。 */
+export function getStage2EscapeHatchTools(
+  enablePrtsWikiSearch = true,
+): readonly OpenAiToolDefinition[] {
+  const tools: OpenAiToolDefinition[] = [
+    ...LEGACY_CATALOG_SEARCH_TOOLS,
+    SEARCH_GENERIC_NPCS_TOOL,
+    SEARCH_SFX_TOOL,
+  ];
+  if (enablePrtsWikiSearch) {
+    tools.push(PRTS_WIKI_OPENAI_TOOL);
+  }
+  return tools;
+}
+
+/** 默认全量工具定义（`d0` + PRTS Wiki）。 */
 export const DIRECTOR_OPENAI_TOOLS: readonly OpenAiToolDefinition[] = getDirectorToolsForMode(
-  'tiered',
-  { enablePrtsWikiSearch: true },
+  'd0',
+  {
+    enablePrtsWikiSearch: true,
+  },
 );

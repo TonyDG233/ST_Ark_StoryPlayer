@@ -90,9 +90,9 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
       meta.indexStats.tiered.estimatedSystemTokens,
     );
 
-    // 2. 启动本地 Mock OpenAI 兼容端点，验证完整协议交互
+    // 2. 启动本地 Mock OpenAI 兼容端点，验证完整 D0 两阶段协议交互 + full 自修
     const mock = await startMockOpenAiServer((_body, callIdx) => {
-      // callIdx 0: Floor 1 tiered Turn 1 -> 触发工具调用 search_characters + search_backgrounds
+      // callIdx 0: Floor 1 d0 Stage 1 Turn 1 -> 触发工具调用 search_characters + search_backgrounds
       if (callIdx === 0) {
         return {
           id: 'mock-0',
@@ -127,83 +127,134 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
             },
           ],
           usage: {
-            prompt_tokens: 7200,
+            prompt_tokens: 2100,
             completion_tokens: 60,
-            total_tokens: 7260,
+            total_tokens: 2160,
             prompt_cache_hit_tokens: 0,
-            prompt_cache_miss_tokens: 7200,
+            prompt_cache_miss_tokens: 2100,
           },
         };
       }
 
-      // callIdx 1: Floor 1 tiered Turn 2 -> 收到真实工具结果后产出 JSONL
+      // callIdx 1: Floor 1 d0 Stage 1 Turn 2 -> 收到真实工具结果后产出《本楼素材通告单》JSON
       if (callIdx === 1) {
-        const jsonl = [
-          JSON.stringify({
-            slice: 1,
-            op: 'stage.set',
-            payload: {
-              background: 'bg_rhodesroom',
-              actors: [
-                { action: 'enter', slot: 0, portraitId: '阿米娅', emotion: '微笑' },
-                { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1', emotion: '严肃' },
-              ],
-              focus: 2,
-              speaker: '凯尔希',
-              text: '前线的监测数据已经传回来了，博士。',
-            },
-          }),
-          JSON.stringify({
-            slice: 2,
-            op: 'stage.patch',
-            payload: {
-              focus: 0,
-              speaker: '阿米娅',
-              text: '我们会立刻核对所有异常节点。',
-            },
-          }),
-        ].join('\n');
         return {
           id: 'mock-1',
-          choices: [{ message: { role: 'assistant', content: jsonl } }],
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: JSON.stringify({
+                  scenes: [{ lines: 'L001-L005', background: 'bg_rhodesroom' }],
+                  characters: [
+                    { name: '阿米娅', portraitId: 'char_002_amiya_1' },
+                    { name: '凯尔希', portraitId: 'avg_003_kalts_1' },
+                  ],
+                  backgrounds: ['bg_rhodesroom'],
+                  bgms: [],
+                  sfx: [],
+                }),
+              },
+            },
+          ],
           usage: {
-            prompt_tokens: 7600,
-            completion_tokens: 180,
-            total_tokens: 7780,
-            prompt_cache_hit_tokens: 7100,
+            prompt_tokens: 2500,
+            completion_tokens: 120,
+            total_tokens: 2620,
+            prompt_cache_hit_tokens: 2000,
             prompt_cache_miss_tokens: 500,
           },
         };
       }
 
-      // callIdx 2: Floor 2 tiered 单轮直出（验证上一楼快照接力 + 静态 System KV 缓存一致）
+      // callIdx 2: Floor 1 d0 Stage 2 -> 收到核验通告单后产出扁平 JSONL
       if (callIdx === 2) {
-        const jsonl = JSON.stringify({
-          slice: 1,
-          op: 'stage.patch',
-          payload: {
+        const jsonl = [
+          JSON.stringify({
+            op: 'stage.set',
+            background: 'bg_rhodesroom',
+            actors: [
+              { action: 'enter', slot: 0, portraitId: '阿米娅', emotion: '微笑' },
+              { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1', emotion: '严肃' },
+            ],
+            focus: 2,
+            speaker: '凯尔希',
+            text: '前线的监测数据已经传回来了，博士。',
+            sourceLines: [1, 1],
+          }),
+          JSON.stringify({
             focus: 0,
             speaker: '阿米娅',
-            text: '第二楼延续同一间罗德岛舰桥，无需重复指定背景。',
-          },
-        });
+            text: '我们会立刻核对所有异常节点。',
+            sourceLines: [2, 2],
+          }),
+        ].join('\n');
         return {
           id: 'mock-2',
           choices: [{ message: { role: 'assistant', content: jsonl } }],
           usage: {
-            prompt_tokens: 7250,
-            completion_tokens: 90,
-            total_tokens: 7340,
-            prompt_cache_hit_tokens: 7000,
-            prompt_cache_miss_tokens: 250,
+            prompt_tokens: 1900,
+            completion_tokens: 160,
+            total_tokens: 2060,
+            prompt_cache_hit_tokens: 1400,
+            prompt_cache_miss_tokens: 500,
           },
         };
       }
 
-      // callIdx 3: full 模式首次故意返回非 JSONL，验证触发最多 1 次格式自修
+      // callIdx 3: Floor 2 d0 Stage 1（验证上一楼快照接力 + 静态 System KV 缓存字节一致）
       if (callIdx === 3) {
         return {
           id: 'mock-3',
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: JSON.stringify({
+                  scenes: [{ lines: 'L001-L001', background: 'bg_rhodesroom' }],
+                  characters: [{ name: '阿米娅', portraitId: 'char_002_amiya_1' }],
+                  backgrounds: ['bg_rhodesroom'],
+                  bgms: [],
+                  sfx: [],
+                }),
+              },
+            },
+          ],
+          usage: {
+            prompt_tokens: 2150,
+            completion_tokens: 80,
+            total_tokens: 2230,
+            prompt_cache_hit_tokens: 1950,
+            prompt_cache_miss_tokens: 200,
+          },
+        };
+      }
+
+      // callIdx 4: Floor 2 d0 Stage 2 扁平 JSONL 延续上一楼舰桥
+      if (callIdx === 4) {
+        const jsonl = JSON.stringify({
+          focus: 0,
+          speaker: '阿米娅',
+          text: '第二楼延续同一间罗德岛舰桥，无需重复指定背景。',
+          sourceLines: [1, 1],
+        });
+        return {
+          id: 'mock-4',
+          choices: [{ message: { role: 'assistant', content: jsonl } }],
+          usage: {
+            prompt_tokens: 1850,
+            completion_tokens: 80,
+            total_tokens: 1930,
+            prompt_cache_hit_tokens: 1400,
+            prompt_cache_miss_tokens: 450,
+          },
+        };
+      }
+
+      // callIdx 5: full 模式首次故意返回非 JSONL，验证触发最多 1 次格式自修
+      if (callIdx === 5) {
+        return {
+          id: 'mock-5',
           choices: [
             { message: { role: 'assistant', content: '抱歉，我输出了一段非 JSONL 文本。' } },
           ],
@@ -217,25 +268,23 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
         };
       }
 
-      // callIdx 4: full 模式第 1 次自修返回合法 JSONL
+      // callIdx 6: full 模式第 1 次自修返回合法 JSONL
       return {
-        id: 'mock-4',
+        id: 'mock-6',
         choices: [
           {
             message: {
               role: 'assistant',
               content: JSON.stringify({
-                slice: 1,
                 op: 'stage.set',
-                payload: {
-                  background: 'bg_rhodesroom',
-                  actors: [
-                    { action: 'enter', slot: 1, portraitId: 'char_002_amiya_1', emotion: '平静' },
-                  ],
-                  focus: 1,
-                  speaker: '阿米娅',
-                  text: 'full 模式格式自修复成功并顺利开播。',
-                },
+                background: 'bg_rhodesroom',
+                actors: [
+                  { action: 'enter', slot: 1, portraitId: 'char_002_amiya_1', emotion: '平静' },
+                ],
+                focus: 1,
+                speaker: '阿米娅',
+                text: 'full 模式格式自修复成功并顺利开播。',
+                sourceLines: [1, 1],
               }),
             },
           },
@@ -256,10 +305,10 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
       await page.waitForFunction(() => window.__ARK_LOCAL_HOST__ !== undefined);
       await page.evaluate(() => window.__ARK_LOCAL_HOST__?.ready);
 
-      // 打开「AI 导演台」抽屉：默认选中 tiered 模式（含全套 7 工具调用）
+      // 打开「AI 导演台」抽屉：默认选中 d0 模式（零静态字典 + 两阶段全套 9 工具）
       await page.locator('#director-toggle').click();
       await expect(page.locator('#tab-pane-director')).toBeVisible();
-      await expect(page.locator('#director-mode')).toHaveValue('tiered');
+      await expect(page.locator('#director-mode')).toHaveValue('d0');
       await page.locator('#director-api-base').fill(mock.baseUrl);
       await page.locator('#director-model').fill('deepseek-chat-mock');
       await page.locator('#director-sample').click();
@@ -273,7 +322,7 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
         { timeout: 10_000 },
       );
 
-      // 验证工具调用确实命中了真实目录数据（tiered 模式含 VFS 3 工具 + search_generic_npcs + search_sfx + PRTS Wiki + 3 语义检索工具 = 9 工具）
+      // 验证工具调用确实命中了真实目录数据（d0 阶段一含 9 工具，阶段二仅保留轻量逃生口）
       expect(mock.requests[0]?.tools?.length).toBe(9);
       const toolMsgs = mock.requests[1]?.messages.filter((m) => m.role === 'tool') ?? [];
       expect(toolMsgs.length).toBe(2);
@@ -297,7 +346,7 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
 
       await page.screenshot({ path: path.join(SNAPSHOT_DIR, 'stage5-director-testbench.png') });
 
-      // Floor 2：用自动接力的上楼快照再跑一楼（验证 System Prompt 100% 字节一致 & User 不拼历史正文）
+      // Floor 2：用自动接力的上楼快照再跑一楼（验证阶段一 System Prompt 100% 字节一致 & User 不拼历史正文）
       await page.locator('#director-prose').fill('第二楼：阿米娅接过终端并点头示意。');
       await page.locator('#director-run').click();
       await page.waitForFunction(
@@ -308,13 +357,13 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
       );
 
       const floor1System = mock.requests[0]?.messages[0]?.content ?? '';
-      const floor2System = mock.requests[2]?.messages[0]?.content ?? '';
-      const floor2User = mock.requests[2]?.messages[1]?.content ?? '';
+      const floor2System = mock.requests[3]?.messages[0]?.content ?? '';
+      const floor2User = mock.requests[3]?.messages[1]?.content ?? '';
       expect(floor2System).toBe(floor1System);
       expect(floor2User).toContain('avg_003_kalts_1');
       expect(floor2User).not.toContain('前线的监测数据');
 
-      // 切换至 full 模式，验证零工具直出 + 1 次格式自修复
+      // 切换至 full 模式，验证单阶段直出 + 1 次格式自修复
       await page.locator('#director-mode').selectOption('full');
       await page.locator('#director-clear-snap').click();
       await page.locator('#director-prose').fill('第三楼：切换 full 全量前缀模式测试格式自修。');
@@ -327,8 +376,8 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
       );
 
       // full 模式保留 6 个轻量工具（vfs_ls / vfs_read / vfs_grep / search_generic_npcs / search_sfx / search_prts_wiki）
-      expect(mock.requests[3]?.tools?.length).toBe(6);
-      expect(mock.requests[4]?.messages.some((m) => (m.content ?? '').includes('修复提示'))).toBe(
+      expect(mock.requests[5]?.tools?.length).toBe(6);
+      expect(mock.requests[6]?.messages.some((m) => (m.content ?? '').includes('修复提示'))).toBe(
         true,
       );
       await expect(page.locator('#director-metrics')).toContainText('含1次自修');

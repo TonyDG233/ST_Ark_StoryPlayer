@@ -32,14 +32,24 @@ async function startMockDirectorApi(): Promise<{
       const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as MockOpenAiReq;
       const idx = calls.length;
       calls.push(parsed);
+      const sysContent = parsed.messages[0]?.content ?? '';
       const userContent = parsed.messages[1]?.content ?? '';
       const currentFloorProse = userContent.split('[当前楼层正文]')[1] ?? userContent;
       const isKalts = currentFloorProse.includes('前线的监测数据已经传回来了');
-      const jsonl = isKalts
+      const isStage1 = sysContent.includes('阶段一') && !sysContent.includes('阶段二');
+      const replyContent = isStage1
         ? JSON.stringify({
-            slice: 1,
-            op: 'stage.set',
-            payload: {
+            scenes: [{ lines: 'L001-L005', background: 'bg_rhodesroom' }],
+            characters: isKalts
+              ? [{ name: '凯尔希', portraitId: 'avg_003_kalts_1' }]
+              : [{ name: '阿米娅', portraitId: 'char_002_amiya_1' }],
+            backgrounds: ['bg_rhodesroom'],
+            bgms: [],
+            sfx: [],
+          })
+        : isKalts
+          ? JSON.stringify({
+              op: 'stage.set',
               background: 'bg_rhodesroom',
               actors: [
                 { action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1', emotion: '严肃' },
@@ -47,24 +57,21 @@ async function startMockDirectorApi(): Promise<{
               focus: 1,
               speaker: '凯尔希',
               text: '前线的监测数据已经传回来了，{{user}}。',
-            },
-          })
-        : JSON.stringify({
-            slice: 1,
-            op: 'stage.patch',
-            payload: {
+              sourceLines: [1, 1],
+            })
+          : JSON.stringify({
               actors: [
                 { action: 'enter', slot: 0, portraitId: 'char_002_amiya_1', emotion: '担忧' },
               ],
               focus: 0,
               speaker: '阿米娅',
               text: '{{user}}，我们立刻确认维多利亚前线的异常波动。',
-            },
-          });
+              sourceLines: [1, 1],
+            });
       const body = Buffer.from(
         JSON.stringify({
           id: `st-mock-${idx}`,
-          choices: [{ message: { role: 'assistant', content: jsonl } }],
+          choices: [{ message: { role: 'assistant', content: replyContent } }],
           usage: {
             prompt_tokens: 5900,
             completion_tokens: 90,
@@ -175,7 +182,7 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
       await page.keyboard.press('Escape');
       await expect(page.locator('#ark-story-player-root')).toBeHidden();
 
-      // 3. 依次导演 #1（通过运行时）与 #2（通过点击最新楼底栏按钮）
+      // 3. 依次导演 #1（通过运行时）与 #2（通过点击最新楼底栏按钮），两阶段各 2 次请求（Stage1 + Stage2）
       await page.evaluate(async () => {
         const rt = (
           window as unknown as {
@@ -190,14 +197,14 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
         await rt.playFloor(1);
         rt.close();
       });
-      expect(mockApi.calls).toHaveLength(1);
+      expect(mockApi.calls).toHaveLength(2);
 
       await page.locator('.mes[mesid="2"] .ark-sp-latest-floor-btn').click();
       await expect(page.locator('#ark-story-player-root')).toBeVisible();
       await expect(page.locator('#ark-story-player-root .ark-sp-speaker')).toHaveText('阿米娅');
       await expect(page.locator('#ark-story-player-root .ark-sp-text')).toContainText('陈博士');
-      expect(mockApi.calls).toHaveLength(2);
-      expect(mockApi.calls[1]?.messages[1]?.content).toContain('bg_rhodesroom');
+      expect(mockApi.calls).toHaveLength(4);
+      expect(mockApi.calls[2]?.messages[1]?.content).toContain('bg_rhodesroom');
 
       // 4. 打开 LOG 抽屉：验证双模式切换（方舟记录 <-> 酒馆原消息）+ 纵栏防误触二次确认
       await page.locator('#ark-story-player-root .ark-sp-hud-btn[data-icon="exit"]').click();
@@ -234,7 +241,7 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
       await expect(page.locator('#ark-story-player-root .ark-sp-text')).toContainText(
         '前线的监测数据已经传回来了，陈博士',
       );
-      expect(mockApi.calls).toHaveLength(2);
+      expect(mockApi.calls).toHaveLength(4);
 
       // 5. ESC 退出后验证底栏已缓存态 + 原正文零改写 + 零 JS 错误
       await page.keyboard.press('Escape');

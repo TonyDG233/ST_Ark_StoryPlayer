@@ -328,7 +328,7 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
     expect(aprilIdx).toBeGreaterThan(regularIdx);
   });
 
-  it('5. full 模式同样挂载 /catalog/generic_npcs.tsv、bgm.tsv、sfx.tsv 与 search_generic_npcs 工具', () => {
+  it('5. full 模式同样统一挂载全量 /catalog/*.tsv 与 search_generic_npcs 工具（零静默截断）', () => {
     const expanded = expandRuntimeCatalogPackage(makeBaseRuntimePkg());
     const fullTools = getDirectorToolsForMode('full', { enablePrtsWikiSearch: true });
     expect(fullTools.some((t) => t.function.name === 'search_generic_npcs')).toBe(true);
@@ -336,12 +336,14 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
     const vfs = buildDirectorVfs({ bundle: expanded.bundle, includeCatalogTsv: false });
     expect(vfs.directories['/']).toContain('/catalog');
     expect(vfs.directories['/catalog']).toEqual([
+      '/catalog/characters.tsv',
+      '/catalog/backgrounds.tsv',
       '/catalog/generic_npcs.tsv',
       '/catalog/bgm.tsv',
       '/catalog/sfx.tsv',
     ]);
-    expect(vfs.files['/catalog/characters.tsv']).toBeUndefined();
-    expect(vfs.files['/catalog/backgrounds.tsv']).toBeUndefined();
+    expect(vfs.files['/catalog/characters.tsv']).toBeDefined();
+    expect(vfs.files['/catalog/backgrounds.tsv']).toBeDefined();
 
     const state = createVfsToolExecutionState();
     const lsRes = runVfsTool('vfs_ls', { path: '/catalog' }, vfs, state);

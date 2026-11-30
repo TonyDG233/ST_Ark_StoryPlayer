@@ -49,6 +49,7 @@ export interface SfxEntry {
   category: string;
   durationMs: number;
   isLoop: boolean;
+  frequency?: number;
   nameZh?: string;
   scenes?: string[];
   intensity?: string;

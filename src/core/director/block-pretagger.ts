@@ -20,8 +20,17 @@ export interface PretaggedBlock {
   readonly hint: PretagBlockHint;
   readonly reason: string;
   readonly text: string;
+  readonly rawText: string;
   readonly originalChars: number;
   readonly truncated: boolean;
+}
+
+export interface ProseLine {
+  readonly lineNumber: number;
+  readonly id: string;
+  readonly text: string;
+  readonly blockId: string;
+  readonly charCount: number;
 }
 
 export interface ProseAnchor {
@@ -35,6 +44,8 @@ export interface ProseAnchor {
 
 export interface ProseOutlineItem {
   readonly paragraphIndex: number;
+  readonly lineNumber: number;
+  readonly lineId: string;
   readonly blockId: string;
   readonly startAnchor: string;
   readonly endAnchor: string;
@@ -50,18 +61,28 @@ export interface PretaggedFloorResult {
   readonly formattedForDirector: string;
   readonly originalChars: number;
   readonly formattedChars: number;
-  /** 正文区块按安全引号规则切分出的确定性锚点序列（S001..Snnn）。 */
+  /** 纯自然段行号序列（L001..LNNN，零引号切碎、零改写原文）。 */
+  readonly lines: readonly ProseLine[];
+  /** O(1) 行号查找表（键为 `L001`..`LNNN`）。 */
+  readonly lineMap: Readonly<Record<string, ProseLine>>;
+  /** 兼容别名：1:1 对应自然段行号（L001..LNNN）。 */
   readonly anchors: readonly ProseAnchor[];
-  /** O(1) 锚点查找表。 */
+  /** 兼容别名：O(1) 查找表。 */
   readonly anchorMap: Readonly<Record<string, ProseAnchor>>;
-  /** 按自然段聚合的轻量目录大纲（供增量模式 User Prompt 索引与分批阅读）。 */
+  /** 按自然段聚合的轻量目录大纲（供长楼规划与分批阅读）。 */
   readonly outline: readonly ProseOutlineItem[];
-  /** 所有 probable_prose 正文块的总字符数（决定快速通道 vs 增量模式分流）。 */
+  /** 所有 probable_prose 正文块的总字符数。 */
   readonly proseChars: number;
-  /** 带 `[S001]` 锚点标记的导演视图（用于快速通道直接 `ref` 引用）。 */
+  /** 纯自然段行号视图（`L001 | ...`，用于直出与分段编剧，零改写原文）。 */
+  readonly formattedLinesForDirector: string;
+  /** 兼容别名：等同于 `formattedLinesForDirector`。 */
   readonly formattedAnchoredForDirector: string;
-  /** 供增量模式挂载至 `/current/floor.md` 的带锚点全量楼层视图。 */
+  /** 挂载至 `/current/floor.md` 的纯自然段行号全量楼层视图（`L001 | ...`）。 */
   readonly formattedCurrentFloorVfs: string;
+  /** 挂载至 `/current/meta.md` 的完整未截断 CoT / 状态栏 / 变量原始文本（空字符串表示无辅助元信息）。 */
+  readonly formattedCurrentMetaVfs: string;
+  /** 是否存在非空 `/current/meta.md`。 */
+  readonly hasMetaVfs: boolean;
 }
 
 export interface PretagFloorOptions {
@@ -378,192 +399,130 @@ export function extractStatusSceneClues(
   return out;
 }
 
-const SAFE_QUOTE_OPEN_TO_CLOSE: Readonly<Record<string, string>> = {
-  '\u201c': '\u201d', // “...”
-  '\u300c': '\u300d', // 「...」
-  '\u300e': '\u300f', // 『...』
-};
-const SAFE_QUOTE_CLOSERS = new Set(Object.values(SAFE_QUOTE_OPEN_TO_CLOSE));
-const QUOTE_INNER_PUNCT_RE = /[，。！？…,.!?]/u;
-const PRECEDING_COLON_RE = /[：:]\s*$/u;
-const PUNCT_ONLY_RE = /^[，。、；：！？…,.!?;:]+$/u;
-const OUTLINE_PREVIEW_CHARS = 32;
+const OUTLINE_PREVIEW_CHARS = 36;
 
-/**
- * 单段安全引号切分：
- * - 仅在成对中文/直角引号（“...” / 「...」 / 『...』）完整闭合时识别外层引号；
- * - 仅当引号内部长度 >= 8、或含句中标点（，。！？…,.!?）、或紧跟冒号（：/:）时拆为独立对白段，
- *   避免把行内专名强调（如“天灾”、“源石”）切碎；
- * - 若段落内引号失衡/残缺，整段保底为单锚点，绝不跨段吞并下一段。
- */
-export function splitParagraphIntoSafeSegments(
-  paragraph: string,
-): Array<{ text: string; isQuotedDialogue: boolean }> {
-  const trimmed = paragraph.trim();
-  if (trimmed.length === 0) {
-    return [];
-  }
-
-  const stack: string[] = [];
-  const topLevelSpans: Array<{ start: number; end: number }> = [];
-  let currentOuterStart = -1;
-
-  for (let i = 0; i < trimmed.length; i += 1) {
-    const ch = trimmed[i] ?? '';
-    const expectedClose = SAFE_QUOTE_OPEN_TO_CLOSE[ch];
-    if (expectedClose !== undefined) {
-      if (stack.length === 0) {
-        currentOuterStart = i;
-      }
-      stack.push(expectedClose);
-    } else if (SAFE_QUOTE_CLOSERS.has(ch)) {
-      if (stack.length === 0 || stack[stack.length - 1] !== ch) {
-        // 引号失衡：整段保底退化为单个完整锚点
-        return [{ text: trimmed, isQuotedDialogue: false }];
-      }
-      stack.pop();
-      if (stack.length === 0 && currentOuterStart >= 0) {
-        topLevelSpans.push({ start: currentOuterStart, end: i + 1 });
-        currentOuterStart = -1;
-      }
-    }
-  }
-
-  if (stack.length > 0) {
-    return [{ text: trimmed, isQuotedDialogue: false }];
-  }
-
-  const splittableSpans = topLevelSpans.filter(({ start, end }) => {
-    const inner = trimmed.slice(start + 1, end - 1).trim();
-    if (inner.length === 0) return false;
-    if (inner.length >= 8) return true;
-    if (QUOTE_INNER_PUNCT_RE.test(inner)) return true;
-    const preceding = trimmed.slice(0, start);
-    return PRECEDING_COLON_RE.test(preceding);
-  });
-
-  if (splittableSpans.length === 0) {
-    return [{ text: trimmed, isQuotedDialogue: false }];
-  }
-
-  const segments: Array<{ text: string; isQuotedDialogue: boolean }> = [];
-  let cursor = 0;
-
-  for (const span of splittableSpans) {
-    const before = trimmed.slice(cursor, span.start).trim();
-    if (before.length > 0) {
-      if (PUNCT_ONLY_RE.test(before) && segments.length > 0) {
-        const prev = segments[segments.length - 1];
-        if (prev !== undefined) {
-          prev.text += before;
-        }
-      } else {
-        segments.push({ text: before, isQuotedDialogue: false });
-      }
-    }
-    const quoteText = trimmed.slice(span.start, span.end).trim();
-    if (quoteText.length > 0) {
-      segments.push({ text: quoteText, isQuotedDialogue: true });
-    }
-    cursor = span.end;
-  }
-
-  const after = trimmed.slice(cursor).trim();
-  if (after.length > 0) {
-    if (PUNCT_ONLY_RE.test(after) && segments.length > 0) {
-      const prev = segments[segments.length - 1];
-      if (prev !== undefined) {
-        prev.text += after;
-      }
-    } else {
-      segments.push({ text: after, isQuotedDialogue: false });
-    }
-  }
-
-  return segments.length > 0 ? segments : [{ text: trimmed, isQuotedDialogue: false }];
+export function formatLineId(lineNumber: number): string {
+  return `L${String(lineNumber).padStart(3, '0')}`;
 }
 
-function formatAnchorId(seq: number): string {
-  return `S${String(seq).padStart(3, '0')}`;
-}
-
-function buildProseAnchorsAndOutline(blocks: readonly PretaggedBlock[]): {
+function buildProseLinesAndOutline(blocks: readonly PretaggedBlock[]): {
+  lines: ProseLine[];
+  lineMap: Record<string, ProseLine>;
   anchors: ProseAnchor[];
   anchorMap: Record<string, ProseAnchor>;
   outline: ProseOutlineItem[];
   proseChars: number;
-  blockAnchoredText: Map<string, string>;
+  blockLineText: Map<string, string>;
 } {
+  const lines: ProseLine[] = [];
+  const lineMap: Record<string, ProseLine> = {};
   const anchors: ProseAnchor[] = [];
   const anchorMap: Record<string, ProseAnchor> = {};
   const outline: ProseOutlineItem[] = [];
-  const blockAnchoredText = new Map<string, string>();
-  let anchorSeq = 0;
-  let paragraphIndex = 0;
+  const blockLineText = new Map<string, string>();
+  let lineSeq = 0;
   let proseChars = 0;
 
   for (const block of blocks) {
     if (block.hint !== 'probable_prose') {
       continue;
     }
-    proseChars += block.text.length;
-    const rawParagraphs = block.text
+    proseChars += block.rawText.length;
+    const rawParagraphs = block.rawText
       .split(/\r?\n+/u)
       .map((line) => line.trim())
       .filter((line) => line.length > 0);
     const renderedParagraphs: string[] = [];
 
     for (const para of rawParagraphs) {
-      const segments = splitParagraphIntoSafeSegments(para);
-      if (segments.length === 0) continue;
+      const paragraphIndex = lineSeq;
+      lineSeq += 1;
+      const id = formatLineId(lineSeq);
+      const proseLine: ProseLine = {
+        lineNumber: lineSeq,
+        id,
+        text: para,
+        blockId: block.id,
+        charCount: para.length,
+      };
+      lines.push(proseLine);
+      lineMap[id] = proseLine;
 
-      const paraStartIndex = anchors.length;
-      const renderedLines: string[] = [];
-      for (const seg of segments) {
-        anchorSeq += 1;
-        const id = formatAnchorId(anchorSeq);
-        const anchor: ProseAnchor = {
-          id,
-          text: seg.text,
-          blockId: block.id,
-          paragraphIndex,
-          isQuotedDialogue: seg.isQuotedDialogue,
-          charCount: seg.text.length,
-        };
-        anchors.push(anchor);
-        anchorMap[id] = anchor;
-        renderedLines.push(`[${id}] ${seg.text}`);
-      }
-      const firstAnchor = anchors[paraStartIndex];
-      const lastAnchor = anchors[anchors.length - 1];
-      if (firstAnchor !== undefined && lastAnchor !== undefined) {
-        const singleLine = para.replace(/\s+/gu, ' ');
-        const preview =
-          singleLine.length > OUTLINE_PREVIEW_CHARS
-            ? `${singleLine.slice(0, OUTLINE_PREVIEW_CHARS)}…`
-            : singleLine;
-        outline.push({
-          paragraphIndex,
-          blockId: block.id,
-          startAnchor: firstAnchor.id,
-          endAnchor: lastAnchor.id,
-          anchorCount: anchors.length - paraStartIndex,
-          charCount: para.length,
-          preview,
-        });
-      }
-      renderedParagraphs.push(renderedLines.join('\n'));
-      paragraphIndex += 1;
+      const anchor: ProseAnchor = {
+        id,
+        text: para,
+        blockId: block.id,
+        paragraphIndex,
+        isQuotedDialogue: false,
+        charCount: para.length,
+      };
+      anchors.push(anchor);
+      anchorMap[id] = anchor;
+
+      const singleLine = para.replace(/\s+/gu, ' ');
+      const preview =
+        singleLine.length > OUTLINE_PREVIEW_CHARS
+          ? `${singleLine.slice(0, OUTLINE_PREVIEW_CHARS)}…`
+          : singleLine;
+      outline.push({
+        paragraphIndex,
+        lineNumber: lineSeq,
+        lineId: id,
+        blockId: block.id,
+        startAnchor: id,
+        endAnchor: id,
+        anchorCount: 1,
+        charCount: para.length,
+        preview,
+      });
+      renderedParagraphs.push(`${id} | ${para}`);
     }
 
-    blockAnchoredText.set(block.id, renderedParagraphs.join('\n\n'));
+    blockLineText.set(block.id, renderedParagraphs.join('\n'));
   }
 
-  return { anchors, anchorMap, outline, proseChars, blockAnchoredText };
+  return { lines, lineMap, anchors, anchorMap, outline, proseChars, blockLineText };
+}
+
+function buildCurrentMetaVfsMarkdown(
+  blocks: readonly PretaggedBlock[],
+  variables?: unknown,
+): string {
+  const sections: string[] = [];
+  for (const block of blocks) {
+    if (block.hint !== 'probable_cot' && block.hint !== 'probable_status') {
+      continue;
+    }
+    const label = block.hint === 'probable_cot' ? '思考链原文' : '状态栏/元信息原文';
+    const tagPart = block.tagName !== null ? ` <${block.tagName}>` : '';
+    sections.push(
+      `## [${block.id}] ${label}${tagPart}（${block.originalChars} 字）\n${block.rawText}`,
+    );
+  }
+  if (variables !== undefined && variables !== null) {
+    try {
+      const rawJson =
+        typeof variables === 'string' ? variables.trim() : JSON.stringify(variables, null, 2);
+      if (rawJson.length > 0 && rawJson !== '{}' && rawJson !== '[]') {
+        sections.push(`## [variables] 宿主变量快照\n${rawJson}`);
+      }
+    } catch {
+      // 忽略不可序列化的变量
+    }
+  }
+  if (sections.length === 0) {
+    return '';
+  }
+  return [
+    '# 当前楼层辅助元信息（完整未截断 CoT / 状态栏 / 变量，严禁朗读，仅作场景/衣着/伤势/天气参考）',
+    '',
+    ...sections,
+  ].join('\n\n');
 }
 
 /**
- * 扫描并预分类单楼原始消息（非破坏：不强行限定 `<content>`，保留文本线索交给导演 AI 最终定音）。
+ * 扫描并预分类单楼原始消息（非破坏：纯自然段行号 `L001..LNNN` 零改写原文，
+ * 完整保留 CoT / 状态栏原始文本挂载至 `/current/meta.md`，选项块仅作弱提示不拦截）。
  */
 export function pretagFloorMessage(
   rawText: string,
@@ -616,6 +575,7 @@ export function pretagFloorMessage(
       hint,
       reason,
       text: display,
+      rawText: trimmed,
       originalChars: trimmed.length,
       truncated,
     });
@@ -636,7 +596,12 @@ export function pretagFloorMessage(
       }
       if (split.choiceBlock !== null) {
         detectedChoices.push(...split.choices);
-        pushBlock(null, 'probable_choices', '尾段编号选项列表，疑似玩家选项', split.choiceBlock);
+        pushBlock(
+          null,
+          'probable_choices',
+          '尾段编号选项列表，疑似玩家选项（弱提示）',
+          split.choiceBlock,
+        );
       }
     }
 
@@ -661,7 +626,7 @@ export function pretagFloorMessage(
           pushBlock(
             pairTag,
             'probable_choices',
-            '正文尾段编号选项列表，疑似玩家选项',
+            '正文尾段编号选项列表，疑似玩家选项（弱提示）',
             split.choiceBlock,
           );
         }
@@ -682,7 +647,12 @@ export function pretagFloorMessage(
     }
     if (split.choiceBlock !== null) {
       detectedChoices.push(...split.choices);
-      pushBlock(null, 'probable_choices', '尾段编号选项列表，疑似玩家选项', split.choiceBlock);
+      pushBlock(
+        null,
+        'probable_choices',
+        '尾段编号选项列表，疑似玩家选项（弱提示）',
+        split.choiceBlock,
+      );
     }
   }
 
@@ -692,20 +662,17 @@ export function pretagFloorMessage(
   }
 
   const statusClues = extractStatusSceneClues(variables, statusTexts);
-  const { anchors, anchorMap, outline, proseChars, blockAnchoredText } =
-    buildProseAnchorsAndOutline(blocks);
+  const { lines, lineMap, anchors, anchorMap, outline, proseChars, blockLineText } =
+    buildProseLinesAndOutline(blocks);
+  const formattedCurrentMetaVfs = buildCurrentMetaVfsMarkdown(blocks, variables);
+  const hasMetaVfs = formattedCurrentMetaVfs.length > 0;
 
-  // 若整条消息只有单段纯正文（无任何 CoT/状态栏/选项噪声），保持最简洁直出，零冗余开销
   const hasMixedBlocks =
     blocks.length > 1 || blocks.some((b) => b.hint !== 'probable_prose' || b.tagName !== null);
 
   let formattedForDirector: string;
-  let formattedAnchoredForDirector: string;
   if (!hasMixedBlocks) {
     formattedForDirector = blocks[0]?.text ?? cleaned;
-    const onlyBlock = blocks[0];
-    formattedAnchoredForDirector =
-      onlyBlock !== undefined ? (blockAnchoredText.get(onlyBlock.id) ?? onlyBlock.text) : cleaned;
   } else {
     const hintLabels: Readonly<Record<PretagBlockHint, string>> =
       DEFAULT_DIRECTOR_PROMPTS.pretag.hintLabels;
@@ -715,38 +682,44 @@ export function pretagFloorMessage(
         return `[BLOCK ${b.id} hint=${b.hint}(${hintLabels[b.hint]})${tagInfo}]\n${b.text}\n[/BLOCK ${b.id}]`;
       })
       .join('\n\n');
-    formattedAnchoredForDirector = blocks
-      .map((b) => {
-        const tagInfo = b.tagName !== null ? ` tag=<${b.tagName}>` : '';
-        const body = b.hint === 'probable_prose' ? (blockAnchoredText.get(b.id) ?? b.text) : b.text;
-        return `[BLOCK ${b.id} hint=${b.hint}(${hintLabels[b.hint]})${tagInfo}]\n${body}\n[/BLOCK ${b.id}]`;
-      })
-      .join('\n\n');
   }
 
-  const vfsSections: string[] = [];
-  vfsSections.push(
-    `# 当前楼层锚点原文（共 ${anchors.length} 个锚点 / ${outline.length} 段 / ${proseChars} 字）`,
-  );
+  const lineParts: string[] = [];
   for (const b of blocks) {
     if (b.hint === 'probable_prose') {
-      const anchoredBody = blockAnchoredText.get(b.id) ?? b.text;
-      if (anchoredBody.length > 0) {
-        vfsSections.push(anchoredBody);
+      const body = blockLineText.get(b.id) ?? '';
+      if (body.length > 0) {
+        lineParts.push(body);
       }
     }
   }
-  const nonProseBlocks = blocks.filter((b) => b.hint !== 'probable_prose');
-  if (nonProseBlocks.length > 0) {
-    const hintLabels: Readonly<Record<PretagBlockHint, string>> =
-      DEFAULT_DIRECTOR_PROMPTS.pretag.hintLabels;
-    vfsSections.push('## 非正文辅助区块');
-    for (const b of nonProseBlocks) {
-      const tagInfo = b.tagName !== null ? ` tag=<${b.tagName}>` : '';
-      vfsSections.push(
-        `[BLOCK ${b.id} hint=${b.hint}(${hintLabels[b.hint]})${tagInfo}]\n${b.text}\n[/BLOCK ${b.id}]`,
-      );
+  const choiceBlocks = blocks.filter((b) => b.hint === 'probable_choices');
+  if (choiceBlocks.length > 0) {
+    const choiceText = choiceBlocks.map((b) => b.rawText).join('\n');
+    lineParts.push(
+      `[可选：疑似玩家选项区块（仅供参考，若属剧情选项可转为终拍 decision）]\n${choiceText}`,
+    );
+  }
+  const formattedLinesForDirector = lineParts.length > 0 ? lineParts.join('\n\n') : cleaned;
+  const formattedAnchoredForDirector = formattedLinesForDirector;
+
+  const vfsSections: string[] = [];
+  const lastLineId = lines[lines.length - 1]?.id ?? 'L000';
+  vfsSections.push(
+    `# 当前楼层正文（共 ${lines.length} 段 L001..${lastLineId} / ${proseChars} 字）`,
+  );
+  for (const b of blocks) {
+    if (b.hint === 'probable_prose') {
+      const lineBody = blockLineText.get(b.id) ?? '';
+      if (lineBody.length > 0) {
+        vfsSections.push(lineBody);
+      }
     }
+  }
+  if (choiceBlocks.length > 0) {
+    vfsSections.push(
+      `## 疑似玩家选项（弱提示，若属剧情选项可转为终拍 decision）\n${choiceBlocks.map((b) => b.rawText).join('\n\n')}`,
+    );
   }
   const formattedCurrentFloorVfs = vfsSections.join('\n\n');
 
@@ -757,11 +730,16 @@ export function pretagFloorMessage(
     formattedForDirector,
     originalChars: rawText.length,
     formattedChars: formattedForDirector.length,
+    lines,
+    lineMap,
     anchors,
     anchorMap,
     outline,
     proseChars,
+    formattedLinesForDirector,
     formattedAnchoredForDirector,
     formattedCurrentFloorVfs,
+    formattedCurrentMetaVfs,
+    hasMetaVfs,
   };
 }

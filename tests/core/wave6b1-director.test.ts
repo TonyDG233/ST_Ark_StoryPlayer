@@ -13,10 +13,7 @@ import {
   isDoctorPlayerIdentity,
   OFFICIAL_DOCTOR_PORTRAIT_IDS,
 } from '../../src/core/compile/from-annotations';
-import {
-  pretagFloorMessage,
-  splitParagraphIntoSafeSegments,
-} from '../../src/core/director/block-pretagger';
+import { pretagFloorMessage } from '../../src/core/director/block-pretagger';
 import {
   buildCompactDirectorIndex,
   buildDirectorFloorPrompt,
@@ -109,6 +106,7 @@ function makeCatalogs(): LoadedRuntimeCatalogs {
     ...expanded,
     bundle,
     compactIndexes: {
+      d0: buildCompactDirectorIndex(bundle, 'd0'),
       tiered: buildCompactDirectorIndex(bundle, 'tiered'),
       full: buildCompactDirectorIndex(bundle, 'full'),
     },
@@ -117,43 +115,32 @@ function makeCatalogs(): LoadedRuntimeCatalogs {
   };
 }
 
-describe('Wave 6B-1：锚点安全切分 + ref/refs 编译器回填 + 零命中模糊纠偏', () => {
-  it('安全引号切分：行内专名引号不切碎、冒号/长对白拆出独立锚点、失衡引号保底单段绝不吞并下段', () => {
-    // 1. 行内专名引号（短且无句中标点无冒号）绝不切碎
-    const inlineSegs = splitParagraphIntoSafeSegments(
-      '这场“天灾”与“源石”扩散让荒原上的村落一夜之间化为焦土。',
-    );
-    expect(inlineSegs).toHaveLength(1);
-    expect(inlineSegs[0]?.isQuotedDialogue).toBe(false);
-
-    // 2. 冒号引导短对白 + 长对白均拆为独立对白锚点
-    const dialogueSegs = splitParagraphIntoSafeSegments(
-      '她缓缓抬头说道：“走吧。”随后又压低声音补了一句“千万别回头看那片废墟，他们就在坡后盯着我们。”',
-    );
-    expect(dialogueSegs.map((s) => s.isQuotedDialogue)).toEqual([false, true, false, true]);
-    expect(dialogueSegs[1]?.text).toBe('“走吧。”');
-    expect(dialogueSegs[3]?.text).toContain('千万别回头看那片废墟');
-
-    // 3. 失衡引号退化为整段单锚点，且绝不吞并下一段
+describe('Wave 6B-1 / Batch 2：纯自然段行号 L001.. + 编译器兼容性 + 零命中模糊纠偏', () => {
+  it('纯自然段行号：不切碎行内引号与对白、完整保留每段原文并生成 /current/meta.md', () => {
     const pretag = pretagFloorMessage(
-      '第一段有个未闭合的“残缺引号导致失衡\n\n第二段依然独立：“这是一句完整对白。”',
+      '<think>思考：雨夜舰桥，凯尔希穿着白大褂。</think>\n\n第一段包含“天灾”与对话：“走吧。”\n\n第二段依然独立：“这是一句完整对白。”',
     );
-    expect(pretag.outline).toHaveLength(2);
-    expect(pretag.anchors[0]?.text).toBe('第一段有个未闭合的“残缺引号导致失衡');
-    expect(pretag.anchors[0]?.paragraphIndex).toBe(0);
-    expect(pretag.anchors[1]?.paragraphIndex).toBe(1);
-    expect(pretag.anchors[2]?.text).toBe('“这是一句完整对白。”');
-    expect(pretag.anchors[2]?.isQuotedDialogue).toBe(true);
+    expect(pretag.lines).toHaveLength(2);
+    expect(pretag.lines[0]?.id).toBe('L001');
+    expect(pretag.lines[0]?.text).toBe('第一段包含“天灾”与对话：“走吧。”');
+    expect(pretag.lines[1]?.id).toBe('L002');
+    expect(pretag.lines[1]?.text).toBe('第二段依然独立：“这是一句完整对白。”');
+    expect(pretag.formattedCurrentFloorVfs).toContain('L001 | 第一段包含“天灾”与对话：“走吧。”');
+    expect(pretag.hasMetaVfs).toBe(true);
+    expect(pretag.formattedCurrentMetaVfs).toContain('雨夜舰桥，凯尔希穿着白大褂');
   });
 
-  it('编译器 ref/refs 同段无缝拼接与跨段换行、自动剥外层引号、超长拆拍、顶层 emotion 报错与 expandedJsonl 物化', () => {
+  it('编译器 ref/refs 向下兼容回填、自动剥外层引号、显式 maxBeatChars 拆拍、顶层 emotion 报错与 expandedJsonl 物化', () => {
     const catalogs = makeCatalogs();
     const longSentence =
-      '这是一段极长的荒原风声与石板路描写，用来验证锚点回填之后依然走超长自动拆拍逻辑，确保视觉小说文本框绝不出现垂直滚动条并且舞台指令仅在首拍触发一次不会重复闪烁。'.repeat(
+      '这是一段极长的荒原风声与石板路描写，用来验证显式 maxBeatChars 拆拍逻辑，确保视觉小说文本框绝不出现垂直滚动条并且舞台指令仅在首拍触发一次不会重复闪烁。'.repeat(
         2,
       );
-    const pretag = pretagFloorMessage(`凯尔希停下脚步：“别急，先看终端读数。”\n\n${longSentence}`);
-    expect(pretag.anchors.length).toBeGreaterThanOrEqual(3);
+    const legacyAnchors = {
+      S001: { text: '凯尔希停下脚步：', paragraphIndex: 0 },
+      S002: { text: '“别急，先看终端读数。”', paragraphIndex: 0 },
+      S003: { text: longSentence, paragraphIndex: 1 },
+    };
 
     const jsonl = [
       JSON.stringify({
@@ -199,11 +186,12 @@ describe('Wave 6B-1：锚点安全切分 + ref/refs 编译器回填 + 零命中�
 
     const compiled = compileFromAnnotations({
       jsonl,
-      anchors: pretag.anchorMap,
+      anchors: legacyAnchors,
       allowedAssets: catalogs.bundle.allowedAssets,
       emotionMap: catalogs.bundle.emotionMap,
       resolvePortrait: catalogs.bundle.resolvePortraitRef,
       silentMissingEmotionMap: true,
+      maxBeatChars: 100,
     });
 
     // S002 带 speaker 自动剥离外层双引号
@@ -217,7 +205,7 @@ describe('Wave 6B-1：锚点安全切分 + ref/refs 编译器回填 + 零命中�
       op: 'text.narrate',
       text: '凯尔希停下脚步：“别急，先看终端读数。”',
     });
-    // S003 超长自动拆成多拍，但 stage.background 只在 slice 1 触发 1 次
+    // S003 显式 maxBeatChars=100 拆成多拍，但 stage.background 只在 slice 1 触发 1 次
     const narrateOps = compiled.script.ops.filter((op) => op.op === 'text.narrate');
     expect(narrateOps.length).toBeGreaterThanOrEqual(4);
     expect(compiled.script.ops.filter((op) => op.op === 'stage.background')).toHaveLength(1);
@@ -309,7 +297,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     }
     const rawFloor = `${paras.join('\n\n')}\n\n<options>\n1. 继续追问\n2. 保持沉默\n</options>`;
     const pretag = pretagFloorMessage(rawFloor);
-    expect(pretag.anchors.length).toBe(48);
+    expect(pretag.anchors.length).toBe(24);
     expect(pretag.detectedChoices).toHaveLength(2);
 
     const store = createDraftBeatStore({
@@ -335,7 +323,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(MAX_APPEND_BATCH_BEATS).toBe(120);
     const tooMany = Array.from({ length: MAX_APPEND_BATCH_BEATS + 1 }, () => ({
       op: 'stage.patch',
-      payload: { ref: 'S001' },
+      payload: { ref: 'L001' },
     }));
     const rejectLarge = store.appendBeats({ beats: tooMany });
     expect(rejectLarge.ok).toBe(false);
@@ -349,19 +337,19 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(badOpRes.ok).toBe(false);
     expect(badOpRes.error).toContain('op 非法');
 
-    // 写入 23 拍含已打标角色对白但 0 pose + 1 个顶层 emotion 错误 → 返回精确错误且不再输出 actingWarning
+    // 写入 12 拍含已打标角色对白但 0 pose + 1 个顶层 emotion 错误 → 返回精确错误且不再输出 actingWarning
     const batch1: Array<{ op: string; payload: Record<string, unknown> }> = [
       {
         op: 'stage.set',
         payload: {
           background: 'bg_rhodesroom',
           actors: [{ action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1', emotion: '平静' }],
-          ref: 'S001',
+          ref: 'L001',
         },
       },
     ];
-    for (let idx = 2; idx <= 44; idx += 2) {
-      const refId = `S${String(idx).padStart(3, '0')}`;
+    for (let idx = 2; idx <= 22; idx += 2) {
+      const refId = `L${String(idx).padStart(3, '0')}`;
       batch1.push({
         op: 'stage.patch',
         payload: {
@@ -385,7 +373,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
       true,
     );
     expect(r1.actingWarning).toBeUndefined();
-    expect(r1.nextUncoveredAnchor).toBe('S003');
+    expect(r1.nextUncoveredAnchor).toBe('L003');
 
     // patch_beats 原地修正 slice 3（把 emotion 放进 actors pose）
     const patchRes = store.patchBeats({
@@ -397,7 +385,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
           payload: {
             actors: [{ action: 'pose', slot: 1, emotion: '严肃' }],
             speaker: '凯尔希',
-            ref: 'S004',
+            ref: 'L004',
           },
         },
       ],
@@ -429,7 +417,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(shouldOmitTemperature('gpt-4o', 'low')).toBe(true);
     expect(shouldOmitTemperature('gpt-4o', '')).toBe(false);
 
-    // 1. 增量模式端到端测试（browser-director）
+    // 1. 两阶段 D0 长楼分批端到端测试（browser-director -> director-engine）
     const catalogs = makeCatalogs();
     const longProse = Array.from(
       { length: 45 },
@@ -445,61 +433,74 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
       incBodies.push(body);
       incTurn += 1;
       if (incTurn === 1) {
+        // Stage 1 输出《本楼素材通告单》JSON
         return new Response(
           JSON.stringify({
             choices: [
               {
-                finish_reason: 'tool_calls',
+                finish_reason: 'stop',
                 message: {
                   role: 'assistant',
-                  content: null,
-                  tool_calls: [
-                    {
-                      id: 'c1',
-                      type: 'function',
-                      function: {
-                        name: 'vfs_read',
-                        arguments: JSON.stringify({
-                          path: '/current/floor.md',
-                          startLine: 1,
-                          lineCount: 60,
-                        }),
+                  content: JSON.stringify({
+                    scenes: [
+                      {
+                        lines: 'L001-L045',
+                        locationTitle: '罗德岛甲板',
+                        background: 'bg_rhodesroom',
                       },
-                    },
-                    {
-                      id: 'c2',
-                      type: 'function',
-                      function: {
-                        name: 'append_beats',
-                        arguments: JSON.stringify({
-                          beats: Array.from({ length: 45 }, (_, i) => ({
-                            op: i === 0 ? 'stage.set' : 'stage.patch',
-                            payload: {
-                              ...(i === 0 ? { background: 'bg_rhodesroom' } : {}),
-                              ref: `S${String(i + 1).padStart(3, '0')}`,
-                            },
-                          })),
-                        }),
-                      },
-                    },
-                    {
-                      id: 'c3',
-                      type: 'function',
-                      function: {
-                        name: 'finish_script',
-                        arguments: JSON.stringify({ scratchpad: '甲板雨夜结束' }),
-                      },
-                    },
-                  ],
+                    ],
+                    characters: [{ name: '凯尔希', portraitId: 'avg_003_kalts_1' }],
+                    backgrounds: [{ id: 'bg_rhodesroom', use: '甲板' }],
+                    bgms: [],
+                    sfx: [],
+                  }),
                 },
               },
             ],
-            usage: { prompt_tokens: 2000, completion_tokens: 300, total_tokens: 2300 },
+            usage: { prompt_tokens: 2000, completion_tokens: 120, total_tokens: 2120 },
           }),
           { status: 200 },
         );
       }
-      throw new Error('finish_script 已完结，不应继续请求第 2 轮');
+      // Stage 2 各批次扁平 JSONL
+      const userMsg = String(
+        (body.messages as Array<{ role: string; content: string }>).find((m) => m.role === 'user')
+          ?.content ?? '',
+      );
+      const lineMatches = [...userMsg.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
+        Number.parseInt(m[1] ?? '1', 10),
+      );
+      const isLast = userMsg.includes('[末批收尾]');
+      const flatLines = lineMatches.map((ln, idx) =>
+        JSON.stringify({
+          ...(incTurn === 2 && idx === 0 ? { op: 'stage.set', background: 'bg_rhodesroom' } : {}),
+          text: `第${ln}段正文演出。`,
+          sourceLines: [ln, ln],
+        }),
+      );
+      if (isLast) {
+        flatLines.push(JSON.stringify({ op: 'director.scratchpad', note: '甲板雨夜结束' }));
+      }
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: {
+                role: 'assistant',
+                content: flatLines.join('\n'),
+              },
+            },
+          ],
+          usage: {
+            prompt_tokens: 1500,
+            prompt_cache_hit_tokens: incTurn > 2 ? 1200 : 0,
+            completion_tokens: 300,
+            total_tokens: 1800,
+          },
+        }),
+        { status: 200 },
+      );
     });
 
     const incResult = await runBrowserDirectorFloor({
@@ -509,25 +510,23 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
         ...DEFAULT_ARK_EXTENSION_SETTINGS,
         apiBase: 'http://127.0.0.1:9999/v1',
         model: 'deepseek-flash',
-        reasoningEffort: 'low',
-        indexMode: 'tiered',
+        reasoningEffort: '',
+        stage2ReasoningEffort: 'low',
+        indexMode: 'd0',
         maxAgentTurns: 15,
       },
       fetchImpl: mockIncFetch as unknown as typeof fetch,
     });
 
-    expect(incResult.writeMode).toBe('incremental');
-    expect(incResult.modelTurns).toBe(1);
-    expect(incResult.batchSizes).toEqual([45]);
-    expect(incResult.anchorCoverage.ratio).toBe(1);
+    expect(incResult.pipelineMode).toBe('two-stage');
+    expect(incResult.stage2Batches.length).toBeGreaterThanOrEqual(2);
+    expect(incResult.lineCoverage.ratio).toBe(1);
     expect(incResult.scratchpadNote).toBe('甲板雨夜结束');
-    expect(incResult.jsonl).not.toContain('"ref"');
     expect(incBodies[0]).not.toHaveProperty('temperature');
-    expect(incBodies[0]?.reasoning_effort).toBe('low');
-    const firstTools = (incBodies[0]?.tools ?? []) as Array<{ function: { name: string } }>;
-    expect(firstTools.map((t) => t.function.name)).toContain('append_beats');
+    expect(incBodies[0]).not.toHaveProperty('reasoning_effort');
+    expect(incBodies[1]?.reasoning_effort).toBe('low');
 
-    // 2. 快速通道仅在完全解析失败（0 条有效 op）时触发自修；产出合法 op 时直接放行不强迫重跑
+    // 2. 单阶段模式仅在完全解析失败（0 条有效 op）时触发 1 次自修
     const shortWithChoice = '凯尔希合上档案。\n\n<options>\n1. 立即出发\n2. 再等十分钟\n</options>';
     let fastTurn = 0;
     const fastBodies: Array<Record<string, unknown>> = [];
@@ -560,14 +559,13 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
                 role: 'assistant',
                 content: [
                   JSON.stringify({
-                    slice: 1,
                     op: 'stage.set',
-                    payload: { background: 'bg_rhodesroom', ref: 'S001' },
+                    background: 'bg_rhodesroom',
+                    text: '凯尔希合上档案。',
+                    sourceLines: [1, 1],
                   }),
                   JSON.stringify({
-                    slice: 2,
-                    op: 'stage.patch',
-                    payload: { decision: { options: ['立即出发', '再等十分钟'] } },
+                    decision: { options: ['立即出发', '再等十分钟'] },
                   }),
                 ].join('\n'),
               },
@@ -582,6 +580,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     const fastRes = await runBrowserDirectorFloor({
       prose: shortWithChoice,
       catalogs,
+      pipelineMode: 'single',
       settings: {
         ...DEFAULT_ARK_EXTENSION_SETTINGS,
         apiBase: 'http://127.0.0.1:9999/v1',
@@ -608,7 +607,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
       jsonl: JSON.stringify({
         slice: 1,
         op: 'stage.set',
-        payload: { background: 'bg_rhodesroom', ref: 'S001' },
+        payload: { background: 'bg_rhodesroom', ref: 'L001' },
       }),
       anchors: pretag.anchorMap,
       allowedAssets: catalogs.bundle.allowedAssets,

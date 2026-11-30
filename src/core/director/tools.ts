@@ -795,11 +795,12 @@ export function searchSfx(
   }
 
   return scored
-    .sort((left, right) =>
-      right.score !== left.score
-        ? right.score - left.score
-        : compareIds(left.entry.key, right.entry.key),
-    )
+    .sort((left, right) => {
+      if (right.score !== left.score) return right.score - left.score;
+      const freqDiff = (right.entry.frequency ?? 0) - (left.entry.frequency ?? 0);
+      if (freqDiff !== 0) return freqDiff;
+      return compareIds(left.entry.key, right.entry.key);
+    })
     .slice(0, limit)
     .map((item) => toSfxHit(item.entry, item.score));
 }

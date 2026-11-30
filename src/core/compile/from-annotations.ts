@@ -8,7 +8,7 @@ import { parseAnnotationJsonl } from '../annotation/jsonl';
 import { CORE_EMOTION_NAMES, type CoreEmotion } from '../data/catalogs';
 import { DEFAULT_DIRECTOR_PROMPTS, renderPromptTemplate } from '../director/default-prompts';
 import { parseStageScript, type StageOp, StageOpSchema, type StageScript } from '../ir/schema';
-import { DEFAULT_MAX_BEAT_VISIBLE_CHARS, splitOverflowBeatText } from '../text/beat-splitter';
+import { splitOverflowBeatText } from '../text/beat-splitter';
 
 export interface AllowedAssets {
   backgrounds: readonly string[];
@@ -95,7 +95,7 @@ export interface CompileAnnotationsInput {
    * 仅记结构化 info 并静默回退标准基准立绘，不计入 degraded 也不产生污染性 warning。
    */
   silentMissingEmotionMap?: boolean;
-  /** 单条台词/旁白防滚动条最大可见字数（默认 100；传 0 禁用自动兜底裁切）。 */
+  /** 可选单拍最大字数拆拍上限（默认 `0` 禁用编译期逗号劈拍，由 AI 控制节拍、播放器 120 字分页接管）。 */
   maxBeatChars?: number;
   startSlice?: number;
 }
@@ -114,6 +114,8 @@ export interface CompileAnnotationsResult {
   playerPortraitBlockedCount: number;
   /** 本次通过 `ref`/`refs` 成功引用的唯一锚点 ID 列表（按引用顺序）。 */
   referencedAnchors: string[];
+  /** 本次通过 `sourceLines` 声明覆盖的 1-based 原文自然段行号列表（升序去重）。 */
+  coveredLines: number[];
   /** 结构化可纠偏错误（顶层误写 emotion、未知锚点、玩家立绘违禁、幻觉资源、非法 JSONL 等）。 */
   structuralErrors: string[];
   /** 将所有 `ref`/`refs` 展开回填为完整 `text` 的自包含 JSONL（用于无损落盘与导出重放）。 */
@@ -171,10 +173,16 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'text',
   'ref',
   'refs',
+  'sourceLines',
   'actors',
   'focus',
   'dimOthers',
+  'keepActors',
+  'keepBgEffect',
   'cameraShake',
+  'cameraZoom',
+  'cameraEffect',
+  'bgTween',
   'flash',
   'fade',
   'bgeffect',
@@ -207,6 +215,7 @@ interface CompileContext {
   structuralErrors: string[];
   referencedAnchors: string[];
   referencedAnchorSet: Set<string>;
+  coveredLineSet: Set<number>;
   expandedLines: string[];
   degraded: number;
   backgrounds: ReadonlySet<string>;
@@ -480,14 +489,20 @@ function processText(
     return;
   }
   const speaker = asNonEmptyString(payload.speaker);
-  if (speaker === undefined && payload.speaker !== undefined) {
+  if (
+    speaker === undefined &&
+    payload.speaker !== undefined &&
+    payload.speaker !== null &&
+    payload.speaker !== ''
+  ) {
     degrade(context, `slice ${slice}：speaker 非法，已按旁白处理`);
   }
   const text = speaker === undefined ? rawText : stripMatchingOuterQuotes(rawText);
-  const chunks = splitOverflowBeatText(text, context.maxBeatChars);
+  const chunks =
+    context.maxBeatChars > 0 ? splitOverflowBeatText(text, context.maxBeatChars) : [text];
   if (chunks.length > 1) {
     context.infos.push(
-      `slice ${slice}：单拍正文超长已确定性兜底拆分为 ${chunks.length} 条连续节拍`,
+      `slice ${slice}：单拍正文超长已按显式 maxBeatChars 拆分为 ${chunks.length} 条连续节拍`,
     );
   }
   for (const chunk of chunks) {
@@ -1205,6 +1220,66 @@ function resolveAnchorRefsIntoPayload(
   return nextPayload;
 }
 
+function parseSourceLineNumber(raw: unknown): number | null {
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 1) {
+    return raw;
+  }
+  if (typeof raw === 'string') {
+    const m = /^L?(\d+)$/iu.exec(raw.trim());
+    if (m?.[1] !== undefined) {
+      const n = Number.parseInt(m[1], 10);
+      return Number.isInteger(n) && n >= 1 ? n : null;
+    }
+  }
+  return null;
+}
+
+function recordSourceLines(context: CompileContext, raw: unknown): void {
+  if (raw === undefined || raw === null) return;
+  if (typeof raw === 'number') {
+    const n = parseSourceLineNumber(raw);
+    if (n !== null) context.coveredLineSet.add(n);
+    return;
+  }
+  if (typeof raw === 'string') {
+    const rangeMatch = /^L?(\d+)\s*(?:-|\.\.|~)\s*L?(\d+)$/iu.exec(raw.trim());
+    if (rangeMatch?.[1] !== undefined && rangeMatch[2] !== undefined) {
+      const lo = Number.parseInt(rangeMatch[1], 10);
+      const hi = Number.parseInt(rangeMatch[2], 10);
+      if (lo >= 1 && hi >= lo && hi - lo <= 500) {
+        for (let line = lo; line <= hi; line += 1) {
+          context.coveredLineSet.add(line);
+        }
+      }
+      return;
+    }
+    const single = parseSourceLineNumber(raw);
+    if (single !== null) context.coveredLineSet.add(single);
+    return;
+  }
+  if (Array.isArray(raw)) {
+    const nums = raw
+      .map((item) => parseSourceLineNumber(item))
+      .filter((n): n is number => n !== null);
+    if (nums.length === 2) {
+      const [first, second] = nums;
+      if (first !== undefined && second !== undefined) {
+        const lo = Math.min(first, second);
+        const hi = Math.max(first, second);
+        if (hi - lo <= 500) {
+          for (let line = lo; line <= hi; line += 1) {
+            context.coveredLineSet.add(line);
+          }
+          return;
+        }
+      }
+    }
+    for (const n of nums) {
+      context.coveredLineSet.add(n);
+    }
+  }
+}
+
 function processStagePayload(
   context: CompileContext,
   slice: number,
@@ -1222,6 +1297,7 @@ function processStagePayload(
     }
   }
 
+  recordSourceLines(context, rawPayload.sourceLines);
   const payload = resolveAnchorRefsIntoPayload(context, slice, rawPayload);
 
   // 单拍过场报幕（subtitle / sticker）在推进到下一节拍或硬切场时自动淡出回收，绝不常驻卡死屏幕。
@@ -1234,14 +1310,18 @@ function processStagePayload(
     context.activeSticker = false;
   }
 
-  // stage.set 硬切场语义：自动清退上一场景遗留的未声明旧立绘、暗幕与环境粒子。
+  // stage.set 硬切场语义：自动清退上一场景遗留的未声明旧立绘、暗幕与环境粒子（支持 keepActors / keepBgEffect 显式保留）。
   if (isHardSceneReset && hasResettableStageSetPayload(context, payload)) {
-    const declaredSlots = collectDeclaredActorSlots(payload);
-    for (const slot of [0, 1, 2, 3] as const) {
-      if (context.activeActors.has(slot) && !declaredSlots.has(slot)) {
-        pushOp(context, slice, { op: 'actor.exit', slot });
-        context.activeActors.delete(slot);
-        context.infos.push(`slice ${slice}：stage.set 切场自动清退未声明旧立绘 slot ${slot}`);
+    const keepActors = payload.keepActors === true;
+    const keepBgEffect = payload.keepBgEffect === true;
+    if (!keepActors) {
+      const declaredSlots = collectDeclaredActorSlots(payload);
+      for (const slot of [0, 1, 2, 3] as const) {
+        if (context.activeActors.has(slot) && !declaredSlots.has(slot)) {
+          pushOp(context, slice, { op: 'actor.exit', slot });
+          context.activeActors.delete(slot);
+          context.infos.push(`slice ${slice}：stage.set 切场自动清退未声明旧立绘 slot ${slot}`);
+        }
       }
     }
     if (context.activeCurtain && payload.curtain === undefined) {
@@ -1255,7 +1335,7 @@ function processStagePayload(
       });
       context.activeCurtain = false;
     }
-    if (context.activeBgEffect && payload.bgeffect === undefined) {
+    if (!keepBgEffect && context.activeBgEffect && payload.bgeffect === undefined) {
       pushOp(context, slice, { op: 'stage.bgEffect', name: null });
       context.activeBgEffect = false;
     }
@@ -1489,7 +1569,7 @@ function processScratchpad(
     context.infos.push(`slice ${slice}：director.scratchpad 缺少有效 note，已忽略`);
     return;
   }
-  context.scratchpadNote = note.trim().slice(0, 400);
+  context.scratchpadNote = note.trim().slice(0, 600);
 }
 
 function processAnnotation(annotation: SliceAnnotation, context: CompileContext): void {
@@ -1614,6 +1694,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     structuralErrors: parsed.rejected.length > 0 ? [...parsed.warnings] : [],
     referencedAnchors: [],
     referencedAnchorSet: new Set<string>(),
+    coveredLineSet: new Set<number>(),
     expandedLines: [],
     degraded: 0,
     backgrounds: new Set(input.allowedAssets.backgrounds),
@@ -1627,7 +1708,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     characterLocks,
     customAllowedPortraitUrls,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
-    maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,
+    maxBeatChars: input.maxBeatChars ?? 0,
     scratchpadNote: null,
     activeActors: initialActors,
     threeActorSpreadActive: initialActors.has(0) && initialActors.has(1) && initialActors.has(2),
@@ -1666,6 +1747,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     scratchpadNote: context.scratchpadNote,
     playerPortraitBlockedCount: 0,
     referencedAnchors: context.referencedAnchors,
+    coveredLines: [...context.coveredLineSet].sort((a, b) => a - b),
     structuralErrors: context.structuralErrors,
     expandedJsonl: context.expandedLines.join('\n'),
     warnings: context.warnings,

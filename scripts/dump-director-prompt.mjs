@@ -67,13 +67,14 @@ const SYNTHETIC_SAMPLE_VARIABLES = {
 function parseCliMode(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--mode' && argv[i + 1]) {
-      return argv[i + 1] === 'full' ? 'full' : 'tiered';
+      return argv[i + 1] === 'full' ? 'full' : argv[i + 1] === 'tiered' ? 'tiered' : 'd0';
     }
     if (argv[i]?.startsWith('--mode=')) {
-      return argv[i].slice('--mode='.length) === 'full' ? 'full' : 'tiered';
+      const m = argv[i].slice('--mode='.length);
+      return m === 'full' ? 'full' : m === 'tiered' ? 'tiered' : 'd0';
     }
   }
-  return 'tiered';
+  return 'd0';
 }
 
 async function readOptionalJson(filePath) {
@@ -399,7 +400,7 @@ function buildRealToolExamplesSection(mod, bundle, promptObj) {
 }
 
 export async function generateDirectorPromptPreview(options = {}) {
-  const mode = options.mode === 'full' ? 'full' : 'tiered';
+  const mode = options.mode === 'full' ? 'full' : options.mode === 'tiered' ? 'tiered' : 'd0';
   const pkgPath = path.join(distDir, 'runtime-catalogs.json');
   const runtimePkg = await readOptionalJson(pkgPath);
   if (!runtimePkg) {

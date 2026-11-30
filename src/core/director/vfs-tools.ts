@@ -55,7 +55,6 @@ const DEFAULT_GREP_LIMIT = 12;
 const MAX_GREP_LIMIT = 25;
 const MAX_GREP_HIT_CHARS = 400;
 const MAX_GREP_TOTAL_CHARS = 6000;
-const MAX_CHAT_FLOORS_MOUNTED = 24;
 
 const CHAT_SCHEMA_DOC = joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.vfs.chatSchemaDoc);
 
@@ -193,51 +192,48 @@ export function buildDirectorVfs(options: {
   readonly bundle: DirectorCatalogBundle;
   readonly recentFloors?: readonly VfsChatFloorInput[];
   readonly currentMesId?: number | null;
-  /** full 模式下资产全量已在 System Prompt 中，可跳过冗余 TSV 装配进一步省内存。 */
+  /** 保留兼容参数；现所有模式统一挂载完整 `/catalog/*.tsv` 集（零静默截断）。 */
   readonly includeCatalogTsv?: boolean;
-  /** 增量模式挂载当前楼层带锚点原文至 `/current/floor.md`。 */
+  /** 挂载当前楼层纯自然段行号原文至 `/current/floor.md`。 */
   readonly currentFloorMarkdown?: string | null;
+  /** 可选完整未截断 CoT / 状态栏 / 变量原始文本；非空时挂载至 `/current/meta.md`。 */
+  readonly currentMetaMarkdown?: string | null;
   /** 可选 SillyTavern Persona（小笑脸）只读文本；非空时挂载至 `/user/persona.md`，留空时完全不挂载。 */
   readonly userPersona?: string | null;
 }): DirectorVfs {
   const files: Record<string, string> = {};
-  const includeFullCatalog = options.includeCatalogTsv !== false;
+  const lazyFloorCache = new Map<string, string>();
   const catalogEntries: string[] = [];
 
-  if (includeFullCatalog) {
-    // 1. /catalog/characters.tsv（已过滤 visualDuplicateOf 冗余包，保留 april_fools / shadow_mask 标注）
-    const charRows: string[] = ['entityId\tname\tpackId\tstateLabel\taliases'];
-    for (const entity of options.bundle.entities) {
-      const aliasText = entity.aliases.slice(0, 6).join(',');
-      for (const pack of entity.packs) {
-        if (pack.visualDuplicateOf !== undefined) {
-          continue;
-        }
-        charRows.push(
-          `${entity.entityId}\t${entity.name}\t${pack.packId}\t${pack.stateLabel}\t${aliasText}`,
-        );
+  // 1. /catalog/characters.tsv（全模式常驻；已过滤 visualDuplicateOf 冗余包，完整保留全部 aliases 零截断）
+  const charRows: string[] = ['entityId\tname\tpackId\tstateLabel\taliases'];
+  for (const entity of options.bundle.entities) {
+    const aliasText = entity.aliases.join(',');
+    for (const pack of entity.packs) {
+      if (pack.visualDuplicateOf !== undefined) {
+        continue;
       }
-    }
-    files['/catalog/characters.tsv'] = charRows.join('\n');
-    catalogEntries.push('/catalog/characters.tsv');
-
-    // 2. /catalog/backgrounds.tsv（全量 1,081 语义标签与关键词）
-    const bgRows: string[] = ['id\tregion\tsetting\ttime\tlabel\tkeywords'];
-    for (const bg of options.bundle.backgrounds) {
-      const setting = bg.indoor === true ? 'indoor' : bg.indoor === false ? 'outdoor' : '';
-      const kw = bg.keywords
-        .filter((k) => k !== bg.id)
-        .slice(0, 8)
-        .join(',');
-      bgRows.push(
-        `${bg.id}\t${bg.region ?? ''}\t${setting}\t${bg.timeOfDay ?? ''}\t${bg.label}\t${kw}`,
+      charRows.push(
+        `${entity.entityId}\t${entity.name}\t${pack.packId}\t${pack.stateLabel}\t${aliasText}`,
       );
     }
-    files['/catalog/backgrounds.tsv'] = bgRows.join('\n');
-    catalogEntries.push('/catalog/backgrounds.tsv');
   }
+  files['/catalog/characters.tsv'] = charRows.join('\n');
+  catalogEntries.push('/catalog/characters.tsv');
 
-  // 3. /catalog/generic_npcs.tsv（tiered 与 full 双模式常驻，零静态 System Prompt 膨胀）
+  // 2. /catalog/backgrounds.tsv（全模式常驻；全量 1,081 语义标签与完整关键词零截断）
+  const bgRows: string[] = ['id\tregion\tsetting\ttime\tlabel\tkeywords'];
+  for (const bg of options.bundle.backgrounds) {
+    const setting = bg.indoor === true ? 'indoor' : bg.indoor === false ? 'outdoor' : '';
+    const kw = bg.keywords.filter((k) => k !== bg.id).join(',');
+    bgRows.push(
+      `${bg.id}\t${bg.region ?? ''}\t${setting}\t${bg.timeOfDay ?? ''}\t${bg.label}\t${kw}`,
+    );
+  }
+  files['/catalog/backgrounds.tsv'] = bgRows.join('\n');
+  catalogEntries.push('/catalog/backgrounds.tsv');
+
+  // 3. /catalog/generic_npcs.tsv（全模式常驻，零静态 System Prompt 膨胀）
   const genericNpcRows: string[] = [
     'packId\tregion\trole\tgender\tageGroup\tvisualBrief\tkeywords',
   ];
@@ -249,13 +245,13 @@ export function buildDirectorVfs(options: {
   files['/catalog/generic_npcs.tsv'] = genericNpcRows.join('\n');
   catalogEntries.push('/catalog/generic_npcs.tsv');
 
-  // 4. /catalog/bgm.tsv（tiered 与 full 双模式挂载完整 295 首 BGM 语义详情：scenes/summary/contrastUse/keywords）
+  // 4. /catalog/bgm.tsv（全模式常驻；完整保留全部 moods / scenes / summary / contrastUse / keywords 零截断）
   const bgmRows: string[] = [
     'key\ttitleZh\tregion\tintensity\tmoods\tscenes\tsummary\tcontrastUse\tkeywords',
   ];
   for (const bgm of options.bundle.bgms) {
     const title = bgm.titleZh ?? bgm.displayName ?? '';
-    const moods = bgm.mood.slice(0, 5).join(',');
+    const moods = bgm.mood.join(',');
     const scenes = (bgm.scenes ?? []).join(',');
     const summary = (bgm.summary ?? '').replace(/[\r\n\t]+/gu, ' ').trim();
     const contrastUse = (bgm.contrastUse ?? '').replace(/[\r\n\t]+/gu, ' ').trim();
@@ -267,7 +263,7 @@ export function buildDirectorVfs(options: {
   files['/catalog/bgm.tsv'] = bgmRows.join('\n');
   catalogEntries.push('/catalog/bgm.tsv');
 
-  // 5. /catalog/sfx.tsv（tiered 与 full 双模式挂载全量 SFX，§17 sfx_semantics.json 就绪后自动透出中文语义列）
+  // 5. /catalog/sfx.tsv（全模式常驻；全量 SFX 语义）
   if (options.bundle.sfx.length > 0) {
     const sfxRows: string[] = ['key\tcategory\tdurSec\tfreq\tnameZh\tscenes\tkeywords'];
     for (const sfx of options.bundle.sfx) {
@@ -283,18 +279,16 @@ export function buildDirectorVfs(options: {
     catalogEntries.push('/catalog/sfx.tsv');
   }
 
-  // 5. /docs/effectors.md
+  // 6. /docs/effectors.md
   files['/docs/effectors.md'] = FULL_EFFECTOR_PLAYBOOK_MD;
 
-  // 5. /chat/*（严格只读，包含 /chat/schema + /chat/index + 最近最多 24 条前序楼层完整行视图）
-  const priorFloors = (options.recentFloors ?? [])
-    .filter(
-      (f) =>
-        options.currentMesId === undefined ||
-        options.currentMesId === null ||
-        f.mesId < options.currentMesId,
-    )
-    .slice(-MAX_CHAT_FLOORS_MOUNTED);
+  // 7. /chat/*（严格只读：不设 24 楼上限，为全部前序楼层建索引并按需懒加载 /chat/floor_<N>.txt）
+  const priorFloors = (options.recentFloors ?? []).filter(
+    (f) =>
+      options.currentMesId === undefined ||
+      options.currentMesId === null ||
+      f.mesId < options.currentMesId,
+  );
 
   files['/chat/schema'] = CHAT_SCHEMA_DOC;
   const chatEntries: string[] = ['/chat/schema', '/chat/index'];
@@ -303,18 +297,35 @@ export function buildDirectorVfs(options: {
   for (const floor of priorFloors) {
     const role = floor.isUser ? 'user' : 'assistant';
     const filePath = `/chat/floor_${floor.mesId}.txt`;
-    const body = sanitizeChatFloorForVfs(floor.text);
-    const fullContent = `#${floor.mesId} [${role}] ${floor.speaker}\n${body}`;
-    files[filePath] = fullContent;
-    chatEntries.push(filePath);
-    const lineCount = fullContent.split('\n').length;
-    const preview = body.replace(/\s+/gu, ' ').slice(0, 56);
+    const rawText = floor.text;
+    const rawPreview = rawText
+      .replace(/<style\b[\s\S]*?<\/style\s*>/giu, '')
+      .replace(/<script\b[\s\S]*?<\/script\s*>/giu, '')
+      .replace(/<!--[\s\S]*?-->/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim()
+      .slice(0, 56);
+    const approxLines = rawText.split(/\r?\n/u).length + 1;
     indexRows.push(
-      `${floor.mesId}\t${role}\t${floor.speaker}\t${body.length}\t${lineCount}\t${preview}`,
+      `${floor.mesId}\t${role}\t${floor.speaker}\t${rawText.length}\t${approxLines}\t${rawPreview}`,
     );
+    chatEntries.push(filePath);
+    Object.defineProperty(files, filePath, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        const cached = lazyFloorCache.get(filePath);
+        if (cached !== undefined) return cached;
+        const body = sanitizeChatFloorForVfs(rawText);
+        const fullContent = `#${floor.mesId} [${role}] ${floor.speaker}\n${body}`;
+        lazyFloorCache.set(filePath, fullContent);
+        return fullContent;
+      },
+    });
   }
   files['/chat/index'] = indexRows.join('\n');
 
+  const currentEntries: string[] = [];
   const currentFloorMd =
     typeof options.currentFloorMarkdown === 'string' &&
     options.currentFloorMarkdown.trim().length > 0
@@ -322,6 +333,15 @@ export function buildDirectorVfs(options: {
       : null;
   if (currentFloorMd !== null) {
     files['/current/floor.md'] = currentFloorMd;
+    currentEntries.push('/current/floor.md');
+  }
+  const currentMetaMd =
+    typeof options.currentMetaMarkdown === 'string' && options.currentMetaMarkdown.trim().length > 0
+      ? options.currentMetaMarkdown.trim()
+      : null;
+  if (currentMetaMd !== null) {
+    files['/current/meta.md'] = currentMetaMd;
+    currentEntries.push('/current/meta.md');
   }
 
   const personaText =
@@ -335,7 +355,7 @@ export function buildDirectorVfs(options: {
   const hasCatalog = catalogEntries.length > 0;
   const rootEntries: string[] = ['/chat'];
   if (hasCatalog) rootEntries.push('/catalog');
-  if (currentFloorMd !== null) rootEntries.push('/current');
+  if (currentEntries.length > 0) rootEntries.push('/current');
   if (personaText !== null) rootEntries.push('/user');
   rootEntries.push('/docs');
 
@@ -343,7 +363,7 @@ export function buildDirectorVfs(options: {
     '/': rootEntries,
     '/chat': chatEntries,
     ...(hasCatalog ? { '/catalog': catalogEntries } : {}),
-    ...(currentFloorMd !== null ? { '/current': ['/current/floor.md'] } : {}),
+    ...(currentEntries.length > 0 ? { '/current': currentEntries } : {}),
     ...(personaText !== null ? { '/user': ['/user/persona.md'] } : {}),
     '/docs': ['/docs/effectors.md'],
   };
@@ -352,6 +372,7 @@ export function buildDirectorVfs(options: {
     files,
     directories,
     dispose() {
+      lazyFloorCache.clear();
       for (const key of Object.keys(files)) {
         delete files[key];
       }

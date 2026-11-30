@@ -184,13 +184,14 @@ export {
 export { parseSourceVersionFile } from './core/data/schema';
 export {
   extractStatusSceneClues,
+  formatLineId,
   type PretagBlockHint,
   type PretaggedBlock,
   type PretaggedFloorResult,
   type ProseAnchor,
+  type ProseLine,
   type ProseOutlineItem,
   pretagFloorMessage,
-  splitParagraphIntoSafeSegments,
 } from './core/director/block-pretagger';
 export {
   type BackgroundMeta,
@@ -209,6 +210,7 @@ export {
 } from './core/director/catalog-adapter';
 export {
   buildCompactDirectorIndex,
+  buildD0CatalogDirectorySummary,
   buildDirectorFloorPrompt,
   buildRepairHint,
   type CompactDirectorIndex,
@@ -228,7 +230,9 @@ export {
   estimateDeepSeekTokens,
   extractCompressedStageSnapshot,
   formatCompressedStageSnapshot,
+  formatFloorOutlineForPrompt,
   getDirectorToolsForMode,
+  getStage2EscapeHatchTools,
   MAX_ALLOWED_AGENT_TURNS,
   MAX_ALLOWED_CONTEXT_TOKENS,
   MAX_ALLOWED_OUTPUT_TOKENS,
@@ -244,6 +248,31 @@ export {
   joinPromptLines,
   renderPromptTemplate,
 } from './core/director/default-prompts';
+export {
+  type DirectorEngineInput,
+  type DirectorEngineResult,
+  type DirectorEngineSettings,
+  type DirectorEngineTraceStep,
+  type DirectorEngineUsage,
+  type DirectorPipelineMode,
+  formatLineRanges,
+  formatValidatedAssetSheetMarkdown,
+  type LineCoverageStats,
+  normalizeChatEndpoint,
+  type PrtsWikiSearchDelegate,
+  type PrtsWikiSearchDelegateResult,
+  parseAndValidateAssetSheet,
+  runDirectorEngine,
+  STAGE1_INLINE_PROSE_LIMIT_CHARS,
+  STAGE2_BATCH_MAX_CHARS,
+  STAGE2_BATCH_MAX_LINES,
+  type Stage1ExecutionStats,
+  type Stage2BatchExecutionStats,
+  type Stage2BatchPlan,
+  splitLinesIntoStage2Batches,
+  stripCodeFence,
+  type ValidatedAssetSheet,
+} from './core/director/director-engine';
 export {
   type CreateDraftBeatStoreOptions,
   createDraftBeatStore,

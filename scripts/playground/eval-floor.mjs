@@ -26,12 +26,14 @@ function printUsage() {
       '选项:',
       '  --chat <path>               必选：SillyTavern .jsonl 或本地导出 .json 会话文件路径',
       '  --floor <N>                 必选：目标楼层 mesId（非负整数）',
-      '  --mode <tiered|full>        索引模式（默认 tiered）',
+      '  --mode <d0|tiered|full>     索引模式（默认 d0）',
+      '  --pipeline <auto|two-stage|single> 可选覆盖管线形态（默认 auto）',
       '  --model <name>              覆盖模型名（默认读取 .env.local 或 deepseek-flash）',
       '  --api-base <url>            覆盖 API Base URL',
       '  --max-agent-turns <N>       覆盖最大 Agent 轮次（1-100，默认 30）',
       '  --max-output-tokens <N>     可选 max_tokens（默认 0=不限制，请求体不传 max_tokens）',
-      '  --reasoning-effort <lvl>    可选思考深度（low|high|max；默认不传）',
+      '  --reasoning-effort <lvl>    可选阶段一思考深度（low|high|max；默认不传）',
+      '  --stage2-reasoning-effort <lvl> 可选阶段二思考深度（""|low|high|max；默认 low）',
       '  --persona <text>            可选玩家 Persona 测试文本（默认空，不挂载 /user/persona.md）',
       '  --user-name <name>          覆盖玩家名（默认从会话头 user_name 提取）',
       '  --out-dir <path>            导出目录（默认 reference/playground_exports）',
@@ -45,12 +47,14 @@ function parseCliArgs(argv) {
   const opts = {
     chat: '',
     floor: null,
-    mode: 'tiered',
+    mode: 'd0',
+    pipeline: 'auto',
     model: '',
     apiBase: '',
     maxAgentTurns: undefined,
     maxOutputTokens: 0,
     reasoningEffort: '',
+    stage2ReasoningEffort: undefined,
     persona: '',
     userName: '',
     outDir: DEFAULT_OUT_DIR,
@@ -84,7 +88,14 @@ function parseCliArgs(argv) {
       continue;
     }
     if (arg === '--mode') {
-      opts.mode = takeValue(i, arg) === 'full' ? 'full' : 'tiered';
+      const m = takeValue(i, arg);
+      opts.mode = m === 'full' ? 'full' : m === 'tiered' ? 'tiered' : 'd0';
+      i += 1;
+      continue;
+    }
+    if (arg === '--pipeline') {
+      const p = takeValue(i, arg);
+      opts.pipeline = p === 'single' ? 'single' : p === 'two-stage' ? 'two-stage' : 'auto';
       i += 1;
       continue;
     }
@@ -110,6 +121,11 @@ function parseCliArgs(argv) {
     }
     if (arg === '--reasoning-effort') {
       opts.reasoningEffort = takeValue(i, arg).trim();
+      i += 1;
+      continue;
+    }
+    if (arg === '--stage2-reasoning-effort') {
+      opts.stage2ReasoningEffort = takeValue(i, arg).trim();
       i += 1;
       continue;
     }
@@ -211,7 +227,6 @@ async function main() {
   }
   const recentFloors = floors
     .filter((f) => f.mesId < opts.floor && !f.isSystem)
-    .slice(-24)
     .map((f) => ({
       mesId: f.mesId,
       isUser: Boolean(f.isUser),
@@ -256,6 +271,7 @@ async function main() {
   const result = await runDirectorFloor(ROOT_DIR, {
     prose: String(target.mes ?? ''),
     mode: opts.mode,
+    pipelineMode: opts.pipeline,
     ...(opts.model ? { model: opts.model } : {}),
     ...(opts.apiBase ? { apiBase: opts.apiBase } : {}),
     ...(typeof opts.maxAgentTurns === 'number' && Number.isFinite(opts.maxAgentTurns)
@@ -263,6 +279,9 @@ async function main() {
       : {}),
     ...(opts.maxOutputTokens > 0 ? { maxOutputTokens: opts.maxOutputTokens } : {}),
     ...(opts.reasoningEffort ? { reasoningEffort: opts.reasoningEffort } : {}),
+    ...(opts.stage2ReasoningEffort !== undefined
+      ? { stage2ReasoningEffort: opts.stage2ReasoningEffort }
+      : {}),
     ...(opts.persona ? { userPersona: opts.persona } : {}),
     ...(userName ? { userName } : {}),
     recentFloors,

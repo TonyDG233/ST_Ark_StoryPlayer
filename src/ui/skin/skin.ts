@@ -58,12 +58,13 @@ export interface SkinExtensionSettings {
   readonly apiBase: string;
   readonly model: string;
   readonly apiKey: string;
-  readonly indexMode: 'tiered' | 'full';
+  readonly indexMode: 'd0' | 'tiered' | 'full';
   readonly maxToolTurns: 1 | 2 | 3;
   readonly maxAgentTurns?: number;
   readonly maxContextTokens?: number;
   readonly maxOutputTokens?: number;
   readonly reasoningEffort?: '' | 'low' | 'high' | 'max';
+  readonly stage2ReasoningEffort?: '' | 'low' | 'high' | 'max';
   readonly enablePrtsWikiSearch?: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
@@ -1588,13 +1589,14 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       () => currentExtSettings?.triggerMode ?? 'manual',
       (triggerMode) => emitExtSettings({ triggerMode }),
     );
-    const modeRow = makeChoiceRow<'tiered' | 'full'>(
+    const modeRow = makeChoiceRow<'d0' | 'tiered' | 'full'>(
       '索引模式',
       [
-        { value: 'tiered', label: '分级+工具 (tiered·默认)' },
+        { value: 'd0', label: '零字典两阶段 (d0·默认)' },
+        { value: 'tiered', label: '分级+工具 (tiered)' },
         { value: 'full', label: '全量直出 (full)' },
       ],
-      () => currentExtSettings?.indexMode ?? 'tiered',
+      () => currentExtSettings?.indexMode ?? 'd0',
       (indexMode) =>
         emitExtSettings({
           indexMode,
@@ -1604,7 +1606,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     const modeNote = doc.createElement('div');
     modeNote.className = 'ark-sp-set-hint ark-sp-set-note';
     modeNote.textContent =
-      'DeepSeek 官方等按 Token 计费 API 优先选「分级 (tiered)」，上下文更轻且注意力更稳；按调用次数计额的反代优先选「全量 (full)」，切换时默认调为 1 轮直出（切回分级自动恢复 30 轮，均可手动修改）。';
+      'DeepSeek 官方等按 Token 计费 API 推荐「d0 零字典两阶段」（最小 Token、无静态干扰、全量走工具检索）；按调用次数计额的反代可选「全量 (full)」（默认 1 轮直出）。';
     modeRow.row.appendChild(modeNote);
     const prtsWikiRow = makeChoiceRow<'on' | 'off'>(
       'PRTS Wiki 未标素材检索',
@@ -1662,7 +1664,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       (val) => emitExtSettings({ worldbookPortraitMode: val }),
     );
     const reasoningEffortRow = makeChoiceRow<'' | 'low' | 'high' | 'max'>(
-      '思考深度 (reasoning_effort)',
+      '阶段一规划思考深度',
       [
         { value: '', label: '默认(不传)' },
         { value: 'low', label: 'low' },
@@ -1672,12 +1674,24 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       () => currentExtSettings?.reasoningEffort ?? '',
       (val) => emitExtSettings({ reasoningEffort: val }),
     );
+    const stage2ReasoningEffortRow = makeChoiceRow<'' | 'low' | 'high' | 'max'>(
+      '阶段二编剧思考深度',
+      [
+        { value: 'low', label: 'low(默认省费)' },
+        { value: '', label: '默认(不传)' },
+        { value: 'high', label: 'high' },
+        { value: 'max', label: 'max' },
+      ],
+      () => currentExtSettings?.stage2ReasoningEffort ?? 'low',
+      (val) => emitExtSettings({ stage2ReasoningEffort: val }),
+    );
 
     for (const item of [
       triggerRow,
       modeRow,
       worldbookModeRow,
       reasoningEffortRow,
+      stage2ReasoningEffortRow,
       prtsWikiRow,
       prtsRow,
       macroRow,

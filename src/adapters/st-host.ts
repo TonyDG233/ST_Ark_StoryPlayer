@@ -126,6 +126,7 @@ export interface ArkExtensionSettings {
   readonly maxContextTokens: number;
   readonly maxOutputTokens: number;
   readonly reasoningEffort: ReasoningEffort;
+  readonly stage2ReasoningEffort: ReasoningEffort;
   readonly enablePrtsWikiSearch: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
@@ -139,12 +140,13 @@ export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
   apiBase: 'https://api.deepseek.com',
   model: 'deepseek-flash',
   apiKey: '',
-  indexMode: 'tiered',
+  indexMode: 'd0',
   maxToolTurns: 3,
   maxAgentTurns: DEFAULT_MAX_AGENT_TURNS,
   maxContextTokens: DEFAULT_MAX_CONTEXT_TOKENS,
   maxOutputTokens: DEFAULT_MAX_OUTPUT_TOKENS,
   reasoningEffort: '',
+  stage2ReasoningEffort: 'low',
   enablePrtsWikiSearch: true,
   prtsOnlineAssets: true,
   bindUserMacro: true,
@@ -292,7 +294,8 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
       ? obj.model.trim()
       : DEFAULT_ARK_EXTENSION_SETTINGS.model;
   const apiKey = typeof obj.apiKey === 'string' ? deobfuscateApiKey(obj.apiKey) : '';
-  const indexMode: CompactIndexMode = obj.indexMode === 'full' ? 'full' : 'tiered';
+  const indexMode: CompactIndexMode =
+    obj.indexMode === 'full' ? 'full' : obj.indexMode === 'tiered' ? 'tiered' : 'd0';
   const rawTurns = typeof obj.maxToolTurns === 'number' ? Math.trunc(obj.maxToolTurns) : 3;
   const maxToolTurns: 1 | 2 | 3 = rawTurns <= 1 ? 1 : rawTurns === 2 ? 2 : 3;
   const maxAgentTurns = clampMaxAgentTurns(
@@ -309,6 +312,10 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     typeof obj.maxOutputTokens === 'number' ? obj.maxOutputTokens : undefined,
   );
   const reasoningEffort = normalizeReasoningEffort(obj.reasoningEffort);
+  const stage2ReasoningEffort: ReasoningEffort =
+    'stage2ReasoningEffort' in obj && typeof obj.stage2ReasoningEffort === 'string'
+      ? normalizeReasoningEffort(obj.stage2ReasoningEffort)
+      : DEFAULT_ARK_EXTENSION_SETTINGS.stage2ReasoningEffort;
   const enablePrtsWikiSearch =
     typeof obj.enablePrtsWikiSearch === 'boolean'
       ? obj.enablePrtsWikiSearch
@@ -343,6 +350,7 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     maxContextTokens,
     maxOutputTokens,
     reasoningEffort,
+    stage2ReasoningEffort,
     enablePrtsWikiSearch,
     prtsOnlineAssets,
     bindUserMacro,
@@ -720,10 +728,8 @@ export function readStHostNames(win?: Window | null): {
   };
 }
 
-const MAX_ST_PERSONA_CHARS = 4000;
-
 /**
- * 只读安全读取 SillyTavern 当前激活的 Persona（小笑脸）描述文本：
+ * 只读安全读取 SillyTavern 当前激活的 Persona（小笑脸）描述文本（零截断，由 VFS `vfs_read` 分页读取）：
  * - 优先读 `ctx.powerUserSettings.persona_description`，回退探测宿主窗口 `power_user.persona_description`；
  * - 任何缺失、空白或跨域异常一律返回空字符串 `""`，绝不抛错也不写入宿主。
  */
@@ -732,7 +738,7 @@ export function readStUserPersona(win?: Window | null): string {
     const ctx = getStContext(win);
     const fromCtx = ctx?.powerUserSettings?.persona_description;
     if (typeof fromCtx === 'string' && fromCtx.trim().length > 0) {
-      return fromCtx.trim().slice(0, MAX_ST_PERSONA_CHARS);
+      return fromCtx.trim();
     }
   } catch {
     // 忽略上下文读取异常
@@ -741,7 +747,7 @@ export function readStUserPersona(win?: Window | null): string {
     try {
       const fromWin = candidate.power_user?.persona_description;
       if (typeof fromWin === 'string' && fromWin.trim().length > 0) {
-        return fromWin.trim().slice(0, MAX_ST_PERSONA_CHARS);
+        return fromWin.trim();
       }
     } catch {
       // 忽略跨域窗口读取异常

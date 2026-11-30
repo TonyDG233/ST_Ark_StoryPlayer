@@ -237,7 +237,7 @@ export function normalizeChatSidecarArchive(raw: ChatSidecarArchive): ChatSideca
       mesId: floor.mesId,
       swipeId: floor.swipeId,
       contentHash: floor.contentHash,
-      mode: floor.mode === 'full' ? 'full' : 'tiered',
+      mode: floor.mode === 'full' ? 'full' : floor.mode === 'tiered' ? 'tiered' : 'd0',
       expandedJsonl: floor.expandedJsonl,
       startSnapshot: floor.startSnapshot ?? null,
       endSnapshot: floor.endSnapshot,

@@ -4,7 +4,7 @@
  */
 
 import type { SliceAnnotation } from '../../types/domain';
-import { SliceAnnotationSchema } from './slice-annotation';
+import { parseSliceAnnotationObject } from './slice-annotation';
 
 export type RejectedLineCode = 'NOT_JSON' | 'SCHEMA_ERROR' | 'ORDER_VIOLATION' | 'TRUNCATED';
 
@@ -134,12 +134,13 @@ export function parseAnnotationJsonl(raw: string): AnnotationJsonlResult {
       continue;
     }
 
-    const result = SliceAnnotationSchema.safeParse(parsed);
+    const nextAutoSlice = lastSlice < 0 ? 1 : lastSlice + 1;
+    const result = parseSliceAnnotationObject(parsed, nextAutoSlice);
     if (!result.success) {
       rejected.push({
         line: lineNo,
         code: 'SCHEMA_ERROR',
-        message: `标注不符合 schema: ${result.error.issues[0]?.message ?? '未知错误'}`,
+        message: result.message,
         raw: cleaned,
       });
       continue;

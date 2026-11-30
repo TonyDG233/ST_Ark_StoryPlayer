@@ -414,7 +414,7 @@ function serializeDraftToJsonl(
       JSON.stringify({
         slice: beats.length + 1,
         op: 'director.scratchpad',
-        payload: { note: scratchpadNote.trim().slice(0, 400) },
+        payload: { note: scratchpadNote.trim().slice(0, 600) },
       }),
     );
   }
@@ -759,7 +759,7 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
     }
     const args = isRecord(rawArgs) ? rawArgs : {};
     if (typeof args.scratchpad === 'string' && args.scratchpad.trim().length > 0) {
-      scratchpadNote = args.scratchpad.trim().slice(0, 400);
+      scratchpadNote = args.scratchpad.trim().slice(0, 600);
     }
     ingestSkippedRefs(args.skippedRefs);
 

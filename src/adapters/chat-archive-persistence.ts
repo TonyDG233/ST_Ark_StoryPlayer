@@ -6,6 +6,7 @@
  *   - 明确预留未来对接 SillyTavern `/api/files` 硬盘真源与从插件入口导入混编聊天文件的扩展点（ADR-004 R1）。
  */
 
+import type { CompactIndexMode } from '../core/director/compact-index';
 import type { FloorDirectorCache, FloorDirectorCacheEntry } from './director-cache';
 import type { FloorMessageSnapshot } from './st-host';
 
@@ -22,7 +23,7 @@ export interface ArkChatBundleMeta {
 
 export interface ArkChatAgentContextSummary {
   readonly latestScratchpad: string | null;
-  readonly indexMode?: 'tiered' | 'full';
+  readonly indexMode?: CompactIndexMode;
   readonly lastModel?: string;
 }
 
@@ -86,7 +87,7 @@ export function buildArkChatBundle(options: {
   readonly characterName?: string;
   readonly userName?: string;
   readonly title?: string;
-  readonly indexMode?: 'tiered' | 'full';
+  readonly indexMode?: CompactIndexMode;
   readonly lastModel?: string;
 }): ArkChatBundle {
   const sortedFloors = [...options.renderedFloors].sort((a, b) => a.mesId - b.mesId);

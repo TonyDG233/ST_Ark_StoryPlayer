@@ -768,6 +768,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     const catalogs: LoadedRuntimeCatalogs = {
       ...expanded,
       compactIndexes: {
+        d0: buildCompactDirectorIndex(expanded.bundle, 'd0'),
         tiered: buildCompactDirectorIndex(expanded.bundle, 'tiered'),
         full: buildCompactDirectorIndex(expanded.bundle, 'full'),
       },
@@ -1057,6 +1058,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     const catalogs: LoadedRuntimeCatalogs = {
       ...expanded,
       compactIndexes: {
+        d0: buildCompactDirectorIndex(expanded.bundle, 'd0'),
         tiered: buildCompactDirectorIndex(expanded.bundle, 'tiered'),
         full: buildCompactDirectorIndex(expanded.bundle, 'full'),
       },
@@ -1148,6 +1150,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     const result = await runBrowserDirectorFloor({
       prose: '凯尔希和艾瑟恩在舰桥交谈。',
       catalogs,
+      pipelineMode: 'single',
       settings: {
         ...DEFAULT_ARK_EXTENSION_SETTINGS,
         apiBase: 'http://127.0.0.1:9999/v1',

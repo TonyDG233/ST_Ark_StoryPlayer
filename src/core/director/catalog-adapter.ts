@@ -1166,6 +1166,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         category: item.category,
         durationMs: item.durationMs,
         isLoop: item.isLoop,
+        frequency: item.frequency,
         ...(item.nameZh === undefined ? {} : { nameZh: item.nameZh }),
         ...(item.scenes === undefined ? {} : { scenes: [...item.scenes] }),
         ...(item.intensity === undefined ? {} : { intensity: item.intensity }),

@@ -225,11 +225,13 @@ let extSettings =
         apiBase: 'https://api.deepseek.com',
         model: 'deepseek-flash',
         apiKey: '',
-        indexMode: 'tiered',
+        indexMode: 'd0',
         maxToolTurns: 3,
         maxAgentTurns: 30,
         maxContextTokens: 400000,
         maxOutputTokens: 0,
+        reasoningEffort: '',
+        stage2ReasoningEffort: 'low',
         enablePrtsWikiSearch: true,
         prtsOnlineAssets: true,
         bindUserMacro: true,
@@ -237,8 +239,8 @@ let extSettings =
 const localDirectorCache =
   typeof player.createFloorDirectorCache === 'function' ? player.createFloorDirectorCache() : null;
 
-// 防旧 localStorage 脏配置把 tiered 模式误锁死在 1 轮或 15 轮（与 CLI eval-floor 漂移根因）
-if (extSettings.indexMode === 'tiered' && Number(extSettings.maxAgentTurns ?? 0) < 30) {
+// 防旧 localStorage 脏配置把非 full 模式误锁死在 1 轮或 15 轮（与 CLI eval-floor 漂移根因）
+if (extSettings.indexMode !== 'full' && Number(extSettings.maxAgentTurns ?? 0) < 30) {
   extSettings = { ...extSettings, maxAgentTurns: 30 };
 }
 
@@ -772,7 +774,12 @@ function updateDirectorIndexBadge() {
   if (!directorIndexBadgeEl || !directorMeta) {
     return;
   }
-  const mode = directorModeEl?.value === 'tiered' ? 'tiered' : 'full';
+  const mode =
+    directorModeEl?.value === 'full'
+      ? 'full'
+      : directorModeEl?.value === 'tiered'
+        ? 'tiered'
+        : 'd0';
   const idx = directorMeta.indexStats?.[mode];
   const cat = directorMeta.catalogStats;
   if (!idx || !cat) {
@@ -1085,7 +1092,6 @@ function loadSelectedLocalChatFloor() {
       }
       loadedLocalRecentFloors = floors
         .filter((f) => f.mesId < mesId && !f.isSystem)
-        .slice(-24)
         .map((f) => ({
           mesId: f.mesId,
           isUser: Boolean(f.isUser),
@@ -1243,7 +1249,13 @@ function renderDirectorDebugLog() {
 }
 
 async function runDirector(payload = {}, options = {}) {
-  const mode = payload.mode ?? (directorModeEl?.value === 'tiered' ? 'tiered' : 'full');
+  const mode =
+    payload.mode ??
+    (directorModeEl?.value === 'full'
+      ? 'full'
+      : directorModeEl?.value === 'tiered'
+        ? 'tiered'
+        : 'd0');
   const prose = typeof payload.prose === 'string' ? payload.prose : (directorProseEl?.value ?? '');
   const apiBase =
     typeof payload.apiBase === 'string' ? payload.apiBase : (directorApiBaseEl?.value ?? '');
@@ -1281,6 +1293,11 @@ async function runDirector(payload = {}, options = {}) {
     typeof payload.reasoningEffort === 'string'
       ? payload.reasoningEffort.trim()
       : (directorReasoningEffortEl?.value ?? '');
+  const stage2EffortEl = document.getElementById('director-stage2-reasoning-effort');
+  const stage2ReasoningEffort =
+    typeof payload.stage2ReasoningEffort === 'string'
+      ? payload.stage2ReasoningEffort.trim()
+      : (stage2EffortEl?.value ?? 'low');
   const userPersona =
     typeof payload.userPersona === 'string'
       ? payload.userPersona.trim()
@@ -1308,7 +1325,11 @@ async function runDirector(payload = {}, options = {}) {
     ...(userName ? { userName } : {}),
     ...(maxOutputTokens > 0 ? { maxOutputTokens } : {}),
     ...(reasoningEffort ? { reasoningEffort } : {}),
+    stage2ReasoningEffort,
     ...(userPersona ? { userPersona } : {}),
+    ...(payload.worldbookContext ? { worldbookContext: payload.worldbookContext } : {}),
+    ...(payload.characterLocks ? { characterLocks: payload.characterLocks } : {}),
+    ...(payload.recentAssets ? { recentAssets: payload.recentAssets } : {}),
     ...(loadedLocalRecentFloors.length > 0 ? { recentFloors: loadedLocalRecentFloors } : {}),
     ...(loadedLocalVariables !== null ? { variables: loadedLocalVariables } : {}),
     ...(loadedLocalMesId !== null ? { currentMesId: loadedLocalMesId } : {}),
@@ -1688,7 +1709,8 @@ panelToggleBtn.addEventListener('click', () => {
 });
 
 directorModeEl?.addEventListener('change', () => {
-  const nextMode = directorModeEl.value === 'full' ? 'full' : 'tiered';
+  const nextMode =
+    directorModeEl.value === 'full' ? 'full' : directorModeEl.value === 'tiered' ? 'tiered' : 'd0';
   const nextTurns = nextMode === 'full' ? 1 : 30;
   extSettings = {
     ...extSettings,

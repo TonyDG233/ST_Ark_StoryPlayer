@@ -237,11 +237,12 @@
           <div class="host-field-grid">
             <label for="director-mode">索引模式</label>
             <select id="director-mode" class="host-select">
-              <option value="tiered" selected>tiered · 分级精简字典 + 全套检索工具（默认）</option>
+              <option value="d0" selected>d0 · 零静态字典两阶段（默认省费高保真）</option>
+              <option value="tiered">tiered · 分级精简字典 + 两阶段工具检索</option>
               <option value="full">full · 全量静态字典直出（默认 1 轮，适合按次计额反代）</option>
             </select>
             <div style="grid-column: 1 / -1; font-size: 11px; color: #9aa3b2; line-height: 1.4;">
-              按 Token 计费 API（如 DeepSeek 官方）优先选 tiered；按次数计额的反代优先选 full（切换时默认联动 1 轮直出 / tiered 恢复 30 轮）。
+              按 Token 计费 API（如 DeepSeek 官方）默认选 d0 零字典两阶段；按次数计额的反代可选 full（默认联动 1 轮直出）。
             </div>
 
             <label for="director-api-base">API Base</label>
@@ -301,10 +302,18 @@
               placeholder="留空或 0 表示不限制（不传 max_tokens）"
             />
 
-            <label for="director-reasoning-effort">思考深度</label>
+            <label for="director-reasoning-effort">阶段一思考</label>
             <select id="director-reasoning-effort" class="host-select">
               <option value="" selected>默认（不传 reasoning_effort）</option>
               <option value="low">low</option>
+              <option value="high">high</option>
+              <option value="max">max</option>
+            </select>
+
+            <label for="director-stage2-reasoning-effort">阶段二编剧</label>
+            <select id="director-stage2-reasoning-effort" class="host-select">
+              <option value="low" selected>low（默认省费）</option>
+              <option value="">默认（不传 reasoning_effort）</option>
               <option value="high">high</option>
               <option value="max">max</option>
             </select>
