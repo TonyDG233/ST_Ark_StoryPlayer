@@ -12,6 +12,7 @@ import {
   tryParseFaceEmotionsFile,
   tryParseGenericNpcSemanticsFile,
   tryParseSfxSemanticsFile,
+  tryParseWorldbookPortraitMapFile,
 } from '../core/data/catalogs';
 import {
   buildCompactDirectorIndex,
@@ -56,6 +57,7 @@ import {
   runVfsTool,
   type VfsChatFloorInput,
 } from '../core/director/vfs-tools';
+import type { ResolvedWorldbookPortraitContext } from '../core/director/worldbook-matcher';
 import type { StageOp, StageScript } from '../core/ir/schema';
 import { stageAt } from '../core/stage/stage-at';
 import { searchPrtsWiki } from './prts-wiki-search';
@@ -69,6 +71,7 @@ export interface EmbeddedRuntimeAssets {
   readonly bgmSemanticsGzipB64?: string | null;
   readonly genericNpcSemanticsGzipB64?: string | null;
   readonly sfxSemanticsGzipB64?: string | null;
+  readonly worldbookPortraitMapGzipB64?: string | null;
   /** 无 `DecompressionStream` 环境时的明文 JSON 安全回退。 */
   readonly runtimeCatalogsJson?: RuntimeCatalogPackage;
 }
@@ -246,13 +249,15 @@ export async function loadRuntimeDirectorCatalogs(options?: {
         return null;
       }
     };
-    const [rawFaces, rawBgSem, rawBgmSem, rawGenericNpcSem, rawSfxSem] = await Promise.all([
-      decodeOptionalEmbedded(embedded.faceEmotionsGzipB64),
-      decodeOptionalEmbedded(embedded.backgroundSemanticsGzipB64),
-      decodeOptionalEmbedded(embedded.bgmSemanticsGzipB64),
-      decodeOptionalEmbedded(embedded.genericNpcSemanticsGzipB64),
-      decodeOptionalEmbedded(embedded.sfxSemanticsGzipB64),
-    ]);
+    const [rawFaces, rawBgSem, rawBgmSem, rawGenericNpcSem, rawSfxSem, rawWorldbookMap] =
+      await Promise.all([
+        decodeOptionalEmbedded(embedded.faceEmotionsGzipB64),
+        decodeOptionalEmbedded(embedded.backgroundSemanticsGzipB64),
+        decodeOptionalEmbedded(embedded.bgmSemanticsGzipB64),
+        decodeOptionalEmbedded(embedded.genericNpcSemanticsGzipB64),
+        decodeOptionalEmbedded(embedded.sfxSemanticsGzipB64),
+        decodeOptionalEmbedded(embedded.worldbookPortraitMapGzipB64),
+      ]);
 
     const expanded = expandRuntimeCatalogPackage(rawPkg, {
       faceEmotions: tryParseFaceEmotionsFile(rawFaces),
@@ -260,6 +265,7 @@ export async function loadRuntimeDirectorCatalogs(options?: {
       bgmSemantics: tryParseBgmSemanticsFile(rawBgmSem),
       genericNpcSemantics: tryParseGenericNpcSemanticsFile(rawGenericNpcSem),
       sfxSemantics: tryParseSfxSemanticsFile(rawSfxSem),
+      worldbookPortraitMap: tryParseWorldbookPortraitMapFile(rawWorldbookMap),
     });
 
     return {
@@ -287,18 +293,21 @@ export async function loadRuntimeDirectorCatalogs(options?: {
   }
 
   // 旁路文件完全可选：缺失 404 时静默忽略，零报错
-  const [rawFaces, rawBgSem, rawBgmSem, rawGenericNpcSem, rawSfxSem] = await Promise.all([
-    fetchOptionalJson(`${baseUrl}face_emotions.json`, fetchImpl),
-    fetchOptionalJson(`${baseUrl}background_semantics.json`, fetchImpl),
-    fetchOptionalJson(`${baseUrl}bgm_semantics.json`, fetchImpl),
-    fetchOptionalJson(`${baseUrl}generic_npc_semantics.json`, fetchImpl),
-    fetchOptionalJson(`${baseUrl}sfx_semantics.json`, fetchImpl),
-  ]);
+  const [rawFaces, rawBgSem, rawBgmSem, rawGenericNpcSem, rawSfxSem, rawWorldbookMap] =
+    await Promise.all([
+      fetchOptionalJson(`${baseUrl}face_emotions.json`, fetchImpl),
+      fetchOptionalJson(`${baseUrl}background_semantics.json`, fetchImpl),
+      fetchOptionalJson(`${baseUrl}bgm_semantics.json`, fetchImpl),
+      fetchOptionalJson(`${baseUrl}generic_npc_semantics.json`, fetchImpl),
+      fetchOptionalJson(`${baseUrl}sfx_semantics.json`, fetchImpl),
+      fetchOptionalJson(`${baseUrl}worldbook_portrait_map.json`, fetchImpl),
+    ]);
   const faceEmotions = tryParseFaceEmotionsFile(rawFaces);
   const backgroundSemantics = tryParseBackgroundSemanticsFile(rawBgSem);
   const bgmSemantics = tryParseBgmSemanticsFile(rawBgmSem);
   const genericNpcSemantics = tryParseGenericNpcSemanticsFile(rawGenericNpcSem);
   const sfxSemantics = tryParseSfxSemanticsFile(rawSfxSem);
+  const worldbookPortraitMap = tryParseWorldbookPortraitMapFile(rawWorldbookMap);
 
   const expanded = expandRuntimeCatalogPackage(rawPkg, {
     faceEmotions,
@@ -306,6 +315,7 @@ export async function loadRuntimeDirectorCatalogs(options?: {
     bgmSemantics,
     genericNpcSemantics,
     sfxSemantics,
+    worldbookPortraitMap,
   });
 
   return {
@@ -447,6 +457,7 @@ export async function runBrowserDirectorFloor(options: {
   readonly userCustomPortraitId?: string | null;
   readonly boundPlayerPortrait?: string | null;
   readonly characterLocks?: Readonly<Record<string, CharacterLockRule>>;
+  readonly worldbookContext?: ResolvedWorldbookPortraitContext | null;
   readonly isUserDoctor?: boolean;
   readonly userPersona?: string | null;
   readonly timeoutMs?: number;
@@ -487,6 +498,19 @@ export async function runBrowserDirectorFloor(options: {
   const hasUserPersona = userPersona.length > 0;
   const compactIndex = catalogs.compactIndexes[mode];
   const customPortrait = options.userCustomPortraitId ?? options.boundPlayerPortrait;
+  const worldbookContext = options.worldbookContext ?? null;
+  // lock 模式下将单形态世界书锁定作为低优先级默认值合入，用户手动立绘锁永远优先
+  const mergedCharacterLocks: Record<string, CharacterLockRule> | undefined =
+    worldbookContext !== null &&
+    worldbookContext.mode === 'lock' &&
+    Object.keys(worldbookContext.locks).length > 0
+      ? {
+          ...worldbookContext.locks,
+          ...(options.characterLocks ?? {}),
+        }
+      : options.characterLocks
+        ? { ...options.characterLocks }
+        : undefined;
   const floorPrompt = buildDirectorFloorPrompt({
     compactIndex,
     prose,
@@ -504,6 +528,7 @@ export async function runBrowserDirectorFloor(options: {
           },
         }
       : {}),
+    ...(worldbookContext ? { worldbookContext } : {}),
   });
   const writeMode = floorPrompt.writeMode;
   const activeTools = getDirectorToolsForMode(mode, {
@@ -638,7 +663,7 @@ export async function runBrowserDirectorFloor(options: {
     isGenericNpcPortrait: catalogs.bundle.isGenericNpcPortrait,
     playerNames: effectivePlayerNames,
     ...(customPortrait === undefined ? {} : { userCustomPortraitId: customPortrait }),
-    ...(options.characterLocks === undefined ? {} : { characterLocks: options.characterLocks }),
+    ...(mergedCharacterLocks === undefined ? {} : { characterLocks: mergedCharacterLocks }),
     ...(options.isUserDoctor === undefined ? {} : { isUserDoctor: options.isUserDoctor }),
     ...(initialActors ? { initialActors } : {}),
     silentMissingEmotionMap: true,
@@ -788,6 +813,10 @@ export async function runBrowserDirectorFloor(options: {
               outcome = runTool(c.fnName as Parameters<typeof runTool>[0], c.parsedArgs, {
                 index: catalogs.bundle.index,
                 context: { history: [], memory: [] },
+                ...(worldbookContext !== null &&
+                Object.keys(worldbookContext.activePackLabels).length > 0
+                  ? { worldbookPackLabels: worldbookContext.activePackLabels }
+                  : {}),
               });
               if (outcome.ok) {
                 if (Array.isArray(outcome.result)) {

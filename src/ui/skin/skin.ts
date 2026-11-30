@@ -4,6 +4,7 @@
  * 纯 DOM 结构，不持有业务状态；所有操作均通过注入回调通知控制器。
  */
 
+import type { AssetCoverageSummary } from '../../core/director/runtime-catalog';
 import type { RichRun } from '../../core/text/rich-text';
 import { renderRichRuns, renderRichText } from '../rich-text-dom';
 import { renderTavernMessageBody } from './tavern-log-render';
@@ -67,6 +68,7 @@ export interface SkinExtensionSettings {
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
   readonly triggerMode?: 'manual' | 'auto_prefetch' | 'auto_play';
+  readonly worldbookPortraitMode?: 'annotate' | 'lock' | 'off';
   readonly showBootToast?: boolean;
   readonly debugLogs?: boolean;
 }
@@ -102,6 +104,7 @@ export interface SkinDirectorTraceSummary {
 export interface SkinDiagnosticsSnapshot {
   readonly environment: readonly SkinDiagnosticMetric[];
   readonly catalogs: readonly SkinDiagnosticMetric[];
+  readonly assetCoverage?: AssetCoverageSummary | null;
   readonly director: readonly SkinDiagnosticMetric[];
   readonly logs: readonly SkinDiagnosticLogLine[];
   readonly traces?: readonly SkinDirectorTraceSummary[];
@@ -1648,6 +1651,16 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       () => (currentExtSettings?.debugLogs === true ? 'on' : 'off'),
       (val) => emitExtSettings({ debugLogs: val === 'on' }),
     );
+    const worldbookModeRow = makeChoiceRow<'annotate' | 'lock' | 'off'>(
+      '世界书立绘形态联动',
+      [
+        { value: 'annotate', label: '软标注(默认)' },
+        { value: 'lock', label: '直接锁定' },
+        { value: 'off', label: '关闭' },
+      ],
+      () => currentExtSettings?.worldbookPortraitMode ?? 'annotate',
+      (val) => emitExtSettings({ worldbookPortraitMode: val }),
+    );
     const reasoningEffortRow = makeChoiceRow<'' | 'low' | 'high' | 'max'>(
       '思考深度 (reasoning_effort)',
       [
@@ -1663,6 +1676,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     for (const item of [
       triggerRow,
       modeRow,
+      worldbookModeRow,
       reasoningEffortRow,
       prtsWikiRow,
       prtsRow,
@@ -2186,6 +2200,46 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
           diagCards.replaceChildren();
           appendMetricGroup('宿主与运行环境', snap.environment);
           appendMetricGroup('目录与资产覆盖', snap.catalogs);
+          if (snap.assetCoverage && snap.assetCoverage.domains.length > 0) {
+            const covCard = doc.createElement('div');
+            covCard.className = 'ark-sp-diag-card ark-sp-diag-coverage-card';
+            const covHead = doc.createElement('div');
+            covHead.className = 'ark-sp-diag-card-title';
+            covHead.textContent = '三阶段数据底座自检（构建期自动统计）';
+            covCard.appendChild(covHead);
+
+            const table = doc.createElement('table');
+            table.className = 'ark-sp-cov-table';
+            const thead = doc.createElement('thead');
+            const headTr = doc.createElement('tr');
+            for (const h of ['资产域', '无语义', 'Agent', '人工核验', '语义率']) {
+              const th = doc.createElement('th');
+              th.textContent = h;
+              headTr.appendChild(th);
+            }
+            thead.appendChild(headTr);
+            const tbody = doc.createElement('tbody');
+            for (const d of snap.assetCoverage.domains) {
+              const tr = doc.createElement('tr');
+              tr.dataset.arkCovDomain = d.id;
+              const cells = [
+                `${d.label}(${d.total})`,
+                String(d.untagged),
+                String(d.agentTagged),
+                String(d.verified),
+                `${d.semanticCoveragePct}%`,
+              ];
+              for (const text of cells) {
+                const td = doc.createElement('td');
+                td.textContent = text;
+                tr.appendChild(td);
+              }
+              tbody.appendChild(tr);
+            }
+            table.append(thead, tbody);
+            covCard.appendChild(table);
+            diagCards.appendChild(covCard);
+          }
           appendMetricGroup('最近导演调度', snap.director);
 
           diagTraceBox.replaceChildren();

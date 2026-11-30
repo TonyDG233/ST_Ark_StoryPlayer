@@ -37,6 +37,7 @@ import {
   attachStLatestFloorButton,
   findLatestAiFloorId,
   getStContext,
+  readStActiveWorldbookMeta,
   readStChatFloors,
   readStChatIdentity,
   readStExtensionSettings,
@@ -54,6 +55,7 @@ import {
   type TavernHelperButtonRegistration,
   writeStExtensionSettings,
 } from '../adapters/st-host';
+import { resolveWorldbookPortraitContext } from '../core/director/worldbook-matcher';
 import { ARK_PLAYER_ROOT_ID } from '../types/domain';
 import { AssetLoader, type AssetResolver } from '../ui/asset-loader';
 import { createStageFrame, type StageFrame } from '../ui/skin/frame';
@@ -884,6 +886,7 @@ export function createStExtensionRuntime(
     return {
       environment,
       catalogs,
+      assetCoverage: loadedCatalogs?.coverageStats ?? null,
       director,
       logs,
       traces,
@@ -1321,6 +1324,23 @@ export function createStExtensionRuntime(
 
         const hostNames = readStHostNames(win);
         const userPersona = readStUserPersona(win);
+        const worldbookContext =
+          settings.worldbookPortraitMode !== 'off' && catalogs.worldbookPortraitMap !== null
+            ? resolveWorldbookPortraitContext({
+                map: catalogs.worldbookPortraitMap,
+                activeEntries: await readStActiveWorldbookMeta(win),
+                mode: settings.worldbookPortraitMode,
+              })
+            : null;
+        if (worldbookContext !== null && worldbookContext.matchedForms.length > 0) {
+          logger.debug('director', '已从激活世界书解析多形态立绘参考（仅元数据，零正文）', {
+            mode: worldbookContext.mode,
+            matched: worldbookContext.matchedForms.length,
+            locks: Object.keys(worldbookContext.locks).length,
+            multiForm: worldbookContext.multiFormEntities.length,
+            guardedSkips: worldbookContext.guardedSkips,
+          });
+        }
         const playerNames = [
           '{{user}}',
           ...(hostNames.userName ? [hostNames.userName] : []),
@@ -1341,6 +1361,7 @@ export function createStExtensionRuntime(
             ? { userCustomPortraitId: portraitOverrides.userCustomPortraitId }
             : {}),
           characterLocks: portraitOverrides.characterLocks,
+          ...(worldbookContext ? { worldbookContext } : {}),
           ...(userPersona.length > 0 ? { userPersona } : {}),
           logger,
           ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),

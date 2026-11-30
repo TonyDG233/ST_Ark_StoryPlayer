@@ -28,6 +28,7 @@ import {
 import { COMPACT_EFFECTOR_PLAYBOOK } from './effector-playbook';
 import type { CustomDirectorPromptProfile } from './runtime-catalog';
 import { PRTS_WIKI_OPENAI_TOOL, VFS_OPENAI_TOOLS } from './vfs-tools';
+import type { ResolvedWorldbookPortraitContext } from './worldbook-matcher';
 
 export const DEFAULT_MAX_AGENT_TURNS = 30;
 export const MAX_ALLOWED_AGENT_TURNS = 100;
@@ -573,6 +574,8 @@ export function buildDirectorFloorPrompt(options: {
     readonly userCustomPortraitId?: string;
     readonly characterLocks?: Readonly<Record<string, CharacterLockRule>>;
   } | null;
+  /** 可选世界书形态软标注上下文（Wave 6C-1B，绝不含世界书正文；仅注入激活形态参考提示）。 */
+  readonly worldbookContext?: ResolvedWorldbookPortraitContext | null;
   /** 预留给后续阶段的自定义提示词扩展口（当前默认不启用）。 */
   readonly customPromptProfile?: CustomDirectorPromptProfile | null;
 }): DirectorFloorPrompt {
@@ -641,6 +644,21 @@ export function buildDirectorFloorPrompt(options: {
     if (lockParts.length > 0) {
       userLines.push(`[本聊立绘锁定] ${lockParts.join(' | ')}`);
     }
+  }
+
+  if (
+    options.worldbookContext !== undefined &&
+    options.worldbookContext !== null &&
+    options.worldbookContext.mode !== 'off' &&
+    options.worldbookContext.promptLines.length > 0
+  ) {
+    const modeNote =
+      options.worldbookContext.mode === 'lock'
+        ? '（世界书锁定模式：单形态已自动绑定，多形态并存可自由切换）'
+        : '（世界书软标注：默认优先对齐当前激活形态，回忆/闪回或创意演出仍可自由切换其他形态）';
+    userLines.push(
+      `[当前世界书激活形态]${modeNote}\n${options.worldbookContext.promptLines.slice(0, 12).join('\n')}`,
+    );
   }
 
   if (pretag.statusClues.length > 0) {

@@ -856,6 +856,58 @@ export const SfxSemanticEntrySchema = z.object({
 
 export type SfxSemanticEntry = z.infer<typeof SfxSemanticEntrySchema>;
 
+// ===== 11. 旁路世界书映射表：§18 `worldbook_portrait_map.json`（仅元数据，零正文） =====
+
+export const WorldbookUidReuseGuardSchema = z.object({
+  uid: NonNegativeIntSchema,
+  entryId: NonEmptyStringSchema,
+  nonCharVersions: z.array(NonEmptyStringSchema),
+  charVersions: z.array(NonEmptyStringSchema),
+  expectedPrefix: NonEmptyStringSchema,
+  note: NonEmptyStringSchema,
+});
+
+export type WorldbookUidReuseGuard = z.infer<typeof WorldbookUidReuseGuardSchema>;
+
+export const WorldbookPortraitMapEntrySchema = z.object({
+  id: NonEmptyStringSchema,
+  entityId: NonEmptyStringSchema.nullable(),
+  packId: NonEmptyStringSchema.nullable(),
+  fallbackPackId: NonEmptyStringSchema.nullable(),
+  formTag: NonEmptyStringSchema,
+  formDetail: NonEmptyStringSchema.nullable(),
+  familyName: NonEmptyStringSchema,
+  coreName: NonEmptyStringSchema,
+  prefix: NonEmptyStringSchema,
+  versions: z.array(NonEmptyStringSchema).min(1),
+  uidsByVersion: z.record(NonEmptyStringSchema, z.array(NonNegativeIntSchema)),
+  uids: z.array(NonNegativeIntSchema),
+  comments: z.array(NonEmptyStringSchema),
+  matchStatus: z.enum(['exact', 'fallback_only', 'unmatched']),
+  matchReason: NonEmptyStringSchema,
+  confidence: z.number().min(0).max(1),
+  reviewStatus: z.enum(['auto', 'verified']),
+});
+
+export type WorldbookPortraitMapEntry = z.infer<typeof WorldbookPortraitMapEntrySchema>;
+
+export const WorldbookPortraitMapFileSchema = z.object({
+  schemaVersion: z.literal(1),
+  versions: z.array(NonEmptyStringSchema).min(1),
+  controlledFormTags: z.array(NonEmptyStringSchema),
+  uidReuseGuards: z.array(WorldbookUidReuseGuardSchema),
+  stats: z.object({
+    totalEntries: NonNegativeIntSchema,
+    exactMatched: NonNegativeIntSchema,
+    fallbackOnly: NonNegativeIntSchema,
+    unmatched: NonNegativeIntSchema,
+    lowConfidenceCount: NonNegativeIntSchema,
+  }),
+  entries: z.array(WorldbookPortraitMapEntrySchema),
+});
+
+export type WorldbookPortraitMapFile = z.infer<typeof WorldbookPortraitMapFileSchema>;
+
 export type CatalogFileName =
   | 'portraitLayouts'
   | 'characterCatalog'
@@ -1082,6 +1134,15 @@ export function tryParseSfxSemanticsFile(
     }
   }
   return count > 0 ? out : null;
+}
+
+/** 可选旁路世界书映射表（§18 `data/generated/worldbook_portrait_map.json`）宽容解析器。 */
+export function tryParseWorldbookPortraitMapFile(input: unknown): WorldbookPortraitMapFile | null {
+  if (!isPlainRecord(input)) {
+    return null;
+  }
+  const parsed = WorldbookPortraitMapFileSchema.safeParse(input);
+  return parsed.success ? parsed.data : null;
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {

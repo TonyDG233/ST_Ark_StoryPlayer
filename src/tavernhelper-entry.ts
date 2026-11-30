@@ -14,6 +14,7 @@ import {
   EMBEDDED_INLINE_CSS,
   EMBEDDED_RUNTIME_CATALOGS_GZIP_B64,
   EMBEDDED_SFX_SEMANTICS_GZIP_B64,
+  EMBEDDED_WORLDBOOK_PORTRAIT_MAP_GZIP_B64,
 } from 'ark:embedded-assets';
 import {
   bootstrapSelfContained,
@@ -35,6 +36,7 @@ export function startTavernHelperBundle(): StExtensionRuntime | null {
       bgmSemanticsGzipB64: EMBEDDED_BGM_SEMANTICS_GZIP_B64,
       genericNpcSemanticsGzipB64: EMBEDDED_GENERIC_NPC_SEMANTICS_GZIP_B64,
       sfxSemanticsGzipB64: EMBEDDED_SFX_SEMANTICS_GZIP_B64,
+      worldbookPortraitMapGzipB64: EMBEDDED_WORLDBOOK_PORTRAIT_MAP_GZIP_B64,
     },
   });
 }

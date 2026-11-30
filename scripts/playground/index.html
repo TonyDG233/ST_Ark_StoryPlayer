@@ -280,6 +280,17 @@
               spellcheck="false"
             />
 
+            <label for="director-max-agent-turns">最大轮次</label>
+            <input
+              id="director-max-agent-turns"
+              class="host-input"
+              type="number"
+              min="1"
+              max="100"
+              value="30"
+              placeholder="tiered 默认 30 / full 默认 1"
+            />
+
             <label for="director-max-output">输出上限</label>
             <input
               id="director-max-output"
@@ -308,6 +319,18 @@
           ></textarea>
 
           <div class="host-badge" id="director-index-badge">正在读取索引与 Token 预算…</div>
+          <div class="host-badge" id="director-coverage-badge" style="white-space:pre-wrap;">正在统计三阶段数据底座覆盖率…</div>
+
+          <div class="host-badge" id="director-ab-replay-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+              <span style="font-weight:600;color:#ffcf28;">实验结果回放（ab_runs/*.json）</span>
+              <button type="button" class="host-btn" id="ab-run-refresh" style="padding:2px 7px;font-size:11px;">刷新</button>
+            </div>
+            <div class="host-row">
+              <select id="ab-run-file" class="host-select" style="flex:1;min-width:140px;"></select>
+              <button type="button" class="host-btn host-btn-primary" id="ab-run-load">载入回放</button>
+            </div>
+          </div>
 
           <div class="host-badge" id="director-local-chat-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">

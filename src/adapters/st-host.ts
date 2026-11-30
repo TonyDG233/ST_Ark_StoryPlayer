@@ -17,6 +17,11 @@ import {
   DEFAULT_MAX_OUTPUT_TOKENS,
 } from '../core/director/compact-index';
 import { normalizeReasoningEffort, type ReasoningEffort } from '../core/director/draft-store';
+import {
+  normalizeWorldbookPortraitMode,
+  type WorldbookHostEntryMeta,
+  type WorldbookPortraitMode,
+} from '../core/director/worldbook-matcher';
 import type { StChatMessageLite, StContext, StEventOnReturn, StToastrLite } from '../types/st-host';
 import { hashFloorText } from './director-cache';
 import type { RuntimeLogger } from './runtime-logger';
@@ -125,6 +130,7 @@ export interface ArkExtensionSettings {
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
   readonly triggerMode: DirectorTriggerMode;
+  readonly worldbookPortraitMode: WorldbookPortraitMode;
   readonly showBootToast: boolean;
   readonly debugLogs: boolean;
 }
@@ -143,6 +149,7 @@ export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
   prtsOnlineAssets: true,
   bindUserMacro: true,
   triggerMode: 'manual',
+  worldbookPortraitMode: 'annotate',
   showBootToast: true,
   debugLogs: false,
 };
@@ -318,6 +325,7 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     obj.triggerMode === 'auto_prefetch' || obj.triggerMode === 'auto_play'
       ? obj.triggerMode
       : 'manual';
+  const worldbookPortraitMode = normalizeWorldbookPortraitMode(obj.worldbookPortraitMode);
   const showBootToast =
     typeof obj.showBootToast === 'boolean'
       ? obj.showBootToast
@@ -339,6 +347,7 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     prtsOnlineAssets,
     bindUserMacro,
     triggerMode,
+    worldbookPortraitMode,
     showBootToast,
     debugLogs,
   };
@@ -405,6 +414,115 @@ function sanitizeFilePointers(raw: unknown): Record<string, string> {
       out[k.trim()] = v.trim();
     }
   }
+  return out;
+}
+
+/**
+ * 纯只读探测宿主当前激活的世界书条目元数据（严格只提取 uid / comment / disable / enabled，
+ * 绝不读取或透传任何世界书正文 content 或触发词 key/keysecondary）。
+ */
+export async function readStActiveWorldbookMeta(
+  win?: Window | null,
+): Promise<readonly WorldbookHostEntryMeta[]> {
+  const out: WorldbookHostEntryMeta[] = [];
+  const pushRawEntry = (raw: unknown): void => {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+      return;
+    }
+    const obj = raw as Record<string, unknown>;
+    const disable =
+      typeof obj.disable === 'boolean'
+        ? obj.disable
+        : typeof obj.disabled === 'boolean'
+          ? obj.disabled
+          : undefined;
+    const enabled = typeof obj.enabled === 'boolean' ? obj.enabled : undefined;
+    if (disable === true || enabled === false) {
+      return;
+    }
+    const uid =
+      typeof obj.uid === 'number' || typeof obj.uid === 'string'
+        ? obj.uid
+        : typeof obj.id === 'number' || typeof obj.id === 'string'
+          ? obj.id
+          : null;
+    const comment =
+      typeof obj.comment === 'string' ? obj.comment : typeof obj.name === 'string' ? obj.name : '';
+    if (comment.trim().length === 0 && uid === null) {
+      return;
+    }
+    out.push({
+      uid,
+      comment,
+      disable: false,
+      enabled: true,
+    });
+  };
+
+  for (const candidate of getCandidateWindows(win)) {
+    try {
+      const rec = candidate as unknown as Record<string, unknown>;
+      const helper = rec.TavernHelper as Record<string, unknown> | undefined;
+      const getCharBooks =
+        (typeof helper?.getCharWorldbookNames === 'function'
+          ? (helper.getCharWorldbookNames as (target?: string) => unknown)
+          : null) ??
+        (typeof rec.getCharWorldbookNames === 'function'
+          ? (rec.getCharWorldbookNames as (target?: string) => unknown)
+          : null);
+      const getWorldbook =
+        (typeof helper?.getWorldbook === 'function'
+          ? (helper.getWorldbook as (name: string) => Promise<unknown>)
+          : null) ??
+        (typeof rec.getWorldbook === 'function'
+          ? (rec.getWorldbook as (name: string) => Promise<unknown>)
+          : null) ??
+        (typeof helper?.getLorebookEntries === 'function'
+          ? (helper.getLorebookEntries as (name: string) => Promise<unknown>)
+          : null) ??
+        (typeof rec.getLorebookEntries === 'function'
+          ? (rec.getLorebookEntries as (name: string) => Promise<unknown>)
+          : null);
+
+      if (getCharBooks !== null && getWorldbook !== null) {
+        const books = await Promise.resolve(getCharBooks('current'));
+        const bookNames: string[] = [];
+        if (typeof books === 'string' && books.trim().length > 0) {
+          bookNames.push(books.trim());
+        } else if (books && typeof books === 'object') {
+          const b = books as { primary?: unknown; additional?: unknown };
+          if (typeof b.primary === 'string' && b.primary.trim().length > 0) {
+            bookNames.push(b.primary.trim());
+          }
+          if (Array.isArray(b.additional)) {
+            for (const extra of b.additional) {
+              if (typeof extra === 'string' && extra.trim().length > 0) {
+                bookNames.push(extra.trim());
+              }
+            }
+          }
+        }
+        for (const bookName of bookNames) {
+          const entries = await Promise.resolve(getWorldbook(bookName));
+          if (Array.isArray(entries)) {
+            for (const entry of entries) {
+              pushRawEntry(entry);
+            }
+          } else if (entries && typeof entries === 'object') {
+            for (const entry of Object.values(entries as Record<string, unknown>)) {
+              pushRawEntry(entry);
+            }
+          }
+        }
+        if (out.length > 0) {
+          return out;
+        }
+      }
+    } catch {
+      // 宿主世界书 API 缺失或受限时静默回退
+    }
+  }
+
   return out;
 }
 

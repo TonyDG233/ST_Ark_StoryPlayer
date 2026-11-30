@@ -22,8 +22,34 @@ import type {
   SfxCatalogEntry,
   SfxCatalogFile,
   SfxSemanticEntry,
+  WorldbookPortraitMapFile,
 } from '../data/catalogs';
 import { buildDirectorCatalogBundle, type DirectorCatalogBundle } from './catalog-adapter';
+
+/** 构建期自动扫描产出的单资产域三阶段覆盖统计（绝不硬编码数字）。 */
+export interface AssetCoverageDomainStat {
+  readonly id:
+    | 'backgrounds'
+    | 'characterNames'
+    | 'characterStates'
+    | 'faceEmotions'
+    | 'bgm'
+    | 'genericNpcs'
+    | 'sfx'
+    | 'worldbookMap';
+  readonly label: string;
+  readonly total: number;
+  readonly untagged: number;
+  readonly agentTagged: number;
+  readonly verified: number;
+  readonly semanticCoveragePct: number;
+  readonly verifiedPct: number;
+}
+
+export interface AssetCoverageSummary {
+  readonly schemaVersion: 1;
+  readonly domains: readonly AssetCoverageDomainStat[];
+}
 
 export interface CompactRuntimeCharacterPack {
   readonly id: string;
@@ -134,6 +160,7 @@ export interface RuntimeCatalogPackage {
   readonly backgrounds: readonly CompactRuntimeBackground[];
   readonly bgms: readonly CompactRuntimeBgm[];
   readonly sfx?: readonly CompactRuntimeSfx[];
+  readonly coverageStats?: AssetCoverageSummary;
 }
 
 export interface ExpandedRuntimeCatalogs {
@@ -142,6 +169,8 @@ export interface ExpandedRuntimeCatalogs {
   readonly backgrounds: BackgroundCatalogFile;
   readonly bgms: BgmCatalogFile;
   readonly sfx: SfxCatalogFile;
+  readonly worldbookPortraitMap: WorldbookPortraitMapFile | null;
+  readonly coverageStats: AssetCoverageSummary | null;
 }
 
 export function isRuntimeCatalogPackage(input: unknown): input is RuntimeCatalogPackage {
@@ -192,6 +221,7 @@ export function expandRuntimeCatalogPackage(
     readonly bgmSemantics?: Readonly<Record<string, BgmSemanticEntry>> | null;
     readonly genericNpcSemantics?: Readonly<Record<string, GenericNpcSemanticEntry>> | null;
     readonly sfxSemantics?: Readonly<Record<string, SfxSemanticEntry>> | null;
+    readonly worldbookPortraitMap?: WorldbookPortraitMapFile | null;
   },
 ): ExpandedRuntimeCatalogs {
   const charMap: Record<string, CharacterCatalogEntry> = {};
@@ -466,5 +496,7 @@ export function expandRuntimeCatalogPackage(
     backgrounds: backgroundsFile,
     bgms: bgmsFile,
     sfx: sfxFile,
+    worldbookPortraitMap: extras?.worldbookPortraitMap ?? null,
+    coverageStats: pkg.coverageStats ?? null,
   };
 }

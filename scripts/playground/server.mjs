@@ -1364,6 +1364,54 @@ function createHandler(getVersion) {
         return;
       }
 
+      if (pathname === '/api/ab-runs/list') {
+        const exportsRoot = path.join(ROOT_DIR, 'reference', 'playground_exports');
+        const abRunsDir = path.join(exportsRoot, 'ab_runs');
+        const items = [];
+        const scanDir = async (dir, prefix) => {
+          try {
+            const entries = await readdir(dir, { withFileTypes: true });
+            for (const entry of entries) {
+              if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.json')) continue;
+              const full = path.join(dir, entry.name);
+              try {
+                const st = await stat(full);
+                items.push({
+                  file: prefix ? `${prefix}/${entry.name}` : entry.name,
+                  sizeKB: Number((st.size / 1024).toFixed(1)),
+                  mtimeMs: st.mtimeMs,
+                });
+              } catch {
+                // 忽略单文件 stat 异常
+              }
+            }
+          } catch {
+            // 目录尚未创建时忽略
+          }
+        };
+        await Promise.all([scanDir(abRunsDir, 'ab_runs'), scanDir(exportsRoot, '')]);
+        items.sort((a, b) => b.mtimeMs - a.mtimeMs || (a.file < b.file ? -1 : 1));
+        sendJson(response, 200, { items });
+        return;
+      }
+
+      if (pathname === '/api/ab-runs/read') {
+        const file = (requestUrl.searchParams.get('file') ?? '').trim();
+        if (file.length === 0 || !file.toLowerCase().endsWith('.json')) {
+          sendJson(response, 400, { error: 'file 参数必须指向 .json 实验导出文件' });
+          return;
+        }
+        const exportsRoot = path.join(ROOT_DIR, 'reference', 'playground_exports');
+        const full = path.resolve(exportsRoot, file);
+        if (!isInside(full, exportsRoot) || !(await isFile(full))) {
+          sendJson(response, 404, { error: '实验导出文件不存在或越界' });
+          return;
+        }
+        const raw = await readFile(full, 'utf8');
+        send(response, 200, 'application/json; charset=utf-8', raw);
+        return;
+      }
+
       if (pathname === '/api/local-chats/list') {
         const items = [];
         try {

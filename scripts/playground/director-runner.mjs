@@ -6,7 +6,7 @@
  * - 严禁日志打印或回传 API Key；可选读取本地 `.env.local` 默认配置（已在 .gitignore 忽略）。
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -16,7 +16,30 @@ const REQUEST_TIMEOUT_MS = 480_000;
 
 let coreModulePromise = null;
 let bundleCachePromise = null;
+let bundleCacheStamp = '';
 let compactIndexCache = null;
+
+async function computeDistCatalogStamp(rootDir) {
+  const distDir = path.join(rootDir, 'dist');
+  const probes = [
+    'runtime-catalogs.json',
+    'sfx_semantics.json',
+    'worldbook_portrait_map.json',
+    'bgm_semantics.json',
+    'generic_npc_semantics.json',
+  ];
+  const parts = await Promise.all(
+    probes.map(async (name) => {
+      try {
+        const st = await stat(path.join(distDir, name));
+        return `${name}:${st.mtimeMs}:${st.size}`;
+      } catch {
+        return `${name}:0`;
+      }
+    }),
+  );
+  return parts.join('|');
+}
 
 async function readOptionalJson(filePath) {
   try {
@@ -82,24 +105,40 @@ async function loadCoreModule(rootDir) {
 }
 
 export async function getDirectorBundleAndIndexes(rootDir) {
+  const currentStamp = await computeDistCatalogStamp(rootDir);
+  if (bundleCachePromise !== null && currentStamp !== bundleCacheStamp) {
+    bundleCachePromise = null;
+    compactIndexCache = null;
+  }
   if (bundleCachePromise === null) {
+    bundleCacheStamp = currentStamp;
     bundleCachePromise = (async () => {
       const core = await loadCoreModule(rootDir);
       const distDir = path.join(rootDir, 'dist');
       const genDir = path.join(rootDir, 'data', 'generated');
 
-      // 优先复用生产构建生成的 dist/runtime-catalogs.json（含旁路去重 + groups.sceneUsage + 1,081 背景 + 295 BGM + 526 路人 NPC）
-      const [runtimePkg, distBgSem, distFaceEmotions, distBgmSem, distGenericNpcSem, distSfxSem] =
-        await Promise.all([
-          readOptionalJson(path.join(distDir, 'runtime-catalogs.json')),
-          readOptionalJson(path.join(distDir, 'background_semantics.json')),
-          readOptionalJson(path.join(distDir, 'face_emotions.json')),
-          readOptionalJson(path.join(distDir, 'bgm_semantics.json')),
-          readOptionalJson(path.join(distDir, 'generic_npc_semantics.json')),
-          readOptionalJson(path.join(distDir, 'sfx_semantics.json')),
-        ]);
+      // 优先复用生产构建生成的 dist/runtime-catalogs.json（含旁路去重 + groups.sceneUsage + 全量语义 + 世界书映射）
+      const [
+        runtimePkg,
+        distBgSem,
+        distFaceEmotions,
+        distBgmSem,
+        distGenericNpcSem,
+        distSfxSem,
+        distWorldbookMap,
+      ] = await Promise.all([
+        readOptionalJson(path.join(distDir, 'runtime-catalogs.json')),
+        readOptionalJson(path.join(distDir, 'background_semantics.json')),
+        readOptionalJson(path.join(distDir, 'face_emotions.json')),
+        readOptionalJson(path.join(distDir, 'bgm_semantics.json')),
+        readOptionalJson(path.join(distDir, 'generic_npc_semantics.json')),
+        readOptionalJson(path.join(distDir, 'sfx_semantics.json')),
+        readOptionalJson(path.join(distDir, 'worldbook_portrait_map.json')),
+      ]);
 
       let bundle = null;
+      let coverageStats = null;
+      let worldbookPortraitMap = null;
       if (runtimePkg && core.isRuntimeCatalogPackage(runtimePkg)) {
         const expanded = core.expandRuntimeCatalogPackage(runtimePkg, {
           backgroundSemantics: core.tryParseBackgroundSemanticsFile(distBgSem),
@@ -107,8 +146,11 @@ export async function getDirectorBundleAndIndexes(rootDir) {
           bgmSemantics: core.tryParseBgmSemanticsFile(distBgmSem),
           genericNpcSemantics: core.tryParseGenericNpcSemanticsFile(distGenericNpcSem),
           sfxSemantics: core.tryParseSfxSemanticsFile(distSfxSem),
+          worldbookPortraitMap: core.tryParseWorldbookPortraitMapFile(distWorldbookMap),
         });
         bundle = expanded.bundle;
+        coverageStats = expanded.coverageStats;
+        worldbookPortraitMap = expanded.worldbookPortraitMap;
       } else {
         const [
           rawChars,
@@ -166,7 +208,7 @@ export async function getDirectorBundleAndIndexes(rootDir) {
       const tiered = core.buildCompactDirectorIndex(bundle, 'tiered');
       const full = core.buildCompactDirectorIndex(bundle, 'full');
       compactIndexCache = { tiered, full };
-      return { core, bundle, indexes: compactIndexCache };
+      return { core, bundle, indexes: compactIndexCache, coverageStats, worldbookPortraitMap };
     })().catch((err) => {
       bundleCachePromise = null;
       throw err;
@@ -292,7 +334,7 @@ async function callOpenAiChat({
 }
 
 export async function getDirectorMeta(rootDir) {
-  const [envCfg, { bundle, indexes, core }] = await Promise.all([
+  const [envCfg, { bundle, indexes, core, coverageStats }] = await Promise.all([
     readLocalEnvConfig(rootDir),
     getDirectorBundleAndIndexes(rootDir),
   ]);
@@ -311,6 +353,7 @@ export async function getDirectorMeta(rootDir) {
     defaultModel: envCfg.model,
     hasEnvApiKey: envCfg.apiKey.length > 0,
     catalogStats: bundle.stats,
+    coverageStats,
     indexStats: {
       tiered: {
         ...indexes.tiered.stats,

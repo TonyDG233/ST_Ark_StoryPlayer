@@ -97,6 +97,7 @@ export {
   normalizeExtensionSettings,
   obfuscateApiKey,
   readRawStChatId,
+  readStActiveWorldbookMeta,
   readStChatFloors,
   readStChatIdentity,
   readStExtensionSettings,
@@ -175,6 +176,10 @@ export {
   tryParseFaceEmotionsFile,
   tryParseGenericNpcSemanticsFile,
   tryParseSfxSemanticsFile,
+  tryParseWorldbookPortraitMapFile,
+  type WorldbookPortraitMapEntry,
+  type WorldbookPortraitMapFile,
+  type WorldbookUidReuseGuard,
 } from './core/data/catalogs';
 export { parseSourceVersionFile } from './core/data/schema';
 export {
@@ -282,6 +287,8 @@ export {
 } from './core/director/loop';
 export { buildDirectorPrompt, buildRepairHint } from './core/director/prompt';
 export {
+  type AssetCoverageDomainStat,
+  type AssetCoverageSummary,
   type ExpandedRuntimeCatalogs,
   expandRuntimeCatalogPackage,
   isRuntimeCatalogPackage,
@@ -306,6 +313,14 @@ export {
   type VfsToolExecutionState,
   type VfsToolRunResult,
 } from './core/director/vfs-tools';
+export {
+  normalizeWorldbookPortraitMode,
+  type ResolvedWorldbookPortraitContext,
+  resolveWorldbookPortraitContext,
+  type WorldbookHostEntryMeta,
+  type WorldbookMatchedForm,
+  type WorldbookPortraitMode,
+} from './core/director/worldbook-matcher';
 export { stageAt } from './core/stage/stage-at';
 export { stripPrtsWikitextWrapper } from './core/story/parse-story';
 export {

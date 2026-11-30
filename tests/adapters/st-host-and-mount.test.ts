@@ -660,7 +660,8 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
         url.endsWith('background_semantics.json') ||
         url.endsWith('bgm_semantics.json') ||
         url.endsWith('generic_npc_semantics.json') ||
-        url.endsWith('sfx_semantics.json')
+        url.endsWith('sfx_semantics.json') ||
+        url.endsWith('worldbook_portrait_map.json')
       ) {
         return new Response('not found', { status: 404 });
       }

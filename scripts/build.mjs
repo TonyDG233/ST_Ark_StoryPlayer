@@ -66,6 +66,7 @@ function createEmbeddedAssetsPlugin(payload) {
           `export const EMBEDDED_BGM_SEMANTICS_GZIP_B64 = ${JSON.stringify(payload.bgmSemanticsGzipB64)};`,
           `export const EMBEDDED_GENERIC_NPC_SEMANTICS_GZIP_B64 = ${JSON.stringify(payload.genericNpcSemanticsGzipB64)};`,
           `export const EMBEDDED_SFX_SEMANTICS_GZIP_B64 = ${JSON.stringify(payload.sfxSemanticsGzipB64)};`,
+          `export const EMBEDDED_WORLDBOOK_PORTRAIT_MAP_GZIP_B64 = ${JSON.stringify(payload.worldbookPortraitMapGzipB64)};`,
         ].join('\n'),
         loader: 'js',
       }));
@@ -104,6 +105,11 @@ async function buildRuntimeCatalogPackage(version) {
     entitiesOverride,
     statesOverride,
     namesOverride,
+    faceEmotionsDoc,
+    bgmSemDoc,
+    genericNpcSemDoc,
+    sfxSemDoc,
+    worldbookMapDoc,
   ] = await Promise.all([
     readOptionalJson(path.join(generatedDir, 'character_catalog.json')),
     readOptionalJson(path.join(generatedDir, 'background_catalog.json')),
@@ -114,6 +120,11 @@ async function buildRuntimeCatalogPackage(version) {
     readOptionalJson(path.join(overridesDir, 'character_entities.json')),
     readOptionalJson(path.join(overridesDir, 'character_states.json')),
     readOptionalJson(path.join(overridesDir, 'character_names.json')),
+    readOptionalJson(path.join(generatedDir, 'face_emotions.json')),
+    readOptionalJson(path.join(generatedDir, 'bgm_semantics.json')),
+    readOptionalJson(path.join(generatedDir, 'generic_npc_semantics.json')),
+    readOptionalJson(path.join(generatedDir, 'sfx_semantics.json')),
+    readOptionalJson(path.join(generatedDir, 'worldbook_portrait_map.json')),
   ]);
 
   // 旁路只读合流：按 packId 聚合 character_states.json 中的 groups[].shortLabel + 精简 sceneUsage
@@ -371,6 +382,143 @@ async function buildRuntimeCatalogPackage(version) {
     }
   }
 
+  const makeDomainStat = (id, label, total, agentTagged, verified) => {
+    const safeTotal = Math.max(0, total);
+    const safeVerified = Math.min(safeTotal, Math.max(0, verified));
+    const safeAgent = Math.min(Math.max(0, safeTotal - safeVerified), Math.max(0, agentTagged));
+    const untagged = Math.max(0, safeTotal - safeVerified - safeAgent);
+    const covered = safeVerified + safeAgent;
+    return {
+      id,
+      label,
+      total: safeTotal,
+      untagged,
+      agentTagged: safeAgent,
+      verified: safeVerified,
+      semanticCoveragePct: safeTotal > 0 ? Number(((covered / safeTotal) * 100).toFixed(1)) : 0,
+      verifiedPct: safeTotal > 0 ? Number(((safeVerified / safeTotal) * 100).toFixed(1)) : 0,
+    };
+  };
+
+  const countSemanticMap = (keys, semMap) => {
+    let agentTagged = 0;
+    let verified = 0;
+    const mapObj = semMap && typeof semMap === 'object' && !Array.isArray(semMap) ? semMap : {};
+    for (const key of keys) {
+      const entry = mapObj[key];
+      if (!entry || typeof entry !== 'object') continue;
+      if (entry.reviewStatus === 'verified') verified += 1;
+      else agentTagged += 1;
+    }
+    return { agentTagged, verified };
+  };
+
+  const nonSolidBgIds = Object.entries(bgDoc?.backgrounds ?? {})
+    .filter(([, b]) => b && b.kind !== 'solid')
+    .map(([id]) => id);
+  const bgCov = countSemanticMap(nonSolidBgIds, bgSemDoc);
+
+  const allCharEntries = Object.entries(charDoc?.characters ?? {});
+  const namedCandidatePacks = allCharEntries.filter(([id, c]) => {
+    const ov = verifiedNames[id];
+    if (!c || c.nonCharacter || ov?.nonCharacter === true) return false;
+    if (c.isGenericNpc || ov?.generic === true) return false;
+    return true;
+  });
+  let nameVerified = 0;
+  let nameAgent = 0;
+  for (const [id, c] of namedCandidatePacks) {
+    const ov = verifiedNames[id];
+    if (ov?.reviewStatus === 'verified') {
+      nameVerified += 1;
+    } else if (
+      c.nameStatus === 'mapped' ||
+      (typeof ov?.name === 'string' && ov.name.trim().length > 0)
+    ) {
+      nameAgent += 1;
+    }
+  }
+
+  const mappedNamedIds = namedCandidatePacks
+    .filter(([id, c]) => {
+      const ov = verifiedNames[id];
+      return (
+        c.nameStatus === 'mapped' || (typeof ov?.name === 'string' && ov.name.trim().length > 0)
+      );
+    })
+    .map(([id]) => id);
+  const stateCov = countSemanticMap(mappedNamedIds, statePacks);
+  const faceCov = countSemanticMap(mappedNamedIds, faceEmotionsDoc?.faces ?? {});
+
+  const bgmKeys = Object.keys(bgmDoc?.bgm ?? {});
+  const bgmCov = countSemanticMap(bgmKeys, bgmSemDoc);
+
+  const genericNpcIdSet = new Set([
+    ...allCharEntries
+      .filter(([id, c]) => c && (c.isGenericNpc || verifiedNames[id]?.generic === true))
+      .map(([id]) => id),
+    ...Object.keys(
+      genericNpcSemDoc && typeof genericNpcSemDoc === 'object' ? genericNpcSemDoc : {},
+    ),
+  ]);
+  const npcCov = countSemanticMap([...genericNpcIdSet], genericNpcSemDoc);
+
+  const sfxKeys = Object.keys(sfxDoc?.sfx ?? {});
+  const sfxCov = countSemanticMap(sfxKeys, sfxSemDoc);
+
+  const wbEntries = Array.isArray(worldbookMapDoc?.entries) ? worldbookMapDoc.entries : [];
+  let wbVerified = 0;
+  let wbAgent = 0;
+  for (const item of wbEntries) {
+    if (!item || typeof item !== 'object' || item.matchStatus === 'unmatched') continue;
+    if (item.reviewStatus === 'verified') wbVerified += 1;
+    else wbAgent += 1;
+  }
+
+  const coverageStats = {
+    schemaVersion: 1,
+    domains: [
+      makeDomainStat(
+        'backgrounds',
+        '场景背景',
+        nonSolidBgIds.length,
+        bgCov.agentTagged,
+        bgCov.verified,
+      ),
+      makeDomainStat(
+        'characterNames',
+        '具名角色名',
+        namedCandidatePacks.length,
+        nameAgent,
+        nameVerified,
+      ),
+      makeDomainStat(
+        'characterStates',
+        '多形态状态',
+        mappedNamedIds.length,
+        stateCov.agentTagged,
+        stateCov.verified,
+      ),
+      makeDomainStat(
+        'faceEmotions',
+        '微表情差分',
+        mappedNamedIds.length,
+        faceCov.agentTagged,
+        faceCov.verified,
+      ),
+      makeDomainStat('bgm', 'BGM 语义', bgmKeys.length, bgmCov.agentTagged, bgmCov.verified),
+      makeDomainStat(
+        'genericNpcs',
+        '通用 NPC',
+        genericNpcIdSet.size,
+        npcCov.agentTagged,
+        npcCov.verified,
+      ),
+      makeDomainStat('sfx', 'SFX 语义', sfxKeys.length, sfxCov.agentTagged, sfxCov.verified),
+      makeDomainStat('worldbookMap', '世界书映射', wbEntries.length, wbAgent, wbVerified),
+    ],
+  };
+
   return {
     schemaVersion: 1,
     version,
@@ -393,6 +541,7 @@ async function buildRuntimeCatalogPackage(version) {
     backgrounds,
     bgms,
     sfx,
+    coverageStats,
   };
 }
 
@@ -431,13 +580,15 @@ async function buildTavernHelperSelfContained(version, runtimeJson) {
     'base64',
   );
 
-  const [faceBuf, bgSemBuf, bgmSemBuf, genericNpcSemBuf, sfxSemBuf] = await Promise.all([
-    readOptionalBuffer(path.join(generatedDir, 'face_emotions.json')),
-    readOptionalBuffer(path.join(generatedDir, 'background_semantics.json')),
-    readOptionalBuffer(path.join(generatedDir, 'bgm_semantics.json')),
-    readOptionalBuffer(path.join(generatedDir, 'generic_npc_semantics.json')),
-    readOptionalBuffer(path.join(generatedDir, 'sfx_semantics.json')),
-  ]);
+  const [faceBuf, bgSemBuf, bgmSemBuf, genericNpcSemBuf, sfxSemBuf, worldbookMapBuf] =
+    await Promise.all([
+      readOptionalBuffer(path.join(generatedDir, 'face_emotions.json')),
+      readOptionalBuffer(path.join(generatedDir, 'background_semantics.json')),
+      readOptionalBuffer(path.join(generatedDir, 'bgm_semantics.json')),
+      readOptionalBuffer(path.join(generatedDir, 'generic_npc_semantics.json')),
+      readOptionalBuffer(path.join(generatedDir, 'sfx_semantics.json')),
+      readOptionalBuffer(path.join(generatedDir, 'worldbook_portrait_map.json')),
+    ]);
   const faceEmotionsGzipB64 =
     faceBuf !== null ? gzipSync(faceBuf, { level: 9 }).toString('base64') : null;
   const backgroundSemanticsGzipB64 =
@@ -448,6 +599,8 @@ async function buildTavernHelperSelfContained(version, runtimeJson) {
     genericNpcSemBuf !== null ? gzipSync(genericNpcSemBuf, { level: 9 }).toString('base64') : null;
   const sfxSemanticsGzipB64 =
     sfxSemBuf !== null ? gzipSync(sfxSemBuf, { level: 9 }).toString('base64') : null;
+  const worldbookPortraitMapGzipB64 =
+    worldbookMapBuf !== null ? gzipSync(worldbookMapBuf, { level: 9 }).toString('base64') : null;
 
   const bundlePath = path.join(distDir, 'tavernhelper', 'ark-story-player.bundle.js');
   await esbuild.build({
@@ -473,6 +626,7 @@ async function buildTavernHelperSelfContained(version, runtimeJson) {
         bgmSemanticsGzipB64,
         genericNpcSemanticsGzipB64,
         sfxSemanticsGzipB64,
+        worldbookPortraitMapGzipB64,
       }),
     ],
     define: {
@@ -524,13 +678,14 @@ async function copyAssets(version) {
   const runtimeJson = JSON.stringify(runtimeCatalog);
   await writeFile(path.join(distDir, 'runtime-catalogs.json'), runtimeJson, 'utf8');
 
-  // 旁路热插拔文件：若已落盘则自动随 dist/ 复制，缺失静默跳过零报错（含 §17 sfx_semantics.json 预留）
+  // 旁路热插拔文件：若已落盘则自动随 dist/ 复制，缺失静默跳过零报错（含 §17 sfx_semantics / §18 worldbook_portrait_map）
   const optionalSidecarFiles = [
     'face_emotions.json',
     'background_semantics.json',
     'bgm_semantics.json',
     'generic_npc_semantics.json',
     'sfx_semantics.json',
+    'worldbook_portrait_map.json',
   ];
   const copiedOptional = [];
   for (const name of optionalSidecarFiles) {

@@ -31,10 +31,15 @@ const directorApiBaseEl = document.getElementById('director-api-base');
 const directorModelEl = document.getElementById('director-model');
 const directorApiKeyEl = document.getElementById('director-api-key');
 const directorUserNameEl = document.getElementById('director-user-name');
+const directorMaxTurnsEl = document.getElementById('director-max-agent-turns');
 const directorMaxOutputEl = document.getElementById('director-max-output');
 const directorReasoningEffortEl = document.getElementById('director-reasoning-effort');
 const directorPersonaEl = document.getElementById('director-persona');
 const directorIndexBadgeEl = document.getElementById('director-index-badge');
+const directorCoverageBadgeEl = document.getElementById('director-coverage-badge');
+const abRunFileEl = document.getElementById('ab-run-file');
+const abRunRefreshBtn = document.getElementById('ab-run-refresh');
+const abRunLoadBtn = document.getElementById('ab-run-load');
 const localChatBoxEl = document.getElementById('director-local-chat-box');
 const localChatImportBtn = document.getElementById('local-chat-import-btn');
 const localChatImportInput = document.getElementById('local-chat-import');
@@ -232,10 +237,26 @@ let extSettings =
 const localDirectorCache =
   typeof player.createFloorDirectorCache === 'function' ? player.createFloorDirectorCache() : null;
 
+// 防旧 localStorage 脏配置把 tiered 模式误锁死在 1 轮或 15 轮（与 CLI eval-floor 漂移根因）
+if (extSettings.indexMode === 'tiered' && Number(extSettings.maxAgentTurns ?? 0) < 30) {
+  extSettings = { ...extSettings, maxAgentTurns: 30 };
+}
+
 function syncDirectorPanelFromExtSettings() {
   if (directorModeEl && directorModeEl.value !== extSettings.indexMode) {
     directorModeEl.value = extSettings.indexMode;
     updateDirectorIndexBadge();
+  }
+  if (directorMaxTurnsEl) {
+    const desired =
+      typeof extSettings.maxAgentTurns === 'number' && extSettings.maxAgentTurns > 0
+        ? extSettings.maxAgentTurns
+        : extSettings.indexMode === 'full'
+          ? 1
+          : 30;
+    if (String(desired) !== directorMaxTurnsEl.value) {
+      directorMaxTurnsEl.value = String(desired);
+    }
   }
   if (directorApiBaseEl && extSettings.apiBase && directorApiBaseEl.value !== extSettings.apiBase) {
     directorApiBaseEl.value = extSettings.apiBase;
@@ -765,6 +786,124 @@ function updateDirectorIndexBadge() {
     `全库：表情 ${cat.faceTaggedPacks}/${cat.characterPacks} · 通用NPC ${cat.genericNpcPacks ?? 0} · 背景语义 ${cat.semanticTaggedBackgrounds}/${cat.sceneBackgrounds} · BGM语义 ${cat.semanticTaggedBgms ?? 0}/${cat.bgmTracks ?? 0} · SFX语义 ${cat.semanticTaggedSfx ?? 0}/${cat.sfxTracks ?? 0} · ${envHint}`;
 }
 
+function updateDirectorCoverageBadge() {
+  if (!directorCoverageBadgeEl) return;
+  const domains = directorMeta?.coverageStats?.domains;
+  if (!Array.isArray(domains) || domains.length === 0) {
+    directorCoverageBadgeEl.textContent =
+      '三阶段数据底座自检：尚未生成 coverageStats（请运行 pnpm build）';
+    return;
+  }
+  const lines = ['三阶段数据底座自检（无语义 / Agent打标 / 人工校对）'];
+  for (const d of domains) {
+    lines.push(
+      `• ${d.label}(${d.total})：无语义 ${d.untagged} · Agent ${d.agentTagged} · 人工 ${d.verified}（语义 ${d.semanticCoveragePct}%）`,
+    );
+  }
+  directorCoverageBadgeEl.textContent = lines.join('\n');
+}
+
+async function refreshAbRunsList() {
+  if (!abRunFileEl) return;
+  try {
+    const resp = await fetch('/api/ab-runs/list', { cache: 'no-store' });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    abRunFileEl.replaceChildren();
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent =
+      items.length > 0 ? `选择实验回放脚本 (${items.length})…` : '暂无导出脚本 (ab_runs/*.json)';
+    abRunFileEl.appendChild(ph);
+    for (const item of items) {
+      const opt = document.createElement('option');
+      opt.value = item.file;
+      opt.textContent = `${item.file} (${item.sizeKB}KB)`;
+      abRunFileEl.appendChild(opt);
+    }
+  } catch {
+    // 忽略读取异常
+  }
+}
+
+async function loadSelectedAbRun() {
+  const file = abRunFileEl?.value?.trim() ?? '';
+  if (!file) return;
+  const resp = await fetch(`/api/ab-runs/read?file=${encodeURIComponent(file)}`, {
+    cache: 'no-store',
+  });
+  if (!resp.ok) {
+    setStatus(`读取实验回放失败（HTTP ${resp.status}）`);
+    return;
+  }
+  const data = await resp.json();
+  const scriptToPlay = data?.playableScript ?? data?.script ?? null;
+  if (!scriptToPlay || !Array.isArray(scriptToPlay.ops)) {
+    setStatus(`文件 ${file} 不含可播放 script.ops`);
+    return;
+  }
+  lastDirectorResult = data;
+  if (directorJsonlOutEl && typeof data.jsonl === 'string') {
+    directorJsonlOutEl.value = data.jsonl;
+  }
+  if (jsonlInput && typeof data.jsonl === 'string') {
+    jsonlInput.value = data.jsonl;
+  }
+  if (directorMetricsEl) {
+    const u = data.usage ?? {};
+    const q = data.qualityMetrics ?? null;
+    const qLine = q
+      ? `\n体验指标：字长P50=${q.p50BeatChars} / P90=${q.p90BeatChars} / >80字=${q.over80CharsCount} · 引语旁白泄漏=${q.speechTagLeakCount} · 最大静止连击=${q.maxStaticDialogueStreak}`
+      : '';
+    directorMetricsEl.textContent =
+      `[回放] ${file} · 变体=${data.variant ?? 'baseline'} · 模式=${data.mode ?? '-'} · 轮次=${data.modelTurns ?? '-'} · ops=${scriptToPlay.ops.length}\n` +
+      `Prompt=${u.promptTokens ?? 0} tok（KV ${u.cacheHitRate ?? 0}%）· 输出=${u.completionTokens ?? 0} · warnings=${data.warnings?.length ?? 0}${qLine}`;
+  }
+  lastDirectorDebugRecord = {
+    at: data.exportedAt ?? new Date().toISOString(),
+    ok: true,
+    mode: data.mode ?? 'tiered',
+    model: data.model ?? '-',
+    latencyMs: data.latencyMs ?? 0,
+    modelTurns: data.modelTurns ?? 0,
+    toolCallCount: data.toolCallCount ?? 0,
+    repaired: Boolean(data.repaired),
+    truncated: Boolean(data.truncated),
+    finishReasons: data.finishReasons ?? [],
+    playerPortraitBlockedCount: data.playerPortraitBlockedCount ?? 0,
+    requestMeta: data.meta ?? {},
+    script: data.script ?? null,
+    usage: data.usage ?? null,
+    stats: data.stats ?? null,
+    pretag: data.pretag ?? null,
+    vfsSummary: data.vfsSummary ?? null,
+    trace: data.trace ?? [],
+    warnings: data.warnings ?? [],
+    infos: data.infos ?? [],
+    scratchpadNote: data.scratchpadNote ?? null,
+    nextStageSnapshot: data.nextStageSnapshot ?? null,
+    userPrompt: data.userPrompt ?? '',
+    jsonl: data.jsonl ?? '',
+  };
+  renderDirectorDebugLog();
+  setExpectedBanner(
+    `实验回放 · ${file}`,
+    `variant=${data.variant ?? 'baseline'} · ops=${scriptToPlay.ops.length}`,
+  );
+  await loadScriptIntoPlayer(
+    scriptToPlay,
+    {
+      source: 'ab-replay',
+      label: `回放(${data.variant ?? file})`,
+      compileWarnings: data.warnings ?? [],
+      stats: data.stats ?? {},
+    },
+    { instant: false },
+  );
+  setStatus(`已载入实验回放：${file}`);
+}
+
 async function refreshLocalChatsList() {
   if (!localChatFileEl) return;
   try {
@@ -799,6 +938,9 @@ function populateLocalChatDoc(doc, label = '') {
   loadedLocalRecentFloors = [];
   loadedLocalVariables = null;
   loadedLocalMesId = null;
+  if (directorPrevStageEl) {
+    directorPrevStageEl.value = '';
+  }
   if (directorUserNameEl && typeof doc?.userName === 'string' && doc.userName.trim().length > 0) {
     directorUserNameEl.value = doc.userName.trim();
   }
@@ -934,8 +1076,13 @@ function loadSelectedLocalChatFloor() {
     const target = floors.find((f) => f.mesId === mesId);
     if (target) {
       directorProseEl.value = target.mes ?? '';
+      const prevMesId = loadedLocalMesId;
       loadedLocalVariables = target.variables ?? null;
       loadedLocalMesId = mesId;
+      // 跨楼跳跃或换独立楼层测试时自动清空上一楼舞台快照，防止旧楼背景/立绘污染（与 CLI 一致）
+      if (directorPrevStageEl && (prevMesId === null || mesId !== prevMesId + 1)) {
+        directorPrevStageEl.value = '';
+      }
       loadedLocalRecentFloors = floors
         .filter((f) => f.mesId < mesId && !f.isSystem)
         .slice(-24)
@@ -961,11 +1108,16 @@ async function initDirectorMeta() {
       return null;
     }
     directorMeta = await resp.json();
+    syncDirectorPanelFromExtSettings();
     if (directorApiBaseEl && !directorApiBaseEl.value) {
       directorApiBaseEl.value = directorMeta.defaultApiBase ?? 'https://api.deepseek.com';
     }
-    if (directorModelEl && !directorModelEl.value) {
-      directorModelEl.value = directorMeta.defaultModel ?? 'deepseek-flash';
+    if (
+      directorModelEl &&
+      (!directorModelEl.value || directorModelEl.value === 'deepseek-chat') &&
+      directorMeta.defaultModel
+    ) {
+      directorModelEl.value = directorMeta.defaultModel;
     }
     if (directorApiKeyEl && !directorApiKeyEl.value) {
       try {
@@ -979,6 +1131,7 @@ async function initDirectorMeta() {
       }
     }
     updateDirectorIndexBadge();
+    updateDirectorCoverageBadge();
     return directorMeta;
   } catch {
     return null;
@@ -1135,6 +1288,16 @@ async function runDirector(payload = {}, options = {}) {
 
   setStatus(`AI 导演调度中（${mode}）…`);
   if (directorRunBtn) directorRunBtn.disabled = true;
+  const rawMaxTurns =
+    typeof payload.maxAgentTurns === 'number'
+      ? payload.maxAgentTurns
+      : Number.parseInt(directorMaxTurnsEl?.value ?? '', 10);
+  const effectiveMaxAgentTurns =
+    Number.isFinite(rawMaxTurns) && rawMaxTurns >= 1
+      ? Math.min(100, Math.trunc(rawMaxTurns))
+      : mode === 'full'
+        ? 1
+        : 30;
   const reqBodyObj = {
     mode,
     prose,
@@ -1149,11 +1312,7 @@ async function runDirector(payload = {}, options = {}) {
     ...(loadedLocalRecentFloors.length > 0 ? { recentFloors: loadedLocalRecentFloors } : {}),
     ...(loadedLocalVariables !== null ? { variables: loadedLocalVariables } : {}),
     ...(loadedLocalMesId !== null ? { currentMesId: loadedLocalMesId } : {}),
-    ...(typeof payload.maxAgentTurns === 'number'
-      ? { maxAgentTurns: payload.maxAgentTurns }
-      : typeof extSettings.maxAgentTurns === 'number'
-        ? { maxAgentTurns: extSettings.maxAgentTurns }
-        : {}),
+    maxAgentTurns: effectiveMaxAgentTurns,
     ...(typeof payload.maxToolTurns === 'number' ? { maxToolTurns: payload.maxToolTurns } : {}),
   };
   const reqBodyStr = JSON.stringify(reqBodyObj);
@@ -1530,16 +1689,41 @@ panelToggleBtn.addEventListener('click', () => {
 
 directorModeEl?.addEventListener('change', () => {
   const nextMode = directorModeEl.value === 'full' ? 'full' : 'tiered';
+  const nextTurns = nextMode === 'full' ? 1 : 30;
   extSettings = {
     ...extSettings,
     indexMode: nextMode,
-    maxAgentTurns: nextMode === 'full' ? 1 : 30,
+    maxAgentTurns: nextTurns,
   };
+  if (directorMaxTurnsEl) {
+    directorMaxTurnsEl.value = String(nextTurns);
+  }
   if (typeof player.writeStExtensionSettings === 'function') {
     extSettings = player.writeStExtensionSettings(extSettings, window);
   }
   controller?.skin?.setExtensionSettings?.(extSettings);
   updateDirectorIndexBadge();
+});
+
+directorMaxTurnsEl?.addEventListener('change', () => {
+  const parsed = Number.parseInt(directorMaxTurnsEl.value, 10);
+  if (Number.isFinite(parsed) && parsed >= 1) {
+    const clamped = Math.min(100, Math.trunc(parsed));
+    directorMaxTurnsEl.value = String(clamped);
+    extSettings = { ...extSettings, maxAgentTurns: clamped };
+    if (typeof player.writeStExtensionSettings === 'function') {
+      extSettings = player.writeStExtensionSettings(extSettings, window);
+    }
+    controller?.skin?.setExtensionSettings?.(extSettings);
+  }
+});
+
+abRunRefreshBtn?.addEventListener('click', () => {
+  void refreshAbRunsList();
+});
+
+abRunLoadBtn?.addEventListener('click', () => {
+  void loadSelectedAbRun();
 });
 
 localChatFileEl?.addEventListener('change', () => {
@@ -1697,6 +1881,7 @@ async function boot() {
       refreshStories(),
       initDirectorMeta(),
       refreshLocalChatsList(),
+      refreshAbRunsList(),
     ]);
     const params = new URLSearchParams(window.location.search);
     const preset = params.get('preset') ?? 'interactive';

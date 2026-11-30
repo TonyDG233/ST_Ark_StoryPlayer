@@ -817,7 +817,11 @@ function formatZodInvalidArgs(error: z.ZodError): ToolRunResult {
 export function runTool(
   name: ToolName,
   rawArgs: unknown,
-  deps: { index: DirectorIndex; context: DirectorContextSnapshot },
+  deps: {
+    index: DirectorIndex;
+    context: DirectorContextSnapshot;
+    worldbookPackLabels?: Readonly<Record<string, string>>;
+  },
 ): ToolRunResult {
   switch (name) {
     case 'search_characters': {
@@ -826,6 +830,18 @@ export function runTool(
       const hits = searchCharacters(parsed.data, deps.index);
       if (hits.length === 0 && parsed.data.query.trim().length > 0) {
         return { ok: true, result: buildCharacterZeroHitFallback(parsed.data.query, deps.index) };
+      }
+      const wbLabels = deps.worldbookPackLabels;
+      if (wbLabels !== undefined) {
+        const annotated = hits.map((hit) => {
+          const badge = wbLabels[hit.id];
+          if (!badge) return hit;
+          return {
+            ...hit,
+            form: hit.form ? `${badge} ${hit.form}` : badge,
+          };
+        });
+        return { ok: true, result: annotated };
       }
       return { ok: true, result: hits };
     }

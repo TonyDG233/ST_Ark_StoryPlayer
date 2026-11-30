@@ -7,4 +7,5 @@ declare module 'ark:embedded-assets' {
   export const EMBEDDED_BGM_SEMANTICS_GZIP_B64: string | null;
   export const EMBEDDED_GENERIC_NPC_SEMANTICS_GZIP_B64: string | null;
   export const EMBEDDED_SFX_SEMANTICS_GZIP_B64: string | null;
+  export const EMBEDDED_WORLDBOOK_PORTRAIT_MAP_GZIP_B64: string | null;
 }
