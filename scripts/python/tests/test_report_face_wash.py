@@ -157,6 +157,20 @@ class ReportFaceWashTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
+            # 模拟半批次洗牌：同批中未入洗牌清单的既有精修包保留在 merged/ 下，应被安全跳过
+            (new_merged / "avg_syn_protected__g0.json").write_text(
+                json.dumps(
+                    {
+                        "pack": "avg_syn_protected",
+                        "groupIndex": 0,
+                        "items": [
+                            _item("avg_syn_protected|0|1$1", "微笑", "open", "smile", "受保护既有精修包"),
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
 
             rep = generate_wash_report(
                 batches=["b1_verify_3packs"],

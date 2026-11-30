@@ -137,12 +137,17 @@ def _compact_pack_tag(pack: str, sprite: str) -> str:
     return f"{short_pack} {sp}"[:24]
 
 
-def _load_native_items(merged_dir: Path) -> tuple[dict[str, dict[str, Any]], int]:
+def _load_native_items(
+    merged_dir: Path,
+    allowed_packs: set[str] | None = None,
+) -> tuple[dict[str, dict[str, Any]], int]:
     native: dict[str, dict[str, Any]] = {}
     inherited = 0
     for path in sorted(merged_dir.glob("*.json")):
         doc = _read_json(path)
         pack = str(doc.get("pack") or "")
+        if allowed_packs is not None and pack not in allowed_packs:
+            continue
         gi = int(doc.get("groupIndex", 0))
         for idx, item in enumerate(doc.get("items") or [], start=1):
             if not isinstance(item, Mapping):
@@ -347,6 +352,7 @@ def generate_wash_report(
 ) -> dict[str, Any]:
     wash_manifest = _read_json(wash_dir / "wash_manifest.json")
     pack_meta = {p["pack"]: p for p in wash_manifest.get("packs") or []}
+    allowed_packs = set(pack_meta) or None
     portraits = (_read_json(layouts_path).get("portraits") or {}) if layouts_path.is_file() else {}
     node = node_bin or _find_node_bin()
 
@@ -363,8 +369,8 @@ def generate_wash_report(
             raise FileNotFoundError(f"缺少旧 DS 备份目录：{old_dir}")
         if not new_dir.is_dir():
             raise FileNotFoundError(f"缺少新聚合目录：{new_dir}")
-        old_native, _ = _load_native_items(old_dir)
-        new_native, new_inh = _load_native_items(new_dir)
+        old_native, _ = _load_native_items(old_dir, allowed_packs=allowed_packs)
+        new_native, new_inh = _load_native_items(new_dir, allowed_packs=allowed_packs)
         inherited_counts[batch] = new_inh
         for iid, rec in old_native.items():
             old_map[iid] = (batch, rec)
