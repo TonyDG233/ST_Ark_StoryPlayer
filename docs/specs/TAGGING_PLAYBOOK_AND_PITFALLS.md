@@ -113,6 +113,14 @@
 - **根因**：标注 `stateLabel` 时未强约束先核对 `data/generated/character_catalog.json` 中该立绘包的真实 `chapters` 出场记录（经 `story_titles.py` 映射到官方章节/活动名）。
 - **后续铁律**：**严禁在缺乏 `character_catalog.json` `chapters` 实证的情况下，于 `stateLabel` 中硬写具体活动名或地域名**；若同一立绘包横跨主线与活动出场，须优先标注真实高频主出场阶段或采用纯客观外观描述（如服饰/配饰/时期特征）。
 
+### 坑 11：用无词边界正则/关键词模板脚本批跑语义表，引发大面积文案克隆与子串语义错配
+- **现象**：初版 `data/generated/sfx_semantics.json`（`fb3fba6`）对 1,231 条 SFX 运行无词边界正则模板批处理，将 1,231 条强行压入仅 151 套文案（全局唯一率仅 31.8%，68.0% 落入 `≥5` 次克隆簇），并引发大量滑稽的子串误命中：如 `d_avg_climbmetalladder`（爬金属梯）与 `d_avg_chaoticfootstep_indoor`（室内杂乱脚步）共享「清晰脚步稳步行走」，`restAURAnt` 命中 `aura` 变成源石法术，`miCROWave`/`seWING` 变成异兽鸣叫，`lighTRAIN`/`CARdboard`/`CARtoon` 变成载具引擎，`airdefenSEAlert`/`SEAson` 变成海浪，`pierceCHEST` 变成木质家具，`sPOTlight` 变成杯盏，`WINDow` 变成旷野风声，`bICYcle` 变成寒冰碎裂，`bRAIN` 变成绵密雨声。
+- **根因**：一是为了追求批跑速度用正则/关键词映射代替逐条语义理解；二是校验器 `validate_sfx_results.py` 仅查单条 6 字段格式，对跨条目文案克隆、假去重（只改 `nameZh` 照抄 `scenes`）与全局唯一率完全失明。
+- **防呆代码与单测位置**：
+  - `scripts/python/tagging/validate_sfx_results.py`（`validate_sfx_cloning()` 4 条硬门禁：单 `(nameZh+scenes)` `≤3`、单 `nameZh` `≤4`、单 `scenes` 组合 `≤3`、全量唯一率 `≥80%` 且 `≥5` 克隆簇为 `0` + 单句 `scene` 复用 `≥10` 次软告警）
+  - `scripts/python/tests/test_sfx_pipeline.py`（`test_cloning_hard_gates_and_single_scene_warning`）
+- **后续铁律**：**永久禁止使用任何无词边界正则/关键词模板脚本批量生成语义表**；所有全量语义表（SFX / CG / BGM / 背景等）必须结合物理指纹与剧本锚点逐条精标，并强制挂接跨条目文案去克隆唯一率硬门禁方可聚合落表。
+
 ---
 
 ## 3. 资产安全与双线隔离速查红线

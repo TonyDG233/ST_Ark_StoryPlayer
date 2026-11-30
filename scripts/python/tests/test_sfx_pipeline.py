@@ -20,7 +20,9 @@ from tagging.build_sfx_context import (  # noqa: E402
 )
 from tagging.validate_sfx_results import (  # noqa: E402
     VALID_CATEGORIES,
+    detect_sfx_cloning_warnings,
     load_sfx_key_pool,
+    validate_sfx_cloning,
     validate_sfx_payload,
 )
 
@@ -257,6 +259,54 @@ class SfxPipelineTests(unittest.TestCase):
                     sfx_catalog_path=cat_p,
                     require_full_coverage=False,
                 )
+
+    def test_cloning_hard_gates_and_single_scene_warning(self) -> None:
+        def _entry(nz: str, sc: list[str]) -> dict[str, object]:
+            return {
+                "category": "movement",
+                "nameZh": nz,
+                "scenes": sc,
+                "intensity": "calm",
+                "isLoopable": False,
+                "keywords": ["脚步", "行走", "测试"],
+            }
+
+        # 1) 10 条完全独立且满足所有门禁 -> PASS，0 软告警
+        clean = {f"sfx_{i:02d}": _entry(f"独立音效名称{i:02d}", [f"专属触发情境甲{i}", f"专属触发情境乙{i}"]) for i in range(10)}
+        self.assertEqual(validate_sfx_payload(clean, check_cloning=True), [])
+        self.assertEqual(detect_sfx_cloning_warnings(clean), [])
+
+        # 2) (nameZh+scenes) 复用 5 次 -> 命中 pair / nameZh / scenes / uniqueRatio / ge5Clusters 全部硬门禁
+        cloned = dict(clean)
+        for j in range(5):
+            cloned[f"dup_{j}"] = _entry("克隆脚步模板", ["万能拷贝场景甲", "万能拷贝场景乙"])
+        errs = validate_sfx_cloning(cloned)
+        err_fields = {e.field for e in errs}
+        self.assertIn("cloning.pair", err_fields)
+        self.assertIn("cloning.nameZh", err_fields)
+        self.assertIn("cloning.scenes", err_fields)
+        self.assertIn("cloning.uniqueRatio", err_fields)
+        self.assertIn("cloning.ge5Clusters", err_fields)
+
+        # 3) 只改 nameZh 几字但照抄同一套 scenes 4 次 -> 仍被 cloning.scenes 硬拦截
+        pseudo_dedup = {
+            f"u_{i:02d}": _entry(f"正常独特名{i:02d}", [f"正常情景一{i}", f"正常情景二{i}"])
+            for i in range(16)
+        }
+        for j in range(4):
+            pseudo_dedup[f"sc_{j}"] = _entry(f"变体名称之{j}", ["被照抄的相同场景甲", "被照抄的相同场景乙"])
+        errs_sc = validate_sfx_cloning(pseudo_dedup)
+        self.assertTrue(any(e.field == "cloning.scenes" for e in errs_sc))
+
+        # 4) 任意单条 scene 句跨库复用 >=10 次 -> 触发软告警
+        warn_payload = {
+            f"w_{i:02d}": _entry(f"单句套话测试{i:02d}", ["高频万能套话动作场景", f"各不相同补充场景{i}"])
+            for i in range(10)
+        }
+        self.assertEqual(validate_sfx_cloning(warn_payload), [])
+        warns = detect_sfx_cloning_warnings(warn_payload)
+        self.assertEqual(len(warns), 1)
+        self.assertIn("高频万能套话动作场景", warns[0])
 
     def test_real_repo_sfx_pool_and_full_semantics(self) -> None:
         repo = Path(__file__).resolve().parents[3]
