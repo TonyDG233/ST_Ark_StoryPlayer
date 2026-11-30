@@ -711,6 +711,12 @@ export async function runDirectorFloor(rootDir, requestBody) {
                   if (Array.isArray(outcome.result.hits)) {
                     hitsCount = outcome.result.hits.length;
                     isZeroHit = hitsCount === 0;
+                  } else if (outcome.result.results && typeof outcome.result.results === 'object') {
+                    hitsCount = Object.values(outcome.result.results).reduce(
+                      (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
+                      0,
+                    );
+                    isZeroHit = hitsCount === 0;
                   }
                 }
               }

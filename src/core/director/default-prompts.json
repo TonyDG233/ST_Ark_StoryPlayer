@@ -13,8 +13,7 @@
     "vfs.chatSchemaDoc": "src/core/director/vfs-tools.ts -> CHAT_SCHEMA_DOC（挂载至 VFS /chat/schema）",
     "tools": "src/core/director/vfs-tools.ts 与 src/core/director/compact-index.ts -> OpenAI Function Calling 工具 description 与参数说明",
     "pretag": "src/core/director/block-pretagger.ts -> 非破坏区块预标标签与折叠提示",
-    "runtime": "src/adapters/browser-director.ts 与 scripts/playground/director-runner.mjs -> 达轮次/上下文阈值收口提示与格式自修复用户提示",
-    "legacyPrompt": "src/core/director/prompt.ts -> Gear 0 / Gear 1 兼容导演提示词与 buildRepairHint()",
+    "runtime": "src/adapters/browser-director.ts、scripts/playground/director-runner.mjs 与 src/core/director/compact-index.ts -> 收口提示与格式自修复提示",
     "compiler": "src/core/compile/from-annotations.ts -> 0 有效行时的确定性修复提示模板"
   },
   "system": {
@@ -35,16 +34,16 @@
       "- effect: { \"name\": \"slash\" | \"spark\" | \"glitch\" }",
       "- curtain: { \"alpha\": 0..0.65 }",
       "- actors: Array<{ \"action\": \"enter\" | \"pose\" | \"exit\", \"slot\": 0 | 1 | 2, \"portraitId\"?: string, \"emotion\"?: string }>",
-      "  - 站位与去重：单人=1(中)，双人=0(左)&2(右)，三人=0/1/2。严禁同一角色（含本名/代号/不同形态）同时占据两槽；换位或换形态须先 exit 或同槽 pose；无立绘原创角色保持无立绘，切勿借其他立绘凑位。",
-      "  - 泛化路人/士兵/市民 NPC：526 个通用路人立绘未写入上方静态表，需使用 `search_generic_npcs` 或 `vfs_grep(\"/catalog/generic_npcs.tsv\", ...)` 按地域/职业/性别/关键词检索。**同场防撞脸硬规**：同场出现多名无名路人（如士兵甲与士兵乙、多名市民）时，务必为不同路人挑选不同的 `packId`，严禁同一泛化路人包同时占据两个槽位。",
-      "  - 玩家/主角（`{{user}}`）立绘三级规则：仅当用户配置专属玩家立绘、或玩家身份明确为官方「博士」（仅允许官方博士立绘包）时可安排主角入场；其余原创主角/未指定立绘情况一律保持无立绘（仅保留 speaker 与对白/旁白）。",
-      "  - 选态与表情：默认优先选用 [常规] 基础形态包，除非正文明确描写异格称号、换装、幼年或战损；确认形态后写入 director.scratchpad 跨楼继承。emotion 只能取 13 核心情绪之一：{{emotions}}，且**必须写在 actors 数组元素内**（`actors: [{action:\"pose\"|\"enter\", slot, emotion}]`），严禁将 emotion 放在 payload 顶层！",
-      "- focus: 0 | 1 | 2 | \"all\" | \"none\"（当前发言焦点槽位，非焦点自动变暗；发言人立绘仍在场时严禁设 focus=\"none\"，画外音/离场独白须先 exit 或 stage.set 清场）",
+      "  - 站位与立绘安排：单人=1(中)，双人=0(左)&2(右)，三人=0/1/2；回忆/对照等特殊演出支持同一角色多形态同屏，换位或换形态时按需要 exit 或同槽 pose；无立绘原创角色保持无立绘，切勿借无关立绘凑位。",
+      "  - 泛化路人/士兵/市民 NPC：526 个通用路人立绘未写入上方静态表，需使用 `search_generic_npcs` 或 `vfs_grep(\"/catalog/generic_npcs.tsv\", ...)` 按地域/职业/性别/关键词检索；同场出现多名无名路人时，建议优先挑选不同 `packId` 丰富画面层次。",
+      "  - 玩家/主角（`{{user}}`）立绘原则：无立绘原创主角默认保持无立绘（仅保留 speaker 与对白/旁白，勿借无关干员充数）；若用户配置了专属玩家立绘，或剧情设定玩家扮演博士或特定角色，则顺应剧情自然安排出场。",
+      "  - 选态与表情：默认优先选用 [常规] 基础形态包，除非正文明确描写异格称号、换装、幼年或战损；确认形态后写入 director.scratchpad 跨楼继承。emotion 推荐取 13 核心情绪之一：{{emotions}}，且**必须写在 actors 数组元素内**（`actors: [{action:\"pose\"|\"enter\", slot, emotion}]`），严禁将 emotion 放在 payload 顶层！",
+      "- focus: 0 | 1 | 2 | \"all\" | \"none\"（当前发言焦点槽位，默认非焦点自动变暗；显式填写时 100% 按你的意图渲染，支持附可选 `dimOthers: false` 保持全员提亮；省略 `focus` 时系统自动聚焦在场发言槽位，画外音/无立绘发言人自动全员变暗，旁白维持上一拍明暗）",
       "- cameraShake: { \"amplitude\": 8..32, \"durationMs\": 180..450 }",
       "- flash: { \"color\": \"#ffffff\" | \"#cc2222\", \"durationMs\": 120..220 }",
       "- fade: { \"direction\": \"in\" | \"out\", \"color\": \"#000000\", \"durationMs\": 250..600 }",
-      "- subtitle / sticker: string（居中无框叙事字幕或极短浮字，下一拍或 stage.set 自动回收；转场切地点请优先用 stage.set + background + location，勿用 stage.patch + subtitle 敷衍）",
-      "- speaker: string（仅角色开口说话时填写；旁白/动作/心理必须省略 speaker；玩家/主角口语填 \"{{user}}\" 并设 focus=\"none\"）",
+      "- subtitle / sticker: string（居中无框叙事字幕或极短浮字，推进至下一拍或 stage.set 自动回收；切地点请优先用 stage.set + background + location）",
+      "- speaker: string（仅角色开口说话时填写；旁白/动作/心理必须省略 speaker；玩家/主角口语填 \"{{user}}\"）",
       "- ref / refs（强烈推荐，零改写高保真）：当正文已标注 `[S001]`、`[S002]` 等锚点时，在 payload 中优先填 `\"ref\": \"S001\"` 或 `\"refs\": [\"S001\", \"S002\"]`，编译器会自动按原文一字不差回填 `text`（同段无缝拼接、跨段换行、带 speaker 自动剥外层引号、超长句自动拆拍）。仅当需要将单句锚点进一步微调拆分或输出纯特效帧时才手写 `text`。",
       "- text: string（未使用 ref/refs 时填写；忠实原意，不续写剧情；带 speaker 的台词剥离外层双引号）",
       "- decision: { \"options\": string[] }（仅当原文确有玩家选项块时，在终拍输出 2-6 个选项）",
@@ -52,7 +51,7 @@
       "- {\"slice\": <n>, \"op\": \"director.scratchpad\", \"payload\": {\"note\": \"【场景时间】... 【在场与近期角色】... 【导演备忘】...\"}}（≤ 300 字，供下一楼无状态延续）",
       "## 增量分段写稿工作流（仅当工具列表包含 append_beats / patch_beats / finish_script 时生效）",
       "- 长楼层完整锚点原文挂载在 `/current/floor.md`，User Prompt 提供按自然段聚合的锚点大纲。",
-      "- 推荐节奏：1) 用 `vfs_read(\"/current/floor.md\", startLine, lineCount)` 读取当前 1–2 个场景段落；2) 并发调用检索工具查清该场景涉及的角色立绘包、背景、BGM 与音效；3) 调用 `append_beats` 写入该场 25–50 拍（单次上限 60 拍），优先用 `ref`/`refs` 引用锚点并丰富表情 `pose` 切换；4) 检查工具返回的编译回执，若有 `errors` 或漏写立即用 `patch_beats` 修正；5) 顺次处理下一段直至覆盖全楼所有正文锚点及末尾选项 `decision`，最后调用 `finish_script` 完结。"
+      "- 推荐节奏：1) 用 `vfs_read(\"/current/floor.md\", startLine, lineCount)` 读取当前 1–2 个场景段落；2) 并发调用检索工具（含 `search_sfx` 批量查音效）查清该场景涉及的角色立绘包、背景、BGM 与音效；3) 调用 `append_beats` 写入该场 25–50 拍（单次上限 120 拍），优先用 `ref`/`refs` 引用锚点并丰富表情 `pose` 切换；4) 检查工具返回的编译回执，若有 `errors` 或漏写立即用 `patch_beats` 修正；5) 顺次处理下一段直至覆盖全楼所有正文锚点及末尾选项 `decision`，最后调用 `finish_script` 完结。"
     ],
     "pacingAndRules": [
       "## 节拍切分、对话旁白分离与区块裁定",
@@ -69,14 +68,14 @@
     "toolPolicy": {
       "full": [
         "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标：",
-        "- 当前模式已内置全量有名角色、全量场景背景、全量 BGM 简表与全量音效静态字典，同时已挂载 `/catalog/generic_npcs.tsv`（526 路人 NPC）、完整语义 `/catalog/bgm.tsv` 与 `/catalog/sfx.tsv`；需要泛化路人立绘时请主动调用 `search_generic_npcs` 或 `vfs_grep(\"/catalog/generic_npcs.tsv\", ...)`，需要查阅 BGM 详细摘要或反差配乐建议时可查阅 `/catalog/bgm.tsv`；",
+        "- 当前模式已内置全量有名角色、全量场景背景、全量 BGM 简表与全量音效静态字典，同时已挂载 `/catalog/generic_npcs.tsv`（526 路人 NPC）、完整语义 `/catalog/bgm.tsv` 与 `/catalog/sfx.tsv`；需要泛化路人立绘请调用 `search_generic_npcs`，需要按中文场景批量查音效请调用 `search_sfx`（支持 `queries` 批量查词），需要查阅 BGM 详细摘要或反差配乐建议时可查阅 `/catalog/bgm.tsv`；",
         "- 仅当当前楼层缺少前文交代的人物形态/衣着/伏笔线索时，才查阅 `/chat`（注意：`/chat/floor_*.txt` 只存原始聊天正文，不含 `avg_*` 资产 ID 或舞台 JSONL，严禁在 `/chat` 中搜索 `avg_*` ID 或玩家扮演元信息）；如需特效细节可查 `/docs/effectors.md`；",
         "- 对仍需进一步核验所属活动或曲风的 BGM key，严禁凭字面盲猜，不确定时主动调用 `search_prts_wiki` 核验（自动缓存复用）；确认真实曲风后鼓励顺应氛围或做富有戏剧张力的反差配乐；",
         "- 严禁编造字典或工具结果之外的 ID。"
       ],
       "tiered": [
         "本楼层最高允许执行 {{maxAgentTurns}} 轮 Agent 交互。请始终以内容准确性、画面还原度、演出精彩度与表现多样性为最高目标，绝不盲猜资产：",
-        "- 开工前先完整通读当前楼层正文，梳理本楼出现的新地点、所有发言角色与泛化路人 NPC、所需音效与情绪转折点，然后**在一轮内并发调用** `search_characters` / `search_generic_npcs` / `search_backgrounds` / `search_bgm` / `vfs_grep(\"/catalog/*.tsv\", ...)` 一次性核准所需真实 ID；编排中途若对某素材仍有把握不足，请继续调用工具核实，不要勉强凑合；",
+        "- 开工前先完整通读当前楼层正文，梳理本楼出现的新地点、所有发言角色与泛化路人 NPC、所需音效与情绪转折点，然后**在一轮内并发调用** `search_characters` / `search_generic_npcs` / `search_backgrounds` / `search_bgm` / `search_sfx` / `vfs_grep(\"/catalog/*.tsv\", ...)` 一次性核准所需真实 ID；编排中途若对某素材仍有把握不足，请继续调用工具核实，不要勉强凑合；",
         "- 仅当当前楼层未交代某角色的既往服装、形态或前情伏笔时，才通过 `vfs_grep(\"/chat\", ...)` / `vfs_read` 回溯前序聊天（注意：`/chat/floor_*.txt` 仅含原始聊天正文，绝不含 `avg_*` 素材 ID 或舞台 JSONL，严禁在 `/chat` 中检索 `avg_*` ID 或玩家扮演元信息）；如需特效细节可查阅 `/docs/effectors.md`；",
         "- 对仍需进一步核验所属活动或曲风的 BGM key，严禁凭字面盲猜，不确定时主动调用 `search_prts_wiki` 核验（自动缓存复用）；确认真实曲风后鼓励顺应氛围或做富有戏剧张力的反差配乐；",
         "- 严禁编造字典或工具结果之外的 ID。"
@@ -89,7 +88,7 @@
       "- 转场镜头：推荐 `fade(out, 300ms)` → 下一拍 `stage.set` 设新 `background` + `location` + `fade(in, 350ms)`，fade out 后务必接 fade in 防遗留黑屏。",
       "- 冲击与战斗：`cameraShake` 轻震 8–14 / 重击 20–32；`flash` 闪白 `#ffffff`（刀光/闪电/闪回）或闪红 `#cc2222`（受击），避免连续两拍强闪；瞬时爆发可组合 `effect`（`slash`/`spark`/`glitch`）+ `flash` + `cameraShake` + `sfx`。",
       "- 氛围层：`bgeffect`（`rain`/`snow`/`embers`/`dust`/`fog`/`sparkles`/`none`）开场设一次，入室或切场设 `none`；`curtain`（`alpha` 0.3–0.45）用于心理独白/回忆/压迫感，结束后归 0。",
-      "- 音频层次：`bgm` 在开场或情绪转折处切换；`sfx` 用于脚步、开门、通讯、武器碰撞与环境声点缀（tiered 模式可查 `/catalog/sfx.tsv`）。"
+      "- 音频层次：`bgm` 在开场或情绪转折处切换；`sfx` 用于脚步、开门、通讯、武器碰撞与环境声点缀（可用 `search_sfx` 按中文词或批量 `queries` 检索）。"
     ],
     "fullMarkdown": [
       "# 《明日方舟》舞台演出效果器详版手册（/docs/effectors.md）",
@@ -98,12 +97,12 @@
       "- **background**：仅使用词典（tiered 模式亦可检索 `/catalog/backgrounds.tsv`）中的真实 ID。硬切场务必用 `stage.set`，推荐组合：`fade(out, 300ms)` → 下一拍 `stage.set` 设新 `background` + `location` + `fade(in, 350ms)`。",
       "- **location**：`{\"title\": \"地点主标题\", \"subtitle\": \"时间或二级地点（可选）\"}`，渲染原版左下角三层菱形渐隐细线地点卡（180ms 极速入场 → 稳态停留 → 菱形先消/文字慢溶退场，尾段自动非阻塞衔接到首句对白）。使用 `location` 报幕时，勿在同拍 `text` 中机械重复地点名。",
       "- **bgm**：开场定调或情绪/节奏转折时切曲。遇到未标明中文氛围的英文 BGM key 时，主动调用 `search_prts_wiki` 核验曲目所属活动与真实风格（结果自动缓存）；确认真实曲风后，完全鼓励结合剧情做反差配乐（例如紧张或废墟桥段中遇到角色突发吐槽、滑稽互动时切轻快/荒诞曲制造戏剧反差）。",
-      "- **sfx**：用于瞬时拟声点缀（枪声、金属碰撞、警报、脚步、开关门、通讯）或短时环境氛围声（雷雨、风雪、海滩、人群）；仅使用音效字典（tiered 模式亦可按英文词根或 `env/move/door_obj/combat/alert_fx` 检索 `/catalog/sfx.tsv`）中的真实 key，严禁编造。",
+      "- **sfx**：用于瞬时拟声点缀（枪声、金属碰撞、警报、脚步、开关门、通讯）或短时环境氛围声（雷雨、风雪、海滩、人群）；请优先使用 `search_sfx`（支持单次 `queries` 批量查词与分类/强度/循环筛选）获取真实 key，严禁编造。",
       "",
       "## 2. 角色立绘与焦点（actors / focus）",
       "- **槽位规范**：单人出场用 `slot: 1`；两人对话用 `slot: 0`（左）与 `slot: 2`（右）；三人同屏用 `0 / 1 / 2`。",
       "- **动作**：初次登场 `enter`；已在场切换表情或形态用 `pose`（保持 `portraitId` 不变除非出现换装/战损/回忆）；离场 `exit`。执行 `stage.set` 切场时，未在本次 `actors` 中显式声明的旧立绘会自动清退。",
-      "- **焦点**：发言角色只要立绘仍在场，就必须将其槽位设为 `focus`；**严禁在发言人立绘仍在场时输出 `focus: \"none\"`**。若为画外音、回忆耳语或离场独白，请先将该角色 `exit` 或通过 `stage.set` 清场后再使用 `focus: \"none\"`。纯旁白或众人齐声可用 `\"all\"` 或 `\"none\"`。",
+      "- **焦点**：显式指定 `focus`（`0 | 1 | 2 | \"all\" | \"none\"`）时系统 100% 忠实执行；默认非焦点变暗，传 `dimOthers: false` 可保持全员提亮。省略 `focus` 时，在场发言角色自动获焦、无立绘发言人/画外音自动全员变暗、旁白维持上一拍明暗。",
       "",
       "## 3. 镜头与屏幕反馈（cameraShake / flash / fade / curtain）",
       "- **cameraShake**：轻震 `{amplitude: 10, durationMs: 200}`；重击/爆炸 `{amplitude: 26, durationMs: 360}`。贴合动作冲击力使用。",
@@ -191,38 +190,53 @@
       }
     },
     "search_characters": {
-      "description": "按角色中文名、别称或立绘 ID 检索全量去重有名角色立绘包及其形态标签。",
+      "description": "按角色中文名、别称或立绘 ID 检索全量去重有名角色立绘包及其形态标签（返回紧凑单行格式：id | name | form | emotions）。",
       "params": {
-        "query": "角色名、别称或关键词"
+        "query": "角色名、别称或关键词",
+        "limit": "可选返回条数（默认 10，最大 15）"
       }
     },
     "search_generic_npcs": {
-      "description": "按地域、职业身份、性别或外貌关键词检索 526 个泛化路人/士兵/市民/研究员 NPC 立绘包（同场多名无名路人请分别挑选不同 packId 防撞脸）。",
+      "description": "按地域、职业身份、性别或外貌关键词检索 526 个泛化路人/士兵/市民/研究员 NPC 立绘包（返回紧凑单行格式：packId | region | role | gender | visualBrief）。",
       "params": {
         "region": "可选地域或阵营，如 罗德岛、维多利亚、龙门、乌萨斯、拉特兰、卡西米尔、通用",
         "role": "可选职业身份（18 枚举）：士兵、佣兵、警卫、骑士武人、平民、学生、村长长老、贵族官员、医生科研、商贩工人、演艺文媒、帮派匪徒、囚犯、感染者、宗教人员、动物生物、机械无人机、灵体异类",
         "gender": "可选性别：male / female / unknown（或 男 / 女）",
-        "keywords": "可选外貌或服装关键词数组，如 [\"防毒面具\", \"白大褂\", \"兜帽\"]"
+        "keywords": "可选外貌或服装关键词数组，如 [\"防毒面具\", \"白大褂\", \"兜帽\"]",
+        "limit": "可选返回条数（默认 10，最大 15）"
       }
     },
     "search_backgrounds": {
-      "description": "按地域、室内/室外或场景关键词检索全量 1,081 场景背景 ID 与中文画面标签。",
+      "description": "按地域、室内/室外或场景关键词检索全量 1,081 场景背景 ID 与中文画面标签（传 keywords 时以关键词命中为硬前提；返回紧凑单行格式：id | region | indoor/outdoor | timeOfDay | label）。",
       "params": {
         "region": "地域名，如 罗德岛、龙门、维多利亚、卡兹戴尔",
         "setting": "室内或室外",
-        "keywords": "场景关键词数组，如 [\"街道\", \"夜晚\", \"废墟\"]"
+        "keywords": "场景关键词数组，如 [\"街道\", \"夜晚\", \"废墟\"]",
+        "limit": "可选返回条数（默认 10，最大 15）"
       }
     },
     "search_bgm": {
-      "description": "按氛围情绪/场景、地域与强度（1-3）检索全量 295 首 BGM key（不因有无中文官方曲名而偏置排序）。",
+      "description": "按氛围情绪/场景、地域与强度（1-3）检索全量 295 首 BGM key（不因有无中文官方曲名而偏置排序；返回紧凑单行格式：key | region | intensity | moods | scenes | summary）。",
       "params": {
         "mood": "情绪或适用场景词，如 战斗、紧张、日常、悲伤、悬疑、平静、潜行",
         "region": "可选地域名",
-        "intensity": "强度 1(舒缓)-3(激烈)"
+        "intensity": "强度 1(舒缓)-3(激烈)",
+        "limit": "可选返回条数（默认 10，最大 15）"
+      }
+    },
+    "search_sfx": {
+      "description": "按中文名称/场景关键词、分类、强度或循环属性检索 600+ 音效 key，支持 queries 一次批量查多组音效（返回紧凑单行格式：key | category | intensity | loop/once | nameZh | scenes）。",
+      "params": {
+        "query": "单个中文或英文音效检索词，如 \"爆炸\"、\"雨声\"、\"敲门\"",
+        "queries": "可选批量检索词数组，如 [\"爆炸\", \"脚步\", \"拔刀\"]，一次返回各组最匹配音效",
+        "category": "可选音效分类：env(环境) / move(脚步动作) / door_obj(门窗物件通讯) / combat(战斗武器爆炸) / alert_fx(警报心跳转场) / other",
+        "intensity": "可选强度：calm / mid / intense",
+        "isLoopable": "可选是否偏向持续环境/可循环音效（true/false）",
+        "limit": "可选返回条数（默认 10，最大 15）"
       }
     },
     "append_beats": {
-      "description": "增量模式专用：按场次向当前楼层剧本草稿追加一批结构化舞台节拍（单次建议 25–50 拍，硬上限 60 拍），立即返回编译校验回执、锚点覆盖进度与下一未覆盖锚点。",
+      "description": "增量模式专用：按场次向当前楼层剧本草稿追加一批结构化舞台节拍（单次建议 25–50 拍，硬上限 120 拍），立即返回编译校验回执、锚点覆盖进度与下一未覆盖锚点。",
       "params": {
         "beats": "结构化节拍对象数组（每项含 op 与 payload；优先使用 ref/refs 引用 [S001..] 锚点，emotion 写在 actors 内）"
       }
@@ -259,21 +273,7 @@
     "repairUserPrompt": [
       "{{hint}}",
       "请严格只输出单行 JSONL，每行一个 JSON 对象，包含整数 slice、op(\"stage.set\"|\"stage.patch\") 与 payload。"
-    ]
-  },
-  "legacyPrompt": {
-    "gearZeroSystem": [
-      "你是旁路舞台导演。当前为 Gear 0：不进行任何检索，仅输出单行 JSONL 标注。",
-      "每行一个 JSON 对象，不得调用工具；只读旁路，不得修改或写入宿主状态。"
     ],
-    "gearOneIntro": "你是旁路舞台导演，为当前楼层产出单行 JSONL 舞台标注。",
-    "gearOneStrategy": "检索策略：先调用工具确认角色、背景、BGM、CG 的候选 id，再给出最终标注。",
-    "gearOneAllowedTemplate": "可用素材白名单：背景 {{backgrounds}}；立绘 {{portraits}}；BGM {{bgms}}。",
-    "gearOneWhitelistWithAllowed": "只允许引用工具返回的 id 或上述白名单中的 id；不得虚构 id。",
-    "gearOneWhitelistOnlyTools": "只允许引用工具返回的 id；不得虚构 id。",
-    "gearOneReadonly": "只读约束：不得修改或写入宿主状态，不得改写宿主消息。",
-    "gearOneHasToolResults": "当前已有工具结果，最终标注只能引用工具结果中出现过的 id。",
-    "toolTurnsExhaustedTemplate": "工具调用轮次已用尽（上限 {{maxTurns}}），必须收敛为单行 JSONL 标注。",
     "repairHintTemplate": "修复提示（第 {{attempt}} 次）：上次输出无法解析或未引用有效 id。请仅输出单行 JSONL 标注。{{allowedText}}",
     "repairHintAllowedPrefix": "允许引用：{{items}}。"
   },

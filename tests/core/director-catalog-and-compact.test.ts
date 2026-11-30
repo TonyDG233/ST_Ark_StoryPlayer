@@ -11,15 +11,10 @@ import { buildDirectorCatalogBundle } from '../../src/core/director/catalog-adap
 import {
   buildCompactDirectorIndex,
   buildDirectorFloorPrompt,
+  buildRepairHint,
   extractCompressedStageSnapshot,
+  getDirectorToolsForMode,
 } from '../../src/core/director/compact-index';
-import {
-  clampMaxToolTurns,
-  INITIAL_DIRECTOR_STATE,
-  MAX_ALLOWED_TOOL_TURNS,
-  nextAfterModel,
-  nextAfterTools,
-} from '../../src/core/director/loop';
 import { runTool } from '../../src/core/director/tools';
 import { stageAt } from '../../src/core/stage/stage-at';
 
@@ -305,7 +300,7 @@ describe('模块 1：解耦目录适配器与名称/状态/表情优雅降级', 
     expect(victoria?.semanticSource).toBe('catalog');
     expect(victoria?.label).toBe('维多利亚暗巷夜景');
 
-    // 工具检索应立即命中旁路中文关键词
+    // 工具检索应立即命中旁路中文关键词并返回紧凑单行 | 格式
     const hit = runTool(
       'search_backgrounds',
       { region: '罗德岛', setting: 'indoor', keywords: ['宿舍'] },
@@ -313,7 +308,7 @@ describe('模块 1：解耦目录适配器与名称/状态/表情优雅降级', 
     );
     expect(hit.ok).toBe(true);
     if (hit.ok) {
-      expect((hit.result as Array<{ id: string }>)[0]?.id).toBe('bg_rhodesroom');
+      expect((hit.result as string[])[0]).toContain('bg_rhodesroom | 罗德岛 | indoor');
     }
   });
 });
@@ -363,21 +358,17 @@ describe('模块 2：双模式紧凑索引与无状态楼层提示词（KV Cache
     expect(floor2.estimatedUserTokens).toBeLessThan(150);
   });
 
-  it('受控微 Agent 工具轮次支持 1..3 档配置并硬性封顶', () => {
-    expect(clampMaxToolTurns(undefined)).toBe(2);
-    expect(clampMaxToolTurns(3)).toBe(MAX_ALLOWED_TOOL_TURNS);
-    expect(clampMaxToolTurns(99)).toBe(MAX_ALLOWED_TOOL_TURNS);
+  it('buildRepairHint 迁移至 compact-index 确定性可用，且 tiered/full 双模式均暴露 search_sfx', () => {
+    expect(buildRepairHint(0)).toBe('');
+    expect(buildRepairHint(0, ['bg-a'])).toBe('');
+    const hint = buildRepairHint(1, ['bg-a', 'bg-b', 'bg-c', 'bg-d']);
+    expect(hint).toContain('bg-a、bg-b、bg-c');
+    expect(hint).not.toContain('bg-d');
+    expect(buildRepairHint(1, ['bg-a', 'bg-b', 'bg-c', 'bg-d'])).toBe(hint);
 
-    let state = nextAfterModel(INITIAL_DIRECTOR_STATE, false, 3);
-    state = nextAfterModel(state, true, 3); // turn 1 -> tool_calls
-    expect(state.phase).toBe('tool_calls');
-    state = nextAfterTools(state, 1, 0);
-    state = nextAfterModel(state, false, 3); // observe -> planning
-    state = nextAfterModel(state, true, 3); // turn 2 -> tool_calls
-    expect(state.phase).toBe('tool_calls');
-    state = nextAfterTools(state, 1, 0);
-    state = nextAfterModel(state, false, 3); // observe -> planning
-    state = nextAfterModel(state, true, 3); // turn 3 -> final (硬封顶)
-    expect(state.phase).toBe('final');
+    const fullNames = getDirectorToolsForMode('full').map((t) => t.function.name);
+    const tieredNames = getDirectorToolsForMode('tiered').map((t) => t.function.name);
+    expect(fullNames).toContain('search_sfx');
+    expect(tieredNames).toContain('search_sfx');
   });
 });

@@ -246,18 +246,18 @@ describe('Wave 6B-1：锚点安全切分 + ref/refs 编译器回填 + 零命中�
     const catalogs = makeCatalogs();
     const deps = { index: catalogs.bundle.index, context: { history: [], memory: [] } };
 
-    // 错字查询「凯尔西」→ 精确 0 命中但返回「凯尔希」作为模糊建议
+    // 错字查询「凯尔西」→ 精确 0 命中但返回「凯尔希」作为紧凑模糊建议
     const charRes = runTool('search_characters', { query: '凯尔西' }, deps);
     expect(charRes.ok).toBe(true);
     if (charRes.ok) {
       const payload = charRes.result as {
         hits: unknown[];
         searchedScope: string;
-        suggestions: Array<{ id: string; name: string }>;
+        suggestions: string[];
       };
       expect(payload.hits).toEqual([]);
       expect(payload.searchedScope).toContain('characters');
-      expect(payload.suggestions.some((s) => s.id === 'avg_003_kalts_1')).toBe(true);
+      expect(payload.suggestions.some((s) => s.includes('avg_003_kalts_1'))).toBe(true);
     }
 
     // 空过滤条件保持向后兼容返回 []
@@ -301,11 +301,11 @@ describe('Wave 6B-1：锚点安全切分 + ref/refs 编译器回填 + 零命中�
 });
 
 describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + DeepSeek V4.1 对齐', () => {
-  it('四道机械锁：超 60 拍硬拒绝、实时回执与 0 pose 提醒、patch_beats 修正、finish_script 完结门禁与 2 次驳回逃生口', () => {
+  it('增量 DraftBeatStore：单批上限 120、非法 op 显式报错、无 actingWarning 说教、finish_script 仅对 0 拍阻断而覆盖/选项降级为 warnings', () => {
     const catalogs = makeCatalogs();
     const paras: string[] = [];
     for (let i = 1; i <= 24; i += 1) {
-      paras.push(`凯尔希说道：“第 ${i} 句长台词测试，用来核验批量回执和表情演绎密度提醒。”`);
+      paras.push(`凯尔希说道：“第 ${i} 句长台词测试，用来核验批量回执和增量写稿闭环。”`);
     }
     const rawFloor = `${paras.join('\n\n')}\n\n<options>\n1. 继续追问\n2. 保持沉默\n</options>`;
     const pretag = pretagFloorMessage(rawFloor);
@@ -324,7 +324,15 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
       isFirstFloor: true,
     });
 
-    // 锁 #1：单批 61 拍直接 batch_too_large 拒绝且不污染状态
+    // 0 拍调用 finish_script 仍硬阻断
+    const emptyFin = store.finishScript({});
+    expect((emptyFin.result as { accepted: boolean; blockers: string[] }).accepted).toBe(false);
+    expect(
+      (emptyFin.result as { blockers: string[] }).blockers.some((b) => b.includes('尚未写入')),
+    ).toBe(true);
+
+    // 单批 121 拍（超过 MAX_APPEND_BATCH_BEATS=120）拒绝且不污染状态
+    expect(MAX_APPEND_BATCH_BEATS).toBe(120);
     const tooMany = Array.from({ length: MAX_APPEND_BATCH_BEATS + 1 }, () => ({
       op: 'stage.patch',
       payload: { ref: 'S001' },
@@ -334,7 +342,14 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(rejectLarge.error).toBe('batch_too_large');
     expect(store.getBeatCount()).toBe(0);
 
-    // 锁 #2：写入 25 拍含已打标角色对白但 0 pose + 1 个顶层 emotion 错误 → 立即返回精确错误与 actingWarning
+    // 非法 op 显式报错，不再静默篡改为 stage.patch
+    const badOpRes = store.appendBeats({
+      beats: [{ op: 'stage.teleport', payload: { text: '测试' } }],
+    });
+    expect(badOpRes.ok).toBe(false);
+    expect(badOpRes.error).toContain('op 非法');
+
+    // 写入 23 拍含已打标角色对白但 0 pose + 1 个顶层 emotion 错误 → 返回精确错误且不再输出 actingWarning
     const batch1: Array<{ op: string; payload: Record<string, unknown> }> = [
       {
         op: 'stage.set',
@@ -369,9 +384,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(r1.errors.some((e) => e.includes('slice 3') && e.includes('顶层禁止写 "emotion"'))).toBe(
       true,
     );
-    expect(r1.batchStats.dialogueBeatsWithTaggedActors).toBeGreaterThanOrEqual(20);
-    expect(r1.batchStats.poseChanges).toBe(0);
-    expect(r1.actingWarning).toContain('actor.pose 表情切换为 0 次');
+    expect(r1.actingWarning).toBeUndefined();
     expect(r1.nextUncoveredAnchor).toBe('S003');
 
     // patch_beats 原地修正 slice 3（把 emotion 放进 actors pose）
@@ -392,25 +405,12 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(patchRes.ok).toBe(true);
     expect((patchRes.result as { errors: string[] }).errors).toEqual([]);
 
-    // 锁 #3：覆盖不足且缺 decision → 前 2 次 finish_script 被驳回，第 3 次触发逃生口放行并带告警
-    const fin1 = store.finishScript({});
-    expect((fin1.result as { accepted: boolean; blockers: string[] }).accepted).toBe(false);
-    expect(
-      (fin1.result as { blockers: string[] }).blockers.some((b) => b.includes('锚点覆盖率不足')),
-    ).toBe(true);
-    expect(
-      (fin1.result as { blockers: string[] }).blockers.some((b) => b.includes('玩家选项')),
-    ).toBe(true);
-
-    const fin2 = store.finishScript({});
-    expect((fin2.result as { accepted: boolean }).accepted).toBe(false);
-    expect(store.isFinished()).toBe(false);
-
-    const fin3 = store.finishScript({ scratchpad: '测试记事板' });
-    expect((fin3.result as { accepted: boolean; forcedWithWarnings?: boolean }).accepted).toBe(
-      true,
-    );
-    expect((fin3.result as { forcedWithWarnings?: boolean }).forcedWithWarnings).toBe(true);
+    // 覆盖不足且缺 decision → 降级为结构化 warnings 并直接接受放行（不再反复驳回）
+    const fin = store.finishScript({ scratchpad: '测试记事板' });
+    const finPayload = fin.result as { accepted: boolean; warnings?: string[] };
+    expect(finPayload.accepted).toBe(true);
+    expect(finPayload.warnings?.some((w) => w.includes('锚点覆盖率提示'))).toBe(true);
+    expect(finPayload.warnings?.some((w) => w.includes('玩家选项'))).toBe(true);
     expect(store.isFinished()).toBe(true);
     expect(store.finalize().finishWarnings.length).toBeGreaterThan(0);
   });
@@ -527,7 +527,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     const firstTools = (incBodies[0]?.tools ?? []) as Array<{ function: { name: string } }>;
     expect(firstTools.map((t) => t.function.name)).toContain('append_beats');
 
-    // 2. 快速通道质量门禁：漏掉 <options> 触发 1 次定向自修并补齐 flow.decision
+    // 2. 快速通道仅在完全解析失败（0 条有效 op）时触发自修；产出合法 op 时直接放行不强迫重跑
     const shortWithChoice = '凯尔希合上档案。\n\n<options>\n1. 立即出发\n2. 再等十分钟\n</options>';
     let fastTurn = 0;
     const fastBodies: Array<Record<string, unknown>> = [];
@@ -542,11 +542,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
                 finish_reason: 'stop',
                 message: {
                   role: 'assistant',
-                  content: JSON.stringify({
-                    slice: 1,
-                    op: 'stage.set',
-                    payload: { background: 'bg_rhodesroom', ref: 'S001' },
-                  }),
+                  content: '这里不小心忘了输出 JSONL 而是普通解释文字。',
                 },
               },
             ],
@@ -606,9 +602,9 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(fastBodies[1]?.tool_choice).toBe('none');
     expect(fastBodies[1]?.tools).toEqual(fastBodies[0]?.tools);
 
-    // 确认 evaluateFastPathQuality 独立判定逻辑
+    // 确认 evaluateFastPathQuality：有有效 op 时 passed=true（只上报 issues），仅 0 op 时 passed=false
     const pretag = pretagFloorMessage(shortWithChoice);
-    const badCompiled = compileFromAnnotations({
+    const validWithoutDecision = compileFromAnnotations({
       jsonl: JSON.stringify({
         slice: 1,
         op: 'stage.set',
@@ -617,21 +613,29 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
       anchors: pretag.anchorMap,
       allowedAssets: catalogs.bundle.allowedAssets,
     });
-    const q = evaluateFastPathQuality({ pretag, compileResult: badCompiled });
-    expect(q.passed).toBe(false);
-    expect(q.repairPrompt).toContain('decision');
+    const qValid = evaluateFastPathQuality({ pretag, compileResult: validWithoutDecision });
+    expect(qValid.passed).toBe(true);
+    expect(qValid.issues.some((i) => i.includes('decision'))).toBe(true);
+
+    const emptyCompiled = compileFromAnnotations({
+      jsonl: '不是合法JSON',
+      anchors: pretag.anchorMap,
+      allowedAssets: catalogs.bundle.allowedAssets,
+    });
+    const qEmpty = evaluateFastPathQuality({ pretag, compileResult: emptyCompiled });
+    expect(qEmpty.passed).toBe(false);
   });
 });
 
-describe('Wave 6B-1：三级 {{user}} 立绘护栏 + ST Persona 只读挂载', () => {
-  it('三级优先级：自定义立绘放行 > 博士身份仅放行官方博士白名单 > 原创主角拦截一切立绘（含博士包）', () => {
+describe('Wave 6B-1：玩家立绘解耦（不按人名硬拦截，仅执行显式自定义/本聊锁定）+ ST Persona 只读挂载', () => {
+  it('移除按 {{user}}/playerNames 硬拦截：自定义立绘、博士与客串干员均正常放行，仅显式 characterLocks 生效', () => {
     const catalogs = makeCatalogs();
     expect(OFFICIAL_DOCTOR_PORTRAIT_IDS.has('avg_npc_048')).toBe(true);
     expect(isDoctorPlayerIdentity(['博士'])).toBe(true);
     expect(isDoctorPlayerIdentity(['Doctor'])).toBe(true);
     expect(isDoctorPlayerIdentity(['艾瑟恩'])).toBe(false);
 
-    // Tier 1：用户显式指定自定义立绘 → 严格放行
+    // 1. 显式自定义立绘与博士立绘正常放行
     const tier1 = compileFromAnnotations({
       jsonl: JSON.stringify({
         slice: 1,
@@ -656,41 +660,8 @@ describe('Wave 6B-1：三级 {{user}} 立绘护栏 + ST Persona 只读挂载', (
       ),
     ).toBe(true);
 
-    // Tier 2：未指定自定义立绘 + 玩家是博士 → 放行 avg_npc_048（含直接写 "博士" 解析），拦截无关角色伪装
-    const tier2 = compileFromAnnotations({
-      jsonl: [
-        JSON.stringify({
-          slice: 1,
-          op: 'stage.set',
-          payload: {
-            background: 'bg_rhodesroom',
-            actors: [{ action: 'enter', slot: 1, portraitId: '博士' }],
-            speaker: '博士',
-            text: '开始作战部署。',
-          },
-        }),
-        JSON.stringify({
-          slice: 2,
-          op: 'stage.patch',
-          payload: {
-            actors: [{ action: 'enter', slot: 0, portraitId: '{{user}}' }],
-            speaker: '博士',
-            text: '这句不能借 {{user}} 占位。',
-          },
-        }),
-      ].join('\n'),
-      allowedAssets: catalogs.bundle.allowedAssets,
-      resolvePortrait: catalogs.bundle.resolvePortraitRef,
-      matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
-      playerNames: ['{{user}}', '博士'],
-    });
-    expect(
-      tier2.script.ops.some((op) => op.op === 'actor.enter' && op.portraitId === 'avg_npc_048'),
-    ).toBe(true);
-    expect(tier2.playerPortraitBlockedCount).toBe(1);
-
-    // Tier 3：原创主角（艾瑟恩）未绑定自定义立绘 → 拦截 avg_npc_048 与 艾瑟恩，完整保留对白
-    const tier3 = compileFromAnnotations({
+    // 2. 不再因人名与 playerNames 碰撞而误杀角色立绘（如玩家扮演博士或重名客串角色）
+    const guestAllowed = compileFromAnnotations({
       jsonl: JSON.stringify({
         slice: 1,
         op: 'stage.set',
@@ -698,7 +669,7 @@ describe('Wave 6B-1：三级 {{user}} 立绘护栏 + ST Persona 只读挂载', (
           background: 'bg_rhodesroom',
           actors: [{ action: 'enter', slot: 1, portraitId: 'avg_npc_048' }],
           speaker: '艾瑟恩',
-          text: '我不是博士，只是路过维多利亚的旅人。',
+          text: '顺应剧情客串出场，不应被编译器硬拦截。',
         },
       }),
       allowedAssets: catalogs.bundle.allowedAssets,
@@ -706,13 +677,32 @@ describe('Wave 6B-1：三级 {{user}} 立绘护栏 + ST Persona 只读挂载', (
       matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
       playerNames: ['{{user}}', '艾瑟恩'],
     });
-    expect(tier3.playerPortraitBlockedCount).toBe(1);
-    expect(tier3.script.ops.some((op) => op.op === 'actor.enter')).toBe(false);
-    expect(tier3.script.ops).toContainEqual({
-      op: 'text.say',
-      speaker: '艾瑟恩',
-      text: '我不是博士，只是路过维多利亚的旅人。',
+    expect(guestAllowed.playerPortraitBlockedCount).toBe(0);
+    expect(guestAllowed.structuralErrors).toEqual([]);
+    expect(
+      guestAllowed.script.ops.some(
+        (op) => op.op === 'actor.enter' && op.portraitId === 'avg_npc_048',
+      ),
+    ).toBe(true);
+
+    // 3. 只有用户显式配置的 characterLocks（mode: 'none'）才拦截入场
+    const lockedNone = compileFromAnnotations({
+      jsonl: JSON.stringify({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          actors: [{ action: 'enter', slot: 1, portraitId: 'avg_npc_048' }],
+          speaker: '艾瑟恩',
+          text: '用户手动锁定无立绘。',
+        },
+      }),
+      allowedAssets: catalogs.bundle.allowedAssets,
+      resolvePortrait: catalogs.bundle.resolvePortraitRef,
+      matchSpeakerToPortrait: catalogs.bundle.matchSpeakerToPortrait,
+      characterLocks: { 博士: { mode: 'none' } },
     });
+    expect(lockedNone.script.ops.some((op) => op.op === 'actor.enter')).toBe(false);
   });
 
   it('ST Persona 只读提取与零干扰挂载：非空挂载 /user/persona.md 与 1 行提示，留空完全静默', () => {

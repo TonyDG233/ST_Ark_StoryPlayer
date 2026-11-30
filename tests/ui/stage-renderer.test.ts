@@ -330,4 +330,67 @@ describe('StageRenderer', () => {
     expect(container.contains(renderer.root)).toBe(false);
     expect(renderer.getAudio().getState()).toEqual({ bgm: null, sfx: [], muted: false });
   });
+
+  it('背景图 404 加载失败时输出明确告警并保留上一张背景，不切出黑屏空白', async () => {
+    vi.restoreAllMocks();
+    const originalCreate = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation(((
+      tagName: string,
+      options?: ElementCreationOptions,
+    ) => {
+      const el = options === undefined ? originalCreate(tagName) : originalCreate(tagName, options);
+      if (tagName.toLowerCase() === 'img') {
+        const img = el as HTMLImageElement;
+        const origDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+        Object.defineProperty(img, 'src', {
+          configurable: true,
+          get() {
+            return origDesc?.get?.call(this) ?? '';
+          },
+          set(val: string) {
+            origDesc?.set?.call(this, val);
+            queueMicrotask(() => {
+              img.dispatchEvent(new Event(val.includes('404') ? 'error' : 'load'));
+            });
+          },
+        });
+      }
+      return el;
+    }) as typeof document.createElement);
+
+    const renderer = createStageRenderer({
+      doc: document,
+      container: createContainer(),
+      assetLoader: createLoader({
+        'bg-ok': 'https://cdn.test/bg-ok.png',
+        'bg-broken': 'https://cdn.test/bg-404.png',
+      }),
+      instant: true,
+    });
+
+    const okRes = await renderer.render({
+      irVersion: 1,
+      source: 'annotations',
+      ops: [{ op: 'stage.background', id: 'bg-ok' }],
+    });
+    expect(okRes.warnings).toEqual([]);
+    const bgA = renderer.root.querySelector('.ark-sp-bg-a') as HTMLElement;
+    const bgB = renderer.root.querySelector('.ark-sp-bg-b') as HTMLElement;
+    expect(bgA.style.backgroundImage).toContain('bg-ok.png');
+    expect(bgA.style.opacity).toBe('1');
+
+    // 切换到 404 背景：保留 bg-ok 画面且不切 opacity，仅输出明确告警
+    const failRes = await renderer.render({
+      irVersion: 1,
+      source: 'annotations',
+      ops: [{ op: 'stage.background', id: 'bg-broken' }],
+    });
+    expect(
+      failRes.warnings.some((w) => w.includes('bg-broken') && w.includes('保持当前画面')),
+    ).toBe(true);
+    expect(bgA.style.backgroundImage).toContain('bg-ok.png');
+    expect(bgA.style.opacity).toBe('1');
+    expect(bgB.style.opacity).toBe('0');
+    renderer.dispose();
+  });
 });

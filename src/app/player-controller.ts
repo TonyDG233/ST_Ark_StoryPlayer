@@ -437,7 +437,10 @@ export function createStoryPlayerController(
     const resolvedSpeaker = speaker === null ? null : expand(speaker);
     const resolvedText = expand(text);
     currentSpeaker = resolvedSpeaker;
-    currentPages = paginateRichText(resolvedText, { maxChars: MAX_CHARS_PER_PAGE });
+    currentPages = paginateRichText(resolvedText, {
+      maxChars: MAX_CHARS_PER_PAGE,
+      markdownEmphasis: script.source === 'annotations',
+    });
     if (currentPages.length === 0) {
       currentPages = [
         {
@@ -582,7 +585,10 @@ export function createStoryPlayerController(
           const last = history[history.length - 1];
           if (last !== undefined) {
             currentSpeaker = last.speaker;
-            currentPages = paginateRichText(last.text, { maxChars: MAX_CHARS_PER_PAGE });
+            currentPages = paginateRichText(last.text, {
+              maxChars: MAX_CHARS_PER_PAGE,
+              markdownEmphasis: script.source === 'annotations',
+            });
             pageIndex = Math.max(0, currentPages.length - 1);
             skin.setSpeaker(currentSpeaker);
             const curPage = currentPages[pageIndex];
@@ -690,7 +696,10 @@ export function createStoryPlayerController(
           skin.setCaptionVisible(false);
           phase = 'waiting_input';
           typing = renderer.getOverlayText().isTyping();
-          currentPages = paginateRichText(resolvedSub, { maxChars: MAX_CHARS_PER_PAGE });
+          currentPages = paginateRichText(resolvedSub, {
+            maxChars: MAX_CHARS_PER_PAGE,
+            markdownEmphasis: script.source === 'annotations',
+          });
           pageIndex = 0;
           syncUi();
           if (!typing) {
@@ -711,7 +720,10 @@ export function createStoryPlayerController(
           skin.setCaptionVisible(false);
           phase = 'waiting_input';
           typing = renderer.getOverlayText().isTyping();
-          currentPages = paginateRichText(resolvedSt, { maxChars: MAX_CHARS_PER_PAGE });
+          currentPages = paginateRichText(resolvedSt, {
+            maxChars: MAX_CHARS_PER_PAGE,
+            markdownEmphasis: script.source === 'annotations',
+          });
           pageIndex = 0;
           syncUi();
           if (!typing) {
@@ -731,7 +743,10 @@ export function createStoryPlayerController(
           const resolvedPop = expand(op.text);
           phase = 'waiting_input';
           typing = false;
-          currentPages = paginateRichText(resolvedPop, { maxChars: MAX_CHARS_PER_PAGE });
+          currentPages = paginateRichText(resolvedPop, {
+            maxChars: MAX_CHARS_PER_PAGE,
+            markdownEmphasis: script.source === 'annotations',
+          });
           pageIndex = 0;
           syncUi();
           scheduleAutoAdvance();
@@ -936,7 +951,10 @@ export function createStoryPlayerController(
     }
 
     currentSpeaker = entry.speaker;
-    currentPages = paginateRichText(entry.text, { maxChars: MAX_CHARS_PER_PAGE });
+    currentPages = paginateRichText(entry.text, {
+      maxChars: MAX_CHARS_PER_PAGE,
+      markdownEmphasis: script.source === 'annotations',
+    });
     if (currentPages.length === 0) {
       currentPages = [
         {

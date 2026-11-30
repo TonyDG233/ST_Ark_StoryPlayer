@@ -205,7 +205,7 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
     expect(fullCompact.charactersSection).not.toContain('avg_npc_007');
     expect(fullCompact.charactersSection).not.toContain('avg_npc_008');
 
-    // 结构化检索与零命中模糊回退
+    // 结构化检索返回紧凑单行 | 格式，零命中返回模糊回退
     const toolOk = runTool(
       'search_generic_npcs',
       { region: '维多利亚', role: '士兵', gender: '女' },
@@ -213,8 +213,8 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
     );
     expect(toolOk.ok).toBe(true);
     if (toolOk.ok) {
-      const hits = toolOk.result as Array<{ packId: string }>;
-      expect(hits[0]?.packId).toBe('avg_npc_008');
+      const hits = toolOk.result as string[];
+      expect(hits[0]).toContain('avg_npc_008 | 维多利亚 | 士兵');
     }
 
     const zeroHit = runTool(
@@ -230,7 +230,7 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
     }
   });
 
-  it('3. 泛化路人防撞脸硬校验：同包占两槽触发 structuralErrors，不同路人包放行', () => {
+  it('3. 泛化路人多槽位并列允许无报错（移除硬撞脸 structuralErrors 与自动踢人）', () => {
     const genericSem = tryParseGenericNpcSemanticsFile({
       avg_npc_007: {
         region: '维多利亚',
@@ -253,7 +253,7 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
       genericNpcSemantics: genericSem,
     });
 
-    const clashJsonl = JSON.stringify({
+    const samePackJsonl = JSON.stringify({
       slice: 1,
       op: 'stage.set',
       payload: {
@@ -262,17 +262,19 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
           { action: 'enter', slot: 0, portraitId: 'avg_npc_007' },
           { action: 'enter', slot: 2, portraitId: 'avg_npc_007' },
         ],
-        text: '两名士兵交谈。',
+        text: '两名士兵并列站立。',
       },
     });
-    const clashRes = compileFromAnnotations({
-      jsonl: clashJsonl,
+    const samePackRes = compileFromAnnotations({
+      jsonl: samePackJsonl,
       allowedAssets: expanded.bundle.allowedAssets,
       resolvePortrait: expanded.bundle.resolvePortraitRef,
       resolvePortraitEntity: (id) => expanded.bundle.packMeta[id]?.entityId ?? null,
       isGenericNpcPortrait: expanded.bundle.isGenericNpcPortrait,
     });
-    expect(clashRes.structuralErrors.some((e) => e.includes('同场多路人撞脸告警'))).toBe(true);
+    expect(samePackRes.structuralErrors).toEqual([]);
+    expect(samePackRes.script.ops.filter((op) => op.op === 'actor.enter')).toHaveLength(2);
+    expect(samePackRes.script.ops.filter((op) => op.op === 'actor.exit')).toHaveLength(0);
 
     const distinctJsonl = JSON.stringify({
       slice: 1,

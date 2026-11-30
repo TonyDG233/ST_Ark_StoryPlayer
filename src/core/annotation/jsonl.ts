@@ -21,8 +21,8 @@ export interface AnnotationJsonlResult {
   warnings: string[];
 }
 
-/** 单行上限 4096；口径为 UTF-16 code unit 数量（即 `String#length`），与 JS 字符串一致。 */
-const MAX_LINE_CHARS = 4096;
+/** 单行上限 32768；口径为 UTF-16 code unit 数量（即 `String#length`），避免超长单句被误杀。 */
+const MAX_LINE_CHARS = 32768;
 
 /** 删除块内容但保留其中的换行，确保行号仍指向原始输入。 */
 function blankPreservingLines(match: string): string {
@@ -106,7 +106,7 @@ export function parseAnnotationJsonl(raw: string): AnnotationJsonlResult {
       rejected.push({
         line: lineNo,
         code: 'SCHEMA_ERROR',
-        message: '行超过 4096 字符上限',
+        message: `行超过 ${MAX_LINE_CHARS} 字符上限`,
         raw: original,
       });
       continue;
@@ -146,12 +146,12 @@ export function parseAnnotationJsonl(raw: string): AnnotationJsonlResult {
     }
 
     if (result.data.slice <= lastSlice) {
-      rejected.push({
-        line: lineNo,
-        code: 'ORDER_VIOLATION',
-        message: `slice 必须严格递增：当前 ${result.data.slice} 不大于上一个 ${lastSlice}`,
-        raw: cleaned,
-      });
+      const correctedSlice = lastSlice + 1;
+      warnings.push(
+        `第${lineNo}行 slice (${result.data.slice}) 未严格递增（上一行 ${lastSlice}），已自动顺延重排为 ${correctedSlice}`,
+      );
+      lastSlice = correctedSlice;
+      accepted.push({ ...result.data, slice: correctedSlice });
       continue;
     }
 

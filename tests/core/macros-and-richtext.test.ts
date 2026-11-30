@@ -75,6 +75,31 @@ describe('Unity XML 富文本解析、安全切片与可见长度分页', () => 
     expect(pages[0]?.text).toBe(parsed.plainText);
     expect(pages[0]?.runs.some((r) => r.color === '#d41f1f')).toBe(true);
   });
+
+  it('markdownEmphasis 仅在显式开启时渲染 **粗体**/*斜体*/***粗斜体***，默认关闭以保官剧 DSL 零干预，且不误伤孤立 * 与算式', () => {
+    const sample = '她*轻声*说道：“**立刻**撤离！***警报*** 2 * 3 = 6，孤立*保留。”';
+
+    // 默认（官剧 DSL）保持原样，不剥离 *
+    const dslDefault = parseRichText(sample);
+    expect(dslDefault.plainText).toBe(sample);
+    expect(dslDefault.runs.every((r) => !r.bold && !r.italic)).toBe(true);
+
+    // 旁路标注开启 markdownEmphasis 后，成对标记正确转为 bold/italic，算式与孤立 * 原样保留
+    const mdParsed = parseRichText(sample, { markdownEmphasis: true });
+    expect(mdParsed.plainText).toBe('她轻声说道：“立刻撤离！警报 2 * 3 = 6，孤立*保留。”');
+    expect(mdParsed.runs.find((r) => r.text === '轻声')).toMatchObject({
+      italic: true,
+      bold: false,
+    });
+    expect(mdParsed.runs.find((r) => r.text === '立刻')).toMatchObject({
+      bold: true,
+      italic: false,
+    });
+    expect(mdParsed.runs.find((r) => r.text === '警报')).toMatchObject({
+      bold: true,
+      italic: true,
+    });
+  });
 });
 
 describe('PRTS Wikitext 外壳剥离、Sticker 追加与 VerticalBg 拼图编译折叠', () => {

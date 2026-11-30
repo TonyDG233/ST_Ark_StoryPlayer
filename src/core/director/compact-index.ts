@@ -684,6 +684,20 @@ export function buildDirectorFloorPrompt(options: {
   };
 }
 
+/** attempt 0 无提示；attempt >= 1 给出确定性修复提示，最多列 3 个允许引用 id。 */
+export function buildRepairHint(attempt: number, allowed?: readonly string[]): string {
+  if (attempt <= 0) {
+    return '';
+  }
+  const rt = DEFAULT_DIRECTOR_PROMPTS.runtime;
+  const picks = (allowed ?? []).slice(0, 3);
+  const allowedText =
+    picks.length > 0
+      ? renderPromptTemplate(rt.repairHintAllowedPrefix, { items: picks.join('、') })
+      : '';
+  return renderPromptTemplate(rt.repairHintTemplate, { attempt, allowedText });
+}
+
 /** 泛化路人 NPC 检索工具（`tiered` 与 `full` 双模式均可用，不占用静态 System Prompt 预算）。 */
 export const SEARCH_GENERIC_NPCS_TOOL: OpenAiToolDefinition = {
   type: 'function',
@@ -710,6 +724,55 @@ export const SEARCH_GENERIC_NPCS_TOOL: OpenAiToolDefinition = {
           items: { type: 'string' },
           description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.params.keywords,
         },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 15,
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.params.limit,
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+};
+
+/** 中文语义音效检索工具（`tiered` 与 `full` 双模式均可用，支持 `queries` 批量查询）。 */
+export const SEARCH_SFX_TOOL: OpenAiToolDefinition = {
+  type: 'function',
+  function: {
+    name: 'search_sfx',
+    description: DEFAULT_DIRECTOR_PROMPTS.tools.search_sfx.description,
+    parameters: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_sfx.params.query,
+        },
+        queries: {
+          type: 'array',
+          items: { type: 'string' },
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_sfx.params.queries,
+        },
+        category: {
+          type: 'string',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_sfx.params.category,
+        },
+        intensity: {
+          type: 'string',
+          enum: ['calm', 'mid', 'intense'],
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_sfx.params.intensity,
+        },
+        isLoopable: {
+          type: 'boolean',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_sfx.params.isLoopable,
+        },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 15,
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_sfx.params.limit,
+        },
       },
       additionalProperties: false,
     },
@@ -729,6 +792,12 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
           query: {
             type: 'string',
             description: DEFAULT_DIRECTOR_PROMPTS.tools.search_characters.params.query,
+          },
+          limit: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 15,
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_characters.params.limit,
           },
         },
         required: ['query'],
@@ -758,6 +827,12 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
             items: { type: 'string' },
             description: DEFAULT_DIRECTOR_PROMPTS.tools.search_backgrounds.params.keywords,
           },
+          limit: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 15,
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_backgrounds.params.limit,
+          },
         },
         additionalProperties: false,
       },
@@ -784,6 +859,12 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
             enum: [1, 2, 3],
             description: DEFAULT_DIRECTOR_PROMPTS.tools.search_bgm.params.intensity,
           },
+          limit: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 15,
+            description: DEFAULT_DIRECTOR_PROMPTS.tools.search_bgm.params.limit,
+          },
         },
         required: ['mood'],
         additionalProperties: false,
@@ -792,7 +873,7 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
   },
 ];
 
-/** 按索引模式、写稿通道与开关动态组装工具列表：`full` 保留 VFS（/chat、/catalog、/docs）+ `search_generic_npcs` + PRTS Wiki；`tiered` 额外包含有名角色/背景/BGM 检索；`incremental` 额外挂载增量写稿三工具。 */
+/** 按索引模式、写稿通道与开关动态组装工具列表：`full` 保留 VFS（/chat、/catalog、/docs）+ `search_generic_npcs` + `search_sfx` + PRTS Wiki；`tiered` 额外包含有名角色/背景/BGM 检索；`incremental` 额外挂载增量写稿三工具。 */
 export function getDirectorToolsForMode(
   mode: CompactIndexMode,
   options?: {
@@ -801,7 +882,11 @@ export function getDirectorToolsForMode(
   },
 ): readonly OpenAiToolDefinition[] {
   const withWiki = options?.enablePrtsWikiSearch !== false;
-  const base: OpenAiToolDefinition[] = [...VFS_OPENAI_TOOLS, SEARCH_GENERIC_NPCS_TOOL];
+  const base: OpenAiToolDefinition[] = [
+    ...VFS_OPENAI_TOOLS,
+    SEARCH_GENERIC_NPCS_TOOL,
+    SEARCH_SFX_TOOL,
+  ];
   if (withWiki) {
     base.push(PRTS_WIKI_OPENAI_TOOL);
   }

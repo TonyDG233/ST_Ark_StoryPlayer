@@ -39,6 +39,14 @@ export interface RichTextPage {
   readonly runs: readonly RichRun[];
 }
 
+export interface ParseRichTextOptions {
+  /**
+   * 仅对酒馆旁路标注（`source === 'annotations'`）开启基础 Markdown 强调（`**粗体**` / `*斜体*` / `***粗斜体***`）。
+   * 默认 `false`，确保官剧原版 DSL（`from-dsl.ts`）文本渲染 100% 零干预。
+   */
+  readonly markdownEmphasis?: boolean;
+}
+
 type TagKind = 'color' | 'b' | 'i' | 'size';
 
 interface StyleFrame {
@@ -211,10 +219,119 @@ export function sliceRichRuns(
   return collapseRichChars(chars.slice(lo, hi));
 }
 
-/** 解析 Unity XML 富文本（`<color>`/`<b>`/`<i>`/`<size>`），零 DOM 依赖。 */
-export function parseRichText(raw: string): ParsedRichText {
+interface MarkdownSpan {
+  readonly text: string;
+  readonly bold: boolean;
+  readonly italic: boolean;
+}
+
+/**
+ * 解析 XML 标签外部的基础成对 Markdown 强调（`***粗斜***` / `**粗体**` / `*斜体*`）：
+ * - 绝不跨行匹配；内部首尾为空白（如数学乘号 `2 * 3 * 4`）或未闭合孤立 `*` 原样保留。
+ */
+function parseMarkdownEmphasisSpans(
+  segment: string,
+  baseBold: boolean,
+  baseItalic: boolean,
+): MarkdownSpan[] {
+  if (!segment.includes('*')) {
+    return [{ text: segment, bold: baseBold, italic: baseItalic }];
+  }
+  const out: MarkdownSpan[] = [];
+  let plainBuf = '';
+  const flushPlain = (): void => {
+    if (plainBuf.length > 0) {
+      out.push({ text: plainBuf, bold: baseBold, italic: baseItalic });
+      plainBuf = '';
+    }
+  };
+
+  let i = 0;
+  while (i < segment.length) {
+    if (segment.charAt(i) !== '*') {
+      plainBuf += segment.charAt(i);
+      i += 1;
+      continue;
+    }
+
+    const lineEnd = segment.indexOf('\n', i);
+    const searchLimit = lineEnd === -1 ? segment.length : lineEnd;
+
+    // 1. 成对 ***粗斜体***
+    if (segment.startsWith('***', i) && segment.charAt(i + 3) !== '*') {
+      const closeIdx = segment.indexOf('***', i + 3);
+      if (closeIdx !== -1 && closeIdx + 3 <= searchLimit) {
+        const inner = segment.slice(i + 3, closeIdx);
+        if (
+          inner.length > 0 &&
+          !/^\s/u.test(inner) &&
+          !/\s$/u.test(inner) &&
+          !/^\*+$/u.test(inner)
+        ) {
+          flushPlain();
+          out.push(...parseMarkdownEmphasisSpans(inner, true, true));
+          i = closeIdx + 3;
+          continue;
+        }
+      }
+    }
+
+    // 2. 成对 **粗体**
+    if (segment.startsWith('**', i) && segment.charAt(i + 2) !== '*') {
+      const closeIdx = segment.indexOf('**', i + 2);
+      if (closeIdx !== -1 && closeIdx + 2 <= searchLimit) {
+        const inner = segment.slice(i + 2, closeIdx);
+        if (
+          inner.length > 0 &&
+          !/^\s/u.test(inner) &&
+          !/\s$/u.test(inner) &&
+          !/^\*+$/u.test(inner)
+        ) {
+          flushPlain();
+          out.push(...parseMarkdownEmphasisSpans(inner, true, baseItalic));
+          i = closeIdx + 2;
+          continue;
+        }
+      }
+    }
+
+    // 3. 成对 *斜体*（排除 ** 与首尾带空格的乘号表达式）
+    if (segment.charAt(i + 1) !== '*') {
+      let closeIdx = -1;
+      for (let j = i + 1; j < searchLimit; j += 1) {
+        if (
+          segment.charAt(j) === '*' &&
+          segment.charAt(j - 1) !== '*' &&
+          segment.charAt(j + 1) !== '*'
+        ) {
+          closeIdx = j;
+          break;
+        }
+      }
+      if (closeIdx !== -1) {
+        const inner = segment.slice(i + 1, closeIdx);
+        if (inner.length > 0 && !/^\s/u.test(inner) && !/\s$/u.test(inner)) {
+          flushPlain();
+          out.push(...parseMarkdownEmphasisSpans(inner, baseBold, true));
+          i = closeIdx + 1;
+          continue;
+        }
+      }
+    }
+
+    plainBuf += '*';
+    i += 1;
+  }
+
+  flushPlain();
+  return out;
+}
+
+/** 解析 Unity XML 富文本（`<color>`/`<b>`/`<i>`/`<size>`），可选开启旁路 Markdown 强调，零 DOM 依赖。 */
+export function parseRichText(raw: string, options?: ParseRichTextOptions): ParsedRichText {
   const normalized = unescapeStoryText(raw);
-  if (!normalized.includes('<')) {
+  const enableMarkdown = options?.markdownEmphasis === true;
+  if (!normalized.includes('<') && (!enableMarkdown || !normalized.includes('*'))) {
     const chars: RichChar[] = splitGraphemes(normalized).map((char) => ({
       char,
       color: null,
@@ -235,7 +352,6 @@ export function parseRichText(raw: string): ParsedRichText {
     if (segment.length === 0) {
       return;
     }
-    plainText += segment;
     let color: string | null = null;
     let bold = false;
     let italic = false;
@@ -251,8 +367,16 @@ export function parseRichText(raw: string): ParsedRichText {
         size = frame.size;
       }
     }
-    for (const char of splitGraphemes(segment)) {
-      chars.push({ char, color, bold, italic, size });
+    const spans =
+      enableMarkdown && segment.includes('*')
+        ? parseMarkdownEmphasisSpans(segment, bold, italic)
+        : [{ text: segment, bold, italic }];
+    for (const span of spans) {
+      if (span.text.length === 0) continue;
+      plainText += span.text;
+      for (const char of splitGraphemes(span.text)) {
+        chars.push({ char, color, bold: span.bold, italic: span.italic, size });
+      }
     }
   };
 
@@ -324,8 +448,15 @@ export function parseRichText(raw: string): ParsedRichText {
 /**
  * 按可见纯文本长度分页，并保留每页完整的富文本样式（绝不折断 XML 标签）。
  */
-export function paginateRichText(raw: string, options: PaginateOptions): RichTextPage[] {
-  const parsed = parseRichText(raw);
+export function paginateRichText(
+  raw: string,
+  options: PaginateOptions & ParseRichTextOptions,
+): RichTextPage[] {
+  const parsed = parseRichText(raw, {
+    ...(options.markdownEmphasis === undefined
+      ? {}
+      : { markdownEmphasis: options.markdownEmphasis }),
+  });
   if (parsed.plainText.length === 0) {
     return [];
   }

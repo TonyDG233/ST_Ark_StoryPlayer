@@ -168,10 +168,22 @@ function buildRealToolExamplesSection(mod, bundle, promptObj) {
       const args = { region: '维多利亚', role: '士兵' };
       recordCase(
         '5.5',
-        'search_generic_npcs — 结构化泛化路人 NPC 检索（526 路人包）',
+        'search_generic_npcs — 结构化泛化路人 NPC 检索（526 路人包，紧凑单行格式）',
         'search_generic_npcs',
         args,
         mod.runTool('search_generic_npcs', args, toolDeps),
+      );
+    }
+
+    // 5b. search_sfx：批量中文 SFX 语义检索（支持 queries 一次查多组）
+    {
+      const args = { queries: ['爆炸', '脚步'] };
+      recordCase(
+        '5.5b',
+        'search_sfx — 批量中文 SFX 语义检索（支持 queries 批量查询 + 紧凑单行格式）',
+        'search_sfx',
+        args,
+        mod.runTool('search_sfx', args, toolDeps),
       );
     }
 

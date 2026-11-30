@@ -17,6 +17,7 @@ import {
 import {
   buildCompactDirectorIndex,
   buildDirectorFloorPrompt,
+  buildRepairHint,
   type CompactDirectorIndex,
   type CompactIndexMode,
   type CompressedStageSnapshot,
@@ -42,7 +43,6 @@ import {
   normalizeReasoningEffort,
   shouldOmitTemperature,
 } from '../core/director/draft-store';
-import { buildRepairHint } from '../core/director/prompt';
 import {
   type ExpandedRuntimeCatalogs,
   expandRuntimeCatalogPackage,
@@ -823,9 +823,18 @@ export async function runBrowserDirectorFloor(options: {
                   hitsCount = outcome.result.length;
                   isZeroHit = hitsCount === 0;
                 } else if (outcome.result && typeof outcome.result === 'object') {
-                  const r = outcome.result as { hits?: unknown[] };
+                  const r = outcome.result as {
+                    hits?: unknown[];
+                    results?: Record<string, unknown>;
+                  };
                   if (Array.isArray(r.hits)) {
                     hitsCount = r.hits.length;
+                    isZeroHit = hitsCount === 0;
+                  } else if (r.results && typeof r.results === 'object') {
+                    hitsCount = Object.values(r.results).reduce<number>(
+                      (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
+                      0,
+                    );
                     isZeroHit = hitsCount === 0;
                   }
                 }

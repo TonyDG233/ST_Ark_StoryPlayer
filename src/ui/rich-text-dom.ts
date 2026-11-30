@@ -5,6 +5,7 @@
 
 import {
   type ParsedRichText,
+  type ParseRichTextOptions,
   parseRichText,
   type RichChar,
   type RichRun,
@@ -54,14 +55,15 @@ export function renderRichCharsPrefix(
   renderRichRuns(doc, container, sliceRichRuns(chars, 0, visibleCount));
 }
 
-/** 解析并安全渲染 Unity 富文本字符串；支持可选 `visibleCount` 做打字机截断。 */
+/** 解析并安全渲染 Unity 富文本字符串；支持可选 `visibleCount` 做打字机截断与可选 Markdown 强调。 */
 export function renderRichText(
   doc: Document,
   container: HTMLElement,
   raw: string,
   visibleCount?: number,
+  options?: ParseRichTextOptions,
 ): ParsedRichText {
-  const parsed = parseRichText(raw);
+  const parsed = parseRichText(raw, options);
   if (visibleCount === undefined || visibleCount >= parsed.chars.length) {
     renderRichRuns(doc, container, parsed.runs);
   } else {

@@ -18,6 +18,7 @@ export type EffectArchetype =
   | 'dust'
   | 'light'
   | 'mask'
+  | 'sparkle'
   | 'spark'
   | 'slash'
   | 'magic'
@@ -178,6 +179,14 @@ export function classifyEffectArchetype(rawName: string): EffectClassification {
             : lower.includes('cross')
               ? 'cross'
               : 'white',
+      matched: true,
+    };
+  }
+  // 星光/浮光必须在 /spark/ 之前匹配，避免 sparkles 误落金属冲击火花原型
+  if (/sparkles?|starlight|twinkle|glitter|firefly/u.test(lower)) {
+    return {
+      archetype: 'sparkle',
+      variant: lower.includes('gold') ? 'gold' : 'starlight',
       matched: true,
     };
   }
@@ -510,6 +519,49 @@ function drawArchetype(
       }
       break;
     }
+    case 'sparkle': {
+      // 柔和缓慢漂浮并周期闪烁的星光光点与十字星芒（适用于 bgeffect: sparkles）
+      const isGold = inst.variant === 'gold';
+      const count = 52;
+      for (let i = 0; i < count; i += 1) {
+        const bx = rng() * STAGE_W;
+        const by = rng() * STAGE_H;
+        const driftY = 14 + rng() * 24;
+        const swayAmp = 10 + rng() * 18;
+        const phase = rng() * Math.PI * 2;
+        const freq = 1.6 + rng() * 2.4;
+        const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(timeSec * freq + phase));
+        const x = (bx + Math.sin(timeSec * 0.9 + phase) * swayAmp + STAGE_W) % STAGE_W;
+        const y = (by - timeSec * driftY + STAGE_H * 4) % STAGE_H;
+        const baseR = 1.8 + rng() * 3.2;
+        const rgb = isGold ? '255, 228, 152' : i % 3 === 0 ? '255, 240, 196' : '214, 240, 255';
+
+        // 柔光光晕
+        const haloR = baseR * 3.4;
+        const grad = ctx.createRadialGradient(x, y, 0.5, x, y, haloR);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${(twinkle * 0.85).toFixed(2)})`);
+        grad.addColorStop(0.45, `rgba(${rgb}, ${(twinkle * 0.45).toFixed(2)})`);
+        grad.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 大颗粒附加细锐四角星芒
+        if (i % 4 === 0 && twinkle > 0.5) {
+          const ray = baseR * (2.6 + twinkle * 1.6);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(twinkle * 0.72).toFixed(2)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(x - ray, y);
+          ctx.lineTo(x + ray, y);
+          ctx.moveTo(x, y - ray);
+          ctx.lineTo(x, y + ray);
+          ctx.stroke();
+        }
+      }
+      break;
+    }
     case 'spark': {
       const life = lifetimeForArchetype('spark');
       const progress = Math.min(1, timeSec / life);
@@ -754,7 +806,7 @@ export function createEffectsLayer(options: {
 
       const classified = classifyEffectArchetype(input.name);
       if (!classified.matched || classified.archetype === null) {
-        return `[info] bgeffect 未命中程序化原型，静默降级：${input.name}`;
+        return `[warn] bgeffect 未命中程序化原型，已跳过：${input.name}`;
       }
       const layer = input.layer ?? 1;
       const target: 'bg' | 'fg' = layer >= 2 ? 'fg' : 'bg';
@@ -790,7 +842,7 @@ export function createEffectsLayer(options: {
       }
       const classified = classifyEffectArchetype(input.name);
       if (!classified.matched || classified.archetype === null) {
-        return `[info] effect 未命中程序化原型，静默降级：${input.name}`;
+        return `[warn] effect 未命中程序化原型，已跳过：${input.name}`;
       }
       seq += 1;
       const layer = input.layer ?? 2;

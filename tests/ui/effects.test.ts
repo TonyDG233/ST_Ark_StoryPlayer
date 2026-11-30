@@ -47,6 +47,16 @@ describe('EffectsLayer 与原型分类器', () => {
       archetype: 'mask',
       matched: true,
     });
+    expect(classifyEffectArchetype('sparkles')).toMatchObject({
+      archetype: 'sparkle',
+      variant: 'starlight',
+      matched: true,
+    });
+    expect(classifyEffectArchetype('avg_sparkles')).toMatchObject({
+      archetype: 'sparkle',
+      variant: 'starlight',
+      matched: true,
+    });
     expect(classifyEffectArchetype('$e_spark_01_mid')).toMatchObject({
       archetype: 'spark',
       matched: true,
@@ -89,8 +99,9 @@ describe('EffectsLayer 与原型分类器', () => {
     expect(layer.getDiagnostics().activeBgEffects).toEqual(['$eb_rain', '$eb_burn']);
     expect(layer.getDiagnostics().activeOneshotEffects).toEqual(['$e_bladeline_01_large']);
 
-    const fallbackInfo = layer.applyBgEffect({ name: '$eb_062cg_phantom_front' }, true);
-    expect(fallbackInfo).toContain('[info]');
+    expect(layer.applyBgEffect({ name: 'avg_sparkles', layer: 1 }, true)).toBeNull();
+    const fallbackWarn = layer.applyBgEffect({ name: '$eb_062cg_phantom_front' }, true);
+    expect(fallbackWarn).toContain('[warn]');
 
     layer.applyBgEffect({ name: null, layer: 1 }, true);
     expect(layer.getDiagnostics().activeBgEffects).toEqual(['$eb_burn']);

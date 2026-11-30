@@ -109,6 +109,8 @@ export function makeDirectorIndex(overrides: Partial<DirectorIndex> = {}): Direc
     backgrounds: overrides.backgrounds ?? [...SYNTHETIC_BACKGROUNDS],
     bgms: overrides.bgms ?? [...SYNTHETIC_BGMS],
     cgs: overrides.cgs ?? [...SYNTHETIC_CGS],
+    ...(overrides.genericNpcs === undefined ? {} : { genericNpcs: overrides.genericNpcs }),
+    ...(overrides.sfx === undefined ? {} : { sfx: overrides.sfx }),
   };
 }
 

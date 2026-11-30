@@ -44,6 +44,17 @@ export interface BgmEntry {
   contrastUse?: string;
 }
 
+export interface SfxEntry {
+  key: string;
+  category: string;
+  durationMs: number;
+  isLoop: boolean;
+  nameZh?: string;
+  scenes?: string[];
+  intensity?: string;
+  keywords?: string[];
+}
+
 export interface CgEntry {
   id: string;
   keywords: string[];
@@ -55,22 +66,19 @@ export interface DirectorIndex {
   genericNpcs?: GenericNpcEntry[];
   backgrounds: BackgroundEntry[];
   bgms: BgmEntry[];
-  cgs: CgEntry[];
+  sfx?: SfxEntry[];
+  cgs?: CgEntry[];
 }
 
-/** 只读脱敏文本，禁止放入任何宿主正文。 */
+/** 兼容保留：只读脱敏上下文快照类型（`query_context` 已由 VFS `/chat` 替代）。 */
 export interface DirectorContextSnapshot {
   history: string[];
   memory: string[];
 }
-
-/** 工具循环硬上限：第 2 轮起不再传 tools。 */
-export const MAX_TOOL_TURNS = 2;
 
 export type ToolName =
   | 'search_characters'
   | 'search_generic_npcs'
   | 'search_backgrounds'
   | 'search_bgm'
-  | 'search_cg'
-  | 'query_context';
+  | 'search_sfx';

@@ -379,7 +379,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     const afterDispose = runVfsTool('vfs_read', { path: '/chat/floor_4.txt' }, vfs, state);
     expect(afterDispose.ok).toBe(false);
 
-    // full 模式保留 VFS + search_prts_wiki（4 个工具），tiered 模式含全套 7 个工具
+    // full 模式保留 VFS + search_generic_npcs + search_sfx + search_prts_wiki（6 个工具），tiered 模式含全套 9 个工具
     const fullTools = getDirectorToolsForMode('full', { enablePrtsWikiSearch: true }).map(
       (t) => t.function.name,
     );
@@ -388,13 +388,14 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       'vfs_read',
       'vfs_grep',
       'search_generic_npcs',
+      'search_sfx',
       'search_prts_wiki',
     ]);
     const tieredTools = getDirectorToolsForMode('tiered', { enablePrtsWikiSearch: true }).map(
       (t) => t.function.name,
     );
-    expect(tieredTools).toHaveLength(8);
-    expect(DIRECTOR_OPENAI_TOOLS).toHaveLength(8);
+    expect(tieredTools).toHaveLength(9);
+    expect(DIRECTOR_OPENAI_TOOLS).toHaveLength(9);
 
     // 预算钳位校验
     expect(DEFAULT_MAX_AGENT_TURNS).toBe(30);
@@ -464,7 +465,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(degraded.hits).toEqual([]);
   });
 
-  it('stage.set 硬切场自动清退旧立绘/暗幕/环境粒子/地点卡，stage.patch 同场保留；location 与旧版地点 subtitle 自动映射为 ui.location，普通 subtitle/sticker 单拍自动回收', () => {
+  it('stage.set 硬切场自动清退旧立绘/暗幕/环境粒子/地点卡，stage.patch 同场保留；subtitle 不被劫持为 location 且不在同拍 text 前被瞬间清掉', () => {
     const expanded = expandRuntimeCatalogPackage(TEST_PKG);
     const jsonl = [
       JSON.stringify({
@@ -475,7 +476,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
           bgeffect: { name: 'rain' },
           curtain: { alpha: 0.35 },
           actors: [{ action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1' }],
-          // 旧版地点切换 subtitle：自动按 · 拆成主副双行驱动 ui.location
+          // 含 · 的 subtitle 忠实保留为 text.subtitle，不再劫持为 ui.location
           subtitle: '罗德岛本舰 · 指挥室',
         },
       }),
@@ -495,7 +496,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
           text: '她合上了终端。',
         },
       }),
-      // 硬切场：结构化 location + 普通叙事 subtitle，自动清退旧立绘/暗幕/雨粒/旧地点卡
+      // 硬切场：结构化 location + 普通叙事 subtitle，自动清退旧立绘/暗幕/雨粒，subtitle 保留到下一拍才清
       JSON.stringify({
         slice: 4,
         op: 'stage.set',
@@ -516,18 +517,19 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       initialActors: [{ slot: 0, portraitId: 'char_007_closre_1' }],
     });
 
-    // slice 1 的 stage.set 应清退跨楼遗留的 slot 0，并将旧版地点 subtitle 映射为 ui.location
+    // slice 1 的 stage.set 应清退跨楼遗留的 slot 0，并将 subtitle 忠实编译为 text.subtitle
     expect(res.script.ops[0]).toEqual({ op: 'actor.exit', slot: 0 });
     expect(res.script.ops).toContainEqual({
-      op: 'ui.location',
-      title: '罗德岛本舰',
-      subtitle: '指挥室',
+      op: 'text.subtitle',
+      text: '罗德岛本舰 · 指挥室',
+      alignment: 'center',
+      delayMs: 24,
     });
     const sayIdx = res.script.ops.findIndex((op) => op.op === 'text.say');
     // slice 3 开始前自动清掉 slice 2 的单拍 sticker
     const stickerClearIdx = res.script.ops.findIndex((op) => op.op === 'text.stickerClear');
     expect(stickerClearIdx).toBeGreaterThan(sayIdx);
-    // slice 4 硬切场自动清退 slot 1、关闭 curtain 与 bgeffect，发射结构化 ui.location，并在同拍 text 前清理叙事 subtitle
+    // slice 4 硬切场自动清退 slot 1、关闭 curtain 与 bgeffect，发射结构化 ui.location，且同拍不提前清掉 subtitle
     const slice4Start = res.sliceToOpRange[4]?.start ?? -1;
     const slice4Ops = res.script.ops.slice(slice4Start);
     expect(slice4Ops).toContainEqual({ op: 'actor.exit', slot: 1 });
@@ -544,10 +546,8 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     const slice4ClearSubIdx = slice4Ops.findIndex(
       (op, idx) => idx > slice4SubIdx && op.op === 'text.subtitle' && op.text === null,
     );
-    const slice4NarrateIdx = slice4Ops.findIndex((op) => op.op === 'text.narrate');
     expect(slice4SubIdx).toBeGreaterThanOrEqual(0);
-    expect(slice4ClearSubIdx).toBeGreaterThan(slice4SubIdx);
-    expect(slice4NarrateIdx).toBeGreaterThan(slice4ClearSubIdx);
+    expect(slice4ClearSubIdx).toBe(-1);
   });
 
   it('default-prompts.json 唯一真源完整无矛盾：显式注入 maxAgentTurns、删除省轮次束缚并鼓励反差配乐', () => {
@@ -586,7 +586,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(tieredPrompt.system).toContain('并发调用');
   });
 
-  it('在场发言人防变黑双保险：立绘仍在场时自动纠正 focus="none" 与漏设焦点，离场画外音保留 none', () => {
+  it('显式 focus（含 focus="none" 与 dimOthers:false）100% 忠实执行；省略 focus 时应用对称默认规则', () => {
     const expanded = expandRuntimeCatalogPackage(TEST_PKG);
     const jsonl = [
       JSON.stringify({
@@ -598,6 +598,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
             { action: 'enter', slot: 0, portraitId: 'char_007_closre_1' },
             { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' },
           ],
+          // 显式 focus="none" 即使发言人在场也 100% 按导演意图渲染，绝不篡改
           focus: 'none',
           speaker: '凯尔希',
           text: '这台终端的权限已经移交给你了。',
@@ -607,7 +608,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
         slice: 2,
         op: 'stage.patch',
         payload: {
-          // 漏设 focus，当前焦点仍在 slot 2，可露希尔在 slot 0 发言 → 自动补全焦点至 slot 0
+          // 省略 focus，可露希尔在 slot 0 发言 → 自动聚焦 slot 0
           speaker: '可露希尔',
           text: '放心交给我吧，博士！',
         },
@@ -616,10 +617,28 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
         slice: 3,
         op: 'stage.patch',
         payload: {
-          // 离场画外音（不在场角色）允许 focus="none"
-          focus: 'none',
+          // 省略 focus，无立绘发言人（广播/玩家）→ 对称全员变暗
           speaker: '未知广播',
           text: '全体干员请注意，即将进入航道切换。',
+        },
+      }),
+      JSON.stringify({
+        slice: 4,
+        op: 'stage.patch',
+        payload: {
+          // 显式 focus + dimOthers: false 保持全员提亮
+          focus: 2,
+          dimOthers: false,
+          speaker: '凯尔希',
+          text: '我们一同确认坐标。',
+        },
+      }),
+      JSON.stringify({
+        slice: 5,
+        op: 'stage.patch',
+        payload: {
+          // 纯旁白省略 focus → 维持上一拍明暗，不额外发射 actor.focus
+          text: '舰桥恢复了安静。',
         },
       }),
     ].join('\n');
@@ -633,12 +652,11 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
 
     const focusOps = res.script.ops.filter((op) => op.op === 'actor.focus');
     expect(focusOps).toEqual([
-      { op: 'actor.focus', slots: [2], dimOthers: true },
+      { op: 'actor.focus', slots: [], dimOthers: true },
       { op: 'actor.focus', slots: [0], dimOthers: true },
       { op: 'actor.focus', slots: [], dimOthers: true },
+      { op: 'actor.focus', slots: [2], dimOthers: false },
     ]);
-    expect(res.infos.some((msg) => msg.includes('自动纠正 focus="none"'))).toBe(true);
-    expect(res.infos.some((msg) => msg.includes('自动补全焦点'))).toBe(true);
   });
 
   it('导演三人同屏自动外扩 ±100px（340/640/940）且退出三人态平滑收回双人 440/840，同步校验移动端竖屏判定', () => {
@@ -859,6 +877,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       'vfs_read',
       'vfs_grep',
       'search_generic_npcs',
+      'search_sfx',
       'search_prts_wiki',
     ]);
     expect(result.mode).toBe('full');
@@ -996,7 +1015,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(compiled.warnings.some((w) => w.includes('d_fake_hallucinated_sfx'))).toBe(true);
   });
 
-  it('同角色防分身硬兜底：同一 portraitId 或同 entityId 不同形态包不得同时占据两个槽位，自动清退旧槽', () => {
+  it('支持同实体多形态同屏演出（如回忆/镜像对照），不再越权自动清退旧槽', () => {
     const compiled = compileFromAnnotations({
       jsonl: [
         JSON.stringify({
@@ -1008,7 +1027,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
               { action: 'enter', slot: 0, portraitId: 'avg_226_weed_1' },
               { action: 'enter', slot: 2, portraitId: 'avg_1020_reed2_1' },
             ],
-            text: '洞口外落石轰鸣。',
+            text: '过去与现在的她隔空相望。',
           },
         }),
       ].join('\n'),
@@ -1022,9 +1041,9 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     });
 
     const endState = stageAt(compiled.script.ops, compiled.script.ops.length - 1);
-    expect(endState.actors[0]).toBeNull();
+    expect(endState.actors[0]?.portraitId).toBe('avg_226_weed_1');
     expect(endState.actors[2]?.portraitId).toBe('avg_1020_reed2_1');
-    expect(compiled.infos.some((msg) => msg.includes('防分身'))).toBe(true);
+    expect(compiled.structuralErrors).toEqual([]);
   });
 
   it('Wave 6A：maxOutputTokens 默认 0 不传 max_tokens，正整数透传；finish_reason=length 硬拦截告警；reasoning_content 条件回传且尾轮保留 tools + tool_choice=none', async () => {
@@ -1158,10 +1177,10 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(result.truncated).toBe(true);
     expect(result.finishReasons).toEqual(['tool_calls', 'length']);
     expect(result.warnings.some((w) => w.includes('finish_reason="length"'))).toBe(true);
-    // 5. 浏览器实时路径已接通 resolvePortraitEntity 防分身 + {{user}} 玩家立绘硬护栏
-    expect(result.playerPortraitBlockedCount).toBe(1);
+    // 5. 白名单拦截不存在的立绘 ID，但不越权按人名拦截合法包或强制踢人
+    expect(result.playerPortraitBlockedCount).toBe(0);
     const endState = stageAt(result.script.ops, result.script.ops.length - 1);
-    expect(endState.actors[0]).toBeNull();
+    expect(endState.actors[0]?.portraitId).toBe('avg_003_kalts_1');
     expect(endState.actors[1]).toBeNull();
     expect(endState.actors[2]?.portraitId).toBe('avg_003_kalts_1');
     expect(result.script.ops).toContainEqual({

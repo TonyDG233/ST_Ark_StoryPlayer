@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  queryContext,
   runTool,
   searchBackgrounds,
   searchBgm,
-  searchCg,
   searchCharacters,
+  searchSfx,
 } from '../../src/core/director/tools';
 import type { DirectorIndex } from '../../src/core/director/types';
 import { makeDirectorContext, makeDirectorIndex } from '../fixtures/synthetic/director';
@@ -43,7 +42,6 @@ describe('searchCharacters', () => {
       characters: [{ id: 'char-only', name: '甲', form: '近卫', aliases: [], emotions: [] }],
       backgrounds: [],
       bgms: [],
-      cgs: [],
     });
     expect(ids(searchCharacters({ query: '近卫' }, single))).toEqual(['char-only']);
   });
@@ -58,21 +56,21 @@ describe('searchCharacters', () => {
     expect(ids(searchCharacters({ query: '目标' }, index))).toEqual(['char-exact', 'char-sub']);
   });
 
-  it('超过 12 个同分候选时按 id 字典序取前 12', () => {
-    const characters = Array.from({ length: 15 }, (_, position) => ({
+  it('默认截断至 10 条，支持 limit 参数最高至 15 条', () => {
+    const characters = Array.from({ length: 18 }, (_, position) => ({
       id: `char-t${String(position + 1).padStart(2, '0')}`,
       name: `重复${position + 1}`,
       aliases: ['dup'],
       emotions: [],
     }));
-    const hits = searchCharacters(
-      { query: 'Dup' },
-      makeDirectorIndex({ characters, backgrounds: [], bgms: [], cgs: [] }),
+    const idx = makeDirectorIndex({ characters, backgrounds: [], bgms: [] });
+    const defaultHits = searchCharacters({ query: 'Dup' }, idx);
+    expect(defaultHits).toHaveLength(10);
+    expect(ids(defaultHits)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `char-t${String(i + 1).padStart(2, '0')}`),
     );
-    expect(hits).toHaveLength(12);
-    expect(ids(hits)).toEqual(
-      Array.from({ length: 12 }, (_, idx) => `char-t${String(idx + 1).padStart(2, '0')}`),
-    );
+    expect(searchCharacters({ query: 'Dup', limit: 15 }, idx)).toHaveLength(15);
+    expect(searchCharacters({ query: 'Dup', limit: 99 }, idx)).toHaveLength(15);
   });
 
   it('无命中返回空数组，空查询同样返回空数组', () => {
@@ -98,19 +96,22 @@ describe('searchBackgrounds', () => {
     expect(searchBackgrounds({ region: '   ' }, INDEX)).toEqual([]);
   });
 
-  it('region 子串命中 +2，未命中 region 的候选不计分', () => {
+  it('无 keywords 时仅凭 region 子串命中 +2', () => {
     const hits = searchBackgrounds({ region: '城邦' }, INDEX);
     expect(ids(hits)).toEqual(['bg-city-day', 'bg-city-night', 'bg-room']);
     expect(hits.map((hit) => hit.score)).toEqual([2, 2, 2]);
   });
 
-  it('关键词每个命中 +1，与 region 分数累加后降序', () => {
+  it('传入 keywords 时关键词权重（+4）压过 region/setting（+1），且关键词 0 命中必须剔除防污染', () => {
     const hits = searchBackgrounds({ region: '城邦', keywords: ['街道'] }, INDEX);
-    expect(ids(hits)).toEqual(['bg-city-day', 'bg-city-night', 'bg-room']);
-    expect(hits.map((hit) => hit.score)).toEqual([3, 3, 2]);
+    expect(ids(hits)).toEqual(['bg-city-day', 'bg-city-night']);
+    expect(hits.map((hit) => hit.score)).toEqual([5, 5]);
+
+    // 传入 setting=outdoor + 0 命中关键词 "山丘"：不得靠 outdoor 混分返回噪声，必须返回空以触发零命中纠偏
+    expect(searchBackgrounds({ setting: 'outdoor', keywords: ['山丘'] }, INDEX)).toEqual([]);
   });
 
-  it('setting=indoor 只认 indoor===true，并叠加关键词分', () => {
+  it('setting=indoor 与 keywords 叠加计分（关键词 +4 + indoor +1 = 5）', () => {
     const hits = searchBackgrounds({ setting: 'indoor', keywords: ['房间'] }, INDEX);
     expect(hits).toEqual([
       {
@@ -118,41 +119,38 @@ describe('searchBackgrounds', () => {
         region: '城邦',
         indoor: true,
         timeOfDay: 'night',
-        score: 3,
+        score: 5,
       },
     ]);
   });
 
-  it('setting=outdoor 匹配 indoor===false', () => {
+  it('setting=outdoor 与 keywords 叠加计分（只返回真正命中关键词的场景）', () => {
     const hits = searchBackgrounds({ setting: 'outdoor', keywords: ['树'] }, INDEX);
-    expect(ids(hits)).toEqual(['bg-forest', 'bg-city-day', 'bg-city-night']);
-    expect(hits.map((hit) => hit.score)).toEqual([3, 2, 2]);
+    expect(ids(hits)).toEqual(['bg-forest']);
+    expect(hits.map((hit) => hit.score)).toEqual([5]);
   });
 
-  it('过滤 id 中含 black 的候选（含 blacktop）', () => {
-    expect(searchBackgrounds({ keywords: ['黑'] }, INDEX)).toEqual([]);
+  it('不再硬过滤 black 背景：显式搜黑/暗可命中，常规搜索仅作次级靠后', () => {
+    const darkHits = searchBackgrounds({ keywords: ['黑'] }, INDEX);
+    expect(darkHits.some((h) => h.id.includes('black'))).toBe(true);
   });
 
-  it('Top 15：同分候选按 id 字典序截断', () => {
+  it('默认截断至 10 条，支持 limit 参数最高 15 条', () => {
     const backgrounds = Array.from({ length: 18 }, (_, position) => ({
       id: `bg-m${String(position + 1).padStart(2, '0')}`,
       indoor: false,
       keywords: ['多'],
     }));
-    const hits = searchBackgrounds(
-      { keywords: ['多'] },
-      makeDirectorIndex({ backgrounds, characters: [], bgms: [], cgs: [] }),
-    );
-    expect(hits).toHaveLength(15);
-    expect(ids(hits)).toEqual(
-      Array.from({ length: 15 }, (_, idx) => `bg-m${String(idx + 1).padStart(2, '0')}`),
-    );
+    const idx = makeDirectorIndex({ backgrounds, characters: [], bgms: [] });
+    const hits = searchBackgrounds({ keywords: ['多'] }, idx);
+    expect(hits).toHaveLength(10);
+    expect(searchBackgrounds({ keywords: ['多'], limit: 15 }, idx)).toHaveLength(15);
   });
 
   it('重复关键词只计一次，结果确定性', () => {
     const args = { region: '城邦', keywords: ['街道', '街道'] };
     const first = searchBackgrounds(args, INDEX);
-    expect(first.map((hit) => hit.score)).toEqual([3, 3, 2]);
+    expect(first.map((hit) => hit.score)).toEqual([5, 5]);
     expect(searchBackgrounds(args, INDEX)).toEqual(first);
   });
 });
@@ -175,20 +173,15 @@ describe('searchBgm', () => {
     expect(hits.map((hit) => hit.score)).toEqual([4, 3]);
   });
 
-  it('Top 15：同分按 key 字典序截断', () => {
+  it('默认 Top 10，支持 limit 最高 15：同分按 key 字典序截断', () => {
     const bgms = Array.from({ length: 18 }, (_, position) => ({
       key: `bgm-x${String(position + 1).padStart(2, '0')}`,
       mood: ['dup'],
       intensity: 2 as const,
     }));
-    const hits = searchBgm(
-      { mood: 'dup' },
-      makeDirectorIndex({ bgms, characters: [], backgrounds: [], cgs: [] }),
-    );
-    expect(hits).toHaveLength(15);
-    expect(hits.map((hit) => hit.key)).toEqual(
-      Array.from({ length: 15 }, (_, idx) => `bgm-x${String(idx + 1).padStart(2, '0')}`),
-    );
+    const idx = makeDirectorIndex({ bgms, characters: [], backgrounds: [] });
+    expect(searchBgm({ mood: 'dup' }, idx)).toHaveLength(10);
+    expect(searchBgm({ mood: 'dup', limit: 15 }, idx)).toHaveLength(15);
   });
 
   it('两次调用深相等', () => {
@@ -197,128 +190,112 @@ describe('searchBgm', () => {
   });
 });
 
-describe('searchCg', () => {
-  it('关键词命中数优先，其次角色交集数，最后 id 字典序', () => {
-    const hits = searchCg({ keywords: ['黎明', '广场'], characters: ['char-b'] }, INDEX);
-    expect(ids(hits)).toEqual(['cg-dawn', 'cg-dawn-solo', 'cg-night']);
-    expect(hits.map((hit) => hit.keywordHits)).toEqual([2, 1, 0]);
-    expect(hits.map((hit) => hit.characterHits)).toEqual([1, 0, 1]);
+describe('searchSfx', () => {
+  const sfxIndex: DirectorIndex = makeDirectorIndex({
+    sfx: [
+      {
+        key: 'p_imp_explode_h',
+        category: 'combat',
+        intensity: 'intense',
+        isLoop: false,
+        durationMs: 1800,
+        nameZh: '剧烈爆炸',
+        scenes: ['爆炸', '炮击'],
+        keywords: ['爆破', '轰鸣'],
+      },
+      {
+        key: 'd_gen_walk_n',
+        category: 'move',
+        intensity: 'calm',
+        isLoop: false,
+        durationMs: 1200,
+        nameZh: '常规脚步声',
+        scenes: ['走路', '脚步'],
+        keywords: ['步行'],
+      },
+      {
+        key: 'd_amb_rain',
+        category: 'env',
+        intensity: 'calm',
+        isLoop: true,
+        durationMs: 14000,
+        nameZh: '持续雨声',
+        scenes: ['雨夜', '户外'],
+        keywords: ['下雨'],
+      },
+    ],
   });
 
-  it('仅给 characters 时按交集命中，关键词全 0', () => {
-    const hits = searchCg({ keywords: [], characters: ['char-a'] }, INDEX);
-    expect(ids(hits)).toEqual(['cg-alone', 'cg-dawn', 'cg-dawn-solo']);
-    expect(hits.map((hit) => hit.keywordHits)).toEqual([0, 0, 0]);
+  it('支持单关键词、分类、强度与循环筛选', () => {
+    const exp = searchSfx({ query: '爆炸' }, sfxIndex);
+    expect(exp.map((h) => h.key)).toEqual(['p_imp_explode_h']);
+    const loopEnv = searchSfx({ category: 'env', isLoopable: true }, sfxIndex);
+    expect(loopEnv.map((h) => h.key)).toEqual(['d_amb_rain']);
   });
 
-  it('仅给 keywords 时不返回零关键词零角色的条目', () => {
-    expect(ids(searchCg({ keywords: ['黎明'] }, INDEX))).toEqual(['cg-dawn', 'cg-dawn-solo']);
-  });
-
-  it('关键词无交集且未给 characters 时返回空', () => {
-    expect(searchCg({ keywords: ['不存在'] }, INDEX)).toEqual([]);
-  });
-
-  it('Top 5：同分按 id 字典序截断', () => {
-    const cgs = Array.from({ length: 7 }, (_, position) => ({
-      id: `cg-x${position + 1}`,
-      keywords: ['k'],
-      characters: [],
-    }));
-    const hits = searchCg(
-      { keywords: ['k'] },
-      makeDirectorIndex({ cgs, characters: [], backgrounds: [], bgms: [] }),
+  it('runTool 支持 queries 批量检索并输出紧凑单行 | 格式', () => {
+    const res = runTool(
+      'search_sfx',
+      { queries: ['爆炸', '脚步'] },
+      { index: sfxIndex, context: CONTEXT },
     );
-    expect(ids(hits)).toEqual(['cg-x1', 'cg-x2', 'cg-x3', 'cg-x4', 'cg-x5']);
-  });
-
-  it('结果确定性', () => {
-    const args = { keywords: ['黎明'], characters: ['char-a'] };
-    expect(searchCg(args, INDEX)).toEqual(searchCg(args, INDEX));
-  });
-});
-
-describe('queryContext', () => {
-  it('scope 决定来源，all 按 history → memory 顺序拼接', () => {
-    expect(queryContext({ scope: 'history' }, CONTEXT)).toHaveLength(3);
-    expect(queryContext({ scope: 'memory' }, CONTEXT)).toHaveLength(2);
-    expect(queryContext({ scope: 'all' }, CONTEXT)).toEqual([
-      '合成历史：阿尔法出场。',
-      '合成历史：贝塔离开。',
-      '合成历史：无关占位行。',
-      '合成记忆：伽马。',
-      '合成记忆：无关占位行。',
-    ]);
-  });
-
-  it('query 做小写子串过滤，不跨行拼接', () => {
-    expect(queryContext({ scope: 'all', query: '阿尔法' }, CONTEXT)).toEqual([
-      '合成历史：阿尔法出场。',
-    ]);
-    expect(queryContext({ scope: 'all', query: '无关' }, CONTEXT)).toEqual([
-      '合成历史：无关占位行。',
-      '合成记忆：无关占位行。',
-    ]);
-  });
-
-  it('最多返回 5 行', () => {
-    const context = makeDirectorContext({
-      history: ['一', '二', '三', '四'],
-      memory: ['五', '六', '七', '八'],
-    });
-    expect(queryContext({ scope: 'all' }, context)).toEqual(['一', '二', '三', '四', '五']);
-  });
-
-  it('单行截断到 200 字符，且不改写未超长行', () => {
-    const long = '甲'.repeat(250);
-    const context = makeDirectorContext({ history: ['  保留空格  ', long], memory: [] });
-    const lines = queryContext({ scope: 'history' }, context);
-    expect(lines[0]).toBe('  保留空格  ');
-    expect(lines[1]).toHaveLength(200);
-    expect(lines[1]).toBe('甲'.repeat(200));
-  });
-
-  it('空查询等价于不过滤，结果确定性', () => {
-    const args = { scope: 'all' as const };
-    const first = queryContext(args, CONTEXT);
-    expect(queryContext(args, CONTEXT)).toEqual(first);
-    expect(queryContext({ scope: 'all', query: '   ' }, CONTEXT)).toEqual(first);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      const payload = res.result as { results: Record<string, string[]> };
+      expect(payload.results['爆炸']?.[0]).toBe(
+        'p_imp_explode_h | combat | intense | once | 剧烈爆炸 | 爆炸/炮击',
+      );
+      expect(payload.results['脚步']?.[0]).toBe(
+        'd_gen_walk_n | move | calm | once | 常规脚步声 | 走路/脚步',
+      );
+    }
   });
 });
 
 describe('runTool', () => {
   const deps = { index: INDEX, context: CONTEXT };
 
-  it('非法参数返回带字段原因的 invalid_args 错误', () => {
-    const cases = [
+  it('真正类型非法参数返回带字段原因的 invalid_args 错误；未知多余参数 .strip() 静默忽略并附 ignoredFields', () => {
+    const badCases = [
       runTool('search_characters', {}, deps),
       runTool('search_characters', { query: 42 }, deps),
-      runTool('search_characters', { query: 'a', extra: 1 }, deps),
-      runTool('query_context', { scope: 'world' }, deps),
       runTool('search_bgm', { mood: 'calm', intensity: 4 }, deps),
     ];
-    for (const outcome of cases) {
+    for (const outcome of badCases) {
       expect(outcome.ok).toBe(false);
       if (!outcome.ok) {
         expect(outcome.error.startsWith('invalid_args')).toBe(true);
         expect(outcome.error.length).toBeGreaterThan('invalid_args'.length);
       }
     }
+
+    // 多余未知参数不再整次报错，返回 hits + ignoredFields
+    const stripped = runTool('search_characters', { query: '贝塔', extra: 1, foo: 'bar' }, deps);
+    expect(stripped).toEqual({
+      ok: true,
+      result: {
+        hits: ['char-b | 贝塔 | 术师 | normal'],
+        ignoredFields: ['extra', 'foo'],
+      },
+    });
   });
 
-  it('合法参数返回 ok 与对应工具结果', () => {
+  it('合法参数返回 ok 与紧凑单行 | 分隔结果（无 JSON 键壳、无 score）', () => {
     const characters = runTool('search_characters', { query: '贝塔' }, deps);
     expect(characters).toEqual({
       ok: true,
-      result: [{ id: 'char-b', name: '贝塔', form: '术师', emotions: ['normal'] }],
+      result: ['char-b | 贝塔 | 术师 | normal'],
     });
 
     expect(runTool('search_backgrounds', {}, deps)).toEqual({ ok: true, result: [] });
-    expect(runTool('search_cg', { keywords: ['黎明'] }, deps).ok).toBe(true);
-    expect(runTool('query_context', { scope: 'memory' }, deps)).toEqual({
-      ok: true,
-      result: ['合成记忆：伽马。', '合成记忆：无关占位行。'],
-    });
+    const bgRes = runTool('search_backgrounds', { region: '城邦', keywords: ['街道'] }, deps);
+    expect(bgRes.ok).toBe(true);
+    if (bgRes.ok) {
+      expect(bgRes.result).toEqual([
+        'bg-city-day | 城邦 | outdoor | day | -',
+        'bg-city-night | 城邦 | outdoor | night | -',
+      ]);
+    }
   });
 
   it('相同入参两次调用结果深相等', () => {

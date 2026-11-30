@@ -259,7 +259,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   let dialogTextValue = '';
   let dialogVisible = false;
   let dialogDone = false;
+  let bgToken = 0;
   let cgToken = 0;
+  let markdownEmphasis = false;
   let cgTransform = { x: 0, y: 0, xScale: 1, yScale: 1, rotate: 0 };
 
   function formatCgTransform(t: typeof cgTransform): string {
@@ -354,7 +356,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     dialogVisible = true;
     dialogDone = true;
     const target = dialogVariant === 'comm' ? commText : dialogText;
-    renderRichText(doc, target, resolvedText);
+    renderRichText(doc, target, resolvedText, undefined, { markdownEmphasis });
     if (dialogVariant === 'comm') {
       comm.classList.add('ark-sp-visible');
       emitDialog();
@@ -462,6 +464,8 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   async function executeOp(op: StageOp, warnings: string[], instantMode: boolean): Promise<void> {
     switch (op.op) {
       case 'stage.background': {
+        bgToken += 1;
+        const token = bgToken;
         if (op.id === null || op.id === 'bg_black') {
           await transitions.clearBackground(instantMode ? 0 : (op.fadeMs ?? 0));
           return;
@@ -469,6 +473,16 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         const url = assetLoader.resolveUrl(op.id, 'background');
         if (url === null) {
           warnings.push(`背景不可用：${op.id}`);
+          return;
+        }
+        // 先用独立 <img> 预载验证背景可用性：遇到 404/网络失败时保留当前画面并输出明确告警，绝不切出黑屏空白。
+        try {
+          await assetLoader.loadImage(op.id, 'background');
+        } catch (error) {
+          warnings.push(`背景加载失败（保持当前画面）：${op.id}（${describeError(error)}）`);
+          return;
+        }
+        if (disposed || token !== bgToken) {
           return;
         }
         const transform = {
@@ -888,6 +902,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     overlayTextLayer.clearAll();
     locationBannerLayer.clear();
     spriteLayer.clearAll();
+    bgToken += 1;
     cgToken += 1;
     cg.classList.remove('ark-sp-visible');
     cg.replaceChildren();
@@ -902,6 +917,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
   const renderer: StageRenderer = {
     root,
     async render(script, renderOptions) {
+      markdownEmphasis = script.source === 'annotations';
       const warnings: string[] = [];
       let applied = 0;
       if (renderOptions?.slice !== undefined) {

@@ -173,6 +173,7 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'refs',
   'actors',
   'focus',
+  'dimOthers',
   'cameraShake',
   'flash',
   'fade',
@@ -216,19 +217,12 @@ interface CompileContext {
   emotionMap: EmotionMap | undefined;
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
-  resolvePortraitEntity: ((portraitId: string) => string | null) | undefined;
-  isGenericNpcPortrait: ((portraitId: string) => boolean) | undefined;
-  playerNamesNormalized: ReadonlySet<string>;
-  playerRawNames: readonly string[];
-  boundPlayerPortraitLower: string | null;
-  isUserDoctor: boolean;
   characterLocks: ReadonlyArray<{
     readonly key: string;
     readonly keyLower: string;
     readonly rule: CharacterLockRule;
   }>;
   customAllowedPortraitUrls: ReadonlySet<string>;
-  playerPortraitBlocked: number;
   silentMissingEmotionMap: boolean;
   maxBeatChars: number;
   scratchpadNote: string | null;
@@ -270,6 +264,12 @@ function degrade(context: CompileContext, message: string): void {
   context.structuralErrors.push(message);
 }
 
+/** 软降级：仅记录 degraded 与 warning，不写入阻断性的 structuralErrors。 */
+function degradeSoft(context: CompileContext, message: string): void {
+  context.degraded += 1;
+  context.warnings.push(message);
+}
+
 function pushOp(context: CompileContext, slice: number, op: StageOp): void {
   const result = StageOpSchema.safeParse(op);
   if (result.success) {
@@ -287,7 +287,10 @@ function resolveEmotion(
   emotion: string,
 ): string | undefined {
   if (!EMOTIONS.has(emotion)) {
-    degrade(context, `slice ${slice}：情绪 "${emotion}" 不在 13 核心情绪白名单，未设置 expr`);
+    degradeSoft(
+      context,
+      `slice ${slice}：情绪 "${emotion}" 不在 13 核心情绪白名单，已回退默认表情`,
+    );
     return undefined;
   }
   const core = emotion as CoreEmotion;
@@ -305,7 +308,7 @@ function resolveEmotion(
         if (context.silentMissingEmotionMap) {
           context.infos.push(msg);
         } else {
-          degrade(context, msg);
+          degradeSoft(context, msg);
         }
         return candidate;
       }
@@ -317,7 +320,7 @@ function resolveEmotion(
     );
     return undefined;
   }
-  degrade(
+  degradeSoft(
     context,
     `slice ${slice}：portraitId "${portraitId}" 的情绪 "${core}" 未命中情绪表，未设置 expr`,
   );
@@ -359,7 +362,7 @@ function resolveActorEmotion(
     return undefined;
   }
   if (typeof emotion !== 'string') {
-    degrade(context, `slice ${slice}：情绪值非法（应为 13 核心情绪之一），未设置 expr`);
+    degradeSoft(context, `slice ${slice}：情绪值非法（应为 13 核心情绪之一），未设置 expr`);
     return undefined;
   }
   return resolveEmotion(context, slice, portraitId, emotion);
@@ -496,107 +499,8 @@ function processText(
   }
 }
 
-/** 同屏同角色防分身：导演模式提供 resolvePortraitEntity 时，若目标立绘（或同 entityId 的其他形态）已在另一槽位在场，自动先清退旧槽。 */
-function evictDuplicateActorSlots(
-  context: CompileContext,
-  slice: number,
-  targetSlot: 0 | 1 | 2 | 3,
-  portraitId: string,
-): void {
-  if (context.resolvePortraitEntity === undefined) {
-    return;
-  }
-  const targetLower = portraitId.toLowerCase();
-  const targetEntity = context.resolvePortraitEntity(portraitId);
-  for (const [otherSlot, otherPortraitId] of [...context.activeActors.entries()]) {
-    if (otherSlot === targetSlot) {
-      continue;
-    }
-    const samePack = otherPortraitId.toLowerCase() === targetLower;
-    const sameEntity =
-      !samePack &&
-      targetEntity !== null &&
-      context.resolvePortraitEntity?.(otherPortraitId) === targetEntity;
-    if (samePack || sameEntity) {
-      pushOp(context, slice, { op: 'actor.exit', slot: otherSlot });
-      context.activeActors.delete(otherSlot);
-      if (samePack && context.isGenericNpcPortrait?.(portraitId) === true) {
-        const msg = `slice ${slice}：同场多路人撞脸告警——泛化 NPC "${portraitId}" 已在 slot ${otherSlot} 在场，已自动清退旧槽；请为同场不同无名路人分别挑选不同的 packId`;
-        context.warnings.push(msg);
-        context.structuralErrors.push(msg);
-      } else {
-        context.infos.push(
-          `slice ${slice}：同角色 "${portraitId}" 已在 slot ${otherSlot}（${otherPortraitId}）在场，已自动清退旧槽防分身`,
-        );
-      }
-    }
-  }
-}
-
-function normalizePlayerNameToken(raw: string): string {
+function normalizeLockToken(raw: string): string {
   return raw.trim().replace(/#.*$/u, '').trim().toLowerCase();
-}
-
-function isPlayerNameRef(context: CompileContext, rawRef: string): boolean {
-  if (context.playerNamesNormalized.size === 0) {
-    return false;
-  }
-  const normalized = normalizePlayerNameToken(rawRef);
-  return normalized.length > 0 && context.playerNamesNormalized.has(normalized);
-}
-
-function isBlockedPlayerPortrait(
-  context: CompileContext,
-  rawPortraitId: string,
-  resolvedPortraitId: string | null,
-  currentBeatIsPlayerSpeaker: boolean,
-): boolean {
-  if (context.playerNamesNormalized.size === 0 && !context.isUserDoctor) {
-    return false;
-  }
-  const rawLower = rawPortraitId.trim().toLowerCase();
-  const resolvedLower = resolvedPortraitId?.toLowerCase() ?? null;
-
-  // Tier 1: 用户显式配置专属玩家立绘 → 严格放行该立绘包
-  if (
-    context.boundPlayerPortraitLower !== null &&
-    (rawLower === context.boundPlayerPortraitLower ||
-      resolvedLower === context.boundPlayerPortraitLower)
-  ) {
-    return false;
-  }
-
-  // Tier 2: 未配置专属立绘且玩家身份为官方「博士」 → 仅放行官方博士立绘白名单
-  if (
-    context.boundPlayerPortraitLower === null &&
-    context.isUserDoctor &&
-    resolvedLower !== null &&
-    OFFICIAL_DOCTOR_PORTRAIT_IDS.has(resolvedLower)
-  ) {
-    return false;
-  }
-
-  // Tier 3（及其他非白名单情况）：命中玩家名 / 玩家实体匹配 / 非博士玩家发言时套用博士立绘 → 确定性拦截
-  if (isPlayerNameRef(context, rawPortraitId)) {
-    return true;
-  }
-  if (resolvedPortraitId !== null && context.matchSpeakerToPortrait !== undefined) {
-    for (const playerName of context.playerRawNames) {
-      if (context.matchSpeakerToPortrait(playerName, resolvedPortraitId)) {
-        return true;
-      }
-    }
-  }
-  if (
-    currentBeatIsPlayerSpeaker &&
-    context.boundPlayerPortraitLower === null &&
-    !context.isUserDoctor &&
-    resolvedLower !== null &&
-    OFFICIAL_DOCTOR_PORTRAIT_IDS.has(resolvedLower)
-  ) {
-    return true;
-  }
-  return false;
 }
 
 function findMatchingCharacterLock(
@@ -608,9 +512,9 @@ function findMatchingCharacterLock(
   if (context.characterLocks.length === 0) {
     return null;
   }
-  const rawNorm = normalizePlayerNameToken(rawPortraitId);
+  const rawNorm = normalizeLockToken(rawPortraitId);
   const resolvedLower = resolvedPortraitId?.toLowerCase() ?? null;
-  const speakerNorm = currentSpeaker !== undefined ? normalizePlayerNameToken(currentSpeaker) : '';
+  const speakerNorm = currentSpeaker !== undefined ? normalizeLockToken(currentSpeaker) : '';
   for (const item of context.characterLocks) {
     if (item.keyLower === rawNorm || (resolvedLower !== null && item.keyLower === resolvedLower)) {
       return { key: item.key, rule: item.rule };
@@ -639,8 +543,7 @@ function processEnterActor(
   slice: number,
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
-  blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
-  currentBeatIsPlayerSpeaker: boolean,
+  blockedLockedSlots: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
 ): void {
   const rawPortraitId = asNonEmptyString(item.portraitId);
@@ -652,7 +555,7 @@ function processEnterActor(
   const matchedLock = findMatchingCharacterLock(context, rawPortraitId, portraitId, currentSpeaker);
   if (matchedLock !== null) {
     if (matchedLock.rule.mode === 'none') {
-      blockedPlayerSlots.add(slot);
+      blockedLockedSlots.add(slot);
       context.infos.push(
         `slice ${slice}：命中本聊立绘锁定 "${matchedLock.key}=无立绘"，已拦截入场`,
       );
@@ -668,15 +571,6 @@ function processEnterActor(
       portraitId = lockedTarget;
     }
   }
-  if (isBlockedPlayerPortrait(context, rawPortraitId, portraitId, currentBeatIsPlayerSpeaker)) {
-    context.playerPortraitBlocked += 1;
-    blockedPlayerSlots.add(slot);
-    const label = portraitId ?? rawPortraitId;
-    const msg = `slice ${slice}：检测到试图为主角/玩家 "${label}" 绑定入场立绘，已确定性拦截（保留对白与旁白）`;
-    context.warnings.push(msg);
-    context.structuralErrors.push(msg);
-    return;
-  }
   if (portraitId === null) {
     degrade(context, `slice ${slice}：立绘 id "${rawPortraitId}" 不在白名单，已丢弃该元素`);
     return;
@@ -686,7 +580,6 @@ function processEnterActor(
     expr === undefined
       ? { op: 'actor.enter', slot, portraitId }
       : { op: 'actor.enter', slot, portraitId, expr };
-  evictDuplicateActorSlots(context, slice, slot, portraitId);
   pushOp(context, slice, op);
   context.activeActors.set(slot, portraitId);
 }
@@ -696,8 +589,7 @@ function processPoseActor(
   slice: number,
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
-  blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
-  currentBeatIsPlayerSpeaker: boolean,
+  blockedLockedSlots: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
 ): void {
   let portraitId: string | undefined;
@@ -712,7 +604,7 @@ function processPoseActor(
       const matchedLock = findMatchingCharacterLock(context, parsed, resolved, currentSpeaker);
       if (matchedLock !== null) {
         if (matchedLock.rule.mode === 'none') {
-          blockedPlayerSlots.add(slot);
+          blockedLockedSlots.add(slot);
           if (context.activeActors.has(slot)) {
             pushOp(context, slice, { op: 'actor.exit', slot });
             context.activeActors.delete(slot);
@@ -726,15 +618,6 @@ function processPoseActor(
         if (lockedTarget !== null) {
           resolved = lockedTarget;
         }
-      }
-      if (isBlockedPlayerPortrait(context, parsed, resolved, currentBeatIsPlayerSpeaker)) {
-        context.playerPortraitBlocked += 1;
-        blockedPlayerSlots.add(slot);
-        const label = resolved ?? parsed;
-        const msg = `slice ${slice}：检测到试图为主角/玩家 "${label}" 绑定换姿立绘，已确定性拦截（保留对白与旁白）`;
-        context.warnings.push(msg);
-        context.structuralErrors.push(msg);
-        return;
       }
       if (resolved === null) {
         degrade(context, `slice ${slice}：立绘 id "${parsed}" 不在白名单，已丢弃该值`);
@@ -750,7 +633,7 @@ function processPoseActor(
   if (item.emotion !== undefined && !portraitDropped) {
     const effectivePortraitId = portraitId ?? context.activeActors.get(slot);
     if (effectivePortraitId === undefined) {
-      degrade(context, `slice ${slice}：pose 缺少 portraitId，无法解析情绪，未设置 expr`);
+      degradeSoft(context, `slice ${slice}：pose 缺少 portraitId，无法解析情绪，未设置 expr`);
     } else {
       expr = resolveActorEmotion(context, slice, effectivePortraitId, item);
     }
@@ -762,9 +645,6 @@ function processPoseActor(
     ...(portraitId === undefined ? {} : { portraitId }),
     ...(expr === undefined ? {} : { expr }),
   };
-  if (portraitId !== undefined) {
-    evictDuplicateActorSlots(context, slice, slot, portraitId);
-  }
   pushOp(context, slice, op);
   if (portraitId !== undefined) {
     context.activeActors.set(slot, portraitId);
@@ -797,8 +677,7 @@ function processActor(
   slice: number,
   index: number,
   raw: unknown,
-  blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
-  currentBeatIsPlayerSpeaker: boolean,
+  blockedLockedSlots: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
 ): void {
   if (!isRecord(raw)) {
@@ -816,27 +695,11 @@ function processActor(
     return;
   }
   if (action === 'enter') {
-    processEnterActor(
-      context,
-      slice,
-      raw,
-      slot,
-      blockedPlayerSlots,
-      currentBeatIsPlayerSpeaker,
-      currentSpeaker,
-    );
+    processEnterActor(context, slice, raw, slot, blockedLockedSlots, currentSpeaker);
     return;
   }
   if (action === 'pose') {
-    processPoseActor(
-      context,
-      slice,
-      raw,
-      slot,
-      blockedPlayerSlots,
-      currentBeatIsPlayerSpeaker,
-      currentSpeaker,
-    );
+    processPoseActor(context, slice, raw, slot, blockedLockedSlots, currentSpeaker);
     return;
   }
   processExitActor(context, slice, raw, slot);
@@ -846,8 +709,7 @@ function processActors(
   context: CompileContext,
   slice: number,
   raw: unknown,
-  blockedPlayerSlots: Set<0 | 1 | 2 | 3>,
-  currentBeatIsPlayerSpeaker: boolean,
+  blockedLockedSlots: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
 ): void {
   if (!Array.isArray(raw)) {
@@ -855,32 +717,40 @@ function processActors(
     return;
   }
   for (let index = 0; index < raw.length; index += 1) {
-    processActor(
-      context,
-      slice,
-      index,
-      raw[index],
-      blockedPlayerSlots,
-      currentBeatIsPlayerSpeaker,
-      currentSpeaker,
-    );
+    processActor(context, slice, index, raw[index], blockedLockedSlots, currentSpeaker);
   }
 }
 
 function processCameraShake(context: CompileContext, slice: number, raw: unknown): void {
   if (!isRecord(raw)) {
-    degrade(context, `slice ${slice}：cameraShake 不是对象，已丢弃`);
+    degradeSoft(context, `slice ${slice}：cameraShake 不是对象，已丢弃`);
     return;
   }
-  const amplitude = asFiniteNumber(raw.amplitude);
-  if (amplitude === undefined || amplitude < 0 || amplitude > 100) {
-    degrade(context, `slice ${slice}：cameraShake.amplitude 非法（应为 0..100）`);
+  const rawAmplitude = asFiniteNumber(raw.amplitude);
+  if (rawAmplitude === undefined) {
+    degradeSoft(context, `slice ${slice}：cameraShake.amplitude 缺失或非数字，已丢弃`);
     return;
   }
-  const durationMs = asFiniteNumber(raw.durationMs);
-  if (durationMs === undefined || durationMs < 0) {
-    degrade(context, `slice ${slice}：cameraShake.durationMs 非法（必须为非负数）`);
+  const rawDurationMs = asFiniteNumber(raw.durationMs);
+  if (rawDurationMs === undefined) {
+    degradeSoft(context, `slice ${slice}：cameraShake.durationMs 缺失或非数字，已丢弃`);
     return;
+  }
+  let amplitude = rawAmplitude;
+  if (amplitude < 0 || amplitude > 100) {
+    amplitude = Math.min(100, Math.max(0, amplitude));
+    degradeSoft(
+      context,
+      `slice ${slice}：cameraShake.amplitude (${rawAmplitude}) 超出 0..100，已钳位为 ${amplitude}`,
+    );
+  }
+  let durationMs = rawDurationMs;
+  if (durationMs < 0) {
+    durationMs = 0;
+    degradeSoft(
+      context,
+      `slice ${slice}：cameraShake.durationMs (${rawDurationMs}) 为负数，已钳位为 0`,
+    );
   }
   pushOp(context, slice, { op: 'camera.shake', amplitude, durationMs });
 }
@@ -946,7 +816,8 @@ function processFocus(
   context: CompileContext,
   slice: number,
   raw: unknown,
-): { opIndex: number; slots: readonly (0 | 1 | 2 | 3)[] } | null {
+  dimOthersRaw?: unknown,
+): { opIndex: number; slots: readonly (0 | 1 | 2 | 3)[]; dimOthers: boolean } | null {
   let slots: (0 | 1 | 2 | 3)[] | null = null;
   if (raw === null) {
     slots = [];
@@ -979,13 +850,14 @@ function processFocus(
     slots = picked;
   }
   if (slots === null) {
-    degrade(context, `slice ${slice}：focus 值非法，已丢弃`);
+    degradeSoft(context, `slice ${slice}：focus 值非法，已丢弃`);
     return null;
   }
+  const dimOthers = typeof dimOthersRaw === 'boolean' ? dimOthersRaw : true;
   const opIndex = context.ops.length;
-  pushOp(context, slice, { op: 'actor.focus', slots, dimOthers: true });
+  pushOp(context, slice, { op: 'actor.focus', slots, dimOthers });
   context.lastFocusedSlots = slots;
-  return { opIndex, slots };
+  return { opIndex, slots, dimOthers };
 }
 
 function processBgEffect(context: CompileContext, slice: number, raw: unknown): void {
@@ -1068,18 +940,6 @@ function splitLocationTitleAndSubtitle(raw: string): { title: string; subtitle?:
   return { title: cleaned };
 }
 
-/** 识别旧版用作地点/时间切换报幕的 `subtitle`（含 `·` / `\n` / `|` 分隔且短于 44 字）。 */
-function tryParseLegacyLocationSubtitle(raw: string): { title: string; subtitle?: string } | null {
-  const cleaned = raw.trim();
-  if (cleaned.length === 0 || cleaned.length > 44) {
-    return null;
-  }
-  if (!/(?:\n|·|•|\||｜|——)/u.test(cleaned)) {
-    return null;
-  }
-  return splitLocationTitleAndSubtitle(cleaned);
-}
-
 function processLocation(context: CompileContext, slice: number, raw: unknown): boolean {
   if (raw === null) {
     pushOp(context, slice, { op: 'ui.location', title: null });
@@ -1137,16 +997,6 @@ function processSubtitle(context: CompileContext, slice: number, raw: unknown): 
   if (text === undefined) {
     pushOp(context, slice, { op: 'text.subtitle', text: null });
     context.activeSubtitle = false;
-    return false;
-  }
-  const legacyLoc = tryParseLegacyLocationSubtitle(text);
-  if (legacyLoc !== null) {
-    pushOp(context, slice, {
-      op: 'ui.location',
-      title: legacyLoc.title,
-      ...(legacyLoc.subtitle === undefined ? {} : { subtitle: legacyLoc.subtitle }),
-    });
-    context.activeLocation = true;
     return false;
   }
   pushOp(context, slice, { op: 'text.subtitle', text, alignment: 'center', delayMs: 24 });
@@ -1431,19 +1281,10 @@ function processStagePayload(
   const prevSlot0Active = context.activeActors.has(0);
   const prevSlot2Active = context.activeActors.has(2);
   const actorsStartOpIdx = context.ops.length;
-  const blockedPlayerSlots = new Set<0 | 1 | 2 | 3>();
+  const blockedLockedSlots = new Set<0 | 1 | 2 | 3>();
   const rawSpeaker = asNonEmptyString(payload.speaker);
-  const currentBeatIsPlayerSpeaker =
-    rawSpeaker !== undefined && isPlayerNameRef(context, rawSpeaker);
   if (payload.actors !== undefined) {
-    processActors(
-      context,
-      slice,
-      payload.actors,
-      blockedPlayerSlots,
-      currentBeatIsPlayerSpeaker,
-      rawSpeaker,
-    );
+    processActors(context, slice, payload.actors, blockedLockedSlots, rawSpeaker);
   }
   syncThreeActorHorizontalSpread(
     context,
@@ -1453,14 +1294,16 @@ function processStagePayload(
     prevSlot2Active,
   );
   const explicitFocus =
-    payload.focus !== undefined ? processFocus(context, slice, payload.focus) : null;
-  if (blockedPlayerSlots.size > 0 && explicitFocus !== null) {
-    const remainingSlots = explicitFocus.slots.filter((s) => !blockedPlayerSlots.has(s));
+    payload.focus !== undefined
+      ? processFocus(context, slice, payload.focus, payload.dimOthers)
+      : null;
+  if (blockedLockedSlots.size > 0 && explicitFocus !== null) {
+    const remainingSlots = explicitFocus.slots.filter((s) => !blockedLockedSlots.has(s));
     if (remainingSlots.length !== explicitFocus.slots.length) {
       context.ops[explicitFocus.opIndex] = {
         op: 'actor.focus',
         slots: remainingSlots,
-        dimOthers: true,
+        dimOthers: explicitFocus.dimOthers,
       };
       context.lastFocusedSlots = remainingSlots;
     }
@@ -1483,45 +1326,42 @@ function processStagePayload(
   if (payload.location !== undefined) {
     processLocation(context, slice, payload.location);
   }
-  const emittedSubtitle =
-    payload.subtitle !== undefined ? processSubtitle(context, slice, payload.subtitle) : false;
+  if (payload.subtitle !== undefined) {
+    processSubtitle(context, slice, payload.subtitle);
+  }
   if (payload.sticker !== undefined) {
     processSticker(context, slice, payload.sticker);
   }
 
-  // 防“在场发言人变黑”确定性纠偏：若发言人对应立绘仍在场，严禁被 focus="none" 或漏设焦点压暗。
+  // 显式指定 focus 时 100% 忠实执行；仅当 AI 省略 focus 时应用对称默认聚焦规则：
+  // 在场发言人聚焦该槽位；无立绘发言人/画外音全员变暗；纯旁白维持上一拍明暗。
   if (payload.text !== undefined && asNonEmptyString(payload.text) !== undefined) {
-    const speaker = asNonEmptyString(payload.speaker);
-    if (speaker !== undefined) {
-      const matchedSlot = findMatchingActiveSlot(context, speaker);
-      if (matchedSlot !== undefined) {
-        if (explicitFocus !== null && explicitFocus.slots.length === 0) {
-          context.ops[explicitFocus.opIndex] = {
-            op: 'actor.focus',
-            slots: [matchedSlot],
-            dimOthers: true,
-          };
-          context.lastFocusedSlots = [matchedSlot];
-          context.infos.push(
-            `slice ${slice}：发言人 "${speaker}" 立绘仍在 slot ${matchedSlot} 在场，已自动纠正 focus="none" 为 slot ${matchedSlot}`,
-          );
+    if (payload.focus === undefined && context.activeActors.size > 0) {
+      const speaker = asNonEmptyString(payload.speaker);
+      const dimOthers = typeof payload.dimOthers === 'boolean' ? payload.dimOthers : true;
+      if (speaker !== undefined) {
+        const matchedSlot = findMatchingActiveSlot(context, speaker);
+        if (matchedSlot !== undefined) {
+          const alreadyFocused =
+            context.lastFocusedSlots !== null &&
+            context.lastFocusedSlots.length === 1 &&
+            context.lastFocusedSlots[0] === matchedSlot;
+          if (!alreadyFocused) {
+            pushOp(context, slice, { op: 'actor.focus', slots: [matchedSlot], dimOthers });
+            context.lastFocusedSlots = [matchedSlot];
+          }
         } else if (
-          payload.focus === undefined &&
-          context.lastFocusedSlots !== null &&
-          !context.lastFocusedSlots.includes(matchedSlot)
+          context.matchSpeakerToPortrait !== undefined ||
+          context.resolvePortrait !== undefined
         ) {
-          pushOp(context, slice, { op: 'actor.focus', slots: [matchedSlot], dimOthers: true });
-          context.lastFocusedSlots = [matchedSlot];
-          context.infos.push(
-            `slice ${slice}：发言人 "${speaker}" 立绘在 slot ${matchedSlot} 在场，已自动补全焦点防止变暗`,
-          );
+          const alreadyDimmed =
+            context.lastFocusedSlots !== null && context.lastFocusedSlots.length === 0;
+          if (!alreadyDimmed) {
+            pushOp(context, slice, { op: 'actor.focus', slots: [], dimOthers });
+            context.lastFocusedSlots = [];
+          }
         }
       }
-    }
-    // 若同一拍同时包含 subtitle 报幕与正文 text，先停靠展示报幕，推进正文前自动清掉报幕防常驻遮挡。
-    if (emittedSubtitle && context.activeSubtitle) {
-      pushOp(context, slice, { op: 'text.subtitle', text: null });
-      context.activeSubtitle = false;
     }
     processText(context, slice, payload);
   } else if (payload.speaker !== undefined) {
@@ -1730,29 +1570,11 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
       sfxByLower.set(trimmed.toLowerCase(), trimmed);
     }
   }
-  const playerNamesNormalized = new Set<string>();
-  const playerRawNames: string[] = [];
-  if (input.playerNames !== undefined && input.playerNames.length > 0) {
-    playerNamesNormalized.add('{{user}}');
-    for (const rawName of input.playerNames) {
-      const trimmed = rawName.trim();
-      const norm = normalizePlayerNameToken(trimmed);
-      if (norm.length > 0 && !playerNamesNormalized.has(norm)) {
-        playerNamesNormalized.add(norm);
-      }
-      if (trimmed.length > 0 && trimmed.toLowerCase() !== '{{user}}') {
-        playerRawNames.push(trimmed);
-      }
-    }
-  }
   const customPortraitRaw = input.userCustomPortraitId ?? input.boundPlayerPortrait;
   const customPortraitTrimmed =
     typeof customPortraitRaw === 'string' && customPortraitRaw.trim().length > 0
       ? customPortraitRaw.trim()
       : null;
-  const boundPlayerPortraitLower =
-    customPortraitTrimmed !== null ? customPortraitTrimmed.toLowerCase() : null;
-  const isUserDoctor = isDoctorPlayerIdentity(input.playerNames, input.isUserDoctor);
 
   const customAllowedPortraitUrls = new Set<string>();
   if (customPortraitTrimmed !== null && isCustomPortraitUrl(customPortraitTrimmed)) {
@@ -1766,7 +1588,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
   if (input.characterLocks !== undefined) {
     for (const [rawKey, rule] of Object.entries(input.characterLocks)) {
       const cleanKey = rawKey.trim();
-      const keyLower = normalizePlayerNameToken(cleanKey);
+      const keyLower = normalizeLockToken(cleanKey);
       if (cleanKey.length === 0 || keyLower.length === 0) continue;
       if (rule.mode === 'bind') {
         const cleanPack = rule.packId.trim();
@@ -1802,15 +1624,8 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     emotionMap: input.emotionMap,
     resolvePortrait: input.resolvePortrait,
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
-    resolvePortraitEntity: input.resolvePortraitEntity,
-    isGenericNpcPortrait: input.isGenericNpcPortrait,
-    playerNamesNormalized,
-    playerRawNames,
-    boundPlayerPortraitLower,
-    isUserDoctor,
     characterLocks,
     customAllowedPortraitUrls,
-    playerPortraitBlocked: 0,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
     maxBeatChars: input.maxBeatChars ?? DEFAULT_MAX_BEAT_VISIBLE_CHARS,
     scratchpadNote: null,
@@ -1849,7 +1664,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     script,
     sliceToOpRange,
     scratchpadNote: context.scratchpadNote,
-    playerPortraitBlockedCount: context.playerPortraitBlocked,
+    playerPortraitBlockedCount: 0,
     referencedAnchors: context.referencedAnchors,
     structuralErrors: context.structuralErrors,
     expandedJsonl: context.expandedLines.join('\n'),
@@ -1861,9 +1676,6 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
       accepted: parsed.accepted.length,
       rejected: parsed.rejected.length,
       degraded: context.degraded,
-      ...(context.playerPortraitBlocked > 0
-        ? { playerPortraitBlocked: context.playerPortraitBlocked }
-        : {}),
     },
   };
 }

@@ -1,6 +1,7 @@
 /**
  * 导演层 5 个只读内存检索工具：纯函数、线性扫描、确定性排序。
  * 不访问宿主状态，不联网；同一入参与索引多次调用结果深相等。
+ * `runTool()` 统一输出无 JSON 键壳、无 score 的紧凑单行 `|` 分隔格式以大幅压缩工具返回 Token。
  */
 
 import { type ZodType, z } from 'zod';
@@ -8,11 +9,11 @@ import { GENERIC_NPC_ROLES } from '../data/catalogs';
 import type {
   BackgroundEntry,
   BgmEntry,
-  CgEntry,
   CharacterEntry,
   DirectorContextSnapshot,
   DirectorIndex,
   GenericNpcEntry,
+  SfxEntry,
   ToolName,
 } from './types';
 
@@ -53,27 +54,70 @@ export interface GenericNpcHit {
   score: number;
 }
 
-export interface CgHit {
-  id: string;
-  keywords: string[];
-  characters: string[];
-  keywordHits: number;
-  characterHits: number;
+export interface SfxHit {
+  key: string;
+  category: SfxEntry['category'];
+  intensity?: SfxEntry['intensity'];
+  isLoop: boolean;
+  durationMs: number;
+  nameZh?: string;
+  scenes?: string[];
+  score: number;
 }
 
 export type ToolRunResult = { ok: true; result: unknown } | { ok: false; error: string };
 
-const CHARACTER_LIMIT = 12;
-const BACKGROUND_LIMIT = 15;
-const BGM_LIMIT = 15;
-const GENERIC_NPC_LIMIT = 15;
-const CG_LIMIT = 5;
-const CONTEXT_LIMIT = 5;
-const CONTEXT_LINE_CHARS = 200;
+const DEFAULT_SEARCH_LIMIT = 10;
+const MAX_SEARCH_LIMIT = 15;
 const FUZZY_SUGGESTION_LIMIT = 5;
+
+const SFX_CATEGORIES: readonly SfxEntry['category'][] = [
+  'env',
+  'move',
+  'door_obj',
+  'combat',
+  'alert_fx',
+  'other',
+];
+
+const APRIL_FOOLS_QUERY_RE = /愚人节|整活|大头|april/iu;
+const BLACK_BG_QUERY_RE = /黑|暗|空|虚空|漆黑|全黑|black|dark|void/iu;
+
+function resolveSearchLimit(raw?: number): number {
+  if (raw === undefined || !Number.isFinite(raw)) {
+    return DEFAULT_SEARCH_LIMIT;
+  }
+  return Math.min(MAX_SEARCH_LIMIT, Math.max(1, Math.trunc(raw)));
+}
 
 function normalize(value: string): string {
   return value.trim().toLowerCase();
+}
+
+function sanitizePipeField(value: string | undefined, fallback = '-'): string {
+  if (value === undefined) return fallback;
+  const clean = value.replace(/\|/gu, '/').replace(/\s+/gu, ' ').trim();
+  return clean.length > 0 ? clean : fallback;
+}
+
+function compareIds(left: string, right: string): number {
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
+
+function dedupeNormalized(values: readonly string[] | undefined): string[] {
+  const seen = new Set<string>();
+  const deduped: string[] = [];
+  for (const value of values ?? []) {
+    const normalized = normalize(value);
+    if (normalized.length === 0 || seen.has(normalized)) {
+      continue;
+    }
+    seen.add(normalized);
+    deduped.push(normalized);
+  }
+  return deduped;
 }
 
 function toBigrams(text: string): Set<string> {
@@ -169,202 +213,68 @@ function bestFieldSimilarity(queries: readonly string[], fields: readonly string
   return best;
 }
 
-function buildCharacterZeroHitFallback(
-  query: string,
-  index: DirectorIndex,
-): Record<string, unknown> {
-  const queries = query
-    .split(/\s+/u)
-    .map((t) => normalize(t))
-    .filter((t) => t.length > 0);
-  const ranked = index.characters
-    .map((entry) => ({
-      entry,
-      score: bestFieldSimilarity(queries, [
-        entry.name,
-        entry.id,
-        entry.form ?? '',
-        ...entry.aliases,
-      ]),
-    }))
-    .filter((item) => item.score >= 0.2)
-    .sort((a, b) => (b.score !== a.score ? b.score - a.score : compareIds(a.entry.id, b.entry.id)))
-    .slice(0, FUZZY_SUGGESTION_LIMIT);
-
-  return {
-    hits: [],
-    searchedScope: `characters(${index.characters.length})`,
-    suggestions: ranked.map((item) => ({
-      id: item.entry.id,
-      name: item.entry.name,
-      ...(item.entry.form !== undefined ? { form: item.entry.form } : {}),
-    })),
-    hint: '精确检索未命中；以上为最相近候选。若要检索别称/泛化人群/NPC 包，可缩短关键词或调用 vfs_grep("/catalog/characters.tsv", ...)。',
-  };
+/** 紧凑单行格式化：`id | name | form | emotions` */
+export function formatCharacterHitCompact(hit: CharacterHit, worldbookBadge?: string): string {
+  const formText =
+    worldbookBadge && worldbookBadge.length > 0
+      ? hit.form
+        ? `${worldbookBadge} ${hit.form}`
+        : worldbookBadge
+      : (hit.form ?? '常规');
+  const emotionsText = hit.emotions.length > 0 ? hit.emotions.join(',') : '-';
+  return `${sanitizePipeField(hit.id)} | ${sanitizePipeField(hit.name)} | ${sanitizePipeField(formText)} | ${sanitizePipeField(emotionsText)}`;
 }
 
-function buildBackgroundZeroHitFallback(
-  args: { region?: string; setting?: 'indoor' | 'outdoor'; keywords?: string[] },
-  index: DirectorIndex,
-): Record<string, unknown> {
-  const queries = [args.region ?? '', ...(args.keywords ?? [])]
-    .map((t) => normalize(t))
-    .filter((t) => t.length > 0);
-  const nonBlack = index.backgrounds.filter((entry) => !normalize(entry.id).includes('black'));
-  const ranked = nonBlack
-    .map((entry) => {
-      let score = bestFieldSimilarity(queries, [
-        entry.id,
-        entry.label ?? '',
-        entry.region ?? '',
-        ...entry.keywords,
-      ]);
-      if (args.setting === 'indoor' && entry.indoor === true) score += 0.15;
-      if (args.setting === 'outdoor' && entry.indoor === false) score += 0.15;
-      return { entry, score };
-    })
-    .filter((item) => item.score >= 0.2)
-    .sort((a, b) => (b.score !== a.score ? b.score - a.score : compareIds(a.entry.id, b.entry.id)))
-    .slice(0, FUZZY_SUGGESTION_LIMIT);
-
-  const regionCounts = new Map<string, number>();
-  for (const bg of nonBlack) {
-    if (bg.region && bg.region.trim().length > 0) {
-      regionCounts.set(bg.region, (regionCounts.get(bg.region) ?? 0) + 1);
-    }
-  }
-  const availableRegions = [...regionCounts.entries()]
-    .sort((a, b) => b[1] - a[1] || compareIds(a[0], b[0]))
-    .slice(0, 12)
-    .map(([r]) => r);
-
-  return {
-    hits: [],
-    searchedScope: `backgrounds(${nonBlack.length})`,
-    suggestions: ranked.map((item) => ({
-      id: item.entry.id,
-      ...(item.entry.label !== undefined ? { label: item.entry.label } : {}),
-      ...(item.entry.region !== undefined ? { region: item.entry.region } : {}),
-    })),
-    ...(availableRegions.length > 0 ? { availableRegions } : {}),
-    hint: '精确检索未命中；可改用上方常见地区名、放宽关键词或调用 vfs_grep("/catalog/backgrounds.tsv", ...)。',
-  };
+/** 紧凑单行格式化：`id | region | indoor/outdoor | timeOfDay | label` */
+export function formatBackgroundHitCompact(hit: Omit<BackgroundHit, 'score'>): string {
+  const setting = hit.indoor === true ? 'indoor' : hit.indoor === false ? 'outdoor' : '-';
+  return [
+    sanitizePipeField(hit.id),
+    sanitizePipeField(hit.region),
+    setting,
+    sanitizePipeField(hit.timeOfDay),
+    sanitizePipeField(hit.label),
+  ].join(' | ');
 }
 
-function buildBgmZeroHitFallback(
-  args: { mood: string; region?: string; intensity?: 1 | 2 | 3 },
-  index: DirectorIndex,
-): Record<string, unknown> {
-  const queries = [args.mood, args.region ?? '']
-    .flatMap((t) => t.split(/\s+/u))
-    .map((t) => normalize(t))
-    .filter((t) => t.length > 0);
-  const ranked = index.bgms
-    .map((entry) => ({
-      entry,
-      // 严禁按 titleZh 计分，保持对无官方中文名曲目的零偏置
-      score: bestFieldSimilarity(queries, [
-        entry.key,
-        entry.region ?? '',
-        ...entry.mood,
-        ...(entry.scenes ?? []),
-        ...(entry.keywords ?? []),
-        entry.summary ?? '',
-      ]),
-    }))
-    .filter((item) => item.score >= 0.15)
-    .sort((a, b) =>
-      b.score !== a.score ? b.score - a.score : compareIds(a.entry.key, b.entry.key),
-    )
-    .slice(0, FUZZY_SUGGESTION_LIMIT);
-
-  const moodSet = new Set<string>();
-  for (const bgm of index.bgms) {
-    for (const m of bgm.mood) {
-      if (m.trim().length > 0) moodSet.add(m.trim());
-    }
-  }
-  const availableMoods = [...moodSet].sort(compareIds).slice(0, 16);
-
-  return {
-    hits: [],
-    searchedScope: `bgms(${index.bgms.length})`,
-    suggestions: ranked.map((item) => ({
-      key: item.entry.key,
-      mood: [...item.entry.mood],
-      ...(item.entry.region !== undefined ? { region: item.entry.region } : {}),
-      ...(item.entry.scenes !== undefined ? { scenes: [...item.entry.scenes] } : {}),
-    })),
-    ...(availableMoods.length > 0 ? { availableMoods } : {}),
-    hint: '精确情绪标签未命中；请改用上方可用情绪词或调用 vfs_grep("/catalog/bgm.tsv", ...)。',
-  };
+/** 紧凑单行格式化：`key | region | intensity | moods | scenes | summary` */
+export function formatBgmHitCompact(hit: Omit<BgmHit, 'score'>): string {
+  const intensity = hit.intensity !== undefined ? String(hit.intensity) : '-';
+  const moods = hit.mood.length > 0 ? hit.mood.join(',') : '-';
+  const scenes = hit.scenes && hit.scenes.length > 0 ? hit.scenes.join('/') : '-';
+  return [
+    sanitizePipeField(hit.key),
+    sanitizePipeField(hit.region),
+    intensity,
+    sanitizePipeField(moods),
+    sanitizePipeField(scenes),
+    sanitizePipeField(hit.summary),
+  ].join(' | ');
 }
 
-function buildGenericNpcZeroHitFallback(
-  args: { region?: string; role?: string; gender?: string; keywords?: string[] },
-  index: DirectorIndex,
-): Record<string, unknown> {
-  const pool = index.genericNpcs ?? [];
-  const queries = [args.region ?? '', args.role ?? '', ...(args.keywords ?? [])]
-    .flatMap((t) => t.split(/\s+/u))
-    .map((t) => normalize(t))
-    .filter((t) => t.length > 0);
-  const ranked = pool
-    .map((entry) => ({
-      entry,
-      score: bestFieldSimilarity(queries, [
-        entry.region,
-        entry.role,
-        entry.visualBrief,
-        ...entry.keywords,
-      ]),
-    }))
-    .filter((item) => item.score >= 0.18)
-    .sort((a, b) =>
-      b.score !== a.score ? b.score - a.score : compareIds(a.entry.packId, b.entry.packId),
-    )
-    .slice(0, FUZZY_SUGGESTION_LIMIT);
-
-  return {
-    hits: [],
-    searchedScope: `generic_npcs(${pool.length})`,
-    suggestions: ranked.map((item) => ({
-      packId: item.entry.packId,
-      region: item.entry.region,
-      role: item.entry.role,
-      gender: item.entry.gender,
-      visualBrief: item.entry.visualBrief,
-    })),
-    availableRoles: [...GENERIC_NPC_ROLES],
-    hint: '未命中精确路人包；可放宽地域/性别条件、参考 availableRoles，或调用 vfs_grep("/catalog/generic_npcs.tsv", ...)。',
-  };
+/** 紧凑单行格式化：`packId | region | role | gender | visualBrief` */
+export function formatGenericNpcHitCompact(hit: Omit<GenericNpcHit, 'score'>): string {
+  return [
+    sanitizePipeField(hit.packId),
+    sanitizePipeField(hit.region),
+    sanitizePipeField(hit.role),
+    sanitizePipeField(hit.gender),
+    sanitizePipeField(hit.visualBrief),
+  ].join(' | ');
 }
 
-function compareIds(left: string, right: string): number {
-  if (left < right) {
-    return -1;
-  }
-  if (left > right) {
-    return 1;
-  }
-  return 0;
+/** 紧凑单行格式化：`key | category | intensity | loop/once | nameZh | scenes` */
+export function formatSfxHitCompact(hit: Omit<SfxHit, 'score'>): string {
+  const scenes = hit.scenes && hit.scenes.length > 0 ? hit.scenes.join('/') : '-';
+  return [
+    sanitizePipeField(hit.key),
+    sanitizePipeField(hit.category),
+    sanitizePipeField(hit.intensity),
+    hit.isLoop ? 'loop' : 'once',
+    sanitizePipeField(hit.nameZh),
+    sanitizePipeField(scenes),
+  ].join(' | ');
 }
-
-function dedupeNormalized(values: readonly string[] | undefined): string[] {
-  const seen = new Set<string>();
-  const deduped: string[] = [];
-  for (const value of values ?? []) {
-    const normalized = normalize(value);
-    if (normalized.length === 0 || seen.has(normalized)) {
-      continue;
-    }
-    seen.add(normalized);
-    deduped.push(normalized);
-  }
-  return deduped;
-}
-
-const APRIL_FOOLS_QUERY_RE = /愚人节|整活|大头|april/iu;
 
 function isAprilFoolsEntry(entry: CharacterEntry): boolean {
   return (
@@ -373,25 +283,19 @@ function isAprilFoolsEntry(entry: CharacterEntry): boolean {
   );
 }
 
+function isBlackBackgroundEntry(entry: BackgroundEntry): boolean {
+  return normalize(entry.id).includes('black');
+}
+
 function scoreCharacter(entry: CharacterEntry, query: string): number {
-  let baseScore = 0;
   if (normalize(entry.name) === query) {
-    baseScore = 3;
-  } else if (entry.aliases.some((alias) => normalize(alias) === query)) {
-    baseScore = 2;
-  } else {
-    const fields = [entry.id, entry.name, entry.form ?? '', ...entry.aliases];
-    baseScore = fields.some((field) => normalize(field).includes(query)) ? 1 : 0;
+    return 3;
   }
-  if (baseScore === 0) return 0;
-  if (
-    isAprilFoolsEntry(entry) &&
-    !APRIL_FOOLS_QUERY_RE.test(query) &&
-    normalize(entry.id) !== query
-  ) {
-    return 0.5;
+  if (entry.aliases.some((alias) => normalize(alias) === query)) {
+    return 2;
   }
-  return baseScore;
+  const fields = [entry.id, entry.name, entry.form ?? '', ...entry.aliases];
+  return fields.some((field) => normalize(field).includes(query)) ? 1 : 0;
 }
 
 function toCharacterHit(entry: CharacterEntry): CharacterHit {
@@ -402,11 +306,15 @@ function toCharacterHit(entry: CharacterEntry): CharacterHit {
   return hit;
 }
 
-export function searchCharacters(args: { query: string }, index: DirectorIndex): CharacterHit[] {
+export function searchCharacters(
+  args: { query: string; limit?: number },
+  index: DirectorIndex,
+): CharacterHit[] {
   const query = normalize(args.query);
   if (query.length === 0) {
     return [];
   }
+  const limit = resolveSearchLimit(args.limit);
   const allowAprilFoolsBoost = APRIL_FOOLS_QUERY_RE.test(query);
 
   const scores = new Map<string, number>();
@@ -436,22 +344,34 @@ export function searchCharacters(args: { query: string }, index: DirectorIndex):
         entry.aliases.some((alias) => matchedAliases.has(normalize(alias))) ||
         matchedAliases.has(normalize(entry.name));
       if (expanded) {
-        const demoted = isAprilFoolsEntry(entry) && !allowAprilFoolsBoost;
-        scores.set(entry.id, demoted ? 0.5 : 2);
+        scores.set(entry.id, 2);
       }
     }
   }
 
+  // 保留愚人节整活包的正常命中分与标签，仅在同分时次级靠后，不再粗暴降权到 0.5
   const ranked = [...scores.entries()]
-    .map(([id, score]) => ({ id, score }))
-    .sort((left, right) =>
-      right.score !== left.score ? right.score - left.score : compareIds(left.id, right.id),
-    )
-    .slice(0, CHARACTER_LIMIT);
+    .map(([id, score]) => {
+      const entry = entriesById.get(id);
+      const aprilPenalty =
+        !allowAprilFoolsBoost &&
+        entry !== undefined &&
+        isAprilFoolsEntry(entry) &&
+        normalize(entry.id) !== query
+          ? 1
+          : 0;
+      return { id, score, aprilPenalty };
+    })
+    .sort((left, right) => {
+      if (right.score !== left.score) return right.score - left.score;
+      if (left.aprilPenalty !== right.aprilPenalty) return left.aprilPenalty - right.aprilPenalty;
+      return compareIds(left.id, right.id);
+    })
+    .slice(0, limit);
 
   const hits: CharacterHit[] = [];
-  for (const entry of ranked) {
-    const source = entriesById.get(entry.id);
+  for (const item of ranked) {
+    const source = entriesById.get(item.id);
     if (source !== undefined) {
       hits.push(toCharacterHit(source));
     }
@@ -477,7 +397,7 @@ function toBackgroundHit(entry: BackgroundEntry, score: number): BackgroundHit {
 }
 
 export function searchBackgrounds(
-  args: { region?: string; setting?: 'indoor' | 'outdoor'; keywords?: string[] },
+  args: { region?: string; setting?: 'indoor' | 'outdoor'; keywords?: string[]; limit?: number },
   index: DirectorIndex,
 ): BackgroundHit[] {
   const region = normalize(args.region ?? '');
@@ -486,41 +406,57 @@ export function searchBackgrounds(
   if (region.length === 0 && setting === undefined && keywords.length === 0) {
     return [];
   }
+  const limit = resolveSearchLimit(args.limit);
+  const queryMentionsDark = BLACK_BG_QUERY_RE.test([region, ...keywords].join(' '));
+  const hasKeywords = keywords.length > 0;
 
-  const scored: { entry: BackgroundEntry; score: number }[] = [];
+  const scored: { entry: BackgroundEntry; score: number; darkPenalty: number }[] = [];
   for (const entry of index.backgrounds) {
-    if (normalize(entry.id).includes('black')) {
-      continue;
+    let kwHits = 0;
+    if (hasKeywords) {
+      const idNorm = normalize(entry.id);
+      const labelNorm = normalize(entry.label ?? '');
+      for (const keyword of keywords) {
+        const matched =
+          labelNorm.includes(keyword) ||
+          idNorm.includes(keyword) ||
+          entry.keywords.some((item) => normalize(item).includes(keyword));
+        if (matched) {
+          kwHits += 1;
+        }
+      }
+      // 传入 keywords 时必须至少命中 1 个关键词，杜绝靠 setting/region 混分占满结果并掩盖零命中纠偏
+      if (kwHits === 0) {
+        continue;
+      }
     }
-    let score = 0;
+
+    let score = kwHits * 4;
+    const filterWeight = hasKeywords ? 1 : 2;
     if (region.length > 0 && entry.region !== undefined) {
       if (normalize(entry.region).includes(region)) {
-        score += 2;
+        score += filterWeight;
       }
     }
     if (setting === 'indoor' && entry.indoor === true) {
-      score += 2;
+      score += filterWeight;
     }
     if (setting === 'outdoor' && entry.indoor === false) {
-      score += 2;
-    }
-    for (const keyword of keywords) {
-      if (entry.keywords.some((item) => normalize(item).includes(keyword))) {
-        score += 1;
-      }
+      score += filterWeight;
     }
     if (score > 0) {
-      scored.push({ entry, score });
+      const darkPenalty = !queryMentionsDark && isBlackBackgroundEntry(entry) ? 1 : 0;
+      scored.push({ entry, score, darkPenalty });
     }
   }
 
   return scored
-    .sort((left, right) =>
-      right.score !== left.score
-        ? right.score - left.score
-        : compareIds(left.entry.id, right.entry.id),
-    )
-    .slice(0, BACKGROUND_LIMIT)
+    .sort((left, right) => {
+      if (right.score !== left.score) return right.score - left.score;
+      if (left.darkPenalty !== right.darkPenalty) return left.darkPenalty - right.darkPenalty;
+      return compareIds(left.entry.id, right.entry.id);
+    })
+    .slice(0, limit)
     .map((item) => toBackgroundHit(item.entry, item.score));
 }
 
@@ -545,7 +481,7 @@ function toBgmHit(entry: BgmEntry, score: number): BgmHit {
 }
 
 export function searchBgm(
-  args: { mood: string; region?: string; intensity?: 1 | 2 | 3 },
+  args: { mood: string; region?: string; intensity?: 1 | 2 | 3; limit?: number },
   index: DirectorIndex,
 ): BgmHit[] {
   const moodTokens = dedupeNormalized(args.mood.split(/\s+/u));
@@ -553,6 +489,7 @@ export function searchBgm(
     return [];
   }
   const region = normalize(args.region ?? '');
+  const limit = resolveSearchLimit(args.limit);
 
   const scored: { entry: BgmEntry; score: number }[] = [];
   for (const entry of index.bgms) {
@@ -595,7 +532,7 @@ export function searchBgm(
         ? right.score - left.score
         : compareIds(left.entry.key, right.entry.key),
     )
-    .slice(0, BGM_LIMIT)
+    .slice(0, limit)
     .map((item) => toBgmHit(item.entry, item.score));
 }
 
@@ -622,7 +559,7 @@ function toGenericNpcHit(entry: GenericNpcEntry, score: number): GenericNpcHit {
 }
 
 export function searchGenericNpcs(
-  args: { region?: string; role?: string; gender?: string; keywords?: string[] },
+  args: { region?: string; role?: string; gender?: string; keywords?: string[]; limit?: number },
   index: DirectorIndex,
 ): GenericNpcHit[] {
   const pool = index.genericNpcs ?? [];
@@ -633,6 +570,7 @@ export function searchGenericNpcs(
   if (region.length === 0 && role.length === 0 && gender.length === 0 && keywords.length === 0) {
     return [];
   }
+  const limit = resolveSearchLimit(args.limit);
 
   const scored: { entry: GenericNpcEntry; score: number }[] = [];
   for (const entry of pool) {
@@ -686,117 +624,437 @@ export function searchGenericNpcs(
         ? right.score - left.score
         : compareIds(left.entry.packId, right.entry.packId),
     )
-    .slice(0, GENERIC_NPC_LIMIT)
+    .slice(0, limit)
     .map((item) => toGenericNpcHit(item.entry, item.score));
 }
 
-function toCgHit(entry: CgEntry, keywordHits: number, characterHits: number): CgHit {
-  return {
-    id: entry.id,
-    keywords: [...entry.keywords],
-    characters: [...entry.characters],
-    keywordHits,
-    characterHits,
-  };
+function normalizeSfxCategoryFilter(raw?: string): SfxEntry['category'] | '' {
+  const clean = normalize(raw ?? '');
+  if (clean.length === 0) return '';
+  if (
+    clean === 'env' ||
+    clean === 'move' ||
+    clean === 'door_obj' ||
+    clean === 'combat' ||
+    clean === 'alert_fx' ||
+    clean === 'other'
+  ) {
+    return clean;
+  }
+  if (/环境|氛围|天气|雨|风|自然/u.test(clean)) return 'env';
+  if (/脚步|动作|走|跑|移动/u.test(clean)) return 'move';
+  if (/门|窗|物件|通讯|开关|机械/u.test(clean)) return 'door_obj';
+  if (/战斗|武器|爆炸|枪|刀|击/u.test(clean)) return 'combat';
+  if (/警报|心跳|转场|提示|信号/u.test(clean)) return 'alert_fx';
+  if (/其他/u.test(clean)) return 'other';
+  return '';
 }
 
-export function searchCg(
-  args: { keywords: string[]; characters?: string[] },
-  index: DirectorIndex,
-): CgHit[] {
-  const keywords = dedupeNormalized(args.keywords);
-  const characters = dedupeNormalized(args.characters);
+function normalizeSfxIntensityFilter(raw?: string | number): SfxEntry['intensity'] | undefined {
+  if (raw === undefined) return undefined;
+  const clean = normalize(String(raw));
+  if (clean === 'calm' || clean === '1' || clean === '轻' || clean === '弱' || clean === '舒缓') {
+    return 'calm';
+  }
+  if (clean === 'mid' || clean === 'medium' || clean === '2' || clean === '中') {
+    return 'mid';
+  }
+  if (
+    clean === 'intense' ||
+    clean === 'high' ||
+    clean === '3' ||
+    clean === '强' ||
+    clean === '重' ||
+    clean === '激烈'
+  ) {
+    return 'intense';
+  }
+  return undefined;
+}
 
-  const scored: { entry: CgEntry; keywordHits: number; characterHits: number }[] = [];
-  for (const entry of index.cgs) {
-    const keywordHits = keywords.filter((keyword) =>
-      entry.keywords.some((item) => normalize(item).includes(keyword)),
-    ).length;
-    const characterHits = characters.filter((character) =>
-      entry.characters.some((item) => normalize(item) === character),
-    ).length;
-    if (keywordHits === 0 && characterHits === 0) {
+const SFX_INTENSITY_RANK: Readonly<Record<NonNullable<SfxEntry['intensity']>, number>> = {
+  calm: 1,
+  mid: 2,
+  intense: 3,
+};
+
+function toSfxHit(entry: SfxEntry, score: number): SfxHit {
+  const hit: SfxHit = {
+    key: entry.key,
+    category: entry.category,
+    isLoop: entry.isLoop,
+    durationMs: entry.durationMs,
+    score,
+  };
+  if (entry.intensity !== undefined) {
+    hit.intensity = entry.intensity;
+  }
+  if (entry.nameZh !== undefined) {
+    hit.nameZh = entry.nameZh;
+  }
+  if (entry.scenes !== undefined && entry.scenes.length > 0) {
+    hit.scenes = [...entry.scenes];
+  }
+  return hit;
+}
+
+export function searchSfx(
+  args: {
+    query?: string;
+    category?: string;
+    intensity?: 'calm' | 'mid' | 'intense' | 1 | 2 | 3 | string;
+    isLoopable?: boolean;
+    limit?: number;
+  },
+  index: DirectorIndex,
+): SfxHit[] {
+  const pool = index.sfx ?? [];
+  const queryTokens = dedupeNormalized((args.query ?? '').split(/\s+/u));
+  const category = normalizeSfxCategoryFilter(args.category);
+  const intensity = normalizeSfxIntensityFilter(args.intensity);
+  const isLoopable = args.isLoopable;
+
+  if (
+    queryTokens.length === 0 &&
+    category.length === 0 &&
+    intensity === undefined &&
+    isLoopable === undefined
+  ) {
+    return [];
+  }
+  const limit = resolveSearchLimit(args.limit);
+  const hasQuery = queryTokens.length > 0;
+
+  const scored: { entry: SfxEntry; score: number }[] = [];
+  for (const entry of pool) {
+    if (category.length > 0 && entry.category !== category) {
       continue;
     }
-    scored.push({ entry, keywordHits, characterHits });
+    if (isLoopable !== undefined && entry.isLoop !== isLoopable) {
+      continue;
+    }
+
+    let kwScore = 0;
+    let kwHits = 0;
+    if (hasQuery) {
+      const nameZhNorm = normalize(entry.nameZh ?? '');
+      const keyNorm = normalize(entry.key);
+      for (const token of queryTokens) {
+        let tokenScore = 0;
+        if (nameZhNorm.length > 0) {
+          if (nameZhNorm === token) tokenScore = Math.max(tokenScore, 6);
+          else if (nameZhNorm.includes(token)) tokenScore = Math.max(tokenScore, 4);
+        }
+        if (entry.scenes !== undefined) {
+          for (const scene of entry.scenes) {
+            const sNorm = normalize(scene);
+            if (sNorm === token) tokenScore = Math.max(tokenScore, 4);
+            else if (sNorm.includes(token)) tokenScore = Math.max(tokenScore, 3);
+          }
+        }
+        if (entry.keywords !== undefined) {
+          for (const kw of entry.keywords) {
+            const kNorm = normalize(kw);
+            if (kNorm === token) tokenScore = Math.max(tokenScore, 4);
+            else if (kNorm.includes(token)) tokenScore = Math.max(tokenScore, 3);
+          }
+        }
+        if (keyNorm.includes(token)) {
+          tokenScore = Math.max(tokenScore, 2);
+        }
+        if (tokenScore > 0) {
+          kwScore += tokenScore;
+          kwHits += 1;
+        }
+      }
+      if (kwHits === 0) {
+        continue;
+      }
+    }
+
+    let score = kwScore;
+    if (category.length > 0) {
+      score += hasQuery ? 1 : 2;
+    }
+    if (isLoopable !== undefined) {
+      score += 1;
+    }
+    if (intensity !== undefined && entry.intensity !== undefined) {
+      const entryRank = SFX_INTENSITY_RANK[entry.intensity];
+      const targetRank = SFX_INTENSITY_RANK[intensity];
+      if (entryRank !== undefined && targetRank !== undefined) {
+        const dist = Math.abs(entryRank - targetRank);
+        if (dist === 0) score += 2;
+        else if (dist === 1) score += 1;
+      }
+    }
+
+    if (score > 0) {
+      scored.push({ entry, score });
+    }
   }
 
   return scored
-    .sort((left, right) => {
-      if (right.keywordHits !== left.keywordHits) {
-        return right.keywordHits - left.keywordHits;
-      }
-      if (right.characterHits !== left.characterHits) {
-        return right.characterHits - left.characterHits;
-      }
-      return compareIds(left.entry.id, right.entry.id);
+    .sort((left, right) =>
+      right.score !== left.score
+        ? right.score - left.score
+        : compareIds(left.entry.key, right.entry.key),
+    )
+    .slice(0, limit)
+    .map((item) => toSfxHit(item.entry, item.score));
+}
+
+function buildCharacterZeroHitFallback(
+  query: string,
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const queries = query
+    .split(/\s+/u)
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const ranked = index.characters
+    .map((entry) => ({
+      entry,
+      score: bestFieldSimilarity(queries, [
+        entry.name,
+        entry.id,
+        entry.form ?? '',
+        ...entry.aliases,
+      ]),
+    }))
+    .filter((item) => item.score >= 0.2)
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : compareIds(a.entry.id, b.entry.id)))
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  return {
+    hits: [],
+    searchedScope: `characters(${index.characters.length})`,
+    suggestions: ranked.map((item) => formatCharacterHitCompact(toCharacterHit(item.entry))),
+    hint: '精确检索未命中；以上为最相近候选。若要检索别称/泛化人群/NPC 包，可缩短关键词或调用 vfs_grep("/catalog/characters.tsv", ...)。',
+  };
+}
+
+function buildBackgroundZeroHitFallback(
+  args: { region?: string; setting?: 'indoor' | 'outdoor'; keywords?: string[] },
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const queries = [args.region ?? '', ...(args.keywords ?? [])]
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const queryMentionsDark = BLACK_BG_QUERY_RE.test(queries.join(' '));
+
+  const ranked = index.backgrounds
+    .map((entry) => {
+      let score = bestFieldSimilarity(queries, [
+        entry.label ?? '',
+        ...entry.keywords,
+        entry.id,
+        entry.region ?? '',
+      ]);
+      if (args.setting === 'indoor' && entry.indoor === true) score += 0.1;
+      if (args.setting === 'outdoor' && entry.indoor === false) score += 0.1;
+      const darkPenalty = !queryMentionsDark && isBlackBackgroundEntry(entry) ? 1 : 0;
+      return { entry, score, darkPenalty };
     })
-    .slice(0, CG_LIMIT)
-    .map((item) => toCgHit(item.entry, item.keywordHits, item.characterHits));
+    .filter((item) => item.score >= 0.2)
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.darkPenalty !== b.darkPenalty) return a.darkPenalty - b.darkPenalty;
+      return compareIds(a.entry.id, b.entry.id);
+    })
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  const regionCounts = new Map<string, number>();
+  for (const bg of index.backgrounds) {
+    if (bg.region && bg.region.trim().length > 0) {
+      regionCounts.set(bg.region, (regionCounts.get(bg.region) ?? 0) + 1);
+    }
+  }
+  const availableRegions = [...regionCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || compareIds(a[0], b[0]))
+    .slice(0, 12)
+    .map(([r]) => r);
+
+  return {
+    hits: [],
+    searchedScope: `backgrounds(${index.backgrounds.length})`,
+    suggestions: ranked.map((item) => formatBackgroundHitCompact(toBackgroundHit(item.entry, 0))),
+    ...(availableRegions.length > 0 ? { availableRegions } : {}),
+    hint: '精确检索未命中；可改用上方相近候选/常见地区名、换近义词或调用 vfs_grep("/catalog/backgrounds.tsv", ...)。',
+  };
 }
 
-export function queryContext(
-  args: { scope: 'history' | 'memory' | 'all'; query?: string },
-  ctx: DirectorContextSnapshot,
-): string[] {
-  const source =
-    args.scope === 'history'
-      ? ctx.history
-      : args.scope === 'memory'
-        ? ctx.memory
-        : [...ctx.history, ...ctx.memory];
-  const query = normalize(args.query ?? '');
-  const filtered =
-    query.length === 0 ? source : source.filter((line) => normalize(line).includes(query));
-  return filtered
-    .slice(0, CONTEXT_LIMIT)
-    .map((line) => (line.length > CONTEXT_LINE_CHARS ? line.slice(0, CONTEXT_LINE_CHARS) : line));
+function buildBgmZeroHitFallback(
+  args: { mood: string; region?: string; intensity?: 1 | 2 | 3 },
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const queries = [args.mood, args.region ?? '']
+    .flatMap((t) => t.split(/\s+/u))
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const ranked = index.bgms
+    .map((entry) => ({
+      entry,
+      // 严禁按 titleZh 计分，保持对无官方中文名曲目的零偏置
+      score: bestFieldSimilarity(queries, [
+        entry.key,
+        entry.region ?? '',
+        ...entry.mood,
+        ...(entry.scenes ?? []),
+        ...(entry.keywords ?? []),
+        entry.summary ?? '',
+      ]),
+    }))
+    .filter((item) => item.score >= 0.15)
+    .sort((a, b) =>
+      b.score !== a.score ? b.score - a.score : compareIds(a.entry.key, b.entry.key),
+    )
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  const moodSet = new Set<string>();
+  for (const bgm of index.bgms) {
+    for (const m of bgm.mood) {
+      if (m.trim().length > 0) moodSet.add(m.trim());
+    }
+  }
+  const availableMoods = [...moodSet].sort(compareIds).slice(0, 16);
+
+  return {
+    hits: [],
+    searchedScope: `bgms(${index.bgms.length})`,
+    suggestions: ranked.map((item) => formatBgmHitCompact(toBgmHit(item.entry, 0))),
+    ...(availableMoods.length > 0 ? { availableMoods } : {}),
+    hint: '精确情绪标签未命中；请改用上方可用情绪词或调用 vfs_grep("/catalog/bgm.tsv", ...)。',
+  };
 }
 
-const SearchCharactersArgsSchema = z.object({ query: z.string() }).strict();
+function buildGenericNpcZeroHitFallback(
+  args: { region?: string; role?: string; gender?: string; keywords?: string[] },
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const pool = index.genericNpcs ?? [];
+  const queries = [args.region ?? '', args.role ?? '', ...(args.keywords ?? [])]
+    .flatMap((t) => t.split(/\s+/u))
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const ranked = pool
+    .map((entry) => ({
+      entry,
+      score: bestFieldSimilarity(queries, [
+        entry.region,
+        entry.role,
+        entry.visualBrief,
+        ...entry.keywords,
+      ]),
+    }))
+    .filter((item) => item.score >= 0.18)
+    .sort((a, b) =>
+      b.score !== a.score ? b.score - a.score : compareIds(a.entry.packId, b.entry.packId),
+    )
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  return {
+    hits: [],
+    searchedScope: `generic_npcs(${pool.length})`,
+    suggestions: ranked.map((item) => formatGenericNpcHitCompact(toGenericNpcHit(item.entry, 0))),
+    availableRoles: [...GENERIC_NPC_ROLES],
+    hint: '未命中精确路人包；可放宽地域/性别条件、参考 availableRoles，或调用 vfs_grep("/catalog/generic_npcs.tsv", ...)。',
+  };
+}
+
+function buildSfxZeroHitFallback(
+  queries: readonly string[],
+  index: DirectorIndex,
+): Record<string, unknown> {
+  const pool = index.sfx ?? [];
+  const tokens = queries
+    .flatMap((q) => q.split(/\s+/u))
+    .map((t) => normalize(t))
+    .filter((t) => t.length > 0);
+  const ranked = pool
+    .map((entry) => ({
+      entry,
+      score: bestFieldSimilarity(tokens, [
+        entry.nameZh ?? '',
+        ...(entry.scenes ?? []),
+        ...(entry.keywords ?? []),
+        entry.key,
+        entry.category,
+      ]),
+    }))
+    .filter((item) => item.score >= 0.18)
+    .sort((a, b) =>
+      b.score !== a.score ? b.score - a.score : compareIds(a.entry.key, b.entry.key),
+    )
+    .slice(0, FUZZY_SUGGESTION_LIMIT);
+
+  return {
+    hits: [],
+    searchedScope: `sfx(${pool.length})`,
+    suggestions: ranked.map((item) => formatSfxHitCompact(toSfxHit(item.entry, 0))),
+    availableCategories: [...SFX_CATEGORIES],
+    hint: '精确音效检索未命中；可参考上方相近候选、按 availableCategories 筛选或调用 vfs_grep("/catalog/sfx.tsv", ...)。',
+  };
+}
+
+const OptionalLimitSchema = z.number().int().min(1).max(MAX_SEARCH_LIMIT).optional();
+
+const SearchCharactersArgsSchema = z
+  .object({
+    query: z.string(),
+    limit: OptionalLimitSchema,
+  })
+  .strip();
+
 const SearchBackgroundsArgsSchema = z
   .object({
     region: z.string().optional(),
     setting: z.enum(['indoor', 'outdoor']).optional(),
     keywords: z.array(z.string()).optional(),
+    limit: OptionalLimitSchema,
   })
-  .strict();
+  .strip();
+
 const IntensitySchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+
 const SearchBgmArgsSchema = z
   .object({
     mood: z.string(),
     region: z.string().optional(),
     intensity: IntensitySchema.optional(),
+    limit: OptionalLimitSchema,
   })
-  .strict();
+  .strip();
+
 const SearchGenericNpcsArgsSchema = z
   .object({
     region: z.string().optional(),
     role: z.string().optional(),
     gender: z.string().optional(),
     keywords: z.array(z.string()).optional(),
+    limit: OptionalLimitSchema,
   })
-  .strict();
-const SearchCgArgsSchema = z
+  .strip();
+
+const SearchSfxArgsSchema = z
   .object({
-    keywords: z.array(z.string()),
-    characters: z.array(z.string()).optional(),
-  })
-  .strict();
-const QueryContextArgsSchema = z
-  .object({
-    scope: z.enum(['history', 'memory', 'all']),
     query: z.string().optional(),
+    queries: z.array(z.string()).optional(),
+    category: z.string().optional(),
+    intensity: z
+      .union([z.enum(['calm', 'mid', 'intense']), IntensitySchema, z.string()])
+      .optional(),
+    isLoopable: z.boolean().optional(),
+    limit: OptionalLimitSchema,
   })
-  .strict();
+  .strip();
 
 export const ToolArgsSchemas: Record<ToolName, ZodType> = {
   search_characters: SearchCharactersArgsSchema,
   search_backgrounds: SearchBackgroundsArgsSchema,
   search_bgm: SearchBgmArgsSchema,
   search_generic_npcs: SearchGenericNpcsArgsSchema,
-  search_cg: SearchCgArgsSchema,
-  query_context: QueryContextArgsSchema,
+  search_sfx: SearchSfxArgsSchema,
 };
 
 function formatZodInvalidArgs(error: z.ZodError): ToolRunResult {
@@ -813,7 +1071,47 @@ function formatZodInvalidArgs(error: z.ZodError): ToolRunResult {
   };
 }
 
-/** zod 校验失败返回带字段级原因的可读错误（`invalid_args: ...`），便于模型自纠参数。 */
+function parseStrippedArgs<T extends z.ZodRawShape>(
+  schema: z.ZodObject<T>,
+  rawArgs: unknown,
+):
+  | { ok: true; data: z.infer<z.ZodObject<T>>; ignoredFields: string[] }
+  | { ok: false; result: ToolRunResult } {
+  const ignoredFields: string[] = [];
+  if (rawArgs !== null && typeof rawArgs === 'object' && !Array.isArray(rawArgs)) {
+    const allowedKeys = new Set(Object.keys(schema.shape));
+    for (const key of Object.keys(rawArgs as Record<string, unknown>)) {
+      if (!allowedKeys.has(key)) {
+        ignoredFields.push(key);
+      }
+    }
+    ignoredFields.sort(compareIds);
+  }
+  const parsed = schema.safeParse(rawArgs);
+  if (!parsed.success) {
+    return { ok: false, result: formatZodInvalidArgs(parsed.error) };
+  }
+  return { ok: true, data: parsed.data, ignoredFields };
+}
+
+function attachIgnoredFields(payload: unknown, ignoredFields: readonly string[]): unknown {
+  if (ignoredFields.length === 0) {
+    return payload;
+  }
+  if (Array.isArray(payload)) {
+    return { hits: payload, ignoredFields: [...ignoredFields] };
+  }
+  if (payload !== null && typeof payload === 'object') {
+    return { ...(payload as Record<string, unknown>), ignoredFields: [...ignoredFields] };
+  }
+  return payload;
+}
+
+/**
+ * 执行导演只读检索工具：
+ * - 未知字段静默忽略并在返回体附 `ignoredFields` 提示；
+ * - 命中条目以紧凑单行 `|` 分隔格式输出（去掉 JSON 键壳与 score）。
+ */
 export function runTool(
   name: ToolName,
   rawArgs: unknown,
@@ -825,51 +1123,61 @@ export function runTool(
 ): ToolRunResult {
   switch (name) {
     case 'search_characters': {
-      const parsed = SearchCharactersArgsSchema.safeParse(rawArgs);
-      if (!parsed.success) return formatZodInvalidArgs(parsed.error);
+      const parsed = parseStrippedArgs(SearchCharactersArgsSchema, rawArgs);
+      if (!parsed.ok) return parsed.result;
       const hits = searchCharacters(parsed.data, deps.index);
       if (hits.length === 0 && parsed.data.query.trim().length > 0) {
-        return { ok: true, result: buildCharacterZeroHitFallback(parsed.data.query, deps.index) };
+        return {
+          ok: true,
+          result: attachIgnoredFields(
+            buildCharacterZeroHitFallback(parsed.data.query, deps.index),
+            parsed.ignoredFields,
+          ),
+        };
       }
       const wbLabels = deps.worldbookPackLabels;
-      if (wbLabels !== undefined) {
-        const annotated = hits.map((hit) => {
-          const badge = wbLabels[hit.id];
-          if (!badge) return hit;
-          return {
-            ...hit,
-            form: hit.form ? `${badge} ${hit.form}` : badge,
-          };
-        });
-        return { ok: true, result: annotated };
-      }
-      return { ok: true, result: hits };
+      const compact = hits.map((hit) => formatCharacterHitCompact(hit, wbLabels?.[hit.id]));
+      return { ok: true, result: attachIgnoredFields(compact, parsed.ignoredFields) };
     }
     case 'search_backgrounds': {
-      const parsed = SearchBackgroundsArgsSchema.safeParse(rawArgs);
-      if (!parsed.success) return formatZodInvalidArgs(parsed.error);
+      const parsed = parseStrippedArgs(SearchBackgroundsArgsSchema, rawArgs);
+      if (!parsed.ok) return parsed.result;
       const hits = searchBackgrounds(parsed.data, deps.index);
       const hasNonEmptyFilter =
         (parsed.data.region?.trim().length ?? 0) > 0 ||
         parsed.data.setting !== undefined ||
         (parsed.data.keywords?.some((k) => k.trim().length > 0) ?? false);
       if (hits.length === 0 && hasNonEmptyFilter) {
-        return { ok: true, result: buildBackgroundZeroHitFallback(parsed.data, deps.index) };
+        return {
+          ok: true,
+          result: attachIgnoredFields(
+            buildBackgroundZeroHitFallback(parsed.data, deps.index),
+            parsed.ignoredFields,
+          ),
+        };
       }
-      return { ok: true, result: hits };
+      const compact = hits.map((hit) => formatBackgroundHitCompact(hit));
+      return { ok: true, result: attachIgnoredFields(compact, parsed.ignoredFields) };
     }
     case 'search_bgm': {
-      const parsed = SearchBgmArgsSchema.safeParse(rawArgs);
-      if (!parsed.success) return formatZodInvalidArgs(parsed.error);
+      const parsed = parseStrippedArgs(SearchBgmArgsSchema, rawArgs);
+      if (!parsed.ok) return parsed.result;
       const hits = searchBgm(parsed.data, deps.index);
       if (hits.length === 0 && parsed.data.mood.trim().length > 0) {
-        return { ok: true, result: buildBgmZeroHitFallback(parsed.data, deps.index) };
+        return {
+          ok: true,
+          result: attachIgnoredFields(
+            buildBgmZeroHitFallback(parsed.data, deps.index),
+            parsed.ignoredFields,
+          ),
+        };
       }
-      return { ok: true, result: hits };
+      const compact = hits.map((hit) => formatBgmHitCompact(hit));
+      return { ok: true, result: attachIgnoredFields(compact, parsed.ignoredFields) };
     }
     case 'search_generic_npcs': {
-      const parsed = SearchGenericNpcsArgsSchema.safeParse(rawArgs);
-      if (!parsed.success) return formatZodInvalidArgs(parsed.error);
+      const parsed = parseStrippedArgs(SearchGenericNpcsArgsSchema, rawArgs);
+      if (!parsed.ok) return parsed.result;
       const hits = searchGenericNpcs(parsed.data, deps.index);
       const hasFilter =
         (parsed.data.region?.trim().length ?? 0) > 0 ||
@@ -877,21 +1185,95 @@ export function runTool(
         (parsed.data.gender?.trim().length ?? 0) > 0 ||
         (parsed.data.keywords?.some((k) => k.trim().length > 0) ?? false);
       if (hits.length === 0 && hasFilter) {
-        return { ok: true, result: buildGenericNpcZeroHitFallback(parsed.data, deps.index) };
+        return {
+          ok: true,
+          result: attachIgnoredFields(
+            buildGenericNpcZeroHitFallback(parsed.data, deps.index),
+            parsed.ignoredFields,
+          ),
+        };
       }
-      return { ok: true, result: hits };
+      const compact = hits.map((hit) => formatGenericNpcHitCompact(hit));
+      return { ok: true, result: attachIgnoredFields(compact, parsed.ignoredFields) };
     }
-    case 'search_cg': {
-      const parsed = SearchCgArgsSchema.safeParse(rawArgs);
-      return parsed.success
-        ? { ok: true, result: searchCg(parsed.data, deps.index) }
-        : formatZodInvalidArgs(parsed.error);
-    }
-    case 'query_context': {
-      const parsed = QueryContextArgsSchema.safeParse(rawArgs);
-      return parsed.success
-        ? { ok: true, result: queryContext(parsed.data, deps.context) }
-        : formatZodInvalidArgs(parsed.error);
+    case 'search_sfx': {
+      const parsed = parseStrippedArgs(SearchSfxArgsSchema, rawArgs);
+      if (!parsed.ok) return parsed.result;
+      const { query, queries, category, intensity, isLoopable, limit } = parsed.data;
+      const batchQueries: string[] = [];
+      const seenBatch = new Set<string>();
+      for (const rawQ of [...(queries ?? []), ...(query !== undefined ? [query] : [])]) {
+        const trimmed = rawQ.trim();
+        const key = trimmed.toLowerCase();
+        if (trimmed.length === 0 || seenBatch.has(key)) continue;
+        seenBatch.add(key);
+        batchQueries.push(trimmed);
+      }
+
+      if (batchQueries.length >= 2) {
+        const resolvedLimit = resolveSearchLimit(limit);
+        const perQueryLimit = Math.max(
+          3,
+          Math.min(8, Math.ceil(resolvedLimit / batchQueries.length)),
+        );
+        const results: Record<string, string[]> = {};
+        const zeroHitQueries: string[] = [];
+        let totalHits = 0;
+        for (const q of batchQueries) {
+          const hits = searchSfx(
+            { query: q, category, intensity, isLoopable, limit: perQueryLimit },
+            deps.index,
+          );
+          const compact = hits.map((hit) => formatSfxHitCompact(hit));
+          results[q] = compact;
+          totalHits += compact.length;
+          if (compact.length === 0) {
+            zeroHitQueries.push(q);
+          }
+        }
+        if (totalHits === 0) {
+          return {
+            ok: true,
+            result: attachIgnoredFields(
+              buildSfxZeroHitFallback(batchQueries, deps.index),
+              parsed.ignoredFields,
+            ),
+          };
+        }
+        const payload: Record<string, unknown> = { results };
+        if (zeroHitQueries.length > 0) {
+          const fb = buildSfxZeroHitFallback(zeroHitQueries, deps.index);
+          payload.zeroHitQueries = zeroHitQueries;
+          payload.suggestions = fb.suggestions;
+          payload.availableCategories = fb.availableCategories;
+        }
+        return { ok: true, result: attachIgnoredFields(payload, parsed.ignoredFields) };
+      }
+
+      const singleQuery = batchQueries[0];
+      const hits = searchSfx(
+        { query: singleQuery, category, intensity, isLoopable, limit },
+        deps.index,
+      );
+      const hasFilter =
+        singleQuery !== undefined ||
+        (category?.trim().length ?? 0) > 0 ||
+        intensity !== undefined ||
+        isLoopable !== undefined;
+      if (hits.length === 0 && hasFilter) {
+        return {
+          ok: true,
+          result: attachIgnoredFields(
+            buildSfxZeroHitFallback(
+              singleQuery !== undefined ? [singleQuery] : [category ?? ''],
+              deps.index,
+            ),
+            parsed.ignoredFields,
+          ),
+        };
+      }
+      const compact = hits.map((hit) => formatSfxHitCompact(hit));
+      return { ok: true, result: attachIgnoredFields(compact, parsed.ignoredFields) };
     }
     default:
       return { ok: false, error: 'unknown_tool' };

@@ -415,4 +415,16 @@ describe('compileFromAnnotations', () => {
     expect(serializeStageScript(first.script)).toBe(serializeStageScript(second.script));
     expect(first.sliceToOpRange).toEqual(second.sliceToOpRange);
   });
+
+  it('非核心情绪与超范围 cameraShake 降级为 warning + 钳位，不写入阻断性 structuralErrors', () => {
+    const res = compileSingle({
+      actors: [{ action: 'enter', slot: 0, portraitId: 'p-01', emotion: '狂笑不止' }],
+      cameraShake: { amplitude: 240, durationMs: -50 },
+    });
+
+    expect(res.structuralErrors).toEqual([]);
+    expect(res.warnings.length).toBeGreaterThanOrEqual(2);
+    expect(res.script.ops).toContainEqual({ op: 'actor.enter', slot: 0, portraitId: 'p-01' });
+    expect(res.script.ops).toContainEqual({ op: 'camera.shake', amplitude: 100, durationMs: 0 });
+  });
 });

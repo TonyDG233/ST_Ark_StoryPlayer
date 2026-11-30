@@ -223,15 +223,18 @@ export async function searchPrtsWiki(
 ): Promise<PrtsWikiSearchResult> {
   const rawQuery = options.query.trim();
   const assetKey = options.assetKey?.trim();
+  const primaryQuery = rawQuery.length > 0 ? rawQuery : (assetKey ?? '');
   const hintQuery = derivePrtsSearchHints(assetKey);
-  const effectiveQuery =
+  const fallbackQuery =
     rawQuery.length > 0
       ? hintQuery.length > 0 && !rawQuery.toLowerCase().includes((assetKey ?? '').toLowerCase())
         ? `${rawQuery} ${hintQuery}`.trim()
-        : rawQuery
-      : hintQuery;
+        : ''
+      : hintQuery !== primaryQuery
+        ? hintQuery
+        : '';
 
-  if (effectiveQuery.length === 0) {
+  if (primaryQuery.length === 0) {
     return {
       query: rawQuery,
       effectiveQuery: '',
@@ -259,43 +262,62 @@ export async function searchPrtsWiki(
   }
 
   const fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
-  const encoded = encodeURIComponent(effectiveQuery);
-  const directUrl = `${PRTS_API_ENDPOINT}?action=query&list=search&srsearch=${encoded}&srlimit=${limit}&utf8=1&format=json&origin=*`;
-
-  const urlsToTry: string[] = [directUrl];
-  if (typeof options.proxyPath === 'string' && options.proxyPath.trim().length > 0) {
-    const sep = options.proxyPath.includes('?') ? '&' : '?';
-    urlsToTry.push(`${options.proxyPath}${sep}q=${encoded}&limit=${limit}`);
-  }
+  const queryAttempts = fallbackQuery.length > 0 ? [primaryQuery, fallbackQuery] : [primaryQuery];
 
   let lastError = '';
-  for (const url of urlsToTry) {
-    try {
-      const payload = await fetchWithTimeout(url, fetchImpl, timeoutMs);
-      const hits = parseMediaWikiHits(payload, limit);
-      const result: PrtsWikiSearchResult = {
-        query: rawQuery,
-        effectiveQuery,
-        ...(assetKey ? { assetKey } : {}),
-        cached: false,
-        hits,
-        ...(hits.length === 0
-          ? { note: 'PRTS Wiki 未检索到直接匹配条目，请按素材命名与场景氛围合理推断。' }
-          : {}),
-      };
-      // 命中有效结果即持久化缓存（空结果仅内存短缓存或不污染长期存储）
-      if (hits.length > 0) {
-        await writeCachedWikiEntry({ cacheKey, result, updatedAt: new Date().toISOString() }, idb);
-      }
-      return result;
-    } catch (error) {
-      lastError = error instanceof Error ? error.message : String(error);
+  let anySucceeded = false;
+  let finalEffectiveQuery = primaryQuery;
+
+  for (const attemptQuery of queryAttempts) {
+    finalEffectiveQuery = attemptQuery;
+    const encoded = encodeURIComponent(attemptQuery);
+    const directUrl = `${PRTS_API_ENDPOINT}?action=query&list=search&srsearch=${encoded}&srlimit=${limit}&utf8=1&format=json&origin=*`;
+    const urlsToTry: string[] = [directUrl];
+    if (typeof options.proxyPath === 'string' && options.proxyPath.trim().length > 0) {
+      const sep = options.proxyPath.includes('?') ? '&' : '?';
+      urlsToTry.push(`${options.proxyPath}${sep}q=${encoded}&limit=${limit}`);
     }
+
+    for (const url of urlsToTry) {
+      try {
+        const payload = await fetchWithTimeout(url, fetchImpl, timeoutMs);
+        anySucceeded = true;
+        const hits = parseMediaWikiHits(payload, limit);
+        if (hits.length > 0) {
+          const result: PrtsWikiSearchResult = {
+            query: rawQuery,
+            effectiveQuery: attemptQuery,
+            ...(assetKey ? { assetKey } : {}),
+            cached: false,
+            hits,
+          };
+          await writeCachedWikiEntry(
+            { cacheKey, result, updatedAt: new Date().toISOString() },
+            idb,
+          );
+          return result;
+        }
+        break;
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : String(error);
+      }
+    }
+  }
+
+  if (anySucceeded) {
+    return {
+      query: rawQuery,
+      effectiveQuery: finalEffectiveQuery,
+      ...(assetKey ? { assetKey } : {}),
+      cached: false,
+      hits: [],
+      note: 'PRTS Wiki 未检索到直接匹配条目，请按素材命名与场景氛围合理推断。',
+    };
   }
 
   return {
     query: rawQuery,
-    effectiveQuery,
+    effectiveQuery: primaryQuery,
     ...(assetKey ? { assetKey } : {}),
     cached: false,
     unavailable: true,

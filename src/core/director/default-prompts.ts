@@ -1,7 +1,7 @@
 /**
  * 导演默认提示词唯一真源加载器：
  * - 统一读取 `src/core/director/default-prompts.json`，提供多行数组 `.join('\n')` 与 `{{var}}` 确定性插值；
- * - 所有散落于 `compact-index.ts`、`effector-playbook.ts`、`vfs-tools.ts`、`prompt.ts`、
+ * - 所有散落于 `compact-index.ts`、`effector-playbook.ts`、`vfs-tools.ts`、
  *   `block-pretagger.ts`、`from-annotations.ts`、`browser-director.ts`、`director-runner.mjs`
  *   的提示词文案均只由此模块导出消费。
  */

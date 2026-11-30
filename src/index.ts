@@ -210,6 +210,7 @@ export {
 export {
   buildCompactDirectorIndex,
   buildDirectorFloorPrompt,
+  buildRepairHint,
   type CompactDirectorIndex,
   type CompactIndexLimits,
   type CompactIndexMode,
@@ -235,6 +236,7 @@ export {
   MIN_OUTPUT_TOKENS,
   type RecentAssetsContext,
   SEARCH_GENERIC_NPCS_TOOL,
+  SEARCH_SFX_TOOL,
 } from './core/director/compact-index';
 export {
   DEFAULT_DIRECTOR_PROMPTS,
@@ -243,7 +245,6 @@ export {
   renderPromptTemplate,
 } from './core/director/default-prompts';
 export {
-  ACTING_DENSITY_DIALOGUE_THRESHOLD,
   type CreateDraftBeatStoreOptions,
   createDraftBeatStore,
   type DirectorWriteMode,
@@ -275,18 +276,6 @@ export {
   FULL_EFFECTOR_PLAYBOOK_MD,
 } from './core/director/effector-playbook';
 export {
-  clampMaxToolTurns,
-  type DirectorLoopState,
-  INITIAL_DIRECTOR_STATE,
-  isExhausted,
-  MAX_ALLOWED_TOOL_TURNS,
-  MAX_TOOL_TURNS,
-  nextAfterModel,
-  nextAfterTools,
-  shouldRequestRepair,
-} from './core/director/loop';
-export { buildDirectorPrompt, buildRepairHint } from './core/director/prompt';
-export {
   type AssetCoverageDomainStat,
   type AssetCoverageSummary,
   type ExpandedRuntimeCatalogs,
@@ -295,10 +284,23 @@ export {
   type RuntimeCatalogPackage,
 } from './core/director/runtime-catalog';
 export {
+  type BackgroundHit,
+  type BgmHit,
+  type CharacterHit,
   computeFuzzySimilarity,
+  formatBackgroundHitCompact,
+  formatBgmHitCompact,
+  formatCharacterHitCompact,
+  formatGenericNpcHitCompact,
+  formatSfxHitCompact,
   type GenericNpcHit,
   runTool,
+  type SfxHit,
+  searchBackgrounds,
+  searchBgm,
+  searchCharacters,
   searchGenericNpcs,
+  searchSfx,
 } from './core/director/tools';
 export {
   buildDirectorVfs,
@@ -337,6 +339,7 @@ export {
 export {
   collapseRichChars,
   type ParsedRichText,
+  type ParseRichTextOptions,
   paginateRichText,
   parseRichText,
   type RichChar,

@@ -257,10 +257,10 @@ describe('Wave 6C-1B: §18 世界书三模立绘映射、uidReuseGuards 防误�
     );
     expect(searchRes.ok).toBe(true);
     if (searchRes.ok) {
-      const hits = searchRes.result as Array<{ id: string; form?: string }>;
+      const hits = searchRes.result as string[];
       expect(hits).toHaveLength(2);
-      expect(hits.find((h) => h.id === 'avg_1029_Yato2_1')?.form).toContain('[当前世界书激活形态');
-      expect(hits.find((h) => h.id === 'avg_502_nblade_1')).toBeDefined();
+      expect(hits.find((h) => h.startsWith('avg_1029_Yato2_1'))).toContain('[当前世界书激活形态');
+      expect(hits.find((h) => h.startsWith('avg_502_nblade_1'))).toBeDefined();
     }
 
     // buildDirectorFloorPrompt 软标注注入
