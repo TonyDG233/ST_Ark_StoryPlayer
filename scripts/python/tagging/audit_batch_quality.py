@@ -29,7 +29,10 @@ import json
 import re
 import sys
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover - WSL2 stdlib 语义审计无需 Pillow
+    Image = None  # type: ignore[assignment]
 
 SCHEMA_VERSION = 1
 DEFAULT_BATCH_ROOT = Path("reference/tagging_tasks/portrait_face")
@@ -923,6 +926,8 @@ def alpha_crop_audit(
                         detail="合成模式但找不到 sprite 贴图",
                     )
                 )
+                continue
+            if Image is None:
                 continue
             texture_path = assets_root / pack / texture_name
             try:

@@ -19,29 +19,39 @@ import os
 import re
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+try:
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+except ImportError:  # pragma: no cover - WSL2 stdlib 校验/聚合无需 Pillow
+    Image = ImageChops = ImageDraw = ImageFilter = None  # type: ignore[assignment]
 
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 if str(_PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_PACKAGE_ROOT))
 
-from build_portrait_layouts import (  # noqa: E402
-    DIFF_PAD_RATIO,
-    _clamp_square_box,
-    _font,
-    _portrait_lookup,
-    _union_box,
-    alpha_bbox,
-    composite_face,
-    compose_rgba,
-    diff_square_crop_box,
-    head_fallback_box,
-    index_directory,
-    mask_candidates,
-    resolve,
-    texture_candidates,
-    visible_diff_bbox,
-)
+try:
+    from build_portrait_layouts import (  # noqa: E402
+        DIFF_PAD_RATIO,
+        _clamp_square_box,
+        _font,
+        _portrait_lookup,
+        _union_box,
+        alpha_bbox,
+        composite_face,
+        compose_rgba,
+        diff_square_crop_box,
+        head_fallback_box,
+        index_directory,
+        mask_candidates,
+        resolve,
+        texture_candidates,
+        visible_diff_bbox,
+    )
+except ImportError:  # pragma: no cover - 仅校验/聚合导入常量时允许缺省图像依赖
+    DIFF_PAD_RATIO = 0.25
+    _clamp_square_box = _font = _portrait_lookup = _union_box = None  # type: ignore[assignment]
+    alpha_bbox = composite_face = compose_rgba = diff_square_crop_box = None  # type: ignore[assignment]
+    head_fallback_box = index_directory = mask_candidates = resolve = None  # type: ignore[assignment]
+    texture_candidates = visible_diff_bbox = None  # type: ignore[assignment]
 
 SCHEMA_VERSION = 3
 # 最终打标规范锁定的 13 个核心情绪，顺序不可增删或重排。

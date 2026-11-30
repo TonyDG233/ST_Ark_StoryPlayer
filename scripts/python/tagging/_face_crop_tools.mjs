@@ -408,16 +408,46 @@ function compareFaceCrops(rgbaA, rgbaB) {
 }
 
 const GLYPHS = {
+  ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
   '#': ['01010', '11111', '01010', '01010', '11111', '01010', '00000'],
   '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
+  '_': ['00000', '00000', '00000', '00000', '00000', '00000', '11111'],
+  '.': ['00000', '00000', '00000', '00000', '00000', '01100', '01100'],
+  ':': ['00000', '01100', '01100', '00000', '01100', '01100', '00000'],
+  '/': ['00001', '00010', '00100', '00100', '01000', '10000', '00000'],
+  '|': ['00100', '00100', '00100', '00100', '00100', '00100', '00100'],
+  '>': ['10000', '01000', '00100', '00010', '00100', '01000', '10000'],
+  '(': ['00010', '00100', '01000', '01000', '01000', '00100', '00010'],
+  ')': ['01000', '00100', '00010', '00010', '00010', '00100', '01000'],
+  '[': ['01110', '01000', '01000', '01000', '01000', '01000', '01110'],
+  ']': ['01110', '00010', '00010', '00010', '00010', '00010', '01110'],
+  '$': ['00100', '01111', '10100', '01110', '00101', '11110', '00100'],
   'A': ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
   'B': ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  'C': ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
   'D': ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
   'E': ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
   'F': ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
   'G': ['01110', '10001', '10000', '10111', '10001', '10001', '01110'],
+  'H': ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  'I': ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
+  'J': ['00111', '00010', '00010', '00010', '10010', '10010', '01100'],
+  'K': ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  'L': ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  'M': ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+  'N': ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  'O': ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
   'P': ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  'Q': ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+  'R': ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
   'S': ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  'T': ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  'U': ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+  'V': ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+  'W': ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+  'X': ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+  'Y': ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+  'Z': ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
   '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
   '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
   '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
@@ -429,6 +459,33 @@ const GLYPHS = {
   '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
   '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
 };
+
+function drawText(rgb, W, H, x0, y0, text, fgColor, scale = 1) {
+  const upper = String(text || '').toUpperCase();
+  const charW = 6 * scale;
+  for (let ci = 0; ci < upper.length; ci += 1) {
+    const g = GLYPHS[upper[ci]];
+    if (!g) continue;
+    const gx0 = x0 + ci * charW;
+    for (let r = 0; r < 7; r += 1) {
+      for (let c = 0; c < 5; c += 1) {
+        if (g[r][c] !== '1') continue;
+        for (let sy = 0; sy < scale; sy += 1) {
+          for (let sx = 0; sx < scale; sx += 1) {
+            const px = gx0 + c * scale + sx;
+            const py = y0 + r * scale + sy;
+            if (px >= 0 && px < W && py >= 0 && py < H) {
+              const idx = (py * W + px) * 3;
+              rgb[idx] = fgColor[0];
+              rgb[idx + 1] = fgColor[1];
+              rgb[idx + 2] = fgColor[2];
+            }
+          }
+        }
+      }
+    }
+  }
+}
 
 function drawBadge(rgb, W, H, x0, y0, text, fgColor = [255, 224, 96]) {
   const scale = 2;
@@ -599,12 +656,127 @@ function runComposeFaces(sheets) {
   return { written };
 }
 
+function fillRect(rgb, W, H, x0, y0, rw, rh, col) {
+  const x1 = Math.min(W, x0 + rw);
+  const y1 = Math.min(H, y0 + rh);
+  for (let y = Math.max(0, y0); y < y1; y += 1) {
+    for (let x = Math.max(0, x0); x < x1; x += 1) {
+      const idx = (y * W + x) * 3;
+      rgb[idx] = col[0];
+      rgb[idx + 1] = col[1];
+      rgb[idx + 2] = col[2];
+    }
+  }
+}
+
+function blitFaceCrop(rgb, W, H, x0, y0, size, crop, borderCol, borderThick) {
+  for (let dy = 0; dy < size; dy += 1) {
+    for (let dx = 0; dx < size; dx += 1) {
+      const px = x0 + dx;
+      const py = y0 + dy;
+      const light = (((px >> 4) + (py >> 4)) & 1) === 0;
+      const bg = light ? 64 : 44;
+      const co = (dy * size + dx) * 4;
+      const a = crop[co + 3] / 255;
+      const doff = (py * W + px) * 3;
+      rgb[doff] = Math.round(crop[co] * a + bg * (1 - a));
+      rgb[doff + 1] = Math.round(crop[co + 1] * a + (bg + 4) * (1 - a));
+      rgb[doff + 2] = Math.round(crop[co + 2] * a + (bg + 10) * (1 - a));
+    }
+  }
+  for (let t = 0; t < borderThick; t += 1) {
+    for (let dx = 0; dx < size; dx += 1) {
+      const topOff = ((y0 + t) * W + (x0 + dx)) * 3;
+      const botOff = ((y0 + size - 1 - t) * W + (x0 + dx)) * 3;
+      rgb[topOff] = borderCol[0]; rgb[topOff + 1] = borderCol[1]; rgb[topOff + 2] = borderCol[2];
+      rgb[botOff] = borderCol[0]; rgb[botOff + 1] = borderCol[1]; rgb[botOff + 2] = borderCol[2];
+    }
+    for (let dy = 0; dy < size; dy += 1) {
+      const leftOff = ((y0 + dy) * W + (x0 + t)) * 3;
+      const rightOff = ((y0 + dy) * W + (x0 + size - 1 - t)) * 3;
+      rgb[leftOff] = borderCol[0]; rgb[leftOff + 1] = borderCol[1]; rgb[leftOff + 2] = borderCol[2];
+      rgb[rightOff] = borderCol[0]; rgb[rightOff + 1] = borderCol[1]; rgb[rightOff + 2] = borderCol[2];
+    }
+  }
+}
+
+function runComposeDiffCompare(pages) {
+  const written = [];
+  for (const page of pages) {
+    const {
+      outPath,
+      cols = 3,
+      cellSize = 220,
+      headerH = 54,
+      gap = 10,
+      title = '',
+      cards = [],
+    } = page;
+    const rows = Math.max(1, Math.ceil(cards.length / cols));
+    const cardW = cellSize * 2;
+    const cardH = headerH + cellSize;
+    const titleH = title ? 36 : 0;
+    const W = cols * cardW + (cols + 1) * gap;
+    const H = titleH + rows * cardH + (rows + 1) * gap;
+    const rgb = new Uint8Array(W * H * 3);
+    fillRect(rgb, W, H, 0, 0, W, H, [16, 20, 30]);
+    if (title) {
+      fillRect(rgb, W, H, 0, 0, W, titleH, [24, 30, 44]);
+      drawText(rgb, W, H, 14, 11, title, [130, 226, 255], 2);
+    }
+
+    for (let i = 0; i < cards.length; i += 1) {
+      const card = cards[i];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const cx = gap + col * (cardW + gap);
+      const cy = titleH + gap + row * (cardH + gap);
+
+      // Header bar
+      fillRect(rgb, W, H, cx, cy, cardW, headerH, card.severe ? [54, 22, 30] : [26, 32, 46]);
+      drawText(rgb, W, H, cx + 8, cy + 8, card.line1 || '', [235, 242, 255], 1);
+      // Line 2 split into DS old (red/coral) -> Neon new (mint green)
+      const oldTxt = card.oldText || '';
+      const sepTxt = ' -> ';
+      const newTxt = card.newText || '';
+      const scale2 = 1;
+      const charW2 = 6 * scale2;
+      drawText(rgb, W, H, cx + 8, cy + 23, oldTxt, [255, 130, 130], scale2);
+      const xSep = cx + 8 + oldTxt.length * charW2;
+      drawText(rgb, W, H, xSep, cy + 23, sepTxt, [220, 225, 240], scale2);
+      const xNew = xSep + sepTxt.length * charW2;
+      drawText(rgb, W, H, xNew, cy + 23, newTxt, [120, 245, 165], scale2);
+      if (card.line3) {
+        drawText(rgb, W, H, cx + 8, cy + 38, card.line3, [185, 198, 220], 1);
+      }
+
+      // Left: BASE face
+      const baseCrop = renderFaceCropRgba(card.base, cellSize, cellSize, card.base.cropScale ?? 1.7);
+      blitFaceCrop(rgb, W, H, cx, cy + headerH, cellSize, baseCrop, [64, 214, 248], 3);
+      drawBadge(rgb, W, H, cx + 4, cy + headerH + 4, 'BASE', [102, 236, 255]);
+
+      // Right: DIFF face
+      const diffCrop = renderFaceCropRgba(card.diff, cellSize, cellSize, card.diff.cropScale ?? 1.7);
+      const diffBorder = card.severe ? [242, 68, 82] : [245, 168, 66];
+      blitFaceCrop(rgb, W, H, cx + cellSize, cy + headerH, cellSize, diffCrop, diffBorder, 3);
+      drawBadge(rgb, W, H, cx + cellSize + 4, cy + headerH + 4, card.diffLabel || 'DIFF', diffBorder);
+    }
+
+    mkdirSync(path.dirname(outPath), { recursive: true });
+    writeFileSync(outPath, encodeRgbPng(W, H, rgb));
+    written.push({ outPath, width: W, height: H, count: cards.length });
+  }
+  return { written };
+}
+
 const input = JSON.parse(readFileSync(0, 'utf8'));
 let output;
 if (input.mode === 'compare_groups') {
   output = runCompareGroups(input.packs || []);
 } else if (input.mode === 'compose_faces') {
   output = runComposeFaces(input.sheets || []);
+} else if (input.mode === 'compose_diff_compare') {
+  output = runComposeDiffCompare(input.pages || []);
 } else {
   throw new Error(`unknown mode: ${input.mode}`);
 }
