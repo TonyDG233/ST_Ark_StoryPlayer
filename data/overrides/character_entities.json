@@ -160,6 +160,42 @@
     {
       "entityId": "char_250_phatom",
       "fromEntityId": "npc:卢西恩"
+    },
+    {
+      "entityId": "char_472_pasngr",
+      "fromEntityId": "npc:艾利奥特"
+    },
+    {
+      "entityId": "char_450_necras",
+      "fromEntityId": "npc:爱布拉娜"
+    },
+    {
+      "entityId": "npc:孽茨雷",
+      "fromEntityId": "pack:avg_npc_420_1"
+    },
+    {
+      "entityId": "char_4244_tocka",
+      "fromEntityId": "npc:费奥多尔"
+    },
+    {
+      "entityId": "char_4245_alga",
+      "fromEntityId": "npc:奥尔佳"
+    },
+    {
+      "entityId": "npc:博士",
+      "fromEntityId": "pack:avg_npc_1360_1"
+    },
+    {
+      "entityId": "pack:avg_npc_210_1",
+      "fromEntityId": "npc:“银枪的天马”"
+    },
+    {
+      "entityId": "char_4215_buddy",
+      "fromEntityId": "npc:政宗"
+    },
+    {
+      "entityId": "char_4215_buddy",
+      "fromEntityId": "npc:义经"
     }
   ],
   "splits": [],

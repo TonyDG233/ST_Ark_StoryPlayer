@@ -108,6 +108,11 @@
   - `scripts/python/tagging/validate_bgm_results.py`、`scripts/python/tests/test_bgm_pipeline.py`
 - **后续铁律**：BGM 语义必须结合官方元数据 + 剧本高频出场与共现背景语义综合判读，严禁望文生义，严禁把台词原句写入 `summary` 或 `keywords`。
 
+### 坑 10：无 `chapters` 实证在 `stateLabel` 中硬写具体活动名或地域名（片面/臆造归属）
+- **现象**：多形态角色立绘打标时，若模型或人工仅凭画面风格猜测、或只看到某个次要客串活动就在 `stateLabel` 中写死单一活动名或地域名（例如仅写某个客串 SideStory 而遗漏真正的主线高频出场章节，甚至臆造未出场活动），会误导世界书映射与导演选装判断。
+- **根因**：标注 `stateLabel` 时未强约束先核对 `data/generated/character_catalog.json` 中该立绘包的真实 `chapters` 出场记录（经 `story_titles.py` 映射到官方章节/活动名）。
+- **后续铁律**：**严禁在缺乏 `character_catalog.json` `chapters` 实证的情况下，于 `stateLabel` 中硬写具体活动名或地域名**；若同一立绘包横跨主线与活动出场，须优先标注真实高频主出场阶段或采用纯客观外观描述（如服饰/配饰/时期特征）。
+
 ---
 
 ## 3. 资产安全与双线隔离速查红线

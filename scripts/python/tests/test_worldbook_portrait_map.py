@@ -464,11 +464,9 @@ class WorldbookPortraitMapTests(unittest.TestCase):
             self.assertEqual(by_id["wb:1026"]["entityId"], "char_4246_dminon")
             self.assertEqual(by_id["wb:1026"]["packId"], "avg_4246_dminon_1")
 
-            # 4. 干员本名 NPC 命中 & 幼年未合并包命中 & generic 池捞回 Touch
+            # 4. 干员本名 NPC 命中 & 幼年合并包命中 & generic 池捞回 Touch
             self.assertEqual(by_id["wb:71"]["entityId"], "npc:玛莉娅")
             self.assertEqual(by_id["wb:71"]["packId"], "avg_npc_061")
-            self.assertEqual(by_id["wb:674"]["entityId"], "npc:艾利奥特")
-            self.assertEqual(by_id["wb:674"]["packId"], "avg_npc_171_1")
             self.assertEqual(by_id["wb:181"]["entityId"], "pack:avg_npc_249_1")
             self.assertEqual(by_id["wb:181"]["packId"], "avg_npc_249_1")
 
@@ -487,12 +485,52 @@ class WorldbookPortraitMapTests(unittest.TestCase):
                 map_doc,
                 catalog,
                 round1_unmatched_ids={"wb:71", "wb:181", "wb:416", "wb:419", "wb:358", "wb:1026"},
-                round1_fallback_ids={"wb:286", "wb:589", "wb:674"},
+                round1_fallback_ids={"wb:286", "wb:589"},
             )
             self.assertEqual(forensics["summary"]["columnARecoveredFromUnmatched"], 5)
             self.assertEqual(forensics["summary"]["columnBConfirmedNoAvgPortrait"], 1)
-            self.assertEqual(forensics["summary"]["columnARecoveredFromFallback"], 2)
+            self.assertEqual(forensics["summary"]["columnARecoveredFromFallback"], 1)
             self.assertEqual(forensics["summary"]["columnBConfirmedNoFormPack"], 1)
+
+    def test_real_repo_worldbook_portrait_map_passes_all_invariants(self) -> None:
+        """实库回归：校验已正式落盘的 data/generated/worldbook_portrait_map.json 全量通过 §18 硬校验。"""
+        repo = Path(__file__).resolve().parents[3]
+        target = repo / "data" / "generated" / "worldbook_portrait_map.json"
+        if not target.is_file():
+            return
+        doc = json.loads(target.read_text(encoding="utf-8"))
+        catalog = load_unified_catalog(
+            catalog_path=repo / "data/generated/character_catalog.json",
+            entities_path=repo / "data/overrides/character_entities.json",
+            names_path=repo / "data/overrides/character_names.json",
+            states_path=repo / "data/overrides/character_states.json",
+            layouts_path=repo / "data/generated/portrait_layouts.json",
+            prts_char_table_path=repo / "reference/prts_cache/character_table.json",
+            prts_patch_table_path=repo / "reference/prts_cache/char_patch_table.json",
+            prts_meta_table_path=repo / "reference/prts_cache/char_meta_table.json",
+        )
+        ent_ov = json.loads((repo / "data/overrides/character_entities.json").read_text(encoding="utf-8"))
+        merged_from_ids = {
+            str(m["fromEntityId"]).strip()
+            for m in ent_ov.get("merges", [])
+            if isinstance(m, dict) and m.get("fromEntityId")
+        }
+        errors = validate_worldbook_portrait_map_doc(
+            doc, catalog=catalog, merged_from_ids=merged_from_ids
+        )
+        self.assertEqual(errors, [], f"正式表校验不应有错误: {errors[:5]}")
+        self.assertEqual(doc["stats"]["totalEntries"], 813)
+        self.assertEqual(doc["stats"]["lowConfidenceCount"], 0)
+        by_id = {e["id"]: e for e in doc["entries"]}
+        self.assertEqual(by_id["wb:286"]["packId"], "avg_1029_Yato2_1")
+        self.assertEqual(by_id["wb:291"]["packId"], "avg_1030_noirc2_1")
+        self.assertEqual(by_id["wb:1011"]["entityId"], "char_450_necras")
+        self.assertEqual(by_id["wb:1011"]["packId"], "avg_npc_722_1")
+        self.assertEqual(by_id["wb:1011"]["reviewStatus"], "verified")
+        self.assertEqual(by_id["wb:674"]["entityId"], "char_472_pasngr")
+        self.assertEqual(by_id["wb:674"]["packId"], "avg_npc_171_1")
+        self.assertEqual(by_id["wb:424"]["entityId"], "npc:孽茨雷")
+        self.assertEqual(by_id["wb:424"]["packId"], "avg_npc_420_1")
 
     def test_validator_catches_forbidden_and_redundant_violations(self) -> None:
         """负向测试：校验器必须拦截正文泄露、冗余包指向、未合流实体与状态字段冲突。"""

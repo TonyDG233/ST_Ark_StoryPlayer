@@ -209,7 +209,7 @@ class GenericNpcPipelineTests(unittest.TestCase):
         sem_p = repo / "data/generated/generic_npc_semantics.json"
         if cat_p.is_file() and ov_p.is_file():
             pool = load_generic_npc_pool(char_catalog_path=cat_p, names_override_path=ov_p)
-            self.assertEqual(len(pool), 526)
+            self.assertEqual(len(pool), 520)
             if sem_p.is_file():
                 payload = json.loads(sem_p.read_text(encoding="utf-8"))
                 errs = validate_generic_npc_payload(
@@ -218,7 +218,7 @@ class GenericNpcPipelineTests(unittest.TestCase):
                     require_full_coverage=True,
                 )
                 self.assertEqual(errs, [])
-                self.assertEqual(len(payload), 526)
+                self.assertEqual(len(payload), 520)
 
 
 if __name__ == "__main__":

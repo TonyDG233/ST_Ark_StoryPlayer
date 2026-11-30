@@ -81,13 +81,14 @@ def _compute_portrait_entities(
         if entry.get("nonCharacter") or (isinstance(ov, Mapping) and ov.get("nonCharacter") is True):
             non_char_packs += 1
             continue
-        is_generic = bool(entry.get("isGenericNpc")) or (
-            isinstance(ov, Mapping) and ov.get("generic") is True
+        has_ov_name = isinstance(ov, Mapping) and isinstance(ov.get("name"), str) and bool(ov["name"].strip())
+        is_generic = (
+            (isinstance(ov, Mapping) and ov.get("generic") is True)
+            or (bool(entry.get("isGenericNpc")) and not has_ov_name)
         )
         if is_generic:
             generic_effective += 1
             continue
-        has_ov_name = isinstance(ov, Mapping) and isinstance(ov.get("name"), str) and bool(ov["name"].strip())
         if entry.get("nameStatus") == "mapped" or has_ov_name:
             named_mapped_effective += 1
             if entry.get("nameStatus") != "mapped" and has_ov_name:
@@ -288,11 +289,12 @@ def _compute_generic_npcs(
         ov = name_ov_map.get(pid)
         if entry.get("nonCharacter") or (isinstance(ov, Mapping) and ov.get("nonCharacter") is True):
             continue
-        if entry.get("isGenericNpc"):
-            catalog_generic += 1
-            generic_ids.add(pid)
-        elif isinstance(ov, Mapping) and ov.get("generic") is True:
+        has_ov_name = isinstance(ov, Mapping) and isinstance(ov.get("name"), str) and bool(ov["name"].strip())
+        if isinstance(ov, Mapping) and ov.get("generic") is True:
             override_generic += 1
+            generic_ids.add(pid)
+        elif entry.get("isGenericNpc") and not has_ov_name:
+            catalog_generic += 1
             generic_ids.add(pid)
 
     sem_map = generic_sem if isinstance(generic_sem, Mapping) else {}

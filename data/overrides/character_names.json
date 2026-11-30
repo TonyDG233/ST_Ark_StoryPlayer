@@ -197,6 +197,16 @@
       "confidence": "high",
       "url": "https://prts.wiki/w/龙舌兰"
     },
+    "avg_496_wdmane_1": {
+      "name": "艾沃娜",
+      "extraAliases": [
+        "野鬃"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
+    },
     "avg_6d5_1": {
       "nonCharacter": true,
       "assetKind": "cg_or_bg",
@@ -233,20 +243,12 @@
       "note": "[auto 0.91] 棕发红长袖牛仔裤青年平民，41章复用"
     },
     "avg_npc_003": {
-      "generic": true,
-      "archetypeTags": [
-        "卡西米尔少女",
-        "围裙长裙村民",
-        "年轻女性"
-      ],
-      "extraAliases": [
-        "可萝尔",
-        "稚嫩的记者",
-        "犹豫的女性"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.78] 金发库兰塔围裙民族长裙少女（骑兵与猎人饰可萝尔并多章复用）"
+      "name": "可萝尔",
+      "extraAliases": [],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "骑兵与猎人饰可萝尔（118 次），人工终审移出通用池转为具名角色"
     },
     "avg_npc_004": {
       "generic": true,
@@ -566,6 +568,26 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.94] 黑绿战衣铁面罩持刀萨卡兹雇佣兵，50章复用"
+    },
+    "avg_npc_061": {
+      "name": "玛莉娅",
+      "extraAliases": [
+        "瑕光"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
+    },
+    "avg_npc_064_weapon_1": {
+      "name": "佐菲娅",
+      "extraAliases": [
+        "鞭刃"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
     },
     "avg_npc_065": {
       "generic": true,
@@ -907,6 +929,16 @@
       "confidence": "high",
       "note": "[auto 0.94] 深褐毛色白脸小弯角的乖巧幼羊生物（火山旅梦）"
     },
+    "avg_npc_101": {
+      "name": "科瓦尔",
+      "extraAliases": [
+        "老工匠"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "卡西米尔 4 差分老工匠即科瓦尔，移出通用池转为具名角色"
+    },
     "avg_npc_1010_1": {
       "generic": true,
       "archetypeTags": [
@@ -936,6 +968,16 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.94] 戴黄安全帽背矿灯与书本的粉色毛绒绵羊生物（火山旅梦），5章复用"
+    },
+    "avg_npc_1015_1": {
+      "name": "安麦尔",
+      "extraAliases": [
+        "青枳"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
     },
     "avg_npc_103nc_1": {
       "name": "瑟奇亚克",
@@ -1234,6 +1276,26 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.94] 深灰体毛米白背甲的大型四足沙地兽，3章复用"
+    },
+    "avg_npc_122": {
+      "name": "索娜",
+      "extraAliases": [
+        "焰尾"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
+    },
+    "avg_npc_123": {
+      "name": "格蕾纳蒂",
+      "extraAliases": [
+        "灰毫"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
     },
     "avg_npc_1238_1": {
       "name": "老天师",
@@ -4111,6 +4173,16 @@
       "confidence": "high",
       "note": "[auto 0.91] 金短发鹿角橄榄枝桂冠绿围裙持工具米诺斯工匠，4章复用"
     },
+    "avg_npc_2080_1": {
+      "name": "梅里塔",
+      "extraAliases": [
+        "行铃"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
+    },
     "avg_npc_2081_1": {
       "generic": true,
       "archetypeTags": [
@@ -4500,20 +4572,12 @@
       "note": "[auto 0.84] 小白帽白西装毛领长外套熊耳乌萨斯学生，8章复用"
     },
     "avg_npc_2177_1": {
-      "generic": true,
-      "archetypeTags": [
-        "乌萨斯军校学生",
-        "红边灰制服熊耳少年",
-        "近卫军成员"
-      ],
-      "extraAliases": [
-        "法杰伊",
-        "逃窜的学生",
-        "近卫军成员"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.78] 小军帽红边深灰制服披黑外套熊耳乌萨斯少年（SideStory·51饰法杰伊与学生）"
+      "name": "法杰伊",
+      "extraAliases": [],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "act51side 8 差分角色法杰伊，移出通用池转为具名角色"
     },
     "avg_npc_2178_1": {
       "generic": true,
@@ -4763,6 +4827,14 @@
       "confidence": "high",
       "note": "[auto 0.94] 毛皮棉帽围巾深蓝厚棉大衣背书包乌萨斯小男孩（st_17）"
     },
+    "avg_npc_2237_1": {
+      "name": "战争术师",
+      "extraAliases": [],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "主线第十七章独占战争术师（20 次），人工终审移出通用池转为具名角色"
+    },
     "avg_npc_2238_1": {
       "generic": true,
       "archetypeTags": [
@@ -4952,6 +5024,16 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.94] 厚重复古黄铜网格潜水头盔手提油灯的深海潜水员（SideStory·52）"
+    },
+    "avg_npc_228_1": {
+      "name": "阿赫茉妮",
+      "extraAliases": [
+        "和弦"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
     },
     "avg_npc_2321_1": {
       "name": "米格鲁",
@@ -5364,19 +5446,12 @@
       "note": "[auto 0.93] 褐短发猫耳无面墨绿军大衣维多利亚基层士兵，23章复用"
     },
     "avg_npc_249_1": {
-      "generic": true,
-      "archetypeTags": [
-        "罗德岛女术师干员",
-        "护目镜白夹克持杖",
-        "干员"
-      ],
-      "extraAliases": [
-        "罗德岛女干员",
-        "术师干员"
-      ],
-      "source": "ai-visual-auto",
+      "name": "Touch",
+      "extraAliases": [],
+      "source": "worldbook-audit-20261130",
       "confidence": "high",
-      "note": "[auto 0.85] 双角帽护目镜口罩白黑夹克持法杖罗德岛女术师干员（频次0）"
+      "reviewStatus": "verified",
+      "note": "1_stories 42/44 行独占 Touch，移出通用池转为具名角色"
     },
     "avg_npc_264": {
       "generic": true,
@@ -5993,6 +6068,16 @@
       "confidence": "high",
       "note": "[auto 0.94] 插羽军帽灰褐长礼服军装拉特兰戍卫队/特勤成员，8章复用"
     },
+    "avg_npc_372_1": {
+      "name": "里凯莱",
+      "extraAliases": [
+        "隐现"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
+    },
     "avg_npc_373_1": {
       "generic": true,
       "archetypeTags": [
@@ -6231,6 +6316,16 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.88] 可露希尔蝙蝠翼圆形浮空无人机洛克十七/洛克十八（第10/12/14章）"
+    },
+    "avg_npc_452_1": {
+      "name": "加西亚",
+      "extraAliases": [
+        "大副"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "愚人号大副加西亚（68 次），人工终审移出通用池转为具名角色"
     },
     "avg_npc_453_1": {
       "generic": true,
@@ -7445,6 +7540,16 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.85] 棕长发鹿角遮眼深青绿毛边长裙萨米女性（频次0）"
+    },
+    "avg_npc_969_1": {
+      "name": "艾尔启",
+      "extraAliases": [
+        "凛视"
+      ],
+      "source": "worldbook-audit-20261130",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
     },
     "avg_npc_970_1": {
       "generic": true,

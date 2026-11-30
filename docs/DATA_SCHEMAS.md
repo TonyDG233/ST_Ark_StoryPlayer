@@ -1259,3 +1259,121 @@ pnpm check        # Biome + tsc + guard
   }
 }
 ```
+
+## 18. `worldbook_portrait_map.json`（多版本世界书 ↔ 角色立绘映射表，已冻结）
+
+> 契约状态：**已冻结（2026-11-30）**，供主线 Wave 6C-1B（开播前依据激活世界书自动锁定多形态立绘）与后续世界书形态切换面板消费。
+> 路径：`data/generated/worldbook_portrait_map.json`
+> 解析脚本：`scripts/python/tagging/parse_worldbook_meta.py`
+> 生成脚本：`scripts/python/tagging/build_worldbook_portrait_map.py`
+> 校验脚本：`scripts/python/tagging/validate_worldbook_portrait_map.py`
+> 零正文红线：**严禁包含任何世界书条目 `content` 正文、正文摘要或触发词 `key`/`keysecondary`**；仅保存条目元数据（`uid`、`comment`、版本号）及关联的 `entityId` / `packId` / `fallbackPackId` / `formTag`。
+
+### 18.1 顶层结构
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | :---: | --- |
+| `schemaVersion` | `1` | 是 | 契约版本号（固定整型 `1`） |
+| `versions` | `string[]` | 是 | 覆盖的世界书版本号有序数组，当前为 `["v0.1","v0.2","v0.3","v0.4","v0.5"]` |
+| `controlledFormTags` | `string[]` | 是 | 受控形态标签全集（11 枚举）：`常规` / `异格` / `升变` / `幼年` / `早年` / `巴别塔` / `898年` / `换装` / `战损` / `变格` / `异态` |
+| `uidReuseGuards` | `UidReuseGuard[]` | 是 | 跨版本非角色 UID 复用为角色的护栏列表（`uid=465`/`839` 在 `v0.1` 为非角色条目，在 `v0.2+` 复用为角色条目）；运行时按 UID 命中前须先校验 `comment` 前缀或版本号 |
+| `stats` | `object` | 是 | 汇总计数（`totalEntries` / `exactMatched` / `fallbackOnly` / `unmatched` / `lowConfidenceCount`），须与 `entries` 严格对账 |
+| `entries` | `WorldbookPortraitMapEntry[]` | 是 | 按 `(uids[0], id)` 升序排列的语义角色形态映射数组（2 空格缩进、末尾换行、无时间戳、确定性输出） |
+
+### 18.2 条目字段（`WorldbookPortraitMapEntry`）
+
+| 字段 | 类型 | 可空 | 规则与说明 |
+| --- | --- | :---: | --- |
+| `id` | `string` | 否 | 稳定条目主键，格式 `wb:<canonicalUid>`，全表唯一 |
+| `entityId` | `string \| null` | 是 | 已合流后的最终实体 ID（严格对齐 `character_catalog.json` + `character_entities.json` 合并结果，含 `portrait_layouts.json` 已核验 `online-only` 干员/NPC 实体）；严禁出现未合流的 `fromEntityId`；物理无 AVG 对话立绘时为 `null` |
+| `packId` | `string \| null` | 是 | 该形态最匹配的**非冗余**立绘包 ID；**明确允许指向 `data/generated/portrait_layouts.json` 中已核验的 `online-only` 非冗余包（如 `avg_1029_Yato2_1`、`avg_1030_noirc2_1`、`avg_4244_tocka_1`、`avg_4246_dminon_1`、`avg_npc_2421_1`–`avg_npc_2430_1`，保留原始大小写）**；**强约束：严禁指向 `character_states.json` 中带 `visualDuplicateOf` 的冗余包**；缺专属形态包或无实体时为 `null` |
+| `fallbackPackId` | `string \| null` | 是 | 当 `entityId != null && packId == null`（`matchStatus == "fallback_only"`）时必填，指向该实体最佳非冗余回退包（常规主包或对应异格包）；其余状态固定为 `null` |
+| `formTag` | `enum` | 否 | 11 项受控简短形态标签之一：`常规` / `异格` / `升变` / `幼年` / `早年` / `巴别塔` / `898年` / `换装` / `战损` / `变格` / `异态` |
+| `formDetail` | `string \| null` | 是 | 细分形态词（如 `医疗` / `近卫` / `二异` / `斗士` / `黑蛇` / `新整合运动` / `雪原` / `简略本格` / `详细本格`）；无细分时为 `null` |
+| `familyName` | `string` | 否 | 归并后的角色家族中文名（供世界书形态切换面板将同一角色的本体/异格/幼年/变格聚拢展示；已消歧 `Frost（彩六）` 与 `Frost（日落即逝）`） |
+| `coreName` | `string` | 否 | 清洗括号互斥说明后的核心角色名 |
+| `prefix` | `enum` | 否 | 最新版本世界书前缀：`[角色]` / `[联动角色]` / `[变格角色]` / `[支援机械]` |
+| `versions` | `string[]` | 否 | 该条目出现过的版本号有序数组（非空，元素均属于顶层 `versions`） |
+| `uidsByVersion` | `Record<string, number[]>` | 否 | 按版本号映射的 UID 数组，键集与 `versions` 完全一致 |
+| `uids` | `number[]` | 否 | 跨版本去重升序的历史 UID 集合 |
+| `comments` | `string[]` | 否 | 跨版本去重保留演进顺序的历史 `comment` 集合（确保任意版本与微调版均可按 `comment` 或 `uid` 稳定命中） |
+| `matchStatus` | `enum` | 否 | `"exact"`（`entityId!=null && packId!=null && fallbackPackId==null`） / `"fallback_only"`（`entityId!=null && packId==null && fallbackPackId!=null`） / `"unmatched"`（三者全 `null`） |
+| `matchReason` | `string` | 否 | 机器可读的匹配、回退或人工终审原因码 |
+| `confidence` | `number` | 否 | `0.0`–`1.0` 匹配置信度（正式落盘表 813 条全部 `>= 0.85`） |
+| `reviewStatus` | `enum` | 否 | `"auto"`（规则/高置信度自动匹配） / `"verified"`（人工终审裁决锁定） |
+
+### 18.3 运行时三级匹配约定（Wave 6C-1B）
+
+1. 仅扫描当前激活世界书中 `disable === false` 且 `comment` 具备角色前缀（`[角色]` / `[联动角色]` / `[变格角色]` / `[支援机械]`）的条目；
+2. 匹配优先级：**① 完整 `comment` 精确命中 `entries[].comments` → ② 清洗后的 `(coreName, formTag)` 命中 → ③ `uid` 命中**（命中 `uidReuseGuards` 中 UID 时必须校验 `comment` 前缀或版本号，防止 `v0.1` 误锁非角色条目）；
+3. 锁定规则：`packId != null` 直接锁定 `entityId → packId`；`packId == null && fallbackPackId != null` 回退锁定 `entityId → fallbackPackId`；`entityId == null` 跳过不锁定。
+
+### 18.4 样例（仅含元数据，零正文）
+
+```json
+{
+  "schemaVersion": 1,
+  "versions": ["v0.1", "v0.2", "v0.3", "v0.4", "v0.5"],
+  "controlledFormTags": ["常规", "异格", "升变", "幼年", "早年", "巴别塔", "898年", "换装", "战损", "变格", "异态"],
+  "uidReuseGuards": [
+    {
+      "uid": 465,
+      "entryId": "wb:465",
+      "nonCharVersions": ["v0.1"],
+      "charVersions": ["v0.2", "v0.3", "v0.4", "v0.5"],
+      "expectedPrefix": "[角色]",
+      "note": "在 v0.1 中 uid=465 为非角色条目（[设定]:泰拉经济体系），运行时须按 comment 前缀或版本号二次校验。"
+    }
+  ],
+  "stats": {
+    "totalEntries": 813,
+    "exactMatched": 715,
+    "fallbackOnly": 46,
+    "unmatched": 52,
+    "lowConfidenceCount": 0
+  },
+  "entries": [
+    {
+      "id": "wb:286",
+      "entityId": "char_502_nblade",
+      "packId": "avg_1029_Yato2_1",
+      "fallbackPackId": null,
+      "formTag": "异格",
+      "formDetail": "异格",
+      "familyName": "夜刀",
+      "coreName": "麒麟R夜刀",
+      "prefix": "[联动角色]",
+      "versions": ["v0.1", "v0.2", "v0.3", "v0.4", "v0.5"],
+      "uidsByVersion": { "v0.1": [286], "v0.2": [286], "v0.3": [286], "v0.4": [286], "v0.5": [286] },
+      "uids": [286],
+      "comments": [
+        "[角色]:麒麟R夜刀(异格,与本格选一开)",
+        "[联动角色]:麒麟R夜刀(异格,与本格选一开)"
+      ],
+      "matchStatus": "exact",
+      "matchReason": "exact_online_only_alter_pack",
+      "confidence": 0.98,
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "wb:1011",
+      "entityId": "char_450_necras",
+      "packId": "avg_npc_722_1",
+      "fallbackPackId": null,
+      "formTag": "异态",
+      "formDetail": "领袖",
+      "familyName": "死芒",
+      "coreName": "爱布拉娜",
+      "prefix": "[角色]",
+      "versions": ["v0.3", "v0.4", "v0.5"],
+      "uidsByVersion": { "v0.3": [1011], "v0.4": [1011], "v0.5": [1011] },
+      "uids": [1011],
+      "comments": ["[角色]:爱布拉娜(领袖,与幼龙、本格选一开)"],
+      "matchStatus": "exact",
+      "matchReason": "human_verified_early_npc_form",
+      "confidence": 0.98,
+      "reviewStatus": "verified"
+    }
+  ]
+}
+```

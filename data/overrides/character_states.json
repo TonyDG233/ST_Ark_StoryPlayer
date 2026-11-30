@@ -1862,7 +1862,7 @@
     "avg_npc_1968_1": {
       "entityId": "char_4247_oxi",
       "packRole": "outfit_or_state",
-      "stateLabel": "辞岁行灰黑便装长裙",
+      "stateLabel": "第十六章/辞岁行灰黑便装长裙",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
     },
@@ -2487,6 +2487,13 @@
       "stateLabel": "叙拉古黑白毛披肩晚礼服",
       "reviewStatus": "auto",
       "source": "mvp3-side-by-side"
+    },
+    "avg_npc_722_1": {
+      "entityId": "char_450_necras",
+      "packRole": "early_npc",
+      "stateLabel": "早期剧情领袖立绘",
+      "reviewStatus": "verified",
+      "source": "worldbook-audit-20261130"
     },
     "avg_npc_790_1": {
       "entityId": "char_010_chen",

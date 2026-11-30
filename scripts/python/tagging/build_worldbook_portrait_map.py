@@ -47,6 +47,44 @@ DEFAULT_POSE_MANIFEST_PATH = (
     ROOT_DIR / "reference" / "tagging_tasks" / "portrait_pose" / "mvp3_states" / "batch_manifest.json"
 )
 DEFAULT_OUT_DIR = ROOT_DIR / "reference" / "tagging_tasks" / "worldbook"
+DEFAULT_GENERATED_OUT = ROOT_DIR / "data" / "generated" / "worldbook_portrait_map.json"
+
+# 人工终审拍板表（按 wb:<uid> 精确锁定最终裁决；仅在目标实体/包存在于当前加载目录时生效）
+HUMAN_VERIFIED_OVERRIDES: dict[str, dict[str, Any]] = {
+    # 塔露拉多形态
+    "wb:39": {"entityId": "char_4247_oxi", "packId": "avg_npc_078", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_story_phase", "confidence": 0.98},
+    "wb:270": {"entityId": "char_4247_oxi", "packId": "char_011_talula_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_story_phase", "confidence": 0.98},
+    "wb:855": {"entityId": "char_4247_oxi", "packId": "avg_npc_2247_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_story_phase", "confidence": 0.98},
+    # 阿米娅幼年 & 炉芯终曲
+    "wb:368": {"entityId": "char_002_amiya", "packId": "avg_npc_1295_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_young_pack", "confidence": 0.98},
+    "wb:369": {"entityId": "char_002_amiya", "packId": None, "fallbackPackId": "avg_npc_394_1", "matchStatus": "fallback_only", "matchReason": "human_verified_skin_fallback", "confidence": 0.96},
+    # 费德里科幼年
+    "wb:393": {"entityId": "char_279_excu", "packId": "avg_npc_1118_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_young_pack", "confidence": 0.98},
+    # 爱布拉娜领袖（早期立绘） & 克莱门莎执政官（早期立绘）
+    "wb:1011": {"entityId": "char_450_necras", "packId": "avg_npc_722_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_early_npc_form", "confidence": 0.98},
+    "wb:1020": {"entityId": "char_4231_clemnt", "packId": "avg_npc_1382_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_early_npc_form", "confidence": 0.98},
+    # 特雷西斯内战 & 孽茨雷双形态
+    "wb:390": {"entityId": "npc:特雷西斯", "packId": "avg_npc_1297_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_story_phase", "confidence": 0.98},
+    "wb:314": {"entityId": "npc:孽茨雷", "packId": "avg_npc_1339_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_dual_form", "confidence": 0.98},
+    "wb:424": {"entityId": "npc:孽茨雷", "packId": "avg_npc_420_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_dual_form", "confidence": 0.98},
+    # 真理成年 / 霜星雪原 / 米格鲁无畏 / 玛恩纳远路
+    "wb:858": {"entityId": "char_195_glassb", "packId": "avg_npc_2156_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_future_form", "confidence": 0.98},
+    "wb:934": {"entityId": "npc:霜星", "packId": None, "fallbackPackId": "char_1505_frstar_1", "matchStatus": "fallback_only", "matchReason": "human_verified_era_fallback", "confidence": 0.96},
+    "wb:964": {"entityId": "char_122_beagle", "packId": "avg_npc_2321_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_outfit_form", "confidence": 0.98},
+    "wb:617": {"entityId": "char_4064_mlynar", "packId": None, "fallbackPackId": "avg_4064_mlynar_1", "matchStatus": "fallback_only", "matchReason": "human_verified_skin_fallback", "confidence": 0.96},
+    # 异客幼年体（已合并至 char_472_pasngr）
+    "wb:674": {"entityId": "char_472_pasngr", "packId": "avg_npc_171_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_young_pack", "confidence": 0.98},
+    # 博士 / 歧法 / 罗德岛隐秘队 / 单人捞回项 / 费奥多尔皇帝
+    "wb:50": {"entityId": "npc:博士", "packId": "avg_npc_048", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_shared_pack", "confidence": 0.98},
+    "wb:172": {"entityId": "npc:博士", "packId": "avg_npc_048", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_shared_pack", "confidence": 0.98},
+    "wb:742": {"entityId": "npc:牧首", "packId": "avg_npc_1777_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_title_npc", "confidence": 0.96},
+    "wb:940": {"entityId": "char_4215_buddy", "packId": "avg_4215_buddyc_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_collab_pack", "confidence": 0.96},
+    "wb:422": {"entityId": "pack:avg_npc_1071_1", "packId": "avg_npc_1071_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_single_pack", "confidence": 0.95},
+    "wb:209": {"entityId": "pack:avg_npc_003", "packId": "avg_npc_003", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_named_rescue", "confidence": 0.95},
+    "wb:635": {"entityId": "pack:avg_npc_452_1", "packId": "avg_npc_452_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_named_rescue", "confidence": 0.95},
+    "wb:857": {"entityId": "pack:avg_npc_2237_1", "packId": "avg_npc_2237_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_named_rescue", "confidence": 0.95},
+    "wb:838": {"entityId": "char_4244_tocka", "packId": "avg_npc_2155_1", "fallbackPackId": None, "matchStatus": "exact", "matchReason": "human_verified_emperor_form", "confidence": 0.98},
+}
 
 # 已核验的 online-only NPC 包（存在于 portrait_layouts.json 但尚未入 character_catalog.json）
 VERIFIED_ONLINE_ONLY_NPC_PACKS: dict[str, tuple[str, str]] = {
@@ -122,7 +160,7 @@ EXPLICIT_NAME_TO_ENTITY: dict[str, tuple[str | None, float, str]] = {
     "阿勒黛·坎伯兰": ("npc:阿勒黛", 0.96, "verified_realname_alias"),
     "阿尔图罗·吉亚洛": ("char_245_cello", 0.96, "verified_realname_alias"),
     "费德里科·吉亚洛": ("char_279_excu", 0.96, "verified_realname_alias"),
-    "艾利奥特·格罗夫": ("npc:艾利奥特", 0.95, "verified_unmerged_young_npc"),
+    "艾利奥特·格罗夫": ("char_472_pasngr", 0.96, "verified_realname_alias"),
     "林雨霞": ("char_4080_lin", 0.96, "verified_realname_alias"),
     "海蒂·汤姆森": ("char_4045_heidi", 0.96, "verified_realname_alias"),
     "蕾缪乐": ("char_103_angel", 0.96, "verified_realname_alias"),
@@ -139,7 +177,7 @@ EXPLICIT_NAME_TO_ENTITY: dict[str, tuple[str | None, float, str]] = {
     "青枳": ("npc:安麦尔", 0.95, "verified_operator_realname_npc"),
     "隐现": ("npc:里凯莱", 0.95, "verified_operator_realname_npc"),
     "行铃": ("npc:梅里塔", 0.95, "verified_operator_realname_npc"),
-    "罗德岛隐秘队": ("npc:政宗", 0.84, "dual_member_collab_pack_review"),
+    "罗德岛隐秘队": ("char_4215_buddy", 0.96, "verified_collab_entity"),
     # 称号 / 全名 / 拼写变体 / 改名 NPC（经章节与目录核验）
     "塞西莉亚": ("npc:塞茜莉亚", 0.96, "verified_spelling_variant_alias"),
     "希尔德加德": ("npc:赫琳玛特", 0.95, "verified_title_npc_alias"),
@@ -168,11 +206,12 @@ EXPLICIT_NAME_TO_ENTITY: dict[str, tuple[str | None, float, str]] = {
     "莫布": ("npc:大嘴莫布", 0.90, "verified_title_npc_alias"),
     "叶莉莎": ("npc:叶莉莎女大公", 0.90, "verified_title_npc_alias"),
     "赫尔昏佐伦": ("npc:巫王", 0.90, "verified_title_npc_alias"),
-    # 需人工复核的跨名/未合并实体（置信度主动压至 < 0.85）
-    "爱布拉娜": ("npc:爱布拉娜", 0.82, "unmerged_npc_entity_review"),
-    "食腐者之王": ("npc:孽茨雷", 0.78, "dual_entity_pack_review"),
-    "孽茨雷": ("pack:avg_npc_420_1", 0.76, "dual_entity_pack_review"),
-    "大女妖": ("pack:avg_npc_1071_1", 0.70, "possible_same_character_review"),
+    # 跨名/已合流实体（受人工终审表与合并表联动）
+    "爱布拉娜": ("char_450_necras", 0.96, "verified_realname_alias"),
+    "食腐者之王": ("npc:孽茨雷", 0.96, "verified_realname_alias"),
+    "孽茨雷": ("npc:孽茨雷", 0.96, "verified_realname_alias"),
+    "费奥多尔": ("char_4244_tocka", 0.96, "verified_realname_alias"),
+    "大女妖": ("pack:avg_npc_1071_1", 0.95, "verified_title_npc_alias"),
 }
 
 # 7 个 [变格角色] 与愚人节 Q 版假冒形态包的 1:1 精确映射
@@ -437,7 +476,8 @@ def load_unified_catalog(
         if entry.get("nonCharacter") or nov.get("nonCharacter") is True:
             continue
 
-        is_generic = bool(entry.get("isGenericNpc") or nov.get("generic") is True)
+        has_ov_name = isinstance(nov.get("name"), str) and len(nov["name"].strip()) > 0
+        is_generic = (nov.get("generic") is True) or (bool(entry.get("isGenericNpc")) and not has_ov_name)
         if is_generic:
             generic_packs[pid] = {
                 "packId": pid,
@@ -453,7 +493,6 @@ def load_unified_catalog(
             }
             continue
 
-        has_ov_name = isinstance(nov.get("name"), str) and len(nov["name"].strip()) > 0
         if entry.get("nameStatus") != "mapped" and not has_ov_name:
             continue
 
@@ -1051,6 +1090,31 @@ def build_worldbook_portrait_map(
             match_status = "unmatched"
             match_reason = ent_reason
 
+        # 3. 人工终审表（若目标实体与非冗余包均在当前目录内则直接锁定为 verified）
+        ov = HUMAN_VERIFIED_OVERRIDES.get(entry_id)
+        review_status = "auto"
+        if ov is not None:
+            ov_eid = ov["entityId"]
+            ov_pid = ov["packId"]
+            ov_fb = ov["fallbackPackId"]
+            eid_ok = ov_eid is None or ov_eid in catalog["entities"]
+            pid_ok = ov_pid is None or (
+                ov_pid in catalog["allPacks"]
+                and catalog["allPacks"][ov_pid]["entityId"] == ov_eid
+            )
+            fb_ok = ov_fb is None or (
+                ov_fb in catalog["allPacks"]
+                and catalog["allPacks"][ov_fb]["entityId"] == ov_eid
+            )
+            if eid_ok and pid_ok and fb_ok:
+                entity_id = ov_eid
+                pack_id = ov_pid
+                fallback_pack_id = ov_fb
+                match_status = ov["matchStatus"]
+                match_reason = ov["matchReason"]
+                conf = float(ov["confidence"])
+                review_status = "verified"
+
         dup_packs = catalog["duplicatePacks"]
         if pack_id is not None and pack_id in dup_packs:
             raise AssertionError(f"冗余包违规指向: {entry_id} packId={pack_id} -> {dup_packs[pack_id]}")
@@ -1083,7 +1147,7 @@ def build_worldbook_portrait_map(
                 "matchStatus": match_status,
                 "matchReason": match_reason,
                 "confidence": round(float(conf), 2),
-                "reviewStatus": "auto",
+                "reviewStatus": review_status,
             }
         )
         if notes:
@@ -1606,6 +1670,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--prts-meta-table", type=Path, default=DEFAULT_PRTS_META_TABLE_PATH)
     parser.add_argument("--pose-manifest", type=Path, default=DEFAULT_POSE_MANIFEST_PATH)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
+    parser.add_argument(
+        "--promote",
+        action="store_true",
+        help="同步将最终映射表正式落盘至 data/generated/worldbook_portrait_map.json",
+    )
+    parser.add_argument(
+        "--generated-out",
+        type=Path,
+        default=DEFAULT_GENERATED_OUT,
+        help="正式表输出路径（配合 --promote 使用）",
+    )
     args = parser.parse_args(argv)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -1642,10 +1717,11 @@ def main(argv: list[str] | None = None) -> int:
     forensics_json_path = args.out_dir / "unmatched_forensics.json"
     forensics_md_path = args.out_dir / "unmatched_forensics.md"
 
-    draft_path.write_text(
-        json.dumps(map_doc, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    serialized_map = json.dumps(map_doc, ensure_ascii=False, indent=2) + "\n"
+    draft_path.write_text(serialized_map, encoding="utf-8")
+    if args.promote:
+        args.generated_out.parent.mkdir(parents=True, exist_ok=True)
+        args.generated_out.write_text(serialized_map, encoding="utf-8")
     review_path.write_text(
         render_review_markdown(map_doc, notes_by_entry_id, catalog, pose_sheets),
         encoding="utf-8",
