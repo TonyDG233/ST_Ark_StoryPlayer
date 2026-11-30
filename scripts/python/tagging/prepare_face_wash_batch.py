@@ -56,6 +56,43 @@ from tagging.audit_portrait_readiness import (  # noqa: E402
     _index_char_dir,
     _resolve_png,
 )
+from tagging.validate_face_results import _check_item  # noqa: E402
+
+
+def compute_pixel_fingerprints(
+    jobs: Sequence[Mapping[str, Any]],
+    *,
+    node_bin: str | None = None,
+    chunk_size: int = 120,
+) -> dict[str, dict[str, Any]]:
+    """调用 `_face_crop_tools.mjs` (`fingerprint_faces`) 批量计算差分相对同组 BASE 的三分区像素物理指纹。"""
+    if not jobs:
+        return {}
+    node = node_bin or _find_node_bin()
+    fp_map: dict[str, dict[str, Any]] = {}
+    for i in range(0, len(jobs), chunk_size):
+        chunk = list(jobs[i : i + chunk_size])
+        proc = subprocess.run(
+            [node, str(FACE_CROP_TOOL)],
+            input=json.dumps({"mode": "fingerprint_faces", "items": chunk}, ensure_ascii=False),
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"_face_crop_tools.mjs fingerprint_faces 失败（rc={proc.returncode}）：{proc.stderr.strip()}"
+            )
+        payload = json.loads(proc.stdout)
+        for rec in payload.get("results") or []:
+            iid = str(rec.get("id") or "")
+            if not iid:
+                continue
+            if "error" in rec:
+                raise RuntimeError(f"计算像素指纹失败（{iid}）：{rec['error']}")
+            cleaned = {k: v for k, v in rec.items() if k != "id"}
+            fp_map[iid] = cleaned
+    return fp_map
 
 
 def _read_json(path: Path) -> Any:
@@ -254,6 +291,7 @@ def prepare_face_wash_batch(
     *,
     batches: Sequence[str],
     out_dir: Path,
+    exclude_packs: Sequence[str] = (),
     face_root: Path = DEFAULT_FACE_ROOT,
     assets_root: Path = DEFAULT_ASSETS_ROOT,
     layouts_path: Path = DEFAULT_LAYOUTS_PATH,
@@ -272,12 +310,18 @@ def prepare_face_wash_batch(
         raise ValueError("diffs_per_sheet 必须在 1..15 之间")
     _assert_safe_out_dir(out_dir, repo_root)
 
+    exclude_set = {p.strip() for p in exclude_packs if p and p.strip()}
+    excluded_found: set[str] = set()
+    excluded_native_skipped = 0
+    excluded_inherited_skipped = 0
+
     portraits = (_read_json(layouts_path).get("portraits") or {}) if layouts_path.is_file() else {}
     chars = (_read_json(char_catalog_path).get("characters") or {}) if char_catalog_path.is_file() else {}
     names_ov = (_read_json(names_override_path).get("names") or {}) if names_override_path.is_file() else {}
     states_groups = (_read_json(states_override_path).get("groups") or {}) if states_override_path.is_file() else {}
 
     sheets_jobs: list[dict[str, Any]] = []
+    fp_jobs: list[dict[str, Any]] = []
     pack_records: dict[str, dict[str, Any]] = {}
     prompt_docs: list[tuple[Path, dict[str, Any]]] = []
     total_native = 0
@@ -311,6 +355,12 @@ def prepare_face_wash_batch(
                 iid = str(it.get("id") or "").strip()
                 if iid:
                     native_ids.append(iid)
+
+            if pack_id in exclude_set:
+                excluded_found.add(pack_id)
+                excluded_native_skipped += len(native_ids)
+                excluded_inherited_skipped += inherited_cnt
+                continue
 
             total_inherited_skipped += inherited_cnt
             if not native_ids:
@@ -396,6 +446,8 @@ def prepare_face_wash_batch(
                     )
                     if diff_spec is not None:
                         cells_specs.append(diff_spec)
+                        if base_spec is not None and not dry_run:
+                            fp_jobs.append({"id": iid, "base": base_spec, "diff": diff_spec})
                     elif not dry_run:
                         missing_assets.append(f"{iid}:{sp_name}")
 
@@ -438,7 +490,7 @@ def prepare_face_wash_batch(
 
             prompt_rel = f"prompts/{pack_id}__g{gi}.prompt.json"
             prompt_payload: dict[str, Any] = {
-                "schemaVersion": 1,
+                "schemaVersion": 2,
                 "mode": "blind_wash",
                 "sourceBatch": batch_name,
                 "pack": pack_id,
@@ -498,36 +550,43 @@ def prepare_face_wash_batch(
 
     ordered_packs = sorted(pack_records.values(), key=lambda r: (-r["frequency"], r["pack"]))
     total_sheets = sum(p["sheetCount"] for p in ordered_packs)
+    missing_excludes = sorted(exclude_set - excluded_found)
 
-    manifest: dict[str, Any] = {
-        "schemaVersion": 1,
-        "mode": "blind_wash",
-        "sourceBatches": list(batches),
-        "blindPolicy": {
-            "legacyLabelsStripped": True,
-            "forbiddenKeys": sorted(FORBIDDEN_LEGACY_KEYS),
-            "baseThumbIncludedOnEverySheet": True,
-        },
-        "summary": {
-            "totalPacks": len(ordered_packs),
-            "totalGroups": total_groups,
-            "totalNativeSprites": total_native,
-            "totalInheritedSkipped": total_inherited_skipped,
-            "totalSheets": total_sheets,
-            "diffsPerSheet": diffs_per_sheet,
-            "cellSize": cell_size,
-        },
-        "packs": ordered_packs,
+    fp_summary: dict[str, int] = {
+        "totalFingerprinted": 0,
+        "nearZeroCount": 0,
+        "mouthOnlyCount": 0,
+        "blushIncreaseCount": 0,
+        "strongEyeChangeCount": 0,
     }
-    _assert_no_legacy_leakage(manifest, path="wash_manifest.json")
 
     if not dry_run:
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "prompts").mkdir(parents=True, exist_ok=True)
         (out_dir / "sheets").mkdir(parents=True, exist_ok=True)
 
-        # 分批调用 Node 22 合成（每批 <= 12 张，控制 WSL2 /mnt/d/ 内存与并发峰值）
         node = node_bin or _find_node_bin()
+        # 1) 批量计算三分区像素物理指纹并挂载到纯净盲审 prompt（零旧标签泄漏）
+        fp_map = compute_pixel_fingerprints(fp_jobs, node_bin=node)
+        for p_path, p_doc in prompt_docs:
+            for page in p_doc.get("pages") or []:
+                for cell in page.get("cells") or []:
+                    fp = fp_map.get(cell["id"])
+                    if fp is not None:
+                        cell["pixelFingerprint"] = fp
+                        fp_summary["totalFingerprinted"] += 1
+                        flags = fp.get("physicalFlags") or []
+                        if "near_zero_diff" in flags:
+                            fp_summary["nearZeroCount"] += 1
+                        if "mouth_only_change" in flags:
+                            fp_summary["mouthOnlyCount"] += 1
+                        if "cheek_blush_increase" in flags:
+                            fp_summary["blushIncreaseCount"] += 1
+                        if "strong_eye_change" in flags:
+                            fp_summary["strongEyeChangeCount"] += 1
+            _assert_no_legacy_leakage(p_doc, path=p_path.name)
+
+        # 2) 分批调用 Node 22 合成（每批 <= 12 张，控制 WSL2 /mnt/d/ 内存与并发峰值）
         chunk_size = 12
         for i in range(0, len(sheets_jobs), chunk_size):
             batch_jobs = sheets_jobs[i : i + chunk_size]
@@ -546,6 +605,36 @@ def prepare_face_wash_batch(
         for p_path, p_doc in prompt_docs:
             p_path.write_text(json.dumps(p_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    manifest: dict[str, Any] = {
+        "schemaVersion": 2,
+        "mode": "blind_wash",
+        "sourceBatches": list(batches),
+        "excludedPacks": sorted(excluded_found),
+        "missingExcludePacks": missing_excludes,
+        "blindPolicy": {
+            "legacyLabelsStripped": True,
+            "forbiddenKeys": sorted(FORBIDDEN_LEGACY_KEYS),
+            "baseThumbIncludedOnEverySheet": True,
+            "pixelFingerprintAttached": not dry_run,
+        },
+        "summary": {
+            "totalPacks": len(ordered_packs),
+            "totalGroups": total_groups,
+            "totalNativeSprites": total_native,
+            "totalInheritedSkipped": total_inherited_skipped,
+            "excludedPackCount": len(excluded_found),
+            "excludedNativeSkipped": excluded_native_skipped,
+            "excludedInheritedSkipped": excluded_inherited_skipped,
+            "totalSheets": total_sheets,
+            "diffsPerSheet": diffs_per_sheet,
+            "cellSize": cell_size,
+            "fingerprintSummary": fp_summary,
+        },
+        "packs": ordered_packs,
+    }
+    _assert_no_legacy_leakage(manifest, path="wash_manifest.json")
+
+    if not dry_run:
         (out_dir / "wash_manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
@@ -554,39 +643,238 @@ def prepare_face_wash_batch(
     return manifest
 
 
+def _validate_wash_group_result(
+    wash_dir: Path,
+    pack_id: str,
+    group_info: Mapping[str, Any],
+) -> tuple[bool, str]:
+    """检查某 pack/group 在 new_results/ 中是否已完成且通过 §13 单条目硬校验。"""
+    gi = int(group_info.get("groupIndex", 0))
+    expected_ids: list[str] = []
+    for page in group_info.get("pages") or []:
+        expected_ids.extend(str(x) for x in (page.get("expectedIds") or []))
+    expected_set = set(expected_ids)
+
+    results_dir = wash_dir / "new_results"
+    primary = results_dir / f"{pack_id}__g{gi}.json"
+    candidate_files: list[Path] = []
+    if primary.is_file():
+        candidate_files = [primary]
+    elif results_dir.is_dir():
+        candidate_files = sorted(results_dir.glob(f"{pack_id}__g{gi}__p*.json"))
+
+    if not candidate_files:
+        return False, f"g{gi}: 尚未产出结果文件"
+
+    found_items: dict[str, Mapping[str, Any]] = {}
+    for fp in candidate_files:
+        try:
+            doc = _read_json(fp)
+        except (OSError, ValueError) as exc:
+            return False, f"g{gi}: JSON 解析失败 ({fp.name}: {exc})"
+        items = doc.get("items")
+        if not isinstance(items, list):
+            return False, f"g{gi}: {fp.name} 缺少 items 列表"
+        for it in items:
+            if not isinstance(it, Mapping):
+                return False, f"g{gi}: {fp.name} 存在非对象条目"
+            iid = str(it.get("id") or "").strip()
+            if not iid:
+                return False, f"g{gi}: {fp.name} 存在空 id 条目"
+            if iid in found_items:
+                return False, f"g{gi}: 重复条目 id={iid}"
+            found_items[iid] = it
+
+    missing = sorted(expected_set - set(found_items))
+    extra = sorted(set(found_items) - expected_set)
+    if missing:
+        return False, f"g{gi}: 缺失 {len(missing)} 条（如 {missing[0]}）"
+    if extra:
+        return False, f"g{gi}: 多出 {len(extra)} 条未预期 id（如 {extra[0]}）"
+
+    for iid in expected_ids:
+        errs = _check_item(found_items[iid])
+        if errs:
+            return False, f"g{gi}: {iid} 校验未过（{errs[0]}）"
+    return True, "ok"
+
+
+def find_next_pending_packs(wash_dir: Path, *, limit: int = 10) -> dict[str, Any]:
+    """扫描洗牌目录 new_results/，返回断点续跑进度与接下来 limit 个待洗包的接触表和纯净提示词路径。"""
+    manifest_path = wash_dir / "wash_manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"找不到洗牌清单：{manifest_path}")
+    manifest = _read_json(manifest_path)
+    packs = manifest.get("packs") or []
+
+    completed_packs = 0
+    invalid_packs = 0
+    completed_sprites = 0
+    total_sprites = 0
+    pending_list: list[dict[str, Any]] = []
+
+    for pack_entry in packs:
+        pack_id = str(pack_entry.get("pack") or "")
+        native_cnt = int(pack_entry.get("nativeSprites") or 0)
+        total_sprites += native_cnt
+        groups = pack_entry.get("groups") or []
+
+        group_reasons: list[str] = []
+        has_existing_file = False
+        results_dir = wash_dir / "new_results"
+        for g in groups:
+            gi = int(g.get("groupIndex", 0))
+            if (results_dir / f"{pack_id}__g{gi}.json").is_file() or (
+                results_dir.is_dir() and any(results_dir.glob(f"{pack_id}__g{gi}__p*.json"))
+            ):
+                has_existing_file = True
+            ok, reason = _validate_wash_group_result(wash_dir, pack_id, g)
+            if not ok:
+                group_reasons.append(reason)
+
+        if not group_reasons:
+            completed_packs += 1
+            completed_sprites += native_cnt
+            continue
+
+        status = "invalid" if has_existing_file else "pending"
+        if status == "invalid":
+            invalid_packs += 1
+
+        pending_groups: list[dict[str, Any]] = []
+        for g in groups:
+            gi = int(g.get("groupIndex", 0))
+            prompt_rel = str(g.get("promptRelPath") or f"prompts/{pack_id}__g{gi}.prompt.json")
+            sheet_paths = [
+                str((wash_dir / str(p.get("sheetRelPath") or "")).resolve())
+                for p in (g.get("pages") or [])
+            ]
+            pending_groups.append(
+                {
+                    "groupIndex": gi,
+                    "nativeSprites": int(g.get("nativeSprites") or 0),
+                    "promptPath": str((wash_dir / prompt_rel).resolve()),
+                    "sheetPaths": sheet_paths,
+                    "resultPath": str((wash_dir / "new_results" / f"{pack_id}__g{gi}.json").resolve()),
+                }
+            )
+
+        pending_list.append(
+            {
+                "pack": pack_id,
+                "canonicalName": str(pack_entry.get("canonicalName") or pack_id),
+                "sourceBatch": str(pack_entry.get("sourceBatch") or ""),
+                "frequency": int(pack_entry.get("frequency") or 0),
+                "nativeSprites": native_cnt,
+                "sheetCount": int(pack_entry.get("sheetCount") or 0),
+                "status": status,
+                "reason": "; ".join(group_reasons),
+                "groups": pending_groups,
+            }
+        )
+
+    total_packs = len(packs)
+    remaining_packs = total_packs - completed_packs
+    return {
+        "washDir": str(wash_dir.resolve()),
+        "totalPacks": total_packs,
+        "completedPacks": completed_packs,
+        "remainingPacks": remaining_packs,
+        "invalidPacks": invalid_packs,
+        "totalNativeSprites": total_sprites,
+        "completedSprites": completed_sprites,
+        "remainingSprites": total_sprites - completed_sprites,
+        "nextPending": pending_list[: max(0, limit)],
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="生成旧表情批次盲审洗牌联系表与纯净脚本提示清单")
+    parser = argparse.ArgumentParser(description="生成旧表情批次盲审洗牌联系表与纯净脚本提示清单，或查询长跑断点续跑进度")
     parser.add_argument(
         "--batches",
-        required=True,
         help="逗号分隔的批次目录名，如 b1_verify_3packs,b2_top30（后续可复用于 b3_s1/b3_s2）",
     )
     parser.add_argument(
         "--out-dir",
         type=Path,
-        required=True,
         help="输出目录（必须位于 reference/tagging_tasks/ 等非入库隔离区）",
+    )
+    parser.add_argument(
+        "--exclude-packs",
+        default="",
+        help="逗号分隔的跳过包 ID（如已精修完成的 packId）",
     )
     parser.add_argument("--diffs-per-sheet", type=int, default=8, help="每张联系表最多包含的差分格数（默认 8 + 1 BASE）")
     parser.add_argument("--cell-size", type=int, default=280, help="单格人脸正方形像素尺寸（默认 280）")
     parser.add_argument("--dry-run", action="store_true", help="仅统计与校检，不写磁盘图片与清单")
+    parser.add_argument(
+        "--next-pending",
+        type=Path,
+        help="断点续跑查询模式：扫描指定 wash 目录的 new_results/，列出已完成/剩余包数及接下来 N 个待洗包",
+    )
+    parser.add_argument("--limit", type=int, default=10, help="配合 --next-pending 使用，最多输出的待洗包数（默认 10）")
+    parser.add_argument("--json", action="store_true", help="配合 --next-pending 使用，输出机器可读 JSON")
     args = parser.parse_args(argv)
 
+    if args.next_pending is not None:
+        info = find_next_pending_packs(args.next_pending, limit=args.limit)
+        if args.json:
+            print(json.dumps(info, ensure_ascii=False, indent=2))
+            return 0
+        print(
+            f"[wash-resume] dir={info['washDir']}\n"
+            f"  packs: {info['completedPacks']}/{info['totalPacks']} done "
+            f"(remaining={info['remainingPacks']}, invalid={info['invalidPacks']})\n"
+            f"  sprites: {info['completedSprites']}/{info['totalNativeSprites']} done "
+            f"(remaining={info['remainingSprites']})"
+        )
+        if not info["nextPending"]:
+            print("  ALL PACKS COMPLETED AND VALIDATED!")
+            return 0
+        print(f"  next {len(info['nextPending'])} pending packs:")
+        for idx, p in enumerate(info["nextPending"], start=1):
+            tag = "[INVALID] " if p["status"] == "invalid" else ""
+            print(
+                f"  {idx:02d}. {tag}{p['pack']} ({p['canonicalName']}) "
+                f"native={p['nativeSprites']} sheets={p['sheetCount']} freq={p['frequency']}"
+            )
+            if p["status"] == "invalid":
+                print(f"      reason: {p['reason']}")
+            for g in p["groups"]:
+                print(f"      g{g['groupIndex']} prompt: {g['promptPath']}")
+                for sp in g["sheetPaths"]:
+                    print(f"      g{g['groupIndex']} sheet : {sp}")
+                print(f"      g{g['groupIndex']} target: {g['resultPath']}")
+        return 0
+
+    if not args.batches or args.out_dir is None:
+        parser.error("备料模式必须同时提供 --batches 与 --out-dir（或使用 --next-pending <wash_dir>）")
+
     batch_list = [b.strip() for b in args.batches.split(",") if b.strip()]
+    exclude_list = [p.strip() for p in args.exclude_packs.split(",") if p.strip()]
     manifest = prepare_face_wash_batch(
         batches=batch_list,
         out_dir=args.out_dir,
+        exclude_packs=exclude_list,
         diffs_per_sheet=args.diffs_per_sheet,
         cell_size=args.cell_size,
         dry_run=args.dry_run,
     )
+    if manifest["missingExcludePacks"]:
+        print(
+            f"[prepare-face-wash] WARN: --exclude-packs 中有未命中包：{manifest['missingExcludePacks']}",
+            file=sys.stderr,
+        )
     s = manifest["summary"]
+    fp = s["fingerprintSummary"]
     mode = "DRY-RUN" if args.dry_run else "DONE"
     print(
         f"[prepare-face-wash] {mode}: batches={','.join(batch_list)} "
-        f"packs={s['totalPacks']} groups={s['totalGroups']} "
+        f"packs={s['totalPacks']} (excluded={s['excludedPackCount']}) groups={s['totalGroups']} "
         f"native={s['totalNativeSprites']} inheritedSkipped={s['totalInheritedSkipped']} "
-        f"sheets={s['totalSheets']} -> {args.out_dir}"
+        f"sheets={s['totalSheets']} fp={fp['totalFingerprinted']} "
+        f"(nearZero={fp['nearZeroCount']}, mouthOnly={fp['mouthOnlyCount']}, blush+={fp['blushIncreaseCount']}) "
+        f"-> {args.out_dir}"
     )
     return 0
 

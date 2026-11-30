@@ -14,7 +14,7 @@ _PYTHON_ROOT = Path(__file__).resolve().parents[1]
 if str(_PYTHON_ROOT) not in sys.path:
     sys.path.insert(0, str(_PYTHON_ROOT))
 
-from tagging.report_face_wash import generate_wash_report  # noqa: E402
+from tagging.report_face_wash import detect_fingerprint_conflicts, generate_wash_report  # noqa: E402
 
 
 def _make_png(width: int, height: int, rgba: tuple[int, int, int, int]) -> bytes:
@@ -168,16 +168,78 @@ class ReportFaceWashTests(unittest.TestCase):
                 cards_per_page=4,
                 cols=2,
                 cell_size=64,
+                cluster_cols=4,
+                cluster_tile_size=64,
+                full_diff=False,
             )
             self.assertEqual(rep["summary"]["totalNativeSprites"], 2)
             self.assertEqual(rep["summary"]["coreFlipped"], 1)
             self.assertEqual(rep["summary"]["mouthFlipped"], 1)
             self.assertEqual(rep["summary"]["severePolarityOrClosedEyeFlips"], 1)
+            self.assertEqual(rep["summary"]["tier1Count"], 1)
+            self.assertEqual(rep["summary"]["tier1PageCount"], 1)
+            self.assertGreaterEqual(rep["summary"]["clusterWallPageCount"], 1)
+            self.assertFalse(rep["summary"]["fullDiffGenerated"])
+            self.assertEqual(rep["summary"]["montagePageCount"], 0)
             self.assertTrue((wash_dir / "wash_syn_report.json").is_file())
             self.assertTrue((wash_dir / "wash_syn_report.md").is_file())
-            png = wash_dir / "wash_syn_diff_compare_p01.png"
-            self.assertTrue(png.is_file())
-            self.assertTrue(png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            t1_png = wash_dir / "wash_syn_tier1_triage_p01.png"
+            cw_png = wash_dir / "wash_syn_emotion_cluster_wall_p01.png"
+            self.assertTrue(t1_png.is_file())
+            self.assertTrue(t1_png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertTrue(cw_png.is_file())
+            self.assertTrue(cw_png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertFalse((wash_dir / "wash_syn_diff_compare_p01.png").exists())
+
+            # 显式开启 --full-diff 才生成全量逐条对照拼图
+            rep_full = generate_wash_report(
+                batches=["b1_verify_3packs"],
+                wash_dir=wash_dir,
+                report_stem="wash_syn_full",
+                face_root=face_root,
+                assets_root=assets_root,
+                layouts_path=layouts_path,
+                cards_per_page=4,
+                cols=2,
+                cell_size=64,
+                cluster_cols=4,
+                cluster_tile_size=64,
+                full_diff=True,
+            )
+            self.assertTrue(rep_full["summary"]["fullDiffGenerated"])
+            self.assertEqual(rep_full["summary"]["montagePageCount"], 1)
+            full_png = wash_dir / "wash_syn_full_diff_compare_p01.png"
+            self.assertTrue(full_png.is_file())
+            self.assertTrue(full_png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_detect_fingerprint_conflicts_rules(self) -> None:
+        # 1) 近零差异却标高唤醒
+        c1 = detect_fingerprint_conflicts(
+            {"coreEmotion": "生气", "faceOccluded": False, "eyes": "open", "visualCue": "皱眉怒视"},
+            {"rgbNcc": 0.9995, "isNearZeroDiff": True, "upperEnergy": 0.001, "eyeEnergy": 0.001, "deltaBlush": 0.0, "physicalFlags": ["near_zero_diff"]},
+        )
+        self.assertTrue(any(c["code"] == "near_zero_diff_vs_intense" for c in c1))
+
+        # 2) 仅嘴动却标痛苦
+        c2 = detect_fingerprint_conflicts(
+            {"coreEmotion": "痛苦", "faceOccluded": False, "eyes": "open", "visualCue": "咬牙忍痛"},
+            {"rgbNcc": 0.97, "isNearZeroDiff": False, "upperEnergy": 0.003, "lowerRatio": 0.82, "eyeEnergy": 0.003, "deltaBlush": 0.2, "physicalFlags": ["mouth_only_change"]},
+        )
+        self.assertTrue(any(c["code"] == "mouth_only_vs_intense" for c in c2))
+
+        # 3) 标害羞却零红度增量
+        c3 = detect_fingerprint_conflicts(
+            {"coreEmotion": "害羞", "faceOccluded": False, "eyes": "open", "visualCue": "双颊脸红"},
+            {"rgbNcc": 0.96, "isNearZeroDiff": False, "upperEnergy": 0.02, "eyeEnergy": 0.02, "deltaBlush": -0.3, "physicalFlags": []},
+        )
+        self.assertTrue(any(c["code"] == "blush_missing_on_shy" for c in c3))
+
+        # 4) 显著脸红却标平静未提红晕
+        c4 = detect_fingerprint_conflicts(
+            {"coreEmotion": "平静", "faceOccluded": False, "eyes": "open", "visualCue": "平视前方"},
+            {"rgbNcc": 0.95, "isNearZeroDiff": False, "upperEnergy": 0.01, "eyeEnergy": 0.01, "deltaBlush": 8.4, "physicalFlags": ["cheek_blush_increase"]},
+        )
+        self.assertTrue(any(c["code"] == "blush_unmentioned_strong" for c in c4))
 
 
 if __name__ == "__main__":

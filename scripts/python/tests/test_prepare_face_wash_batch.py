@@ -17,6 +17,7 @@ if str(_PYTHON_ROOT) not in sys.path:
 from tagging.prepare_face_wash_batch import (  # noqa: E402
     FORBIDDEN_LEGACY_KEYS,
     _assert_no_legacy_leakage,
+    find_next_pending_packs,
     prepare_face_wash_batch,
 )
 
@@ -238,6 +239,105 @@ class PrepareFaceWashBatchTests(unittest.TestCase):
                 prompt_doc["pages"][0]["cells"][0]["scriptSnippets"][0]["lines"],
                 ["原来如此，我明白了。"],
             )
+            # 验证三分区像素物理指纹已自动注入且不含旧标签
+            fp0 = prompt_doc["pages"][0]["cells"][0].get("pixelFingerprint")
+            self.assertIsInstance(fp0, dict)
+            for key in (
+                "rgbNcc",
+                "isNearZeroDiff",
+                "upperRatio",
+                "midRatio",
+                "lowerRatio",
+                "eyeEnergy",
+                "mouthEnergy",
+                "deltaBlush",
+                "dominantZone",
+                "physicalFlags",
+            ):
+                self.assertIn(key, fp0)
+            # 贴片 #2 (220,190,180) vs 底图 (180,170,160)：ΔR=+40, ΔG=+20 => deltaBlush ≈ +20.0
+            self.assertGreater(fp0["deltaBlush"], 10.0)
+            self.assertIn("cheek_blush_increase", fp0["physicalFlags"])
+
+            # 验证 --next-pending 断点续跑查询：未写结果 -> 0/1 done；写入合法结果 -> 1/1 done
+            res0 = find_next_pending_packs(out_dir, limit=10)
+            self.assertEqual(res0["totalPacks"], 1)
+            self.assertEqual(res0["completedPacks"], 0)
+            self.assertEqual(res0["remainingPacks"], 1)
+            self.assertEqual(res0["nextPending"][0]["pack"], "avg_hero_1")
+
+            # 写入缺条目结果应识别为 invalid
+            (out_dir / "new_results").mkdir(parents=True, exist_ok=True)
+            (out_dir / "new_results" / "avg_hero_1__g0.json").write_text(
+                json.dumps({"pack": "avg_hero_1", "groupIndex": 0, "items": []}),
+                encoding="utf-8",
+            )
+            res_inv = find_next_pending_packs(out_dir, limit=10)
+            self.assertEqual(res_inv["completedPacks"], 0)
+            self.assertEqual(res_inv["invalidPacks"], 1)
+            self.assertEqual(res_inv["nextPending"][0]["status"], "invalid")
+
+            # 写入完整通过 §13 校验的结果 -> 1/1 done
+            (out_dir / "new_results" / "avg_hero_1__g0.json").write_text(
+                json.dumps(
+                    {
+                        "pack": "avg_hero_1",
+                        "groupIndex": 0,
+                        "items": [
+                            {
+                                "id": "avg_hero_1|0|avg_hero_1#2$1",
+                                "coreEmotion": "害羞",
+                                "faceOccluded": False,
+                                "nuanceTags": ["局促", "赧然"],
+                                "eyes": "open",
+                                "mouth": "smile",
+                                "usageContexts": ["被同伴夸奖后略显害羞回应"],
+                                "evidenceSource": "visual+ref+script+alias",
+                                "confidence": 0.9,
+                                "visualCue": "双颊泛红微带笑意",
+                            },
+                            {
+                                "id": "avg_hero_1|0|avg_hero_1#3$1",
+                                "coreEmotion": "平静",
+                                "faceOccluded": False,
+                                "nuanceTags": ["沉静", "从容"],
+                                "eyes": "open",
+                                "mouth": "closed",
+                                "usageContexts": ["日常平静听取汇报时"],
+                                "evidenceSource": "visual+ref",
+                                "confidence": 0.85,
+                                "visualCue": "目光平和闭口无波澜",
+                            },
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            res_done = find_next_pending_packs(out_dir, limit=10)
+            self.assertEqual(res_done["completedPacks"], 1)
+            self.assertEqual(res_done["remainingPacks"], 0)
+            self.assertEqual(res_done["completedSprites"], 2)
+            self.assertEqual(res_done["nextPending"], [])
+
+            # 验证 --exclude-packs 精准跳过指定包
+            out_excl = face_root / "wash_synth_excl"
+            m_excl = prepare_face_wash_batch(
+                batches=["b_synth"],
+                out_dir=out_excl,
+                exclude_packs=["avg_hero_1", "avg_nonexistent_9"],
+                face_root=face_root,
+                assets_root=assets_root,
+                layouts_path=layouts_p,
+                char_catalog_path=cat_p,
+                names_override_path=root / "missing_names.json",
+                states_override_path=root / "missing_states.json",
+                repo_root=root,
+                dry_run=True,
+            )
+            self.assertEqual(m_excl["summary"]["totalPacks"], 0)
+            self.assertEqual(m_excl["excludedPacks"], ["avg_hero_1"])
+            self.assertEqual(m_excl["missingExcludePacks"], ["avg_nonexistent_9"])
 
             # 反向断言：泄漏保护必须能拦住非法键
             with self.assertRaises(ValueError):

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * 零依赖 Node 22 人脸紧裁合成与跨组像素相似度工具（供立绘体检与旧 DS 盲抽探针复用）。
+ * 零依赖 Node 22 人脸紧裁合成、像素三分区物理指纹与验收拼图工具（供立绘体检、盲审备料与差异验收复用）。
  *
  * 协议（从 stdin 读取 JSON）：
  *   1) { mode: "compare_groups", packs: [{ packId, pairs: [{ diffIndex, gA, gB, a: Spec, b: Spec }] }] }
- *      输出 stdout JSON：{ results: [{ packId, pairCount, meanRgbNcc, minRgbNcc, meanRgbMae, maxRgbMae, exactCount, nearCount, divergentCount, worstPair, pairs: [...] }] }
- *
  *   2) { mode: "compose_faces", sheets: [{ outPath, cols, rows, cellSize, cells: [Spec & { label, border? }] }] }
- *      Spec = { baseRgb, baseAlpha?, patchRgb?, patchAlpha?, faceRect: [x0,y0,x1,y1] | null, isWholeBody?: boolean, cropScale?: number }
- *      每个格位按 faceRect 把贴片双线性贴合到基体，再按 cropScale（默认 1.65）紧裁人脸正方形绘于深灰棋盘格，
- *      左上角绘高对比编号徽章（如 #1..#30），可选 border="red" 绘醒目红框用于差异拼图。
+ *   3) { mode: "compose_diff_compare", pages: [{ outPath, cols, cellSize, headerH, gap, title, cards: [...] }] }
+ *   4) { mode: "fingerprint_faces", items: [{ id, base: Spec, diff: Spec }] }
+ *      输出 stdout JSON：{ results: [{ id, rgbNcc, rgbMae, isNearZeroDiff, upperEnergy, midEnergy, lowerEnergy,
+ *                          upperRatio, midRatio, lowerRatio, eyeEnergy, mouthEnergy, deltaBlush, dominantZone, physicalFlags }] }
+ *   5) { mode: "compose_cluster_wall", pages: [{ outPath, title, cols, tileSize, captionH, gap, sections: [{ header, accentColor, tiles: [...] }] }] }
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -422,6 +422,12 @@ const GLYPHS = {
   '[': ['01110', '01000', '01000', '01000', '01000', '01000', '01110'],
   ']': ['01110', '00010', '00010', '00010', '00010', '00010', '01110'],
   '$': ['00100', '01111', '10100', '01110', '00101', '11110', '00100'],
+  '=': ['00000', '00000', '11111', '00000', '11111', '00000', '00000'],
+  '+': ['00000', '00100', '00100', '11111', '00100', '00100', '00000'],
+  ',': ['00000', '00000', '00000', '00000', '00110', '00100', '01000'],
+  '%': ['11001', '11010', '00100', '00100', '01011', '10011', '00000'],
+  '?': ['01110', '10001', '00010', '00100', '00100', '00000', '00100'],
+  '!': ['00100', '00100', '00100', '00100', '00100', '00000', '00100'],
   'A': ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
   'B': ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
   'C': ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
@@ -769,6 +775,324 @@ function runComposeDiffCompare(pages) {
   return { written };
 }
 
+/**
+ * 提取紧贴 faceRect（无 faceRect 时取 cropBox 内缩 76% 人脸核心框）的 RGBA 图，用于三分区像素指纹。
+ */
+function computeFingerprintBox(baseImg, faceRect, explicitCropBox = null) {
+  const { width, height } = baseImg;
+  if (Array.isArray(faceRect) && faceRect.length === 4) {
+    const x0 = Math.max(0, Math.min(width - 1, Math.round(faceRect[0])));
+    const y0 = Math.max(0, Math.min(height - 1, Math.round(faceRect[1])));
+    const x1 = Math.max(x0 + 1, Math.min(width, Math.round(faceRect[2])));
+    const y1 = Math.max(y0 + 1, Math.min(height, Math.round(faceRect[3])));
+    return [x0, y0, x1, y1];
+  }
+  if (Array.isArray(explicitCropBox) && explicitCropBox.length === 4) {
+    const [bx0, by0, bx1, by1] = explicitCropBox;
+    const bw = Math.max(1, bx1 - bx0);
+    const bh = Math.max(1, by1 - by0);
+    const padX = Math.round(bw * 0.12);
+    const padY = Math.round(bh * 0.12);
+    const x0 = Math.max(0, Math.min(width - 1, Math.round(bx0 + padX)));
+    const y0 = Math.max(0, Math.min(height - 1, Math.round(by0 + padY)));
+    const x1 = Math.max(x0 + 1, Math.min(width, Math.round(bx1 - padX)));
+    const y1 = Math.max(y0 + 1, Math.min(height, Math.round(by1 - padY)));
+    return [x0, y0, x1, y1];
+  }
+  return computeCropBox(baseImg, null, 1.35, null, 1.0);
+}
+
+function renderTightFaceRgba(spec, outW = 96, outH = 96) {
+  const isWhole = Boolean(spec.isWholeBody) || !spec.patchRgb;
+  const baseImg = loadRgbaCached(
+    isWhole && spec.patchRgb ? spec.patchRgb : spec.baseRgb,
+    isWhole && spec.patchRgb ? spec.patchAlpha : spec.baseAlpha,
+  );
+  const patchImg = !isWhole && spec.patchRgb ? loadRgbaCached(spec.patchRgb, spec.patchAlpha) : null;
+  const faceRect = spec.faceRect;
+  const [cx0, cy0, cx1, cy1] = computeFingerprintBox(baseImg, faceRect, spec.cropBox ?? null);
+  const cw = Math.max(1, cx1 - cx0);
+  const ch = Math.max(1, cy1 - cy0);
+
+  let fx0 = 0;
+  let fy0 = 0;
+  let fw = 0;
+  let fh = 0;
+  const hasPatch = Boolean(patchImg && Array.isArray(faceRect) && faceRect.length === 4);
+  if (hasPatch) {
+    fx0 = Math.round(faceRect[0]);
+    fy0 = Math.round(faceRect[1]);
+    fw = Math.max(1, Math.round(faceRect[2]) - fx0);
+    fh = Math.max(1, Math.round(faceRect[3]) - fy0);
+  }
+
+  const out = new Uint8Array(outW * outH * 4);
+  const bPix = [0, 0, 0, 0];
+  const pPix = [0, 0, 0, 0];
+  for (let dy = 0; dy < outH; dy += 1) {
+    const sy = cy0 + ((dy + 0.5) * ch) / outH - 0.5;
+    for (let dx = 0; dx < outW; dx += 1) {
+      const sx = cx0 + ((dx + 0.5) * cw) / outW - 0.5;
+      sampleBilinear(baseImg, sx, sy, bPix);
+      let r = bPix[0];
+      let g = bPix[1];
+      let b = bPix[2];
+      let a = bPix[3];
+
+      if (hasPatch && sx >= fx0 && sx < fx0 + fw && sy >= fy0 && sy < fy0 + fh) {
+        const px = ((sx - fx0 + 0.5) * patchImg.width) / fw - 0.5;
+        const py = ((sy - fy0 + 0.5) * patchImg.height) / fh - 0.5;
+        sampleBilinear(patchImg, px, py, pPix);
+        const pa = pPix[3] / 255;
+        const ba = a / 255;
+        const outA = pa + ba * (1 - pa);
+        if (outA > 1e-6) {
+          r = (pPix[0] * pa + r * ba * (1 - pa)) / outA;
+          g = (pPix[1] * pa + g * ba * (1 - pa)) / outA;
+          b = (pPix[2] * pa + b * ba * (1 - pa)) / outA;
+          a = outA * 255;
+        }
+      }
+
+      const idx = (dy * outW + dx) * 4;
+      out[idx] = Math.max(0, Math.min(255, Math.round(r)));
+      out[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+      out[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+      out[idx + 3] = Math.max(0, Math.min(255, Math.round(a)));
+    }
+  }
+  return out;
+}
+
+function computeFaceFingerprint(baseRgba, diffRgba, W = 96, H = 96) {
+  const { rgbNcc, rgbMae } = compareFaceCrops(baseRgba, diffRgba);
+  const yUpperEnd = Math.round(H * 0.42);
+  const yMidEnd = Math.round(H * 0.68);
+  const yEyeStart = Math.round(H * 0.14);
+  const yEyeEnd = Math.round(H * 0.44);
+  const xEyeStart = Math.round(W * 0.12);
+  const xEyeEnd = Math.round(W * 0.88);
+  const yMouthStart = Math.round(H * 0.64);
+  const yMouthEnd = Math.round(H * 0.94);
+  const xMouthStart = Math.round(W * 0.22);
+  const xMouthEnd = Math.round(W * 0.78);
+  const yCheekStart = Math.round(H * 0.38);
+  const yCheekEnd = Math.round(H * 0.68);
+  const xLCheekStart = Math.round(W * 0.10);
+  const xLCheekEnd = Math.round(W * 0.38);
+  const xRCheekStart = Math.round(W * 0.62);
+  const xRCheekEnd = Math.round(W * 0.90);
+
+  let upperSum = 0;
+  let upperN = 0;
+  let midSum = 0;
+  let midN = 0;
+  let lowerSum = 0;
+  let lowerN = 0;
+  let eyeSum = 0;
+  let eyeN = 0;
+  let mouthSum = 0;
+  let mouthN = 0;
+  let blushSum = 0;
+  let blushN = 0;
+
+  for (let y = 0; y < H; y += 1) {
+    for (let x = 0; x < W; x += 1) {
+      const o = (y * W + x) * 4;
+      const ba = baseRgba[o + 3] / 255;
+      const da = diffRgba[o + 3] / 255;
+      if (ba < 0.25 && da < 0.25) continue;
+      const br = baseRgba[o] * ba;
+      const bg = baseRgba[o + 1] * ba;
+      const bb = baseRgba[o + 2] * ba;
+      const dr = diffRgba[o] * da;
+      const dg = diffRgba[o + 1] * da;
+      const db = diffRgba[o + 2] * da;
+      const diffL1 = (Math.abs(dr - br) + Math.abs(dg - bg) + Math.abs(db - bb)) / (3 * 255);
+
+      if (y < yUpperEnd) {
+        upperSum += diffL1;
+        upperN += 1;
+      } else if (y < yMidEnd) {
+        midSum += diffL1;
+        midN += 1;
+      } else {
+        lowerSum += diffL1;
+        lowerN += 1;
+      }
+
+      if (y >= yEyeStart && y < yEyeEnd && x >= xEyeStart && x < xEyeEnd) {
+        eyeSum += diffL1;
+        eyeN += 1;
+      }
+      if (y >= yMouthStart && y < yMouthEnd && x >= xMouthStart && x < xMouthEnd) {
+        mouthSum += diffL1;
+        mouthN += 1;
+      }
+      if (
+        y >= yCheekStart &&
+        y < yCheekEnd &&
+        ((x >= xLCheekStart && x < xLCheekEnd) || (x >= xRCheekStart && x < xRCheekEnd)) &&
+        ba >= 0.5 &&
+        da >= 0.5
+      ) {
+        // 脸颊红度增量 Δ(R - G)，单位 0..255 像素差，正值代表泛红/红晕增强
+        const dRG = (diffRgba[o] - baseRgba[o]) - (diffRgba[o + 1] - baseRgba[o + 1]);
+        blushSum += dRG;
+        blushN += 1;
+      }
+    }
+  }
+
+  const upperEnergy = upperN > 0 ? upperSum / upperN : 0;
+  const midEnergy = midN > 0 ? midSum / midN : 0;
+  const lowerEnergy = lowerN > 0 ? lowerSum / lowerN : 0;
+  const totalZone = upperEnergy + midEnergy + lowerEnergy;
+  const upperRatio = totalZone > 1e-6 ? upperEnergy / totalZone : 0;
+  const midRatio = totalZone > 1e-6 ? midEnergy / totalZone : 0;
+  const lowerRatio = totalZone > 1e-6 ? lowerEnergy / totalZone : 0;
+  const eyeEnergy = eyeN > 0 ? eyeSum / eyeN : 0;
+  const mouthEnergy = mouthN > 0 ? mouthSum / mouthN : 0;
+  const deltaBlush = blushN > 0 ? blushSum / blushN : 0;
+  const isNearZeroDiff = rgbNcc > 0.999;
+
+  let dominantZone = 'mixed';
+  if (isNearZeroDiff || totalZone < 0.004) {
+    dominantZone = 'none';
+  } else if (upperRatio >= 0.45 && upperRatio >= midRatio && upperRatio >= lowerRatio) {
+    dominantZone = 'upper';
+  } else if (midRatio >= 0.45 && midRatio >= upperRatio && midRatio >= lowerRatio) {
+    dominantZone = 'mid';
+  } else if (lowerRatio >= 0.45 && lowerRatio >= upperRatio && lowerRatio >= midRatio) {
+    dominantZone = 'lower';
+  }
+
+  const physicalFlags = [];
+  if (isNearZeroDiff) physicalFlags.push('near_zero_diff');
+  if (!isNearZeroDiff && lowerRatio >= 0.48 && eyeEnergy < 0.012 && mouthEnergy >= 0.01) {
+    physicalFlags.push('mouth_only_change');
+  }
+  if (!isNearZeroDiff && eyeEnergy >= 0.03) {
+    physicalFlags.push('strong_eye_change');
+  }
+  if (deltaBlush >= 3.0) {
+    physicalFlags.push('cheek_blush_increase');
+  } else if (deltaBlush <= -3.0) {
+    physicalFlags.push('cheek_blush_decrease');
+  }
+
+  return {
+    rgbNcc,
+    rgbMae,
+    isNearZeroDiff,
+    upperEnergy: Number(upperEnergy.toFixed(5)),
+    midEnergy: Number(midEnergy.toFixed(5)),
+    lowerEnergy: Number(lowerEnergy.toFixed(5)),
+    upperRatio: Number(upperRatio.toFixed(3)),
+    midRatio: Number(midRatio.toFixed(3)),
+    lowerRatio: Number(lowerRatio.toFixed(3)),
+    eyeEnergy: Number(eyeEnergy.toFixed(5)),
+    mouthEnergy: Number(mouthEnergy.toFixed(5)),
+    deltaBlush: Number(deltaBlush.toFixed(2)),
+    dominantZone,
+    physicalFlags,
+  };
+}
+
+function runFingerprintFaces(items) {
+  const results = [];
+  for (const item of items) {
+    try {
+      const baseRgba = renderTightFaceRgba(item.base, 96, 96);
+      const diffRgba = renderTightFaceRgba(item.diff, 96, 96);
+      const fp = computeFaceFingerprint(baseRgba, diffRgba, 96, 96);
+      results.push({ id: item.id, ...fp });
+    } catch (err) {
+      results.push({ id: item.id, error: String(err.message || err) });
+    }
+  }
+  return { results };
+}
+
+function runComposeClusterWall(pages) {
+  const written = [];
+  for (const page of pages) {
+    const {
+      outPath,
+      title = '',
+      cols = 8,
+      tileSize = 156,
+      captionH = 30,
+      gap = 8,
+      secHeaderH = 26,
+      sections = [],
+    } = page;
+    const titleH = title ? 36 : 0;
+    const W = cols * tileSize + (cols + 1) * gap;
+    let H = titleH + gap;
+    for (const sec of sections) {
+      const tiles = sec.tiles || [];
+      const rows = Math.max(1, Math.ceil(tiles.length / cols));
+      H += secHeaderH + gap + rows * (tileSize + captionH + gap) + gap;
+    }
+    H = Math.max(H, titleH + 64);
+
+    const rgb = new Uint8Array(W * H * 3);
+    fillRect(rgb, W, H, 0, 0, W, H, [15, 19, 28]);
+    if (title) {
+      fillRect(rgb, W, H, 0, 0, W, titleH, [24, 30, 44]);
+      drawText(rgb, W, H, 12, 11, title, [130, 226, 255], 2);
+    }
+
+    let curY = titleH + gap;
+    let totalTiles = 0;
+    for (const sec of sections) {
+      const accent = Array.isArray(sec.accentColor) ? sec.accentColor : [110, 210, 255];
+      fillRect(rgb, W, H, gap, curY, W - gap * 2, secHeaderH, [26, 33, 48]);
+      fillRect(rgb, W, H, gap, curY, 6, secHeaderH, accent);
+      drawText(rgb, W, H, gap + 14, curY + 6, sec.header || '', accent, 2);
+      curY += secHeaderH + gap;
+
+      const tiles = sec.tiles || [];
+      const rows = Math.max(1, Math.ceil(tiles.length / cols));
+      for (let i = 0; i < tiles.length; i += 1) {
+        const tile = tiles[i];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const tx = gap + col * (tileSize + gap);
+        const ty = curY + row * (tileSize + captionH + gap);
+        const crop = renderFaceCropRgba(tile.spec, tileSize, tileSize, tile.spec.cropScale ?? 1.7);
+        const borderCol = Array.isArray(tile.borderColor) ? tile.borderColor : [44, 52, 70];
+        const borderThick = tile.highlight ? 3 : 1;
+        blitFaceCrop(rgb, W, H, tx, ty, tileSize, crop, borderCol, borderThick);
+        fillRect(rgb, W, H, tx, ty + tileSize, tileSize, captionH, tile.highlight ? [52, 24, 30] : [22, 27, 39]);
+        if (tile.line1) {
+          drawText(rgb, W, H, tx + 4, ty + tileSize + 5, tile.line1, [230, 238, 252], 1);
+        }
+        if (tile.line2) {
+          drawText(
+            rgb,
+            W,
+            H,
+            tx + 4,
+            ty + tileSize + 17,
+            tile.line2,
+            tile.highlight ? [255, 145, 130] : [162, 184, 214],
+            1,
+          );
+        }
+        totalTiles += 1;
+      }
+      curY += rows * (tileSize + captionH + gap) + gap;
+    }
+
+    mkdirSync(path.dirname(outPath), { recursive: true });
+    writeFileSync(outPath, encodeRgbPng(W, H, rgb));
+    written.push({ outPath, width: W, height: H, count: totalTiles });
+  }
+  return { written };
+}
+
 const input = JSON.parse(readFileSync(0, 'utf8'));
 let output;
 if (input.mode === 'compare_groups') {
@@ -777,6 +1101,10 @@ if (input.mode === 'compare_groups') {
   output = runComposeFaces(input.sheets || []);
 } else if (input.mode === 'compose_diff_compare') {
   output = runComposeDiffCompare(input.pages || []);
+} else if (input.mode === 'fingerprint_faces') {
+  output = runFingerprintFaces(input.items || []);
+} else if (input.mode === 'compose_cluster_wall') {
+  output = runComposeClusterWall(input.pages || []);
 } else {
   throw new Error(`unknown mode: ${input.mode}`);
 }
