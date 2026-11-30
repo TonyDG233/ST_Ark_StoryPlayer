@@ -631,4 +631,201 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  test('Wave 6C-1A 补丁：LOG 末楼顶部对齐 + 向上渐进加载零跳动 + XML/代码块折叠抽屉 + 空态无截断', async ({
+    page,
+  }) => {
+    const jsErrors: string[] = [];
+    page.on('pageerror', (err) => jsErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/st-mock');
+
+    // 1. 先校验独立空态文案水平无截断（scrollWidth <= clientWidth）
+    const emptyOverflow = await page.evaluate(() => {
+      const rt = (
+        window as unknown as {
+          ArkStoryPlayer: {
+            getMountedExtensionRuntime: () => {
+              openSettings: (tab?: string) => void;
+              controller: {
+                skin: {
+                  setChatLogContext: (ctx: unknown) => void;
+                  setOverlay: (m: string) => void;
+                  setLogViewMode: (m: string) => void;
+                };
+              };
+              root: HTMLElement;
+            };
+          };
+        }
+      ).ArkStoryPlayer.getMountedExtensionRuntime();
+      rt.openSettings('playback');
+      rt.controller.skin.setChatLogContext(null);
+      rt.controller.skin.setOverlay('history');
+      rt.controller.skin.setLogViewMode('tavern');
+      const list = rt.root.querySelector<HTMLElement>('.ark-sp-tavern-list');
+      const empty = rt.root.querySelector<HTMLElement>('.ark-sp-tavern-empty');
+      if (!list || !empty) return null;
+      const lr = list.getBoundingClientRect();
+      const er = empty.getBoundingClientRect();
+      return {
+        listScrollW: list.scrollWidth,
+        listClientW: list.clientWidth,
+        emptyRightOverflow: er.right - lr.right,
+        text: empty.textContent,
+      };
+    });
+    expect(emptyOverflow).not.toBeNull();
+    expect(emptyOverflow?.text).toContain('当前为独立预览模式');
+    expect(emptyOverflow?.listScrollW).toBeLessThanOrEqual((emptyOverflow?.listClientW ?? 0) + 2);
+    expect(emptyOverflow?.emptyRightOverflow ?? 99).toBeLessThanOrEqual(2);
+
+    // 2. 注入 80 条包含长文本、XML 区块与 python 代码块的酒馆原消息，验证末楼顶部对齐 + 渐进加载 + 抽屉切换
+    await page.evaluate(() => {
+      const rt = (
+        window as unknown as {
+          ArkStoryPlayer: {
+            getMountedExtensionRuntime: () => {
+              controller: {
+                skin: {
+                  setChatLogContext: (ctx: unknown) => void;
+                  setOverlay: (m: string) => void;
+                  setLogViewMode: (m: string) => void;
+                };
+              };
+            };
+          };
+        }
+      ).ArkStoryPlayer.getMountedExtensionRuntime();
+
+      const longParagraphs = Array.from(
+        { length: 16 },
+        (_, p) =>
+          `第 ${p + 1} 段长篇叙事：窗外雨滴沿着装甲舷窗缓慢滑落，凯尔希低声说道：“源石风暴正在逼近，请做好全面防御准备。”`,
+      ).join('\n\n');
+
+      const tavernMessages = Array.from({ length: 80 }, (_, idx) => {
+        const mesId = idx + 1;
+        const text =
+          mesId === 80
+            ? [
+                '<konatan_planning~>',
+                '内部规划：本楼聚焦舰桥危机推演与长文排版检验。',
+                '</konatan_planning~>',
+                '<content>',
+                '# 第 80 楼终幕',
+                longParagraphs,
+                '</content>',
+                '<UpdateVariable>',
+                '_.set("alert_level", "RED")',
+                '</UpdateVariable>',
+                '```python',
+                'def scan_originium(level):',
+                '    return level * 2',
+                '```',
+              ].join('\n')
+            : `第 #${mesId} 楼历史记录：“这是第 ${mesId} 楼的对白样本。”`;
+        return {
+          mesId,
+          swipeId: 0,
+          isUser: mesId % 2 === 1,
+          speaker: mesId % 2 === 1 ? '博士' : '凯尔希',
+          text,
+          cached: mesId % 2 === 0,
+          current: mesId === 80,
+        };
+      });
+
+      rt.controller.skin.setChatLogContext({
+        activeMesId: 80,
+        tavernMessages,
+        renderedFloors: tavernMessages
+          .filter((m) => !m.isUser)
+          .map((m) => ({
+            mesId: m.mesId,
+            swipeId: 0,
+            speaker: m.speaker,
+            preview: m.text.slice(0, 20),
+            current: m.current,
+          })),
+      });
+      rt.controller.skin.setOverlay('history');
+      rt.controller.skin.setLogViewMode('tavern');
+    });
+
+    await page.waitForTimeout(120);
+
+    // 校验初始仅渲染尾部 25 条，且自动定位到第 #80 楼卡片顶部（而非滚到长文最底部）
+    await expect(page.locator('#ark-story-player-root .ark-sp-tavern-item')).toHaveCount(25);
+    const alignment = await page.evaluate(() => {
+      const list = document.querySelector<HTMLElement>(
+        '#ark-story-player-root .ark-sp-tavern-list',
+      );
+      const card80 = document.querySelector<HTMLElement>(
+        '#ark-story-player-root .ark-sp-tavern-item[data-ark-mesid="80"]',
+      );
+      const head80 = card80?.querySelector<HTMLElement>('.ark-sp-tavern-head');
+      if (!list || !card80 || !head80) return null;
+      const lr = list.getBoundingClientRect();
+      const hr = head80.getBoundingClientRect();
+      return {
+        scrollTop: list.scrollTop,
+        maxScrollTop: list.scrollHeight - list.clientHeight,
+        headDeltaFromListTop: hr.top - lr.top,
+      };
+    });
+    expect(alignment).not.toBeNull();
+    expect(alignment?.headDeltaFromListTop ?? -999).toBeGreaterThanOrEqual(-6);
+    expect(alignment?.headDeltaFromListTop ?? 999).toBeLessThanOrEqual(80);
+    expect(alignment?.scrollTop ?? 0).toBeLessThan((alignment?.maxScrollTop ?? 0) - 50);
+
+    // 校验抽屉默认状态：<content> 展开，<konatan_planning~>/<UpdateVariable>/```python 收起且可点击展开
+    const card80Loc = page.locator(
+      '#ark-story-player-root .ark-sp-tavern-item[data-ark-mesid="80"]',
+    );
+    await expect(card80Loc.locator('details[data-ark-xml-tag="content"]')).toHaveAttribute(
+      'open',
+      '',
+    );
+    await expect(
+      card80Loc.locator('details[data-ark-xml-tag="konatan_planning~"]'),
+    ).not.toHaveAttribute('open', '');
+    await expect(card80Loc.locator('details.ark-sp-log-code-drawer')).not.toHaveAttribute(
+      'open',
+      '',
+    );
+
+    await card80Loc.locator('details.ark-sp-log-code-drawer > summary').click();
+    await expect(card80Loc.locator('details.ark-sp-log-code-drawer')).toHaveAttribute('open', '');
+
+    // 滚动到顶部并点击「加载更早楼层」：校验条数增至 50 且锚定卡片 #56 相对视口零跳动
+    const jumpCheck = await page.evaluate(() => {
+      const list = document.querySelector<HTMLElement>(
+        '#ark-story-player-root .ark-sp-tavern-list',
+      );
+      const card56 = document.querySelector<HTMLElement>(
+        '#ark-story-player-root .ark-sp-tavern-item[data-ark-mesid="56"]',
+      );
+      const btn = document.querySelector<HTMLButtonElement>(
+        '#ark-story-player-root .ark-sp-log-load-more-btn',
+      );
+      if (!list || !card56 || !btn) return null;
+      // 先滚到距离顶部 120px（不触发 48px 自动加载），记录 #56 的视觉位置再点按钮
+      list.scrollTop = 120;
+      const beforeTop = card56.getBoundingClientRect().top;
+      btn.click();
+      const afterTop = card56.getBoundingClientRect().top;
+      return {
+        beforeTop,
+        afterTop,
+        drift: Math.abs(afterTop - beforeTop),
+        totalCards: document.querySelectorAll('#ark-story-player-root .ark-sp-tavern-item').length,
+      };
+    });
+    expect(jumpCheck).not.toBeNull();
+    expect(jumpCheck?.totalCards).toBe(50);
+    expect(jumpCheck?.drift ?? 999).toBeLessThanOrEqual(4);
+    expect(jsErrors).toEqual([]);
+  });
 });

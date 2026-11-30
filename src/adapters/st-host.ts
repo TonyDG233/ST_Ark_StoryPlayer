@@ -25,7 +25,6 @@ export const ST_EXTENSION_SETTINGS_KEY = 'st_ark_story_player';
 export const ST_LOCAL_SETTINGS_STORAGE_KEY = 'ark-sp:extension-settings:v1';
 export const ST_LOCAL_FILE_POINTERS_STORAGE_KEY = 'ark-sp:file-pointers:v1';
 export const MAX_EXTENSION_SETTINGS_BYTES = 8 * 1024;
-const MAX_FILE_POINTER_ENTRIES = 40;
 export const TAVERN_HELPER_MAIN_BUTTON_NAME = 'Ark播放器';
 export const API_KEY_OBFUSCATION_PREFIX = 'obf:v1:';
 
@@ -365,7 +364,11 @@ export function readStExtensionSettings(win?: Window | null): ArkExtensionSettin
         rawObj.apiKey.trim().length > 0 &&
         !rawObj.apiKey.trim().startsWith(API_KEY_OBFUSCATION_PREFIX)
       ) {
-        ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = toPersistedSettingsPayload(normalized);
+        const preservedPointers = sanitizeFilePointers(rawObj.filePointers);
+        ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] =
+          Object.keys(preservedPointers).length > 0
+            ? { ...toPersistedSettingsPayload(normalized), filePointers: preservedPointers }
+            : toPersistedSettingsPayload(normalized);
         try {
           ctx.saveSettingsDebounced?.();
         } catch {
@@ -391,17 +394,16 @@ function sanitizeFilePointers(raw: unknown): Record<string, string> {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     return {};
   }
-  const entries = Object.entries(raw as Record<string, unknown>).filter(
-    ([k, v]) =>
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (
       k.trim().length > 0 &&
       typeof v === 'string' &&
       v.trim().length > 0 &&
-      /^ark_stage_[a-zA-Z0-9_-]+\.json$/u.test(v.trim()),
-  );
-  const sliced = entries.slice(-MAX_FILE_POINTER_ENTRIES);
-  const out: Record<string, string> = {};
-  for (const [k, v] of sliced) {
-    out[k.trim()] = (v as string).trim();
+      /^ark_stage_[a-zA-Z0-9_-]+\.json$/u.test(v.trim())
+    ) {
+      out[k.trim()] = v.trim();
+    }
   }
   return out;
 }
@@ -452,7 +454,7 @@ export function readStFilePointers(win?: Window | null): Record<string, string> 
   return {};
 }
 
-/** 原子更新单个 `chatHash -> filename` 轻量指针并触发宿主防抖保存（严格控制 ≤ 40 条且 < 8 KB）。 */
+/** 原子更新单个 `chatHash -> filename` 轻量指针并触发宿主防抖保存（不设人为条数硬上限，绝不静默丢弃旧聊天）。 */
 export function writeStFilePointer(
   chatHash: string,
   filename: string | null,
@@ -464,12 +466,11 @@ export function writeStFilePointer(
     if (filename === null || filename.trim().length === 0) {
       delete next[key];
     } else {
-      // 重新插入至末尾，保证按最近使用裁剪
       delete next[key];
       next[key] = filename.trim();
     }
   }
-  const bounded = sanitizeFilePointers(next);
+  const sanitized = sanitizeFilePointers(next);
 
   const ctx = getStContext(win);
   if (ctx?.extensionSettings && typeof ctx.extensionSettings === 'object') {
@@ -478,24 +479,21 @@ export function writeStFilePointer(
       existing !== null && typeof existing === 'object' && !Array.isArray(existing)
         ? { ...(existing as Record<string, unknown>) }
         : { ...toPersistedSettingsPayload(readStExtensionSettings(win)) };
-    const candidate = { ...baseObj, filePointers: bounded };
-    if (JSON.stringify(candidate).length <= MAX_EXTENSION_SETTINGS_BYTES) {
-      ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = candidate;
-      try {
-        ctx.saveSettingsDebounced?.();
-      } catch {
-        // 宿主保存回调异常时静默忽略
-      }
+    ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] = { ...baseObj, filePointers: sanitized };
+    try {
+      ctx.saveSettingsDebounced?.();
+    } catch {
+      // 宿主保存回调异常时静默忽略
     }
   }
 
   const target = win ?? (typeof window !== 'undefined' ? window : null);
   try {
-    target?.localStorage?.setItem(ST_LOCAL_FILE_POINTERS_STORAGE_KEY, JSON.stringify(bounded));
+    target?.localStorage?.setItem(ST_LOCAL_FILE_POINTERS_STORAGE_KEY, JSON.stringify(sanitized));
   } catch {
     // 忽略受限存储异常
   }
-  return bounded;
+  return sanitized;
 }
 
 export function writeStExtensionSettings(
@@ -507,15 +505,15 @@ export function writeStExtensionSettings(
     ...next,
   });
   const persisted = toPersistedSettingsPayload(merged);
+  const coreSerialized = JSON.stringify(persisted);
+  if (coreSerialized.length > MAX_EXTENSION_SETTINGS_BYTES) {
+    throw new Error(`扩展设置超过 ${MAX_EXTENSION_SETTINGS_BYTES} 字节轻量红线`);
+  }
   const existingPointers = readStFilePointers(win);
   const persistedWithPointers =
     Object.keys(existingPointers).length > 0
       ? { ...persisted, filePointers: existingPointers }
       : persisted;
-  const serialized = JSON.stringify(persistedWithPointers);
-  if (serialized.length > MAX_EXTENSION_SETTINGS_BYTES) {
-    throw new Error(`扩展设置超过 ${MAX_EXTENSION_SETTINGS_BYTES} 字节轻量红线`);
-  }
 
   const ctx = getStContext(win);
   if (ctx?.extensionSettings && typeof ctx.extensionSettings === 'object') {

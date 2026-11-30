@@ -1734,10 +1734,14 @@
 .ark-sp-tavern-list {
   flex: 1;
   min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   margin: 0;
   padding: 16px 36px 40px;
   list-style: none;
   overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: #666 #141418;
   user-select: text;
@@ -1749,7 +1753,33 @@
   display: none;
 }
 
+.ark-sp-log-load-more-item {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.ark-sp-log-load-more-btn {
+  padding: 6px 16px;
+  border: 1px solid rgba(255, 207, 40, 0.42);
+  background: rgba(24, 26, 34, 0.9);
+  color: var(--ark-sp-accent);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.ark-sp-log-load-more-btn:hover {
+  border-color: var(--ark-sp-accent);
+  background: rgba(255, 207, 40, 0.16);
+}
+
 .ark-sp-tavern-item {
+  box-sizing: border-box;
+  max-width: 100%;
   margin-bottom: 14px;
   padding: 12px 16px;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1772,7 +1802,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: 13px;
 }
 
@@ -1809,16 +1839,197 @@
 .ark-sp-tavern-text {
   color: #e6e8ef;
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ark-sp-log-p {
+  margin: 0 0 10px;
+}
+
+.ark-sp-log-p:last-child {
+  margin-bottom: 0;
+}
+
+.ark-sp-log-heading {
+  margin: 12px 0 8px;
+  color: #f6f7fb;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.ark-sp-log-h1 {
+  font-size: 18px;
+  border-bottom: 1px solid rgba(255, 207, 40, 0.3);
+  padding-bottom: 4px;
+}
+
+.ark-sp-log-h2 {
+  font-size: 16.5px;
+  color: #ffe388;
+}
+
+.ark-sp-log-h3 {
+  font-size: 15.5px;
+  color: #d6dcf0;
+}
+
+.ark-sp-log-hr {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  margin: 12px 0;
+}
+
+.ark-sp-log-blockquote {
+  margin: 8px 0 10px;
+  padding: 6px 12px;
+  border-left: 3px solid rgba(255, 207, 40, 0.65);
+  background: rgba(255, 207, 40, 0.06);
+  color: #d4d8e4;
+}
+
+.ark-sp-log-quote {
+  color: #ffd978;
+}
+
+.ark-sp-log-bold {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.ark-sp-log-italic {
+  color: #bcc6dc;
+  font-style: italic;
+}
+
+.ark-sp-log-inline-code {
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 12, 18, 0.85);
+  color: #8fd3ff;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+
+.ark-sp-log-drawer {
+  margin: 8px 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 14, 20, 0.78);
+}
+
+.ark-sp-log-xml-probable_prose {
+  border-color: rgba(255, 207, 40, 0.28);
+  background: rgba(20, 22, 29, 0.68);
+}
+
+.ark-sp-log-xml-probable_cot {
+  border-color: rgba(125, 168, 255, 0.28);
+}
+
+.ark-sp-log-xml-probable_status {
+  border-color: rgba(140, 210, 175, 0.25);
+}
+
+.ark-sp-log-drawer-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  list-style: none;
+  color: #c7ccd9;
+  font-size: 12.5px;
+  user-select: none;
+}
+
+.ark-sp-log-drawer-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ark-sp-log-drawer-summary::before {
+  content: "▸";
+  color: var(--ark-sp-accent);
+  font-size: 11px;
+  transition: transform 120ms ease;
+}
+
+.ark-sp-log-drawer[open] > .ark-sp-log-drawer-summary::before {
+  transform: rotate(90deg);
+}
+
+.ark-sp-log-drawer-summary:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ark-sp-log-drawer-badge {
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 207, 40, 0.35);
+  background: rgba(255, 207, 40, 0.1);
+  color: #ffd978;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.ark-sp-log-code-drawer .ark-sp-log-drawer-badge {
+  border-color: rgba(110, 185, 255, 0.4);
+  background: rgba(94, 166, 255, 0.12);
+  color: #93ccff;
+}
+
+.ark-sp-log-drawer-meta {
+  color: #98a0b2;
+  font-size: 12px;
+}
+
+.ark-sp-log-drawer-body {
+  padding: 8px 12px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ark-sp-log-code-pre,
+.ark-sp-log-raw-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 10, 14, 0.92);
+  color: #cfd7e6;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.ark-sp-log-raw-pre {
+  border-top: none;
+  padding: 6px 8px;
+}
+
+.ark-sp-log-selfclosing-chip {
+  display: inline-block;
+  margin: 4px 0;
+  padding: 2px 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: #8f96a8;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
 }
 
 .ark-sp-tavern-empty {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   padding: 28px 16px;
   text-align: center;
   color: #9ba1b0;
   font-size: 14px;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* 右侧已渲染楼层快速跳转纵栏 */

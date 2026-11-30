@@ -248,6 +248,50 @@ function syncDirectorPanelFromExtSettings() {
   }
 }
 
+function syncLocalChatLogToPlayer() {
+  if (!controller?.skin?.setChatLogContext) {
+    return;
+  }
+  if (!loadedLocalChatDoc || !Array.isArray(loadedLocalChatDoc.floors)) {
+    controller.skin.setChatLogContext(null);
+    return;
+  }
+  const floors = loadedLocalChatDoc.floors;
+  const activeId =
+    typeof loadedLocalMesId === 'number'
+      ? loadedLocalMesId
+      : floors.length > 0
+        ? floors[floors.length - 1].mesId
+        : null;
+  const tavernMessages = floors.map((f) => ({
+    mesId: f.mesId,
+    swipeId: 0,
+    isUser: Boolean(f.isUser),
+    isSystem: Boolean(f.isSystem),
+    speaker: f.name || (f.isUser ? '博士' : '角色'),
+    text: String(f.mes ?? ''),
+    cached: !f.isUser && !f.isSystem,
+    current: activeId !== null && f.mesId === activeId,
+  }));
+  const renderedFloors = floors
+    .filter((f) => !f.isUser && !f.isSystem)
+    .map((f) => ({
+      mesId: f.mesId,
+      swipeId: 0,
+      speaker: f.name || '角色',
+      preview: String(f.mes ?? '')
+        .replace(/\s+/gu, ' ')
+        .trim()
+        .slice(0, 24),
+      current: activeId !== null && f.mesId === activeId,
+    }));
+  controller.skin.setChatLogContext({
+    activeMesId: activeId,
+    tavernMessages,
+    renderedFloors,
+  });
+}
+
 function ensureController(instant = false) {
   if (controller !== null) {
     controller.dispose();
@@ -270,10 +314,17 @@ function ensureController(instant = false) {
       syncDirectorPanelFromExtSettings();
     },
     onClearDirectorCache: async () => (localDirectorCache ? localDirectorCache.clearAll() : 0),
+    onJumpToRenderedFloor(mesId) {
+      if (localChatFloorEl) {
+        localChatFloorEl.value = `floor:${mesId}`;
+        loadSelectedLocalChatFloor();
+      }
+    },
     onStateChange(snapshot) {
       updateDiagnosticsFromSnapshot(snapshot);
     },
   });
+  syncLocalChatLogToPlayer();
   return controller;
 }
 
@@ -771,6 +822,7 @@ function populateLocalChatDoc(doc, label = '') {
   if (label) {
     setStatus(`已载入会话 ${label}（共 ${floors.length} 楼）`);
   }
+  syncLocalChatLogToPlayer();
 }
 
 function parseBrowserUploadedChat(rawText, fileName) {
@@ -897,6 +949,7 @@ function loadSelectedLocalChatFloor() {
       setStatus(
         `已载入本地楼层 #${mesId}（附带最近 ${loadedLocalRecentFloors.length} 层前文供 VFS 检索${varHint}）`,
       );
+      syncLocalChatLogToPlayer();
     }
   }
 }

@@ -464,11 +464,27 @@ export function createChatSidecarStorage(
         }),
       });
       if (!uploadResp.ok) {
-        if (uploadResp.status === 404 || uploadResp.status === 403 || uploadResp.status === 405) {
+        if (uploadResp.status === 413) {
+          lastError = `HTTP 413 宿主上传体积超限 (${payloadJson.length} B / ${Object.keys(archive.floors).length} 楼)`;
+          logger?.warn(
+            'cache',
+            '宿主 /api/files/upload 返回 HTTP 413（体积超限），已保留现有指针与完整热缓存，不截断历史楼层',
+            {
+              status: 413,
+              filename: newFilename,
+              payloadBytes: payloadJson.length,
+              floors: Object.keys(archive.floors).length,
+            },
+          );
+        } else if (
+          uploadResp.status === 404 ||
+          uploadResp.status === 403 ||
+          uploadResp.status === 405
+        ) {
           markBackendUnavailable(`HTTP ${uploadResp.status} on /api/files/upload`);
         } else {
           lastError = `HTTP ${uploadResp.status} on /api/files/upload`;
-          logger?.warn('cache', '旁挂文件上传失败，保留热缓存', {
+          logger?.warn('cache', '旁挂文件上传失败，保留热缓存与现有指针', {
             status: uploadResp.status,
             filename: newFilename,
           });

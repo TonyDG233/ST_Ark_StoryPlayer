@@ -4,8 +4,16 @@ import {
   type ChatSidecarFloorRecord,
   computeChatHash,
   createChatSidecarStorage,
+  sidecarFloorToCacheEntry,
 } from '../../src/adapters/chat-sidecar-storage';
 import { createFloorDirectorCache } from '../../src/adapters/director-cache';
+import { createRuntimeLogger } from '../../src/adapters/runtime-logger';
+import {
+  readStFilePointers,
+  ST_EXTENSION_SETTINGS_KEY,
+  writeStExtensionSettings,
+  writeStFilePointer,
+} from '../../src/adapters/st-host';
 import { createStoryPlayerController } from '../../src/app/player-controller';
 import { compileFromAnnotations } from '../../src/core/compile/from-annotations';
 import {
@@ -390,5 +398,137 @@ describe('Wave 6C-1A: 独立聊天旁挂持久化 (COW)、断点续播与立绘�
     expect(skin.element.querySelector('[data-ark-action="export-sidecar-archive"]')).not.toBeNull();
     expect(skin.element.querySelector('[data-ark-action="import-sidecar-archive"]')).not.toBeNull();
     skin.dispose();
+  });
+
+  it('6. filePointers 解除 40 条硬上限：写入 60+ 聊天指针绝不静默丢弃旧聊天，且设置更新仍正常', () => {
+    const extensionSettings: Record<string, unknown> = {};
+    const saveSpy = vi.fn();
+    const fakeWin = {
+      SillyTavern: {
+        getContext: () => ({
+          extensionSettings,
+          saveSettingsDebounced: saveSpy,
+        }),
+      },
+    } as unknown as Window;
+
+    for (let i = 1; i <= 65; i += 1) {
+      const hash = `chat${String(i).padStart(4, '0')}`;
+      writeStFilePointer(hash, `ark_stage_${hash}_1_1700000000.json`, fakeWin);
+    }
+
+    const pointers = readStFilePointers(fakeWin);
+    expect(Object.keys(pointers)).toHaveLength(65);
+    expect(pointers.chat0001).toBe('ark_stage_chat0001_1_1700000000.json');
+    expect(pointers.chat0065).toBe('ark_stage_chat0065_1_1700000000.json');
+
+    // 即使已有 65 条聊天指针，常规设置写入仍正常通过且完整保留指针表
+    const updated = writeStExtensionSettings({ model: 'deepseek-v4-pro' }, fakeWin);
+    expect(updated.model).toBe('deepseek-v4-pro');
+    expect(Object.keys(readStFilePointers(fakeWin))).toHaveLength(65);
+    expect(
+      Object.keys(
+        (extensionSettings[ST_EXTENSION_SETTINGS_KEY] as { filePointers: Record<string, string> })
+          .filePointers,
+      ),
+    ).toHaveLength(65);
+  });
+
+  it('7. 超大聊天无楼层/体积人为截断；遇到 HTTP 413 仅记录告警并保留旧指针，不降级锁死后端', async () => {
+    const pointers: Record<string, string> = {};
+    const uploaded = new Map<string, string>();
+    let return413 = false;
+    const logger = createRuntimeLogger({ version: '0.1.0-test' });
+
+    const mockFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url === '/api/files/upload') {
+        if (return413) {
+          return new Response('Payload Too Large', { status: 413 });
+        }
+        const body = JSON.parse(String(init?.body ?? '{}')) as { name: string; data: string };
+        uploaded.set(body.name, body.data);
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+
+    const storage = createChatSidecarStorage({
+      fetchImpl: mockFetch,
+      readPointers: () => ({ ...pointers }),
+      writePointer: (h, n) => {
+        if (n === null) delete pointers[h];
+        else pointers[h] = n;
+      },
+      logger,
+    });
+
+    const chatId = 'st:char1:huge-chat';
+    const chatHash = computeChatHash(chatId);
+    // 先正常落盘 55 楼（无任何楼层数/字节数人为硬截断）
+    for (let i = 1; i <= 55; i += 1) {
+      await storage.upsertFloor(chatId, makeSampleFloor(i, 1), { immediate: false });
+    }
+    await storage.flush(chatId);
+    const stablePointer = pointers[chatHash];
+    expect(stablePointer).toBeTruthy();
+
+    // 模拟下一次上传宿主返回 HTTP 413：保留旧指针、记录明确告警、不截断内存档案、不永久置不可用
+    return413 = true;
+    await storage.upsertFloor(chatId, makeSampleFloor(56, 2), { immediate: true });
+    expect(pointers[chatHash]).toBe(stablePointer);
+    expect(storage.isFileBackendUnavailable()).toBe(false);
+    expect(storage.getBackendStatus(chatId).lastError).toContain('HTTP 413');
+    expect(logger.getEntries().some((e) => e.level === 'warn' && e.message.includes('413'))).toBe(
+      true,
+    );
+
+    const exported = JSON.parse(await storage.exportArchiveJson(chatId)) as {
+      floors: Record<string, unknown>;
+    };
+    expect(Object.keys(exported.floors)).toHaveLength(56);
+    storage.dispose();
+  });
+
+  it('8. IndexedDB 热缓存 LRU 淘汰绝不触碰或删减旁挂磁盘档案', async () => {
+    const pointers: Record<string, string> = {};
+    const uploaded = new Map<string, string>();
+    const mockFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url === '/api/files/upload') {
+        const body = JSON.parse(String(init?.body ?? '{}')) as { name: string; data: string };
+        uploaded.set(
+          body.name,
+          new TextDecoder().decode(Uint8Array.from(atob(body.data), (c) => c.charCodeAt(0))),
+        );
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+
+    const storage = createChatSidecarStorage({
+      fetchImpl: mockFetch,
+      readPointers: () => ({ ...pointers }),
+      writePointer: (h, n) => {
+        if (n) pointers[h] = n;
+      },
+    });
+    const hotCache = createFloorDirectorCache({ indexedDB: null, maxEntries: 10 });
+    const chatId = 'st:char1:lru-decoupled';
+
+    for (let i = 1; i <= 15; i += 1) {
+      const floor = makeSampleFloor(i, i);
+      await storage.upsertFloor(chatId, floor, { immediate: false });
+      await hotCache.put(sidecarFloorToCacheEntry(chatId, floor), 'st:char1:another-active-chat');
+    }
+    await storage.flush(chatId);
+
+    // 热缓存按 maxEntries=10 仅留 10 条，但旁挂磁盘档案完整保留全部 15 楼
+    expect(await hotCache.count()).toBe(10);
+    const saved = JSON.parse(uploaded.get(pointers[computeChatHash(chatId)] ?? '') ?? '{}') as {
+      floors: Record<string, unknown>;
+    };
+    expect(Object.keys(saved.floors)).toHaveLength(15);
+    storage.dispose();
   });
 });

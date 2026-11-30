@@ -6,6 +6,10 @@
 
 import type { RichRun } from '../../core/text/rich-text';
 import { renderRichRuns, renderRichText } from '../rich-text-dom';
+import { renderTavernMessageBody } from './tavern-log-render';
+
+/** LOG 列表倒序分批渐进渲染每批条数（兼顾千楼秒开与流畅向上加载）。 */
+export const LOG_WINDOW_BATCH_SIZE = 25;
 
 export interface SkinPreferences {
   readonly fontSize: 20 | 24 | 28;
@@ -802,6 +806,353 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     syncRailConfirmUi();
   });
 
+  let currentHistoryItems: readonly SkinHistoryItem[] = [];
+  let historyRenderStart = 0;
+  let tavernRenderStart = 0;
+  let suppressAutoLoadMore = false;
+  let tavernTopObserver: IntersectionObserver | null = null;
+  let historyTopObserver: IntersectionObserver | null = null;
+  let pendingScrollRaf: number | null = null;
+
+  function alignElementTopInContainer(container: HTMLElement, target: HTMLElement | null): void {
+    if (target === null) {
+      return;
+    }
+    const win = doc.defaultView;
+    const padTop = win
+      ? Number.parseFloat(win.getComputedStyle(container).paddingTop || '0') || 0
+      : 0;
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    if (containerRect.height > 0 || targetRect.height > 0) {
+      const nextTop = container.scrollTop + (targetRect.top - containerRect.top) - padTop;
+      container.scrollTop = Math.max(0, Math.round(nextTop));
+      return;
+    }
+    container.scrollTop = Math.max(0, target.offsetTop - container.offsetTop);
+  }
+
+  function scrollRailToLatest(): void {
+    if (floorRail.hidden) return;
+    const targetBtn =
+      floorRailList.querySelector<HTMLElement>('.ark-sp-floor-rail-btn[data-current]') ??
+      floorRailList.querySelector<HTMLElement>('.ark-sp-floor-rail-btn:last-of-type');
+    if (targetBtn === null) return;
+    const targetTop = targetBtn.offsetTop - floorRailList.offsetTop;
+    const desired = Math.max(
+      0,
+      targetTop - Math.max(0, (floorRailList.clientHeight - targetBtn.offsetHeight) / 2),
+    );
+    floorRailList.scrollTop = desired;
+    targetBtn.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  function scrollActiveLogToTargetTop(explicitMesId?: number): void {
+    if (overlayMode !== 'history') {
+      return;
+    }
+    suppressAutoLoadMore = true;
+    const runAlign = (): void => {
+      if (logViewMode === 'tavern') {
+        const targetCard =
+          explicitMesId !== undefined
+            ? tavernList.querySelector<HTMLElement>(
+                `.ark-sp-tavern-item[data-ark-mesid="${explicitMesId}"]`,
+              )
+            : (tavernList.querySelector<HTMLElement>('.ark-sp-tavern-item:last-of-type') ??
+              tavernList.querySelector<HTMLElement>('.ark-sp-tavern-item[data-current]'));
+        alignElementTopInContainer(tavernList, targetCard);
+      } else {
+        const targetItem =
+          historyList.querySelector<HTMLElement>('.ark-sp-history-item[data-current]') ??
+          historyList.querySelector<HTMLElement>('.ark-sp-history-item:last-of-type');
+        alignElementTopInContainer(historyList, targetItem);
+      }
+      scrollRailToLatest();
+    };
+
+    runAlign();
+    const raf = doc.defaultView?.requestAnimationFrame;
+    if (typeof raf === 'function') {
+      if (pendingScrollRaf !== null) {
+        doc.defaultView?.cancelAnimationFrame?.(pendingScrollRaf);
+      }
+      pendingScrollRaf = raf(() => {
+        pendingScrollRaf = null;
+        runAlign();
+        // 再延一帧解除自动加载保护，防止初始定位瞬间误触发顶部哨兵
+        raf(() => {
+          suppressAutoLoadMore = false;
+        });
+      });
+    } else {
+      suppressAutoLoadMore = false;
+    }
+  }
+
+  function createHistoryItemElement(item: SkinHistoryItem): HTMLLIElement {
+    const li = doc.createElement('li');
+    li.className = 'ark-sp-history-item';
+    li.dataset.historyIndex = String(item.index);
+    if (item.current) {
+      li.setAttribute('data-current', '');
+    }
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ark-sp-history-btn';
+    const who = doc.createElement('strong');
+    who.textContent = item.speaker ?? '旁白';
+    const line = doc.createElement('span');
+    renderRichText(doc, line, item.text);
+    btn.append(who, line);
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      options.onHistoryJump?.(item.index);
+    });
+    li.appendChild(btn);
+    return li;
+  }
+
+  function createTavernItemElement(msg: SkinTavernFloorMessage): HTMLLIElement {
+    const li = doc.createElement('li');
+    li.className = 'ark-sp-tavern-item';
+    li.dataset.arkMesid = String(msg.mesId);
+    if (msg.isUser) li.setAttribute('data-user', '');
+    if (msg.current) li.setAttribute('data-current', '');
+
+    const head = doc.createElement('div');
+    head.className = 'ark-sp-tavern-head';
+    const badge = doc.createElement('span');
+    badge.className = 'ark-sp-tavern-mesid';
+    badge.textContent = `#${msg.mesId}`;
+    const name = doc.createElement('strong');
+    name.className = 'ark-sp-tavern-speaker';
+    name.textContent = msg.speaker || (msg.isUser ? '用户' : '角色');
+    head.append(badge, name);
+
+    if (msg.current) {
+      const curTag = doc.createElement('span');
+      curTag.className = 'ark-sp-tavern-tag ark-sp-tavern-tag-current';
+      curTag.textContent = '当前播放';
+      head.appendChild(curTag);
+    } else if (msg.cached) {
+      const cachedTag = doc.createElement('button');
+      cachedTag.type = 'button';
+      cachedTag.className = 'ark-sp-tavern-tag ark-sp-tavern-tag-jump';
+      cachedTag.textContent = '已渲染 · 跳转';
+      cachedTag.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const found = chatLogContext?.renderedFloors.find((f) => f.mesId === msg.mesId);
+        requestFloorJump(
+          found ?? {
+            mesId: msg.mesId,
+            swipeId: msg.swipeId,
+            speaker: msg.speaker,
+            preview: msg.text.slice(0, 24),
+            current: msg.current,
+          },
+        );
+      });
+      head.appendChild(cachedTag);
+    }
+
+    const body = doc.createElement('div');
+    body.className = 'ark-sp-tavern-text';
+    renderTavernMessageBody(doc, body, msg.text);
+
+    li.append(head, body);
+    return li;
+  }
+
+  function createLoadMoreItem(
+    remainingCount: number,
+    unitLabel: string,
+    onLoadMore: () => void,
+  ): HTMLLIElement {
+    const li = doc.createElement('li');
+    li.className = 'ark-sp-log-load-more-item';
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ark-sp-log-load-more-btn';
+    btn.textContent = `加载更早${unitLabel}（剩余 ${remainingCount} ${unitLabel === '楼层' ? '楼' : '条'}）`;
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      onLoadMore();
+    });
+    li.appendChild(btn);
+    return li;
+  }
+
+  function disconnectTopObservers(): void {
+    tavernTopObserver?.disconnect();
+    tavernTopObserver = null;
+    historyTopObserver?.disconnect();
+    historyTopObserver = null;
+  }
+
+  function bindTavernTopObserver(): void {
+    tavernTopObserver?.disconnect();
+    tavernTopObserver = null;
+    if (tavernRenderStart <= 0) return;
+    const sentinel = tavernList.querySelector<HTMLElement>('.ark-sp-log-load-more-item');
+    const ObserverCtor = doc.defaultView?.IntersectionObserver;
+    if (sentinel === null || typeof ObserverCtor !== 'function') return;
+    tavernTopObserver = new ObserverCtor(
+      (entries) => {
+        if (suppressAutoLoadMore || overlayMode !== 'history' || logViewMode !== 'tavern') {
+          return;
+        }
+        if (entries.some((entry) => entry.isIntersecting)) {
+          prependEarlierTavernBatch();
+        }
+      },
+      { root: tavernList, rootMargin: '80px 0px 0px 0px', threshold: 0.01 },
+    );
+    tavernTopObserver.observe(sentinel);
+  }
+
+  function bindHistoryTopObserver(): void {
+    historyTopObserver?.disconnect();
+    historyTopObserver = null;
+    if (historyRenderStart <= 0) return;
+    const sentinel = historyList.querySelector<HTMLElement>('.ark-sp-log-load-more-item');
+    const ObserverCtor = doc.defaultView?.IntersectionObserver;
+    if (sentinel === null || typeof ObserverCtor !== 'function') return;
+    historyTopObserver = new ObserverCtor(
+      (entries) => {
+        if (suppressAutoLoadMore || overlayMode !== 'history' || logViewMode !== 'ark') {
+          return;
+        }
+        if (entries.some((entry) => entry.isIntersecting)) {
+          prependEarlierHistoryBatch();
+        }
+      },
+      { root: historyList, rootMargin: '80px 0px 0px 0px', threshold: 0.01 },
+    );
+    historyTopObserver.observe(sentinel);
+  }
+
+  function prependEarlierTavernBatch(targetIndex?: number): void {
+    if (chatLogContext === null || tavernRenderStart <= 0) {
+      return;
+    }
+    const msgs = chatLogContext.tavernMessages;
+    const nextStart =
+      targetIndex !== undefined
+        ? Math.max(0, Math.min(tavernRenderStart, targetIndex))
+        : Math.max(0, tavernRenderStart - LOG_WINDOW_BATCH_SIZE);
+    if (nextStart >= tavernRenderStart) {
+      return;
+    }
+
+    const prevScrollHeight = tavernList.scrollHeight;
+    const prevScrollTop = tavernList.scrollTop;
+
+    tavernList.querySelector('.ark-sp-log-load-more-item')?.remove();
+
+    const frag = doc.createDocumentFragment();
+    if (nextStart > 0) {
+      frag.appendChild(createLoadMoreItem(nextStart, '楼层', () => prependEarlierTavernBatch()));
+    }
+    for (let i = nextStart; i < tavernRenderStart; i += 1) {
+      const msg = msgs[i];
+      if (msg !== undefined) {
+        frag.appendChild(createTavernItemElement(msg));
+      }
+    }
+    const firstExisting = tavernList.firstChild;
+    if (firstExisting !== null) {
+      tavernList.insertBefore(frag, firstExisting);
+    } else {
+      tavernList.appendChild(frag);
+    }
+    tavernRenderStart = nextStart;
+
+    const delta = tavernList.scrollHeight - prevScrollHeight;
+    if (delta > 0) {
+      tavernList.scrollTop = prevScrollTop + delta;
+    }
+    bindTavernTopObserver();
+  }
+
+  function prependEarlierHistoryBatch(targetIndex?: number): void {
+    if (historyRenderStart <= 0 || currentHistoryItems.length === 0) {
+      return;
+    }
+    const nextStart =
+      targetIndex !== undefined
+        ? Math.max(0, Math.min(historyRenderStart, targetIndex))
+        : Math.max(0, historyRenderStart - LOG_WINDOW_BATCH_SIZE);
+    if (nextStart >= historyRenderStart) {
+      return;
+    }
+
+    const prevScrollHeight = historyList.scrollHeight;
+    const prevScrollTop = historyList.scrollTop;
+
+    historyList.querySelector('.ark-sp-log-load-more-item')?.remove();
+
+    const frag = doc.createDocumentFragment();
+    if (nextStart > 0) {
+      frag.appendChild(createLoadMoreItem(nextStart, '记录', () => prependEarlierHistoryBatch()));
+    }
+    for (let i = nextStart; i < historyRenderStart; i += 1) {
+      const item = currentHistoryItems[i];
+      if (item !== undefined) {
+        frag.appendChild(createHistoryItemElement(item));
+      }
+    }
+    const firstExisting = historyList.firstChild;
+    if (firstExisting !== null) {
+      historyList.insertBefore(frag, firstExisting);
+    } else {
+      historyList.appendChild(frag);
+    }
+    historyRenderStart = nextStart;
+
+    const delta = historyList.scrollHeight - prevScrollHeight;
+    if (delta > 0) {
+      historyList.scrollTop = prevScrollTop + delta;
+    }
+    bindHistoryTopObserver();
+  }
+
+  function ensureTavernFloorLoadedAndScroll(mesId: number): void {
+    if (chatLogContext === null) return;
+    const idx = chatLogContext.tavernMessages.findIndex((m) => m.mesId === mesId);
+    if (idx < 0) return;
+    if (idx < tavernRenderStart) {
+      prependEarlierTavernBatch(idx);
+    }
+    if (logViewMode === 'tavern' && overlayMode === 'history') {
+      scrollActiveLogToTargetTop(mesId);
+    }
+  }
+
+  tavernList.addEventListener('scroll', () => {
+    if (
+      !suppressAutoLoadMore &&
+      overlayMode === 'history' &&
+      logViewMode === 'tavern' &&
+      tavernRenderStart > 0 &&
+      tavernList.scrollTop <= 48
+    ) {
+      prependEarlierTavernBatch();
+    }
+  });
+
+  historyList.addEventListener('scroll', () => {
+    if (
+      !suppressAutoLoadMore &&
+      overlayMode === 'history' &&
+      logViewMode === 'ark' &&
+      historyRenderStart > 0 &&
+      historyList.scrollTop <= 48
+    ) {
+      prependEarlierHistoryBatch();
+    }
+  });
+
   function setLogViewMode(mode: SkinLogViewMode): void {
     logViewMode = mode;
     const isArk = mode === 'ark';
@@ -814,6 +1165,9 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     historyTip.textContent = isArk
       ? '点击任意一句立即跳回该帧'
       : '只读展示酒馆原生聊天消息（不改写原消息）';
+    if (overlayMode === 'history') {
+      scrollActiveLogToTargetTop();
+    }
   }
 
   logArkTab.addEventListener('click', (event) => {
@@ -826,8 +1180,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   });
 
   function renderChatLogContext(): void {
+    tavernTopObserver?.disconnect();
+    tavernTopObserver = null;
     tavernList.replaceChildren();
     floorRailList.replaceChildren();
+    tavernRenderStart = 0;
     pendingJumpFloor = null;
     pendingRedirectConfirm = false;
     syncRailConfirmUi();
@@ -848,62 +1205,28 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       redirectActiveBtn.hidden = chatLogContext.activeMesId === null;
     }
 
-    if (chatLogContext.tavernMessages.length === 0) {
+    const totalMsgs = chatLogContext.tavernMessages.length;
+    if (totalMsgs === 0) {
       const empty = doc.createElement('li');
       empty.className = 'ark-sp-tavern-empty';
       empty.textContent = '当前聊天暂无可读消息。';
       tavernList.appendChild(empty);
     } else {
-      for (const msg of chatLogContext.tavernMessages) {
-        const li = doc.createElement('li');
-        li.className = 'ark-sp-tavern-item';
-        li.dataset.arkMesid = String(msg.mesId);
-        if (msg.isUser) li.setAttribute('data-user', '');
-        if (msg.current) li.setAttribute('data-current', '');
-
-        const head = doc.createElement('div');
-        head.className = 'ark-sp-tavern-head';
-        const badge = doc.createElement('span');
-        badge.className = 'ark-sp-tavern-mesid';
-        badge.textContent = `#${msg.mesId}`;
-        const name = doc.createElement('strong');
-        name.className = 'ark-sp-tavern-speaker';
-        name.textContent = msg.speaker || (msg.isUser ? '用户' : '角色');
-        head.append(badge, name);
-
-        if (msg.current) {
-          const curTag = doc.createElement('span');
-          curTag.className = 'ark-sp-tavern-tag ark-sp-tavern-tag-current';
-          curTag.textContent = '当前播放';
-          head.appendChild(curTag);
-        } else if (msg.cached) {
-          const cachedTag = doc.createElement('button');
-          cachedTag.type = 'button';
-          cachedTag.className = 'ark-sp-tavern-tag ark-sp-tavern-tag-jump';
-          cachedTag.textContent = '已渲染 · 跳转';
-          cachedTag.addEventListener('click', (event) => {
-            event.stopPropagation();
-            const found = chatLogContext?.renderedFloors.find((f) => f.mesId === msg.mesId);
-            requestFloorJump(
-              found ?? {
-                mesId: msg.mesId,
-                swipeId: msg.swipeId,
-                speaker: msg.speaker,
-                preview: msg.text.slice(0, 24),
-                current: msg.current,
-              },
-            );
-          });
-          head.appendChild(cachedTag);
-        }
-
-        const body = doc.createElement('div');
-        body.className = 'ark-sp-tavern-text';
-        body.textContent = msg.text;
-
-        li.append(head, body);
-        tavernList.appendChild(li);
+      tavernRenderStart = Math.max(0, totalMsgs - LOG_WINDOW_BATCH_SIZE);
+      const frag = doc.createDocumentFragment();
+      if (tavernRenderStart > 0) {
+        frag.appendChild(
+          createLoadMoreItem(tavernRenderStart, '楼层', () => prependEarlierTavernBatch()),
+        );
       }
+      for (let i = tavernRenderStart; i < totalMsgs; i += 1) {
+        const msg = chatLogContext.tavernMessages[i];
+        if (msg !== undefined) {
+          frag.appendChild(createTavernItemElement(msg));
+        }
+      }
+      tavernList.appendChild(frag);
+      bindTavernTopObserver();
     }
 
     floorRail.hidden = false;
@@ -912,30 +1235,34 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       hint.className = 'ark-sp-floor-rail-empty';
       hint.textContent = '暂无已缓存楼层';
       floorRailList.appendChild(hint);
-      return;
+    } else {
+      for (const item of chatLogContext.renderedFloors) {
+        const btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ark-sp-floor-rail-btn';
+        btn.dataset.arkMesid = String(item.mesId);
+        btn.title = `#${item.mesId} ${item.speaker}：${item.preview}`;
+        if (item.current) {
+          btn.setAttribute('data-current', '');
+        }
+        const num = doc.createElement('span');
+        num.className = 'ark-sp-floor-rail-num';
+        num.textContent = `#${item.mesId}`;
+        const who = doc.createElement('span');
+        who.className = 'ark-sp-floor-rail-who';
+        who.textContent = item.speaker.slice(0, 5) || 'AI';
+        btn.append(num, who);
+        btn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          ensureTavernFloorLoadedAndScroll(item.mesId);
+          requestFloorJump(item);
+        });
+        floorRailList.appendChild(btn);
+      }
     }
 
-    for (const item of chatLogContext.renderedFloors) {
-      const btn = doc.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ark-sp-floor-rail-btn';
-      btn.dataset.arkMesid = String(item.mesId);
-      btn.title = `#${item.mesId} ${item.speaker}：${item.preview}`;
-      if (item.current) {
-        btn.setAttribute('data-current', '');
-      }
-      const num = doc.createElement('span');
-      num.className = 'ark-sp-floor-rail-num';
-      num.textContent = `#${item.mesId}`;
-      const who = doc.createElement('span');
-      who.className = 'ark-sp-floor-rail-who';
-      who.textContent = item.speaker.slice(0, 5) || 'AI';
-      btn.append(num, who);
-      btn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        requestFloorJump(item);
-      });
-      floorRailList.appendChild(btn);
+    if (overlayMode === 'history') {
+      scrollActiveLogToTargetTop();
     }
   }
 
@@ -2102,28 +2429,34 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   }
 
   function setHistory(items: readonly SkinHistoryItem[]): void {
+    historyTopObserver?.disconnect();
+    historyTopObserver = null;
+    currentHistoryItems = items;
     historyList.replaceChildren();
-    for (const item of items) {
-      const li = doc.createElement('li');
-      li.className = 'ark-sp-history-item';
-      li.dataset.historyIndex = String(item.index);
-      if (item.current) {
-        li.setAttribute('data-current', '');
+    if (items.length === 0) {
+      historyRenderStart = 0;
+      return;
+    }
+    const currentIdx = items.findIndex((item) => item.current);
+    const defaultStart = Math.max(0, items.length - LOG_WINDOW_BATCH_SIZE);
+    historyRenderStart = currentIdx >= 0 && currentIdx < defaultStart ? currentIdx : defaultStart;
+
+    const frag = doc.createDocumentFragment();
+    if (historyRenderStart > 0) {
+      frag.appendChild(
+        createLoadMoreItem(historyRenderStart, '记录', () => prependEarlierHistoryBatch()),
+      );
+    }
+    for (let i = historyRenderStart; i < items.length; i += 1) {
+      const item = items[i];
+      if (item !== undefined) {
+        frag.appendChild(createHistoryItemElement(item));
       }
-      const btn = doc.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ark-sp-history-btn';
-      const who = doc.createElement('strong');
-      who.textContent = item.speaker ?? '旁白';
-      const line = doc.createElement('span');
-      renderRichText(doc, line, item.text);
-      btn.append(who, line);
-      btn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        options.onHistoryJump?.(item.index);
-      });
-      li.appendChild(btn);
-      historyList.appendChild(li);
+    }
+    historyList.appendChild(frag);
+    bindHistoryTopObserver();
+    if (overlayMode === 'history' && logViewMode === 'ark') {
+      scrollActiveLogToTargetTop();
     }
   }
 
@@ -2147,8 +2480,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       syncRailConfirmUi();
     }
     if (mode === 'history') {
-      const active = historyList.querySelector('[data-current]') ?? historyList.lastElementChild;
-      active?.scrollIntoView?.({ block: 'nearest' });
+      scrollActiveLogToTargetTop();
     } else if (mode === 'settings') {
       renderDiagnosticsPane?.();
     }
@@ -2242,6 +2574,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   }
 
   function dispose(): void {
+    disconnectTopObservers();
+    if (pendingScrollRaf !== null) {
+      doc.defaultView?.cancelAnimationFrame?.(pendingScrollRaf);
+      pendingScrollRaf = null;
+    }
     element.remove();
   }
 

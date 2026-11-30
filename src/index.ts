@@ -345,7 +345,16 @@ export {
   type LocationBannerShowInput,
 } from './ui/location-banner';
 export { createStageFrame } from './ui/skin/frame';
-export { createAvgSkin, DEFAULT_SKIN_PREFERENCES } from './ui/skin/skin';
+export {
+  createAvgSkin,
+  DEFAULT_SKIN_PREFERENCES,
+  LOG_WINDOW_BATCH_SIZE,
+} from './ui/skin/skin';
+export {
+  parseTavernLogSegments,
+  renderTavernMessageBody,
+  type TavernLogSegment,
+} from './ui/skin/tavern-log-render';
 export {
   computeActorBox,
   computeSlotCenterX,
