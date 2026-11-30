@@ -821,7 +821,9 @@ async function refreshAbRunsList() {
     const ph = document.createElement('option');
     ph.value = '';
     ph.textContent =
-      items.length > 0 ? `选择实验回放脚本 (${items.length})…` : '暂无导出脚本 (ab_runs/*.json)';
+      items.length > 0
+        ? `选择实验回放脚本 (${items.length})…`
+        : '暂无导出脚本 (playground_exports/**/*.json)';
     abRunFileEl.appendChild(ph);
     for (const item of items) {
       const opt = document.createElement('option');
@@ -834,6 +836,38 @@ async function refreshAbRunsList() {
   }
 }
 
+function unwrapReplayExportJson(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const hasPlayableOps = (obj) =>
+    Boolean(
+      obj &&
+        typeof obj === 'object' &&
+        (Array.isArray(obj.playableScript?.ops) || Array.isArray(obj.script?.ops)),
+    );
+  if (hasPlayableOps(raw)) return raw;
+  if (hasPlayableOps(raw.latest)) {
+    return {
+      ...raw.latest,
+      meta: raw.meta ?? raw.latest.meta ?? {},
+      exportedAt: raw.meta?.exportedAt ?? raw.exportedAt ?? raw.latest.at,
+      variant: raw.variant ?? raw.meta?.tag ?? raw.latest.pipelineMode ?? raw.latest.mode,
+      abMetrics: raw.abMetrics ?? raw.latest.abMetrics ?? null,
+      qualityMetrics: raw.qualityMetrics ?? raw.latest.qualityMetrics ?? null,
+    };
+  }
+  if (hasPlayableOps(raw.result)) {
+    return {
+      ...raw.result,
+      meta: raw.meta ?? raw.result.meta ?? {},
+      exportedAt: raw.meta?.exportedAt ?? raw.exportedAt ?? raw.result.at,
+      variant: raw.variant ?? raw.meta?.tag ?? raw.result.pipelineMode ?? raw.result.mode,
+      abMetrics: raw.abMetrics ?? raw.result.abMetrics ?? null,
+      qualityMetrics: raw.qualityMetrics ?? raw.result.qualityMetrics ?? null,
+    };
+  }
+  return null;
+}
+
 async function loadSelectedAbRun() {
   const file = abRunFileEl?.value?.trim() ?? '';
   if (!file) return;
@@ -844,9 +878,10 @@ async function loadSelectedAbRun() {
     setStatus(`读取实验回放失败（HTTP ${resp.status}）`);
     return;
   }
-  const data = await resp.json();
+  const raw = await resp.json();
+  const data = unwrapReplayExportJson(raw);
   const scriptToPlay = data?.playableScript ?? data?.script ?? null;
-  if (!scriptToPlay || !Array.isArray(scriptToPlay.ops)) {
+  if (!data || !scriptToPlay || !Array.isArray(scriptToPlay.ops)) {
     setStatus(`文件 ${file} 不含可播放 script.ops`);
     return;
   }
@@ -859,13 +894,23 @@ async function loadSelectedAbRun() {
   }
   if (directorMetricsEl) {
     const u = data.usage ?? {};
+    const cacheHitRate =
+      typeof u.cacheHitRate === 'number'
+        ? u.cacheHitRate
+        : u.promptTokens > 0
+          ? Number((((u.cacheHitTokens ?? 0) / u.promptTokens) * 100).toFixed(1))
+          : 0;
     const q = data.qualityMetrics ?? null;
-    const qLine = q
-      ? `\n体验指标：字长P50=${q.p50BeatChars} / P90=${q.p90BeatChars} / >80字=${q.over80CharsCount} · 引语旁白泄漏=${q.speechTagLeakCount} · 最大静止连击=${q.maxStaticDialogueStreak}`
-      : '';
+    const ab = data.abMetrics ?? null;
+    const qLine =
+      q && typeof q.p50BeatChars === 'number'
+        ? `\n体验指标：字长P50=${q.p50BeatChars} / P90=${q.p90BeatChars} / >80字=${q.over80CharsCount} · 引语旁白泄漏=${q.speechTagLeakCount} · 最大静止连击=${q.maxStaticDialogueStreak}`
+        : ab && typeof ab.charRecall === 'number'
+          ? `\n压测指标：行覆盖=${ab.coveredLines ?? '-'}/${ab.proseLines ?? '-'} · charRecall=${ab.charRecall}% · 4-gram=${ab.fourGramRecall ?? '-'}% · 费用=¥${ab.costCny ?? '-'}`
+          : '';
     directorMetricsEl.textContent =
       `[回放] ${file} · 变体=${data.variant ?? 'baseline'} · 模式=${data.mode ?? '-'} · 轮次=${data.modelTurns ?? '-'} · ops=${scriptToPlay.ops.length}\n` +
-      `Prompt=${u.promptTokens ?? 0} tok（KV ${u.cacheHitRate ?? 0}%）· 输出=${u.completionTokens ?? 0} · warnings=${data.warnings?.length ?? 0}${qLine}`;
+      `Prompt=${u.promptTokens ?? 0} tok（KV ${cacheHitRate}%）· 输出=${u.completionTokens ?? 0} · warnings=${data.warnings?.length ?? 0}${qLine}`;
   }
   lastDirectorDebugRecord = {
     at: data.exportedAt ?? new Date().toISOString(),
