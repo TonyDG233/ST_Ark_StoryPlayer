@@ -309,6 +309,7 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
       await page.locator('#director-toggle').click();
       await expect(page.locator('#tab-pane-director')).toBeVisible();
       await expect(page.locator('#director-mode')).toHaveValue('d0');
+      await page.locator('#director-two-stage-threshold').fill('0');
       await page.locator('#director-api-base').fill(mock.baseUrl);
       await page.locator('#director-model').fill('deepseek-chat-mock');
       await page.locator('#director-sample').click();
@@ -322,8 +323,8 @@ test.describe('阶段⑤ Day 1：本地 AI 导演测试台端到端闭环（tier
         { timeout: 10_000 },
       );
 
-      // 验证工具调用确实命中了真实目录数据（d0 阶段一含 9 工具，阶段二仅保留轻量逃生口）
-      expect(mock.requests[0]?.tools?.length).toBe(9);
+      // 验证工具调用确实命中了真实目录数据（d0 全局统一 12 工具：9 只读检索 + 3 可选分批写稿工具，Stage 1/2 共享同头 KV Cache）
+      expect(mock.requests[0]?.tools?.length).toBe(12);
       const toolMsgs = mock.requests[1]?.messages.filter((m) => m.role === 'tool') ?? [];
       expect(toolMsgs.length).toBe(2);
       expect(toolMsgs[0]?.content).toContain('avg_003_kalts_1');

@@ -404,7 +404,8 @@ export interface PresetStateHints {
  * 强绑定预设默认兜底音效映射表（全部经 sfx_catalog.json 核验为 local+online 官剧高频真源）。
  *
  * 维护与调音警示（重要）：
- * - 仅收口「视觉语义与音效 1:1 强绑定」的 9 类预设，走位/进退场/转场/独白/镜头等强场景依赖预设严禁在此强绑；
+ * - 仅收口「物理/机制与音效 1:1 强绑定」的 8 类预设（`comm.*` 3 项 + `impact.*` 5 项），
+ *   走位/进退场/转场/独白/镜头/视觉气泡（`actor.emoji` 官剧 86% 无声）等强场景依赖预设严禁在此强绑；
  * - 优先级铁律：若 AI 同拍已显式传入 `sfx`（含 `sfx: null` / `"none"` 显式静音）或预设参数 `silent: true`，
  *   编译器 100% 以 AI 输入为准覆写，绝不叠加此处兜底音效；且自动受 `allowedAssets.sfx` 白名单约束；
  * - 若实际演出体验中出现「音效违和 / 出戏」，除排查导演提示词与 Agent Harness 检索链路外，
@@ -414,9 +415,6 @@ export const DEFAULT_PRESET_SFX_MAP = Object.freeze({
   'comm.call_open': 'd_gen_transmissionget',
   'comm.call_close': 'd_gen_transmission',
   'comm.signal_glitch': 'd_avg_signlntrfrnc',
-  'actor.emoji.question': 'd_avg_inspiration',
-  'actor.emoji.sparkle': 'd_avg_inspiration',
-  'actor.emoji.gloom': 'd_avg_sweatdrop',
   'impact.slash': 'e_skill_skulsrsword',
   'impact.hit': 'fightgeneral',
   'impact.explosion': 'd_gen_explo_n',
@@ -905,7 +903,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
     id: 'actor.emoji',
     category: 'actor',
     summary:
-      '头顶轻喜剧/情绪气泡符号（question 问号 / gloom 黑线无语 / sparkle 闪亮；自带强绑提示音效，可用 sfx 覆盖）',
+      '头顶轻喜剧/情绪气泡符号（question 问号 / gloom 黑线无语 / sparkle 闪亮；与官剧一致默认安静弹出，需要滑稽音效时自行配 sfx）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const rawKind =
@@ -917,18 +915,9 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
         : isSparkle
           ? 'avg_emoji_kira'
           : 'avg_emoji_question';
-      const defaultSfx = pickDefaultSfx(
-        params,
-        isGloom
-          ? DEFAULT_PRESET_SFX_MAP['actor.emoji.gloom']
-          : isSparkle
-            ? DEFAULT_PRESET_SFX_MAP['actor.emoji.sparkle']
-            : DEFAULT_PRESET_SFX_MAP['actor.emoji.question'],
-      );
       const x = slot === 0 ? -110 : slot === 2 ? 295 : 95;
       return {
         postOps: [{ op: 'stage.effect', name, x, y: 165, layer: 2 }],
-        ...(defaultSfx === undefined ? {} : { defaultSfx }),
       };
     },
   },

@@ -14,8 +14,10 @@ import {
   type CompileAnnotationsResult,
   compileFromAnnotations,
 } from '../compile/from-annotations';
-import type { PretaggedFloorResult } from './block-pretagger';
+import type { StageOp } from '../ir/schema';
+import { formatLineId, type PretaggedFloorResult } from './block-pretagger';
 import { DEFAULT_DIRECTOR_PROMPTS } from './default-prompts';
+import { lintDirectorBatch, type StagingLintIssue } from './staging-linter';
 
 export const INCREMENTAL_PROSE_THRESHOLD_CHARS = 3500;
 export const MAX_APPEND_BATCH_BEATS = 120;
@@ -92,6 +94,10 @@ export interface DraftBeatStore {
   isFinished(): boolean;
   getBeatCount(): number;
   getBatchSizes(): readonly number[];
+  /** 提取当前草稿最新编译结果中 `[startSlice..endSlice]` 对应的增量 StageOp[]（用于流式推送）。 */
+  getCompiledRangeOps(startSlice: number, endSlice: number): readonly StageOp[];
+  /** 提取当前草稿最后一次审查发现的 lintIssues（用于汇总报告）。 */
+  getLastLintIssues(): readonly StagingLintIssue[];
   finalize(): DraftStoreFinalSnapshot;
 }
 
@@ -150,93 +156,81 @@ export function isDraftWriteToolName(name: string): name is DraftWriteToolName {
 
 const BEAT_OBJECT_SCHEMA = {
   type: 'object',
+  description:
+    '单个扁平演出拍对象（可直接平铺字段，默认省略 op 等价 stage.patch，也可显式传 op/payload）。核心字段：op("stage.set"|"stage.patch"|"stage.clear")、sourceLines([起,止])、preset/presets、transition/transitionSpeed、background、bgm、sfx、location、actors、focus、bgeffect、subtitle、sticker、speaker、text、decision；emotion 必须写在 actors 元素内，严禁写在顶层。',
   properties: {
     op: {
       type: 'string',
       enum: ['stage.set', 'stage.patch', 'stage.clear'],
-      description: 'stage.set（开场/硬切场）| stage.patch（同场增量）| stage.clear（清场）',
+      description: '可选：默认省略等价 stage.patch（同场增量）；开场/跨地点切场写 stage.set',
+    },
+    sourceLines: {
+      type: 'array',
+      items: { type: 'integer' },
+      description: '本拍对应的原文自然段行号区间，如 [3, 3] 或 [4, 5]',
+    },
+    preset: { description: '单个语义预设名或带语义档位的预设对象，也可传数组' },
+    presets: { type: 'array', description: '多个语义预设组合数组' },
+    transition: { type: 'string' },
+    transitionSpeed: { type: 'string' },
+    background: { type: 'string' },
+    bgm: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+    sfx: { oneOf: [{ type: 'string' }, { type: 'object' }, { type: 'null' }] },
+    location: {
+      oneOf: [
+        { type: 'string' },
+        {
+          type: 'object',
+          properties: { title: { type: 'string' }, subtitle: { type: 'string' } },
+        },
+        { type: 'null' },
+      ],
+    },
+    actors: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['enter', 'pose', 'exit'] },
+          slot: { type: 'integer', enum: [0, 1, 2] },
+          portraitId: { type: 'string' },
+          emotion: { type: 'string' },
+          fadeMs: { type: 'number' },
+        },
+        required: ['action', 'slot'],
+      },
+    },
+    focus: {
+      oneOf: [
+        { type: 'integer', enum: [0, 1, 2] },
+        { type: 'string' },
+        { type: 'array', items: { type: 'integer' } },
+        { type: 'null' },
+      ],
+    },
+    dimOthers: { type: 'boolean' },
+    keepActors: { type: 'boolean' },
+    keepBgEffect: { type: 'boolean' },
+    bgeffect: { type: 'object', properties: { name: { type: 'string' } } },
+    subtitle: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+    sticker: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+    speaker: { oneOf: [{ type: 'string' }, { type: 'null' }] },
+    text: { type: 'string' },
+    ref: { type: 'string' },
+    refs: { type: 'array', items: { type: 'string' } },
+    decision: {
+      type: 'object',
+      properties: {
+        options: { type: 'array', items: { type: 'string' } },
+        values: { type: 'array', items: { type: 'string' } },
+      },
+      required: ['options'],
     },
     payload: {
       type: 'object',
-      description:
-        '舞台指令负载对象：优先用 ref:"S001" 或 refs:["S001","S002"] 引用原文锚点，可附 speaker/background/bgm/sfx/location/actors/focus/bgeffect/effect/curtain/cameraShake/flash/fade/subtitle/sticker/decision；emotion 必须写在 actors 元素内，严禁放在 payload 顶层。',
-      properties: {
-        ref: { type: 'string' },
-        refs: { type: 'array', items: { type: 'string' } },
-        text: { type: 'string' },
-        speaker: { type: 'string' },
-        background: { type: 'string' },
-        bgm: { type: 'string' },
-        sfx: { type: 'string' },
-        location: {
-          oneOf: [
-            { type: 'string' },
-            {
-              type: 'object',
-              properties: {
-                title: { type: 'string' },
-                subtitle: { type: 'string' },
-              },
-            },
-            { type: 'null' },
-          ],
-        },
-        actors: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              action: { type: 'string', enum: ['enter', 'pose', 'exit'] },
-              slot: { type: 'integer', enum: [0, 1, 2] },
-              portraitId: { type: 'string' },
-              emotion: { type: 'string' },
-              fadeMs: { type: 'number' },
-            },
-            required: ['action', 'slot'],
-          },
-        },
-        focus: {
-          oneOf: [
-            { type: 'integer', enum: [0, 1, 2] },
-            { type: 'string' },
-            { type: 'array', items: { type: 'integer' } },
-            { type: 'null' },
-          ],
-        },
-        dimOthers: { type: 'boolean' },
-        bgeffect: { type: 'object', properties: { name: { type: 'string' } } },
-        effect: { type: 'object', properties: { name: { type: 'string' } } },
-        curtain: { type: 'object', properties: { alpha: { type: 'number' } } },
-        cameraShake: {
-          type: 'object',
-          properties: { amplitude: { type: 'number' }, durationMs: { type: 'number' } },
-        },
-        flash: {
-          type: 'object',
-          properties: { color: { type: 'string' }, durationMs: { type: 'number' } },
-        },
-        fade: {
-          type: 'object',
-          properties: {
-            direction: { type: 'string', enum: ['in', 'out'] },
-            color: { type: 'string' },
-            durationMs: { type: 'number' },
-          },
-        },
-        subtitle: { oneOf: [{ type: 'string' }, { type: 'null' }] },
-        sticker: { oneOf: [{ type: 'string' }, { type: 'null' }] },
-        decision: {
-          type: 'object',
-          properties: {
-            options: { type: 'array', items: { type: 'string' } },
-            values: { type: 'array', items: { type: 'string' } },
-          },
-          required: ['options'],
-        },
-      },
+      description: '可选兼容外壳（推荐直接把上述字段平铺在拍对象顶层）',
     },
   },
-  required: ['op', 'payload'],
 };
 
 const SKIPPED_REFS_SCHEMA = {
@@ -372,18 +366,23 @@ function normalizeBeatInput(
     return { ok: false, error: `invalid_args: beats[${index}] 必须为对象` };
   }
   const rawOp = raw.op;
-  if (rawOp !== 'stage.set' && rawOp !== 'stage.patch' && rawOp !== 'stage.clear') {
+  let op: DraftBeatInput['op'];
+  if (rawOp === undefined) {
+    // 扁平 JSONL 协议：省略 op 默认等价 stage.patch
+    op = 'stage.patch';
+  } else if (rawOp === 'stage.set' || rawOp === 'stage.patch' || rawOp === 'stage.clear') {
+    op = rawOp;
+  } else {
     return {
       ok: false,
-      error: `invalid_args: beats[${index}].op 非法（仅允许 "stage.set" | "stage.patch" | "stage.clear"，收到 ${JSON.stringify(rawOp)}）`,
+      error: `invalid_args: beats[${index}].op 非法（仅允许 "stage.set" | "stage.patch" | "stage.clear" 或省略，收到 ${JSON.stringify(rawOp)}）`,
     };
   }
-  const op: DraftBeatInput['op'] = rawOp;
 
   if (isRecord(raw.payload)) {
     return { ok: true, beat: { op, payload: { ...raw.payload } } };
   }
-  // 容错：若模型偶发把字段平铺在 beat 顶层而漏写 payload 包裹，自动收拢除 op/slice 外的所有键到 payload
+  // 扁平节拍：自动收拢除 op/slice 外的所有字段到 payload
   const lifted: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(raw)) {
     if (k === 'op' || k === 'slice') continue;
@@ -428,14 +427,43 @@ export interface CreateDraftBeatStoreOptions {
   readonly maxBatchBeats?: number;
   readonly finishCoverageThreshold?: number;
   readonly maxFinishRejections?: number;
+  /** 实验性开关（默认 false）：是否在草稿回执与 finish_script 中附带 staging-linter Warning 提示。 */
+  readonly enableExperimentalWarnings?: boolean;
 }
 
-/** 创建增量分段写稿状态机（内含 4 道机械锁 + 实时编译回执）。 */
+const DRAFT_SEPARATOR_LINE_RE = /^\s*(?:---+|===+|\*\*\*+|\.{3,}|…+)\s*$/u;
+
+function formatCompactLineRanges(lineNums: readonly number[]): string[] {
+  if (lineNums.length === 0) return [];
+  const sorted = [...new Set(lineNums)].sort((a, b) => a - b);
+  const ranges: string[] = [];
+  let start = sorted[0] ?? 1;
+  let prev = start;
+  for (let i = 1; i < sorted.length; i += 1) {
+    const cur = sorted[i] ?? prev;
+    if (cur === prev + 1) {
+      prev = cur;
+      continue;
+    }
+    ranges.push(
+      start === prev ? formatLineId(start) : `${formatLineId(start)}..${formatLineId(prev)}`,
+    );
+    start = cur;
+    prev = cur;
+  }
+  ranges.push(
+    start === prev ? formatLineId(start) : `${formatLineId(start)}..${formatLineId(prev)}`,
+  );
+  return ranges;
+}
+
+/** 创建增量分段写稿状态机（支持扁平节拍、Lxxx 行号与旧 Sxxx 锚点双轨覆盖、按拍修改与实时编译/审查回执）。 */
 export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): DraftBeatStore {
   const maxBatchBeats = options.maxBatchBeats ?? MAX_APPEND_BATCH_BEATS;
   const finishCoverageThreshold = options.finishCoverageThreshold ?? FINISH_COVERAGE_THRESHOLD;
   const maxFinishRejections = options.maxFinishRejections ?? MAX_FINISH_REJECTIONS;
   const isFirstFloor = options.isFirstFloor ?? false;
+  const enableExperimentalWarnings = options.enableExperimentalWarnings === true;
 
   const beats: DraftBeatInput[] = [];
   const skippedRefs = new Map<string, string>();
@@ -444,6 +472,8 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
   let finishRejections = 0;
   let finished = false;
   let finishWarnings: string[] = [];
+  let lastCompileResult: CompileAnnotationsResult | null = null;
+  let lastLintIssues: StagingLintIssue[] = [];
 
   function ingestSkippedRefs(raw: unknown): number {
     if (!Array.isArray(raw)) return 0;
@@ -473,6 +503,11 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
     missingAnchors: string[];
     missingRanges: string[];
     nextUncoveredAnchor: string | null;
+    totalLines: number;
+    coveredLinesCount: number;
+    lineCoverageRatio: number;
+    missingLineRanges: string[];
+    nextUncoveredLine: string | null;
     decisionCount: number;
     backgroundCount: number;
   } {
@@ -482,6 +517,7 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
       jsonl,
       anchors: options.pretag.anchorMap,
     });
+    lastCompileResult = compileResult;
 
     const referencedSet = new Set(compileResult.referencedAnchors);
     let pureSkipped = 0;
@@ -505,6 +541,23 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
     const missingRanges = formatAnchorRanges(options.pretag.anchors, missingSet);
     const coverageRatio = totalAnchors > 0 ? coveredSet.size / totalAnchors : 1;
 
+    // 同步统计纯行号 L001..LNNN 覆盖率（供扁平协议实时推进与查漏）
+    const coveredLinesSet = new Set(compileResult.coveredLines);
+    const totalLines = options.pretag.lines.length;
+    const missingLineNums: number[] = [];
+    let coveredLinesCount = 0;
+    for (const line of options.pretag.lines) {
+      if (coveredLinesSet.has(line.lineNumber) || DRAFT_SEPARATOR_LINE_RE.test(line.text)) {
+        coveredLinesCount += 1;
+      } else {
+        missingLineNums.push(line.lineNumber);
+      }
+    }
+    const missingLineRanges = formatCompactLineRanges(missingLineNums);
+    const lineCoverageRatio = totalLines > 0 ? coveredLinesCount / totalLines : 1;
+    const nextUncoveredLine =
+      missingLineNums.length > 0 ? formatLineId(missingLineNums[0] ?? 1) : null;
+
     let decisionCount = 0;
     let backgroundCount = 0;
     for (const op of compileResult.script.ops) {
@@ -523,6 +576,11 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
       missingAnchors,
       missingRanges,
       nextUncoveredAnchor: missingAnchors[0] ?? null,
+      totalLines,
+      coveredLinesCount,
+      lineCoverageRatio,
+      missingLineRanges,
+      nextUncoveredLine,
       decisionCount,
       backgroundCount,
     };
@@ -664,6 +722,17 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
       endSlice,
     );
     const batchStats = computeRangeStats(state.compileResult, startSlice, endSlice);
+    const lintReport = lintDirectorBatch({
+      compiled: state.compileResult,
+      isFinalBatch: false,
+      enableExperimentalWarnings,
+    });
+    lastLintIssues = [...lintReport.issues];
+    const rangeLintWarnings = enableExperimentalWarnings
+      ? lintReport.warnings
+          .filter((w) => w.slice === undefined || (w.slice >= startSlice && w.slice <= endSlice))
+          .map((w) => `[${w.code}] ${w.message} → ${w.suggestion}`)
+      : [];
 
     return {
       ok: true,
@@ -671,13 +740,22 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
         ok: true,
         appendedRange: [startSlice, endSlice],
         totalBeats: beats.length,
-        coveredAnchors: state.coveredAnchors,
-        referencedAnchors: state.referencedAnchors,
-        skippedAnchors: state.skippedAnchors,
-        totalAnchors: state.totalAnchors,
-        coverageRatio: Number(state.coverageRatio.toFixed(4)),
-        nextUncoveredAnchor: state.nextUncoveredAnchor,
+        coveredLines: state.coveredLinesCount,
+        totalLines: state.totalLines,
+        lineCoverageRatio: Number(state.lineCoverageRatio.toFixed(4)),
+        nextUncoveredLine: state.nextUncoveredLine,
+        ...(state.totalAnchors > 0
+          ? {
+              coveredAnchors: state.coveredAnchors,
+              referencedAnchors: state.referencedAnchors,
+              skippedAnchors: state.skippedAnchors,
+              totalAnchors: state.totalAnchors,
+              coverageRatio: Number(state.coverageRatio.toFixed(4)),
+              nextUncoveredAnchor: state.nextUncoveredAnchor,
+            }
+          : {}),
         errors: batchErrors,
+        ...(rangeLintWarnings.length > 0 ? { lintWarnings: rangeLintWarnings } : {}),
         batchStats,
       },
     };
@@ -741,10 +819,18 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
         ok: true,
         patchedRange: [startIndex, patchedEnd],
         totalBeats: beats.length,
-        coveredAnchors: state.coveredAnchors,
-        totalAnchors: state.totalAnchors,
-        coverageRatio: Number(state.coverageRatio.toFixed(4)),
-        nextUncoveredAnchor: state.nextUncoveredAnchor,
+        coveredLines: state.coveredLinesCount,
+        totalLines: state.totalLines,
+        lineCoverageRatio: Number(state.lineCoverageRatio.toFixed(4)),
+        nextUncoveredLine: state.nextUncoveredLine,
+        ...(state.totalAnchors > 0
+          ? {
+              coveredAnchors: state.coveredAnchors,
+              totalAnchors: state.totalAnchors,
+              coverageRatio: Number(state.coverageRatio.toFixed(4)),
+              nextUncoveredAnchor: state.nextUncoveredAnchor,
+            }
+          : {}),
         errors: rangeErrors,
       },
     };
@@ -796,6 +882,26 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
     }
     if (isFirstFloor && state.backgroundCount === 0) {
       warnings.push('首楼未设置场景 background');
+    }
+
+    const finalLint = lintDirectorBatch({
+      compiled: state.compileResult,
+      expectedLines: options.pretag.lines,
+      isFinalBatch: true,
+      enableExperimentalWarnings,
+    });
+    lastLintIssues = [...finalLint.issues];
+    if (enableExperimentalWarnings) {
+      for (const w of finalLint.warnings) {
+        warnings.push(`[${w.code}] ${w.message} → ${w.suggestion}`);
+      }
+    }
+    if (state.totalLines > 0 && state.lineCoverageRatio < finishCoverageThreshold) {
+      const pct = (state.lineCoverageRatio * 100).toFixed(1);
+      const sampleRanges = state.missingLineRanges.slice(0, 8).join(', ');
+      warnings.push(
+        `原文行号覆盖率提示：当前 ${state.coveredLinesCount}/${state.totalLines}（${pct}%），未覆盖行号：${sampleRanges}`,
+      );
     }
 
     if (blockers.length > 0) {
@@ -865,6 +971,20 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
     isFinished: () => finished,
     getBeatCount: () => beats.length,
     getBatchSizes: () => [...batchSizes],
+    getCompiledRangeOps(startSlice: number, endSlice: number): readonly StageOp[] {
+      const compiled = lastCompileResult ?? compileFullState().compileResult;
+      const out: StageOp[] = [];
+      for (let s = startSlice; s <= endSlice; s += 1) {
+        const range = compiled.sliceToOpRange[s];
+        if (range === undefined) continue;
+        for (let i = range.start; i < range.end; i += 1) {
+          const op = compiled.script.ops[i];
+          if (op !== undefined) out.push(op);
+        }
+      }
+      return out;
+    },
+    getLastLintIssues: () => [...lastLintIssues],
     finalize(): DraftStoreFinalSnapshot {
       const state = compileFullState();
       return {

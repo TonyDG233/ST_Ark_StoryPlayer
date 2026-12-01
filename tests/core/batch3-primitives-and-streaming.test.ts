@@ -432,11 +432,8 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
     ).join('\n\n');
 
     let callNum = 0;
-    const mockFetch = vi.fn(async (_url: string, init?: RequestInit) => {
+    const mockFetch = vi.fn(async (_url: string, _init?: RequestInit) => {
       callNum += 1;
-      const body = JSON.parse(String(init?.body ?? '{}')) as {
-        messages: Array<{ role: string; content: string }>;
-      };
       if (callNum === 1) {
         // Stage 1 直接返回通告单
         return new Response(
@@ -462,29 +459,39 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
         );
       }
       if (callNum === 2) {
-        // Stage 2 Batch 1 成功
-        const userText = body.messages.filter((m) => m.role === 'user').at(-1)?.content ?? '';
-        const nums = [...userText.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
-          Number.parseInt(m[1] ?? '1', 10),
-        );
-        const out = nums.map((n, idx) =>
-          JSON.stringify({
-            ...(idx === 0 ? { op: 'stage.set', background: 'bg_hillside', bgm: 'm_sys_tech' } : {}),
-            text: `第${n}段风声。`,
-            sourceLines: [n, n],
-          }),
-        );
+        // Stage 2 Turn 1: append_beats 写入第 1 批（L001..L035）并即时流式推出
+        const batch1 = Array.from({ length: 35 }, (_, i) => ({
+          ...(i === 0 ? { op: 'stage.set', background: 'bg_hillside', bgm: 'm_sys_tech' } : {}),
+          text: `第${i + 1}段风声。`,
+          sourceLines: [i + 1, i + 1],
+        }));
         return new Response(
           JSON.stringify({
             choices: [
-              { finish_reason: 'stop', message: { role: 'assistant', content: out.join('\n') } },
+              {
+                finish_reason: 'tool_calls',
+                message: {
+                  role: 'assistant',
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: 'b3_a1',
+                      type: 'function',
+                      function: {
+                        name: 'append_beats',
+                        arguments: JSON.stringify({ beats: batch1 }),
+                      },
+                    },
+                  ],
+                },
+              },
             ],
             usage: { prompt_tokens: 1600, completion_tokens: 200, total_tokens: 1800 },
           }),
           { status: 200 },
         );
       }
-      // Stage 2 Batch 2 模拟网络中断
+      // Stage 2 Turn 2 模拟网络中断
       throw new Error('simulated network reset on batch 2');
     });
 
@@ -498,6 +505,7 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
         ...DEFAULT_ARK_EXTENSION_SETTINGS,
         apiBase: 'http://127.0.0.1:9999/v1',
         indexMode: 'd0',
+        twoStageThresholdChars: 0,
       },
       fetchImpl: mockFetch as unknown as typeof fetch,
       onStageProgress: (ev) => progressEvents.push(ev),
@@ -587,9 +595,6 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
       }
       if (url.includes('/chat/completions')) {
         apiCallInRun += 1;
-        const body = JSON.parse(String(init?.body ?? '{}')) as {
-          messages: Array<{ role: string; content: string }>;
-        };
         if (apiCallInRun === 1) {
           return new Response(
             JSON.stringify({
@@ -622,25 +627,88 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
         if (apiCallInRun === 3 && !failSecondBatch) {
           expect(uploadCalls.length - uploadsBeforeRun).toBe(0);
         }
-        const userText = body.messages.filter((m) => m.role === 'user').at(-1)?.content ?? '';
-        const nums = [...userText.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
-          Number.parseInt(m[1] ?? '1', 10),
-        );
-        const out = nums.map((n, idx) =>
-          JSON.stringify({
-            ...(apiCallInRun === 2 && idx === 0
-              ? { op: 'stage.set', background: 'bg_hillside', bgm: 'm_sys_tech' }
-              : {}),
-            text: `第${n}段演播。`,
-            sourceLines: [n, n],
-          }),
-        );
+        if (apiCallInRun === 2) {
+          const b1 = Array.from({ length: 35 }, (_, i) => ({
+            ...(i === 0 ? { op: 'stage.set', background: 'bg_hillside', bgm: 'm_sys_tech' } : {}),
+            text: `第${i + 1}段演播。`,
+            sourceLines: [i + 1, i + 1],
+          }));
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  finish_reason: 'tool_calls',
+                  message: {
+                    role: 'assistant',
+                    content: null,
+                    tool_calls: [
+                      {
+                        id: 'st_a1',
+                        type: 'function',
+                        function: {
+                          name: 'append_beats',
+                          arguments: JSON.stringify({ beats: b1 }),
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+              usage: { prompt_tokens: 1400, completion_tokens: 180, total_tokens: 1580 },
+            }),
+            { status: 200 },
+          );
+        }
+        if (apiCallInRun === 3) {
+          const b2 = Array.from({ length: 33 }, (_, i) => ({
+            text: `第${i + 36}段演播。`,
+            sourceLines: [i + 36, i + 36],
+          }));
+          return new Response(
+            JSON.stringify({
+              choices: [
+                {
+                  finish_reason: 'tool_calls',
+                  message: {
+                    role: 'assistant',
+                    content: null,
+                    tool_calls: [
+                      {
+                        id: 'st_a2',
+                        type: 'function',
+                        function: {
+                          name: 'append_beats',
+                          arguments: JSON.stringify({ beats: b2 }),
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+              usage: { prompt_tokens: 1600, completion_tokens: 180, total_tokens: 1780 },
+            }),
+            { status: 200 },
+          );
+        }
         return new Response(
           JSON.stringify({
             choices: [
-              { finish_reason: 'stop', message: { role: 'assistant', content: out.join('\n') } },
+              {
+                finish_reason: 'tool_calls',
+                message: {
+                  role: 'assistant',
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: 'st_fin',
+                      type: 'function',
+                      function: { name: 'finish_script', arguments: '{}' },
+                    },
+                  ],
+                },
+              },
             ],
-            usage: { prompt_tokens: 1400, completion_tokens: 180, total_tokens: 1580 },
+            usage: { prompt_tokens: 1700, completion_tokens: 40, total_tokens: 1740 },
           }),
           { status: 200 },
         );
@@ -668,6 +736,7 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
         apiBase: 'http://127.0.0.1:9999/v1',
         model: 'deepseek-flash',
         indexMode: 'd0',
+        twoStageThresholdChars: 0,
         streamingPlayback: true,
         prtsOnlineAssets: false,
       });
@@ -716,7 +785,7 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
 describe('Batch 3 任务 3：提示词 3 项精准收口与中性协议核验', () => {
   it('default-prompts.json 包含新原语中性语法与 3 项收口文案，且不含预设宏/推荐区间', () => {
     const s1 = DEFAULT_DIRECTOR_PROMPTS.twoStage.stage1UserTask.join('\n');
-    const s2 = DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2BatchUserTask.join('\n');
+    const s2 = DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2FullFloorUserTask.join('\n');
     const fullMd = DEFAULT_DIRECTOR_PROMPTS.playbooks.fullMarkdown.join('\n');
 
     expect(s1).toContain('scenes[].background');

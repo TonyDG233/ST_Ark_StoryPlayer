@@ -35,7 +35,7 @@
       "- transition / transitionSpeed: `\"black\" | \"white\" | \"crossfade\" | \"cut\" | \"none\"` + `\"fast\" | \"normal\" | \"slow\"`（显式覆盖 `stage.set`/`stage.patch` 的切场方式；传 `\"cut\"` 或 `\"none\"` 可 100% 强制无黑幕硬切）",
       "- background: string（真实场景背景 ID，严禁编造）",
       "- bgm: string | null | \"none\"（真实 BGM 曲目 key；填 `null` 或 `\"none\"` 停曲；音量压低/恢复/停曲留白请用 `audio.bgm_*` 预设）",
-      "- sfx: string | { \"key\": string, \"loop\"?: boolean, \"channel\"?: string } | { \"stop\": true, \"channel\"?: string } | null（真实音效/环境声 key，严禁编造；`comm.call_open/close/signal_glitch`、`actor.emoji`、`impact.slash/hit/explosion/thunder/arts` 已内置官剧经典强绑定默认音效，若你同拍显式传 `sfx` 则 100% 以你的输入覆盖，传 `sfx: \"none\"` 或预设加 `silent: true` 可静音；循环环境音配 `loop: true`）",
+      "- sfx: string | { \"key\": string, \"loop\"?: boolean, \"channel\"?: string } | { \"stop\": true, \"channel\"?: string } | null（真实音效/环境声 key，严禁编造；`comm.call_open/close/signal_glitch` 与 `impact.slash/hit/explosion/thunder/arts` 共 8 项已内置官剧经典强绑定默认音效，若你同拍显式传 `sfx` 则 100% 以你的输入覆盖，传 `sfx: \"none\"` 或预设加 `silent: true` 可静音；循环环境音配 `loop: true`）",
       "- location: { \"title\": string, \"subtitle\"?: string }（《明日方舟》原版左下角三层菱形地点/时间报幕卡，用于开场定场或切场报幕，严禁在同拍 text 中机械重复地点名）",
       "- bgeffect: { \"name\": \"rain\" | \"snow\" | \"snowstorm\" | \"embers\" | \"ash\" | \"dust\" | \"sand\" | \"fog\" | \"smoke\" | \"sparkles\" | \"light\" | \"none\" }（持续环境天气/氛围粒子层）",
       "- actors: Array<{ \"action\": \"enter\" | \"pose\" | \"exit\", \"slot\": 0 | 1 | 2, \"portraitId\"?: string, \"emotion\"?: string }>",
@@ -60,7 +60,7 @@
       "3. 零漏段与原文高保真：每一段 `L001..LNNN` 剧情正文都必须完整演出并标注 `sourceLines`，严禁跳过段落、压缩概括或增删情节；非正文的 CoT / 状态栏（已挂载 `/current/meta.md`）严禁朗读，仅作衣着/伤势/地点/时间参考；末尾疑似玩家选项按需提炼为终拍 `decision`。",
       "4. 切场与连贯性：独立分隔符（`---` / `***`）或时空/视角跳转执行 `stage.set` + 贴合新 `background` + `location`；同场推进省略 `op` 与未变的 `background`/`bgm`；正文无换装/战损线索时沿用上一楼快照与记事板中的 `packId`。",
       "5. 资产查证与多轮检索策略：{{toolPolicy}}",
-      "6. 只读旁路铁律：绝不改写宿主消息，只输出舞台 JSONL。",
+      "6. 只读旁路铁律与可选分段写稿：绝不改写宿主消息。你既可以直接一次输出完整扁平 JSONL，也可以在长楼/复杂场景时主动调用可选写稿工具 `append_beats`（按场景每批写入 30–60 拍并立即查看编译回执与 `Lxxx` 行覆盖进度，同时驱动实时流式开播）、`patch_beats`（随时按 1-based 拍号修正任意已写节拍），写完后调用 `finish_script` 定稿。",
       "7. **输出前负面避坑自查清单（严禁触犯以下影响体验的硬伤）**：",
       "   - 严禁漏掉任何非空正文自然段 `Lxxx`、严禁输出非法 JSON 行、严禁编造白名单之外的 `background`/`portraitId`/`bgm`/`sfx` 或未知预设名；",
       "   - 严禁开启持久态（`monologue.dim_open` 暗幕、`camera.rumble_start` 持续震动、`state.mind_shock` 精神冲击滤镜）后忘记闭合（切回普通对白前必须配 `monologue.dim_close` / `camera.rumble_stop` / `state.mind_shock(mode:\"off\")` 或 `stage.set` 切场），防止黑幕/震屏/反色糊脸锁死画面；",
@@ -89,10 +89,11 @@
     }
   },
   "twoStage": {
+    "sharedFloorAck": "已收到当前楼层完整正文与上下文，请下达本阶段任务指令。",
     "stage1UserTask": [
       "---",
-      "## 【本阶段任务目标：阶段一 · 全楼素材规划与场次统筹（严禁本阶段输出剧本 JSONL）】",
-      "请先通读上方本楼正文与上下文（长楼完整正文已挂载 `/current/floor.md`，完整 CoT/状态栏挂载 `/current/meta.md`，可按需 `vfs_read` 或 `vfs_grep(\"/chat\", ...)` 核查衣着/伤势/伏笔），并发调用检索工具一次查清全楼全部真实 ID，随后只输出一份严格 JSON 格式的《本楼素材通告单》（不包裹解释废话）：",
+      "## 【本阶段任务目标：阶段一 · 全楼素材规划与场次统筹（严禁本阶段写剧本或调用 append_beats/patch_beats/finish_script）】",
+      "请通读上方本楼完整正文与上下文（超长楼完整正文已挂载 `/current/floor.md`，完整 CoT/状态栏挂载 `/current/meta.md`，可按需 `vfs_read` 或 `vfs_grep(\"/chat\", ...)` 核查衣着/伤势/伏笔），**在一轮内尽量并发调用检索工具**一次查清全楼全部真实 ID，随后只输出一份严格 JSON 格式的《本楼素材通告单》（不包裹解释废话）：",
       "- 场景背景：`search_backgrounds` / `vfs_grep(\"/catalog/backgrounds.tsv\", ...)`。规划 `scenes[].background` 时，存在明显空间或机位转换的段落请分别匹配对应子空间背景，并在 `backgrounds` 中列出备选子场景。",
       "- 具名角色：`search_characters`（核准每个出场角色的 `packId`、形态与可用表情；上楼快照或世界书已给出确切 ID 可直接沿用）。",
       "- 泛化路人 NPC：`search_generic_npcs`（同场多名路人尽量选不同 `packId`）。",
@@ -109,20 +110,34 @@
       "  \"sfx\": [{\"key\": \"真实sfxKey\", \"use\": \"触发动作\"}],",
       "  \"notes\": \"可选：衣着/伤势/天气/主角身份/演出节奏建议\"",
       "}",
-      "约束：所有 ID 必须来自工具返回、上一楼快照或世界书标注（代码层白名单自动校验拦截幻觉 ID）；最多允许 {{maxStage1Turns}} 轮工具调用，查齐后立即输出通告单 JSON，切勿提前写 JSONL。"
+      "约束：所有 ID 必须来自工具返回、上一楼快照或世界书标注（代码层白名单自动校验拦截幻觉 ID）；最多允许 {{maxStage1Turns}} 轮工具调用，查齐后立即输出通告单 JSON，切勿提前写剧本。"
     ],
     "stage1ConvergenceHint": [
       "阶段一规划即将到达轮次上限，请立刻停止调用工具，直接输出《本楼素材通告单》严格 JSON 对象。"
     ],
     "stage2AssetSheetAck": "已收到本楼已核验素材通告单与场次规划，请提供本批次原文。",
+    "stage2FullFloorUserTask": [
+      "---",
+      "## 【本阶段任务目标：阶段二 · 全楼完整编剧写稿（拥有全楼完整上下文与已核验通告单）】",
+      "请基于上方完整全楼正文 `L001..LNNN` 与《本楼已核验素材通告单》，完整演完本楼全部正文：",
+      "1. **自主选择最优写入方式（长楼强烈推荐分批工具写入）**：",
+      "   - **方式 A（长楼推荐 · 分批流式写入与随时微调）**：按自然场景/段落调用 `append_beats`（每批建议 35–60 拍，直接平铺扁平节拍字段并标 `sourceLines`），每批会立即返回编译回执与 `Lxxx` 覆盖进度并实时推送播放器开播；若发现前文有报错或可优化之处，可随时调用 `patch_beats` 精准修改任意拍号区间；全楼写完后调用 `finish_script`（可附 `scratchpad`）定稿。",
+      "   - **方式 B（短中楼直出）**：直接一次性输出全楼完整扁平 JSONL（每行一个 JSON 对象，不包裹 markdown 代码块、不输出任何解释文字，仅在全楼末行附可选 `director.scratchpad`）。",
+      "2. 逐段完整覆盖每一个 `Lxxx` 段落并标注 `sourceLines`，严禁漏段、跳过、概括缩写或改写原句（纯分隔线 `---` / `***` 转为 `stage.set` 切场而不朗读）。",
+      "3. 严格遵守对话旁白分离（严禁将角色动作描写混入带 `speaker` 的对话栏）、保留夹心段中间的神态与动作描写、避免悬空逗号、跨拍 `*斜体*` 每拍各自闭合 `*...*`。",
+      "4. **主动运用语义预设营造《明日方舟》电影演出感**：场景移动或子空间变化时主动切换通告单中的备选背景；切场/回忆用 `scene.*`，持续走位（`actor.step_closer`/`actor.lean_in` 后用 `actor.reset_pos` 归位）与瞬时弹回（`actor.nod`/`actor.startle`/`actor.shiver`/`actor.lunge`），战斗碰撞用 `impact.*`，大段内心独白/书信用 `monologue.dim_open` → `monologue.sticker_line` → `monologue.dim_close`，压迫/抒情用 `camera.*`、`env.*` 与 `audio.bgm_*`；仅当突然遇到通告单漏列的临时素材时再补调检索工具一次。"
+    ],
+    "singleStageLongFloorHint": [
+      "---",
+      "## 【本楼编剧写稿指引】",
+      "请先通读上方完整正文与上下文，尽量在一轮内并发调用检索工具查齐所需角色/NPC/背景/BGM/SFX 真实 ID，随后完成全楼编剧：",
+      "- 若本楼较短可直接一次性输出完整扁平 JSONL；",
+      "- **当前楼层偏长（> 3,500 字）时，推荐优先使用 `append_beats` 按场景分批写入（每批 35–60 拍，即时获编译回执与流式开播），期间可随时用 `patch_beats` 修正任意拍，全楼写完后调用 `finish_script` 定稿。**"
+    ],
     "stage2BatchUserTask": [
       "---",
       "## 【本阶段任务目标：阶段二 · 本批正文编剧写稿（只输出严格扁平 JSONL）】",
-      "请严格基于上文《本楼已核验素材通告单》与本批次给出的原文自然段 `Lxxx | ...`，按系统协议输出扁平 JSONL（每行一个 JSON 对象，不包裹 markdown 代码块、不输出任何解释文字）：",
-      "1. 逐段完整覆盖本批每一个 `Lxxx` 段落并标注 `sourceLines`，严禁漏段、跳过、概括缩写或改写原句（纯分隔线 `---` / `***` 转为 `stage.set` 切场而不朗读）。",
-      "2. 严格遵守对话旁白分离（严禁将角色动作描写混入带 `speaker` 的对话栏）、保留夹心段中间的神态与动作描写、避免悬空逗号、跨拍 `*斜体*` 每拍各自闭合 `*...*`。",
-      "3. **主动运用语义预设营造《明日方舟》电影演出感**：切场/回忆用 `scene.*`，进退场走位与反应区分持续位移（`actor.step_closer`/`actor.lean_in` 后用 `actor.reset_pos` 归位）与瞬时弹回（`actor.nod`/`actor.startle`/`actor.shiver`/`actor.lunge`），战斗碰撞用 `impact.*` 联动 `sfx`，大段内心独白/书信用 `monologue.dim_open` → `monologue.sticker_line` → `monologue.dim_close`，压迫/抒情段落用 `camera.*` 与 `audio.bgm_*`；切勿把整批写成毫无舞台调度的纯平对白。",
-      "4. 优先选用通告单中已核验的真实 ID；在视角/机位或子空间转换处，允许主动调用通告单 `backgrounds` 列出的备选背景；仅当本批突然出现通告单漏列的临时素材或需查阅 `/docs/effectors.md` / `/current/meta.md` 时，再按需调用工具补查一次并立刻输出本批完整 JSONL。"
+      "请严格基于上文《本楼已核验素材通告单》与本批次给出的原文自然段 `Lxxx | ...`，按系统协议输出扁平 JSONL（每行一个 JSON 对象，不包裹 markdown 代码块、不输出任何解释文字）。"
     ],
     "stage2BatchRepairPrompt": [
       "上一批输出未能解析出有效 JSONL 拍（或格式损坏）。请直接输出本批次 `L{{startLine}}..L{{endLine}}` 的扁平 JSONL（每行一个 JSON 对象，勿包裹 markdown 代码块，勿输出解释文字，勿再调用工具）。"
@@ -133,7 +148,7 @@
       "## 语义演出预设速查（10 大语义族 56 项，覆盖 98.56% 官剧演出，详版见 /docs/effectors.md）",
       "统一通过 `preset`（单项）或 `presets`（数组）调用，**只传语义档位，不猜像素/毫秒数值**（所有 `normal` 档对齐官剧实证中位数，可用 `speed: fast|normal|slow` 调快慢）：",
       "1. **转场切场**（`speed`）：`scene.black_cut`（默认 2.0s/1.5s 黑幕切场）、`scene.white_cut`、`scene.crossfade`（同地昼夜叠化）、`scene.flashback_in`（白幕入灰回忆）、`scene.flashback_out`（白幕出回忆复彩）；跨地点 `stage.set` 换图默认已自动走 `scene.black_cut`，需硬切写 `transition: \"cut\"`。",
-      "2. **人物进退/走位与特殊态**（`slot`: 0|1|2, `speed`, `distance`: small|mid|far, `direction`: left|right）：`actor.fade_enter` / `actor.fade_exit`、`actor.slide_enter` / `actor.slide_exit`、`actor.step_closer` / `actor.step_back`、`actor.lean_in`（`level`: subtle|strong）、**`actor.reset_pos`**（持续走位/放大结束后务必归位）；特殊态：`actor.hologram_ghost`（全息/亡灵半透明，`on`）、`actor.silhouette`（神秘人全黑剪影，`on: false` 显露真容）、`actor.emoji`（头顶气泡 `kind`: question|gloom|sparkle，自带提示音，可用 `sfx` 覆盖）。",
+      "2. **人物进退/走位与特殊态**（`slot`: 0|1|2, `speed`, `distance`: small|mid|far, `direction`: left|right）：`actor.fade_enter` / `actor.fade_exit`、`actor.slide_enter` / `actor.slide_exit`、`actor.step_closer` / `actor.step_back`、`actor.lean_in`（`level`: subtle|strong）、**`actor.reset_pos`**（持续走位/放大结束后务必归位）；特殊态：`actor.hologram_ghost`（全息/亡灵半透明，`on`）、`actor.silhouette`（神秘人全黑剪影，`on: false` 显露真容）、`actor.emoji`（头顶气泡 `kind`: question|gloom|sparkle，默认安静弹出，需喜剧音效时自行配 `sfx`）。",
       "3. **瞬时弹性反应**（100% 播完自动回正；`slot`, `intensity`: light|mid|heavy）：`actor.nod`、`actor.startle`、`actor.shiver`、`actor.lunge`（前冲弹回，`direction`: left|right）。",
       "4. **战斗与冲击**（`intensity`: light|mid|heavy）：`impact.hit`、`impact.slash`、`impact.explosion`、`impact.thunder`、`impact.arts`（源石技艺法术爆发）、`impact.damage_red`；前 5 项已自带官剧经典强绑定默认音效，需贴合特定武器/法术时同拍传 `sfx` 即可 100% 覆盖；强冲击后留 1–2 拍喘息余波。",
       "5. **独白/书信与字幕卡**（`dim`: light|mid|black, `align`: center|left, `speed`）：多行独白/档案用 `monologue.dim_open` → 多拍 `monologue.sticker_line`（续行句首加 `\\n\\n`）→ 结束用 `monologue.dim_close` 撤幕；单屏字幕用 `monologue.subtitle_card`；同暗幕换页用 `monologue.clear_text`。",
@@ -180,7 +195,7 @@
       "| `actor.reset_pos` | `slot`, `speed` | 将持续位移/放大的角色平滑拉回默认坐标与 1.0 倍率。 |",
       "| `actor.hologram_ghost` | `slot`, `on`: `true`/`false`, `level`, `speed` | **全息/亡灵/残影半透明态**（官剧 P50 alpha=0.7）：回忆幻影、全息投影、幽灵现身。 |",
       "| `actor.silhouette` | `slot`, `on`: `true`/`false`, `speed` | **神秘黑影剪影态**：未露面黑衣人、阴影中发声；身份揭晓时传 `on: false` 平滑显露真容。 |",
-      "| `actor.emoji` | `slot`, `kind`: `question`/`gloom`/`sparkle`, `silent`? | 头顶轻喜剧气泡（问号/黑线无语/闪亮）；已强绑默认提示音（`question`/`sparkle`→灵光音、`gloom`→滴汗音），同拍传 `sfx` 可覆盖。 |",
+      "| `actor.emoji` | `slot`, `kind`: `question`/`gloom`/`sparkle` | 头顶轻喜剧气泡（问号/黑线无语/闪亮）；与官剧一致默认安静弹出，剧情需要滑稽音效时可自行搭配 `sfx`（如 `d_avg_sweatdrop` / `d_avg_bubble_cartoon_2` / `d_avg_inspiration`）。 |",
       "",
       "---",
       "",
@@ -358,21 +373,21 @@
       }
     },
     "append_beats": {
-      "description": "增量模式专用：按场次向当前楼层剧本草稿追加一批结构化舞台节拍（单次建议 25–50 拍，硬上限 120 拍），立即返回编译校验回执、锚点覆盖进度与下一未覆盖锚点。",
+      "description": "可选分批写入工具（单阶段与两阶段阶段二均可用）：按场景向本楼剧本草稿追加一批扁平演出拍（建议每批 35–60 拍，硬上限 120 拍），立即返回编译校验回执、`Lxxx` 原文行号覆盖进度并实时流式推送给播放器开播。",
       "params": {
-        "beats": "结构化节拍对象数组（每项含 op 与 payload；优先使用 ref/refs 引用 [S001..] 锚点，emotion 写在 actors 内）"
+        "beats": "扁平节拍对象数组（可直接平铺 background/bgm/sfx/actors/preset/presets/sourceLines/speaker/text，省略 op 默认 stage.patch；emotion 写在 actors 内）"
       }
     },
     "patch_beats": {
-      "description": "增量模式专用：按 1-based 拍号区间 [startIndex, endIndex] 精准替换或修复已写入草稿的指定节拍（用于修正报错、补齐表情 pose 或修改误判归属）。",
+      "description": "可选精准修订工具：在调用 finish_script 定稿前，按 1-based 拍号区间 [startIndex, endIndex] 随时替换、修改或删除已写入草稿的指定节拍（用于修复报错、补齐表情/预设或调整台词归属）。",
       "params": {
         "startIndex": "起始拍号（1-based，包含）",
         "endIndex": "结束拍号（1-based，包含）",
-        "beats": "替换后的结构化节拍对象数组（空数组表示删除该区间）"
+        "beats": "替换后的扁平节拍对象数组（空数组表示删除该区间）"
       }
     },
     "finish_script": {
-      "description": "增量模式专用：全楼正文与末尾选项全部写完且无遗留错误后调用，触发终检门禁并锁定最终剧本；可附带跨楼导演记事板 scratchpad。",
+      "description": "使用 append_beats 分批写完全楼正文与末尾选项后调用，触发终检并锁定最终剧本；可附带跨楼导演记事板 scratchpad。",
       "params": {
         "scratchpad": "可选跨楼延续记事板摘要（≤ 600 字，记录当前场景时间、在场与近期角色状态与导演备忘）"
       }

@@ -1841,50 +1841,20 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       },
     );
     makeTextField(
-      '双阶段起切字数阈值（0=始终双阶段；如 3500 表示 ≤3500 字走单阶段）',
+      '双阶段起切字数阈值（默认 6000：≤6000 字单阶段直出，>6000 字先探索规划再清历史写稿；0=始终双阶段）',
       'twoStageThresholdChars',
       'text',
-      '0',
-      () => String(currentExtSettings?.twoStageThresholdChars ?? 0),
+      '6000',
+      () => String(currentExtSettings?.twoStageThresholdChars ?? 6000),
       (raw) => {
         if (raw.length === 0) {
-          emitExtSettings({ twoStageThresholdChars: 0 });
+          emitExtSettings({ twoStageThresholdChars: 6000 });
           return;
         }
         const parsed = Number.parseInt(raw, 10);
         if (Number.isFinite(parsed)) {
           emitExtSettings({
             twoStageThresholdChars: Math.min(100000, Math.max(0, parsed)),
-          });
-        }
-      },
-    );
-    makeTextField(
-      '阶段二单批最大字数（800–20000，默认 3200）',
-      'stage2BatchMaxChars',
-      'text',
-      '3200',
-      () => String(currentExtSettings?.stage2BatchMaxChars ?? 3200),
-      (raw) => {
-        const parsed = Number.parseInt(raw, 10);
-        if (Number.isFinite(parsed)) {
-          emitExtSettings({
-            stage2BatchMaxChars: Math.min(20000, Math.max(800, parsed)),
-          });
-        }
-      },
-    );
-    makeTextField(
-      '阶段二单批最大行数（10–200，默认 48）',
-      'stage2BatchMaxLines',
-      'text',
-      '48',
-      () => String(currentExtSettings?.stage2BatchMaxLines ?? 48),
-      (raw) => {
-        const parsed = Number.parseInt(raw, 10);
-        if (Number.isFinite(parsed)) {
-          emitExtSettings({
-            stage2BatchMaxLines: Math.min(200, Math.max(10, parsed)),
           });
         }
       },

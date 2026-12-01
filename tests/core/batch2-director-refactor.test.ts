@@ -529,32 +529,119 @@ describe('Batch 2 任务 2 & 4：D0 零静态字典 + 两阶段核心引擎', ()
           { status: 200 },
         );
       }
-      // Stage 2 各批次扁平 JSONL（messages 为 [system, user(通告单), assistant(ack), user(本批原文)]）
-      const msgs = body.messages as Array<{ role: string; content: string }>;
-      const userText = msgs.filter((m) => m.role === 'user').at(-1)?.content ?? '';
-      const nums = [...userText.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
-        Number.parseInt(m[1] ?? '1', 10),
-      );
-      const out = nums.map((n, idx) =>
-        JSON.stringify({
-          ...(callNum === 3 && idx === 0
-            ? { op: 'stage.set', background: 'bg_hillside', bgm: 'm_sys_tech' }
-            : {}),
-          text: `第${n}段风声。`,
-          sourceLines: [n, n],
-        }),
-      );
+      // Stage 2: 共享 [system, user(完整正文), assistant(ack)] 前缀，通过 append_beats + patch_beats + finish_script 完整写稿
+      if (callNum === 3) {
+        const batch1 = Array.from({ length: 35 }, (_, i) => ({
+          ...(i === 0 ? { op: 'stage.set', background: 'bg_hillside', bgm: 'm_sys_tech' } : {}),
+          text: `第${i + 1}段风声。`,
+          sourceLines: [i + 1, i + 1],
+        }));
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                finish_reason: 'tool_calls',
+                message: {
+                  role: 'assistant',
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: 's2_a1',
+                      type: 'function',
+                      function: {
+                        name: 'append_beats',
+                        arguments: JSON.stringify({ beats: batch1 }),
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            usage: {
+              prompt_tokens: 1600,
+              prompt_cache_hit_tokens: 1400,
+              completion_tokens: 260,
+              completion_tokens_details: { reasoning_tokens: 40 },
+              total_tokens: 1860,
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (callNum === 4) {
+        const batch2 = Array.from({ length: 30 }, (_, i) => ({
+          text: `第${i + 36}段风声。`,
+          sourceLines: [i + 36, i + 36],
+        }));
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                finish_reason: 'tool_calls',
+                message: {
+                  role: 'assistant',
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: 's2_patch',
+                      type: 'function',
+                      function: {
+                        name: 'patch_beats',
+                        arguments: JSON.stringify({
+                          startIndex: 2,
+                          endIndex: 2,
+                          beats: [{ text: '第2段风声（修订版）。', sourceLines: [2, 2] }],
+                        }),
+                      },
+                    },
+                    {
+                      id: 's2_a2',
+                      type: 'function',
+                      function: {
+                        name: 'append_beats',
+                        arguments: JSON.stringify({ beats: batch2 }),
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            usage: {
+              prompt_tokens: 1900,
+              prompt_cache_hit_tokens: 1550,
+              completion_tokens: 260,
+              total_tokens: 2160,
+            },
+          }),
+          { status: 200 },
+        );
+      }
       return new Response(
         JSON.stringify({
           choices: [
-            { finish_reason: 'stop', message: { role: 'assistant', content: out.join('\n') } },
+            {
+              finish_reason: 'tool_calls',
+              message: {
+                role: 'assistant',
+                content: null,
+                tool_calls: [
+                  {
+                    id: 's2_fin',
+                    type: 'function',
+                    function: {
+                      name: 'finish_script',
+                      arguments: JSON.stringify({ scratchpad: '荒原北坡侦察完毕' }),
+                    },
+                  },
+                ],
+              },
+            },
           ],
           usage: {
-            prompt_tokens: 1600,
-            prompt_cache_hit_tokens: callNum > 3 ? 1100 : 0,
-            completion_tokens: 260,
-            completion_tokens_details: { reasoning_tokens: 40 },
-            total_tokens: 1860,
+            prompt_tokens: 2050,
+            prompt_cache_hit_tokens: 1850,
+            completion_tokens: 60,
+            total_tokens: 2110,
           },
         }),
         { status: 200 },
@@ -569,41 +656,51 @@ describe('Batch 2 任务 2 & 4：D0 零静态字典 + 两阶段核心引擎', ()
         apiBase: 'http://127.0.0.1:9999/v1',
         indexMode: 'd0',
         reasoningEffort: '',
+        twoStageThresholdChars: 0,
       },
       fetchImpl: mockFetch as unknown as typeof fetch,
     });
 
     expect(result.mode).toBe('d0');
     expect(result.pipelineMode).toBe('two-stage');
+    expect(result.writeMode).toBe('incremental');
     expect(result.partial).toBe(false);
     expect(result.truncated).toBe(false);
     expect(result.lineCoverage.ratio).toBe(1);
     expect(result.completedLineRange).toBe('L001..L065');
+    expect(result.scratchpadNote).toBe('荒原北坡侦察完毕');
     expect(result.stage1Stats?.rejectedIds).toEqual(['bg:bg_hallucinated']);
     expect(result.usage.maxTurnPromptTokens).toBe(2100);
+    // 验证 patch_beats 精准修订已生效
+    expect(
+      result.script.ops.some(
+        (op) =>
+          (op.op === 'text.narrate' || op.op === 'text.say') && op.text === '第2段风声（修订版）。',
+      ),
+    ).toBe(true);
 
     // 验证全局统一思考深度（默认不传 reasoning_effort，Stage 1 与 Stage 2 一致）
     expect(seenBodies[0]).not.toHaveProperty('reasoning_effort');
     expect(seenBodies[2]).not.toHaveProperty('reasoning_effort');
     expect(seenBodies[3]).not.toHaveProperty('reasoning_effort');
 
-    // 验证统一同头架构：Stage 1 与 Stage 2 共享逐字节一致的 System + Full Tools，
-    // Stage 2 彻底丢弃 Stage 1 历史，且 Batch 1 与 Batch 2 共享 [system, user(通告单), assistant(ack)] 前缀（KV-Cache 友好）
+    // 验证同前缀两阶段架构：Stage 1 与 Stage 2 共享逐字节一致的 System + Full Tools + [user(完整正文), assistant(ack)] 前缀，
+    // Stage 2 彻底丢弃 Stage 1 探索工具输出，且在 messages[3] 注入过滤后的通告单与全楼写稿任务（绝不切片正文）
     const s1Msgs = seenBodies[0]?.messages as Array<{ role: string; content: string }>;
-    const b1Msgs = seenBodies[2]?.messages as Array<{ role: string; content: string }>;
-    const b2Msgs = seenBodies[3]?.messages as Array<{ role: string; content: string }>;
-    expect(b1Msgs).toHaveLength(4);
-    expect(b2Msgs).toHaveLength(4);
-    expect(b1Msgs[0]?.content).toBe(s1Msgs[0]?.content);
-    expect(b1Msgs[0]?.content).toBe(b2Msgs[0]?.content);
-    expect(b1Msgs[1]?.content).toBe(b2Msgs[1]?.content);
-    expect(b1Msgs[1]?.content).toContain('bg_hillside');
-    expect(b1Msgs[1]?.content).not.toContain('bg_hallucinated');
+    const s2T1Msgs = seenBodies[2]?.messages as Array<{ role: string; content: string }>;
+    expect(s1Msgs).toHaveLength(4);
+    expect(s2T1Msgs).toHaveLength(4);
+    expect(s2T1Msgs[0]?.content).toBe(s1Msgs[0]?.content);
+    expect(s2T1Msgs[1]?.content).toBe(s1Msgs[1]?.content);
+    expect(s2T1Msgs[2]?.content).toBe(s1Msgs[2]?.content);
+    expect(s2T1Msgs[3]?.content).toContain('bg_hillside');
+    expect(s2T1Msgs[3]?.content).not.toContain('bg_hallucinated');
     expect(seenBodies[2]?.tools).toEqual(seenBodies[0]?.tools);
 
     // 验证 normalizeExtensionSettings 默认值与可调阈值配置
     expect(normalizeExtensionSettings({}).indexMode).toBe('d0');
     expect(normalizeExtensionSettings({}).reasoningEffort).toBe('');
+    expect(normalizeExtensionSettings({}).twoStageThresholdChars).toBe(6000);
     expect(
       normalizeExtensionSettings({ twoStageThresholdChars: 3500 }).twoStageThresholdChars,
     ).toBe(3500);

@@ -446,9 +446,14 @@ describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准�
         sticker: '暗幕必须保持 0.66，绝不能被 env.tint(off) 弹亮。',
       },
       {
-        // AI 未写 sfx → 自动触发强绑默认音 d_avg_inspiration
+        // actor.emoji 默认安静弹出（对齐官剧 6/7 无声实证，不触发 d_avg_inspiration）
         preset: { name: 'actor.emoji', slot: 1, kind: 'question' },
-        text: '自动强绑问号音效。',
+        text: '默认安静的问号气泡。',
+      },
+      {
+        // AI 未写 sfx → 自动触发强绑默认音 d_gen_transmissionget
+        preset: { name: 'comm.call_open', portraitId: 'avg_003_kalts_1' },
+        text: '自动强绑通讯接通音。',
       },
       {
         // AI 显式传 sfx → 100% 覆写默认音（绝不叠加 e_skill_skulsrsword）
@@ -465,6 +470,7 @@ describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准�
 
     expect(res.structuralErrors).toEqual([]);
     expect(DEFAULT_PRESET_SFX_MAP['comm.call_open']).toBe('d_gen_transmissionget');
+    expect('actor.emoji.question' in DEFAULT_PRESET_SFX_MAP).toBe(false);
 
     // Slice 2: 最终 screen.blocker 必须保持 a=0.66，绝不含清色 a=0
     const s2 = res.script.ops.slice(res.sliceToOpRange[2]?.start, res.sliceToOpRange[2]?.end);
@@ -472,21 +478,25 @@ describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准�
     expect(blockers).toHaveLength(1);
     expect(blockers[0]?.op === 'screen.blocker' ? blockers[0].a : 0).toBeGreaterThanOrEqual(0.6);
 
-    // Slice 3: 自动触发 d_avg_inspiration
+    // Slice 3: actor.emoji 默认静音
     const s3 = res.script.ops.slice(res.sliceToOpRange[3]?.start, res.sliceToOpRange[3]?.end);
-    expect(s3.filter((op) => op.op === 'audio.sfx')).toEqual([
-      { op: 'audio.sfx', key: 'd_avg_inspiration' },
-    ]);
+    expect(s3.filter((op) => op.op === 'audio.sfx')).toEqual([]);
 
-    // Slice 4: AI 覆写 p_imp_sword_n，只有 1 条 audio.sfx
+    // Slice 4: comm.call_open 自动触发强绑默认音 d_gen_transmissionget
     const s4 = res.script.ops.slice(res.sliceToOpRange[4]?.start, res.sliceToOpRange[4]?.end);
     expect(s4.filter((op) => op.op === 'audio.sfx')).toEqual([
+      { op: 'audio.sfx', key: 'd_gen_transmissionget' },
+    ]);
+
+    // Slice 5: AI 覆写 p_imp_sword_n，只有 1 条 audio.sfx
+    const s5 = res.script.ops.slice(res.sliceToOpRange[5]?.start, res.sliceToOpRange[5]?.end);
+    expect(s5.filter((op) => op.op === 'audio.sfx')).toEqual([
       { op: 'audio.sfx', key: 'p_imp_sword_n' },
     ]);
 
-    // Slice 5: silent: true 不触发任何 audio.sfx
-    const s5 = res.script.ops.slice(res.sliceToOpRange[5]?.start, res.sliceToOpRange[5]?.end);
-    expect(s5.filter((op) => op.op === 'audio.sfx')).toEqual([]);
+    // Slice 6: silent: true 不触发任何 audio.sfx
+    const s6 = res.script.ops.slice(res.sliceToOpRange[6]?.start, res.sliceToOpRange[6]?.end);
+    expect(s6.filter((op) => op.op === 'audio.sfx')).toEqual([]);
   });
 
   it('default-prompts.json 全面升级为 10 族 56 项语义预设与场景化指导，不向 AI 暴露原始像素/毫秒参数清单', () => {

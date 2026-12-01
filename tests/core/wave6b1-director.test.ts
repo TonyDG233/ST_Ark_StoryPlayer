@@ -462,42 +462,100 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
           { status: 200 },
         );
       }
-      // Stage 2 各批次扁平 JSONL
-      const userMsg = String(
-        (body.messages as Array<{ role: string; content: string }>)
-          .filter((m) => m.role === 'user')
-          .at(-1)?.content ?? '',
-      );
-      const lineMatches = [...userMsg.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
-        Number.parseInt(m[1] ?? '1', 10),
-      );
-      const isLast = userMsg.includes('[末批收尾]');
-      const flatLines = lineMatches.map((ln, idx) =>
-        JSON.stringify({
-          ...(incTurn === 2 && idx === 0 ? { op: 'stage.set', background: 'bg_rhodesroom' } : {}),
-          text: `第${ln}段正文演出。`,
-          sourceLines: [ln, ln],
-        }),
-      );
-      if (isLast) {
-        flatLines.push(JSON.stringify({ op: 'director.scratchpad', note: '甲板雨夜结束' }));
+      // Stage 2: Agent 主动使用 append_beats 分两批写入 + finish_script 定稿
+      if (incTurn === 2) {
+        const b1 = Array.from({ length: 25 }, (_, i) => ({
+          ...(i === 0 ? { op: 'stage.set', background: 'bg_rhodesroom' } : {}),
+          text: `第${i + 1}段正文演出。`,
+          sourceLines: [i + 1, i + 1],
+        }));
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                finish_reason: 'tool_calls',
+                message: {
+                  role: 'assistant',
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: 'w6_a1',
+                      type: 'function',
+                      function: { name: 'append_beats', arguments: JSON.stringify({ beats: b1 }) },
+                    },
+                  ],
+                },
+              },
+            ],
+            usage: {
+              prompt_tokens: 1500,
+              prompt_cache_hit_tokens: 1200,
+              completion_tokens: 300,
+              total_tokens: 1800,
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (incTurn === 3) {
+        const b2 = Array.from({ length: 20 }, (_, i) => ({
+          text: `第${i + 26}段正文演出。`,
+          sourceLines: [i + 26, i + 26],
+        }));
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                finish_reason: 'tool_calls',
+                message: {
+                  role: 'assistant',
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: 'w6_a2',
+                      type: 'function',
+                      function: { name: 'append_beats', arguments: JSON.stringify({ beats: b2 }) },
+                    },
+                  ],
+                },
+              },
+            ],
+            usage: {
+              prompt_tokens: 1700,
+              prompt_cache_hit_tokens: 1500,
+              completion_tokens: 260,
+              total_tokens: 1960,
+            },
+          }),
+          { status: 200 },
+        );
       }
       return new Response(
         JSON.stringify({
           choices: [
             {
-              finish_reason: 'stop',
+              finish_reason: 'tool_calls',
               message: {
                 role: 'assistant',
-                content: flatLines.join('\n'),
+                content: null,
+                tool_calls: [
+                  {
+                    id: 'w6_fin',
+                    type: 'function',
+                    function: {
+                      name: 'finish_script',
+                      arguments: JSON.stringify({ scratchpad: '甲板雨夜结束' }),
+                    },
+                  },
+                ],
               },
             },
           ],
           usage: {
-            prompt_tokens: 1500,
-            prompt_cache_hit_tokens: incTurn > 2 ? 1200 : 0,
-            completion_tokens: 300,
-            total_tokens: 1800,
+            prompt_tokens: 1850,
+            prompt_cache_hit_tokens: 1700,
+            completion_tokens: 60,
+            total_tokens: 1910,
           },
         }),
         { status: 200 },
@@ -513,12 +571,14 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
         model: 'deepseek-flash',
         reasoningEffort: '',
         indexMode: 'd0',
+        twoStageThresholdChars: 0,
         maxAgentTurns: 15,
       },
       fetchImpl: mockIncFetch as unknown as typeof fetch,
     });
 
     expect(incResult.pipelineMode).toBe('two-stage');
+    expect(incResult.writeMode).toBe('incremental');
     expect(incResult.stage2Batches.length).toBeGreaterThanOrEqual(2);
     expect(incResult.lineCoverage.ratio).toBe(1);
     expect(incResult.scratchpadNote).toBe('甲板雨夜结束');

@@ -261,21 +261,23 @@
   display: none;
 }
 
-/* 原版水平渐隐暗底托衬：覆盖菱形右侧至两行标题高度，左深右透无硬框边界 */
+/* 原版水平渐隐暗底托衬：左轻右透 + 上下微羽化，柔和托出白字不抢背景 */
 .ark-sp-loc-glow {
   position: absolute;
   left: -54px;
   right: -136px;
   top: 50%;
-  height: 82px;
+  height: 86px;
   transform: translateY(-50%);
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.56) 0%,
-    rgba(0, 0, 0, 0.48) 42%,
-    rgba(0, 0, 0, 0.24) 74%,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.22) 44%,
+    rgba(0, 0, 0, 0.09) 76%,
     rgba(0, 0, 0, 0) 100%
   );
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
   pointer-events: none;
 }
 

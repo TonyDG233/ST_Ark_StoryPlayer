@@ -185,7 +185,7 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
       await page.keyboard.press('Escape');
       await expect(page.locator('#ark-story-player-root')).toBeHidden();
 
-      // 3. 依次导演 #1（通过运行时）与 #2（通过点击最新楼底栏按钮），两阶段各 2 次请求（Stage1 + Stage2）
+      // 3. 依次导演 #1（通过运行时）与 #2（通过点击最新楼底栏按钮），短楼默认单阶段各 1 次请求
       await page.evaluate(async () => {
         const rt = (
           window as unknown as {
@@ -200,14 +200,14 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
         await rt.playFloor(1);
         rt.close();
       });
-      expect(mockApi.calls).toHaveLength(2);
+      expect(mockApi.calls).toHaveLength(1);
 
       await page.locator('.mes[mesid="2"] .ark-sp-latest-floor-btn').click();
       await expect(page.locator('#ark-story-player-root')).toBeVisible();
       await expect(page.locator('#ark-story-player-root .ark-sp-speaker')).toHaveText('阿米娅');
       await expect(page.locator('#ark-story-player-root .ark-sp-text')).toContainText('陈博士');
-      expect(mockApi.calls).toHaveLength(4);
-      expect(mockApi.calls[2]?.messages[1]?.content).toContain('bg_rhodesroom');
+      expect(mockApi.calls).toHaveLength(2);
+      expect(mockApi.calls[1]?.messages[1]?.content).toContain('bg_rhodesroom');
 
       // 4. 打开 LOG 抽屉：验证双模式切换（方舟记录 <-> 酒馆原消息）+ 纵栏防误触二次确认
       await page.locator('#ark-story-player-root .ark-sp-hud-btn[data-icon="exit"]').click();
@@ -244,7 +244,7 @@ test.describe('Spec v2 · Batch 1：真实酒馆可观测性、最新楼防打�
       await expect(page.locator('#ark-story-player-root .ark-sp-text')).toContainText(
         '前线的监测数据已经传回来了，陈博士',
       );
-      expect(mockApi.calls).toHaveLength(4);
+      expect(mockApi.calls).toHaveLength(2);
 
       // 5. ESC 退出后验证底栏已缓存态 + 原正文零改写 + 零 JS 错误
       await page.keyboard.press('Escape');

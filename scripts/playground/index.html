@@ -317,30 +317,8 @@
               type="number"
               min="0"
               max="100000"
-              value="0"
-              placeholder="0=始终双阶段；如 3500 表示 ≤3500 字走单阶段"
-            />
-
-            <label for="director-batch-max-chars">分批字数</label>
-            <input
-              id="director-batch-max-chars"
-              class="host-input"
-              type="number"
-              min="800"
-              max="20000"
-              value="3200"
-              placeholder="阶段二单批最大字数（默认 3200）"
-            />
-
-            <label for="director-batch-max-lines">分批行数</label>
-            <input
-              id="director-batch-max-lines"
-              class="host-input"
-              type="number"
-              min="10"
-              max="200"
-              value="48"
-              placeholder="阶段二单批最大行数（默认 48）"
+              value="6000"
+              placeholder="默认 6000（≤6000 字单阶段，>6000 字两阶段；0=始终双阶段）"
             />
 
             <label for="director-streaming">流式先播</label>

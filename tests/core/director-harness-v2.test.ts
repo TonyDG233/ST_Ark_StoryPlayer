@@ -880,6 +880,9 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       'search_generic_npcs',
       'search_sfx',
       'search_prts_wiki',
+      'append_beats',
+      'patch_beats',
+      'finish_script',
     ]);
     expect(result.mode).toBe('full');
     expect(result.modelTurns).toBe(2);

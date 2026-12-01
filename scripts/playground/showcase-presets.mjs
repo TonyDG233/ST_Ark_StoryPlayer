@@ -292,7 +292,7 @@ export const SHOWCASE_SCENES = [
           { name: 'actor.emoji', slot: 1, kind: 'question' },
         ],
         speaker: '凯尔希',
-        text: '【7/12 归位 + 头顶轻喜剧气泡（自带强绑音效）】actor.reset_pos 平滑回正，头顶弹出问号气泡并自动触发强绑提示音（d_avg_inspiration）。',
+        text: '【7/12 归位 + 头顶轻喜剧气泡（官剧默认安静弹出）】actor.reset_pos 平滑回正，头顶安静弹出问号气泡（需要滑稽音效时可按剧情显式传 sfx）。',
       },
       {
         op: 'stage.set',

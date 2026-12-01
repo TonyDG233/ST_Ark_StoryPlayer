@@ -74,80 +74,127 @@ test.describe('重构第三批：演练台 SSE 流式边写边播（首批先开
       releaseBatch2 = resolve;
     });
 
-    const mock = await startDelayedMockOpenAiServer(async (body, callIdx) => {
-      // Run 1（流式开启）：call 0 = Stage 1, call 1 = Stage 2 Batch 1, call 2 = Stage 2 Batch 2（门控延迟）
-      // Run 2（流式关闭）：call 3 = Stage 1, call 4 = Stage 2 Batch 1, call 5 = Stage 2 Batch 2
+    const mock = await startDelayedMockOpenAiServer(async (_body, callIdx) => {
+      // Run 1（默认单阶段 + Agent 主动 append_beats 流式写入）：
+      //   call 0 = append_beats(Batch 1) → 立即开播
+      //   call 1 = [门控等待] append_beats(Batch 2) → 解锁 waiting_stream 无缝续播
+      //   call 2 = finish_script() → 定稿收口
+      // Run 2（流式开关关闭）：call 3 = append_beats(Batch 1), call 4 = append_beats(Batch 2), call 5 = finish_script()
       const mod = callIdx % 3;
-      if (mod === 0) {
-        return {
-          id: `mock-s1-${callIdx}`,
-          choices: [
-            {
-              finish_reason: 'stop',
-              message: {
-                role: 'assistant',
-                content: JSON.stringify({
-                  scenes: [{ lines: 'L001-L068', background: 'bg_rhodesroom' }],
-                  characters: [{ name: '凯尔希', portraitId: 'avg_003_kalts_1' }],
-                  backgrounds: ['bg_rhodesroom'],
-                  bgms: [],
-                  sfx: [],
-                }),
-              },
-            },
-          ],
-          usage: { prompt_tokens: 1500, completion_tokens: 100, total_tokens: 1600 },
-        };
-      }
 
-      if (callIdx === 2) {
+      if (callIdx === 1) {
         // 第 1 次运行的第 2 批等待测试显式放行，确保能在真实浏览器中稳定观测首批先开播 + waiting_stream 追尾态
         await batch2Gate;
       }
 
-      const userText = body.messages.find((m) => m.role === 'user')?.content ?? '';
-      const nums = [...userText.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
-        Number.parseInt(m[1] ?? '1', 10),
-      );
-      const isBatch1 = mod === 1;
-      const lines = isBatch1
-        ? [
-            JSON.stringify({
-              op: 'stage.set',
-              background: 'bg_rhodesroom',
-              actors: [
-                { action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1', emotion: '严肃' },
-              ],
-              focus: 1,
-              speaker: '凯尔希',
-              text: '第一批开场首句已经即时到达舞台。',
-              sourceLines: [nums[0] ?? 1, nums[0] ?? 1],
-            }),
-            JSON.stringify({
-              focus: 1,
-              speaker: '凯尔希',
-              text: '第一批末句，再点一次就会追上后台流。',
-              sourceLines: [nums[1] ?? 2, nums[nums.length - 1] ?? 48],
-            }),
-          ]
-        : [
-            JSON.stringify({
-              focus: 1,
-              speaker: '凯尔希',
-              text: '第二批无缝续播，未重置前序舞台背景。',
-              sourceLines: [nums[0] ?? 49, nums[nums.length - 1] ?? 68],
-            }),
-          ];
+      if (mod === 0) {
+        return {
+          id: `mock-a1-${callIdx}`,
+          choices: [
+            {
+              finish_reason: 'tool_calls',
+              message: {
+                role: 'assistant',
+                content: null,
+                tool_calls: [
+                  {
+                    id: `tc-a1-${callIdx}`,
+                    type: 'function',
+                    function: {
+                      name: 'append_beats',
+                      arguments: JSON.stringify({
+                        beats: [
+                          {
+                            op: 'stage.set',
+                            background: 'bg_rhodesroom',
+                            actors: [
+                              {
+                                action: 'enter',
+                                slot: 1,
+                                portraitId: 'avg_003_kalts_1',
+                                emotion: '严肃',
+                              },
+                            ],
+                            focus: 1,
+                            speaker: '凯尔希',
+                            text: '第一批开场首句已经即时到达舞台。',
+                            sourceLines: [1, 1],
+                          },
+                          {
+                            focus: 1,
+                            speaker: '凯尔希',
+                            text: '第一批末句，再点一次就会追上后台流。',
+                            sourceLines: [2, 48],
+                          },
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+          usage: { prompt_tokens: 1500, completion_tokens: 120, total_tokens: 1620 },
+        };
+      }
+
+      if (mod === 1) {
+        return {
+          id: `mock-a2-${callIdx}`,
+          choices: [
+            {
+              finish_reason: 'tool_calls',
+              message: {
+                role: 'assistant',
+                content: null,
+                tool_calls: [
+                  {
+                    id: `tc-a2-${callIdx}`,
+                    type: 'function',
+                    function: {
+                      name: 'append_beats',
+                      arguments: JSON.stringify({
+                        beats: [
+                          {
+                            focus: 1,
+                            speaker: '凯尔希',
+                            text: '第二批无缝续播，未重置前序舞台背景。',
+                            sourceLines: [49, 68],
+                          },
+                        ],
+                      }),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+          usage: { prompt_tokens: 1700, completion_tokens: 90, total_tokens: 1790 },
+        };
+      }
 
       return {
-        id: `mock-s2-${callIdx}`,
+        id: `mock-fin-${callIdx}`,
         choices: [
           {
-            finish_reason: 'stop',
-            message: { role: 'assistant', content: lines.join('\n') },
+            finish_reason: 'tool_calls',
+            message: {
+              role: 'assistant',
+              content: null,
+              tool_calls: [
+                {
+                  id: `tc-fin-${callIdx}`,
+                  type: 'function',
+                  function: {
+                    name: 'finish_script',
+                    arguments: '{}',
+                  },
+                },
+              ],
+            },
           },
         ],
-        usage: { prompt_tokens: 1400, completion_tokens: 120, total_tokens: 1520 },
+        usage: { prompt_tokens: 1800, completion_tokens: 30, total_tokens: 1830 },
       };
     });
 

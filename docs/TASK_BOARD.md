@@ -368,3 +368,18 @@
     - `src/core/director/director-engine.ts` 在 Stage 2 触发 `onBatchCompiled` 之前与单阶段路径统一接入 `lintDirectorBatch`，命中 `shouldRevise` 时复用完整上下文前缀执行至多 1 轮 KV-Cache 返工（支持 `finish_reason="length"` 截断防二次截断与 `full` 模式 `maxAgentTurns=1` 紧急自修），并记入 `stage2Batches` 诊断统计与 `staging_lint_revision`/`format_repair` 轨迹；
     - 贯穿 `src/adapters/st-host.ts`、`src/adapters/browser-director.ts`、`src/adapters/runtime-logger.ts`、`src/ui/skin/skin.ts`（设置抽屉「实验：演出审查」，默认关闭）、`src/index.ts` 及 Playground（`director-runner.mjs`/`index.html`/`host.mjs`/`eval-floor.mjs --experimental-lint`）。
   - **TDD 与门禁**：新增 `tests/core/staging-linter.test.ts`（10 组全覆盖用例）；主线全目录 Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（420 files）、`pnpm build` verify ok、`pnpm test --run` **54 文件 / 612 用例全绿**、Playwright E2E **18/18 全绿**（全套 17/18 + 修复 `full` 自修边界后 7/7 靶向导演/流式/酒馆宿主全绿）、`git diff --stat -- src/core/compile/from-dsl.ts` 为空。
+- 2026-12-01（重构阶段 3-B + 同前缀全楼两阶段与全局可选 `append_beats` 架构对齐 + 旁路 Wave B5 393 包微表情合流打包 + 早期测试版收口，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，未提交未 push、严守双轨隔离与官剧 DSL 零干预）：
+  - **旁路 Wave B5 里程碑登记与打包合流**：同步登记 WSL2 旁路三项已提交成果——Step 0 裁切排雷（`e60d672`）、Wave B5 `b5_s1`（`e150cc6`，Rank 121–180，60 包）与 `b5_s2`（`a4402f2`，Rank 181–240，60 包），`data/generated/face_emotions.json`（`schemaVersion=3`）累计达 **393 包 / 497 组 / 5,106 条微表情差分**（全库 35.89%、运行时活跃包 392/1,274 = 30.8%），已通过 `pnpm build` 自动打包进 `dist/` 与 `dist/tavernhelper/st-ark-storyplayer.tavernhelper.json`（2,268 KB）。
+  - **废除 Stage 2 系统正文切片，对齐「同前缀全楼两阶段 + 全局可选分批写稿」架构**：
+    - `src/core/director/director-engine.ts`、`src/core/director/draft-store.ts`、`src/core/director/default-prompts.json`：`DEFAULT_TWO_STAGE_THRESHOLD_CHARS` 调整为 **`6000`**（≤6,000 纯正文字自动走单阶段，>6,000 自动切两阶段）；两阶段切换时 100% 共享逐字节一致的 `[System, Tools, User(全楼完整正文), Assistant(固定确认)]` 前缀并丢弃阶段一工具输出，Stage 2 绝不切分输入原文；
+    - 全局开放 Agent 侧可选工具 `append_beats` / `patch_beats` / `finish_script`（单阶段与两阶段 Stage 2 均可用，仅 `full` 单轮 `maxAgentTurns<=1` 关闭），支持 Agent 自主选择直出 JSONL 或分批流式写入、定稿前任意拍区间修订（`patch_beats`）、实时 `onBatchCompiled` 流式推播与中途断网保留前序 `partial:true`；
+    - 移除 ST 设置抽屉（`src/ui/skin/skin.ts`）与 Playground（`scripts/playground/index.html` / `host.mjs`）中多余的 `stage2BatchMaxChars` / `stage2BatchMaxLines` UI 输入项。
+  - **两项视觉与音效精修**：
+    - `src/ui/style.css` 柔化 `LocationBanner` 左侧暗色托底条 `.ark-sp-loc-glow`（`0.56→0.30` 并增加上下柔和羽化），经 `location-banner.spec.ts` 真源对比图复验一致；
+    - `src/core/compile/staging-presets.ts` 与 `default-prompts.json` 按 5,614 份官剧实证移除 `actor.emoji` 默认强绑音效（保留 8 项物理强绑 `comm.*` 3 + `impact.*` 5）。
+  - **统一 IR 效果器评测脚本与实测验收（`scripts/playground/benchmark-ir-metrics.mjs`）**：
+    - 统一按编译后 `StageOp[]` IR 统计活跃拍占比、最长僵死连拍、百拍效果器/换姿/人物动作/SFX/镜头幕布特效密度、4-gram 保真度与费用，并与同拍数区间官剧中位数对齐；
+    - 真机 DeepSeek 实测验收（`d0` / 默认思考 / `experimentalStagingLint=false` / `pipeline=auto`）：
+      - **Floor #96**（5.8K 正文，自动走单阶段 + Agent 自主 `append_beats` `[74, 86]`）：耗时 180.5s、总 Prompt 458K（**KV 命中 92.6%**）、估算费用 ¥0.1951、行覆盖 100% / **4-gram 99.8%**、百拍效果器 **106.9**（换姿 9.4 vs 官剧 10.3）、0 拒绝 0 孤星；
+      - **Floor #144**（13K 正文，自动走同前缀两阶段 + Agent 自主 `append_beats` 6 批 `[54, 52, 61, 65, 49, 31]`）：耗时 **236.3s** / **首屏 63.5s**、Stage 1 峰值 42.2K → 切 Stage 2 首轮 Prompt 降至 22.7K 且**首轮瞬时 KV 命中 18,688/22,664 = 82.5%**（验证共享全楼前缀 100% 生效）、后续写稿轮 KV 命中 **99.4%–99.7%**、峰值上下文 63.2K、估算费用 ¥0.3039、行覆盖 100% / 4-gram 98.5%、百拍效果器 **73.2**（较同楼直出 49.7 提升 **+47.3%**，换姿 10.1 vs 官剧 11.5，镜头幕特效 26.1 vs 官剧 23.6）、1 告警 0 拒绝 0 孤星。
+  - **门禁**：主线全目录 Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（423 files）、`pnpm build` verify ok（合入 393 包微表情）、`pnpm test --run` **54 文件 / 612 用例全绿**、Playwright E2E **18/18 全绿**、`git diff --stat -- src/core/compile/from-dsl.ts` 为空。按约定暂停于粒子效果逐帧视频还原前。

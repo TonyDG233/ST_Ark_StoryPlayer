@@ -1358,21 +1358,7 @@ async function runDirector(payload = {}, options = {}) {
       ? payload.twoStageThresholdChars
       : Number.parseInt(thresholdEl?.value ?? '', 10);
   const twoStageThresholdChars =
-    Number.isFinite(rawThreshold) && rawThreshold >= 0 ? Math.trunc(rawThreshold) : 0;
-  const batchCharsEl = document.getElementById('director-batch-max-chars');
-  const rawBatchChars =
-    typeof payload.stage2BatchMaxChars === 'number'
-      ? payload.stage2BatchMaxChars
-      : Number.parseInt(batchCharsEl?.value ?? '', 10);
-  const stage2BatchMaxChars =
-    Number.isFinite(rawBatchChars) && rawBatchChars >= 800 ? Math.trunc(rawBatchChars) : 3200;
-  const batchLinesEl = document.getElementById('director-batch-max-lines');
-  const rawBatchLines =
-    typeof payload.stage2BatchMaxLines === 'number'
-      ? payload.stage2BatchMaxLines
-      : Number.parseInt(batchLinesEl?.value ?? '', 10);
-  const stage2BatchMaxLines =
-    Number.isFinite(rawBatchLines) && rawBatchLines >= 10 ? Math.trunc(rawBatchLines) : 48;
+    Number.isFinite(rawThreshold) && rawThreshold >= 0 ? Math.trunc(rawThreshold) : 6000;
   const experimentalLintEl = document.getElementById('director-experimental-lint');
   const experimentalStagingLint =
     typeof payload.experimentalStagingLint === 'boolean'
@@ -1406,8 +1392,6 @@ async function runDirector(payload = {}, options = {}) {
     ...(maxOutputTokens > 0 ? { maxOutputTokens } : {}),
     ...(reasoningEffort ? { reasoningEffort } : {}),
     twoStageThresholdChars,
-    stage2BatchMaxChars,
-    stage2BatchMaxLines,
     ...(experimentalStagingLint ? { experimentalStagingLint: true } : {}),
     ...(userPersona ? { userPersona } : {}),
     ...(payload.worldbookContext ? { worldbookContext: payload.worldbookContext } : {}),
