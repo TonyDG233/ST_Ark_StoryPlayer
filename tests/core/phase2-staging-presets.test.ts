@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compileFromAnnotations,
+  DEFAULT_PRESET_SFX_MAP,
   STAGING_DEFAULT_TIMINGS,
   STAGING_PRESET_REGISTRY,
 } from '../../src/core/compile/from-annotations';
@@ -11,7 +12,16 @@ const ALLOWED = {
   backgrounds: ['bg_room', 'bg_corridor', 'bg_ruins'],
   portraits: ['char_002_amiya_1', 'avg_003_kalts_1', 'char_010_chen_1'],
   bgms: ['m_sys_tech', 'm_bat_fight'],
-  sfx: ['p_imp_sword_n', 'd_gen_walk_n'],
+  sfx: [
+    'p_imp_sword_n',
+    'd_gen_walk_n',
+    'd_avg_inspiration',
+    'd_avg_sweatdrop',
+    'd_gen_transmissionget',
+    'd_gen_transmission',
+    'e_skill_skulsrsword',
+    'd_gen_explo_n',
+  ],
 };
 
 function compile(
@@ -417,6 +427,66 @@ describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准�
     expect(s4.some((op) => op.op === 'camera.shake' && op.stop === true)).toBe(true);
     expect(s4.some((op) => op.op === 'screen.blocker' && op.a === 0)).toBe(true);
     expect(s4.some((op) => op.op === 'stage.bgEffect' && op.name === null)).toBe(true);
+  });
+
+  it('阶段 2-C 回归：env.tint(off) + monologue.dim_open 同拍不回弹；强绑音效自动补发且 100% 可被 AI 覆写/静音', () => {
+    const res = compile([
+      {
+        op: 'stage.set',
+        background: 'bg_room',
+        preset: { name: 'env.tint', tone: 'warm_sepia' },
+        text: '暖阳染色开启。',
+      },
+      {
+        presets: [
+          { name: 'env.tint', tone: 'off' },
+          { name: 'monologue.dim_open', dim: 'mid' },
+          { name: 'monologue.sticker_line', align: 'center' },
+        ],
+        sticker: '暗幕必须保持 0.66，绝不能被 env.tint(off) 弹亮。',
+      },
+      {
+        // AI 未写 sfx → 自动触发强绑默认音 d_avg_inspiration
+        preset: { name: 'actor.emoji', slot: 1, kind: 'question' },
+        text: '自动强绑问号音效。',
+      },
+      {
+        // AI 显式传 sfx → 100% 覆写默认音（绝不叠加 e_skill_skulsrsword）
+        preset: { name: 'impact.slash', intensity: 'heavy' },
+        sfx: 'p_imp_sword_n',
+        text: 'AI 显式覆盖剑斩音效。',
+      },
+      {
+        // AI 显式传 silent: true → 静音不发默认音
+        preset: { name: 'comm.call_open', portraitId: 'avg_003_kalts_1', silent: true },
+        text: '静默接通通讯。',
+      },
+    ]);
+
+    expect(res.structuralErrors).toEqual([]);
+    expect(DEFAULT_PRESET_SFX_MAP['comm.call_open']).toBe('d_gen_transmissionget');
+
+    // Slice 2: 最终 screen.blocker 必须保持 a=0.66，绝不含清色 a=0
+    const s2 = res.script.ops.slice(res.sliceToOpRange[2]?.start, res.sliceToOpRange[2]?.end);
+    const blockers = s2.filter((op) => op.op === 'screen.blocker');
+    expect(blockers).toHaveLength(1);
+    expect(blockers[0]?.op === 'screen.blocker' ? blockers[0].a : 0).toBeGreaterThanOrEqual(0.6);
+
+    // Slice 3: 自动触发 d_avg_inspiration
+    const s3 = res.script.ops.slice(res.sliceToOpRange[3]?.start, res.sliceToOpRange[3]?.end);
+    expect(s3.filter((op) => op.op === 'audio.sfx')).toEqual([
+      { op: 'audio.sfx', key: 'd_avg_inspiration' },
+    ]);
+
+    // Slice 4: AI 覆写 p_imp_sword_n，只有 1 条 audio.sfx
+    const s4 = res.script.ops.slice(res.sliceToOpRange[4]?.start, res.sliceToOpRange[4]?.end);
+    expect(s4.filter((op) => op.op === 'audio.sfx')).toEqual([
+      { op: 'audio.sfx', key: 'p_imp_sword_n' },
+    ]);
+
+    // Slice 5: silent: true 不触发任何 audio.sfx
+    const s5 = res.script.ops.slice(res.sliceToOpRange[5]?.start, res.sliceToOpRange[5]?.end);
+    expect(s5.filter((op) => op.op === 'audio.sfx')).toEqual([]);
   });
 
   it('default-prompts.json 全面升级为 10 族 56 项语义预设与场景化指导，不向 AI 暴露原始像素/毫秒参数清单', () => {

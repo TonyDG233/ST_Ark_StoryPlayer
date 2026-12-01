@@ -835,6 +835,42 @@ export function createStoryPlayerController(
         continue;
       }
 
+      // 零闪屏立绘预热：同拍退场后若紧跟新立绘入场（如官剧 [charslot]→[charslot(name=...)]），
+      // 先并行把即将登场的立绘解码进缓存再执行退场，确保旧图撤除与新图上屏在同一帧内完成、无空白闪烁空隙。
+      if (op.op === 'actor.exit' && !instantRender) {
+        const preloads: Promise<void>[] = [];
+        const sprites = renderer.getSprites();
+        for (let look = cursor + 1; look < mutableOps.length && look <= cursor + 12; look += 1) {
+          const upcoming = mutableOps[look];
+          if (upcoming === undefined) {
+            break;
+          }
+          if (
+            upcoming.op === 'text.say' ||
+            upcoming.op === 'text.narrate' ||
+            upcoming.op === 'text.multiline' ||
+            upcoming.op === 'text.subtitle' ||
+            upcoming.op === 'ctrl.delay' ||
+            upcoming.op === 'screen.fade' ||
+            upcoming.op === 'flow.decision' ||
+            upcoming.op === 'ui.location'
+          ) {
+            break;
+          }
+          if (upcoming.op === 'actor.enter') {
+            preloads.push(sprites.preload(upcoming.portraitId, upcoming.expr ?? null));
+          } else if (upcoming.op === 'actor.pose' && upcoming.portraitId !== undefined) {
+            preloads.push(sprites.preload(upcoming.portraitId, upcoming.expr ?? null));
+          }
+        }
+        if (preloads.length > 0) {
+          await Promise.all(preloads);
+          if (disposed || token !== runToken) {
+            return;
+          }
+        }
+      }
+
       const opWarnings = await renderer.applyOp(op, { instant: instantRender });
       if (opWarnings.length > 0) {
         warnings.push(...opWarnings);

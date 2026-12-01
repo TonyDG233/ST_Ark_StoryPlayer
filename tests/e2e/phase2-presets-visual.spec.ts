@@ -111,6 +111,22 @@ test.describe('Phase 2-B · 10 族 56 项语义预设（官剧中位数 + 真音
     await page.waitForTimeout(950);
     await frame.screenshot({ path: path.join(SNAPSHOT_DIR, '06_env_tint_warm_sepia.png') });
 
+    // Beat 3: env.tint(off) + monologue.dim_open 暗幕必须稳稳保持 0.66（绝不弹亮！）
+    const mDim = await advanceUntil(
+      page,
+      (m) => (m.stickers[0]?.text ?? '').includes('暗幕多行居中独白'),
+      6,
+      550,
+    );
+    expect(mDim.stickers[0]?.text ?? '').toContain('暗幕多行居中独白');
+    await page.waitForTimeout(1050);
+    const dimOpacity = await page.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('.ark-sp-overlay');
+      return el ? Number.parseFloat(getComputedStyle(el).opacity || '0') : 0;
+    });
+    expect(dimOpacity).toBeGreaterThanOrEqual(0.55);
+    await frame.screenshot({ path: path.join(SNAPSHOT_DIR, '06b_monologue_dim_hold.png') });
+
     // Beat 8: 暴雨 + 宽屏黑条 + 寒夜冷蓝染色 + 推镜（穿越 3 拍多行独白 + 2.0s/1.5s 黑幕切场）
     const mStorm = await advanceUntil(page, (m) => m.text.includes('雨声渐轻'), 26, 700);
     expect(mStorm.text).toContain('雨声渐轻');
@@ -166,8 +182,8 @@ test.describe('Phase 2-B · 10 族 56 项语义预设（官剧中位数 + 真音
     await frame.screenshot({ path: path.join(SNAPSHOT_DIR, '12_comm_call_open_pip.png') });
 
     // Beat 5: state.cutin_show 200px 窄条特写
-    const mCutin = await advanceUntil(page, (m) => m.text.includes('200px 窄条高光特写'), 10, 550);
-    expect(mCutin.text).toContain('200px 窄条高光特写');
+    const mCutin = await advanceUntil(page, (m) => m.text.includes('200px 窄条特写'), 10, 550);
+    expect(mCutin.text).toContain('200px 窄条特写');
     await page.waitForTimeout(700);
     await frame.screenshot({ path: path.join(SNAPSHOT_DIR, '13_state_cutin_200px.png') });
 

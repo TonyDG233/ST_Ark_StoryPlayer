@@ -366,19 +366,19 @@ export function createLocationBannerLayer(
   coreNeedleEl.className = 'ark-sp-loc-core-needle';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const needleSvg = doc.createElementNS(SVG_NS, 'svg');
-  needleSvg.setAttribute('viewBox', '0 0 24 36');
-  needleSvg.setAttribute('width', '24');
-  needleSvg.setAttribute('height', '36');
+  needleSvg.setAttribute('viewBox', '0 0 28 42');
+  needleSvg.setAttribute('width', '28');
+  needleSvg.setAttribute('height', '42');
   needleSvg.setAttribute('aria-hidden', 'true');
-  // 严格对齐原版上下对分指南针造型：上半三角白边镂空、下半三角实心纯白
+  // 严格对齐原版上下对分指南针造型（放大至内灰菱形 ~76% 高度）：上半三角白边镂空、下半三角实心纯白
   const topHalf = doc.createElementNS(SVG_NS, 'polygon');
-  topHalf.setAttribute('points', '12,3.5 17.6,18 6.4,18');
+  topHalf.setAttribute('points', '14,3 21.6,21 6.4,21');
   topHalf.setAttribute('fill', 'none');
   topHalf.setAttribute('stroke', '#ffffff');
-  topHalf.setAttribute('stroke-width', '2');
+  topHalf.setAttribute('stroke-width', '2.4');
   topHalf.setAttribute('stroke-linejoin', 'miter');
   const bottomHalf = doc.createElementNS(SVG_NS, 'polygon');
-  bottomHalf.setAttribute('points', '12,33.5 18.6,18 5.4,18');
+  bottomHalf.setAttribute('points', '14,39 22.8,21 5.2,21');
   bottomHalf.setAttribute('fill', '#ffffff');
   needleSvg.append(topHalf, bottomHalf);
   coreNeedleEl.appendChild(needleSvg);

@@ -519,10 +519,24 @@ export function createStageExtrasLayer(options: {
         return;
       }
       const existing = cutinMap.get(op.widgetId);
+      const ms = instant || reduced ? 0 : Math.max(0, op.fadeMs);
       if (op.portraitId === null) {
         if (existing !== undefined) {
-          existing.remove();
           cutinMap.delete(op.widgetId);
+          if (ms > 0) {
+            // 原版 CharacterCutin 退场：水平向中心收拢成细缝并淡出
+            existing.style.transition = `clip-path ${ms}ms ${EASE_OUT_QUAD}, opacity ${ms}ms linear`;
+            existing.style.clipPath = 'inset(0 50% 0 50%)';
+            existing.style.opacity = '0';
+            if (op.block === true) {
+              await delay(ms);
+              existing.remove();
+            } else {
+              void delay(ms).then(() => existing.remove());
+            }
+          } else {
+            existing.remove();
+          }
         }
         return;
       }
@@ -537,7 +551,7 @@ export function createStageExtrasLayer(options: {
       const strip = existing ?? doc.createElement('div');
       strip.className = 'ark-sp-cutin';
       strip.dataset.widgetId = op.widgetId;
-      const width = op.width ?? 220;
+      const width = op.width ?? 200;
       const offsetX = op.offsetX ?? 0;
       const offsetY = op.offsetY ?? 0;
       strip.style.width = `${width}px`;
@@ -549,18 +563,21 @@ export function createStageExtrasLayer(options: {
         cutinsEl.appendChild(strip);
         cutinMap.set(op.widgetId, strip);
       }
-      const ms = instant || reduced ? 0 : Math.max(0, op.fadeMs);
       if (ms > 0) {
+        // 对齐官剧 fadestyle="horiz_expand_center"：从中心竖缝向两侧水平展开
         strip.style.transition = 'none';
-        strip.style.opacity = '0';
+        strip.style.clipPath = 'inset(0 50% 0 50%)';
+        strip.style.opacity = '0.25';
         void strip.offsetWidth;
-        strip.style.transition = `opacity ${ms}ms ${EASE_OUT_QUAD}`;
+        strip.style.transition = `clip-path ${ms}ms ${EASE_OUT_QUAD}, opacity ${Math.round(ms * 0.65)}ms linear`;
+        strip.style.clipPath = 'inset(0 0 0 0)';
         strip.style.opacity = '1';
         if (op.block === true) {
           await delay(ms);
         }
       } else {
         strip.style.transition = 'none';
+        strip.style.clipPath = 'inset(0 0 0 0)';
         strip.style.opacity = '1';
       }
     },
@@ -568,14 +585,24 @@ export function createStageExtrasLayer(options: {
       if (disposed) {
         return;
       }
+      const ms = instant || reduced ? 0 : Math.max(0, op.fadeMs ?? 0);
       if (op.clear === true) {
         const existing = interludeMap.get(op.channel);
         if (existing !== undefined) {
-          existing.remove();
           interludeMap.delete(op.channel);
+          if (ms > 0) {
+            // 远程通讯终端挂断：纵向收束成高亮水平细线后熄灭
+            existing.style.transition = `transform ${ms}ms ${EASE_OUT_QUAD}, opacity ${ms}ms linear`;
+            existing.style.transform = 'scaleY(0.03) scaleX(0.92)';
+            existing.style.opacity = '0';
+            void delay(ms).then(() => existing.remove());
+          } else {
+            existing.remove();
+          }
         }
         return;
       }
+      const isNew = !interludeMap.has(op.channel);
       let box = interludeMap.get(op.channel);
       if (box === undefined) {
         box = doc.createElement('div');
@@ -612,9 +639,21 @@ export function createStageExtrasLayer(options: {
           box.replaceChildren(img);
         }
       }
-      const ms = instant || reduced ? 0 : Math.max(0, op.fadeMs ?? 0);
-      box.style.transition = ms > 0 ? `opacity ${ms}ms ${EASE_OUT_QUAD}` : 'none';
-      box.style.opacity = String(op.alpha ?? 1);
+      const targetAlpha = String(op.alpha ?? 1);
+      if (ms > 0 && isNew) {
+        // 远程通讯终端接通：自中心水平细线纵向弹开并亮起
+        box.style.transition = 'none';
+        box.style.transform = 'scaleY(0.04) scaleX(0.92)';
+        box.style.opacity = '0.35';
+        void box.offsetWidth;
+        box.style.transition = `transform ${ms}ms ${EASE_OUT_QUAD}, opacity ${Math.round(ms * 0.7)}ms linear`;
+        box.style.transform = 'scaleY(1) scaleX(1)';
+        box.style.opacity = targetAlpha;
+      } else {
+        box.style.transition = ms > 0 ? `opacity ${ms}ms ${EASE_OUT_QUAD}` : 'none';
+        box.style.transform = 'scaleY(1) scaleX(1)';
+        box.style.opacity = targetAlpha;
+      }
     },
     applyAnimText(op) {
       if (disposed) {

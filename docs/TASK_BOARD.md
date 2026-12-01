@@ -347,3 +347,15 @@
     - `src/ui/effects.ts` 为 `light` 原型补齐 3 道斜射体积光柱并延长 `emoji` 气泡停留至 `0.95s`（且 `actor.emoji` 修正为 Unity Y-up 太阳穴高度 `y: 165`）。
   - **4 场景真音画 Playground 演示集（全片官剧 `normal` 节奏）**：在 `scripts/playground/showcase-presets.mjs` 重建 Scene 11–14（覆盖全 10 族预设），经项目目录核验接入 6 首本地 BGM（`path`/`mist`/`darkness01`/`longmenbat`/`calamity`/`tech`）与 12 条本地 SFX（脚步/暴雨循环/剑斩/重击/源石技艺/远雷/爆破/地震/防空警报/通讯接通/无线电干扰/急促心跳）；`tests/e2e/phase2-presets-visual.spec.ts` 实拍 15 帧至 `reference/e2e_snapshots/phase2_presets/` 并验证全资源零 404/5xx。
   - **门禁**：主线全目录 Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（418 files）、`pnpm build` verify ok & `prompt:dump` ok、`pnpm test --run` 53 文件 / 601 用例全绿、Playwright E2E 18/18 全绿、`git diff --stat -- src/core/compile/from-dsl.ts` 为空。
+- 2026-12-01（重构阶段 2-C 完工：地点铭牌 1:1 真源精修 + 官剧 `animtext` 接入新铭牌 + 零闪烁立绘交替 + 真时钟跳跃抖动 + 通讯/特写展开动效 + 暗幕保持防冲突 + 9 项强绑定默认音效与空间站位提示词，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，未 push、严守双轨隔离与官剧 DSL 零干预）：
+  - **地点铭牌 1:1 真源精修与官剧 `animtext` 零侵入接管**：
+    - `src/ui/location-banner.ts` 与 `src/ui/style.css` 移除正/副标题间白色横分割线（保留零高节点保兼容）、改用原版左侧偏深向右渐变透明的水平暗色托底条（`.ark-sp-loc-glow`）、并将 3 阶段核心图标整体等比放大约 28%（中心点 `14→18px`、2×2 格 `7.5→9.5px`、上下对分指南针 `22×34→28×42px`），与真源卡西米尔视频帧并排复验一致；
+    - `src/ui/stage-renderer.ts` 在零修改 `src/core/compile/from-dsl.ts` 前提下，将官剧 `[animtext(style="avg_both|avg_only_medium|avg_only_heavy")]`（249/249 全覆盖）直接路由至非阻塞 1:1 `LocationBanner`，消除官剧回放退回旧占位符问题。
+  - **零闪烁立绘交替、真时钟动画与通讯/特写动效**：
+    - `src/ui/sprites.ts` 与 `src/app/player-controller.ts` 实现占槽替换时先解码新图再原子替换 DOM，并在 `stepUntilStop` 遇到 `actor.exit` 时并发预载紧随的 `actor.enter/pose` 新图，消除立绘交替时的空白闪屏；`runAction`（`jump`/`shake`）改用真实壁钟时间（`Date.now() - startMs` + `requestAnimationFrame`）修正计时漂移慢拍问题；
+    - `src/ui/stage-extras.ts` 与 `src/ui/style.css` 为 `CharacterCutin`（`state.cutin_show/hide`）实装原版 `horiz_expand_center` 横向居中展开/收起及头肩特写构图，为 `Interlude`（`comm.call_open/close`）实装终端纵缝展开/收起、柔光青灰边框、CRT 扫描线与上半身特写构图。
+  - **暗幕保持修复、9 项强绑定默认音效与空间站位提示词**：
+    - `src/core/compile/staging-presets.ts` 将 `env.tint(off)` 移至 `preOps` 并在 `mergePresetExpansions` 中对同拍新开 `a > 0` 暗幕自动剔除冗余 `preOps` 清幕，彻底修复 Scene 12 `monologue.dim_open` 回弹不保持问题；校准 `actor.nod`（`260/340/420ms`）与 `actor.startle`（`200/240/280ms`）；
+    - 新增集中可审计的 `DEFAULT_PRESET_SFX_MAP`（9 项强绑定默认音效：`comm.call_open/close/signal_glitch`、`actor.emoji`、`impact.slash/hit/explosion/thunder/arts`，附显眼维护注释；`from-annotations.ts` 仅在 AI 未显式指定 `sfx` 时注入，传自定义 `sfx` / `sfx: null` / `sfx: "none"` / `silent: true` 100% 覆盖）；
+    - `src/core/director/default-prompts.json` 明确槽位 `0/1/2` 兼具物理空间与人物距离叙事表达（允许依剧情故意贴近/侧身让路/击退等非对称站位），记录强绑定音效覆盖规则并新增「输出前负面避坑自查清单」。
+  - **门禁**：主线全目录 Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（418 files）、`pnpm build` verify ok & `prompt:dump` ok、`pnpm test --run` 53 文件 / 602 用例全绿、Playwright E2E 18/18 全绿（含 Scene 12 Beat 3 暗幕保持 `opacity >= 0.55` 断言与新截图）、`git diff --stat -- src/core/compile/from-dsl.ts` 为空。

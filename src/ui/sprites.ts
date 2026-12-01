@@ -97,6 +97,7 @@ export interface SpriteSlotSnapshot {
 export interface SpriteLayer {
   readonly element: HTMLElement;
   apply(ops: readonly StageOp[], options?: { instant?: boolean }): Promise<SpriteApplyResult>;
+  preload(portraitId: string, expr?: string | null): Promise<void>;
   focus(slots: readonly SlotIndex[], dimOthers?: boolean): void;
   setPortraitLayouts(next?: PortraitLayoutTable): void;
   clearAll(): void;
@@ -533,13 +534,14 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     }
 
     const state = stateOf(target);
+    const prevPortraitId = state.portraitId;
     const sameCharacterInSlot =
-      state.portraitId !== null && portraitIdentity(state.portraitId) === idKey;
+      prevPortraitId !== null && portraitIdentity(prevPortraitId) === idKey;
+    const replacingOccupiedSlot = prevPortraitId !== null && !sameCharacterInSlot;
 
-    if (state.portraitId !== null && !sameCharacterInSlot) {
-      warnings.push(`槽位 ${target} 原占用者 ${state.portraitId} 被退出`);
-      memory.delete(portraitIdentity(state.portraitId));
-      clearSlot(state);
+    if (replacingOccupiedSlot) {
+      warnings.push(`槽位 ${target} 原占用者 ${prevPortraitId} 被退出`);
+      memory.delete(portraitIdentity(prevPortraitId));
     }
 
     if (slotMemory) {
@@ -569,6 +571,14 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     const hasAlphaFrom = !instantMode && op.alphaFrom !== undefined && fadeMs > 0;
     const token = state.token;
     if ((hasPosTween || hasAlphaFrom) && fadeMs > 0) {
+      if (replacingOccupiedSlot) {
+        clearSlot(state);
+        state.portraitId = portraitId;
+        state.expr = op.expr ?? null;
+        state.x = op.x ?? 0;
+        state.y = op.y ?? 0;
+        state.scale = op.scale ?? 1;
+      }
       const endX = state.x;
       const endY = state.y;
       if (hasPosTween) {
@@ -588,6 +598,16 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       state.x = endX;
       state.y = endY;
       state.element.style.transition = `left ${fadeMs}ms cubic-bezier(0.215, 0.61, 0.355, 1), top ${fadeMs}ms cubic-bezier(0.215, 0.61, 0.355, 1), opacity ${fadeMs}ms linear, filter 180ms linear`;
+      applyLayout(state);
+    } else if (replacingOccupiedSlot) {
+      // 同槽替换角色零闪屏：先异步解码新立绘并保留旧图在屏，解码完成后原子换图并应用布局，消除空白闪烁空隙。
+      await renderSlot(state, warnings);
+      if (token !== state.token) {
+        return;
+      }
+      state.element.style.transition =
+        fadeMs <= 0 ? 'none' : `opacity ${fadeMs}ms linear, filter 180ms linear`;
+      state.element.style.removeProperty('transform');
       applyLayout(state);
     } else {
       state.element.style.transition =
@@ -716,19 +736,34 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       return;
     }
 
-    // jump / shake：独立于 left/top，直接驱动单槽 transform 实现原版 _shakeContainer 动画。
-    const stepMs = 16;
-    const totalSteps = Math.max(1, Math.ceil(ms / stepMs));
+    // jump / shake：独立于 left/top，按真实时钟流逝驱动 transform（杜绝 setTimeout(16) 计步漂移导致偏慢 40%+）。
     const power = op.power ?? (op.action === 'jump' ? 28 : 16);
     const times = Math.max(1, Math.round(op.times ?? (op.action === 'jump' ? 2 : 6)));
+    const view = doc.defaultView;
+    const useRaf =
+      options.clock === undefined &&
+      view !== null &&
+      typeof view.requestAnimationFrame === 'function';
+    const nextFrame = (): Promise<void> =>
+      useRaf
+        ? new Promise<void>((resolve) => {
+            view.requestAnimationFrame(() => resolve());
+          })
+        : waitMs(16);
+
     const animate = async (): Promise<void> => {
-      for (let step = 1; step <= totalSteps; step += 1) {
+      const startMs = Date.now();
+      let step = 0;
+      while (token === state.token) {
+        await nextFrame();
         if (token !== state.token) {
           return;
         }
-        const progress = step / totalSteps;
+        step += 1;
+        const elapsed = Date.now() - startMs;
+        const progress = Math.min(1, elapsed / ms);
         if (op.action === 'jump') {
-          const cycle = (progress * times) % 1;
+          const cycle = progress >= 1 ? 0 : (progress * times) % 1;
           const arc = 4 * cycle * (1 - cycle);
           const offsetX = (op.x ?? 0) * progress;
           const offsetY = -(power * arc) - (op.y ?? 0) * progress;
@@ -740,7 +775,9 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
           const dy = Math.sin(angle) * power * 0.5 * decay;
           state.element.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
         }
-        await waitMs(stepMs);
+        if (progress >= 1) {
+          break;
+        }
       }
       if (token === state.token) {
         state.element.style.removeProperty('transform');
@@ -846,6 +883,30 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
         }
       }
       return { level: overallLevel(), warnings };
+    },
+    async preload(portraitId, expr = null) {
+      if (portraitLayouts !== undefined) {
+        const { packId, diffToken } = splitPortraitId(portraitId);
+        const plan = resolvePortraitRenderPlan(packId, diffToken ?? expr, portraitLayouts);
+        if (plan !== null) {
+          if (plan.mode === 'whole') {
+            await loader
+              .loadImage(portraitLogicalId(plan.packId, plan.sprite), 'portrait')
+              .catch(() => undefined);
+            return;
+          }
+          await Promise.all([
+            loader
+              .loadImage(portraitLogicalId(plan.packId, plan.baseSprite), 'portrait')
+              .catch(() => undefined),
+            loader
+              .loadImage(portraitLogicalId(plan.packId, plan.patchSprite), 'portrait')
+              .catch(() => undefined),
+          ]);
+          return;
+        }
+      }
+      await loader.loadImage(portraitId, 'portrait').catch(() => undefined);
     },
     focus(targets, dimOthers = true) {
       const focused = new Set<number>(targets);

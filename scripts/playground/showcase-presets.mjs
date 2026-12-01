@@ -237,7 +237,7 @@ export const SHOWCASE_SCENES = [
       backgrounds: ['bg_rhodesroom', '60_g1_rhodescorridor_bc', '60_g3_cvilizationtombstone'],
       portraits: ['char_002_amiya_1', 'avg_003_kalts_1', 'char_010_chen_1'],
       bgms: ['path', 'mist'],
-      sfx: ['d_gen_walk_n'],
+      sfx: ['d_gen_walk_n', 'd_avg_inspiration'],
     },
     jsonl: [
       {
@@ -292,7 +292,7 @@ export const SHOWCASE_SCENES = [
           { name: 'actor.emoji', slot: 1, kind: 'question' },
         ],
         speaker: '凯尔希',
-        text: '【7/12 归位 + 头顶轻喜剧气泡】actor.reset_pos 平滑回正，同时头顶弹出问号气泡（支持 question / gloom / sparkle）。',
+        text: '【7/12 归位 + 头顶轻喜剧气泡（自带强绑音效）】actor.reset_pos 平滑回正，头顶弹出问号气泡并自动触发强绑提示音（d_avg_inspiration）。',
       },
       {
         op: 'stage.set',
@@ -311,9 +311,13 @@ export const SHOWCASE_SCENES = [
       },
       {
         preset: { name: 'actor.hologram_ghost', slot: 0, on: true, level: 'subtle' },
-        actors: [{ action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' }],
+        actors: [
+          { action: 'exit', slot: 1, fadeMs: 250 },
+          { action: 'enter', slot: 2, portraitId: 'char_010_chen_1', fadeMs: 350 },
+          { action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' },
+        ],
         speaker: '阿米娅（全息残影）',
-        text: '【10/12 半透明全息/亡灵残影态】actor.hologram_ghost 对齐官剧 alpha=0.7 半透明显像，适合全息投影、亡魂低语或回忆幻影。',
+        text: '【10/12 让位双槽 + 半透明全息残影态】陈主动让位至右槽 slot=2，阿米娅以 actor.hologram_ghost（alpha=0.7）现身左槽，双人构图清爽零遮挡。',
       },
       {
         op: 'stage.patch',
@@ -552,7 +556,12 @@ export const SHOWCASE_SCENES = [
       backgrounds: ['bg_rhodesroom', '60_g1_rhodescorridor_bc'],
       portraits: ['char_002_amiya_1', 'avg_003_kalts_1', 'char_010_chen_1'],
       bgms: ['tech', 'darkness01'],
-      sfx: ['d_gen_transmissionget', 'd_avg_signlntrfrnc', 'd_avg_intenseheartbeat'],
+      sfx: [
+        'd_gen_transmissionget',
+        'd_gen_transmission',
+        'd_avg_signlntrfrnc',
+        'd_avg_intenseheartbeat',
+      ],
     },
     jsonl: [
       {
@@ -566,26 +575,24 @@ export const SHOWCASE_SCENES = [
       },
       {
         preset: { name: 'comm.call_open', portraitId: 'avg_003_kalts_1', side: 'right' },
-        sfx: 'd_gen_transmissionget',
         speaker: '凯尔希（远程通讯）',
-        text: '【2/9 接通远程通讯画中画（L2-1）】comm.call_open 触发信号闪 + 右侧 260×440 画中画视窗 + 自动压暗现场立绘，配 d_gen_transmissionget 接通提示音。',
+        text: '【2/9 接通远程通讯画中画（终端展开 + 自带接通音）】comm.call_open 自带终端纵向展开、CRT 扫描线头胸近景与强绑接通音（d_gen_transmissionget），并自动压暗现场立绘。',
       },
       {
         preset: { name: 'comm.signal_glitch', level: 'strong' },
-        sfx: 'd_avg_signlntrfrnc',
         speaker: '凯尔希（远程通讯）',
-        text: '【3/9 强无线电干扰雪花】comm.signal_glitch(level: "strong") 叠加 CRT 信号故障与 d_avg_signlntrfrnc 杂音。',
+        text: '【3/9 强无线电干扰雪花（自带干扰音）】comm.signal_glitch(level: "strong") 叠加 CRT 雪花并自动触发强绑无线电杂音（d_avg_signlntrfrnc）。',
       },
       {
         preset: { name: 'comm.call_close' },
         focus: 0,
         speaker: '阿米娅',
-        text: '【4/9 挂断通讯】comm.call_close 伴随轻信号闪关闭画中画窗口，焦点回归现场角色。',
+        text: '【4/9 挂断通讯（纵向收束 + 自带挂断音）】comm.call_close 将通讯框收束成细线熄灭并触发强绑挂断音（d_gen_transmission），焦点回归现场。',
       },
       {
         preset: { name: 'state.cutin_show', portraitId: 'char_010_chen_1', side: 'right' },
         speaker: '陈',
-        text: '【5/9 200px 窄条高光特写（L2-1）】state.cutin_show 对齐官剧恒定 200px 宽度，适合关键眼神特写或突发插话。',
+        text: '【5/9 200px 窄条特写（中心横向展开）】state.cutin_show 对齐官剧 horiz_expand_center 中心水平拉开与头肩近景特写。',
       },
       {
         presets: [

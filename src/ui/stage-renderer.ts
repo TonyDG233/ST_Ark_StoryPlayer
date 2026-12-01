@@ -755,7 +755,38 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
         return;
       }
       case 'text.anim': {
-        extras.applyAnimText(op.text === null ? op : { ...op, text: expandText(op.text) });
+        if (op.text === null) {
+          extras.applyAnimText(op);
+          locationBannerLayer.clear();
+          return;
+        }
+        // 官剧全量 249 处地点铭牌均通过 animtext(name="group_location_stamp", style="avg_both|avg_only_medium|avg_only_heavy") 触发：
+        // 直接走原版 1:1 罗盘指针 LocationBanner（非阻塞播放），消除旧版黄边占位框。
+        if (
+          typeof op.style === 'string' &&
+          /^(?:group_location_stamp|avg_both|avg_only_medium|avg_only_heavy|avg_only_small)$/iu.test(
+            op.style.trim(),
+          )
+        ) {
+          const cleaned = expandText(op.text).replace(/<\/>/gu, '');
+          const parts = cleaned
+            .split(/\r?\n/u)
+            .map((line) => line.trim())
+            .filter((line) => line.length > 0);
+          const title = parts[0];
+          if (title !== undefined) {
+            const subtitle = parts.length > 1 ? parts.slice(1).join(' · ') : undefined;
+            void locationBannerLayer.show(
+              {
+                title,
+                ...(subtitle === undefined ? {} : { subtitle }),
+              },
+              { instant: instantMode },
+            );
+            return;
+          }
+        }
+        extras.applyAnimText({ ...op, text: expandText(op.text) });
         return;
       }
       case 'ui.popup': {

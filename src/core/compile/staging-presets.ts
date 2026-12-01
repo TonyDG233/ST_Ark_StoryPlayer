@@ -400,6 +400,40 @@ export interface PresetStateHints {
   readonly subtitleCleared?: boolean;
 }
 
+/**
+ * 强绑定预设默认兜底音效映射表（全部经 sfx_catalog.json 核验为 local+online 官剧高频真源）。
+ *
+ * 维护与调音警示（重要）：
+ * - 仅收口「视觉语义与音效 1:1 强绑定」的 9 类预设，走位/进退场/转场/独白/镜头等强场景依赖预设严禁在此强绑；
+ * - 优先级铁律：若 AI 同拍已显式传入 `sfx`（含 `sfx: null` / `"none"` 显式静音）或预设参数 `silent: true`，
+ *   编译器 100% 以 AI 输入为准覆写，绝不叠加此处兜底音效；且自动受 `allowedAssets.sfx` 白名单约束；
+ * - 若实际演出体验中出现「音效违和 / 出戏」，除排查导演提示词与 Agent Harness 检索链路外，
+ *   请务必优先核查本表中的兜底默认映射是否与该场景冲突。
+ */
+export const DEFAULT_PRESET_SFX_MAP = Object.freeze({
+  'comm.call_open': 'd_gen_transmissionget',
+  'comm.call_close': 'd_gen_transmission',
+  'comm.signal_glitch': 'd_avg_signlntrfrnc',
+  'actor.emoji.question': 'd_avg_inspiration',
+  'actor.emoji.sparkle': 'd_avg_inspiration',
+  'actor.emoji.gloom': 'd_avg_sweatdrop',
+  'impact.slash': 'e_skill_skulsrsword',
+  'impact.hit': 'fightgeneral',
+  'impact.explosion': 'd_gen_explo_n',
+  'impact.thunder': 'd_gen_thunders_amb',
+  'impact.arts': 'e_atk_magic_n',
+} as const);
+
+function pickDefaultSfx(
+  params: Readonly<Record<string, unknown>>,
+  fallbackKey: string,
+): string | undefined {
+  if (params.silent === true || params.withSfx === false) {
+    return undefined;
+  }
+  return fallbackKey;
+}
+
 /** 语义化演出预设展开契约：纯数据，100% 可审计展开出的标准 `StageOp[]`。 */
 export interface StagingPresetExpansion {
   /** 在本拍主场景变更（切背景/入场）之前执行的 op。 */
@@ -416,6 +450,11 @@ export interface StagingPresetExpansion {
   readonly stickerDefaults?: OverlayTextDefaults;
   /** 为本拍 `subtitle` 注入语义排版默认参数（仅当 AI 未显式手写坐标时生效）。 */
   readonly subtitleDefaults?: OverlayTextDefaults;
+  /**
+   * 强绑定默认兜底 SFX 键（仅当 AI 同拍未显式传入 `sfx` 且在白名单内时生效；
+   * 若体验出现音效违和请同步排查 `DEFAULT_PRESET_SFX_MAP`）。
+   */
+  readonly defaultSfx?: string;
   /** 同步告知编译上下文的激活态变更，便于后续 `stage.set` 硬切场自动回收。 */
   readonly stateHints?: PresetStateHints;
 }
@@ -865,36 +904,47 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.emoji',
     category: 'actor',
-    summary: '头顶轻喜剧/情绪气泡符号（question 问号 / gloom 黑线无语 / sparkle 闪亮）',
+    summary:
+      '头顶轻喜剧/情绪气泡符号（question 问号 / gloom 黑线无语 / sparkle 闪亮；自带强绑提示音效，可用 sfx 覆盖）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const rawKind =
         typeof params.kind === 'string' ? params.kind.trim().toLowerCase() : 'question';
-      const name =
-        rawKind === 'gloom' || rawKind === 'blackline' || rawKind === 'sweat'
-          ? 'avg_emoji_blackline'
-          : rawKind === 'sparkle' || rawKind === 'kira' || rawKind === 'happy'
-            ? 'avg_emoji_kira'
-            : 'avg_emoji_question';
+      const isGloom = rawKind === 'gloom' || rawKind === 'blackline' || rawKind === 'sweat';
+      const isSparkle = rawKind === 'sparkle' || rawKind === 'kira' || rawKind === 'happy';
+      const name = isGloom
+        ? 'avg_emoji_blackline'
+        : isSparkle
+          ? 'avg_emoji_kira'
+          : 'avg_emoji_question';
+      const defaultSfx = pickDefaultSfx(
+        params,
+        isGloom
+          ? DEFAULT_PRESET_SFX_MAP['actor.emoji.gloom']
+          : isSparkle
+            ? DEFAULT_PRESET_SFX_MAP['actor.emoji.sparkle']
+            : DEFAULT_PRESET_SFX_MAP['actor.emoji.question'],
+      );
       const x = slot === 0 ? -110 : slot === 2 ? 295 : 95;
       return {
         postOps: [{ op: 'stage.effect', name, x, y: 165, layer: 2 }],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
       };
     },
   },
 
   // =========================================================================
-  // 3. 瞬时弹性反应族（react，4 项）— 100% 播完自动回正，无需 reset_pos
+  // 3. 瞬时弹性反应族（react，4 项）— 100% 播完自动回正，对齐官剧利落弹跳节奏
   // =========================================================================
   {
     id: 'actor.nod',
     category: 'react',
-    summary: '轻顿/点头/小幅上弹（瞬时动作，对齐官剧 P50=500ms 自动回正）',
+    summary: '轻顿/点头/小幅上弹（瞬时利落动作，260–420ms 自动回正）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const intensity = pickIntensity(params.intensity, 'mid');
       const [power, durationMs] =
-        intensity === 'light' ? [10, 420] : intensity === 'heavy' ? [22, 580] : [14, 500];
+        intensity === 'light' ? [10, 260] : intensity === 'heavy' ? [22, 420] : [14, 340];
       return {
         postOps: [{ op: 'actor.action', slot, action: 'jump', power, times: 1, durationMs }],
       };
@@ -903,12 +953,12 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.startle',
     category: 'react',
-    summary: '惊跳/被吓到猛然一震（瞬时动作，自动回正）',
+    summary: '惊跳/被吓到猛然一震（对齐官剧单跳 0.2–0.25s 利落感，自动回正）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const intensity = pickIntensity(params.intensity, 'mid');
       const [power, durationMs] =
-        intensity === 'light' ? [20, 300] : intensity === 'heavy' ? [40, 380] : [28, 340];
+        intensity === 'light' ? [20, 200] : intensity === 'heavy' ? [38, 280] : [28, 240];
       return {
         postOps: [{ op: 'actor.action', slot, action: 'jump', power, times: 1, durationMs }],
       };
@@ -962,6 +1012,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           : intensity === 'heavy'
             ? [0.9, 380, 32, 680, 35]
             : [0.72, 300, 20, 500, 30];
+      const defaultSfx = pickDefaultSfx(params, DEFAULT_PRESET_SFX_MAP['impact.hit']);
       return {
         postOps: [
           {
@@ -987,13 +1038,14 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
             block: false,
           },
         ],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
       };
     },
   },
   {
     id: 'impact.slash',
     category: 'impact',
-    summary: '利刃斩击/刀光撕裂（白闪 + 猩红斩击特效 + 震屏，建议配刀剑 SFX）',
+    summary: '利刃斩击/刀光撕裂（白闪 + 猩红斩击特效 + 震屏；自带强绑斩击音，可用 sfx 覆盖）',
     expand(params) {
       const intensity = pickIntensity(params.intensity, 'mid');
       const [aFrom, flashMs, amp, shakeMs] =
@@ -1002,6 +1054,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           : intensity === 'heavy'
             ? [0.92, 380, 32, 650]
             : [0.76, 300, 22, 500];
+      const defaultSfx = pickDefaultSfx(params, DEFAULT_PRESET_SFX_MAP['impact.slash']);
       return {
         postOps: [
           {
@@ -1027,13 +1080,14 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
             block: false,
           },
         ],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
       };
     },
   },
   {
     id: 'impact.explosion',
     category: 'impact',
-    summary: '爆炸/轰塌/重炮冲击（强白光爆闪 + 爆炸粒子 + 重震屏，建议配爆炸 SFX）',
+    summary: '爆炸/轰塌/重炮冲击（强白光爆闪 + 爆炸粒子 + 重震屏；自带强绑爆炸音，可用 sfx 覆盖）',
     expand(params) {
       const intensity = pickIntensity(params.intensity, 'mid');
       const [peakA, decayMs, amp, shakeMs] =
@@ -1042,6 +1096,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           : intensity === 'heavy'
             ? [1.0, 900, 44, 1200]
             : [0.95, 680, 32, 880];
+      const defaultSfx = pickDefaultSfx(params, DEFAULT_PRESET_SFX_MAP['impact.explosion']);
       return {
         postOps: [
           { op: 'screen.blocker', r: 1, g: 1, b: 1, a: peakA, durationMs: 80, block: true },
@@ -1068,13 +1123,14 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
             block: false,
           },
         ],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
       };
     },
   },
   {
     id: 'impact.thunder',
     category: 'impact',
-    summary: '雷鸣电击/高压能量骤闪（冷白闪光 + 闪电特效 + 震屏）',
+    summary: '雷鸣电击/高压能量骤闪（冷白闪光 + 闪电特效 + 震屏；自带强绑雷鸣音，可用 sfx 覆盖）',
     expand(params) {
       const intensity = pickIntensity(params.intensity, 'mid');
       const [aFrom, flashMs, amp, shakeMs] =
@@ -1083,6 +1139,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           : intensity === 'heavy'
             ? [0.95, 400, 30, 720]
             : [0.85, 320, 22, 540];
+      const defaultSfx = pickDefaultSfx(params, DEFAULT_PRESET_SFX_MAP['impact.thunder']);
       return {
         postOps: [
           {
@@ -1108,13 +1165,15 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
             block: false,
           },
         ],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
       };
     },
   },
   {
     id: 'impact.arts',
     category: 'impact',
-    summary: '源石技艺施法爆发（青白法术强闪 + 源石魔导光环粒子 + 震屏，建议配法术 SFX）',
+    summary:
+      '源石技艺施法爆发（青白法术强闪 + 源石魔导光环粒子 + 震屏；自带强绑法术音，可用 sfx 覆盖）',
     expand(params) {
       const intensity = pickIntensity(params.intensity, 'mid');
       const [aFrom, flashMs, amp, shakeMs] =
@@ -1123,6 +1182,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           : intensity === 'heavy'
             ? [0.92, 560, 28, 760]
             : [0.75, 440, 18, 550];
+      const defaultSfx = pickDefaultSfx(params, DEFAULT_PRESET_SFX_MAP['impact.arts']);
       return {
         postOps: [
           {
@@ -1148,6 +1208,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
             block: false,
           },
         ],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
       };
     },
   },
@@ -1625,16 +1686,18 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'comm.call_open',
     category: 'comm',
-    summary: '接通远程通讯画中画窗口（信号干扰闪 + 侧边远程视窗 + 压暗现场立绘，建议配通讯 SFX）',
+    summary:
+      '接通远程通讯画中画窗口（信号干扰闪 + 侧边远程视窗 + 压暗现场立绘；自带强绑通讯接通音，可用 sfx 覆盖）',
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
-      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1200 : 800;
+      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1200 : 650;
       const side = pickHorizontalDir(params.side) ?? 'right';
       const offsetX = side === 'left' ? -390 : 390;
       const portraitId =
         typeof params.portraitId === 'string' && params.portraitId.trim().length > 0
           ? params.portraitId.trim()
           : undefined;
+      const defaultSfx = pickDefaultSfx(params, DEFAULT_PRESET_SFX_MAP['comm.call_open']);
       return {
         postOps: [
           { op: 'stage.effect', name: 'avg_signal', layer: 2 },
@@ -1651,6 +1714,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           },
           { op: 'actor.focus', slots: [], dimOthers: true },
         ],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
         stateHints: { interlude: true },
       };
     },
@@ -1658,15 +1722,17 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'comm.call_close',
     category: 'comm',
-    summary: '挂断远程通讯并关闭画中画窗口（附轻微信号杂音收尾）',
+    summary: '挂断远程通讯并关闭画中画窗口（附轻微信号杂音与强绑挂断提示音，可用 sfx 覆盖）',
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
-      const fadeMs = speed === 'fast' ? 250 : speed === 'slow' ? 900 : 500;
+      const fadeMs = speed === 'fast' ? 220 : speed === 'slow' ? 750 : 420;
+      const defaultSfx = pickDefaultSfx(params, DEFAULT_PRESET_SFX_MAP['comm.call_close']);
       return {
         postOps: [
           { op: 'stage.effect', name: 'avg_signal', layer: 2 },
           { op: 'stage.interlude', channel: 1, clear: true, fadeMs },
         ],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
         stateHints: { interlude: false },
       };
     },
@@ -1674,9 +1740,11 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'comm.signal_glitch',
     category: 'comm',
-    summary: '瞬时无线电/终端信号干扰雪花（subtle 轻干扰 / strong 强 CRT 雪花故障）',
+    summary:
+      '瞬时无线电/终端信号干扰雪花（subtle 轻干扰 / strong 强 CRT 雪花故障；自带强绑无线电杂音，可用 sfx 覆盖）',
     expand(params) {
       const level = pickLevel(params.level, 'subtle');
+      const defaultSfx = pickDefaultSfx(params, DEFAULT_PRESET_SFX_MAP['comm.signal_glitch']);
       return {
         postOps: [
           {
@@ -1685,6 +1753,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
             layer: 2,
           },
         ],
+        ...(defaultSfx === undefined ? {} : { defaultSfx }),
       };
     },
   },
@@ -1822,8 +1891,9 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       const speed = pickSpeed(params.speed, 'normal');
       const durationMs = speed === 'fast' ? 400 : speed === 'slow' ? 1500 : 900;
       if (rawTone === 'off' || rawTone === 'none' || rawTone === 'clear') {
+        // 放入 preOps（先清旧色再开启同拍后续暗幕/新染色，避免 postOps 清色把同拍 monologue.dim_open 弹亮）
         return {
-          postOps: [{ op: 'screen.blocker', r: 0, g: 0, b: 0, a: 0, durationMs, block: false }],
+          preOps: [{ op: 'screen.blocker', r: 0, g: 0, b: 0, a: 0, durationMs, block: false }],
           stateHints: { tint: false },
         };
       }
@@ -1914,6 +1984,7 @@ export function mergePresetExpansions(
   let backgroundFadeMs: number | undefined;
   let stickerDefaults: OverlayTextDefaults | undefined;
   let subtitleDefaults: OverlayTextDefaults | undefined;
+  let defaultSfx: string | undefined;
   const stateHints: {
     cameraEffect?: boolean;
     curtain?: boolean;
@@ -1936,6 +2007,7 @@ export function mergePresetExpansions(
     if (exp.backgroundFadeMs !== undefined) backgroundFadeMs = exp.backgroundFadeMs;
     if (exp.stickerDefaults !== undefined) stickerDefaults = exp.stickerDefaults;
     if (exp.subtitleDefaults !== undefined) subtitleDefaults = exp.subtitleDefaults;
+    if (exp.defaultSfx !== undefined) defaultSfx = exp.defaultSfx;
     if (exp.stateHints) {
       if (exp.stateHints.cameraEffect !== undefined) {
         stateHints.cameraEffect = exp.stateHints.cameraEffect;
@@ -1959,14 +2031,24 @@ export function mergePresetExpansions(
     }
   }
 
+  // 同拍单层 screen.blocker 碰撞消解：若本拍既清色（a=0）又开启了新的持久暗幕/染色（a>0，如 env.tint(off) + monologue.dim_open），
+  // 丢弃冗余的清色 blocker(a=0)，避免非阻塞清色动画把刚拉开的暗幕回弹冲亮。
+  const hasOpeningBlocker =
+    preOps.some((op) => op.op === 'screen.blocker' && op.a > 0) ||
+    postOps.some((op) => op.op === 'screen.blocker' && op.a > 0);
+  const cleanedPreOps = hasOpeningBlocker
+    ? preOps.filter((op) => !(op.op === 'screen.blocker' && op.a === 0 && op.aFrom === undefined))
+    : preOps;
+
   return {
-    ...(preOps.length > 0 ? { preOps } : {}),
+    ...(cleanedPreOps.length > 0 ? { preOps: cleanedPreOps } : {}),
     ...(postOps.length > 0 ? { postOps } : {}),
     ...(backgroundFadeMs !== undefined ? { backgroundFadeMs } : {}),
     ...(enterModifiers.length > 0 ? { enterModifiers } : {}),
     ...(exitModifiers.length > 0 ? { exitModifiers } : {}),
     ...(stickerDefaults !== undefined ? { stickerDefaults } : {}),
     ...(subtitleDefaults !== undefined ? { subtitleDefaults } : {}),
+    ...(defaultSfx !== undefined ? { defaultSfx } : {}),
     ...(Object.keys(stateHints).length > 0 ? { stateHints } : {}),
   };
 }

@@ -71,6 +71,7 @@ export {
 } from './annotation-normalize';
 export type { StagingPresetEntry, StagingPresetExpansion } from './staging-presets';
 export {
+  DEFAULT_PRESET_SFX_MAP,
   DIRECTOR_THREE_ACTOR_SPREAD_X,
   STAGING_DEFAULT_TIMINGS,
   STAGING_PRESET_REGISTRY,
@@ -2545,6 +2546,19 @@ function processStagePayload(
   }
   if (payload.sfx !== undefined) {
     processSfx(context, slice, payload.sfx);
+  } else if (presetExpansion?.defaultSfx !== undefined) {
+    // 强绑定预设兜底音效（见 staging-presets.ts DEFAULT_PRESET_SFX_MAP）：
+    // 仅当 AI 同拍未显式传 `sfx`（含 null/"none"）且命中当前白名单（或无白名单限制）时触发；
+    // 若体验出现音效违和，除排查导演提示词与 Harness 外，请同步复查 DEFAULT_PRESET_SFX_MAP。
+    const rawKey = presetExpansion.defaultSfx;
+    if (context.sfxByLower.size === 0) {
+      pushOp(context, slice, { op: 'audio.sfx', key: rawKey });
+    } else {
+      const canonical = context.sfxByLower.get(rawKey.trim().toLowerCase());
+      if (canonical !== undefined) {
+        pushOp(context, slice, { op: 'audio.sfx', key: canonical });
+      }
+    }
   }
   if (payload.bgeffect !== undefined) {
     processBgEffect(context, slice, payload.bgeffect);
