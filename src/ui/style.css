@@ -109,6 +109,10 @@
   filter: var(--ark-sp-dim-filter);
 }
 
+.ark-sp-sprite.ark-sp-silhouette {
+  filter: brightness(0.06) contrast(1.1);
+}
+
 .ark-sp-sprite-media,
 .ark-sp-sprite-img,
 .ark-sp-sprite-canvas {
@@ -546,15 +550,17 @@
   border: 2px solid rgba(255, 255, 255, 0.55);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
 }
 
 .ark-sp-interlude-img {
-  width: 560px;
-  height: 560px;
+  width: 540px;
+  height: 540px;
+  margin-top: -12px;
   max-width: none;
   object-fit: contain;
+  object-position: top center;
 }
 
 .ark-sp-cutins {

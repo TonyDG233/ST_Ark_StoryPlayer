@@ -25,22 +25,25 @@ function compile(
   });
 }
 
-describe('Phase 2 · 7 大语义预设族、温和默认兜底与提示词闭环', () => {
-  it('注册表涵盖全部 7 大语义族（35 项预设），且每项展开的 StageOp 100% 通过严格 Zod 校验', () => {
-    expect(STAGING_PRESET_REGISTRY.size).toBe(35);
+describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准与提示词闭环', () => {
+  it('注册表涵盖全部 10 大语义族（56 项预设），且每项展开的 StageOp 100% 通过严格 Zod 校验', () => {
+    expect(STAGING_PRESET_REGISTRY.size).toBe(56);
     const categories = new Set([...STAGING_PRESET_REGISTRY.values()].map((e) => e.category));
     expect([...categories].sort()).toEqual([
       'actor',
       'audio',
       'camera',
+      'comm',
+      'env',
       'impact',
       'monologue',
       'react',
+      'state',
       'transition',
     ]);
 
     for (const entry of STAGING_PRESET_REGISTRY.values()) {
-      const exp = entry.expand({});
+      const exp = entry.expand({ portraitId: 'avg_003_kalts_1' });
       for (const op of [...(exp.preOps ?? []), ...(exp.postOps ?? [])]) {
         expect(() => StageOpSchema.parse(op)).not.toThrow();
       }
@@ -179,17 +182,17 @@ describe('Phase 2 · 7 大语义预设族、温和默认兜底与提示词闭环
       op: 'actor.enter',
       slot: 0,
       portraitId: 'char_010_chen_1',
-      fromX: -170,
+      fromX: -160,
       alphaFrom: 0,
-      fadeMs: 260,
+      fadeMs: 500,
     });
     expect(s1).toContainEqual({
       op: 'actor.enter',
       slot: 2,
       portraitId: 'avg_003_kalts_1',
-      fromX: 260,
+      fromX: 240,
       alphaFrom: 0,
-      fadeMs: 850,
+      fadeMs: 1500,
     });
 
     const s2 = res.script.ops.slice(res.sliceToOpRange[2]?.start, res.sliceToOpRange[2]?.end);
@@ -289,7 +292,134 @@ describe('Phase 2 · 7 大语义预设族、温和默认兜底与提示词闭环
     expect(s5.some((op) => op.op === 'camera.focusout' && op.to === 0)).toBe(true);
   });
 
-  it('default-prompts.json 全面升级为语义预设优先与场景化指导，不向 AI 暴露原始像素/毫秒参数清单', () => {
+  it('Layer-2 全部新族预设（通讯/特写/剪影/全息/源石技艺/持续震动/染色/光束/环境音包络）展开、白名单校验与切场自动回收', () => {
+    const res = compile([
+      {
+        op: 'stage.set',
+        background: 'bg_corridor',
+        presets: [
+          { name: 'actor.silhouette', slot: 1, on: true },
+          { name: 'actor.hologram_ghost', slot: 0, on: true },
+          { name: 'env.light_ray', style: 'sunlight_l', on: true },
+        ],
+        actors: [
+          { action: 'enter', slot: 1, portraitId: 'char_010_chen_1' },
+          { action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' },
+        ],
+        text: '黑影与全息同场。',
+      },
+      {
+        presets: [
+          { name: 'actor.silhouette', slot: 1, on: false },
+          { name: 'actor.emoji', slot: 1, kind: 'question' },
+          { name: 'comm.call_open', portraitId: 'avg_003_kalts_1', side: 'right' },
+          { name: 'state.cutin_show', portraitId: 'char_010_chen_1', side: 'left' },
+          { name: 'impact.arts', intensity: 'heavy' },
+          { name: 'env.tint', tone: 'red_alert', level: 'subtle' },
+          { name: 'camera.rumble_start', intensity: 'mid' },
+          { name: 'audio.sfx_volume', channel: 'rain', level: 'low' },
+          { name: 'audio.sfx_fade_out', channel: 'rain' },
+        ],
+        text: '远程连线与战火警报。',
+      },
+      {
+        // 非白名单 portraitId 必须被过滤并记降级警告，绝不透传幻觉 ID
+        presets: [
+          { name: 'comm.call_open', portraitId: 'hallucinated_npc_999', side: 'right' },
+          { name: 'state.cutin_show', portraitId: 'hallucinated_npc_999', side: 'left' },
+        ],
+        text: '白名单拦截测试。',
+      },
+      {
+        // 硬切场自动清退 interlude / cutin / tint / rumble / bgEffect
+        op: 'stage.set',
+        transition: 'cut',
+        background: 'bg_room',
+        text: '切场自动回收全部 Layer-2 持续状态。',
+      },
+    ]);
+
+    const s1 = res.script.ops.slice(res.sliceToOpRange[1]?.start, res.sliceToOpRange[1]?.end);
+    expect(s1).toContainEqual(
+      expect.objectContaining({
+        op: 'actor.enter',
+        slot: 1,
+        portraitId: 'char_010_chen_1',
+        silhouette: true,
+        fadeMs: 900,
+      }),
+    );
+    expect(s1).toContainEqual(
+      expect.objectContaining({
+        op: 'actor.enter',
+        slot: 0,
+        portraitId: 'char_002_amiya_1',
+        alpha: 0.7,
+        fadeMs: 900,
+      }),
+    );
+    // 同拍 enter 已应用 silhouette/alpha 时不应重复发射多余的 pose/action
+    expect(s1.some((op) => op.op === 'actor.pose' && op.slot === 1)).toBe(false);
+    expect(s1.some((op) => op.op === 'stage.bgEffect' && op.name === 'avg_sunlight_l')).toBe(true);
+
+    const s2 = res.script.ops.slice(res.sliceToOpRange[2]?.start, res.sliceToOpRange[2]?.end);
+    expect(s2).toContainEqual({ op: 'actor.pose', slot: 1, silhouette: false });
+    expect(
+      s2.some((op) => op.op === 'stage.effect' && op.name === 'avg_emoji_question' && op.y === 165),
+    ).toBe(true);
+    expect(
+      s2.some(
+        (op) =>
+          op.op === 'stage.interlude' && op.portraitId === 'avg_003_kalts_1' && op.offsetX === 390,
+      ),
+    ).toBe(true);
+    expect(
+      s2.some(
+        (op) =>
+          op.op === 'stage.cutin' &&
+          op.portraitId === 'char_010_chen_1' &&
+          op.width === 200 &&
+          op.offsetX === -380,
+      ),
+    ).toBe(true);
+    expect(s2.some((op) => op.op === 'stage.effect' && op.name === 'avg_originium_arts')).toBe(
+      true,
+    );
+    expect(s2.some((op) => op.op === 'camera.shake' && op.fadeOut === false)).toBe(true);
+    expect(
+      s2.some(
+        (op) =>
+          op.op === 'audio.sfxVolume' &&
+          op.channel === 'rain' &&
+          op.volume === 0.2 &&
+          op.fadeMs === 2000,
+      ),
+    ).toBe(true);
+    expect(
+      s2.some((op) => op.op === 'audio.stopSfx' && op.channel === 'rain' && op.fadeMs === 2000),
+    ).toBe(true);
+
+    // Slice 3 幻觉 portraitId 被拦截
+    const s3 = res.script.ops.slice(res.sliceToOpRange[3]?.start, res.sliceToOpRange[3]?.end);
+    expect(
+      s3.some(
+        (op) =>
+          (op.op === 'stage.interlude' || op.op === 'stage.cutin') &&
+          op.portraitId === 'hallucinated_npc_999',
+      ),
+    ).toBe(false);
+    expect(res.warnings.some((w) => w.includes('hallucinated_npc_999'))).toBe(true);
+
+    // Slice 4 硬切场必须自动清退 interlude / cutin / rumble / tint / bgEffect
+    const s4 = res.script.ops.slice(res.sliceToOpRange[4]?.start, res.sliceToOpRange[4]?.end);
+    expect(s4.some((op) => op.op === 'stage.interlude' && op.clear === true)).toBe(true);
+    expect(s4.some((op) => op.op === 'stage.cutin' && op.portraitId === null)).toBe(true);
+    expect(s4.some((op) => op.op === 'camera.shake' && op.stop === true)).toBe(true);
+    expect(s4.some((op) => op.op === 'screen.blocker' && op.a === 0)).toBe(true);
+    expect(s4.some((op) => op.op === 'stage.bgEffect' && op.name === null)).toBe(true);
+  });
+
+  it('default-prompts.json 全面升级为 10 族 56 项语义预设与场景化指导，不向 AI 暴露原始像素/毫秒参数清单', () => {
     const protocol = DEFAULT_DIRECTOR_PROMPTS.system.protocol.join('\n');
     const compact = DEFAULT_DIRECTOR_PROMPTS.playbooks.compact.join('\n');
     const fullMd = DEFAULT_DIRECTOR_PROMPTS.playbooks.fullMarkdown.join('\n');
@@ -302,14 +432,30 @@ describe('Phase 2 · 7 大语义预设族、温和默认兜底与提示词闭环
     for (const id of [
       'scene.black_cut',
       'scene.flashback_in',
+      'actor.fade_enter',
+      'actor.fade_exit',
       'actor.slide_enter',
       'actor.reset_pos',
+      'actor.hologram_ghost',
+      'actor.silhouette',
+      'actor.emoji',
       'actor.lunge',
       'impact.slash',
+      'impact.arts',
       'monologue.dim_open',
       'monologue.sticker_line',
       'camera.cinema_bars',
+      'camera.curtain_diagonal',
+      'camera.rumble_start',
+      'camera.speedline',
+      'comm.call_open',
+      'state.cutin_show',
+      'state.eyelid_wake',
+      'state.mind_shock',
+      'env.tint',
+      'env.light_ray',
       'audio.bgm_dip',
+      'audio.sfx_fade_out',
     ]) {
       expect(compact).toContain(id);
       expect(fullMd).toContain(id);

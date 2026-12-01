@@ -270,8 +270,8 @@ describe('模块 1：解耦目录适配器与名称/状态/表情优雅降级', 
     expect(compiled.script.ops).toEqual([
       { op: 'stage.background', id: 'bg_rhodesroom' },
       { op: 'audio.bgm', key: 'm_dia_rhodes_calm' },
-      { op: 'actor.enter', slot: 0, portraitId: 'char_002_amiya_1', expr: '2$1', fadeMs: 350 },
-      { op: 'actor.enter', slot: 2, portraitId: 'avg_003_kalts_1', fadeMs: 350 },
+      { op: 'actor.enter', slot: 0, portraitId: 'char_002_amiya_1', expr: '2$1', fadeMs: 700 },
+      { op: 'actor.enter', slot: 2, portraitId: 'avg_003_kalts_1', fadeMs: 700 },
       { op: 'actor.focus', slots: [0], dimOthers: true },
       { op: 'text.say', speaker: '阿米娅', text: '博士，欢迎回到罗德岛。' },
     ]);

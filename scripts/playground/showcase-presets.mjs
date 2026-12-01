@@ -228,147 +228,255 @@ export const SHOWCASE_SCENES = [
     ].join('\n'),
   },
   {
-    id: 'showcase-presets-story-cinema',
-    group: '8. 语义预设演示集 (Phase 2)',
-    title: '11 · 语义预设 A：转场/回忆灰度/持续走位归位/暗幕多行独白/宽屏条+景深',
+    id: 'showcase-presets-scene-actor',
+    group: '8. 语义预设演示集 (Phase 2-B 官剧中位数 + 真音画)',
+    title: '11 · 语义预设 A：指南针铭牌 / 渐显渐隐 / 走位归位 / 剪影·全息·表情 / 黑白切场',
     expected:
-      '视觉预期：① 单人居中(slot=1) + 默认350ms淡入；② stage.set 自动黑幕切场（官剧中位数）与 scene.flashback_in/out 白幕灰度回忆闭环；③ actor.step_closer + actor.lean_in 保持偏移、actor.reset_pos 归位；④ monologue.dim_open + 多行居中 Sticker + 左对齐档案 Sticker + Subtitle 卡 + dim_close 干净撤幕；⑤ camera.cinema_bars + zoom_in + blur_bg + bg_pan 无黑边露馅。',
+      '音画预期（全片官剧 normal 节奏 + 本地 BGM path/mist + 脚步 SFX）：① 地点铭牌为上下对分指南针（上空心白框、下实心纯白）；② actor.fade_enter / actor.fade_exit 展示完整 1.0s 渐显与渐隐；③ actor.step_closer / step_back / lean_in / reset_pos 与 camera.blur_bg 1.0s 官剧缓动；④ actor.silhouette 黑影显容 + actor.hologram_ghost 半透明残影 + actor.emoji 气泡；⑤ stage.set 默认黑幕切场 + scene.crossfade + scene.flashback_in/out。',
     allowedAssets: {
       backgrounds: ['bg_rhodesroom', '60_g1_rhodescorridor_bc', '60_g3_cvilizationtombstone'],
       portraits: ['char_002_amiya_1', 'avg_003_kalts_1', 'char_010_chen_1'],
-      bgms: ['darkness01'],
+      bgms: ['path', 'mist'],
+      sfx: ['d_gen_walk_n'],
     },
     jsonl: [
       {
         op: 'stage.set',
         background: 'bg_rhodesroom',
-        location: { title: '罗德岛舰桥', subtitle: '常规巡检 · 语义预设演练 A' },
+        bgm: 'path',
+        location: { title: '罗德岛舰桥', subtitle: '1101年11月 · 指南针铭牌与日常节奏' },
         actors: [{ action: 'enter', slot: 1, portraitId: 'char_002_amiya_1' }],
         speaker: '阿米娅',
-        text: '【1/9 开场单人居中】单名在场角色位于中槽 slot=1，入场自带默认 350ms 柔和淡入，不占多余槽位。',
+        text: '【1/12 指南针铭牌 + 官剧默认入场】请观察左中地点铭牌：中心为上下对分指南针（上空心、下实白）；单人居中默认 700ms 柔缓淡入，并同步挂载本地平和日常 BGM（path）。',
+      },
+      {
+        preset: { name: 'actor.fade_exit', slot: 1 },
+        actors: [{ action: 'exit', slot: 1 }],
+        sfx: 'd_gen_walk_n',
+        text: '【2/12 渐隐退场（1.0s）】actor.fade_exit 对齐官剧中位数 1.0s 原地渐隐退场，配本地脚步声 SFX（d_gen_walk_n）。',
+      },
+      {
+        preset: { name: 'actor.fade_enter', slot: 1 },
+        actors: [{ action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1' }],
+        speaker: '凯尔希',
+        text: '【3/12 渐显入场（1.0s）】actor.fade_enter 以官剧 P50=1.0s 从完全透明平滑渐显入场，告别过去 350ms 的生硬瞬闪。',
       },
       {
         presets: [
-          { name: 'actor.lean_in', slot: 1, level: 'strong', speed: 'fast' },
-          { name: 'camera.blur_bg', on: true, level: 'subtle', speed: 'fast' },
+          { name: 'actor.step_closer', slot: 1, distance: 'mid' },
+          { name: 'camera.blur_bg', on: true, level: 'subtle' },
         ],
-        speaker: '阿米娅',
-        text: '【2/9 持续贴近 + 背景虚化】actor.lean_in 放大压迫，同时 camera.blur_bg 虚化背景、立绘保持锐利清晰。',
+        sfx: 'd_gen_walk_n',
+        speaker: '凯尔希',
+        text: '【4/12 官剧 1.0s 缓步逼近 + 背景景深虚化】actor.step_closer 与 camera.blur_bg 同步以 1.0s 推进并保持偏移，前景立绘保持锐利。',
       },
       {
         presets: [
-          { name: 'actor.reset_pos', slot: 1, speed: 'fast' },
-          { name: 'camera.blur_bg', on: false, speed: 'fast' },
+          { name: 'actor.step_back', slot: 1, direction: 'left', distance: 'mid' },
+          { name: 'camera.blur_bg', on: false },
         ],
-        speaker: '阿米娅',
-        text: '【3/9 平滑归位】actor.reset_pos 将立绘平滑退回基准倍率，camera.blur_bg(on:false) 恢复背景清晰。',
+        speaker: '凯尔希',
+        text: '【5/12 后撤拉开距离（1.0s）+ 恢复清晰】actor.step_back 平滑横移撤开，背景虚化同步消退。',
+      },
+      {
+        presets: [
+          { name: 'actor.reset_pos', slot: 1 },
+          { name: 'actor.lean_in', slot: 1, level: 'strong' },
+        ],
+        speaker: '凯尔希',
+        text: '【6/12 归位 + 压迫贴近】先归位再以 850ms 放大压迫，用于强调审视或逼问气氛。',
+      },
+      {
+        presets: [
+          { name: 'actor.reset_pos', slot: 1 },
+          { name: 'actor.emoji', slot: 1, kind: 'question' },
+        ],
+        speaker: '凯尔希',
+        text: '【7/12 归位 + 头顶轻喜剧气泡】actor.reset_pos 平滑回正，同时头顶弹出问号气泡（支持 question / gloom / sparkle）。',
       },
       {
         op: 'stage.set',
-        preset: { name: 'scene.flashback_in', speed: 'fast' },
         background: '60_g1_rhodescorridor_bc',
+        bgm: 'mist',
+        location: { title: '舰体深层走廊', subtitle: '黑幕切场 · 悬疑黑影' },
+        preset: { name: 'actor.silhouette', slot: 1, on: true },
+        actors: [{ action: 'enter', slot: 1, portraitId: 'char_010_chen_1' }],
+        speaker: '神秘身影',
+        text: '【8/12 默认黑幕切场 + 黑影剪影态】stage.set 自动套用官剧黑幕切场（2.0s/1.5s），切至悬疑 BGM（mist），新人物以 actor.silhouette 纯黑剪影现身。',
+      },
+      {
+        preset: { name: 'actor.silhouette', slot: 1, on: false },
+        speaker: '陈',
+        text: '【9/12 黑影显露真容】actor.silhouette(on: false) 平滑解除剪影遮黑，真容在灯光下浮现。',
+      },
+      {
+        preset: { name: 'actor.hologram_ghost', slot: 0, on: true, level: 'subtle' },
+        actors: [{ action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' }],
+        speaker: '阿米娅（全息残影）',
+        text: '【10/12 半透明全息/亡灵残影态】actor.hologram_ghost 对齐官剧 alpha=0.7 半透明显像，适合全息投影、亡魂低语或回忆幻影。',
+      },
+      {
+        op: 'stage.patch',
+        preset: { name: 'scene.crossfade' },
+        background: 'bg_rhodesroom',
+        speaker: '陈',
+        text: '【11/12 无黑幕叠化换景（1.0s）】scene.crossfade 在同场内以 1.0s 平滑叠化背景，不打断人物站位与当前 BGM。',
+      },
+      {
+        op: 'stage.set',
+        preset: { name: 'scene.flashback_in' },
+        background: '60_g3_cvilizationtombstone',
         actors: [{ action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1' }],
         speaker: '凯尔希',
-        text: '【4/9 白幕进入灰度回忆】scene.flashback_in 白幕切入并自动开启灰度滤镜（旧立绘/状态已自动清退）。',
+        text: '【12/12 白幕进入灰度回忆】scene.flashback_in 白幕切入并自动开启灰度滤镜（自动清退前场全息残影与黑影状态），演示 A 验收完毕。',
+      },
+    ]
+      .map((beat) => JSON.stringify(beat))
+      .join('\n'),
+  },
+  {
+    id: 'showcase-presets-monologue-camera',
+    group: '8. 语义预设演示集 (Phase 2-B 官剧中位数 + 真音画)',
+    title: '12 · 语义预设 B：暗幕多行独白 / 光束·染色氛围 / 宽屏·侧幕·斜切幕 / 循环雨声包络',
+    expected:
+      '音画预期（本地 BGM mist/darkness01 + 循环倾盆大雨 d_avg_rainheavy_loop）：① monologue.dim_open + 多行居中/左对齐 Sticker + dim_close；② env.light_ray 日光/圣光光束 + env.tint(warm_sepia / cold_blue / off)；③ audio.sfx_volume 渐轻雨声与 audio.sfx_fade_out 2.0s 柔和淡出 + audio.bgm_dip/restore；④ camera.cinema_bars + zoom_in + bg_pan + curtain_side + curtain_diagonal 45°斜切幕 + subtitle_card。',
+    allowedAssets: {
+      backgrounds: ['bg_rhodesroom', '60_g3_cvilizationtombstone', '60_g1_rhodescorridor_bc'],
+      portraits: ['avg_003_kalts_1', 'char_002_amiya_1', 'char_010_chen_1'],
+      bgms: ['mist', 'darkness01'],
+      sfx: ['d_avg_rainheavy_loop'],
+    },
+    jsonl: [
+      {
+        op: 'stage.set',
+        background: 'bg_rhodesroom',
+        bgm: 'mist',
+        presets: [{ name: 'env.light_ray', style: 'sunlight_l', on: true }],
+        actors: [{ action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1' }],
+        speaker: '凯尔希',
+        text: '【1/10 室内斜射日光光束】env.light_ray(style: "sunlight_l") 在背景层铺出斜射柔光，营造静谧清晨或神圣室内氛围。',
       },
       {
         presets: [
-          { name: 'monologue.dim_open', dim: 'mid', speed: 'fast' },
-          { name: 'monologue.sticker_line', align: 'center' },
+          { name: 'env.light_ray', on: false },
+          { name: 'env.tint', tone: 'warm_sepia', level: 'subtle' },
         ],
-        sticker: '【5/9 暗幕多行居中独白】长廊尽头的灯光早已熄灭。',
+        speaker: '凯尔希',
+        text: '【2/10 暖阳怀旧氛围染色】env.tint(tone: "warm_sepia") 铺设柔和持续氛围染色幕（不阻塞对白，随时可切色或撤除）。',
+      },
+      {
+        presets: [
+          { name: 'env.tint', tone: 'off' },
+          { name: 'monologue.dim_open', dim: 'mid' },
+          { name: 'monologue.sticker_line', align: 'center' },
+          { name: 'audio.bgm_dip', level: 'low' },
+        ],
+        sticker: '【3/10 暗幕多行居中独白 + 压低 BGM】\n雨夜降临之前，甲板上只有孤灯摇曳。',
       },
       {
         preset: { name: 'monologue.sticker_line', align: 'center' },
-        sticker: '\n\n只有雨水顺着防爆玻璃缓慢滑落，前文保留不覆盖。',
+        sticker: '\n\n时间在寂静中凝固，前文保留不覆盖，可逐句延展心理独白。',
       },
       {
         presets: ['monologue.clear_text', { name: 'monologue.sticker_line', align: 'left' }],
         sticker:
-          '【档案记录 #042 · 左对齐】\n时间：1101年冬\n状态：暗幕保持不散，仅翻页切换左对齐档案排版。',
+          '【行动档案 #1101 · 左对齐翻页】\n地点：荒原遗迹外围\n状态：暗幕保持不散，仅清空旧浮字并切左对齐排版。',
       },
       {
-        preset: { name: 'monologue.dim_close', speed: 'fast' },
+        presets: [{ name: 'monologue.dim_close' }, { name: 'audio.bgm_restore' }],
         speaker: '凯尔希',
-        text: '【7/10 暗幕关闭回归对白】monologue.dim_close 清空浮字并平滑撤去暗幕，回到灰度回忆场景。',
+        text: '【6/10 撤除暗幕 + 恢复 BGM 音量】monologue.dim_close 清空浮字并平滑撤去暗幕，audio.bgm_restore 将 BGM 柔缓拉回正常电平。',
       },
       {
-        preset: { name: 'scene.flashback_out', speed: 'fast' },
         op: 'stage.set',
         background: '60_g3_cvilizationtombstone',
-        location: { title: '荒原遗迹', subtitle: '现实回归 · 宽屏运镜' },
+        bgm: 'darkness01',
         bgeffect: { name: 'rain' },
+        sfx: { key: 'd_avg_rainheavy_loop', channel: 'rain', loop: true, volume: 0.78 },
+        preset: { name: 'env.tint', tone: 'cold_blue', level: 'subtle' },
         actors: [
           { action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' },
           { action: 'enter', slot: 2, portraitId: 'char_010_chen_1' },
         ],
         speaker: '陈',
-        text: '【8/10 退出回忆 + 暴雨双人对峙】白幕复彩回归现实，自动清退灰度滤镜并切换双人槽位 0/2。',
+        text: '【7/10 暴雨循环声 + 寒夜冷蓝染色】切至荒原暴雨，同时开启循环雨声（channel: "rain"）与 env.tint(cold_blue) 寒夜冷色幕。',
       },
       {
         presets: [
-          { name: 'camera.cinema_bars', on: true, level: 'subtle', speed: 'fast' },
-          { name: 'camera.zoom_in', level: 'subtle', speed: 'fast' },
-          { name: 'camera.bg_pan', direction: 'right', level: 'subtle', speed: 'fast' },
+          { name: 'audio.sfx_volume', channel: 'rain', level: 'low' },
+          { name: 'camera.cinema_bars', on: true, level: 'subtle' },
+          { name: 'camera.zoom_in', level: 'subtle' },
+          { name: 'camera.bg_pan', direction: 'right', level: 'subtle' },
         ],
         speaker: '陈',
-        text: '【9/10 电影上下遮幅黑条 + 镜头推近 + 背景缓移】上下 20px 羽化黑条、1.08× 轻推镜头且背景无黑边露馅。',
+        text: '【8/10 雨声渐轻(2.0s) + 宽屏黑条 + 推镜缓移】audio.sfx_volume 在 2.0s 内平滑压低雨声，同时叠加宽屏黑条、1.08× 推近与零黑边背景缓移。',
       },
       {
         presets: [
-          { name: 'camera.cinema_bars', on: false, speed: 'fast' },
-          { name: 'camera.zoom_reset', speed: 'fast' },
+          { name: 'audio.sfx_fade_out', channel: 'rain' },
+          { name: 'env.tint', tone: 'off' },
+          { name: 'camera.cinema_bars', on: false },
+          { name: 'camera.curtain_diagonal', corner: 'bottom_left', level: 'strong' },
+        ],
+        speaker: '阿米娅',
+        text: '【9/10 雨声 2.0s 柔和淡出 + 45° 对峙斜切幕】audio.sfx_fade_out 柔和收掉循环雨声，camera.curtain_diagonal 切出凌厉 45° 戏剧对峙构图。',
+      },
+      {
+        presets: [
+          { name: 'camera.curtain_diagonal', on: false },
+          { name: 'camera.zoom_reset' },
           { name: 'monologue.subtitle_card', align: 'center', dim: 'mid' },
         ],
-        subtitle: '—— 10/10 居中字幕卡 Subtitle Card 验收完毕 ——',
+        subtitle: '—— 10/10 居中字幕卡 Subtitle Card · 演示 B 验收完毕 ——',
       },
     ]
-      .map((beat) => {
-        const clean = { ...beat };
-        delete clean.presets_unused;
-        return JSON.stringify(clean);
-      })
+      .map((beat) => JSON.stringify(beat))
       .join('\n'),
   },
   {
-    id: 'showcase-presets-combat-react',
-    group: '8. 语义预设演示集 (Phase 2)',
-    title: '12 · 语义预设 B：侧滑进退/弹性反应(点头·惊跳·抖动·突进)/斩击·爆炸·红闪',
+    id: 'showcase-presets-combat-arts',
+    group: '8. 语义预设演示集 (Phase 2-B 官剧中位数 + 真音画)',
+    title: '13 · 语义预设 C：侧滑进退 / 弹性反应 / 斩击·钝击·源石技艺·雷鸣·爆炸 / 持续地震与警报',
     expected:
-      '视觉预期：① actor.slide_enter 两侧平滑滑入 + 淡入；② actor.nod / actor.startle / actor.shiver / actor.lunge 播完 100% 自动回正；③ impact.slash / impact.explosion / impact.thunder / impact.damage_red 依次呈现白闪/红闪衰减、前景粒子与震屏且绝不卡住遮罩；④ actor.slide_exit 侧滑淡出。',
+      '音画预期（本地 BGM longmenbat/calamity + 7 条真战斗/天灾 SFX）：① actor.slide_enter/exit 官剧 1.0s 流畅侧滑；② actor.nod / startle / lunge / shiver 播完 100% 自动回正；③ impact.slash / hit / arts / thunder / explosion / damage_red 配对真实剑斩/重击/源石技艺/惊雷/爆破 SFX；④ env.tint(red_alert) + camera.rumble_start + 防空警报循环 → camera.rumble_stop + audio.sfx_fade_out + camera.speedline。',
     allowedAssets: {
-      backgrounds: ['60_g1_rhodescorridor_bc', 'bg_rhodesroom'],
-      portraits: ['char_002_amiya_1', 'char_010_chen_1', 'avg_003_kalts_1'],
-      bgms: ['darkness01'],
+      backgrounds: ['60_g1_rhodescorridor_bc', '60_g3_cvilizationtombstone'],
+      portraits: ['char_010_chen_1', 'avg_003_kalts_1', 'char_002_amiya_1'],
+      bgms: ['longmenbat', 'calamity'],
+      sfx: [
+        'd_avg_chixiaosword',
+        'd_avg_attack_heavy',
+        'd_avg_arngxplsion',
+        'd_avg_dullthunderclap',
+        'd_gen_explo_n',
+        'd_avg_grounddivide_rumble1',
+        'd_avg_airdefensealert',
+      ],
     },
     jsonl: [
       {
         op: 'stage.set',
         background: '60_g1_rhodescorridor_bc',
+        bgm: 'longmenbat',
+        location: { title: '龙门外环防线', subtitle: '战斗打击与源石技艺演练' },
         presets: [
-          { name: 'actor.slide_enter', slot: 0, direction: 'left', distance: 'mid', speed: 'fast' },
-          {
-            name: 'actor.slide_enter',
-            slot: 2,
-            direction: 'right',
-            distance: 'mid',
-            speed: 'fast',
-          },
+          { name: 'actor.slide_enter', slot: 0, direction: 'left', distance: 'mid' },
+          { name: 'actor.slide_enter', slot: 2, direction: 'right', distance: 'mid' },
         ],
         actors: [
           { action: 'enter', slot: 0, portraitId: 'char_010_chen_1' },
-          { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' },
+          { action: 'enter', slot: 2, portraitId: 'char_002_amiya_1' },
         ],
         speaker: '陈',
-        text: '【1/6 两侧滑入登场】actor.slide_enter 配合双人对峙槽位 0/2，先解码图像再平滑滑入。',
+        text: '【1/10 双人官剧 1.0s 侧滑入场 + 战斗 BGM】actor.slide_enter 对齐官剧 1.0s 流畅滑入，配激战曲目 longmenbat。',
       },
       {
         presets: [
           { name: 'actor.nod', slot: 0, intensity: 'mid' },
           { name: 'actor.startle', slot: 2, intensity: 'mid' },
         ],
-        speaker: '凯尔希',
-        text: '【2/6 瞬时点头与惊跳】actor.nod（左）与 actor.startle（右）触发上弹动画，播完自动回正。',
+        speaker: '阿米娅',
+        text: '【2/10 瞬时点头与惊跳】actor.nod（左 500ms）与 actor.startle（右）均为瞬时弹性反应，播完自动回正。',
       },
       {
         presets: [
@@ -376,28 +484,137 @@ export const SHOWCASE_SCENES = [
           { name: 'impact.slash', intensity: 'heavy' },
           { name: 'actor.shiver', slot: 2, intensity: 'heavy' },
         ],
-        text: '【3/6 突进 + 猩红斩击 + 受击颤栗】左槽前冲弹回，叠加白闪衰减、猩红斩击特效、震屏与右槽高频抖动。',
+        sfx: 'd_avg_chixiaosword',
+        text: '【3/10 突进 + 猩红斩击 + 赤霄剑斩 SFX】左槽前冲弹回，同步叠加白闪衰减、猩红斩击、震屏与 d_avg_chixiaosword 剑鸣。',
+      },
+      {
+        preset: { name: 'impact.hit', intensity: 'mid' },
+        sfx: 'd_avg_attack_heavy',
+        text: '【4/10 钝击碰撞 + 重击 SFX】impact.hit 触发短促闪光、金属冲击火花与震屏，配 d_avg_attack_heavy。',
+      },
+      {
+        preset: { name: 'impact.arts', intensity: 'heavy' },
+        sfx: 'd_avg_arngxplsion',
+        text: '【5/10 源石技艺施法爆发（L2-5 新增）】impact.arts 呈现青白法术强闪、青蓝源石光环粒子与 d_avg_arngxplsion 法术轰鸣。',
+      },
+      {
+        preset: { name: 'impact.thunder', intensity: 'mid' },
+        sfx: 'd_avg_dullthunderclap',
+        text: '【6/10 雷鸣电击 + 远雷 SFX】impact.thunder 呈现冷白高压闪光与闪电轨迹，配 d_avg_dullthunderclap。',
       },
       {
         preset: { name: 'impact.explosion', intensity: 'mid' },
-        text: '【4/6 重爆强闪冲击】impact.explosion 强白爆闪后平滑散去，触发爆炸前景粒子与重震屏，无遮罩残留。',
+        sfx: 'd_gen_explo_n',
+        text: '【7/10 重爆强闪冲击 + 爆炸 SFX】impact.explosion 强白爆闪后自然散去，触发爆炸粒子、重震屏与 d_gen_explo_n。',
       },
       {
+        bgm: 'calamity',
         presets: [
-          { name: 'impact.damage_red', intensity: 'mid' },
-          { name: 'audio.bgm_dip', level: 'low', speed: 'fast' },
+          { name: 'env.tint', tone: 'red_alert', level: 'subtle' },
+          { name: 'camera.rumble_start', intensity: 'mid' },
         ],
-        speaker: '陈',
-        text: '【5/6 主角受创红闪 + 压低 BGM】血红遮罩瞬闪后自然褪去，不挡视线，同时平滑压低 BGM 音量。',
+        sfx: { key: 'd_avg_airdefensealert', channel: 'alarm', loop: true, volume: 0.55 },
+        speaker: '阿米娅',
+        text: '【8/10 战火红幕 + 持续地震 + 循环警报】切天灾 BGM（calamity），叠加 env.tint(red_alert)、camera.rumble_start 持续不衰减晃动与防空警报！',
       },
       {
         presets: [
-          { name: 'actor.slide_exit', slot: 2, direction: 'right', distance: 'mid', speed: 'fast' },
-          { name: 'audio.bgm_restore', speed: 'fast' },
+          { name: 'camera.rumble_stop' },
+          { name: 'audio.sfx_fade_out', channel: 'alarm' },
+          { name: 'env.tint', tone: 'off' },
+          { name: 'impact.damage_red', intensity: 'mid' },
+          { name: 'camera.speedline', on: true },
+        ],
+        sfx: 'd_avg_grounddivide_rumble1',
+        speaker: '陈',
+        text: '【9/10 停震收警报 + 受创红闪 + 高速速度线】camera.rumble_stop 即刻止震、警报 2.0s 淡出，叠加血红受创闪与冲刺径向速度线！',
+      },
+      {
+        presets: [
+          { name: 'camera.speedline', on: false },
+          { name: 'actor.slide_exit', slot: 2, direction: 'right', distance: 'mid' },
         ],
         actors: [{ action: 'exit', slot: 2 }],
         speaker: '陈',
-        text: '【6/6 侧滑离场 + BGM 复原】右槽向右侧平滑滑出并渐隐消失，战斗语义预设验收完毕。',
+        text: '【10/10 关闭速度线 + 1.0s 侧滑离场】右槽以官剧 1.0s 平滑滑出退场，战斗与天灾演示 C 验收完毕。',
+      },
+    ]
+      .map((beat) => JSON.stringify(beat))
+      .join('\n'),
+  },
+  {
+    id: 'showcase-presets-comm-state',
+    group: '8. 语义预设演示集 (Phase 2-B 官剧中位数 + 真音画)',
+    title: '14 · 语义预设 D：苏醒睁眼 / 远程通讯画中画 / 200px 眼神特写 / 精神冲击 / 昏迷闭眼',
+    expected:
+      '音画预期（本地 BGM tech/darkness01 + 通讯接通/无线电干扰/急促心跳 SFX）：① state.eyelid_wake 睁眼+模糊转清晰+黑幕退散；② comm.call_open 信号闪+右侧画中画视窗+压暗现场立绘 → comm.signal_glitch 强故障雪花 → comm.call_close 挂断；③ state.cutin_show 200px 窄条特写 → state.cutin_hide；④ camera.curtain_side 左右狭缝压迫；⑤ state.mind_shock(inverse / chaos / off) 精神冲击 + state.eyelid_close 昏迷闭眼。',
+    allowedAssets: {
+      backgrounds: ['bg_rhodesroom', '60_g1_rhodescorridor_bc'],
+      portraits: ['char_002_amiya_1', 'avg_003_kalts_1', 'char_010_chen_1'],
+      bgms: ['tech', 'darkness01'],
+      sfx: ['d_gen_transmissionget', 'd_avg_signlntrfrnc', 'd_avg_intenseheartbeat'],
+    },
+    jsonl: [
+      {
+        op: 'stage.set',
+        background: 'bg_rhodesroom',
+        bgm: 'tech',
+        preset: { name: 'state.eyelid_wake' },
+        actors: [{ action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' }],
+        speaker: '阿米娅',
+        text: '【1/9 昏迷苏醒睁眼（L2-6）】state.eyelid_wake 组合眼睑睁开、黑幕退散与背景由虚转实，醒来时身处罗德岛医疗舰桥。',
+      },
+      {
+        preset: { name: 'comm.call_open', portraitId: 'avg_003_kalts_1', side: 'right' },
+        sfx: 'd_gen_transmissionget',
+        speaker: '凯尔希（远程通讯）',
+        text: '【2/9 接通远程通讯画中画（L2-1）】comm.call_open 触发信号闪 + 右侧 260×440 画中画视窗 + 自动压暗现场立绘，配 d_gen_transmissionget 接通提示音。',
+      },
+      {
+        preset: { name: 'comm.signal_glitch', level: 'strong' },
+        sfx: 'd_avg_signlntrfrnc',
+        speaker: '凯尔希（远程通讯）',
+        text: '【3/9 强无线电干扰雪花】comm.signal_glitch(level: "strong") 叠加 CRT 信号故障与 d_avg_signlntrfrnc 杂音。',
+      },
+      {
+        preset: { name: 'comm.call_close' },
+        focus: 0,
+        speaker: '阿米娅',
+        text: '【4/9 挂断通讯】comm.call_close 伴随轻信号闪关闭画中画窗口，焦点回归现场角色。',
+      },
+      {
+        preset: { name: 'state.cutin_show', portraitId: 'char_010_chen_1', side: 'right' },
+        speaker: '陈',
+        text: '【5/9 200px 窄条高光特写（L2-1）】state.cutin_show 对齐官剧恒定 200px 宽度，适合关键眼神特写或突发插话。',
+      },
+      {
+        presets: [
+          { name: 'state.cutin_hide' },
+          { name: 'camera.curtain_side', on: true, level: 'strong' },
+        ],
+        speaker: '阿米娅',
+        text: '【6/9 撤回特写条 + 左右狭缝压迫幕】camera.curtain_side 从左右双侧收束视野，营造逼仄或瞄准窥视感。',
+      },
+      {
+        bgm: 'darkness01',
+        presets: [
+          { name: 'camera.curtain_side', on: false },
+          { name: 'state.mind_shock', mode: 'inverse', level: 'strong' },
+        ],
+        sfx: 'd_avg_intenseheartbeat',
+        text: '【7/9 精神冲击 · 反色滤镜 + 急促心跳 SFX】state.mind_shock(mode: "inverse") 触发反色惊骇滤镜，配 d_avg_intenseheartbeat 心跳声！',
+      },
+      {
+        preset: { name: 'state.mind_shock', mode: 'chaos', level: 'strong' },
+        text: '【8/9 精神冲击 · 混沌扭曲滤镜】切换为 mode: "chaos" 模拟梦魇与源石精神侵蚀。',
+      },
+      {
+        presets: [
+          { name: 'state.mind_shock', mode: 'off' },
+          { name: 'audio.bgm_stop_wait', speed: 'fast' },
+          { name: 'state.eyelid_close' },
+        ],
+        text: '【9/9 解除滤镜 + 停乐留白 + 力竭昏迷闭眼】视野在眼睑合拢与虚化中沉入黑暗——全 10 族 52 项语义预设验收完毕！',
       },
     ]
       .map((beat) => JSON.stringify(beat))

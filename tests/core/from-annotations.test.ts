@@ -50,15 +50,15 @@ describe('compileFromAnnotations', () => {
       { op: 'text.narrate', text: '旁白一。' },
       { op: 'text.say', speaker: '角色A', text: '对白一。' },
       { op: 'audio.sfx', key: 'sfx-01' },
-      { op: 'actor.enter', slot: 0, portraitId: 'p-01', expr: 'happy', fadeMs: 350 },
-      { op: 'actor.enter', slot: 1, portraitId: 'p-02', expr: 'calm', fadeMs: 350 },
+      { op: 'actor.enter', slot: 0, portraitId: 'p-01', expr: 'happy', fadeMs: 700 },
+      { op: 'actor.enter', slot: 1, portraitId: 'p-02', expr: 'calm', fadeMs: 700 },
       { op: 'actor.pose', slot: 0, portraitId: 'p-01', expr: 'angry' },
-      { op: 'actor.exit', slot: 2, fadeMs: 350 },
+      { op: 'actor.exit', slot: 2, fadeMs: 700 },
       { op: 'camera.shake', amplitude: 20, durationMs: 200 },
       { op: 'screen.flash', color: '#ffffff', durationMs: 100 },
       { op: 'screen.fade', direction: 'out', color: '#000000', durationMs: 150 },
-      { op: 'actor.enter', slot: 3, portraitId: 'p-03', expr: 'worry', fadeMs: 350 },
-      { op: 'actor.enter', slot: 0, portraitId: 'p-02', fadeMs: 350 },
+      { op: 'actor.enter', slot: 3, portraitId: 'p-03', expr: 'worry', fadeMs: 700 },
+      { op: 'actor.enter', slot: 0, portraitId: 'p-02', fadeMs: 700 },
       { op: 'actor.exit', slot: 0 },
       { op: 'actor.exit', slot: 1 },
       { op: 'actor.exit', slot: 2 },
@@ -138,8 +138,8 @@ describe('compileFromAnnotations', () => {
     });
 
     expect(result.script.ops).toEqual([
-      { op: 'actor.enter', slot: 0, portraitId: 'p-01', expr: 'smile', fadeMs: 350 },
-      { op: 'actor.enter', slot: 1, portraitId: 'p-03', expr: 'serious', fadeMs: 350 },
+      { op: 'actor.enter', slot: 0, portraitId: 'p-01', expr: 'smile', fadeMs: 700 },
+      { op: 'actor.enter', slot: 1, portraitId: 'p-03', expr: 'serious', fadeMs: 700 },
     ]);
   });
 
@@ -157,7 +157,7 @@ describe('compileFromAnnotations', () => {
   it('actors exit 映射为 actor.exit', () => {
     const result = compileSingle({ actors: [{ action: 'exit', slot: 3 }] });
 
-    expect(result.script.ops).toEqual([{ op: 'actor.exit', slot: 3, fadeMs: 350 }]);
+    expect(result.script.ops).toEqual([{ op: 'actor.exit', slot: 3, fadeMs: 700 }]);
   });
 
   it('cameraShake → camera.shake', () => {
@@ -295,7 +295,7 @@ describe('compileFromAnnotations', () => {
       actors: [{ action: 'enter', slot: 0, portraitId: 'p-02', emotion: '开心' }],
     });
     expect(fallbackToCalm.script.ops).toEqual([
-      { op: 'actor.enter', slot: 0, portraitId: 'p-02', expr: 'calm', fadeMs: 350 },
+      { op: 'actor.enter', slot: 0, portraitId: 'p-02', expr: 'calm', fadeMs: 700 },
     ]);
     expect(fallbackToCalm.stats.degraded).toBe(1);
     expect(fallbackToCalm.warnings[0]?.includes('回退至 "平静"')).toBe(true);
@@ -305,7 +305,7 @@ describe('compileFromAnnotations', () => {
       actors: [{ action: 'enter', slot: 0, portraitId: 'p-04', emotion: '痛苦' }],
     });
     expect(fallbackToSerious.script.ops).toEqual([
-      { op: 'actor.enter', slot: 0, portraitId: 'p-04', expr: 'serious', fadeMs: 350 },
+      { op: 'actor.enter', slot: 0, portraitId: 'p-04', expr: 'serious', fadeMs: 700 },
     ]);
     expect(fallbackToSerious.stats.degraded).toBe(1);
 
@@ -313,7 +313,7 @@ describe('compileFromAnnotations', () => {
       actors: [{ action: 'enter', slot: 0, portraitId: 'p-04', emotion: '微笑' }],
     });
     expect(noFallbackHit.script.ops).toEqual([
-      { op: 'actor.enter', slot: 0, portraitId: 'p-04', fadeMs: 350 },
+      { op: 'actor.enter', slot: 0, portraitId: 'p-04', fadeMs: 700 },
     ]);
     expect(noFallbackHit.stats.degraded).toBe(1);
   });
@@ -338,7 +338,7 @@ describe('compileFromAnnotations', () => {
     });
 
     expect(result.script.ops).toEqual([
-      { op: 'actor.enter', slot: 0, portraitId: 'p-01', fadeMs: 350 },
+      { op: 'actor.enter', slot: 0, portraitId: 'p-01', fadeMs: 700 },
     ]);
     expect(result.stats.degraded).toBe(1);
     expect(result.warnings[0]?.includes('狂喜')).toBe(true);
@@ -432,7 +432,7 @@ describe('compileFromAnnotations', () => {
       op: 'actor.enter',
       slot: 0,
       portraitId: 'p-01',
-      fadeMs: 350,
+      fadeMs: 700,
     });
     expect(res.script.ops).toContainEqual({ op: 'camera.shake', amplitude: 100, durationMs: 0 });
   });

@@ -45,13 +45,13 @@ function backgroundForDirection(direction: number, grad: boolean): string {
   }
   const dirCss: Readonly<Record<number, string>> = {
     0: 'to bottom',
-    1: 'to bottom left',
+    1: 'to bottom',
     2: 'to left',
-    3: 'to top left',
+    3: 'to top',
     4: 'to top',
-    5: 'to top right',
+    5: 'to top',
     6: 'to right',
-    7: 'to bottom right',
+    7: 'to bottom',
   };
   const cssDir = dirCss[direction] ?? 'to bottom';
   return `linear-gradient(${cssDir}, #000000 0%, #000000 calc(100% - ${FEATHER_PX}px), rgba(0, 0, 0, 0) 100%)`;
@@ -94,30 +94,30 @@ function applyRectForDirection(el: HTMLElement, direction: number, fill: number)
     return;
   }
 
-  // 四角 45° 斜切幕（direction 1/3/5/7）：以 1600px 宽带按对应旋转角向舞台中心推进。
-  const depth = Math.round(1600 * clamped);
+  // 四角 45° 斜切幕（direction 1/3/5/7）：外边中点锚定于对应画角，沿 45° 法向朝舞台中心推进。
+  const depth = Math.round(1400 * clamped);
   el.style.width = '1800px';
   el.style.height = `${depth}px`;
   if (direction === 1) {
     el.style.top = '0';
-    el.style.right = '0';
-    el.style.transformOrigin = 'top right';
-    el.style.transform = 'translate(35%, -35%) rotate(45deg)';
+    el.style.right = '-900px';
+    el.style.transformOrigin = '50% 0%';
+    el.style.transform = 'rotate(45deg)';
   } else if (direction === 3) {
     el.style.bottom = '0';
-    el.style.right = '0';
-    el.style.transformOrigin = 'bottom right';
-    el.style.transform = 'translate(35%, 35%) rotate(-45deg)';
+    el.style.right = '-900px';
+    el.style.transformOrigin = '50% 100%';
+    el.style.transform = 'rotate(-45deg)';
   } else if (direction === 5) {
     el.style.bottom = '0';
-    el.style.left = '0';
-    el.style.transformOrigin = 'bottom left';
-    el.style.transform = 'translate(-35%, 35%) rotate(45deg)';
+    el.style.left = '-900px';
+    el.style.transformOrigin = '50% 100%';
+    el.style.transform = 'rotate(45deg)';
   } else {
     el.style.top = '0';
-    el.style.left = '0';
-    el.style.transformOrigin = 'top left';
-    el.style.transform = 'translate(-35%, -35%) rotate(-45deg)';
+    el.style.left = '-900px';
+    el.style.transformOrigin = '50% 0%';
+    el.style.transform = 'rotate(-45deg)';
   }
 }
 

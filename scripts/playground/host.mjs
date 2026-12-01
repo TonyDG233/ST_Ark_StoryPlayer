@@ -507,7 +507,7 @@ async function initShowcaseList() {
   showcaseSelect.replaceChildren();
   const placeholder = document.createElement('option');
   placeholder.value = '';
-  placeholder.textContent = '🎬 全景演出演示集（10 场景巡检）…';
+  placeholder.textContent = `🎬 全景演出演示集（${showcaseItems.length} 场景巡检）…`;
   showcaseSelect.appendChild(placeholder);
 
   const byGroup = new Map();

@@ -264,6 +264,7 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       scale: z.number().gt(0).lte(10).optional(),
       alphaFrom: UnitIntervalSchema.optional(),
       alpha: UnitIntervalSchema.optional(),
+      silhouette: z.boolean().optional(),
       fadeMs: NonNegativeNumberSchema.optional(),
       block: z.boolean().optional(),
     })
@@ -274,6 +275,7 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       slot: SlotSchema,
       portraitId: NonEmptyIdentifierSchema.optional(),
       expr: NonEmptyIdentifierSchema.optional(),
+      silhouette: z.boolean().optional(),
     })
     .strict(),
   z

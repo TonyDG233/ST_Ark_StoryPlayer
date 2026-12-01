@@ -276,7 +276,12 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     state.element.style.removeProperty('opacity');
     state.element.style.removeProperty('transition');
     state.element.style.removeProperty('transform');
-    state.element.classList.remove('ark-sp-active', 'ark-sp-focus', 'ark-sp-dim');
+    state.element.classList.remove(
+      'ark-sp-active',
+      'ark-sp-focus',
+      'ark-sp-dim',
+      'ark-sp-silhouette',
+    );
     state.focused = false;
     state.dimmed = false;
     applyLayout(state);
@@ -596,6 +601,11 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
         return;
       }
     }
+    if (op.silhouette !== undefined) {
+      state.element.classList.toggle('ark-sp-silhouette', op.silhouette);
+    } else if (!sameCharacterInSlot) {
+      state.element.classList.remove('ark-sp-silhouette');
+    }
     if (op.alpha !== undefined) {
       state.element.style.opacity = String(op.alpha);
     } else {
@@ -784,6 +794,9 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
         memory.set(portraitIdentity(op.portraitId), target);
       }
       state.portraitId = op.portraitId;
+    }
+    if (op.silhouette !== undefined) {
+      state.element.classList.toggle('ark-sp-silhouette', op.silhouette);
     }
     state.token += 1;
     applyLayout(state);

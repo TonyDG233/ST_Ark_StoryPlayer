@@ -296,7 +296,7 @@ describe('Batch 3 任务 1：编译层全原语 1:1 透传解锁与渲染器真�
     expect(ops).toContainEqual(
       expect.objectContaining({ op: 'actor.action', slot: 1, action: 'exit', direction: 'left' }),
     );
-    expect(ops).toContainEqual({ op: 'screen.curtain', direction: -1, fadeMs: 250 });
+    expect(ops).toContainEqual({ op: 'screen.curtain', direction: -1, fadeMs: 400 });
     expect(ops).toContainEqual({ op: 'audio.stopBgm', fadeMs: 500 });
     expect(ops).toContainEqual(
       expect.objectContaining({ op: 'camera.effect', effect: 'colorinverse', amount: 0.5 }),

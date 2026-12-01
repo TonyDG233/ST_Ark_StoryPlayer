@@ -370,16 +370,17 @@ export function createLocationBannerLayer(
   needleSvg.setAttribute('width', '24');
   needleSvg.setAttribute('height', '36');
   needleSvg.setAttribute('aria-hidden', 'true');
-  const leftHalf = doc.createElementNS(SVG_NS, 'polygon');
-  leftHalf.setAttribute('points', '12,2 5.5,18 12,34');
-  leftHalf.setAttribute('fill', '#ffffff');
-  const rightHalf = doc.createElementNS(SVG_NS, 'polygon');
-  rightHalf.setAttribute('points', '12,2 18.5,18 12,34');
-  rightHalf.setAttribute('fill', '#dfe4ea');
-  const centerSlit = doc.createElementNS(SVG_NS, 'polygon');
-  centerSlit.setAttribute('points', '12,5 13.3,18 12,31 10.7,18');
-  centerSlit.setAttribute('fill', 'rgba(84,90,98,0.78)');
-  needleSvg.append(leftHalf, rightHalf, centerSlit);
+  // 严格对齐原版上下对分指南针造型：上半三角白边镂空、下半三角实心纯白
+  const topHalf = doc.createElementNS(SVG_NS, 'polygon');
+  topHalf.setAttribute('points', '12,3.5 17.6,18 6.4,18');
+  topHalf.setAttribute('fill', 'none');
+  topHalf.setAttribute('stroke', '#ffffff');
+  topHalf.setAttribute('stroke-width', '2');
+  topHalf.setAttribute('stroke-linejoin', 'miter');
+  const bottomHalf = doc.createElementNS(SVG_NS, 'polygon');
+  bottomHalf.setAttribute('points', '12,33.5 18.6,18 5.4,18');
+  bottomHalf.setAttribute('fill', '#ffffff');
+  needleSvg.append(topHalf, bottomHalf);
   coreNeedleEl.appendChild(needleSvg);
 
   coreEl.append(coreDotEl, coreGridEl, coreNeedleEl);

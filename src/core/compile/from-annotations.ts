@@ -226,6 +226,10 @@ interface CompileContext {
   activeCameraEffect: boolean;
   activeCameraZoom: boolean;
   activeFocusout: boolean;
+  activeInterlude: boolean;
+  activeCutin: boolean;
+  activeTint: boolean;
+  activeRumble: boolean;
   reporter: NormalizeReporter;
 }
 
@@ -762,7 +766,8 @@ function processEnterActor(
   const alpha =
     rawAlpha !== undefined
       ? clampRangeWithSoftWarning(context.reporter, slice, 'actors[].alpha', rawAlpha, 0, 1)
-      : undefined;
+      : modifier?.alpha;
+  const silhouette = typeof item.silhouette === 'boolean' ? item.silhouette : modifier?.silhouette;
   const explicitFadeMs =
     parseOptionalFadeMs(context.reporter, slice, 'actors[].fadeMs', item.fadeMs) ?? pos.durationMs;
   const fadeMs = explicitFadeMs ?? modifier?.fadeMs ?? STAGING_DEFAULT_TIMINGS.actorEnterFadeMs;
@@ -781,6 +786,7 @@ function processEnterActor(
     ...(scale === undefined ? {} : { scale }),
     ...(alphaFrom === undefined ? {} : { alphaFrom }),
     ...(alpha === undefined ? {} : { alpha }),
+    ...(silhouette === undefined ? {} : { silhouette }),
     fadeMs,
     ...(block === undefined ? {} : { block }),
   });
@@ -2331,7 +2337,28 @@ function processStagePayload(
       if (resolvedPreset.entry.category === 'transition') {
         hasTransitionPreset = true;
       }
-      presetExpansions.push(resolvedPreset.entry.expand(resolvedPreset.params));
+      let effectiveParams: Readonly<Record<string, unknown>> = resolvedPreset.params;
+      if (typeof resolvedPreset.params.portraitId === 'string') {
+        const rawPid = resolvedPreset.params.portraitId.trim();
+        const checkedPid = resolvePortraitAgainstWhitelist(
+          context.reporter,
+          slice,
+          rawPid,
+          context.portraits,
+          context.customAllowedPortraitUrls,
+          context.resolvePortrait,
+        );
+        if (checkedPid === null) {
+          degrade(
+            context,
+            `slice ${slice}：预设 "${resolvedPreset.id}" 立绘 id "${rawPid}" 不在白名单，已丢弃`,
+          );
+          effectiveParams = { ...resolvedPreset.params, portraitId: undefined };
+        } else {
+          effectiveParams = { ...resolvedPreset.params, portraitId: checkedPid };
+        }
+      }
+      presetExpansions.push(resolvedPreset.entry.expand(effectiveParams));
     }
   }
 
@@ -2442,6 +2469,10 @@ function processStagePayload(
         activeCameraEffect: context.activeCameraEffect,
         activeCameraZoom: context.activeCameraZoom,
         activeFocusout: context.activeFocusout,
+        activeInterlude: context.activeInterlude,
+        activeCutin: context.activeCutin,
+        activeTint: context.activeTint,
+        activeRumble: context.activeRumble,
       },
       {
         keepActors: payload.keepActors === true,
@@ -2453,6 +2484,17 @@ function processStagePayload(
         hasExplicitCameraEffect: payload.cameraEffect !== undefined,
         hasExplicitCameraZoom: payload.cameraZoom !== undefined,
         hasExplicitFocusout: payload.focusout !== undefined,
+        hasExplicitTransitionOrBlocker:
+          payload.fade !== undefined ||
+          payload.blocker !== undefined ||
+          (presetExpansion?.preOps?.some(
+            (op) => op.op === 'screen.fade' || op.op === 'screen.blocker',
+          ) ??
+            false) ||
+          (presetExpansion?.postOps?.some(
+            (op) => op.op === 'screen.fade' || op.op === 'screen.blocker',
+          ) ??
+            false),
       },
     );
     for (const op of resetResult.ops) {
@@ -2468,6 +2510,10 @@ function processStagePayload(
     if (resetResult.clearedCameraEffect) context.activeCameraEffect = false;
     if (resetResult.clearedCameraZoom) context.activeCameraZoom = false;
     if (resetResult.clearedFocusout) context.activeFocusout = false;
+    if (resetResult.clearedInterlude) context.activeInterlude = false;
+    if (resetResult.clearedCutin) context.activeCutin = false;
+    if (resetResult.clearedTint) context.activeTint = false;
+    if (resetResult.clearedRumble) context.activeRumble = false;
     context.lastFocusedSlots = null;
   }
 
@@ -2573,9 +2619,34 @@ function processStagePayload(
   }
 
   // 7) 预设后置 op、状态提示同步与显式停顿
+  const enteredSlotsInBeat = new Set<0 | 1 | 2 | 3>();
+  for (let i = actorsStartOpIdx; i < context.ops.length; i += 1) {
+    const existingOp = context.ops[i];
+    if (existingOp?.op === 'actor.enter') {
+      enteredSlotsInBeat.add(existingOp.slot);
+    }
+  }
   if (presetExpansion?.postOps !== undefined) {
     for (const op of presetExpansion.postOps) {
+      // 同拍刚通过 enterModifier 注入 silhouette/alpha 的槽位跳过重复 pose/action 补丁
+      if (
+        (op.op === 'actor.pose' &&
+          op.silhouette !== undefined &&
+          enteredSlotsInBeat.has(op.slot)) ||
+        (op.op === 'actor.action' &&
+          op.action === 'move' &&
+          op.alphaTo !== undefined &&
+          op.x === undefined &&
+          op.y === undefined &&
+          op.scale === undefined &&
+          enteredSlotsInBeat.has(op.slot))
+      ) {
+        continue;
+      }
       pushOp(context, slice, op);
+      if (op.op === 'actor.focus') {
+        context.lastFocusedSlots = op.slots;
+      }
     }
   }
   if (presetExpansion?.stateHints !== undefined) {
@@ -2584,6 +2655,11 @@ function processStagePayload(
     if (hints.curtain !== undefined) context.activeCurtain = hints.curtain;
     if (hints.cameraZoom !== undefined) context.activeCameraZoom = hints.cameraZoom;
     if (hints.focusout !== undefined) context.activeFocusout = hints.focusout;
+    if (hints.bgEffect !== undefined) context.activeBgEffect = hints.bgEffect;
+    if (hints.interlude !== undefined) context.activeInterlude = hints.interlude;
+    if (hints.cutin !== undefined) context.activeCutin = hints.cutin;
+    if (hints.tint !== undefined) context.activeTint = hints.tint;
+    if (hints.rumble !== undefined) context.activeRumble = hints.rumble;
     if (hints.stickerCleared) {
       context.activeSticker = false;
       context.keepSticker = false;
@@ -2734,6 +2810,9 @@ function processClear(context: CompileContext, slice: number): void {
     activeCameraEffect: context.activeCameraEffect,
     activeCameraZoom: context.activeCameraZoom,
     activeFocusout: context.activeFocusout,
+    activeInterlude: context.activeInterlude,
+    activeCutin: context.activeCutin,
+    activeRumble: context.activeRumble,
   });
   for (const op of clearOps) {
     pushOp(context, slice, op);
@@ -2752,6 +2831,10 @@ function processClear(context: CompileContext, slice: number): void {
   context.activeCameraEffect = false;
   context.activeCameraZoom = false;
   context.activeFocusout = false;
+  context.activeInterlude = false;
+  context.activeCutin = false;
+  context.activeTint = false;
+  context.activeRumble = false;
 }
 
 function processScratchpad(
@@ -2892,6 +2975,10 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     activeCameraEffect: false,
     activeCameraZoom: false,
     activeFocusout: false,
+    activeInterlude: false,
+    activeCutin: false,
+    activeTint: false,
+    activeRumble: false,
     reporter: {
       degrade: (msg) => degrade(context, msg),
       degradeSoft: (msg) => degradeSoft(context, msg),

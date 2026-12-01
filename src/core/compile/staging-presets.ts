@@ -1,10 +1,12 @@
 /**
- * 旁路导演「语义化演出预设与默认时序层」（Phase 2 完整 7 族词表）：
- * - 将所有默认动画时长、别名映射、切场清场边界与语义预设展开集中在此显性管理，
- *   不再散落在 `from-annotations.ts` 的校验与 IR 发射代码里；
- * - 严格仅作用于 AI 导演旁路编译路径（`annotations`），对官方解包 DSL（`from-dsl.ts`）零干预；
- * - 全部预设仅向 AI 暴露语义档位（`speed` / `intensity` / `distance` / `dim` / `align` / `direction` / `level`），
- *   默认节奏对齐官方解包剧本实证中位数（`reference/analysis/dsl_preset_induction_report.md`）。
+ * 旁路导演「语义化演出预设与默认时序层」（Phase 2-B 完整双层剥离版：10 大语义族 / 52 项预设）：
+ * - 基于全量 5,614 份官剧脚本的两轮迭代残差聚类（VN 可复用演出指令覆盖率 98.56%）：
+ *   - 第一层（7 族 35 项）：transition / actor / react / impact / monologue / camera / audio；
+ *   - 第二层残差（7 聚类 17 项）：comm 远程通讯、state 切入条/苏醒闭眼/精神冲击、env 氛围染色/光束、
+ *     actor 全息虚影/神秘剪影/情绪气泡、impact.arts 源石技艺、camera 持续地震/侧幕/斜切幕/速度线、audio 环境循环音效包络；
+ * - 全部 `normal` 档默认节奏严格对齐官剧实证中位数（`actor` 淡入淡出/走位 0.7s–1.0s、`black_cut` 2.0s/1.5s、`focusout`/`bgmVolume` 1.0s、`stopSfx` 2.0s），
+ *   并保留 `fast`/`slow` 两翼语义档位；
+ * - 严格仅作用于 AI 导演旁路编译路径（`annotations`），对官方解包 DSL（`from-dsl.ts`）零干预。
  */
 
 import type { StageOp } from '../ir/schema';
@@ -17,38 +19,38 @@ export const DIRECTOR_THREE_ACTOR_SPREAD_X = 100;
  * 仅当 AI 显式调用对应原语但省略时长时作为兜底；AI 显式传 0 或具体毫秒数时 100% 尊重 AI。
  */
 export const STAGING_DEFAULT_TIMINGS = {
-  /** 缺省 fade（黑/白幕）时长（避免旧版 0ms 瞬黑）。 */
-  fadeMs: 400,
+  /** 缺省 fade（黑/白幕）时长。 */
+  fadeMs: 600,
   /** 缺省 flash（闪白/闪红）时长。 */
   flashMs: 180,
   /** 缺省 blocker 遮罩渐变时长。 */
-  blockerMs: 450,
+  blockerMs: 650,
   /** 缺省 curtain 黑边渐变时长。 */
-  curtainFadeMs: 250,
+  curtainFadeMs: 400,
   /** 缺省 cameraZoom 缩放时长。 */
-  cameraZoomMs: 400,
+  cameraZoomMs: 650,
   /** 缺省 cameraEffect 开启时长。 */
-  cameraEffectMs: 300,
+  cameraEffectMs: 500,
   /** 缺省 cameraEffect 清除时长。 */
-  cameraEffectClearMs: 250,
+  cameraEffectClearMs: 350,
   /** 缺省 camera.focusout 景深过渡时长。 */
-  focusoutMs: 400,
+  focusoutMs: 800,
   /** 缺省 bgTween 平移/缩放时长。 */
-  bgTweenMs: 600,
+  bgTweenMs: 1000,
   /** 缺省 bgmVolume 音量包络淡变时长。 */
-  bgmVolumeFadeMs: 600,
-  /** 缺省 actor.enter 淡入时长（温和渐变，显式传 0 可瞬现）。 */
-  actorEnterFadeMs: 350,
-  /** 缺省 actor.exit 淡出时长（温和渐隐，显式传 0 可瞬退）。 */
-  actorExitFadeMs: 350,
+  bgmVolumeFadeMs: 1000,
+  /** 缺省 actor.enter 淡入时长（对齐官剧 P25=700ms 温和渐变，显式传 0 可瞬现）。 */
+  actorEnterFadeMs: 700,
+  /** 缺省 actor.exit 淡出时长（对齐官剧 P25=700ms 温和渐隐，显式传 0 可瞬退）。 */
+  actorExitFadeMs: 700,
   /** `stage.patch` 同地点背景微变（昼夜/机位）缺省叠化时长。 */
-  patchBackgroundFadeMs: 350,
+  patchBackgroundFadeMs: 600,
   /** 缺省 actor.action（move/jump/shake/zoom/动画 exit）时长。 */
-  actorActionMs: 350,
+  actorActionMs: 500,
   /** 缺省 pose 附带位移/缩放补间时长。 */
-  actorPoseMoveMs: 300,
+  actorPoseMoveMs: 450,
   /** 三人同屏自动左右外扩/收回的平滑位移时长。 */
-  threeActorSpreadMs: 240,
+  threeActorSpreadMs: 320,
   /** 缺省 Subtitle / Sticker 逐字打字间隔（ms/字）。 */
   overlayTextDelayMs: 24,
 } as const;
@@ -68,6 +70,11 @@ export const BG_EFFECT_NAME_MAP: Readonly<Record<string, string>> = {
   sparkles: 'avg_sparkles',
   sparkle: 'avg_sparkles',
   light: 'avg_light_beam',
+  sunlight_l: 'avg_sunlight_l',
+  sunlight_r: 'avg_sunlight_r',
+  golden_ray: 'avg_golden_ray',
+  spotlight: 'avg_spotlight',
+  speedline: 'avg_speedline',
 };
 
 export const SCREEN_EFFECT_NAME_MAP: Readonly<Record<string, string>> = {
@@ -79,8 +86,12 @@ export const SCREEN_EFFECT_NAME_MAP: Readonly<Record<string, string>> = {
   explosion: 'avg_explosion',
   glitch: 'avg_glitch',
   noise: 'avg_glitch',
+  signal: 'avg_signal',
+  tvnoise: 'avg_tvnoise',
   thunder: 'avg_lightning',
   lightning: 'avg_lightning',
+  arts: 'avg_originium_arts',
+  magic: 'avg_originium_arts',
   speedline: 'avg_speedline',
 };
 
@@ -131,6 +142,10 @@ export interface SceneResetState {
   readonly activeCameraEffect: boolean;
   readonly activeCameraZoom: boolean;
   readonly activeFocusout: boolean;
+  readonly activeInterlude?: boolean;
+  readonly activeCutin?: boolean;
+  readonly activeTint?: boolean;
+  readonly activeRumble?: boolean;
 }
 
 export interface HardSceneResetOptions {
@@ -143,6 +158,7 @@ export interface HardSceneResetOptions {
   readonly hasExplicitCameraEffect: boolean;
   readonly hasExplicitCameraZoom: boolean;
   readonly hasExplicitFocusout: boolean;
+  readonly hasExplicitTransitionOrBlocker?: boolean;
 }
 
 export interface HardSceneResetResult {
@@ -154,12 +170,15 @@ export interface HardSceneResetResult {
   readonly clearedCameraEffect: boolean;
   readonly clearedCameraZoom: boolean;
   readonly clearedFocusout: boolean;
+  readonly clearedInterlude: boolean;
+  readonly clearedCutin: boolean;
+  readonly clearedTint: boolean;
+  readonly clearedRumble: boolean;
 }
 
 /**
  * 显式化的 `stage.set` 硬切场清场策略：
- * - 自动清退未声明旧立绘、旧幕布、旧环境粒子、旧地点卡；
- * - 同步重置上一场景残留的相机滤镜（`camera.effect`）、镜头缩放（`camera.zoom`）与景深失焦（`camera.focusout`）。
+ * 自动清退上一场景残留的旧立绘、幕布、环境粒子、地点卡、相机滤镜/缩放/景深、画中画通讯窗、特写条、氛围染色幕与持续地震。
  */
 export function buildHardSceneResetOps(
   state: SceneResetState,
@@ -173,6 +192,10 @@ export function buildHardSceneResetOps(
   let clearedCameraEffect = false;
   let clearedCameraZoom = false;
   let clearedFocusout = false;
+  let clearedInterlude = false;
+  let clearedCutin = false;
+  let clearedTint = false;
+  let clearedRumble = false;
 
   if (!options.keepActors) {
     for (const slot of [0, 1, 2, 3] as const) {
@@ -227,6 +250,22 @@ export function buildHardSceneResetOps(
     });
     clearedFocusout = true;
   }
+  if (state.activeInterlude) {
+    ops.push({ op: 'stage.interlude', channel: 1, clear: true, fadeMs: 200 });
+    clearedInterlude = true;
+  }
+  if (state.activeCutin) {
+    ops.push({ op: 'stage.cutin', widgetId: 'director_cutin', portraitId: null, fadeMs: 200 });
+    clearedCutin = true;
+  }
+  if (state.activeTint && !options.hasExplicitTransitionOrBlocker) {
+    ops.push({ op: 'screen.blocker', r: 0, g: 0, b: 0, a: 0, durationMs: 300, block: false });
+    clearedTint = true;
+  }
+  if (state.activeRumble) {
+    ops.push({ op: 'camera.shake', amplitude: 0, durationMs: 0, stop: true });
+    clearedRumble = true;
+  }
 
   return {
     ops,
@@ -237,6 +276,10 @@ export function buildHardSceneResetOps(
     clearedCameraEffect,
     clearedCameraZoom,
     clearedFocusout,
+    clearedInterlude,
+    clearedCutin,
+    clearedTint,
+    clearedRumble,
   };
 }
 
@@ -250,6 +293,9 @@ export function buildStageClearOps(state: {
   readonly activeCameraEffect: boolean;
   readonly activeCameraZoom: boolean;
   readonly activeFocusout: boolean;
+  readonly activeInterlude?: boolean;
+  readonly activeCutin?: boolean;
+  readonly activeRumble?: boolean;
 }): StageOp[] {
   const ops: StageOp[] = [];
   for (const slot of [0, 1, 2, 3] as const) {
@@ -291,6 +337,15 @@ export function buildStageClearOps(state: {
   if (state.activeFocusout) {
     ops.push({ op: 'camera.focusout', target: 'bg', to: 0, durationMs: 0 });
   }
+  if (state.activeInterlude) {
+    ops.push({ op: 'stage.interlude', channel: 1, clear: true, fadeMs: 0 });
+  }
+  if (state.activeCutin) {
+    ops.push({ op: 'stage.cutin', widgetId: 'director_cutin', portraitId: null, fadeMs: 0 });
+  }
+  if (state.activeRumble) {
+    ops.push({ op: 'camera.shake', amplitude: 0, durationMs: 0, stop: true });
+  }
   ops.push({ op: 'screen.fade', direction: 'out', durationMs: 0 });
   return ops;
 }
@@ -301,7 +356,7 @@ export type SemanticDistance = 'small' | 'mid' | 'far';
 export type SemanticDim = 'light' | 'mid' | 'black';
 export type SemanticAlign = 'center' | 'left';
 export type SemanticLevel = 'subtle' | 'strong';
-export type SemanticAudioLevel = 'low' | 'mid';
+export type SemanticAudioLevel = 'low' | 'mid' | 'full';
 export type ExplicitTransitionMode = 'black' | 'white' | 'crossfade' | 'cut' | 'none';
 
 export interface ActorEnterModifier {
@@ -309,6 +364,8 @@ export interface ActorEnterModifier {
   readonly fadeMs?: number;
   readonly fromX?: number;
   readonly alphaFrom?: number;
+  readonly alpha?: number;
+  readonly silhouette?: boolean;
 }
 
 export interface ActorExitModifier {
@@ -334,19 +391,24 @@ export interface PresetStateHints {
   readonly curtain?: boolean;
   readonly cameraZoom?: boolean;
   readonly focusout?: boolean;
+  readonly bgEffect?: boolean;
+  readonly interlude?: boolean;
+  readonly cutin?: boolean;
+  readonly tint?: boolean;
+  readonly rumble?: boolean;
   readonly stickerCleared?: boolean;
   readonly subtitleCleared?: boolean;
 }
 
 /** 语义化演出预设展开契约：纯数据，100% 可审计展开出的标准 `StageOp[]`。 */
 export interface StagingPresetExpansion {
-  /** 在本拍主场景变更（切背景/入场）之前执行的 op（如藏框、黑/白幕渐入、停 BGM）。 */
+  /** 在本拍主场景变更（切背景/入场）之前执行的 op。 */
   readonly preOps?: readonly StageOp[];
-  /** 在本拍主场景变更之后、台词之前执行的 op（如黑/白幕渐出、冲击震屏、走位、镜头推拉）。 */
+  /** 在本拍主场景变更之后、台词之前执行的 op。 */
   readonly postOps?: readonly StageOp[];
   /** 覆盖本拍背景渐显时长（如 `scene.crossfade` 或幕后 0ms 切图）。 */
   readonly backgroundFadeMs?: number;
-  /** 本拍入场立绘的语义修饰（淡入/滑入）。 */
+  /** 本拍入场立绘的语义修饰（淡入/滑入/全息半透明/剪影）。 */
   readonly enterModifiers?: readonly ActorEnterModifier[];
   /** 本拍退场立绘的语义修饰（淡出/滑出）。 */
   readonly exitModifiers?: readonly ActorExitModifier[];
@@ -365,7 +427,10 @@ export type StagingPresetCategory =
   | 'impact'
   | 'monologue'
   | 'camera'
-  | 'audio';
+  | 'audio'
+  | 'comm'
+  | 'state'
+  | 'env';
 
 export interface StagingPresetEntry {
   readonly id: string;
@@ -430,6 +495,7 @@ function pickAudioLevel(raw: unknown, fallback: SemanticAudioLevel = 'mid'): Sem
   if (typeof raw !== 'string') return fallback;
   const v = raw.trim().toLowerCase();
   if (v === 'low' || v === 'deep' || v === 'quiet') return 'low';
+  if (v === 'full' || v === 'high' || v === 'restore') return 'full';
   if (v === 'mid' || v === 'medium' || v === 'normal') return 'mid';
   return fallback;
 }
@@ -471,6 +537,13 @@ function pickBool(raw: unknown, fallback: boolean): boolean {
   return fallback;
 }
 
+function pickChannel(raw: unknown, fallback = 'env'): string {
+  if (typeof raw === 'string' && raw.trim().length > 0) {
+    return raw.trim();
+  }
+  return fallback;
+}
+
 const DIM_ALPHA: Readonly<Record<SemanticDim, number>> = {
   light: 0.48,
   mid: 0.66,
@@ -491,7 +564,7 @@ export function parseExplicitTransitionMode(raw: unknown): ExplicitTransitionMod
 
 const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   // =========================================================================
-  // 1. 转场切场族（transition）— 对齐官剧实证中位数（normal: 2.0s out / 1.5s in）
+  // 1. 转场切场族（transition，5 项）— 对齐官剧实证中位数（normal: 2.0s out / 1.5s in）
   // =========================================================================
   {
     id: 'scene.black_cut',
@@ -518,7 +591,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
       const [fadeOut, fadeIn] =
-        speed === 'fast' ? [400, 400] : speed === 'slow' ? [2200, 1800] : [1500, 1200];
+        speed === 'fast' ? [450, 450] : speed === 'slow' ? [2200, 1800] : [1500, 1200];
       return {
         preOps: [
           { op: 'ui.dialog', visible: false, variant: 'normal' },
@@ -535,7 +608,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
     summary: '无黑幕平滑叠化背景（同地点昼夜推移、视角微变或缓慢回忆渗入）',
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
-      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1500 : 800;
+      const fadeMs = speed === 'fast' ? 450 : speed === 'slow' ? 1800 : 1000;
       return {
         backgroundFadeMs: fadeMs,
       };
@@ -548,7 +621,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
       const [fadeOut, fadeIn] =
-        speed === 'fast' ? [450, 450] : speed === 'slow' ? [2000, 1600] : [1500, 1200];
+        speed === 'fast' ? [500, 500] : speed === 'slow' ? [2200, 1800] : [1500, 1200];
       return {
         preOps: [
           { op: 'ui.dialog', visible: false, variant: 'normal' },
@@ -576,7 +649,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
       const [fadeOut, fadeIn] =
-        speed === 'fast' ? [400, 400] : speed === 'slow' ? [1800, 1500] : [1200, 1200];
+        speed === 'fast' ? [450, 450] : speed === 'slow' ? [2000, 1600] : [1200, 1200];
       return {
         preOps: [
           { op: 'ui.dialog', visible: false, variant: 'normal' },
@@ -599,16 +672,16 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   },
 
   // =========================================================================
-  // 2. 人物进退与持续走位族（actor）— 走位/放大保持偏移，需 actor.reset_pos 或 exit 回收
+  // 2. 人物进退、走位与状态族（actor，11 项）— 对齐官剧中位数 1.0s
   // =========================================================================
   {
     id: 'actor.fade_enter',
     category: 'actor',
-    summary: '控制本拍人物入场渐变节奏（fast 急现 / normal 平稳 / slow 压迫缓显）',
+    summary: '人物原地渐显入场（对齐官剧 P50=1.0s；fast 350ms / normal 1000ms / slow 1500ms）',
     expand(params) {
       const slot = pickSlot(params.slot);
       const speed = pickSpeed(params.speed, 'normal');
-      const fadeMs = speed === 'fast' ? 200 : speed === 'slow' ? 900 : 450;
+      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1500 : 1000;
       return {
         enterModifiers: [{ ...(slot === undefined ? {} : { slot }), fadeMs, alphaFrom: 0 }],
       };
@@ -617,11 +690,11 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.fade_exit',
     category: 'actor',
-    summary: '控制本拍人物退场渐隐节奏（fast 疾退 / normal 平稳 / slow 缓缓消隐）',
+    summary: '人物原地渐隐退场（对齐官剧 P50=1.0s；fast 350ms / normal 1000ms / slow 1500ms）',
     expand(params) {
       const slot = pickSlot(params.slot);
       const speed = pickSpeed(params.speed, 'normal');
-      const fadeMs = speed === 'fast' ? 200 : speed === 'slow' ? 900 : 450;
+      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1500 : 1000;
       return {
         exitModifiers: [{ ...(slot === undefined ? {} : { slot }), fadeMs }],
       };
@@ -630,14 +703,14 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.slide_enter',
     category: 'actor',
-    summary: '人物侧向走入/冲入舞台（带水平位移与淡入）',
+    summary: '人物侧向走入/冲入舞台（带水平位移与淡入，normal 对齐官剧中位数 1.0s）',
     expand(params) {
       const slot = pickSlot(params.slot);
       const speed = pickSpeed(params.speed, 'normal');
       const dist = pickDistance(params.distance, 'mid');
-      const px = dist === 'small' ? 90 : dist === 'far' ? 260 : 170;
+      const px = dist === 'small' ? 90 : dist === 'far' ? 240 : 160;
       const dir = pickHorizontalDir(params.direction) ?? (slot === 2 ? 'right' : 'left');
-      const fadeMs = speed === 'fast' ? 260 : speed === 'slow' ? 850 : 480;
+      const fadeMs = speed === 'fast' ? 500 : speed === 'slow' ? 1500 : 1000;
       const fromX = dir === 'left' ? -px : px;
       return {
         enterModifiers: [{ ...(slot === undefined ? {} : { slot }), fadeMs, fromX, alphaFrom: 0 }],
@@ -647,14 +720,14 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.slide_exit',
     category: 'actor',
-    summary: '人物转身离开/侧向滑出舞台',
+    summary: '人物转身离开/侧向滑出舞台（normal 对齐官剧中位数 1.0s）',
     expand(params) {
       const slot = pickSlot(params.slot);
       const speed = pickSpeed(params.speed, 'normal');
       const dist = pickDistance(params.distance, 'mid');
-      const px = dist === 'small' ? 100 : dist === 'far' ? 260 : 180;
+      const px = dist === 'small' ? 100 : dist === 'far' ? 250 : 175;
       const dir = pickHorizontalDir(params.direction) ?? (slot === 0 ? 'left' : 'right');
-      const fadeMs = speed === 'fast' ? 260 : speed === 'slow' ? 850 : 480;
+      const fadeMs = speed === 'fast' ? 500 : speed === 'slow' ? 1500 : 1000;
       const x = dir === 'left' ? -px : px;
       return {
         exitModifiers: [{ ...(slot === undefined ? {} : { slot }), fadeMs, direction: dir, x }],
@@ -664,13 +737,13 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.step_closer',
     category: 'actor',
-    summary: '人物持续逼近/走近（保持位移，后续可用 actor.reset_pos 归位）',
+    summary: '人物持续逼近/走近（保持位移，normal 1.0s，后续可用 actor.reset_pos 归位）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const speed = pickSpeed(params.speed, 'normal');
       const dist = pickDistance(params.distance, 'mid');
       const px = dist === 'small' ? 50 : dist === 'far' ? 180 : 100;
-      const durationMs = speed === 'fast' ? 300 : speed === 'slow' ? 1000 : 600;
+      const durationMs = speed === 'fast' ? 500 : speed === 'slow' ? 1500 : 1000;
       const rawDir =
         typeof params.direction === 'string' ? params.direction.trim().toLowerCase() : '';
       let x = 0;
@@ -684,7 +757,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       } else if (slot === 2) {
         x = -px;
       } else {
-        scale = dist === 'small' ? 1.05 : dist === 'far' ? 1.15 : 1.1;
+        scale = dist === 'small' ? 1.05 : dist === 'far' ? 1.12 : 1.08;
       }
       return {
         postOps: [
@@ -703,13 +776,13 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.step_back',
     category: 'actor',
-    summary: '人物后撤拉开距离（保持位移，后续可用 actor.reset_pos 归位）',
+    summary: '人物后撤拉开距离（保持位移，normal 1.0s，后续可用 actor.reset_pos 归位）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const speed = pickSpeed(params.speed, 'normal');
       const dist = pickDistance(params.distance, 'mid');
       const px = dist === 'small' ? 50 : dist === 'far' ? 180 : 100;
-      const durationMs = speed === 'fast' ? 280 : speed === 'slow' ? 950 : 550;
+      const durationMs = speed === 'fast' ? 500 : speed === 'slow' ? 1500 : 1000;
       const dir = pickHorizontalDir(params.direction) ?? (slot === 2 ? 'right' : 'left');
       const x = dir === 'left' ? -px : px;
       return {
@@ -720,13 +793,13 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.lean_in',
     category: 'actor',
-    summary: '单人立绘放大压迫/贴近（保持缩放，后续可用 actor.reset_pos 归位）',
+    summary: '单人立绘放大压迫/贴近（保持缩放，normal 850ms，后续可用 actor.reset_pos 归位）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const level = pickLevel(params.level, 'subtle');
       const speed = pickSpeed(params.speed, 'normal');
       const scale = level === 'strong' ? 1.12 : 1.06;
-      const durationMs = speed === 'fast' ? 280 : speed === 'slow' ? 900 : 550;
+      const durationMs = speed === 'fast' ? 450 : speed === 'slow' ? 1300 : 850;
       return {
         postOps: [{ op: 'actor.action', slot, action: 'zoom', scale, durationMs }],
       };
@@ -735,29 +808,93 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'actor.reset_pos',
     category: 'actor',
-    summary: '将指定槽位人物平滑归位至默认坐标与 1.0 倍率',
+    summary: '将指定槽位人物平滑归位至默认坐标与 1.0 倍率（normal 800ms）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const speed = pickSpeed(params.speed, 'normal');
-      const durationMs = speed === 'fast' ? 220 : speed === 'slow' ? 700 : 400;
+      const durationMs = speed === 'fast' ? 400 : speed === 'slow' ? 1200 : 800;
       return {
         postOps: [{ op: 'actor.action', slot, action: 'move', x: 0, y: 0, scale: 1, durationMs }],
       };
     },
   },
+  {
+    id: 'actor.hologram_ghost',
+    category: 'actor',
+    summary: '人物半透明全息/亡灵/回忆残影态（对齐官剧 P50 alpha=0.7；on: false 恢复实体）',
+    expand(params) {
+      const slot = pickSlot(params.slot);
+      const on = pickBool(params.on, true);
+      const level = pickLevel(params.level, 'subtle');
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 400 : speed === 'slow' ? 1400 : 900;
+      const alpha = on ? (level === 'strong' ? 0.52 : 0.7) : 1;
+      return {
+        enterModifiers: [{ ...(slot === undefined ? {} : { slot }), fadeMs, alphaFrom: 0, alpha }],
+        ...(slot !== undefined
+          ? {
+              postOps: [
+                {
+                  op: 'actor.action',
+                  slot,
+                  action: 'move',
+                  alphaTo: alpha,
+                  durationMs: fadeMs,
+                },
+              ],
+            }
+          : {}),
+      };
+    },
+  },
+  {
+    id: 'actor.silhouette',
+    category: 'actor',
+    summary: '神秘黑影剪影态（未露面人物剪影；on: false 平滑显露真容）',
+    expand(params) {
+      const slot = pickSlot(params.slot);
+      const on = pickBool(params.on, true);
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1400 : 900;
+      return {
+        enterModifiers: [{ ...(slot === undefined ? {} : { slot }), fadeMs, silhouette: on }],
+        ...(slot !== undefined ? { postOps: [{ op: 'actor.pose', slot, silhouette: on }] } : {}),
+      };
+    },
+  },
+  {
+    id: 'actor.emoji',
+    category: 'actor',
+    summary: '头顶轻喜剧/情绪气泡符号（question 问号 / gloom 黑线无语 / sparkle 闪亮）',
+    expand(params) {
+      const slot = pickSlot(params.slot) ?? 1;
+      const rawKind =
+        typeof params.kind === 'string' ? params.kind.trim().toLowerCase() : 'question';
+      const name =
+        rawKind === 'gloom' || rawKind === 'blackline' || rawKind === 'sweat'
+          ? 'avg_emoji_blackline'
+          : rawKind === 'sparkle' || rawKind === 'kira' || rawKind === 'happy'
+            ? 'avg_emoji_kira'
+            : 'avg_emoji_question';
+      const x = slot === 0 ? -110 : slot === 2 ? 295 : 95;
+      return {
+        postOps: [{ op: 'stage.effect', name, x, y: 165, layer: 2 }],
+      };
+    },
+  },
 
   // =========================================================================
-  // 3. 瞬时弹性反应族（react）— 100% 播完自动回正，无需 reset_pos
+  // 3. 瞬时弹性反应族（react，4 项）— 100% 播完自动回正，无需 reset_pos
   // =========================================================================
   {
     id: 'actor.nod',
     category: 'react',
-    summary: '轻顿/点头/小幅上弹（瞬时动作，自动回正）',
+    summary: '轻顿/点头/小幅上弹（瞬时动作，对齐官剧 P50=500ms 自动回正）',
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const intensity = pickIntensity(params.intensity, 'mid');
       const [power, durationMs] =
-        intensity === 'light' ? [8, 360] : intensity === 'heavy' ? [20, 520] : [13, 450];
+        intensity === 'light' ? [10, 420] : intensity === 'heavy' ? [22, 580] : [14, 500];
       return {
         postOps: [{ op: 'actor.action', slot, action: 'jump', power, times: 1, durationMs }],
       };
@@ -771,7 +908,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       const slot = pickSlot(params.slot) ?? 1;
       const intensity = pickIntensity(params.intensity, 'mid');
       const [power, durationMs] =
-        intensity === 'light' ? [18, 260] : intensity === 'heavy' ? [40, 340] : [28, 300];
+        intensity === 'light' ? [20, 300] : intensity === 'heavy' ? [40, 380] : [28, 340];
       return {
         postOps: [{ op: 'actor.action', slot, action: 'jump', power, times: 1, durationMs }],
       };
@@ -785,7 +922,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       const slot = pickSlot(params.slot) ?? 1;
       const intensity = pickIntensity(params.intensity, 'mid');
       const [power, times, durationMs] =
-        intensity === 'light' ? [5, 20, 300] : intensity === 'heavy' ? [13, 50, 560] : [8, 35, 420];
+        intensity === 'light' ? [5, 25, 340] : intensity === 'heavy' ? [13, 55, 600] : [8, 40, 460];
       return {
         postOps: [{ op: 'actor.action', slot, action: 'shake', power, times, durationMs }],
       };
@@ -798,20 +935,20 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
     expand(params) {
       const slot = pickSlot(params.slot) ?? 1;
       const intensity = pickIntensity(params.intensity, 'mid');
-      const dist = intensity === 'light' ? 60 : intensity === 'heavy' ? 165 : 110;
+      const dist = intensity === 'light' ? 65 : intensity === 'heavy' ? 165 : 115;
       const dir = pickHorizontalDir(params.direction) ?? (slot === 2 ? 'left' : 'right');
       const signedX = dir === 'left' ? -dist : dist;
       return {
         postOps: [
-          { op: 'actor.action', slot, action: 'move', x: signedX, durationMs: 130, block: true },
-          { op: 'actor.action', slot, action: 'move', x: 0, durationMs: 240, block: false },
+          { op: 'actor.action', slot, action: 'move', x: signedX, durationMs: 160, block: true },
+          { op: 'actor.action', slot, action: 'move', x: 0, durationMs: 320, block: false },
         ],
       };
     },
   },
 
   // =========================================================================
-  // 4. 冲击与战斗族（impact）— 官剧高频三/四元打击链（闪幕 + 震屏 + 前景粒子）
+  // 4. 冲击与战斗族（impact，6 项）— 含 L2-5 源石技艺施法爆发
   // =========================================================================
   {
     id: 'impact.hit',
@@ -821,10 +958,10 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       const intensity = pickIntensity(params.intensity, 'mid');
       const [aFrom, flashMs, amp, shakeMs, vib] =
         intensity === 'light'
-          ? [0.45, 220, 12, 320, 25]
+          ? [0.45, 240, 12, 360, 25]
           : intensity === 'heavy'
-            ? [0.9, 360, 32, 650, 35]
-            : [0.72, 280, 20, 480, 30];
+            ? [0.9, 380, 32, 680, 35]
+            : [0.72, 300, 20, 500, 30];
       return {
         postOps: [
           {
@@ -856,15 +993,15 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'impact.slash',
     category: 'impact',
-    summary: '利刃斩击/源石技艺撕裂（白闪 + 猩红斩击特效 + 震屏，建议配刀剑 SFX）',
+    summary: '利刃斩击/刀光撕裂（白闪 + 猩红斩击特效 + 震屏，建议配刀剑 SFX）',
     expand(params) {
       const intensity = pickIntensity(params.intensity, 'mid');
       const [aFrom, flashMs, amp, shakeMs] =
         intensity === 'light'
-          ? [0.5, 220, 14, 340]
+          ? [0.5, 240, 14, 360]
           : intensity === 'heavy'
-            ? [0.92, 360, 32, 620]
-            : [0.76, 280, 22, 480];
+            ? [0.92, 380, 32, 650]
+            : [0.76, 300, 22, 500];
       return {
         postOps: [
           {
@@ -901,21 +1038,13 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       const intensity = pickIntensity(params.intensity, 'mid');
       const [peakA, decayMs, amp, shakeMs] =
         intensity === 'light'
-          ? [0.85, 520, 22, 600]
+          ? [0.85, 520, 22, 620]
           : intensity === 'heavy'
-            ? [1.0, 900, 44, 1150]
-            : [0.95, 680, 32, 850];
+            ? [1.0, 900, 44, 1200]
+            : [0.95, 680, 32, 880];
       return {
         postOps: [
-          {
-            op: 'screen.blocker',
-            r: 1,
-            g: 1,
-            b: 1,
-            a: peakA,
-            durationMs: 80,
-            block: true,
-          },
+          { op: 'screen.blocker', r: 1, g: 1, b: 1, a: peakA, durationMs: 80, block: true },
           { op: 'stage.effect', name: 'avg_explosion', layer: 2 },
           {
             op: 'camera.shake',
@@ -950,10 +1079,10 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       const intensity = pickIntensity(params.intensity, 'mid');
       const [aFrom, flashMs, amp, shakeMs] =
         intensity === 'light'
-          ? [0.65, 220, 14, 380]
+          ? [0.65, 240, 14, 400]
           : intensity === 'heavy'
-            ? [0.95, 360, 30, 680]
-            : [0.85, 280, 22, 520];
+            ? [0.95, 400, 30, 720]
+            : [0.85, 320, 22, 540];
       return {
         postOps: [
           {
@@ -983,6 +1112,46 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
     },
   },
   {
+    id: 'impact.arts',
+    category: 'impact',
+    summary: '源石技艺施法爆发（青白法术强闪 + 源石魔导光环粒子 + 震屏，建议配法术 SFX）',
+    expand(params) {
+      const intensity = pickIntensity(params.intensity, 'mid');
+      const [aFrom, flashMs, amp, shakeMs] =
+        intensity === 'light'
+          ? [0.55, 340, 12, 400]
+          : intensity === 'heavy'
+            ? [0.92, 560, 28, 760]
+            : [0.75, 440, 18, 550];
+      return {
+        postOps: [
+          {
+            op: 'screen.blocker',
+            r: 0.86,
+            g: 0.94,
+            b: 1,
+            aFrom,
+            a: 0,
+            durationMs: flashMs,
+            block: false,
+          },
+          { op: 'stage.effect', name: 'avg_originium_arts', layer: 2 },
+          {
+            op: 'camera.shake',
+            amplitude: amp,
+            xStrength: amp,
+            yStrength: Math.round(amp * 0.75),
+            vibrato: 28,
+            randomness: 90,
+            fadeOut: true,
+            durationMs: shakeMs,
+            block: false,
+          },
+        ],
+      };
+    },
+  },
+  {
     id: 'impact.damage_red',
     category: 'impact',
     summary: '主角受创/危险警报红闪（血红遮罩衰减 + 震屏）',
@@ -990,10 +1159,10 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       const intensity = pickIntensity(params.intensity, 'mid');
       const [aFrom, flashMs, amp, shakeMs] =
         intensity === 'light'
-          ? [0.48, 360, 12, 340]
+          ? [0.48, 380, 12, 360]
           : intensity === 'heavy'
-            ? [0.84, 650, 28, 620]
-            : [0.68, 480, 20, 480];
+            ? [0.84, 680, 28, 660]
+            : [0.68, 500, 20, 500];
       return {
         postOps: [
           {
@@ -1023,46 +1192,39 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   },
 
   // =========================================================================
-  // 5. 独白与浮字族（monologue）— 官剧暗幕+多行 Sticker / 居中 Subtitle 范式
+  // 5. 独白与浮字族（monologue，5 项）— 对齐官剧中位数 0.8s 暗幕
   // =========================================================================
   {
     id: 'monologue.dim_open',
     category: 'monologue',
-    summary: '藏起对话框并压暗画面（为多行独白/书信/内心戏铺底）',
+    summary: '藏起对话框并压暗画面（为多行独白/书信/内心戏铺底，normal 800ms）',
     expand(params) {
       const dim = pickDim(params.dim, 'mid');
       const speed = pickSpeed(params.speed, 'normal');
-      const durationMs = speed === 'fast' ? 300 : speed === 'slow' ? 1200 : 650;
+      const durationMs = speed === 'fast' ? 400 : speed === 'slow' ? 1400 : 800;
       return {
         preOps: [
           { op: 'ui.dialog', visible: false, variant: 'normal' },
-          {
-            op: 'screen.blocker',
-            r: 0,
-            g: 0,
-            b: 0,
-            a: DIM_ALPHA[dim],
-            durationMs,
-            block: true,
-          },
+          { op: 'screen.blocker', r: 0, g: 0, b: 0, a: DIM_ALPHA[dim], durationMs, block: true },
         ],
+        stateHints: { tint: true },
       };
     },
   },
   {
     id: 'monologue.dim_close',
     category: 'monologue',
-    summary: '清空浮字并撤去独白暗幕，平滑回归正常对话',
+    summary: '清空浮字并撤去独白暗幕，平滑回归正常对话（normal 800ms）',
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
-      const durationMs = speed === 'fast' ? 250 : speed === 'slow' ? 1000 : 550;
+      const durationMs = speed === 'fast' ? 400 : speed === 'slow' ? 1400 : 800;
       return {
         postOps: [
           { op: 'text.stickerClear' },
           { op: 'text.subtitle', text: null },
           { op: 'screen.blocker', r: 0, g: 0, b: 0, a: 0, durationMs, block: true },
         ],
-        stateHints: { stickerCleared: true, subtitleCleared: true },
+        stateHints: { stickerCleared: true, subtitleCleared: true, tint: false },
       };
     },
   },
@@ -1082,7 +1244,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           g: 0,
           b: 0,
           a: DIM_ALPHA[dim],
-          durationMs: 450,
+          durationMs: 700,
           block: true,
         });
       }
@@ -1111,6 +1273,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       return {
         preOps,
         stickerDefaults,
+        ...(hasDim ? { stateHints: { tint: true } } : {}),
       };
     },
   },
@@ -1130,7 +1293,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           g: 0,
           b: 0,
           a: DIM_ALPHA[dim],
-          durationMs: 450,
+          durationMs: 700,
           block: true,
         });
       }
@@ -1144,6 +1307,7 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           alignment: align,
           delayMs: 40,
         },
+        ...(hasDim ? { stateHints: { tint: true } } : {}),
       };
     },
   },
@@ -1160,19 +1324,19 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   },
 
   // =========================================================================
-  // 6. 镜头与氛围族（camera）— 电影宽屏条 / 推拉镜头 / 背景缓移 / 景深虚化
+  // 6. 镜头与运镜族（camera，10 项）— 对齐官剧中位数 + L2-4 持续地震 + L2-7 侧幕/斜切幕/速度线
   // =========================================================================
   {
     id: 'camera.cinema_bars',
     category: 'camera',
-    summary: '电影感上下遮幅黑条（on: true 开启 / on: false 收起）',
+    summary: '电影感上下遮幅黑条（on: true 开启 / on: false 收起，normal 800ms）',
     expand(params) {
       const on = pickBool(params.on, true);
       const speed = pickSpeed(params.speed, 'normal');
-      const fadeMs = speed === 'fast' ? 250 : speed === 'slow' ? 900 : 450;
+      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1400 : 800;
       if (!on) {
         return {
-          postOps: [{ op: 'screen.curtain', direction: -1, fadeMs }],
+          postOps: [{ op: 'screen.curtain', direction: -1, alpha: 0, fadeMs }],
           stateHints: { curtain: false },
         };
       }
@@ -1180,24 +1344,68 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       const fillTo = level === 'strong' ? 0.17 : 0.11;
       return {
         postOps: [
-          {
-            op: 'screen.curtain',
-            direction: 0,
-            fillFrom: 0,
-            fillTo,
-            alpha: 1,
-            fadeMs,
-            grad: true,
-          },
-          {
-            op: 'screen.curtain',
-            direction: 4,
-            fillFrom: 0,
-            fillTo,
-            alpha: 1,
-            fadeMs,
-            grad: true,
-          },
+          { op: 'screen.curtain', direction: 0, fillFrom: 0, fillTo, alpha: 1, fadeMs, grad: true },
+          { op: 'screen.curtain', direction: 4, fillFrom: 0, fillTo, alpha: 1, fadeMs, grad: true },
+        ],
+        stateHints: { curtain: true },
+      };
+    },
+  },
+  {
+    id: 'camera.curtain_side',
+    category: 'camera',
+    summary: '左右收窄压迫遮幅幕（窄画幅聚焦/心理窒息感；on: false 撤回）',
+    expand(params) {
+      const on = pickBool(params.on, true);
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1400 : 800;
+      if (!on) {
+        return {
+          postOps: [{ op: 'screen.curtain', direction: -1, alpha: 0, fadeMs }],
+          stateHints: { curtain: false },
+        };
+      }
+      const level = pickLevel(params.level, 'subtle');
+      const fillTo = level === 'strong' ? 0.22 : 0.13;
+      return {
+        postOps: [
+          { op: 'screen.curtain', direction: 6, fillFrom: 0, fillTo, alpha: 1, fadeMs, grad: true },
+          { op: 'screen.curtain', direction: 2, fillFrom: 0, fillTo, alpha: 1, fadeMs, grad: true },
+        ],
+        stateHints: { curtain: true },
+      };
+    },
+  },
+  {
+    id: 'camera.curtain_diagonal',
+    category: 'camera',
+    summary:
+      '45° 对峙斜切幕（戏剧分镜/压迫构图；corner: top_right|bottom_right|bottom_left|top_left）',
+    expand(params) {
+      const on = pickBool(params.on, true);
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1400 : 800;
+      if (!on) {
+        return {
+          postOps: [{ op: 'screen.curtain', direction: -1, alpha: 0, fadeMs }],
+          stateHints: { curtain: false },
+        };
+      }
+      const rawCorner =
+        typeof params.corner === 'string' ? params.corner.trim().toLowerCase() : 'bottom_left';
+      const direction =
+        rawCorner === 'top_right'
+          ? 1
+          : rawCorner === 'bottom_right'
+            ? 3
+            : rawCorner === 'top_left'
+              ? 7
+              : 5;
+      const level = pickLevel(params.level, 'subtle');
+      const fillTo = level === 'strong' ? 0.28 : 0.18;
+      return {
+        postOps: [
+          { op: 'screen.curtain', direction, fillFrom: 0, fillTo, alpha: 1, fadeMs, grad: true },
         ],
         stateHints: { curtain: true },
       };
@@ -1206,12 +1414,12 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'camera.zoom_in',
     category: 'camera',
-    summary: '镜头缓慢推近特写（强化压迫感或关键瞬间，可用 camera.zoom_reset 还原）',
+    summary: '镜头缓慢推近特写（normal 900ms，可用 camera.zoom_reset 还原）',
     expand(params) {
       const level = pickLevel(params.level, 'subtle');
       const speed = pickSpeed(params.speed, 'normal');
       const scale = level === 'strong' ? 1.18 : 1.08;
-      const durationMs = speed === 'fast' ? 300 : speed === 'slow' ? 1200 : 650;
+      const durationMs = speed === 'fast' ? 450 : speed === 'slow' ? 1600 : 900;
       return {
         postOps: [{ op: 'camera.zoom', scale, durationMs }],
         stateHints: { cameraZoom: true },
@@ -1221,10 +1429,10 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'camera.zoom_reset',
     category: 'camera',
-    summary: '镜头平滑退回 1.0 基准焦距',
+    summary: '镜头平滑退回 1.0 基准焦距（normal 900ms）',
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
-      const durationMs = speed === 'fast' ? 250 : speed === 'slow' ? 1000 : 500;
+      const durationMs = speed === 'fast' ? 450 : speed === 'slow' ? 1600 : 900;
       return {
         postOps: [{ op: 'camera.zoom', scale: 1, durationMs }],
         stateHints: { cameraZoom: false },
@@ -1234,14 +1442,14 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'camera.bg_pan',
     category: 'camera',
-    summary: '背景微幅横移/纵移运镜（自动预留缩放安全边，零黑边露馅）',
+    summary: '背景微幅横移/纵移运镜（自动预留缩放安全边，零黑边露馅，normal 2.2s）',
     expand(params) {
       const direction = pickPanDir(params.direction, 'right');
       const level = pickLevel(params.level, 'subtle');
       const speed = pickSpeed(params.speed, 'normal');
       const scale = level === 'strong' ? 1.2 : 1.12;
       const offset = level === 'strong' ? 60 : 32;
-      const durationMs = speed === 'fast' ? 800 : speed === 'slow' ? 3200 : 1800;
+      const durationMs = speed === 'fast' ? 1000 : speed === 'slow' ? 3800 : 2200;
       const xFrom = direction === 'right' ? -offset : direction === 'left' ? offset : 0;
       const xTo = direction === 'right' ? offset : direction === 'left' ? -offset : 0;
       const yFrom = direction === 'up' ? -offset : direction === 'down' ? offset : 0;
@@ -1268,11 +1476,11 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'camera.blur_bg',
     category: 'camera',
-    summary: '背景景深虚化（突出前景人物或眩晕迷离感；on: false 恢复清晰）',
+    summary: '背景景深虚化（对齐官剧 P50=1.0s；突出前景人物或眩晕迷离感，on: false 恢复清晰）',
     expand(params) {
       const on = pickBool(params.on, true);
       const speed = pickSpeed(params.speed, 'normal');
-      const durationMs = speed === 'fast' ? 300 : speed === 'slow' ? 1200 : 650;
+      const durationMs = speed === 'fast' ? 450 : speed === 'slow' ? 1800 : 1000;
       if (!on) {
         return {
           postOps: [{ op: 'camera.focusout', target: 'bg', to: 0, durationMs }],
@@ -1287,19 +1495,68 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       };
     },
   },
+  {
+    id: 'camera.rumble_start',
+    category: 'camera',
+    summary: '持续地震/崩塌/载具颠簸晃动（对齐官剧 3–6s 不衰减震动，可用 camera.rumble_stop 停止）',
+    expand(params) {
+      const intensity = pickIntensity(params.intensity, 'mid');
+      const [amp, durationMs] =
+        intensity === 'light' ? [6, 4000] : intensity === 'heavy' ? [18, 6000] : [11, 4500];
+      return {
+        postOps: [
+          {
+            op: 'camera.shake',
+            amplitude: amp,
+            xStrength: amp,
+            yStrength: Math.round(amp * 0.7),
+            vibrato: 22,
+            randomness: 90,
+            fadeOut: false,
+            durationMs,
+            block: false,
+          },
+        ],
+        stateHints: { rumble: true },
+      };
+    },
+  },
+  {
+    id: 'camera.rumble_stop',
+    category: 'camera',
+    summary: '立即停止当前持续地震/载具晃动',
+    expand() {
+      return {
+        postOps: [{ op: 'camera.shake', amplitude: 0, durationMs: 0, stop: true }],
+        stateHints: { rumble: false },
+      };
+    },
+  },
+  {
+    id: 'camera.speedline',
+    category: 'camera',
+    summary: '高速冲刺/突围径向速度线（on: true 开启 / on: false 关闭）',
+    expand(params) {
+      const on = pickBool(params.on, true);
+      return {
+        postOps: [{ op: 'stage.bgEffect', name: on ? 'avg_speedline' : null, layer: 2 }],
+        stateHints: { bgEffect: on },
+      };
+    },
+  },
 
   // =========================================================================
-  // 7. 音频包络族（audio）— 压低垫乐 / 恢复音量 / 停乐留白
+  // 7. 音频包络族（audio，5 项）— 对齐官剧 1.0s/2.0s + L2-3 环境循环音效包络
   // =========================================================================
   {
     id: 'audio.bgm_dip',
     category: 'audio',
-    summary: '柔缓压低 BGM 音量（为低语、独白、重大揭秘让出声场空间）',
+    summary: '柔缓压低 BGM 音量（对齐官剧 P50=1.0s，为低语/独白/重大揭秘让出声场空间）',
     expand(params) {
       const level = pickAudioLevel(params.level, 'mid');
       const speed = pickSpeed(params.speed, 'normal');
       const volume = level === 'low' ? 0.2 : 0.45;
-      const fadeMs = speed === 'fast' ? 400 : speed === 'slow' ? 1600 : 900;
+      const fadeMs = speed === 'fast' ? 500 : speed === 'slow' ? 1800 : 1000;
       return {
         postOps: [{ op: 'audio.bgmVolume', volume, fadeMs }],
       };
@@ -1308,10 +1565,10 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'audio.bgm_restore',
     category: 'audio',
-    summary: '将 BGM 音量平滑恢复至 1.0 正常电平',
+    summary: '将 BGM 音量平滑恢复至 1.0 正常电平（normal 1.0s）',
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
-      const fadeMs = speed === 'fast' ? 400 : speed === 'slow' ? 1500 : 900;
+      const fadeMs = speed === 'fast' ? 500 : speed === 'slow' ? 1800 : 1000;
       return {
         postOps: [{ op: 'audio.bgmVolume', volume: 1.0, fadeMs }],
       };
@@ -1320,11 +1577,11 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'audio.bgm_stop_wait',
     category: 'audio',
-    summary: '淡出停乐并留白片刻（用于气氛骤冷、反转沉默或切换新 BGM 前的呼吸停顿）',
+    summary: '淡出停乐并留白片刻（对齐官剧 P50=2.0s 停曲 + 0.9s 留白）',
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
       const [stopMs, waitMs] =
-        speed === 'fast' ? [600, 250] : speed === 'slow' ? [2200, 700] : [1500, 450];
+        speed === 'fast' ? [800, 350] : speed === 'slow' ? [2800, 1200] : [2000, 900];
       return {
         preOps: [
           { op: 'audio.stopBgm', fadeMs: stopMs },
@@ -1333,10 +1590,290 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
       };
     },
   },
+  {
+    id: 'audio.sfx_fade_out',
+    category: 'audio',
+    summary: '循环环境音效柔和淡出停止（对齐官剧 StopSound P50=2.0s，适合入室后雨声/警报渐远）',
+    expand(params) {
+      const channel = pickChannel(params.channel, 'env');
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 800 : speed === 'slow' ? 3000 : 2000;
+      return {
+        postOps: [{ op: 'audio.stopSfx', channel, fadeMs }],
+      };
+    },
+  },
+  {
+    id: 'audio.sfx_volume',
+    category: 'audio',
+    summary: '调节循环环境音效声道音量（对齐官剧 SoundVolume P50=0.5 / 2.0s；level: low|mid|full）',
+    expand(params) {
+      const channel = pickChannel(params.channel, 'env');
+      const level = pickAudioLevel(params.level, 'mid');
+      const speed = pickSpeed(params.speed, 'normal');
+      const volume = level === 'low' ? 0.2 : level === 'full' ? 1.0 : 0.5;
+      const fadeMs = speed === 'fast' ? 800 : speed === 'slow' ? 3000 : 2000;
+      return {
+        postOps: [{ op: 'audio.sfxVolume', channel, volume, fadeMs }],
+      };
+    },
+  },
+
+  // =========================================================================
+  // 8. 远程通讯族（comm，3 项，L2-1）— 画中画通讯窗 + 信号雪花干扰 + 现场压暗
+  // =========================================================================
+  {
+    id: 'comm.call_open',
+    category: 'comm',
+    summary: '接通远程通讯画中画窗口（信号干扰闪 + 侧边远程视窗 + 压暗现场立绘，建议配通讯 SFX）',
+    expand(params) {
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 350 : speed === 'slow' ? 1200 : 800;
+      const side = pickHorizontalDir(params.side) ?? 'right';
+      const offsetX = side === 'left' ? -390 : 390;
+      const portraitId =
+        typeof params.portraitId === 'string' && params.portraitId.trim().length > 0
+          ? params.portraitId.trim()
+          : undefined;
+      return {
+        postOps: [
+          { op: 'stage.effect', name: 'avg_signal', layer: 2 },
+          {
+            op: 'stage.interlude',
+            channel: 1,
+            sizeW: 260,
+            sizeH: 440,
+            offsetX,
+            offsetY: 20,
+            ...(portraitId === undefined ? {} : { portraitId }),
+            alpha: 0.94,
+            fadeMs,
+          },
+          { op: 'actor.focus', slots: [], dimOthers: true },
+        ],
+        stateHints: { interlude: true },
+      };
+    },
+  },
+  {
+    id: 'comm.call_close',
+    category: 'comm',
+    summary: '挂断远程通讯并关闭画中画窗口（附轻微信号杂音收尾）',
+    expand(params) {
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 250 : speed === 'slow' ? 900 : 500;
+      return {
+        postOps: [
+          { op: 'stage.effect', name: 'avg_signal', layer: 2 },
+          { op: 'stage.interlude', channel: 1, clear: true, fadeMs },
+        ],
+        stateHints: { interlude: false },
+      };
+    },
+  },
+  {
+    id: 'comm.signal_glitch',
+    category: 'comm',
+    summary: '瞬时无线电/终端信号干扰雪花（subtle 轻干扰 / strong 强 CRT 雪花故障）',
+    expand(params) {
+      const level = pickLevel(params.level, 'subtle');
+      return {
+        postOps: [
+          {
+            op: 'stage.effect',
+            name: level === 'strong' ? 'avg_tvnoise' : 'avg_signal',
+            layer: 2,
+          },
+        ],
+      };
+    },
+  },
+
+  // =========================================================================
+  // 9. 特殊视角与心理状态族（state，5 项，L2-1 & L2-6）— 窄条特写/苏醒闭眼/精神冲击
+  // =========================================================================
+  {
+    id: 'state.cutin_show',
+    category: 'state',
+    summary: '高光单侧特写切入条（对齐官剧恒定 200px 宽度，适合战斗眼神特写或连线人物）',
+    expand(params) {
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 250 : speed === 'slow' ? 950 : 550;
+      const side = pickHorizontalDir(params.side) ?? 'right';
+      const offsetX = side === 'left' ? -380 : 380;
+      const portraitId =
+        typeof params.portraitId === 'string' && params.portraitId.trim().length > 0
+          ? params.portraitId.trim()
+          : null;
+      if (portraitId === null) return {};
+      return {
+        postOps: [
+          {
+            op: 'stage.cutin',
+            widgetId: 'director_cutin',
+            portraitId,
+            width: 200,
+            offsetX,
+            fadeMs,
+          },
+        ],
+        stateHints: { cutin: true },
+      };
+    },
+  },
+  {
+    id: 'state.cutin_hide',
+    category: 'state',
+    summary: '撤回当前单侧特写切入条',
+    expand(params) {
+      const speed = pickSpeed(params.speed, 'normal');
+      const fadeMs = speed === 'fast' ? 200 : speed === 'slow' ? 800 : 450;
+      return {
+        postOps: [{ op: 'stage.cutin', widgetId: 'director_cutin', portraitId: null, fadeMs }],
+        stateHints: { cutin: false },
+      };
+    },
+  },
+  {
+    id: 'state.eyelid_wake',
+    category: 'state',
+    summary: '昏迷苏醒睁眼（眼睑睁开 + 黑幕退散 + 背景由模糊渐清晰）',
+    expand(params) {
+      const speed = pickSpeed(params.speed, 'normal');
+      const durationMs = speed === 'fast' ? 600 : speed === 'slow' ? 2200 : 1300;
+      return {
+        preOps: [{ op: 'ui.dialog', visible: false, variant: 'normal' }],
+        postOps: [
+          { op: 'stage.bgEffect', name: 'avg_openeye', layer: 2 },
+          { op: 'camera.focusout', target: 'bg', from: 1, to: 0, durationMs },
+          {
+            op: 'screen.blocker',
+            r: 0,
+            g: 0,
+            b: 0,
+            aFrom: 0.9,
+            a: 0,
+            durationMs,
+            block: true,
+          },
+          { op: 'stage.bgEffect', name: null },
+        ],
+        stateHints: { focusout: false, tint: false, bgEffect: false },
+      };
+    },
+  },
+  {
+    id: 'state.eyelid_close',
+    category: 'state',
+    summary: '力竭昏迷闭眼（眼睑合拢 + 背景虚化 + 视野渐沉入黑）',
+    expand(params) {
+      const speed = pickSpeed(params.speed, 'normal');
+      const durationMs = speed === 'fast' ? 600 : speed === 'slow' ? 2200 : 1300;
+      return {
+        preOps: [{ op: 'ui.dialog', visible: false, variant: 'normal' }],
+        postOps: [
+          { op: 'stage.bgEffect', name: 'avg_closeeye', layer: 2 },
+          { op: 'camera.focusout', target: 'bg', to: 0.9, durationMs },
+          { op: 'screen.blocker', r: 0, g: 0, b: 0, a: 0.94, durationMs, block: true },
+        ],
+        stateHints: { focusout: true, tint: true, bgEffect: true },
+      };
+    },
+  },
+  {
+    id: 'state.mind_shock',
+    category: 'state',
+    summary: '精神冲击/梦魇扭曲滤镜（mode: inverse 反色 / chaos 混沌 / off 恢复正常）',
+    expand(params) {
+      const rawMode =
+        typeof params.mode === 'string' ? params.mode.trim().toLowerCase() : 'inverse';
+      const speed = pickSpeed(params.speed, 'normal');
+      const durationMs = speed === 'fast' ? 300 : speed === 'slow' ? 1200 : 650;
+      if (rawMode === 'off' || rawMode === 'clear' || rawMode === 'none') {
+        return {
+          postOps: [
+            { op: 'camera.effect', effect: 'colorinverse', amount: 0, durationMs, keep: false },
+            { op: 'camera.effect', effect: 'chaos', amount: 0, durationMs, keep: false },
+          ],
+          stateHints: { cameraEffect: false },
+        };
+      }
+      const level = pickLevel(params.level, 'subtle');
+      const amount = level === 'strong' ? 0.92 : 0.6;
+      const effect = rawMode === 'chaos' ? 'chaos' : 'colorinverse';
+      return {
+        postOps: [{ op: 'camera.effect', effect, amount, durationMs, keep: true }],
+        stateHints: { cameraEffect: true },
+      };
+    },
+  },
+
+  // =========================================================================
+  // 10. 环境氛围与光影族（env，2 项，L2-6 & L2-7）— 持续染色氛围幕 + 室内/圣光光束
+  // =========================================================================
+  {
+    id: 'env.tint',
+    category: 'env',
+    summary:
+      '持续环境氛围染色幕（tone: red_alert 战火警报红 / cold_blue 深海寒夜蓝 / warm_sepia 暖阳怀旧 / off 撤除）',
+    expand(params) {
+      const rawTone =
+        typeof params.tone === 'string' ? params.tone.trim().toLowerCase() : 'red_alert';
+      const speed = pickSpeed(params.speed, 'normal');
+      const durationMs = speed === 'fast' ? 400 : speed === 'slow' ? 1500 : 900;
+      if (rawTone === 'off' || rawTone === 'none' || rawTone === 'clear') {
+        return {
+          postOps: [{ op: 'screen.blocker', r: 0, g: 0, b: 0, a: 0, durationMs, block: false }],
+          stateHints: { tint: false },
+        };
+      }
+      const level = pickLevel(params.level, 'subtle');
+      const a = level === 'strong' ? 0.34 : 0.22;
+      const [r, g, b] =
+        rawTone === 'cold_blue' || rawTone === 'blue'
+          ? [0.1, 0.26, 0.56]
+          : rawTone === 'warm_sepia' || rawTone === 'warm' || rawTone === 'sepia'
+            ? [0.68, 0.46, 0.2]
+            : [0.95, 0.16, 0.16];
+      return {
+        postOps: [{ op: 'screen.blocker', r, g, b, a, durationMs, block: false }],
+        stateHints: { tint: true },
+      };
+    },
+  },
+  {
+    id: 'env.light_ray',
+    category: 'env',
+    summary:
+      '圣光/室内斜射日光/聚光灯氛围层（style: sunlight_l|sunlight_r|gold|spot；on: false 关闭）',
+    expand(params) {
+      const on = pickBool(params.on, true);
+      if (!on) {
+        return {
+          postOps: [{ op: 'stage.bgEffect', name: null }],
+          stateHints: { bgEffect: false },
+        };
+      }
+      const rawStyle =
+        typeof params.style === 'string' ? params.style.trim().toLowerCase() : 'sunlight_l';
+      const name =
+        rawStyle === 'sunlight_r' || rawStyle === 'right'
+          ? 'avg_sunlight_r'
+          : rawStyle === 'gold' || rawStyle === 'golden'
+            ? 'avg_golden_ray'
+            : rawStyle === 'spot' || rawStyle === 'spotlight'
+              ? 'avg_spotlight'
+              : 'avg_sunlight_l';
+      return {
+        postOps: [{ op: 'stage.bgEffect', name, layer: 1 }],
+        stateHints: { bgEffect: true },
+      };
+    },
+  },
 ];
 
 /**
- * 语义化预设注册表（7 大语义族、35 个标准语义预设）。
+ * 语义化预设注册表（10 大语义族、52 个标准语义预设，覆盖全官剧 98.56% VN 演出指令）。
  * 保持纯函数与确定性，任何预设均可透明审计其展开出的标准 `StageOp[]`。
  */
 export const STAGING_PRESET_REGISTRY: ReadonlyMap<string, StagingPresetEntry> = new Map(
@@ -1382,6 +1919,11 @@ export function mergePresetExpansions(
     curtain?: boolean;
     cameraZoom?: boolean;
     focusout?: boolean;
+    bgEffect?: boolean;
+    interlude?: boolean;
+    cutin?: boolean;
+    tint?: boolean;
+    rumble?: boolean;
     stickerCleared?: boolean;
     subtitleCleared?: boolean;
   } = {};
@@ -1398,15 +1940,16 @@ export function mergePresetExpansions(
       if (exp.stateHints.cameraEffect !== undefined) {
         stateHints.cameraEffect = exp.stateHints.cameraEffect;
       }
-      if (exp.stateHints.curtain !== undefined) {
-        stateHints.curtain = exp.stateHints.curtain;
-      }
+      if (exp.stateHints.curtain !== undefined) stateHints.curtain = exp.stateHints.curtain;
       if (exp.stateHints.cameraZoom !== undefined) {
         stateHints.cameraZoom = exp.stateHints.cameraZoom;
       }
-      if (exp.stateHints.focusout !== undefined) {
-        stateHints.focusout = exp.stateHints.focusout;
-      }
+      if (exp.stateHints.focusout !== undefined) stateHints.focusout = exp.stateHints.focusout;
+      if (exp.stateHints.bgEffect !== undefined) stateHints.bgEffect = exp.stateHints.bgEffect;
+      if (exp.stateHints.interlude !== undefined) stateHints.interlude = exp.stateHints.interlude;
+      if (exp.stateHints.cutin !== undefined) stateHints.cutin = exp.stateHints.cutin;
+      if (exp.stateHints.tint !== undefined) stateHints.tint = exp.stateHints.tint;
+      if (exp.stateHints.rumble !== undefined) stateHints.rumble = exp.stateHints.rumble;
       if (exp.stateHints.stickerCleared !== undefined) {
         stateHints.stickerCleared = exp.stateHints.stickerCleared;
       }

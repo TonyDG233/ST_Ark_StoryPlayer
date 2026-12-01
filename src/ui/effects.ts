@@ -81,6 +81,9 @@ function lifetimeForArchetype(archetype: EffectArchetype): number {
   if (archetype === 'magic') {
     return 0.4;
   }
+  if (archetype === 'emoji') {
+    return 0.95;
+  }
   return DEFAULT_ONESHOT_LIFETIME_SEC;
 }
 
@@ -455,13 +458,52 @@ function drawArchetype(
     }
     case 'light': {
       const gold = inst.variant === 'gold';
-      const originX =
-        inst.variant === 'left' ? 180 : inst.variant === 'right' ? STAGE_W - 180 : STAGE_W / 2;
-      const grad = ctx.createRadialGradient(originX, 40, 20, originX, 340, 560);
-      grad.addColorStop(0, gold ? 'rgba(255, 220, 120, 0.34)' : 'rgba(255, 250, 232, 0.3)');
-      grad.addColorStop(1, 'rgba(255, 250, 232, 0)');
+      const isLeft = inst.variant === 'left';
+      const isRight = inst.variant === 'right';
+      const originX = isLeft ? 160 : isRight ? STAGE_W - 160 : STAGE_W / 2;
+      const rgb = gold ? '255, 224, 132' : '255, 250, 232';
+
+      // 柔和顶光源晕染
+      const grad = ctx.createRadialGradient(originX, 20, 24, originX, 320, 620);
+      grad.addColorStop(0, `rgba(${rgb}, ${gold ? '0.42' : '0.34'})`);
+      grad.addColorStop(0.55, `rgba(${rgb}, 0.12)`);
+      grad.addColorStop(1, `rgba(${rgb}, 0)`);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+      // 3 道斜射体积光柱（sunlight_l 向右下、sunlight_r 向左下、gold/spot 扇形垂落）
+      const shafts = isLeft
+        ? [
+            { x0: -40, w0: 130, x1: 360, w1: 240, a: 0.2 },
+            { x0: 130, w0: 150, x1: 610, w1: 270, a: 0.24 },
+            { x0: 320, w0: 110, x1: 820, w1: 210, a: 0.14 },
+          ]
+        : isRight
+          ? [
+              { x0: STAGE_W + 40, w0: 130, x1: STAGE_W - 360, w1: 240, a: 0.2 },
+              { x0: STAGE_W - 130, w0: 150, x1: STAGE_W - 610, w1: 270, a: 0.24 },
+              { x0: STAGE_W - 320, w0: 110, x1: STAGE_W - 820, w1: 210, a: 0.14 },
+            ]
+          : [
+              { x0: STAGE_W / 2 - 140, w0: 120, x1: STAGE_W / 2 - 280, w1: 220, a: 0.18 },
+              { x0: STAGE_W / 2, w0: 170, x1: STAGE_W / 2, w1: 310, a: 0.26 },
+              { x0: STAGE_W / 2 + 140, w0: 120, x1: STAGE_W / 2 + 280, w1: 220, a: 0.18 },
+            ];
+      const shimmer = 0.88 + 0.12 * Math.sin(timeSec * 1.4);
+      for (const s of shafts) {
+        const beamGrad = ctx.createLinearGradient(s.x0, 0, s.x1, STAGE_H * 0.92);
+        beamGrad.addColorStop(0, `rgba(${rgb}, ${(s.a * shimmer).toFixed(3)})`);
+        beamGrad.addColorStop(0.65, `rgba(${rgb}, ${(s.a * 0.42 * shimmer).toFixed(3)})`);
+        beamGrad.addColorStop(1, `rgba(${rgb}, 0)`);
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(s.x0 - s.w0 / 2, 0);
+        ctx.lineTo(s.x0 + s.w0 / 2, 0);
+        ctx.lineTo(s.x1 + s.w1 / 2, STAGE_H * 0.95);
+        ctx.lineTo(s.x1 - s.w1 / 2, STAGE_H * 0.95);
+        ctx.closePath();
+        ctx.fill();
+      }
       break;
     }
     case 'mask': {
