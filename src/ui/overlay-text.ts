@@ -22,6 +22,7 @@ export interface OverlayTextRenderOptions {
   readonly alignment?: 'left' | 'center' | 'right';
   readonly color?: string;
   readonly delayMs?: number;
+  readonly markdownEmphasis?: boolean;
   readonly onTypingComplete?: () => void;
 }
 
@@ -38,6 +39,7 @@ export interface PopupRenderOptions {
   readonly x?: number;
   readonly y?: number;
   readonly style?: string;
+  readonly markdownEmphasis?: boolean;
 }
 
 export interface OverlayTextLayerOptions {
@@ -209,7 +211,9 @@ export function createOverlayTextLayer(
         subtitleEl.replaceChildren();
         return;
       }
-      const parsed = parseRichText(options.text);
+      const parsed = parseRichText(options.text, {
+        markdownEmphasis: options.markdownEmphasis === true,
+      });
       subtitleText = parsed.plainText;
       subtitleChars = [...parsed.chars];
       applyOverlayBox(subtitleEl, {
@@ -263,7 +267,9 @@ export function createOverlayTextLayer(
         clearStickers();
       }
       const existing = stickers.get(id);
-      const parsedNew = parseRichText(options.text);
+      const parsedNew = parseRichText(options.text, {
+        markdownEmphasis: options.markdownEmphasis === true,
+      });
 
       let rec: StickerRecord;
       let startRevealed = 0;
@@ -370,7 +376,9 @@ export function createOverlayTextLayer(
         badge.textContent = label.toUpperCase();
         popupAvatar.appendChild(badge);
       }
-      renderRichText(doc, popupBody, options.text);
+      renderRichText(doc, popupBody, options.text, undefined, {
+        markdownEmphasis: options.markdownEmphasis === true,
+      });
       if (options.x !== undefined || options.y !== undefined) {
         popupEl.style.left = `${Math.max(40, Math.min(820, 640 + (options.x ?? 0) - 210))}px`;
         popupEl.style.top = `${Math.max(72, Math.min(460, 260 - (options.y ?? 0)))}px`;

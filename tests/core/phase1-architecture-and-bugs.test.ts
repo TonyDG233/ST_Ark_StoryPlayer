@@ -288,9 +288,10 @@ describe('Phase 1 · 4 项底层硬 Bug 修复与新增 IR 通道', () => {
           delayMs: 30,
           durationMs: 400,
           multi: true,
+          keep: true,
         },
       }),
-      // 下一拍未写 sticker，但因上一拍 multi: true（自动 keep），绝不提前发射 text.stickerClear
+      // 下一拍未写 sticker，但因上一拍显式声明 keep: true，绝不提前发射 text.stickerClear
       JSON.stringify({
         subtitle: {
           text: '常驻副标题',

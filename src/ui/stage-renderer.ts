@@ -67,6 +67,7 @@ export interface StageRenderer {
   applyOp(op: StageOp, options?: { instant?: boolean }): Promise<readonly string[]>;
   applySnapshot(state: StageState): Promise<readonly string[]>;
   setMacros(next?: MacroContext): void;
+  setMarkdownEmphasis?(enabled: boolean): void;
   setPortraitLayouts(next?: PortraitLayoutTable): void;
   setVignetteVisible(visible: boolean): void;
   setVignetteAlpha(alphaPercent: number): void;
@@ -720,6 +721,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
               ...(op.size === undefined ? {} : { size: op.size }),
               ...(op.alignment === undefined ? {} : { alignment: op.alignment }),
               ...(op.delayMs === undefined ? {} : { delayMs: op.delayMs }),
+              markdownEmphasis,
             },
             instantMode,
           );
@@ -744,6 +746,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
               ...(op.delayMs === undefined ? {} : { delayMs: op.delayMs }),
               ...(op.multi === undefined ? {} : { multi: op.multi }),
               ...(op.durationMs === undefined ? {} : { durationMs: op.durationMs }),
+              markdownEmphasis,
             },
             instantMode,
           );
@@ -798,6 +801,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
           ...(op.x === undefined ? {} : { x: op.x }),
           ...(op.y === undefined ? {} : { y: op.y }),
           ...(op.style === undefined ? {} : { style: op.style }),
+          markdownEmphasis,
         });
         return;
       }
@@ -1208,6 +1212,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     },
     setMacros(next) {
       activeMacros = next;
+    },
+    setMarkdownEmphasis(enabled) {
+      markdownEmphasis = enabled;
     },
     setPortraitLayouts(next) {
       spriteLayer.setPortraitLayouts(next);

@@ -221,7 +221,9 @@ interface CompileContext {
   keepSubtitle: boolean;
   activeLocation: boolean;
   activeSticker: boolean;
+  activeStickerId: string | null;
   keepSticker: boolean;
+  explicitKeepSticker: boolean;
   activeCurtain: boolean;
   activeBgEffect: boolean;
   activeCameraEffect: boolean;
@@ -1991,7 +1993,9 @@ function processSticker(
   if (text === undefined) {
     pushOp(context, slice, { op: 'text.stickerClear' });
     context.activeSticker = false;
+    context.activeStickerId = null;
     context.keepSticker = false;
+    context.explicitKeepSticker = false;
     return false;
   }
   const extra = isRecord(raw) ? raw : {};
@@ -2032,10 +2036,19 @@ function processSticker(
   // Bug #4 修复：Sticker 显示正文时默认 block: true 等待点击/播完，避免瞬间掠过失效（显式 false 除外）。
   const block = typeof extra.block === 'boolean' ? extra.block : true;
 
+  // 多行独白续拍保护（仅 AI 标注路径）：向同 id 在场贴字续写（multi !== false）时，
+  // 若模型未在句首显式补 `\n` / `\n\n`，自动补 `\n\n` 分段，防止多句独白粘连成一行或相邻 `*` 撞成 `**`。
+  const shouldAutoBreak =
+    context.activeSticker &&
+    context.activeStickerId === id &&
+    multi !== false &&
+    !/^(?:[\r\n]|\\n)/u.test(text);
+  const effectiveText = shouldAutoBreak ? `\n\n${text}` : text;
+
   pushOp(context, slice, {
     op: 'text.sticker',
     id,
-    text,
+    text: effectiveText,
     ...(x === undefined ? {} : { x }),
     ...(y === undefined ? {} : { y }),
     ...(width === undefined ? {} : { width }),
@@ -2051,6 +2064,8 @@ function processSticker(
     block,
   });
   context.activeSticker = true;
+  context.activeStickerId = id;
+  context.explicitKeepSticker = extra.keep === true;
   context.keepSticker = extra.keep === true || defaults?.keep === true || multi === true;
   return true;
 }
@@ -2300,14 +2315,23 @@ function processStagePayload(
   recordSourceLinesIntoSet(context.coveredLineSet, rawPayload.sourceLines);
   const payload = resolveAnchorRefsIntoPayload(context, slice, rawPayload);
 
-  // 单拍过场报幕（subtitle / sticker）在下一拍自动回收；若上一拍显式声明 keep/multi 则保留至显式清空或硬切场。
+  // 单拍过场报幕（subtitle / sticker）在下一拍自动回收；
+  // multi / monologue.sticker_line 仅在纯镜头/音效中间拍或续写 sticker 拍保留；一旦切回底部对白/旁白（text）且非显式 sticker.keep=true，立即自动退场。
+  const hasDialogText = asNonEmptyString(payload.text) !== undefined;
   if (context.activeSubtitle && !context.keepSubtitle && payload.subtitle === undefined) {
     pushOp(context, slice, { op: 'text.subtitle', text: null });
     context.activeSubtitle = false;
   }
-  if (context.activeSticker && !context.keepSticker && payload.sticker === undefined) {
+  if (
+    context.activeSticker &&
+    payload.sticker === undefined &&
+    (!context.keepSticker || (hasDialogText && !context.explicitKeepSticker))
+  ) {
     pushOp(context, slice, { op: 'text.stickerClear' });
     context.activeSticker = false;
+    context.activeStickerId = null;
+    context.keepSticker = false;
+    context.explicitKeepSticker = false;
   }
 
   // 解析语义预设（支持 preset 单项/数组 与 presets 数组）+ 顶层显式 transition / 温和切场默认。
@@ -2459,7 +2483,9 @@ function processStagePayload(
     if (context.activeSticker && payload.sticker === undefined) {
       pushOp(context, slice, { op: 'text.stickerClear' });
       context.activeSticker = false;
+      context.activeStickerId = null;
       context.keepSticker = false;
+      context.explicitKeepSticker = false;
     }
     const resetResult = buildHardSceneResetOps(
       {
@@ -2676,7 +2702,9 @@ function processStagePayload(
     if (hints.rumble !== undefined) context.activeRumble = hints.rumble;
     if (hints.stickerCleared) {
       context.activeSticker = false;
+      context.activeStickerId = null;
       context.keepSticker = false;
+      context.explicitKeepSticker = false;
     }
     if (hints.subtitleCleared) {
       context.activeSubtitle = false;
@@ -2838,7 +2866,9 @@ function processClear(context: CompileContext, slice: number): void {
   context.activeSubtitle = false;
   context.keepSubtitle = false;
   context.activeSticker = false;
+  context.activeStickerId = null;
   context.keepSticker = false;
+  context.explicitKeepSticker = false;
   context.activeBgEffect = false;
   context.activeLocation = false;
   context.activeCurtain = false;
@@ -2983,7 +3013,9 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     keepSubtitle: false,
     activeLocation: false,
     activeSticker: false,
+    activeStickerId: null,
     keepSticker: false,
+    explicitKeepSticker: false,
     activeCurtain: false,
     activeBgEffect: false,
     activeCameraEffect: false,

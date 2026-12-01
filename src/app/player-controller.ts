@@ -1286,6 +1286,8 @@ export function createStoryPlayerController(
       clearAutoTimer();
       mutableOps = [...nextScript.ops];
       script = { ...nextScript, ops: mutableOps };
+      // 同步告知渲染层当前剧本来源：仅酒馆旁路标注开启 Markdown 强调（*斜体*/**粗体**），官剧 DSL 保持零干预
+      renderer.setMarkdownEmphasis?.(nextScript.source === 'annotations');
       labelMap = new Map<string, number>();
       for (let i = 0; i < mutableOps.length; i += 1) {
         const item = mutableOps[i];
