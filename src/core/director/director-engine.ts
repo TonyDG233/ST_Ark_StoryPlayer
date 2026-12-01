@@ -49,6 +49,11 @@ import {
   type ReasoningEffort,
   shouldOmitTemperature,
 } from './draft-store';
+import {
+  isStrictlyBetterRevision,
+  lintDirectorBatch,
+  type StagingLintIssue,
+} from './staging-linter';
 import { runTool } from './tools';
 import {
   buildDirectorVfs,
@@ -109,6 +114,8 @@ export interface DirectorEngineSettings {
   readonly stage2BatchMaxChars?: number;
   /** 阶段二单批最大自然段行数（默认 48，可调 10..200）。 */
   readonly stage2BatchMaxLines?: number;
+  /** 实验性功能（默认 false 关闭）：是否在批级流式输出前对 Warning 级演出缺陷触发至多 1 轮返工。 */
+  readonly experimentalStagingLint?: boolean;
   readonly enablePrtsWikiSearch: boolean;
   readonly temperature?: number;
   /** 可选覆盖管线形态：`auto` 按 `indexMode` 与 `twoStageThresholdChars` 分流，`single`/`two-stage` 强制指定。 */
@@ -132,7 +139,7 @@ export interface DirectorEngineTraceStep {
   readonly turn: number;
   readonly stage: 'stage1' | 'stage2' | 'single';
   readonly batchIndex?: number;
-  readonly kind: 'model_turn' | 'tool_call' | 'format_repair';
+  readonly kind: 'model_turn' | 'tool_call' | 'format_repair' | 'staging_lint_revision';
   readonly toolName?: string;
   readonly argsPreview?: string;
   readonly args?: unknown;
@@ -238,6 +245,10 @@ export interface Stage2BatchExecutionStats {
   readonly turns: number;
   readonly extraToolCalls: number;
   readonly repaired: boolean;
+  readonly lintErrors?: number;
+  readonly lintWarnings?: number;
+  readonly lintRevised?: boolean;
+  readonly lintAdopted?: boolean;
   readonly acceptedLines: number;
   readonly rejectedLines: number;
   readonly truncated: boolean;
@@ -374,6 +385,8 @@ export interface DirectorEngineResult {
   readonly warnings: readonly string[];
   readonly infos: readonly string[];
   readonly structuralErrors: readonly string[];
+  readonly lintIssues?: readonly StagingLintIssue[];
+  readonly lintRevisions?: number;
   readonly stats: CompileAnnotationsResult['stats'];
   readonly usage: DirectorEngineUsage;
   readonly stage1Stats: Stage1ExecutionStats | null;
@@ -1216,6 +1229,7 @@ export async function runDirectorEngine(
   const twoStageThresholdChars = clampTwoStageThresholdChars(settings.twoStageThresholdChars);
   const stage2BatchMaxChars = clampStage2BatchMaxChars(settings.stage2BatchMaxChars);
   const stage2BatchMaxLines = clampStage2BatchMaxLines(settings.stage2BatchMaxLines);
+  const enableExperimentalStagingLint = settings.experimentalStagingLint === true;
   const requestTimeoutMs =
     typeof options.timeoutMs === 'number' &&
     Number.isFinite(options.timeoutMs) &&
@@ -1277,6 +1291,8 @@ export async function runDirectorEngine(
   const traceSteps: DirectorEngineTraceStep[] = [];
   const finishReasons: string[] = [];
   const runtimeWarnings: string[] = [];
+  const collectedLintIssues: StagingLintIssue[] = [];
+  let totalLintRevisions = 0;
   let modelTurns = 0;
   let toolCallCount = 0;
   let stage2ExtraToolCalls = 0;
@@ -2128,23 +2144,45 @@ export async function runDirectorEngine(
           startSlice: nextBatchStartSlice,
         });
 
-        // 仅当该单批 0 有效拍时，对本单批执行最多 1 次轻量自修（绝不重跑整楼）
+        const batchLineRangeLabel = `${formatLineId(batch.startLine)}..${formatLineId(batch.endLine)}`;
+        const lintBefore = lintDirectorBatch({
+          compiled: batchCompiled,
+          expectedLines: batch.lines,
+          isFinalBatch: isLastBatch,
+          enableExperimentalWarnings: enableExperimentalStagingLint,
+          lineRangeLabel: batchLineRangeLabel,
+        });
+        let finalBatchLint = lintBefore;
+        let batchLintRevised = false;
+        let batchLintAdopted = false;
+
+        // 流式发车前独立批级审查门禁：
+        // - Error（空输出 / JSONL 解析失败 / 结构硬错）始终触发至多 1 轮 KV-Cache 复用自修；
+        // - 若本批已命中 `finish_reason="length"` 且已产出有效拍，仅在 0 有效拍时自修（避免二次截断）；
+        // - Warning 仅在实验开关 `experimentalStagingLint === true` 时触发至多 1 轮返工；
+        // - 采用 `isStrictlyBetterRevision` 护栏：返工未严格变好则无损保留初稿。
+        const batchIsEmpty =
+          batchCompiled.stats.accepted === 0 || batchCompiled.script.ops.length === 0;
         if (
-          (batchCompiled.stats.accepted === 0 || batchCompiled.script.ops.length === 0) &&
+          lintBefore.shouldRevise &&
+          (batchIsEmpty || !batchTruncated) &&
           modelTurns < maxAgentTurns
         ) {
           batchRepaired = true;
+          batchLintRevised = true;
           repaired = true;
+          totalLintRevisions += 1;
+          const revisionKind =
+            lintBefore.reviseReason === 'error' ? 'format_repair' : 'staging_lint_revision';
           batchMessages.push(buildAssistantHistoryEntry(batchLastMsg, undefined, '(空输出)'));
           batchMessages.push({
             role: 'user',
-            content: renderPromptTemplate(
-              DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2BatchRepairPrompt,
-              {
+            content:
+              lintBefore.feedbackPrompt ||
+              renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2BatchRepairPrompt, {
                 startLine: String(batch.startLine).padStart(3, '0'),
                 endLine: String(batch.endLine).padStart(3, '0'),
-              },
-            ),
+              }),
           });
           try {
             const {
@@ -2177,16 +2215,26 @@ export async function runDirectorEngine(
               initialActors: batchInitialActors,
               startSlice: nextBatchStartSlice,
             });
-            if (candidateCompiled.stats.accepted > 0 && candidateCompiled.script.ops.length > 0) {
+            const lintAfter = lintDirectorBatch({
+              compiled: candidateCompiled,
+              expectedLines: batch.lines,
+              isFinalBatch: isLastBatch,
+              enableExperimentalWarnings: enableExperimentalStagingLint,
+              lineRangeLabel: batchLineRangeLabel,
+            });
+            if (isStrictlyBetterRevision(lintBefore, lintAfter, batchCompiled, candidateCompiled)) {
               batchJsonl = candidateJsonl;
               batchCompiled = candidateCompiled;
+              finalBatchLint = lintAfter;
+              batchLintAdopted = true;
             }
             emitTrace({
               turn: modelTurns,
               stage: 'stage2',
               batchIndex: bIdx,
-              kind: 'format_repair',
+              kind: revisionKind,
               durationMs: repairMs,
+              ok: batchLintAdopted,
               ...(repairFinish.length > 0 ? { finishReason: repairFinish } : {}),
               turnUsage: repairUsage,
               outputPreview: candidateJsonl.slice(0, 400),
@@ -2201,6 +2249,7 @@ export async function runDirectorEngine(
             );
           }
         }
+        collectedLintIssues.push(...finalBatchLint.issues);
 
         const batchDurationMs = Date.now() - batchStart;
         const batchFailed =
@@ -2244,6 +2293,10 @@ export async function runDirectorEngine(
           turns: batchTurns,
           extraToolCalls: batchExtraTools,
           repaired: batchRepaired,
+          lintErrors: finalBatchLint.errors.length,
+          lintWarnings: finalBatchLint.warnings.length,
+          lintRevised: batchLintRevised,
+          lintAdopted: batchLintAdopted,
           acceptedLines: batchCompiled.stats.accepted,
           rejectedLines: batchCompiled.stats.rejected,
           truncated: batchTruncated,
@@ -2412,19 +2465,37 @@ export async function runDirectorEngine(
         anchors: pretag.anchorMap,
       });
 
-      if (initialCompiled.stats.accepted === 0 || initialCompiled.script.ops.length === 0) {
+      const singleLintBefore = lintDirectorBatch({
+        compiled: initialCompiled,
+        isFinalBatch: true,
+        enableExperimentalWarnings: enableExperimentalStagingLint,
+      });
+      let finalSingleLint = singleLintBefore;
+
+      const isEmptyInitial =
+        initialCompiled.stats.accepted === 0 || initialCompiled.script.ops.length === 0;
+      if (
+        singleLintBefore.shouldRevise &&
+        (isEmptyInitial || (!truncated && modelTurns < maxAgentTurns))
+      ) {
         repaired = true;
+        totalLintRevisions += 1;
+        const revisionKind =
+          singleLintBefore.reviseReason === 'error' ? 'format_repair' : 'staging_lint_revision';
+        const singleRepairPrompt = isEmptyInitial
+          ? renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.runtime.repairUserPrompt, {
+              hint:
+                initialCompiled.repairHint ??
+                buildRepairHint(1, [
+                  ...bundle.allowedAssets.backgrounds.slice(0, 2),
+                  ...bundle.allowedAssets.portraits.slice(0, 1),
+                ]),
+            })
+          : singleLintBefore.feedbackPrompt;
         messages.push(buildAssistantHistoryEntry(lastAssistantMsg, undefined, '(空输出)'));
         messages.push({
           role: 'user',
-          content: renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.runtime.repairUserPrompt, {
-            hint:
-              initialCompiled.repairHint ??
-              buildRepairHint(1, [
-                ...bundle.allowedAssets.backgrounds.slice(0, 2),
-                ...bundle.allowedAssets.portraits.slice(0, 1),
-              ]),
-          }),
+          content: singleRepairPrompt,
         });
         const {
           data: repairData,
@@ -2452,21 +2523,38 @@ export async function runDirectorEngine(
           jsonl: candidateJsonl,
           anchors: pretag.anchorMap,
         });
-        if (candidateCompiled.stats.accepted > 0 && candidateCompiled.script.ops.length > 0) {
+        const singleLintAfter = lintDirectorBatch({
+          compiled: candidateCompiled,
+          isFinalBatch: true,
+          enableExperimentalWarnings: enableExperimentalStagingLint,
+        });
+        const adopted = isStrictlyBetterRevision(
+          singleLintBefore,
+          singleLintAfter,
+          initialCompiled,
+          candidateCompiled,
+        );
+        if (adopted) {
           finalJsonl = candidateJsonl;
-        } else {
+          finalSingleLint = singleLintAfter;
+        } else if (
+          initialCompiled.stats.accepted === 0 ||
+          initialCompiled.script.ops.length === 0
+        ) {
           partial = true;
         }
         emitTrace({
           turn: modelTurns,
           stage: 'single',
-          kind: 'format_repair',
+          kind: revisionKind,
           durationMs: repairMs,
+          ok: adopted,
           ...(repairFinish.length > 0 ? { finishReason: repairFinish } : {}),
           turnUsage: repairUsage,
           outputPreview: candidateJsonl.slice(0, 400),
         });
       }
+      collectedLintIssues.push(...finalSingleLint.issues);
       messages.length = 0;
     }
 
@@ -2540,6 +2628,8 @@ export async function runDirectorEngine(
       warnings: [...runtimeWarnings, ...compiled.warnings],
       infos: compiled.infos,
       structuralErrors: compiled.structuralErrors,
+      lintIssues: collectedLintIssues,
+      lintRevisions: totalLintRevisions,
       stats: compiled.stats,
       usage,
       stage1Stats,

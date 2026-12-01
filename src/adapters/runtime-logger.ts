@@ -32,7 +32,12 @@ export interface RuntimeLogEntry {
 
 export interface DirectorTraceStep {
   readonly turn: number;
-  readonly kind: 'model_turn' | 'tool_call' | 'format_repair' | 'continuation';
+  readonly kind:
+    | 'model_turn'
+    | 'tool_call'
+    | 'format_repair'
+    | 'staging_lint_revision'
+    | 'continuation';
   readonly toolName?: string;
   readonly argsPreview?: string;
   readonly durationMs?: number;

@@ -393,6 +393,7 @@ export async function runBrowserDirectorFloor(options: {
       twoStageThresholdChars: options.settings.twoStageThresholdChars,
       stage2BatchMaxChars: options.settings.stage2BatchMaxChars,
       stage2BatchMaxLines: options.settings.stage2BatchMaxLines,
+      experimentalStagingLint: options.settings.experimentalStagingLint,
       enablePrtsWikiSearch: options.settings.enablePrtsWikiSearch,
       ...(options.pipelineMode === undefined ? {} : { pipelineMode: options.pipelineMode }),
     },
@@ -437,6 +438,13 @@ export async function runBrowserDirectorFloor(options: {
         logger?.warn('director', `导演输出触发 1 次定向自修（${step.stage}）`, {
           mesId: options.currentMesId ?? -1,
           turn: step.turn,
+          ms: step.durationMs,
+        });
+      } else if (step.kind === 'staging_lint_revision') {
+        logger?.warn('director', `实验性批级演出审查触发 1 次流式前返工（${step.stage}）`, {
+          mesId: options.currentMesId ?? -1,
+          turn: step.turn,
+          adopted: step.ok ?? false,
           ms: step.durationMs,
         });
       } else {

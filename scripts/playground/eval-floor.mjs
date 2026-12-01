@@ -57,6 +57,7 @@ function parseCliArgs(argv) {
     twoStageThresholdChars: undefined,
     stage2BatchMaxChars: undefined,
     stage2BatchMaxLines: undefined,
+    experimentalStagingLint: false,
     persona: '',
     userName: '',
     outDir: DEFAULT_OUT_DIR,
@@ -77,6 +78,10 @@ function parseCliArgs(argv) {
     }
     if (arg === '--pretag-only') {
       opts.pretagOnly = true;
+      continue;
+    }
+    if (arg === '--experimental-lint') {
+      opts.experimentalStagingLint = true;
       continue;
     }
     if (arg === '--chat') {
@@ -301,6 +306,7 @@ async function main() {
     ...(typeof opts.stage2BatchMaxLines === 'number' && Number.isFinite(opts.stage2BatchMaxLines)
       ? { stage2BatchMaxLines: opts.stage2BatchMaxLines }
       : {}),
+    ...(opts.experimentalStagingLint ? { experimentalStagingLint: true } : {}),
     ...(opts.persona ? { userPersona: opts.persona } : {}),
     ...(userName ? { userName } : {}),
     recentFloors,

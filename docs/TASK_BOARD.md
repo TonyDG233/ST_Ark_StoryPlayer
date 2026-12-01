@@ -359,3 +359,12 @@
     - 新增集中可审计的 `DEFAULT_PRESET_SFX_MAP`（9 项强绑定默认音效：`comm.call_open/close/signal_glitch`、`actor.emoji`、`impact.slash/hit/explosion/thunder/arts`，附显眼维护注释；`from-annotations.ts` 仅在 AI 未显式指定 `sfx` 时注入，传自定义 `sfx` / `sfx: null` / `sfx: "none"` / `silent: true` 100% 覆盖）；
     - `src/core/director/default-prompts.json` 明确槽位 `0/1/2` 兼具物理空间与人物距离叙事表达（允许依剧情故意贴近/侧身让路/击退等非对称站位），记录强绑定音效覆盖规则并新增「输出前负面避坑自查清单」。
   - **门禁**：主线全目录 Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（418 files）、`pnpm build` verify ok & `prompt:dump` ok、`pnpm test --run` 53 文件 / 602 用例全绿、Playwright E2E 18/18 全绿（含 Scene 12 Beat 3 暗幕保持 `opacity >= 0.55` 断言与新截图）、`git diff --stat -- src/core/compile/from-dsl.ts` 为空。
+- 2026-12-01（重构阶段 3-A 完工：独立批级演出审查模块 `staging-linter.ts` + Error 基础自修 + 默认关闭的实验性 Warning 流式前返工门禁 + TDD，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，未 push、严守双轨隔离与官剧 DSL 零干预）：
+  - **独立解耦审查模块（`src/core/director/staging-linter.ts`）**：
+    - 统一收口 **Error 级基础硬校验**（`E1_EMPTY_OUTPUT` 空输出、`E2_JSONL_PARSE_REJECTED` JSONL 语法拒绝行、`E3_STRUCTURAL_ERRORS` 结构化错误，始终生效）与 **Warning 级实验性体验审查**（`W1_UNCLOSED_PERSISTENT_STATE` 暗幕/持续震动/精神冲击未闭合锁屏、`W2_FROZEN_STAGE` 连续 ≥14 拍对白无表情/动作/镜效/音效变化、`W3_MISSING_SOURCE_LINES` 非分隔符原文行号漏演、`W4_DROPPED_PRESET_OR_ASSET` 无效预设或通讯/特写立绘丢弃、`W5_UNCLOSED_ITALIC_ASTERISK` 单拍未闭合斜体星号）；
+    - 严守空间叙事零误报红线：绝不禁止原版合法的 `0+1`/`1+2` 贴近站位或单人 `slot: 0/2` 靠边站位；放行温和氛围染色 `env.tint`；
+    - 实现 `isStrictlyBetterRevision` 严格单调防退化护栏：返工稿必须有效拍 > 0、Error 不增、加权缺陷分严格下降且行覆盖不退化，否则无损回退初稿继续流式播放。
+  - **流式前门禁与全链路默认关闭实验开关（`experimentalStagingLint: false`）**：
+    - `src/core/director/director-engine.ts` 在 Stage 2 触发 `onBatchCompiled` 之前与单阶段路径统一接入 `lintDirectorBatch`，命中 `shouldRevise` 时复用完整上下文前缀执行至多 1 轮 KV-Cache 返工（支持 `finish_reason="length"` 截断防二次截断与 `full` 模式 `maxAgentTurns=1` 紧急自修），并记入 `stage2Batches` 诊断统计与 `staging_lint_revision`/`format_repair` 轨迹；
+    - 贯穿 `src/adapters/st-host.ts`、`src/adapters/browser-director.ts`、`src/adapters/runtime-logger.ts`、`src/ui/skin/skin.ts`（设置抽屉「实验：演出审查」，默认关闭）、`src/index.ts` 及 Playground（`director-runner.mjs`/`index.html`/`host.mjs`/`eval-floor.mjs --experimental-lint`）。
+  - **TDD 与门禁**：新增 `tests/core/staging-linter.test.ts`（10 组全覆盖用例）；主线全目录 Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（420 files）、`pnpm build` verify ok、`pnpm test --run` **54 文件 / 612 用例全绿**、Playwright E2E **18/18 全绿**（全套 17/18 + 修复 `full` 自修边界后 7/7 靶向导演/流式/酒馆宿主全绿）、`git diff --stat -- src/core/compile/from-dsl.ts` 为空。

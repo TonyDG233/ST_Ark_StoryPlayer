@@ -1373,6 +1373,11 @@ async function runDirector(payload = {}, options = {}) {
       : Number.parseInt(batchLinesEl?.value ?? '', 10);
   const stage2BatchMaxLines =
     Number.isFinite(rawBatchLines) && rawBatchLines >= 10 ? Math.trunc(rawBatchLines) : 48;
+  const experimentalLintEl = document.getElementById('director-experimental-lint');
+  const experimentalStagingLint =
+    typeof payload.experimentalStagingLint === 'boolean'
+      ? payload.experimentalStagingLint
+      : Boolean(experimentalLintEl?.checked);
   const userPersona =
     typeof payload.userPersona === 'string'
       ? payload.userPersona.trim()
@@ -1403,6 +1408,7 @@ async function runDirector(payload = {}, options = {}) {
     twoStageThresholdChars,
     stage2BatchMaxChars,
     stage2BatchMaxLines,
+    ...(experimentalStagingLint ? { experimentalStagingLint: true } : {}),
     ...(userPersona ? { userPersona } : {}),
     ...(payload.worldbookContext ? { worldbookContext: payload.worldbookContext } : {}),
     ...(payload.characterLocks ? { characterLocks: payload.characterLocks } : {}),

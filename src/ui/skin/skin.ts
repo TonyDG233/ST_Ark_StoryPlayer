@@ -73,6 +73,7 @@ export interface SkinExtensionSettings {
   readonly triggerMode?: 'manual' | 'auto_prefetch' | 'auto_play';
   readonly worldbookPortraitMode?: 'annotate' | 'lock' | 'off';
   readonly streamingPlayback?: boolean;
+  readonly experimentalStagingLint?: boolean;
   readonly showBootToast?: boolean;
   readonly debugLogs?: boolean;
 }
@@ -1701,10 +1702,26 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       '开启后长楼阶段二第 1 批出稿即刻开播，后台继续无闪烁追加后续批次；若希望等全楼编完再统一开播可关闭。';
     streamingPlaybackRow.row.appendChild(streamingNote);
 
+    const experimentalLintRow = makeChoiceRow<'off' | 'on'>(
+      '实验：演出审查',
+      [
+        { value: 'off', label: '关闭(默认)' },
+        { value: 'on', label: '开启(Warning 返工)' },
+      ],
+      () => (currentExtSettings?.experimentalStagingLint === true ? 'on' : 'off'),
+      (val) => emitExtSettings({ experimentalStagingLint: val === 'on' }),
+    );
+    const experimentalLintNote = doc.createElement('div');
+    experimentalLintNote.className = 'ark-sp-set-hint ark-sp-set-note';
+    experimentalLintNote.textContent =
+      '实验项（默认关闭）：格式/结构 Error 始终自动修复；开启后在每批进入流式播放前额外检查暗幕/震动/精神冲击未闭合、连续 14 拍画面僵死、漏行、无效预设与未闭合斜体星号，发现问题最多返工 1 轮（不干涉人物站位创意）。';
+    experimentalLintRow.row.appendChild(experimentalLintNote);
+
     for (const item of [
       triggerRow,
       modeRow,
       streamingPlaybackRow,
+      experimentalLintRow,
       worldbookModeRow,
       reasoningEffortRow,
       prtsWikiRow,

@@ -337,6 +337,7 @@ export async function runDirectorFloor(rootDir, requestBody, runtimeHooks = {}) 
       ? requestBody.stage2BatchMaxLines
       : undefined,
   );
+  const experimentalStagingLint = requestBody?.experimentalStagingLint === true;
   const enablePrtsWikiSearch = requestBody?.enablePrtsWikiSearch !== false;
   const temperature = typeof requestBody?.temperature === 'number' ? requestBody.temperature : 0.2;
   const pipelineMode =
@@ -417,6 +418,7 @@ export async function runDirectorFloor(rootDir, requestBody, runtimeHooks = {}) 
       twoStageThresholdChars,
       stage2BatchMaxChars,
       stage2BatchMaxLines,
+      experimentalStagingLint,
       enablePrtsWikiSearch,
       temperature,
       pipelineMode,

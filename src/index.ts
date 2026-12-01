@@ -321,6 +321,18 @@ export {
   type RuntimeCatalogPackage,
 } from './core/director/runtime-catalog';
 export {
+  buildStagingRevisionUserPrompt,
+  DEFAULT_FROZEN_STAGE_MIN_BEATS,
+  hasUnclosedItalicAsterisk,
+  isStrictlyBetterRevision,
+  type LintDirectorBatchInput,
+  lintDirectorBatch,
+  type StagingLintCode,
+  type StagingLintIssue,
+  type StagingLintReport,
+  type StagingLintSeverity,
+} from './core/director/staging-linter';
+export {
   type BackgroundHit,
   type BgmHit,
   type CharacterHit,
