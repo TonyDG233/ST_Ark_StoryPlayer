@@ -145,6 +145,57 @@ class BuildFaceEmotionsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bfe.build_face_emotions_document(repo_root=root, batches=("b1",))
 
+    def test_auto_discover_expand_batches_and_fallback_state(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            t_root = root / "reference" / "tagging_tasks" / "portrait_face"
+            # 备料但尚未聚合的 b4_s2 不应被自动纳入；已聚合的 b4_s1 应按序自动发现
+            (t_root / "b4_s2" / "pages").mkdir(parents=True)
+            (t_root / "wash_b3_s1" / "merged").mkdir(parents=True)
+            _write_json(t_root / "wash_b3_s1" / "merged" / "ignore__g0.json", {"pack": "ignore", "groupIndex": 0, "items": []})
+            _write_json(
+                t_root / "b4_s1" / "merged" / "avg_exp_1__g0.json",
+                {
+                    "pack": "avg_exp_1",
+                    "groupIndex": 0,
+                    "items": [
+                        {
+                            "id": "avg_exp_1|0|1$1",
+                            "coreEmotion": "平静",
+                            "faceOccluded": False,
+                            "nuanceTags": ["沉静", "从容"],
+                            "eyes": "open",
+                            "mouth": "closed",
+                            "usageContexts": ["日常对话交谈时"],
+                            "evidenceSource": "visual",
+                            "confidence": 0.82,
+                            "visualCue": "神色平和。",
+                        }
+                    ],
+                },
+            )
+            discovered = bfe.discover_face_batches(t_root)
+            self.assertIn("b4_s1", discovered)
+            self.assertNotIn("b4_s2", discovered)
+            self.assertNotIn("wash_b3_s1", discovered)
+
+            _write_json(
+                root / "data" / "generated" / "portrait_layouts.json",
+                {
+                    "schemaVersion": 2,
+                    "sourceVersion": {"hubsSha256": "abc"},
+                    "portraits": {"avg_exp_1": {"sprites": [{"name": "a$1"}, {"name": "1$1"}]}},
+                },
+            )
+            _write_json(
+                root / "data" / "generated" / "character_catalog.json",
+                {"sourceVersion": {}, "characters": {"avg_exp_1": {"packRole": "story_default", "stateLabel": "主线常服"}}},
+            )
+            doc, stats = bfe.build_face_emotions_document(repo_root=root, batches=None)
+            self.assertEqual(stats["packs"], 1)
+            self.assertEqual(doc["faces"]["avg_exp_1"]["groups"][0]["state"]["shortLabel"], "主线常服")
+            self.assertEqual(bfe.validate_face_emotions_doc(doc), [])
+
 
 if __name__ == "__main__":
     unittest.main()

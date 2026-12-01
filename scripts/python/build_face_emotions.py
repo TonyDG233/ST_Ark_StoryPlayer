@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 from typing import Any, Mapping
 
@@ -52,6 +53,70 @@ EVIDENCE_SOURCES: frozenset[str] = frozenset(
 )
 FOUR_D_FIELDS: tuple[str, ...] = ("outfit", "prop", "pose", "sceneUsage", "shortLabel")
 DEFAULT_FACE_BATCHES: tuple[str, ...] = ("b1_verify_3packs", "b2_top30", "b3_s1", "b3_s2")
+_EXPAND_BATCH_RE = re.compile(r"^b(\d+)_s(\d+)$")
+_PACK_ROLE_USAGE: dict[str, str] = {
+    "operator": "干员标准作战或常规对话场合",
+    "story_default": "主线或活动常规剧情对话场合",
+    "outfit_or_state": "特定装束或限定情境剧情场合",
+    "alter": "异格或升变形态专属剧情场合",
+    "battle_damaged": "战损或激战后紧迫剧情场合",
+    "young_or_past": "回忆或幼年过往剧情场合",
+    "early_npc": "早期剧情或特定章节登场场合",
+}
+
+
+def discover_face_batches(tagging_root: Path) -> tuple[str, ...]:
+    """按固定基线 + 扩包顺序自动发现所有已完成（merged/*.json 非空）的表情批次。"""
+    ordered: list[str] = list(DEFAULT_FACE_BATCHES)
+    seen = set(ordered)
+    extras: list[tuple[int, int, str]] = []
+    if tagging_root.is_dir():
+        for child in tagging_root.iterdir():
+            if not child.is_dir() or child.name in seen:
+                continue
+            if child.name.startswith(("wash_", "_")):
+                continue
+            mdir = child / "merged"
+            if not mdir.is_dir() or not any(mdir.glob("*.json")):
+                continue
+            m = _EXPAND_BATCH_RE.match(child.name)
+            if m:
+                extras.append((int(m.group(1)), int(m.group(2)), child.name))
+            elif child.name.startswith("b") and len(child.name) >= 2 and child.name[1].isdigit():
+                extras.append((999, 999, child.name))
+    extras.sort()
+    ordered.extend(name for _, _, name in extras)
+    return tuple(ordered)
+
+
+def _fallback_group_state(
+    pack_id: str,
+    group_index: int,
+    *,
+    states_packs: Mapping[str, Any],
+    chars: Mapping[str, Any],
+) -> dict[str, str]:
+    """当新扩包尚未写入 character_states.json['groups'] 时，基于包级元数据派生确定性 4D state。"""
+    sp = states_packs.get(pack_id) if isinstance(states_packs.get(pack_id), Mapping) else {}
+    ce = chars.get(pack_id) if isinstance(chars.get(pack_id), Mapping) else {}
+    if not sp and not ce:
+        return {}
+    state_label = str(sp.get("stateLabel") or ce.get("stateLabel") or "").strip()
+    pack_role = str(sp.get("packRole") or ce.get("packRole") or "").strip()
+    if not state_label and not pack_role:
+        return {}
+    short_label = state_label or "常规"
+    if group_index > 0:
+        short_label = f"{short_label}(形态{group_index})"
+    outfit = state_label or "常规服饰"
+    scene_usage = _PACK_ROLE_USAGE.get(pack_role, "剧情常规对话场合")
+    return {
+        "outfit": outfit,
+        "prop": "无",
+        "pose": "正面立绘",
+        "sceneUsage": scene_usage,
+        "shortLabel": short_label,
+    }
 
 
 def _load_json(path: Path) -> Any:
@@ -240,25 +305,29 @@ def validate_face_emotions_doc(doc: Mapping[str, Any]) -> list[str]:
 def build_face_emotions_document(
     *,
     repo_root: Path,
-    batches: tuple[str, ...] = DEFAULT_FACE_BATCHES,
+    batches: tuple[str, ...] | None = None,
     tagging_root: Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, int]]:
     layouts_doc = _load_json(repo_root / "data" / "generated" / "portrait_layouts.json")
     char_cat_path = repo_root / "data" / "generated" / "character_catalog.json"
     char_cat = _load_json(char_cat_path) if char_cat_path.is_file() else {"characters": {}, "sourceVersion": {}}
     states_path = repo_root / "data" / "overrides" / "character_states.json"
-    states_doc = _load_json(states_path) if states_path.is_file() else {"groups": {}}
+    states_doc = _load_json(states_path) if states_path.is_file() else {"groups": {}, "packs": {}}
     face_ov_path = repo_root / "data" / "overrides" / "face_emotions.override.json"
     face_ov_items: dict[str, Any] = (
         (_load_json(face_ov_path) or {}).get("items", {}) if face_ov_path.is_file() else {}
     )
 
     t_root = tagging_root if tagging_root is not None else (repo_root / "reference" / "tagging_tasks" / "portrait_face")
+    resolved_batches = batches if batches is not None else discover_face_batches(t_root)
     group_states: dict[str, Any] = states_doc.get("groups") or {}
+    states_packs: dict[str, Any] = states_doc.get("packs") or {}
+    chars_map: dict[str, Any] = char_cat.get("characters") or {}
 
     # 按批次顺序汇总全部 merged/*.json（同 pack+group 后续批次覆盖前序，保持确定性）
     packs_map: dict[str, dict[int, list[dict[str, Any]]]] = {}
-    for bname in batches:
+    merged_states: dict[tuple[str, int], Mapping[str, Any]] = {}
+    for bname in resolved_batches:
         mdir = t_root / bname / "merged"
         if not mdir.is_dir():
             continue
@@ -274,6 +343,8 @@ def build_face_emotions_document(
             ]
             cleaned_items.sort(key=lambda x: x["id"])
             packs_map.setdefault(pack_id, {})[gi] = cleaned_items
+            if isinstance(raw_doc.get("state"), Mapping):
+                merged_states[(pack_id, gi)] = raw_doc["state"]
 
     faces: dict[str, dict[str, Any]] = {}
     total_groups = 0
@@ -284,6 +355,12 @@ def build_face_emotions_document(
         for gi in sorted(packs_map[pack_id].keys()):
             gkey = f"{pack_id}|g{gi}"
             st = _clean_group_state(group_states.get(gkey))
+            if not st and (pack_id, gi) in merged_states:
+                st = _clean_group_state(merged_states[(pack_id, gi)])
+            if not st:
+                st = _fallback_group_state(
+                    pack_id, gi, states_packs=states_packs, chars=chars_map
+                )
             items = packs_map[pack_id][gi]
             for it in items:
                 if it["id"] in face_ov_items:
@@ -355,12 +432,13 @@ def build_face_emotions_document(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="构建正式表情语义表 data/generated/face_emotions.json (schemaVersion 3)")
     parser.add_argument("--repo-root", default=".")
-    parser.add_argument("--batches", nargs="+", default=list(DEFAULT_FACE_BATCHES))
+    parser.add_argument("--batches", nargs="+", default=None, help="显式指定批次名；省略时自动发现已完成批次（b1–b3 + b4_s* 等）")
     parser.add_argument("--out", default="data/generated/face_emotions.json")
     args = parser.parse_args(argv)
 
     repo_root = Path(args.repo_root).resolve()
-    doc, stats = build_face_emotions_document(repo_root=repo_root, batches=tuple(args.batches))
+    batches_arg = tuple(args.batches) if args.batches else None
+    doc, stats = build_face_emotions_document(repo_root=repo_root, batches=batches_arg)
     out_path = Path(args.out)
     if not out_path.is_absolute():
         out_path = repo_root / out_path

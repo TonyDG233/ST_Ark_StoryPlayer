@@ -238,12 +238,13 @@ def _compute_face_emotions(
     total_groups = sum(len(f.get("groups") or []) for f in faces.values())
     missing_entries = (face_emotions or {}).get("missing") or []
 
-    # 统计 needs_review*.json 待复核条目
+    # 统计 needs_review*.json 待复核条目（自动涵盖 b4_s1 / b4_s2 / b5_s* 等新增批次）
     review_count = 0
-    for nr_name in ("needs_review.json", "needs_review_b2.json", "needs_review_b3_s1.json", "needs_review_b3_s2.json"):
-        doc = _load_optional_json(checks_dir / nr_name)
-        if isinstance(doc, Mapping):
-            review_count += len(doc.get("items") or [])
+    if checks_dir.is_dir():
+        for nr_path in sorted(checks_dir.glob("needs_review*.json")):
+            doc = _load_optional_json(nr_path)
+            if isinstance(doc, Mapping):
+                review_count += len(doc.get("items") or [])
 
     remaining_labelable = max(0, labelable_local - covered_packs)
 

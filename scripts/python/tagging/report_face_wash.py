@@ -333,11 +333,45 @@ def _run_crop_tool(node: str, payload: Mapping[str, Any]) -> dict[str, Any]:
     return json.loads(proc.stdout)
 
 
+def _load_expand_pack_meta(
+    batches: Sequence[str],
+    face_root: Path,
+    wash_dir: Path,
+) -> dict[str, dict[str, Any]]:
+    """无旧标 expand 模式下从各批次 plan.json / batch_manifest.json 汇总包元数据。"""
+    pack_meta: dict[str, dict[str, Any]] = {}
+    wm = wash_dir / "wash_manifest.json"
+    if wm.is_file():
+        for p in (_read_json(wm).get("packs") or []):
+            if isinstance(p, Mapping) and p.get("pack"):
+                pack_meta[str(p["pack"])] = dict(p)
+    for batch in batches:
+        bdir = face_root / batch
+        for fname in ("plan.json", "batch_manifest.json"):
+            fpath = bdir / fname
+            if not fpath.is_file():
+                continue
+            doc = _read_json(fpath)
+            for p in (doc.get("packs") or []):
+                if not isinstance(p, Mapping) or not p.get("pack"):
+                    continue
+                pid = str(p["pack"])
+                if pid not in pack_meta:
+                    pack_meta[pid] = {
+                        "pack": pid,
+                        "canonicalName": str(p.get("canonicalName") or p.get("name") or p.get("displayName") or pid),
+                        "sourceBatch": batch,
+                        "frequency": int(p.get("frequency") or 0),
+                    }
+    return pack_meta
+
+
 def generate_wash_report(
     *,
     batches: Sequence[str],
     wash_dir: Path,
     report_stem: str,
+    mode: str = "wash",
     face_root: Path = DEFAULT_FACE_ROOT,
     assets_root: Path = DEFAULT_ASSETS_ROOT,
     layouts_path: Path = DEFAULT_LAYOUTS_PATH,
@@ -350,9 +384,19 @@ def generate_wash_report(
     full_diff: bool = False,
     node_bin: str | None = None,
 ) -> dict[str, Any]:
-    wash_manifest = _read_json(wash_dir / "wash_manifest.json")
-    pack_meta = {p["pack"]: p for p in wash_manifest.get("packs") or []}
-    allowed_packs = set(pack_meta) or None
+    if mode not in ("wash", "expand"):
+        raise ValueError(f"非法 mode={mode!r}，仅支持 'wash' 或 'expand'")
+    is_expand = mode == "expand"
+    wash_dir.mkdir(parents=True, exist_ok=True)
+
+    if is_expand:
+        pack_meta = _load_expand_pack_meta(batches, face_root, wash_dir)
+        allowed_packs = None
+    else:
+        wash_manifest = _read_json(wash_dir / "wash_manifest.json")
+        pack_meta = {p["pack"]: p for p in wash_manifest.get("packs") or []}
+        allowed_packs = set(pack_meta) or None
+
     portraits = (_read_json(layouts_path).get("portraits") or {}) if layouts_path.is_file() else {}
     node = node_bin or _find_node_bin()
 
@@ -363,22 +407,24 @@ def generate_wash_report(
 
     for batch in batches:
         bdir = face_root / batch
-        old_dir = bdir / "_discarded_ds_wash" / "merged"
         new_dir = bdir / "merged"
-        if not old_dir.is_dir():
-            raise FileNotFoundError(f"缺少旧 DS 备份目录：{old_dir}")
         if not new_dir.is_dir():
             raise FileNotFoundError(f"缺少新聚合目录：{new_dir}")
-        old_native, _ = _load_native_items(old_dir, allowed_packs=allowed_packs)
         new_native, new_inh = _load_native_items(new_dir, allowed_packs=allowed_packs)
         inherited_counts[batch] = new_inh
-        for iid, rec in old_native.items():
-            old_map[iid] = (batch, rec)
         for iid, rec in new_native.items():
             new_map[iid] = (batch, rec)
+
+        if not is_expand:
+            old_dir = bdir / "_discarded_ds_wash" / "merged"
+            if not old_dir.is_dir():
+                raise FileNotFoundError(f"缺少旧 DS 备份目录：{old_dir}")
+            old_native, _ = _load_native_items(old_dir, allowed_packs=allowed_packs)
+            for iid, rec in old_native.items():
+                old_map[iid] = (batch, rec)
         page_meta_all.update(_load_batch_page_metadata(bdir))
 
-    if set(old_map) != set(new_map):
+    if not is_expand and set(old_map) != set(new_map):
         missing = sorted(set(old_map) - set(new_map))
         extra = sorted(set(new_map) - set(old_map))
         raise ValueError(f"洗前后原生 ID 集合不一致：missing={missing[:5]} extra={extra[:5]}")
@@ -387,6 +433,9 @@ def generate_wash_report(
     char_idx_cache: dict[str, Mapping[str, Path]] = {}
     sprite_specs: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
     cached_fp = _load_cached_fingerprints(wash_dir)
+    for batch in batches:
+        for iid, fp in _load_cached_fingerprints(face_root / batch).items():
+            cached_fp.setdefault(iid, fp)
     missing_fp_jobs: list[dict[str, Any]] = []
 
     for iid in sorted(new_map):
@@ -463,13 +512,14 @@ def generate_wash_report(
     total_mouth_flip = 0
     total_em_flip = 0
     total_severe = 0
+    total_high_impact = 0
 
     for iid in sorted(new_map):
-        batch, orec = old_map[iid]
-        _, nrec = new_map[iid]
+        batch, nrec = new_map[iid]
+        orec = old_map[iid][1] if (not is_expand and iid in old_map) else None
         pack = nrec["pack"]
         gi = nrec["groupIndex"]
-        o = orec["item"]
+        o: Mapping[str, Any] | None = orec["item"] if orec is not None else None
         n = nrec["item"]
         fp = cached_fp.get(iid)
 
@@ -483,6 +533,8 @@ def generate_wash_report(
                 "mouthFlipped": 0,
                 "eyesOrMouthFlipped": 0,
                 "inheritedRefreshed": inherited_counts.get(batch, 0),
+                "fpConflictCount": 0,
+                "highImpactCount": 0,
             },
         )
         pmeta = pack_meta.get(pack) or {}
@@ -500,19 +552,21 @@ def generate_wash_report(
                 "eyesOrMouthFlipped": 0,
                 "severeFlipped": 0,
                 "fpConflictCount": 0,
+                "highImpactCount": 0,
             },
         )
 
         bstat["nativeTotal"] += 1
         pstat["nativeTotal"] += 1
-        old_core = o.get("coreEmotion")
+        old_core = o.get("coreEmotion") if o is not None else None
         new_core = n.get("coreEmotion")
-        old_dist[str(old_core)] += 1
+        if o is not None:
+            old_dist[str(old_core)] += 1
         new_dist[str(new_core)] += 1
 
-        c_flip = old_core != new_core
-        e_flip = o.get("eyes") != n.get("eyes")
-        m_flip = o.get("mouth") != n.get("mouth")
+        c_flip = (old_core != new_core) if o is not None else False
+        e_flip = (o.get("eyes") != n.get("eyes")) if o is not None else False
+        m_flip = (o.get("mouth") != n.get("mouth")) if o is not None else False
         em_flip = e_flip or m_flip
 
         if e_flip:
@@ -543,6 +597,7 @@ def generate_wash_report(
         fp_conflicts = detect_fingerprint_conflicts(n, fp, o)
         if fp_conflicts:
             fp_stats["conflictItemCount"] += 1
+            bstat["fpConflictCount"] += 1
             pstat["fpConflictCount"] += 1
             for cf in fp_conflicts:
                 if cf["severity"] == "high":
@@ -550,21 +605,36 @@ def generate_wash_report(
                 else:
                     fp_stats["softConflictCount"] += 1
 
-        polarity_flip = (old_core in POS_EMOTIONS and new_core in NEG_EMOTIONS) or (
-            old_core in NEG_EMOTIONS and new_core in POS_EMOTIONS
+        is_high_impact = new_core in HIGH_IMPACT_EMOTIONS
+        if is_high_impact:
+            total_high_impact += 1
+            bstat["highImpactCount"] += 1
+            pstat["highImpactCount"] += 1
+
+        polarity_flip = (
+            (old_core in POS_EMOTIONS and new_core in NEG_EMOTIONS)
+            or (old_core in NEG_EMOTIONS and new_core in POS_EMOTIONS)
+            if o is not None
+            else False
         )
-        closed_eye_flip = (o.get("eyes") == "closed") != (n.get("eyes") == "closed")
+        closed_eye_flip = ((o.get("eyes") == "closed") != (n.get("eyes") == "closed")) if o is not None else False
         is_severe = c_flip and (polarity_flip or closed_eye_flip)
 
         tier1_reasons: list[str] = []
-        if c_flip and polarity_flip:
-            tier1_reasons.append("POLARITY")
-        if closed_eye_flip:
-            tier1_reasons.append("EYE_FLIP")
-        if fp_conflicts:
-            tier1_reasons.append("FP:" + ",".join(c["code"] for c in fp_conflicts))
-        if new_core in HIGH_IMPACT_EMOTIONS and (c_flip or fp_conflicts):
-            tier1_reasons.append(f"HIGH:{_emo_en(new_core)}")
+        if not is_expand:
+            if c_flip and polarity_flip:
+                tier1_reasons.append("POLARITY")
+            if closed_eye_flip:
+                tier1_reasons.append("EYE_FLIP")
+            if fp_conflicts:
+                tier1_reasons.append("FP:" + ",".join(c["code"] for c in fp_conflicts))
+            if is_high_impact and (c_flip or fp_conflicts):
+                tier1_reasons.append(f"HIGH:{_emo_en(new_core)}")
+        else:
+            if fp_conflicts:
+                tier1_reasons.append("FP:" + ",".join(c["code"] for c in fp_conflicts))
+            if is_high_impact:
+                tier1_reasons.append(f"HIGH:{_emo_en(new_core)}")
 
         entry = {
             "id": iid,
@@ -578,13 +648,13 @@ def generate_wash_report(
             "severe": is_severe,
             "oldCore": old_core,
             "newCore": new_core,
-            "oldEyes": o.get("eyes"),
+            "oldEyes": o.get("eyes") if o is not None else None,
             "newEyes": n.get("eyes"),
-            "oldMouth": o.get("mouth"),
+            "oldMouth": o.get("mouth") if o is not None else None,
             "newMouth": n.get("mouth"),
-            "oldConfidence": o.get("confidence"),
+            "oldConfidence": o.get("confidence") if o is not None else None,
             "newConfidence": n.get("confidence"),
-            "oldCue": o.get("visualCue"),
+            "oldCue": o.get("visualCue") if o is not None else None,
             "newCue": n.get("visualCue"),
             "pixelFingerprint": fp,
             "fingerprintConflicts": fp_conflicts,
@@ -614,10 +684,16 @@ def generate_wash_report(
         stat["coreFlipRate"] = round(stat["coreFlipped"] / denom, 4)
         stat["eyesOrMouthFlipRate"] = round(stat["eyesOrMouthFlipped"] / denom, 4)
 
-    ranked_packs = sorted(
-        by_pack.values(),
-        key=lambda r: (-r["coreFlipped"] / max(1, r["nativeTotal"]), -r["coreFlipped"], -r["frequency"], r["pack"]),
-    )
+    if is_expand:
+        ranked_packs = sorted(
+            by_pack.values(),
+            key=lambda r: (-r["fpConflictCount"], -r["highImpactCount"], -r["frequency"], r["pack"]),
+        )
+    else:
+        ranked_packs = sorted(
+            by_pack.values(),
+            key=lambda r: (-r["coreFlipped"] / max(1, r["nativeTotal"]), -r["coreFlipped"], -r["frequency"], r["pack"]),
+        )
     for r in ranked_packs:
         denom = max(1, r["nativeTotal"])
         r["coreFlipRate"] = round(r["coreFlipped"] / denom, 4)
@@ -671,8 +747,8 @@ def generate_wash_report(
                 {
                     "severe": is_red,
                     "line1": f"T#{entry['tier1Index']:03d} [{_batch_tag(entry['batch'])}] {entry['pack']} | {entry['sprite']}",
-                    "oldText": f"DS:{_emo_en(entry['oldCore'])}",
-                    "newText": f"NEON:{_emo_en(entry['newCore'])}",
+                    "oldText": "BASE" if is_expand else f"DS:{_emo_en(entry['oldCore'])}",
+                    "newText": f"TAG:{_emo_en(entry['newCore'])}" if is_expand else f"NEON:{_emo_en(entry['newCore'])}",
                     "line3": f"{_fp_line(entry)} [{reasons_short}]",
                     "diffLabel": f"T#{entry['tier1Index']}",
                     "base": base_spec,
@@ -797,9 +873,9 @@ def generate_wash_report(
     for i in range(0, len(cluster_pages_payload), 4):
         _run_crop_tool(node, {"mode": "compose_cluster_wall", "pages": cluster_pages_payload[i : i + 4]})
 
-    # 3) 可选件：--full-diff 全量变更逐条对照拼图（*_diff_compare_p*.png）
+    # 3) 可选件：--full-diff 全量变更逐条对照拼图（*_diff_compare_p*.png，仅 wash 模式生效）
     montage_paths: list[str] = []
-    if full_diff and changed_entries:
+    if (not is_expand) and full_diff and changed_entries:
         cards_specs: list[dict[str, Any]] = []
         for entry in changed_entries:
             base_spec, diff_spec = sprite_specs[entry["id"]]
@@ -845,6 +921,7 @@ def generate_wash_report(
     generated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     report_json = {
         "schemaVersion": 2,
+        "mode": mode,
         "generatedAt": generated_at,
         "batches": list(batches),
         "summary": {
@@ -860,12 +937,13 @@ def generate_wash_report(
             "eyesOrMouthFlipped": total_em_flip,
             "eyesOrMouthFlipRate": round(total_em_flip / max(1, total_native), 4),
             "severePolarityOrClosedEyeFlips": total_severe,
+            "highImpactEmotionCount": total_high_impact,
             "tier1Count": len(tier1_entries),
             "tier1PageCount": len(tier1_paths),
             "clusterWallPageCount": len(cluster_wall_paths),
             "fingerprintConflictCount": len(fingerprint_conflicts_list),
             "fingerprintStats": fp_stats,
-            "fullDiffGenerated": bool(full_diff),
+            "fullDiffGenerated": bool((not is_expand) and full_diff),
             "montagePageCount": len(montage_paths),
         },
         "byBatch": by_batch,
@@ -892,7 +970,90 @@ def generate_wash_report(
 
     # Render Markdown report
     s = report_json["summary"]
-    md: list[str] = [
+    if is_expand:
+        md = [
+            f"# `{report_stem}` 增量扩包省力三件套验收报告（Expand Mode）",
+            "",
+            f"- 生成时间（UTC）：`{generated_at}`",
+            f"- 覆盖批次：`{', '.join(batches)}`（共 **{s['totalPacks']} 包 / {s['totalNativeSprites']} 条原生差分**，跨组继承 **{s['totalInheritedRefreshed']} 条**）",
+            f"- 省力核查三件套：像素三分区物理指纹（{fp_stats['totalFingerprinted']} 条） + Tier-1 高危桶（**{s['tier1Count']} 条 / {s['tier1PageCount']} 页**） + 同情绪聚簇墙（**{s['clusterWallPageCount']} 页**）",
+            "",
+            "## 1. 质检总览",
+            "",
+            "| 维度 | 统计 | 占比 |",
+            "| --- | ---: | ---: |",
+            f"| 总原生差分 | {s['totalNativeSprites']} | 100.0% |",
+            f"| 跨组继承差分 | {s['totalInheritedRefreshed']} | — |",
+            f"| 像素三分区指纹潜在冲突 | {s['fingerprintConflictCount']}（高危 {fp_stats['highSeverityConflictCount']} / 软提示 {fp_stats['softConflictCount']}） | {s['fingerprintConflictCount'] / max(1, s['totalNativeSprites']) * 100:.1f}% |",
+            f"| 高冲击/低容错情绪（痛苦/害羞/生气/惊讶） | {s['highImpactEmotionCount']} | {s['highImpactEmotionCount'] / max(1, s['totalNativeSprites']) * 100:.1f}% |",
+            f"| Tier-1 重点复核桶总计 | {s['tier1Count']}（{s['tier1PageCount']} 页） | {s['tier1Count'] / max(1, s['totalNativeSprites']) * 100:.1f}% |",
+            "",
+            "### 1.1 像素三分区物理指纹统计与自动冲突检出",
+            "",
+            f"- 物理信号覆盖：{fp_stats['totalFingerprinted']}/{s['totalNativeSprites']} 条（"
+            f"`near_zero_diff`={fp_stats['nearZeroCount']}、"
+            f"`mouth_only_change`={fp_stats['mouthOnlyCount']}、"
+            f"`cheek_blush_increase`={fp_stats['blushIncreaseCount']}、"
+            f"`strong_eye_change`={fp_stats['strongEyeChangeCount']}）",
+            "",
+        ]
+        if fingerprint_conflicts_list:
+            md.extend(
+                [
+                    "| 条目 ID | 角色 | 标注结果 | 物理指纹（U/M/L, ΔBlush, NCC） | 冲突规则与说明 |",
+                    "| --- | --- | --- | --- | --- |",
+                ]
+            )
+            for cf_entry in fingerprint_conflicts_list:
+                msgs = "; ".join(f"[{c['severity'].upper()}:{c['code']}] {c['message']}" for c in cf_entry["fingerprintConflicts"])
+                md.append(
+                    f"| `{cf_entry['id']}` | {cf_entry['canonicalName']} | "
+                    f"{cf_entry['newCore']}（`{cf_entry['newEyes']}/{cf_entry['newMouth']}`） | "
+                    f"`{_fp_line(cf_entry)}` | {msgs} |"
+                )
+        else:
+            md.append("- 本批次未检出任何像素三分区物理指纹冲突（0 条）。")
+
+        md.extend(
+            [
+                "",
+                "## 2. 核心情绪与五官物理核查分布",
+                "",
+                "| 聚簇桶 | 条数 |",
+                "| --- | ---: |",
+            ]
+        )
+        for k_c, v_c in cluster_summary.items():
+            md.append(f"| `{k_c}` | {v_c} |")
+
+        md.extend(
+            [
+                "",
+                "## 3. 省力核查可视化验收拼图清单",
+                "",
+                f"### 3.1 Tier-1 高危桶（共 {len(tier1_paths)} 页 / {len(tier1_entries)} 条：指纹冲突 + 痛苦/害羞/生气/惊讶）",
+                "",
+            ]
+        )
+        for pi, ppath in enumerate(tier1_paths, start=1):
+            start_idx = (pi - 1) * cards_per_page + 1
+            end_idx = min(len(tier1_entries), pi * cards_per_page)
+            md.append(f"- Tier-1 Page {pi:02d}（T#{start_idx}–T#{end_idx}）：`{Path(ppath).name}`")
+        md.extend(
+            [
+                "",
+                f"### 3.2 同情绪聚簇墙 + 五官物理核查墙（共 {len(cluster_wall_paths)} 页，覆盖全部 {s['totalNativeSprites']} 条原生差分）",
+                "",
+            ]
+        )
+        for pi, ppath in enumerate(cluster_wall_paths, start=1):
+            md.append(f"- Cluster Wall Page {pi:02d}：`{Path(ppath).name}`")
+
+        md_out = wash_dir / f"{report_stem}_report.md"
+        md_out.write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
+        return report_json
+
+    md = [
         f"# `{report_stem}` 绝对盲审洗牌差异验收报告（DS 旧标 vs Neon 新标）",
         "",
         f"- 生成时间（UTC）：`{generated_at}`",
@@ -1063,12 +1224,18 @@ def generate_wash_report(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="生成洗牌前后 DS vs Neon 差异报告与省力核查三件套拼图")
-    parser.add_argument("--batches", required=True, help="逗号分隔批次名，如 b1_verify_3packs,b2_top30")
-    parser.add_argument("--wash-dir", type=Path, required=True, help="洗牌输出目录")
+    parser = argparse.ArgumentParser(description="生成洗牌差异报告或增量扩包省力核查三件套拼图")
+    parser.add_argument("--batches", required=True, help="逗号分隔批次名，如 b1_verify_3packs,b2_top30 或 b4_s1")
+    parser.add_argument("--wash-dir", type=Path, required=True, help="报告与拼图输出目录（expand 模式可指向 <batch>/reports）")
     parser.add_argument("--report-stem", default="wash_b1_b2", help="报告与拼图文件名前缀")
+    parser.add_argument(
+        "--mode",
+        choices=("wash", "expand"),
+        default="wash",
+        help="wash=对比旧 DS 与新标；expand=无旧标增量扩包三件套（指纹冲突 + Tier-1 高危桶 + 同情绪聚簇墙）",
+    )
     parser.add_argument("--cards-per-page", type=int, default=18)
-    parser.add_argument("--full-diff", action="store_true", help="额外生成全量变更逐条对照拼图（*_diff_compare_p*.png）")
+    parser.add_argument("--full-diff", action="store_true", help="wash 模式下额外生成全量变更逐条对照拼图（*_diff_compare_p*.png）")
     args = parser.parse_args(argv)
 
     batch_list = [b.strip() for b in args.batches.split(",") if b.strip()]
@@ -1076,19 +1243,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         batches=batch_list,
         wash_dir=args.wash_dir,
         report_stem=args.report_stem,
+        mode=args.mode,
         cards_per_page=args.cards_per_page,
         full_diff=args.full_diff,
     )
     s = rep["summary"]
     fp = s["fingerprintStats"]
-    print(
-        f"[report-face-wash] DONE: packs={s['totalPacks']} native={s['totalNativeSprites']} "
-        f"coreFlip={s['coreFlipped']} ({s['coreFlipRate'] * 100:.1f}%) "
-        f"severe={s['severePolarityOrClosedEyeFlips']} "
-        f"fpConflicts={s['fingerprintConflictCount']} (high={fp['highSeverityConflictCount']}, soft={fp['softConflictCount']}) "
-        f"tier1={s['tier1Count']} ({s['tier1PageCount']}p) "
-        f"clusterWall={s['clusterWallPageCount']}p fullDiff={s['montagePageCount']}p"
-    )
+    if args.mode == "expand":
+        print(
+            f"[report-face-expand] DONE: packs={s['totalPacks']} native={s['totalNativeSprites']} "
+            f"inherited={s['totalInheritedRefreshed']} highImpact={s['highImpactEmotionCount']} "
+            f"fpConflicts={s['fingerprintConflictCount']} (high={fp['highSeverityConflictCount']}, soft={fp['softConflictCount']}) "
+            f"tier1={s['tier1Count']} ({s['tier1PageCount']}p) clusterWall={s['clusterWallPageCount']}p"
+        )
+    else:
+        print(
+            f"[report-face-wash] DONE: packs={s['totalPacks']} native={s['totalNativeSprites']} "
+            f"coreFlip={s['coreFlipped']} ({s['coreFlipRate'] * 100:.1f}%) "
+            f"severe={s['severePolarityOrClosedEyeFlips']} "
+            f"fpConflicts={s['fingerprintConflictCount']} (high={fp['highSeverityConflictCount']}, soft={fp['softConflictCount']}) "
+            f"tier1={s['tier1Count']} ({s['tier1PageCount']}p) "
+            f"clusterWall={s['clusterWallPageCount']}p fullDiff={s['montagePageCount']}p"
+        )
     return 0
 
 

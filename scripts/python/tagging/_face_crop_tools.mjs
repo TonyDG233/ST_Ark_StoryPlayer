@@ -1093,6 +1093,132 @@ function runComposeClusterWall(pages) {
   return { written };
 }
 
+function runDetectDiffCropBoxes(groups) {
+  const results = [];
+  for (const g of groups) {
+    try {
+      const base = loadRgbaCached(g.baseRgb, g.baseAlpha || null);
+      const { width, height, rgba } = base;
+      // 1) 主体非透明 bbox
+      let sx0 = width;
+      let sy0 = height;
+      let sx1 = -1;
+      let sy1 = -1;
+      for (let y = 0; y < height; y += 2) {
+        const ro = y * width * 4;
+        for (let x = 0; x < width; x += 2) {
+          if (rgba[ro + x * 4 + 3] > 64) {
+            if (x < sx0) sx0 = x;
+            if (x > sx1) sx1 = x;
+            if (y < sy0) sy0 = y;
+            if (y > sy1) sy1 = y;
+          }
+        }
+      }
+      if (sx1 <= sx0 || sy1 <= sy0) {
+        results.push({ key: g.key, box: [0, 0, width, height], source: 'fullImage', changedPixels: 0 });
+        continue;
+      }
+      const sw = sx1 - sx0;
+      const sh = sy1 - sy0;
+      const roiX0 = Math.max(0, sx0);
+      const roiX1 = Math.min(width, sx1 + 1);
+      const roiY0 = Math.max(0, sy0);
+      const roiY1 = Math.min(height, Math.round(sy0 + sh * 0.48));
+      const roiW = Math.max(1, roiX1 - roiX0);
+      const roiH = Math.max(1, roiY1 - roiY0);
+
+      // 2) 累积所有同尺寸整图差分在头部 ROI 内的最大像素差
+      const maxDiff = new Uint8Array(roiW * roiH);
+      for (const d of g.diffs || []) {
+        const img = loadRgbaCached(d.rgb, d.alpha || null);
+        if (img.width !== width || img.height !== height) continue;
+        const dr = img.rgba;
+        for (let y = roiY0; y < roiY1; y += 1) {
+          const rowOff = y * width * 4;
+          const mOff = (y - roiY0) * roiW;
+          for (let x = roiX0; x < roiX1; x += 1) {
+            const p = rowOff + x * 4;
+            const ba = rgba[p + 3];
+            const da = dr[p + 3];
+            if (ba < 32 && da < 32) continue;
+            const dMax = Math.max(
+              Math.abs(rgba[p] - dr[p]),
+              Math.abs(rgba[p + 1] - dr[p + 1]),
+              Math.abs(rgba[p + 2] - dr[p + 2]),
+              Math.abs(ba - da),
+            );
+            const idx = mOff + (x - roiX0);
+            if (dMax > maxDiff[idx]) maxDiff[idx] = dMax;
+          }
+        }
+      }
+
+      // 3) 分层阈值 + 3x3 孤立噪点过滤求稳健 diffUnion bbox
+      let chosenBox = null;
+      let chosenSource = 'headFallback';
+      let chosenChanged = 0;
+      for (const thr of [28, 14]) {
+        let bx0 = roiW;
+        let by0 = roiH;
+        let bx1 = -1;
+        let by1 = -1;
+        let count = 0;
+        for (let y = 1; y < roiH - 1; y += 1) {
+          const r0 = (y - 1) * roiW;
+          const r1 = y * roiW;
+          const r2 = (y + 1) * roiW;
+          for (let x = 1; x < roiW - 1; x += 1) {
+            if (maxDiff[r1 + x] < thr) continue;
+            let nbr = 0;
+            if (maxDiff[r0 + x] >= thr) nbr += 1;
+            if (maxDiff[r2 + x] >= thr) nbr += 1;
+            if (maxDiff[r1 + x - 1] >= thr) nbr += 1;
+            if (maxDiff[r1 + x + 1] >= thr) nbr += 1;
+            if (nbr < 2) continue;
+            count += 1;
+            if (x < bx0) bx0 = x;
+            if (x > bx1) bx1 = x;
+            if (y < by0) by0 = y;
+            if (y > by1) by1 = y;
+          }
+        }
+        if (count >= 24 && bx1 > bx0 && by1 > by0) {
+          const dw = bx1 - bx0 + 1;
+          const dh = by1 - by0 + 1;
+          if (dw <= Math.min(width, height) * 0.48 && dh <= Math.min(width, height) * 0.48) {
+            const side = Math.min(
+              Math.min(width, height),
+              Math.max(160, Math.min(360, Math.round(Math.max(dw, dh) * 1.65))),
+            );
+            const cx = roiX0 + (bx0 + bx1) / 2;
+            const cy = roiY0 + (by0 + by1) / 2;
+            const x0 = Math.max(0, Math.min(width - side, Math.round(cx - side / 2)));
+            const y0 = Math.max(0, Math.min(height - side, Math.round(cy - side / 2)));
+            chosenBox = [x0, y0, x0 + side, y0 + side];
+            chosenSource = 'diffUnion';
+            chosenChanged = count;
+            break;
+          }
+        }
+      }
+
+      if (!chosenBox) {
+        const side = Math.min(Math.min(width, height), Math.max(180, Math.min(360, Math.round(Math.min(sw, sh) * 0.36))));
+        const cx = (sx0 + sx1) / 2;
+        const cy = sy0 + sh * 0.2;
+        const x0 = Math.max(0, Math.min(width - side, Math.round(cx - side / 2)));
+        const y0 = Math.max(0, Math.min(height - side, Math.round(cy - side / 2)));
+        chosenBox = [x0, y0, x0 + side, y0 + side];
+      }
+      results.push({ key: g.key, box: chosenBox, source: chosenSource, changedPixels: chosenChanged });
+    } catch (err) {
+      results.push({ key: g.key, error: String(err.message || err) });
+    }
+  }
+  return { results };
+}
+
 const input = JSON.parse(readFileSync(0, 'utf8'));
 let output;
 if (input.mode === 'compare_groups') {
@@ -1105,6 +1231,8 @@ if (input.mode === 'compare_groups') {
   output = runFingerprintFaces(input.items || []);
 } else if (input.mode === 'compose_cluster_wall') {
   output = runComposeClusterWall(input.pages || []);
+} else if (input.mode === 'detect_diff_crop_boxes') {
+  output = runDetectDiffCropBoxes(input.groups || []);
 } else {
   throw new Error(`unknown mode: ${input.mode}`);
 }

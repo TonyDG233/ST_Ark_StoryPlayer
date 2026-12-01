@@ -255,6 +255,123 @@ class ReportFaceWashTests(unittest.TestCase):
         )
         self.assertTrue(any(c["code"] == "blush_unmentioned_strong" for c in c4))
 
+    def test_expand_mode_without_legacy_ds(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            face_root = root / "portrait_face"
+            batch_dir = face_root / "b4_s1"
+            merged_dir = batch_dir / "merged"
+            pages_dir = batch_dir / "pages"
+            out_dir = batch_dir / "reports"
+            assets_root = root / "characters"
+            pack = "avg_syn_exp_1"
+            (assets_root / pack).mkdir(parents=True)
+            for d in (merged_dir, pages_dir):
+                d.mkdir(parents=True)
+
+            (assets_root / pack / f"{pack}$1.png").write_bytes(_make_png(64, 64, (200, 180, 160, 255)))
+            (assets_root / pack / "1$1.png").write_bytes(_make_png(16, 16, (200, 180, 160, 255)))
+            (assets_root / pack / "2$1.png").write_bytes(_make_png(16, 16, (235, 110, 110, 255)))
+
+            layouts_path = root / "portrait_layouts.json"
+            layouts_path.write_text(
+                json.dumps(
+                    {
+                        "portraits": {
+                            pack: {
+                                "sprites": [
+                                    {"name": f"{pack}$1", "groupIndex": 0, "isBody": True, "face": [16, 16, 48, 48]},
+                                    {"name": "1$1", "groupIndex": 0, "isBody": False},
+                                    {"name": "2$1", "groupIndex": 0, "isBody": False},
+                                ]
+                            }
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (batch_dir / "plan.json").write_text(
+                json.dumps({"packs": [{"pack": pack, "canonicalName": "扩包角色", "frequency": 200}]}),
+                encoding="utf-8",
+            )
+            (pages_dir / f"{pack}__g0__p1.manifest.json").write_text(
+                json.dumps(
+                    {
+                        "pack": pack,
+                        "groupIndex": 0,
+                        "page": 1,
+                        "base": {"sprite": f"{pack}$1"},
+                        "diffs": [
+                            {"id": f"{pack}|0|1$1", "sprite": "1$1", "diffIndex": 1},
+                            {"id": f"{pack}|0|2$1", "sprite": "2$1", "diffIndex": 2},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (merged_dir / f"{pack}__g0.json").write_text(
+                json.dumps(
+                    {
+                        "pack": pack,
+                        "groupIndex": 0,
+                        "items": [
+                            {
+                                "id": f"{pack}|0|1$1",
+                                "coreEmotion": "生气",
+                                "faceOccluded": False,
+                                "nuanceTags": ["怒气上涌", "神色冷峻"],
+                                "eyes": "closed",
+                                "mouth": "frown",
+                                "usageContexts": ["冲突对峙时"],
+                                "evidenceSource": "visual",
+                                "confidence": 0.8,
+                                "visualCue": "与基图完全一致却误标高唤醒。",
+                            },
+                            {
+                                "id": f"{pack}|0|2$1",
+                                "coreEmotion": "平静",
+                                "faceOccluded": False,
+                                "nuanceTags": ["克制沉静", "安稳注视"],
+                                "eyes": "open",
+                                "mouth": "open_wide",
+                                "usageContexts": ["常规交谈说明情况时"],
+                                "evidenceSource": "visual",
+                                "confidence": 0.82,
+                                "visualCue": "平静开口说明。",
+                            },
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            rep = generate_wash_report(
+                batches=["b4_s1"],
+                wash_dir=out_dir,
+                report_stem="b4_s1",
+                mode="expand",
+                face_root=face_root,
+                assets_root=assets_root,
+                layouts_path=layouts_path,
+                cards_per_page=4,
+                cols=2,
+                cell_size=64,
+                cluster_cols=4,
+                cluster_tile_size=64,
+            )
+            self.assertEqual(rep["mode"], "expand")
+            self.assertEqual(rep["summary"]["totalNativeSprites"], 2)
+            self.assertGreaterEqual(rep["summary"]["fingerprintConflictCount"], 1)
+            self.assertGreaterEqual(rep["summary"]["tier1Count"], 1)
+            self.assertEqual(rep["summary"]["clusterSummary"] if "clusterSummary" in rep["summary"] else rep["clusterSummary"]["PHYSICAL:EYES=CLOSED"], 1)
+            self.assertEqual(rep["clusterSummary"]["PHYSICAL:MOUTH=OPEN_WIDE"], 1)
+            self.assertTrue((out_dir / "b4_s1_report.json").is_file())
+            self.assertTrue((out_dir / "b4_s1_report.md").is_file())
+            self.assertIn("增量扩包省力三件套验收报告", (out_dir / "b4_s1_report.md").read_text(encoding="utf-8"))
+            self.assertTrue((out_dir / "b4_s1_tier1_triage_p01.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertTrue((out_dir / "b4_s1_emotion_cluster_wall_p01.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
 
 if __name__ == "__main__":
     unittest.main()
