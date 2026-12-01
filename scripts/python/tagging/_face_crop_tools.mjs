@@ -235,9 +235,71 @@ function sampleBilinear(img, sx, sy, out) {
   }
 }
 
-function computeCropBox(baseImg, faceRect, cropScale = 1.65, explicitCropBox = null, cropBoxScale = 1.15) {
+function computeFallbackHeadBox(baseImg) {
   const { width, height, rgba } = baseImg;
+  // 若本身已是独立小尺寸脸部贴片（<= 320px），直接覆盖主体非透明区域而非再次过裁
+  let sx0 = width;
+  let sy0 = height;
+  let sx1 = -1;
+  let sy1 = -1;
+  const step = Math.min(width, height) <= 320 ? 1 : 2;
+  for (let y = 0; y < height; y += step) {
+    const ro = y * width * 4;
+    for (let x = 0; x < width; x += step) {
+      if (rgba[ro + x * 4 + 3] > 64) {
+        if (x < sx0) sx0 = x;
+        if (x > sx1) sx1 = x;
+        if (y < sy0) sy0 = y;
+        if (y > sy1) sy1 = y;
+      }
+    }
+  }
+  if (sx1 <= sx0 || sy1 <= sy0) return [0, 0, width, height];
+  if (Math.max(width, height) <= 320) {
+    const sw = sx1 - sx0 + 1;
+    const sh = sy1 - sy0 + 1;
+    const side = Math.min(Math.min(width, height), Math.max(sw, sh));
+    const cx = (sx0 + sx1) / 2;
+    const cy = (sy0 + sy1) / 2;
+    const x0 = Math.max(0, Math.min(width - side, Math.round(cx - side / 2)));
+    const y0 = Math.max(0, Math.min(height - side, Math.round(cy - side / 2)));
+    return [x0, y0, x0 + side, y0 + side];
+  }
+  const sw = sx1 - sx0;
+  const sh = sy1 - sy0;
+  const side = Math.min(Math.min(width, height), Math.max(180, Math.round(Math.min(sw, sh) * 0.36)));
+  const cx = (sx0 + sx1) / 2;
+  const cy = sy0 + sh * 0.2;
+  const x0 = Math.max(0, Math.min(width - side, Math.round(cx - side / 2)));
+  const y0 = Math.max(0, Math.min(height - side, Math.round(cy - side / 2)));
+  return [x0, y0, x0 + side, y0 + side];
+}
+
+function isBoxOutOfBounds(box, width, height) {
+  if (!Array.isArray(box) || box.length !== 4) return false;
+  const [x0, y0, x1, y1] = box;
+  return x0 >= width || y0 >= height || x1 <= 0 || y1 <= 0 || x1 > width + 32 || y1 > height + 32;
+}
+
+function computeOpaqueRatio(rgba) {
+  const total = rgba.length / 4;
+  if (total === 0) return 0;
+  let opaque = 0;
+  for (let i = 3; i < rgba.length; i += 4) {
+    if (rgba[i] >= 32) opaque += 1;
+  }
+  return opaque / total;
+}
+
+function computeCropBox(baseImg, faceRect, cropScale = 1.65, explicitCropBox = null, cropBoxScale = 1.15, warnTag = '') {
+  const { width, height } = baseImg;
   if (Array.isArray(explicitCropBox) && explicitCropBox.length === 4) {
+    if (isBoxOutOfBounds(explicitCropBox, width, height)) {
+      process.stderr.write(
+        `[face-crop-warn] out-of-bounds cropBox=${JSON.stringify(explicitCropBox)} for ${width}x${height}${warnTag ? ` (${warnTag})` : ''}, fallback to own head bbox\n`,
+      );
+      return computeFallbackHeadBox(baseImg);
+    }
     const [bx0, by0, bx1, by1] = explicitCropBox;
     const bw = Math.max(1, bx1 - bx0);
     const bh = Math.max(1, by1 - by0);
@@ -251,6 +313,12 @@ function computeCropBox(baseImg, faceRect, cropScale = 1.65, explicitCropBox = n
     return [x0, y0, x0 + side, y0 + side];
   }
   if (Array.isArray(faceRect) && faceRect.length === 4) {
+    if (isBoxOutOfBounds(faceRect, width, height)) {
+      process.stderr.write(
+        `[face-crop-warn] out-of-bounds faceRect=${JSON.stringify(faceRect)} for ${width}x${height}${warnTag ? ` (${warnTag})` : ''}, fallback to own head bbox\n`,
+      );
+      return computeFallbackHeadBox(baseImg);
+    }
     const [fx0, fy0, fx1, fy1] = faceRect;
     const fw = Math.max(1, fx1 - fx0);
     const fh = Math.max(1, fy1 - fy0);
@@ -263,48 +331,11 @@ function computeCropBox(baseImg, faceRect, cropScale = 1.65, explicitCropBox = n
     y0 = Math.max(0, Math.min(height - side, y0));
     return [x0, y0, x0 + side, y0 + side];
   }
-  // fallback: upper head ROI from non-transparent subject bbox
-  let sx0 = width;
-  let sy0 = height;
-  let sx1 = -1;
-  let sy1 = -1;
-  for (let y = 0; y < height; y += 2) {
-    const ro = y * width * 4;
-    for (let x = 0; x < width; x += 2) {
-      if (rgba[ro + x * 4 + 3] > 64) {
-        if (x < sx0) sx0 = x;
-        if (x > sx1) sx1 = x;
-        if (y < sy0) sy0 = y;
-        if (y > sy1) sy1 = y;
-      }
-    }
-  }
-  if (sx1 <= sx0 || sy1 <= sy0) return [0, 0, width, height];
-  const sw = sx1 - sx0;
-  const sh = sy1 - sy0;
-  const side = Math.min(Math.min(width, height), Math.max(180, Math.round(Math.min(sw, sh) * 0.36)));
-  const cx = (sx0 + sx1) / 2;
-  const cy = sy0 + sh * 0.2;
-  const x0 = Math.max(0, Math.min(width - side, Math.round(cx - side / 2)));
-  const y0 = Math.max(0, Math.min(height - side, Math.round(cy - side / 2)));
-  return [x0, y0, x0 + side, y0 + side];
+  return computeFallbackHeadBox(baseImg);
 }
 
-/**
- * 合成基体+脸贴片并提取裁剪框内的 RGBA 图（目标大小 outW x outH）。
- */
-function renderFaceCropRgba(spec, outW, outH, cropScale = 1.65) {
-  const isWhole = Boolean(spec.isWholeBody) || !spec.patchRgb;
-  const baseImg = loadRgbaCached(isWhole && spec.patchRgb ? spec.patchRgb : spec.baseRgb, isWhole && spec.patchRgb ? spec.patchAlpha : spec.baseAlpha);
-  const patchImg = !isWhole && spec.patchRgb ? loadRgbaCached(spec.patchRgb, spec.patchAlpha) : null;
-  const faceRect = spec.faceRect;
-  const [cx0, cy0, cx1, cy1] = computeCropBox(
-    baseImg,
-    faceRect,
-    spec.cropScale ?? cropScale,
-    spec.cropBox ?? null,
-    spec.cropBoxScale ?? 1.15,
-  );
+function sampleCompositeCropRgba(baseImg, patchImg, faceRect, cropBox, outW, outH) {
+  const [cx0, cy0, cx1, cy1] = cropBox;
   const cw = Math.max(1, cx1 - cx0);
   const ch = Math.max(1, cy1 - cy0);
 
@@ -355,6 +386,36 @@ function renderFaceCropRgba(spec, outW, outH, cropScale = 1.65) {
       out[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
       out[idx + 3] = Math.max(0, Math.min(255, Math.round(a)));
     }
+  }
+  return out;
+}
+
+/**
+ * 合成基体+脸贴片并提取裁剪框内的 RGBA 图（目标大小 outW x outH）。
+ */
+function renderFaceCropRgba(spec, outW, outH, cropScale = 1.65) {
+  const isWhole = Boolean(spec.isWholeBody) || !spec.patchRgb;
+  const imgPath = isWhole && spec.patchRgb ? spec.patchRgb : spec.baseRgb;
+  const baseImg = loadRgbaCached(imgPath, isWhole && spec.patchRgb ? spec.patchAlpha : spec.baseAlpha);
+  const patchImg = !isWhole && spec.patchRgb ? loadRgbaCached(spec.patchRgb, spec.patchAlpha) : null;
+  const faceRect = spec.faceRect;
+  const warnTag = spec.label || path.basename(imgPath || '');
+  const cropBox = computeCropBox(
+    baseImg,
+    faceRect,
+    spec.cropScale ?? cropScale,
+    spec.cropBox ?? null,
+    spec.cropBoxScale ?? 1.15,
+    warnTag,
+  );
+  let out = sampleCompositeCropRgba(baseImg, patchImg, faceRect, cropBox, outW, outH);
+  const opaqueRatio = computeOpaqueRatio(out);
+  if (opaqueRatio < 0.05) {
+    const fbBox = computeFallbackHeadBox(baseImg);
+    process.stderr.write(
+      `[face-crop-warn] empty crop (opaque=${(opaqueRatio * 100).toFixed(2)}% < 5%) box=${JSON.stringify(cropBox)} on ${baseImg.width}x${baseImg.height} (${warnTag}), fallback=${JSON.stringify(fbBox)}\n`,
+    );
+    out = sampleCompositeCropRgba(baseImg, patchImg, faceRect, fbBox, outW, outH);
   }
   return out;
 }
@@ -778,9 +839,15 @@ function runComposeDiffCompare(pages) {
 /**
  * 提取紧贴 faceRect（无 faceRect 时取 cropBox 内缩 76% 人脸核心框）的 RGBA 图，用于三分区像素指纹。
  */
-function computeFingerprintBox(baseImg, faceRect, explicitCropBox = null) {
+function computeFingerprintBox(baseImg, faceRect, explicitCropBox = null, warnTag = '') {
   const { width, height } = baseImg;
   if (Array.isArray(faceRect) && faceRect.length === 4) {
+    if (isBoxOutOfBounds(faceRect, width, height)) {
+      process.stderr.write(
+        `[face-crop-warn] out-of-bounds fp faceRect=${JSON.stringify(faceRect)} for ${width}x${height}${warnTag ? ` (${warnTag})` : ''}, fallback to own head bbox\n`,
+      );
+      return computeFallbackHeadBox(baseImg);
+    }
     const x0 = Math.max(0, Math.min(width - 1, Math.round(faceRect[0])));
     const y0 = Math.max(0, Math.min(height - 1, Math.round(faceRect[1])));
     const x1 = Math.max(x0 + 1, Math.min(width, Math.round(faceRect[2])));
@@ -788,6 +855,12 @@ function computeFingerprintBox(baseImg, faceRect, explicitCropBox = null) {
     return [x0, y0, x1, y1];
   }
   if (Array.isArray(explicitCropBox) && explicitCropBox.length === 4) {
+    if (isBoxOutOfBounds(explicitCropBox, width, height)) {
+      process.stderr.write(
+        `[face-crop-warn] out-of-bounds fp cropBox=${JSON.stringify(explicitCropBox)} for ${width}x${height}${warnTag ? ` (${warnTag})` : ''}, fallback to own head bbox\n`,
+      );
+      return computeFallbackHeadBox(baseImg);
+    }
     const [bx0, by0, bx1, by1] = explicitCropBox;
     const bw = Math.max(1, bx1 - bx0);
     const bh = Math.max(1, by1 - by0);
@@ -799,67 +872,28 @@ function computeFingerprintBox(baseImg, faceRect, explicitCropBox = null) {
     const y1 = Math.max(y0 + 1, Math.min(height, Math.round(by1 - padY)));
     return [x0, y0, x1, y1];
   }
-  return computeCropBox(baseImg, null, 1.35, null, 1.0);
+  return computeFallbackHeadBox(baseImg);
 }
 
 function renderTightFaceRgba(spec, outW = 96, outH = 96) {
   const isWhole = Boolean(spec.isWholeBody) || !spec.patchRgb;
+  const imgPath = isWhole && spec.patchRgb ? spec.patchRgb : spec.baseRgb;
   const baseImg = loadRgbaCached(
-    isWhole && spec.patchRgb ? spec.patchRgb : spec.baseRgb,
+    imgPath,
     isWhole && spec.patchRgb ? spec.patchAlpha : spec.baseAlpha,
   );
   const patchImg = !isWhole && spec.patchRgb ? loadRgbaCached(spec.patchRgb, spec.patchAlpha) : null;
   const faceRect = spec.faceRect;
-  const [cx0, cy0, cx1, cy1] = computeFingerprintBox(baseImg, faceRect, spec.cropBox ?? null);
-  const cw = Math.max(1, cx1 - cx0);
-  const ch = Math.max(1, cy1 - cy0);
-
-  let fx0 = 0;
-  let fy0 = 0;
-  let fw = 0;
-  let fh = 0;
-  const hasPatch = Boolean(patchImg && Array.isArray(faceRect) && faceRect.length === 4);
-  if (hasPatch) {
-    fx0 = Math.round(faceRect[0]);
-    fy0 = Math.round(faceRect[1]);
-    fw = Math.max(1, Math.round(faceRect[2]) - fx0);
-    fh = Math.max(1, Math.round(faceRect[3]) - fy0);
-  }
-
-  const out = new Uint8Array(outW * outH * 4);
-  const bPix = [0, 0, 0, 0];
-  const pPix = [0, 0, 0, 0];
-  for (let dy = 0; dy < outH; dy += 1) {
-    const sy = cy0 + ((dy + 0.5) * ch) / outH - 0.5;
-    for (let dx = 0; dx < outW; dx += 1) {
-      const sx = cx0 + ((dx + 0.5) * cw) / outW - 0.5;
-      sampleBilinear(baseImg, sx, sy, bPix);
-      let r = bPix[0];
-      let g = bPix[1];
-      let b = bPix[2];
-      let a = bPix[3];
-
-      if (hasPatch && sx >= fx0 && sx < fx0 + fw && sy >= fy0 && sy < fy0 + fh) {
-        const px = ((sx - fx0 + 0.5) * patchImg.width) / fw - 0.5;
-        const py = ((sy - fy0 + 0.5) * patchImg.height) / fh - 0.5;
-        sampleBilinear(patchImg, px, py, pPix);
-        const pa = pPix[3] / 255;
-        const ba = a / 255;
-        const outA = pa + ba * (1 - pa);
-        if (outA > 1e-6) {
-          r = (pPix[0] * pa + r * ba * (1 - pa)) / outA;
-          g = (pPix[1] * pa + g * ba * (1 - pa)) / outA;
-          b = (pPix[2] * pa + b * ba * (1 - pa)) / outA;
-          a = outA * 255;
-        }
-      }
-
-      const idx = (dy * outW + dx) * 4;
-      out[idx] = Math.max(0, Math.min(255, Math.round(r)));
-      out[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
-      out[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
-      out[idx + 3] = Math.max(0, Math.min(255, Math.round(a)));
-    }
+  const warnTag = spec.label || path.basename(imgPath || '');
+  const fpBox = computeFingerprintBox(baseImg, faceRect, spec.cropBox ?? null, warnTag);
+  let out = sampleCompositeCropRgba(baseImg, patchImg, faceRect, fpBox, outW, outH);
+  const opaqueRatio = computeOpaqueRatio(out);
+  if (opaqueRatio < 0.05) {
+    const fbBox = computeFallbackHeadBox(baseImg);
+    process.stderr.write(
+      `[face-crop-warn] empty tight crop (opaque=${(opaqueRatio * 100).toFixed(2)}% < 5%) box=${JSON.stringify(fpBox)} on ${baseImg.width}x${baseImg.height} (${warnTag}), fallback=${JSON.stringify(fbBox)}\n`,
+    );
+    out = sampleCompositeCropRgba(baseImg, patchImg, faceRect, fbBox, outW, outH);
   }
   return out;
 }

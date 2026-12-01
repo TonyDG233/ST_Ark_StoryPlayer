@@ -148,6 +148,12 @@ def _choose_group_base(
             if m.get("name") == body_sprite:
                 return m
     for m in members:
+        if m.get("isBody") and isinstance(m.get("face"), list) and len(m.get("face")) == 4:
+            return m
+    for m in members:
+        if isinstance(m.get("face"), list) and len(m.get("face")) == 4:
+            return m
+    for m in members:
         if m.get("isBody"):
             return m
     return members[0]
@@ -202,17 +208,31 @@ def plan_pack_groups_with_inheritance(
 
         face_rect = base.get("face")
         has_face_rect = isinstance(face_rect, list) and len(face_rect) == 4
+        bw = int(base.get("rawWidth") or 0)
+        bh = int(base.get("rawHeight") or 0)
 
         diff_entries: list[dict[str, Any]] = []
         for idx, d in enumerate(diffs, start=1):
             sp_name = str(d["name"])
+            tw = int(d.get("rawWidth") or 0)
+            th = int(d.get("rawHeight") or 0)
+            is_small_face_patch = (
+                has_face_rect
+                and bw > 0
+                and bh > 0
+                and tw > 0
+                and th > 0
+                and tw <= bw * 0.5
+                and th <= bh * 0.5
+            )
             diff_entries.append(
                 {
                     "id": f"{pack_id}|{gi}|{sp_name}",
                     "sprite": sp_name,
                     "diffIndex": idx,
                     "alias": str(d.get("alias") or ""),
-                    "isWholeBody": bool(d.get("isWholeBody")) or bool(d.get("isBody")) or (not has_face_rect),
+                    "isWholeBody": (not is_small_face_patch)
+                    and (bool(d.get("isWholeBody")) or bool(d.get("isBody")) or (not has_face_rect)),
                     "alpha": d.get("alpha"),
                 }
             )

@@ -238,7 +238,16 @@ def _build_sprite_cell_spec(
 ) -> dict[str, Any] | None:
     sprites = layout.get("sprites") or []
     gsprites = [s for s in sprites if int(s.get("groupIndex", 0)) == group_index]
-    body = next((s for s in gsprites if s.get("isBody")), None) or (gsprites[0] if gsprites else None)
+    # 优先选带有效 faceRect 的真底图（防止同组混装整图差分被误当成无 faceRect 的 body）
+    body = (
+        next(
+            (s for s in gsprites if s.get("isBody") and isinstance(s.get("face"), list) and len(s.get("face")) == 4),
+            None,
+        )
+        or next((s for s in gsprites if isinstance(s.get("face"), list) and len(s.get("face")) == 4), None)
+        or next((s for s in gsprites if s.get("isBody")), None)
+        or (gsprites[0] if gsprites else None)
+    )
     if not body:
         return None
 
@@ -280,7 +289,22 @@ def _build_sprite_cell_spec(
     if not patch_rgb:
         return None
     patch_alpha = _resolve_png(char_idx, target.get("alpha"))
-    is_whole = bool(target.get("isWholeBody")) or bool(target.get("isBody")) or spec["faceRect"] is None
+    bw = int(body.get("rawWidth") or 0)
+    bh = int(body.get("rawHeight") or 0)
+    tw = int(target.get("rawWidth") or 0)
+    th = int(target.get("rawHeight") or 0)
+    is_small_face_patch = (
+        spec["faceRect"] is not None
+        and bw > 0
+        and bh > 0
+        and tw > 0
+        and th > 0
+        and tw <= bw * 0.5
+        and th <= bh * 0.5
+    )
+    is_whole = (not is_small_face_patch) and (
+        bool(target.get("isWholeBody")) or bool(target.get("isBody")) or spec["faceRect"] is None
+    )
     spec["isWholeBody"] = is_whole
     spec["patchRgb"] = str(patch_rgb)
     spec["patchAlpha"] = str(patch_alpha) if patch_alpha else None

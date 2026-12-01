@@ -17,12 +17,17 @@ if str(_PYTHON_ROOT) not in sys.path:
 import build_face_emotions as bfe  # noqa: E402
 from tagging.aggregate_face_batch import aggregate  # noqa: E402
 from tagging.prepare_face_expand_batch import (  # noqa: E402
+    FACE_CROP_TOOL,
+    _choose_group_base,
     build_expand_queue,
     find_next_pending_expand_packs,
     prepare_expand_batches,
 )
+from tagging.prepare_face_wash_batch import _build_sprite_cell_spec  # noqa: E402
+from tagging.audit_portrait_readiness import _find_node_bin  # noqa: E402
 from tagging.report_face_wash import generate_wash_report  # noqa: E402
 from tagging.validate_face_pages import validate_face_pages  # noqa: E402
+import subprocess  # noqa: E402
 
 
 def _make_png(
@@ -435,6 +440,121 @@ class PrepareFaceExpandBatchTests(unittest.TestCase):
             self.assertEqual(stats["groups"], 3)
             self.assertEqual(stats["items"], 5)
             self.assertEqual(bfe.validate_face_emotions_doc(doc), [])
+
+    def test_body_selection_prefers_face_body_and_small_patch_compositing(self) -> None:
+        """复现 avg_4144_chilc_1 混装 256 贴片与 1024 整图场景：优先选带 face 的真底图并把小图当作贴片合成。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            pdir = Path(tmp)
+            for fname, sz in (
+                ("T_2_2.png", 64),
+                ("T_8_2.png", 256),
+                ("T_avg_mix_2.png", 256),
+            ):
+                (pdir / fname).write_bytes(_make_png(sz, sz, (180, 120, 90, 255)))
+            char_idx = {
+                "2$2": pdir / "T_2_2.png",
+                "8$2": pdir / "T_8_2.png",
+                "avg_mix$2": pdir / "T_avg_mix_2.png",
+            }
+            members = [
+                {"name": "2$2", "groupIndex": 1, "isBody": True, "isWholeBody": True, "rawWidth": 64, "rawHeight": 64},
+                {"name": "8$2", "groupIndex": 1, "isBody": True, "isWholeBody": True, "rawWidth": 256, "rawHeight": 256},
+                {
+                    "name": "avg_mix$2",
+                    "groupIndex": 1,
+                    "isBody": True,
+                    "isWholeBody": False,
+                    "face": [96, 16, 160, 80],
+                    "rawWidth": 256,
+                    "rawHeight": 256,
+                },
+            ]
+            chosen = _choose_group_base(members, body_sprite="avg_mix$1")
+            self.assertEqual(chosen["name"], "avg_mix$2")
+
+            layout = {"sprites": members}
+            patch_spec = _build_sprite_cell_spec(
+                pack_id="avg_mix",
+                group_index=1,
+                sprite_name="2$2",
+                is_base=False,
+                layout=layout,
+                char_idx=char_idx,
+                crop_box=[0, 0, 64, 64],
+                label="#1",
+            )
+            self.assertIsNotNone(patch_spec)
+            assert patch_spec is not None
+            self.assertEqual(patch_spec["faceRect"], [96, 16, 160, 80])
+            self.assertFalse(patch_spec["isWholeBody"])
+            self.assertTrue(patch_spec["baseRgb"].endswith("T_avg_mix_2.png"))
+
+            whole_spec = _build_sprite_cell_spec(
+                pack_id="avg_mix",
+                group_index=1,
+                sprite_name="8$2",
+                is_base=False,
+                layout=layout,
+                char_idx=char_idx,
+                crop_box=[0, 0, 64, 64],
+                label="#2",
+            )
+            self.assertIsNotNone(whole_spec)
+            assert whole_spec is not None
+            self.assertTrue(whole_spec["isWholeBody"])
+            self.assertEqual(whole_spec["faceRect"], [96, 16, 160, 80])
+
+    def test_crop_tool_empty_and_oob_fallback_guard(self) -> None:
+        """验证 _face_crop_tools.mjs 对越界 cropBox 与透明空角（<5% 不透明）自动回退自身头部框并告警。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            # 1) 透明画布仅在中间 [140..220, 40..240] 有实心角色，给定左上透明空角 cropBox=[0,0,100,100]
+            sparse_png = tdir / "sparse.png"
+            sparse_png.write_bytes(
+                _make_png(256, 256, (0, 0, 0, 0), box=(140, 40, 220, 240, (230, 80, 60, 255)))
+            )
+            # 2) 小贴片 64x64 收到来自 1024 坐标系的越界 cropBox=[457,30,593,178]
+            small_png = tdir / "small.png"
+            small_png.write_bytes(_make_png(64, 64, (50, 210, 90, 255)))
+
+            out_sheet = tdir / "sheet.png"
+            payload = {
+                "mode": "compose_faces",
+                "sheets": [
+                    {
+                        "outPath": str(out_sheet),
+                        "cols": 2,
+                        "rows": 1,
+                        "cellSize": 64,
+                        "cells": [
+                            {
+                                "label": "#1",
+                                "baseRgb": str(sparse_png),
+                                "isWholeBody": True,
+                                "cropBox": [0, 0, 100, 100],
+                            },
+                            {
+                                "label": "#2",
+                                "baseRgb": str(small_png),
+                                "isWholeBody": True,
+                                "cropBox": [457, 30, 593, 178],
+                            },
+                        ],
+                    }
+                ],
+            }
+            proc = subprocess.run(
+                [_find_node_bin(), str(FACE_CROP_TOOL)],
+                input=json.dumps(payload),
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn("[face-crop-warn]", proc.stderr)
+            self.assertIn("empty crop", proc.stderr)
+            self.assertIn("out-of-bounds", proc.stderr)
+            self.assertTrue(out_sheet.is_file())
+            self.assertTrue(out_sheet.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
 
 if __name__ == "__main__":
