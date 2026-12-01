@@ -302,7 +302,7 @@
               placeholder="留空或 0 表示不限制（不传 max_tokens）"
             />
 
-            <label for="director-reasoning-effort">阶段一思考</label>
+            <label for="director-reasoning-effort">全局思考</label>
             <select id="director-reasoning-effort" class="host-select">
               <option value="" selected>默认（不传 reasoning_effort）</option>
               <option value="low">low</option>
@@ -310,13 +310,38 @@
               <option value="max">max</option>
             </select>
 
-            <label for="director-stage2-reasoning-effort">阶段二编剧</label>
-            <select id="director-stage2-reasoning-effort" class="host-select">
-              <option value="low" selected>low（默认省费）</option>
-              <option value="">默认（不传 reasoning_effort）</option>
-              <option value="high">high</option>
-              <option value="max">max</option>
-            </select>
+            <label for="director-two-stage-threshold">双阶段阈值</label>
+            <input
+              id="director-two-stage-threshold"
+              class="host-input"
+              type="number"
+              min="0"
+              max="100000"
+              value="0"
+              placeholder="0=始终双阶段；如 3500 表示 ≤3500 字走单阶段"
+            />
+
+            <label for="director-batch-max-chars">分批字数</label>
+            <input
+              id="director-batch-max-chars"
+              class="host-input"
+              type="number"
+              min="800"
+              max="20000"
+              value="3200"
+              placeholder="阶段二单批最大字数（默认 3200）"
+            />
+
+            <label for="director-batch-max-lines">分批行数</label>
+            <input
+              id="director-batch-max-lines"
+              class="host-input"
+              type="number"
+              min="10"
+              max="200"
+              value="48"
+              placeholder="阶段二单批最大行数（默认 48）"
+            />
 
             <label for="director-streaming">流式先播</label>
             <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#e4e4ec;cursor:pointer;">

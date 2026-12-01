@@ -464,8 +464,9 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
       }
       // Stage 2 各批次扁平 JSONL
       const userMsg = String(
-        (body.messages as Array<{ role: string; content: string }>).find((m) => m.role === 'user')
-          ?.content ?? '',
+        (body.messages as Array<{ role: string; content: string }>)
+          .filter((m) => m.role === 'user')
+          .at(-1)?.content ?? '',
       );
       const lineMatches = [...userMsg.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
         Number.parseInt(m[1] ?? '1', 10),
@@ -511,7 +512,6 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
         apiBase: 'http://127.0.0.1:9999/v1',
         model: 'deepseek-flash',
         reasoningEffort: '',
-        stage2ReasoningEffort: 'low',
         indexMode: 'd0',
         maxAgentTurns: 15,
       },
@@ -524,7 +524,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(incResult.scratchpadNote).toBe('甲板雨夜结束');
     expect(incBodies[0]).not.toHaveProperty('temperature');
     expect(incBodies[0]).not.toHaveProperty('reasoning_effort');
-    expect(incBodies[1]?.reasoning_effort).toBe('low');
+    expect(incBodies[1]).not.toHaveProperty('reasoning_effort');
 
     // 2. 单阶段模式仅在完全解析失败（0 条有效 op）时触发 1 次自修
     const shortWithChoice = '凯尔希合上档案。\n\n<options>\n1. 立即出发\n2. 再等十分钟\n</options>';

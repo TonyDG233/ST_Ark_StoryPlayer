@@ -2,11 +2,11 @@
  * 共享纯 TS 导演核心执行引擎（零 DOM / SillyTavern / Node API）：
  * - 由浏览器扩展（`src/adapters/browser-director.ts`）与 Playground Runner（`scripts/playground/director-runner.mjs`）
  *   共同调用，彻底消除双端行为漂移；
- * - 默认采用「两阶段上下文解耦 + D0 零静态字典 + 扁平 JSONL 协议 + 分阶段思考深度」架构：
- *   - 阶段一（全楼素材规划 · 默认思考深度）：并发检索全楼资产，输出《本楼素材通告单》→ 代码层白名单核验去重 → 彻底丢弃阶段一历史；
- *   - 阶段二（分批纯编剧写稿 · 默认 `reasoning_effort: "low"`，可配）：按自然段行号 `L001..LNNN` 分批，
- *     静态前缀（规则 + 核验通告单）跨批复用 KV Cache，动态段仅带上一批尾快照 + 本批原文，保留轻量检索逃生口；
- * - 使用接口真实 `usage.prompt_tokens` 追踪上下文预算，触及截断或上限时显式返回 `partial` / `truncated` / `completedLineRange`。
+ * - 采用「统一同头（Unified Header）+ D0 零静态字典 + 扁平 JSONL 协议 + 全局统一思考深度」架构：
+ *   - 单阶段、两阶段 Stage 1 与 Stage 2 共享 100% 逐字节一致的 `[System Prompt + 完整 Tools]` 前缀，
+ *     仅通过末尾 `user` 任务指令区分当前阶段目标，最大化服务端 KV Cache 命中率且保留 Stage 2 的 VFS 查阅能力；
+ *   - 阶段二前置稳定 `user(已核验素材通告单) + assistant(固定确认)`，使 Batch 2..N 额外命中通告单前缀缓存；
+ *   - `twoStageThresholdChars` / `stage2BatchMaxChars` / `stage2BatchMaxLines` 全部配置化可调。
  */
 
 import {
@@ -14,7 +14,6 @@ import {
   type CompileAnnotationsResult,
   compileFromAnnotations,
 } from '../compile/from-annotations';
-import { CORE_EMOTION_NAMES } from '../data/catalogs';
 import type { StageOp, StageScript } from '../ir/schema';
 import { stageAt } from '../stage/stage-at';
 import {
@@ -28,6 +27,7 @@ import {
   buildCompactDirectorIndex,
   buildDirectorFloorPrompt,
   buildRepairHint,
+  buildUnifiedDirectorSystemPrompt,
   type CompactDirectorIndex,
   type CompactIndexMode,
   type CompressedStageSnapshot,
@@ -39,7 +39,6 @@ import {
   formatCompressedStageSnapshot,
   formatFloorOutlineForPrompt,
   getDirectorToolsForMode,
-  getStage2EscapeHatchTools,
   type OpenAiToolDefinition,
   type RecentAssetsContext,
 } from './compact-index';
@@ -50,7 +49,6 @@ import {
   type ReasoningEffort,
   shouldOmitTemperature,
 } from './draft-store';
-import { COMPACT_EFFECTOR_PLAYBOOK } from './effector-playbook';
 import { runTool } from './tools';
 import {
   buildDirectorVfs,
@@ -62,11 +60,34 @@ import {
 import type { ResolvedWorldbookPortraitContext } from './worldbook-matcher';
 
 export const STAGE1_INLINE_PROSE_LIMIT_CHARS = 28_000;
+/** 默认双阶段起切字数阈值（0 = `d0`/`tiered` 默认始终走两阶段；设为正数如 3500 则 ≤ 该字数自动走单阶段）。 */
+export const DEFAULT_TWO_STAGE_THRESHOLD_CHARS = 0;
 export const STAGE2_SINGLE_BATCH_MAX_CHARS = 3500;
 export const STAGE2_BATCH_MAX_LINES = 48;
 export const STAGE2_BATCH_MAX_CHARS = 3200;
 export const STAGE2_MIN_TAIL_LINES = 10;
 export const STAGE2_MAX_MERGED_TAIL_CHARS = 3800;
+
+export function clampTwoStageThresholdChars(raw?: number): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    return DEFAULT_TWO_STAGE_THRESHOLD_CHARS;
+  }
+  return Math.min(100_000, Math.max(0, Math.trunc(raw)));
+}
+
+export function clampStage2BatchMaxChars(raw?: number): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    return STAGE2_BATCH_MAX_CHARS;
+  }
+  return Math.min(20_000, Math.max(800, Math.trunc(raw)));
+}
+
+export function clampStage2BatchMaxLines(raw?: number): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    return STAGE2_BATCH_MAX_LINES;
+  }
+  return Math.min(200, Math.max(10, Math.trunc(raw)));
+}
 
 const DEFAULT_ENGINE_REQUEST_TIMEOUT_MS = 480_000;
 
@@ -80,13 +101,17 @@ export interface DirectorEngineSettings {
   readonly maxAgentTurns: number;
   readonly maxContextTokens: number;
   readonly maxOutputTokens: number;
-  /** 阶段一（或单阶段）思考深度（默认 `""` 不传，保持模型默认深度推理）。 */
+  /** 全局统一思考深度（作用于全会话所有阶段与轮次；默认 `""` 不传，保持模型默认推理行为）。 */
   readonly reasoningEffort: ReasoningEffort;
-  /** 阶段二纯编剧写稿思考深度（默认 `"low"`，可在设置中改回 `""` / `"high"` / `"max"`）。 */
-  readonly stage2ReasoningEffort?: ReasoningEffort;
+  /** 自动管线双阶段起切字数阈值（0 = 始终双阶段；正数表示纯正文 ≤ 该字数时走单阶段）。 */
+  readonly twoStageThresholdChars?: number;
+  /** 阶段二单批最大字符数（默认 3200，可调 800..20000）。 */
+  readonly stage2BatchMaxChars?: number;
+  /** 阶段二单批最大自然段行数（默认 48，可调 10..200）。 */
+  readonly stage2BatchMaxLines?: number;
   readonly enablePrtsWikiSearch: boolean;
   readonly temperature?: number;
-  /** 可选覆盖管线形态：`auto` 默认 `d0`/`tiered` 走两阶段、`full` 走单阶段。 */
+  /** 可选覆盖管线形态：`auto` 按 `indexMode` 与 `twoStageThresholdChars` 分流，`single`/`two-stage` 强制指定。 */
   readonly pipelineMode?: DirectorPipelineMode;
 }
 
@@ -317,7 +342,6 @@ export interface DirectorEngineResult {
   readonly writeMode: DirectorWriteMode;
   readonly model: string;
   readonly reasoningEffort: ReasoningEffort;
-  readonly stage2ReasoningEffort: ReasoningEffort;
   readonly modelTurns: number;
   readonly toolCallCount: number;
   readonly stage2ExtraToolCalls: number;
@@ -1189,25 +1213,15 @@ export async function runDirectorEngine(
   const maxContextTokens = clampMaxContextTokens(settings.maxContextTokens);
   const maxOutputTokens = clampMaxOutputTokens(settings.maxOutputTokens);
   const reasoningEffort = normalizeReasoningEffort(settings.reasoningEffort);
-  const stage2ReasoningEffort: ReasoningEffort =
-    settings.stage2ReasoningEffort !== undefined
-      ? normalizeReasoningEffort(settings.stage2ReasoningEffort)
-      : 'low';
+  const twoStageThresholdChars = clampTwoStageThresholdChars(settings.twoStageThresholdChars);
+  const stage2BatchMaxChars = clampStage2BatchMaxChars(settings.stage2BatchMaxChars);
+  const stage2BatchMaxLines = clampStage2BatchMaxLines(settings.stage2BatchMaxLines);
   const requestTimeoutMs =
     typeof options.timeoutMs === 'number' &&
     Number.isFinite(options.timeoutMs) &&
     options.timeoutMs > 0
       ? Math.trunc(options.timeoutMs)
       : DEFAULT_ENGINE_REQUEST_TIMEOUT_MS;
-
-  const effectivePipeline: 'two-stage' | 'single' =
-    settings.pipelineMode === 'single'
-      ? 'single'
-      : settings.pipelineMode === 'two-stage'
-        ? 'two-stage'
-        : mode === 'full'
-          ? 'single'
-          : 'two-stage';
 
   const compactIndex = options.compactIndexes?.[mode] ?? buildCompactDirectorIndex(bundle, mode);
   const effectivePlayerNames = normalizePlayerNames(options.playerNames);
@@ -1231,6 +1245,23 @@ export async function runDirectorEngine(
         : undefined;
 
   const pretag = pretagFloorMessage(prose, options.variables);
+  const effectivePipeline: 'two-stage' | 'single' =
+    settings.pipelineMode === 'single'
+      ? 'single'
+      : settings.pipelineMode === 'two-stage'
+        ? 'two-stage'
+        : mode === 'full'
+          ? 'single'
+          : twoStageThresholdChars > 0 && pretag.proseChars <= twoStageThresholdChars
+            ? 'single'
+            : 'two-stage';
+
+  // 统一同头：单阶段、两阶段 Stage 1 与 Stage 2 共享 100% 逐字节一致的 System Prompt 与完整工具集。
+  const unifiedSystemPrompt = buildUnifiedDirectorSystemPrompt(compactIndex, maxAgentTurns);
+  const unifiedTools = getDirectorToolsForMode(mode, {
+    enablePrtsWikiSearch: settings.enablePrtsWikiSearch,
+    writeMode: 'fast',
+  });
   const vfs = buildDirectorVfs({
     bundle,
     ...(options.recentFloors === undefined ? {} : { recentFloors: options.recentFloors }),
@@ -1593,17 +1624,6 @@ export async function runDirectorEngine(
       });
       const stage1Usage = createUsageAcc();
       const maxStage1Turns = Math.min(Math.max(4, Math.floor(maxAgentTurns * 0.4)), 10);
-      const stage1Tools = getDirectorToolsForMode(mode, {
-        enablePrtsWikiSearch: settings.enablePrtsWikiSearch,
-        writeMode: 'fast',
-      });
-      const stage1System = [
-        renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.twoStage.stage1System, {
-          maxStage1Turns,
-        }),
-        '',
-        compactIndex.text,
-      ].join('\n');
 
       const stage1UserLines = buildSharedUserContextLines();
       if (pretag.proseChars <= STAGE1_INLINE_PROSE_LIMIT_CHARS) {
@@ -1617,13 +1637,19 @@ export async function runDirectorEngine(
           formatFloorOutlineForPrompt(pretag),
         );
       }
+      stage1UserLines.push(
+        '',
+        renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.twoStage.stage1UserTask, {
+          maxStage1Turns,
+        }),
+      );
       const stage1User = stage1UserLines.join('\n');
       userPromptForLog = stage1User;
-      estimatedSystemTokens = estimateDeepSeekTokens(stage1System);
+      estimatedSystemTokens = estimateDeepSeekTokens(unifiedSystemPrompt);
       estimatedUserTokens = estimateDeepSeekTokens(stage1User);
 
       const stage1Messages: Array<Record<string, unknown>> = [
-        { role: 'system', content: stage1System },
+        { role: 'system', content: unifiedSystemPrompt },
         { role: 'user', content: stage1User },
       ];
       let stage1RawOutput = '';
@@ -1636,11 +1662,11 @@ export async function runDirectorEngine(
         const nearBudget = stage1LastPromptTokens >= Math.floor(maxContextTokens * 0.85);
         const isLastStage1Turn =
           stage1Turns >= maxStage1Turns - 1 || modelTurns >= maxAgentTurns - 1;
-        const allowTools = stage1Tools.length > 0 && !isLastStage1Turn && !nearBudget;
+        const allowTools = unifiedTools.length > 0 && !isLastStage1Turn && !nearBudget;
 
         const { data, turnUsage, durationMs } = await callChat({
           messages: stage1Messages,
-          tools: stage1Tools,
+          tools: unifiedTools,
           allowTools,
           effort: reasoningEffort,
         });
@@ -1749,25 +1775,18 @@ export async function runDirectorEngine(
       stage1Messages.length = 0;
 
       // ============================================================
-      // 阶段二：纯编剧分批写稿（默认 reasoning_effort="low" · 跨批 KV-Cache 静态前缀）
+      // 阶段二：统一同头分批编剧写稿（100% 共享 [System + Full Tools] + 跨批复用核验通告单前缀）
       // ============================================================
       const assetSheetMd = formatValidatedAssetSheetMarkdown(validatedSheet, {
         worldbookContext,
         characterLocks: mergedCharacterLocks,
         userCustomPortraitId: customPortrait ?? null,
       });
-      const stage2System = [
-        renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2System, {
-          emotions: CORE_EMOTION_NAMES.join('、'),
-        }),
-        '',
-        COMPACT_EFFECTOR_PLAYBOOK,
-        '',
-        assetSheetMd,
-      ].join('\n');
-      const stage2Tools = getStage2EscapeHatchTools(settings.enablePrtsWikiSearch);
 
-      const batches = splitLinesIntoStage2Batches(pretag.lines);
+      const batches = splitLinesIntoStage2Batches(pretag.lines, {
+        maxChars: stage2BatchMaxChars,
+        maxLines: stage2BatchMaxLines,
+      });
       const effectiveBatches: Stage2BatchPlan[] =
         batches.length > 0
           ? batches
@@ -1953,8 +1972,15 @@ export async function runDirectorEngine(
           );
         }
 
+        batchUserLines.push(
+          '',
+          joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2BatchUserTask),
+        );
+
         const batchMessages: Array<Record<string, unknown>> = [
-          { role: 'system', content: stage2System },
+          { role: 'system', content: unifiedSystemPrompt },
+          { role: 'user', content: assetSheetMd },
+          { role: 'assistant', content: DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2AssetSheetAck },
           { role: 'user', content: batchUserLines.join('\n') },
         ];
 
@@ -1970,14 +1996,14 @@ export async function runDirectorEngine(
         try {
           while (batchTurns < maxBatchTurns && modelTurns < maxAgentTurns) {
             const allowBatchTools =
-              stage2Tools.length > 0 &&
+              unifiedTools.length > 0 &&
               batchTurns < maxBatchTurns - 1 &&
               modelTurns < maxAgentTurns - 1;
             const { data, turnUsage, durationMs } = await callChat({
               messages: batchMessages,
-              tools: stage2Tools,
+              tools: unifiedTools,
               allowTools: allowBatchTools,
-              effort: stage2ReasoningEffort,
+              effort: reasoningEffort,
             });
             modelTurns += 1;
             batchTurns += 1;
@@ -2127,9 +2153,9 @@ export async function runDirectorEngine(
               durationMs: repairMs,
             } = await callChat({
               messages: batchMessages,
-              tools: stage2Tools,
+              tools: unifiedTools,
               allowTools: false,
-              effort: stage2ReasoningEffort,
+              effort: reasoningEffort,
               temperature: 0.1,
             });
             modelTurns += 1;
@@ -2306,15 +2332,11 @@ export async function runDirectorEngine(
         ...(worldbookContext ? { worldbookContext } : {}),
       });
       userPromptForLog = floorPrompt.user;
-      estimatedSystemTokens = floorPrompt.estimatedSystemTokens;
+      estimatedSystemTokens = estimateDeepSeekTokens(unifiedSystemPrompt);
       estimatedUserTokens = floorPrompt.estimatedUserTokens;
 
-      const activeTools = getDirectorToolsForMode(mode, {
-        enablePrtsWikiSearch: settings.enablePrtsWikiSearch,
-        writeMode: 'fast',
-      });
       const messages: Array<Record<string, unknown>> = [
-        { role: 'system', content: floorPrompt.system },
+        { role: 'system', content: unifiedSystemPrompt },
         { role: 'user', content: floorPrompt.user },
       ];
       let rawContent = '';
@@ -2324,11 +2346,11 @@ export async function runDirectorEngine(
       while (modelTurns < maxAgentTurns) {
         const nearBudget = lastPromptTokens >= Math.floor(maxContextTokens * 0.85);
         const isLastTurn = modelTurns >= maxAgentTurns - 1;
-        const allowTools = activeTools.length > 0 && !isLastTurn && !nearBudget;
+        const allowTools = unifiedTools.length > 0 && !isLastTurn && !nearBudget;
 
         const { data, turnUsage, durationMs } = await callChat({
           messages,
-          tools: activeTools,
+          tools: unifiedTools,
           allowTools,
           effort: reasoningEffort,
         });
@@ -2410,7 +2432,7 @@ export async function runDirectorEngine(
           durationMs: repairMs,
         } = await callChat({
           messages,
-          tools: activeTools,
+          tools: unifiedTools,
           allowTools: false,
           effort: reasoningEffort,
           temperature: 0.1,
@@ -2487,7 +2509,6 @@ export async function runDirectorEngine(
         effectivePipeline === 'two-stage' && stage2BatchesStats.length > 1 ? 'incremental' : 'fast',
       model: settings.model,
       reasoningEffort,
-      stage2ReasoningEffort,
       modelTurns,
       toolCallCount,
       stage2ExtraToolCalls,

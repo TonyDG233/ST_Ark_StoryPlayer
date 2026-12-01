@@ -463,7 +463,7 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
       }
       if (callNum === 2) {
         // Stage 2 Batch 1 成功
-        const userText = body.messages.find((m) => m.role === 'user')?.content ?? '';
+        const userText = body.messages.filter((m) => m.role === 'user').at(-1)?.content ?? '';
         const nums = [...userText.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
           Number.parseInt(m[1] ?? '1', 10),
         );
@@ -622,7 +622,7 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
         if (apiCallInRun === 3 && !failSecondBatch) {
           expect(uploadCalls.length - uploadsBeforeRun).toBe(0);
         }
-        const userText = body.messages.find((m) => m.role === 'user')?.content ?? '';
+        const userText = body.messages.filter((m) => m.role === 'user').at(-1)?.content ?? '';
         const nums = [...userText.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
           Number.parseInt(m[1] ?? '1', 10),
         );
@@ -715,8 +715,8 @@ describe('Batch 3 任务 2：流式 appendOps 水位线锁、4 个生产边界�
 
 describe('Batch 3 任务 3：提示词 3 项精准收口与中性协议核验', () => {
   it('default-prompts.json 包含新原语中性语法与 3 项收口文案，且不含预设宏/推荐区间', () => {
-    const s1 = DEFAULT_DIRECTOR_PROMPTS.twoStage.stage1System.join('\n');
-    const s2 = DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2System.join('\n');
+    const s1 = DEFAULT_DIRECTOR_PROMPTS.twoStage.stage1UserTask.join('\n');
+    const s2 = DEFAULT_DIRECTOR_PROMPTS.twoStage.stage2BatchUserTask.join('\n');
     const fullMd = DEFAULT_DIRECTOR_PROMPTS.playbooks.fullMarkdown.join('\n');
 
     expect(s1).toContain('scenes[].background');

@@ -75,7 +75,6 @@ export interface BrowserDirectorRunResult {
   readonly writeMode: DirectorWriteMode;
   readonly model: string;
   readonly reasoningEffort: ReasoningEffort;
-  readonly stage2ReasoningEffort: ReasoningEffort;
   readonly modelTurns: number;
   readonly toolCallCount: number;
   readonly stage2ExtraToolCalls: number;
@@ -391,7 +390,9 @@ export async function runBrowserDirectorFloor(options: {
       maxContextTokens: options.settings.maxContextTokens,
       maxOutputTokens: options.settings.maxOutputTokens,
       reasoningEffort: options.settings.reasoningEffort,
-      stage2ReasoningEffort: options.settings.stage2ReasoningEffort,
+      twoStageThresholdChars: options.settings.twoStageThresholdChars,
+      stage2BatchMaxChars: options.settings.stage2BatchMaxChars,
+      stage2BatchMaxLines: options.settings.stage2BatchMaxLines,
       enablePrtsWikiSearch: options.settings.enablePrtsWikiSearch,
       ...(options.pipelineMode === undefined ? {} : { pipelineMode: options.pipelineMode }),
     },
@@ -486,7 +487,6 @@ export async function runBrowserDirectorFloor(options: {
     writeMode: engineResult.writeMode,
     model: engineResult.model,
     reasoningEffort: engineResult.reasoningEffort,
-    stage2ReasoningEffort: engineResult.stage2ReasoningEffort,
     modelTurns: engineResult.modelTurns,
     toolCallCount: engineResult.toolCallCount,
     stage2ExtraToolCalls: engineResult.stage2ExtraToolCalls,

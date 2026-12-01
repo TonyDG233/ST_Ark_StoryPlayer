@@ -231,7 +231,9 @@ let extSettings =
         maxContextTokens: 400000,
         maxOutputTokens: 0,
         reasoningEffort: '',
-        stage2ReasoningEffort: 'low',
+        twoStageThresholdChars: 0,
+        stage2BatchMaxChars: 3200,
+        stage2BatchMaxLines: 48,
         enablePrtsWikiSearch: true,
         prtsOnlineAssets: true,
         bindUserMacro: true,
@@ -1344,11 +1346,27 @@ async function runDirector(payload = {}, options = {}) {
     typeof payload.reasoningEffort === 'string'
       ? payload.reasoningEffort.trim()
       : (directorReasoningEffortEl?.value ?? '');
-  const stage2EffortEl = document.getElementById('director-stage2-reasoning-effort');
-  const stage2ReasoningEffort =
-    typeof payload.stage2ReasoningEffort === 'string'
-      ? payload.stage2ReasoningEffort.trim()
-      : (stage2EffortEl?.value ?? 'low');
+  const thresholdEl = document.getElementById('director-two-stage-threshold');
+  const rawThreshold =
+    typeof payload.twoStageThresholdChars === 'number'
+      ? payload.twoStageThresholdChars
+      : Number.parseInt(thresholdEl?.value ?? '', 10);
+  const twoStageThresholdChars =
+    Number.isFinite(rawThreshold) && rawThreshold >= 0 ? Math.trunc(rawThreshold) : 0;
+  const batchCharsEl = document.getElementById('director-batch-max-chars');
+  const rawBatchChars =
+    typeof payload.stage2BatchMaxChars === 'number'
+      ? payload.stage2BatchMaxChars
+      : Number.parseInt(batchCharsEl?.value ?? '', 10);
+  const stage2BatchMaxChars =
+    Number.isFinite(rawBatchChars) && rawBatchChars >= 800 ? Math.trunc(rawBatchChars) : 3200;
+  const batchLinesEl = document.getElementById('director-batch-max-lines');
+  const rawBatchLines =
+    typeof payload.stage2BatchMaxLines === 'number'
+      ? payload.stage2BatchMaxLines
+      : Number.parseInt(batchLinesEl?.value ?? '', 10);
+  const stage2BatchMaxLines =
+    Number.isFinite(rawBatchLines) && rawBatchLines >= 10 ? Math.trunc(rawBatchLines) : 48;
   const userPersona =
     typeof payload.userPersona === 'string'
       ? payload.userPersona.trim()
@@ -1376,7 +1394,9 @@ async function runDirector(payload = {}, options = {}) {
     ...(userName ? { userName } : {}),
     ...(maxOutputTokens > 0 ? { maxOutputTokens } : {}),
     ...(reasoningEffort ? { reasoningEffort } : {}),
-    stage2ReasoningEffort,
+    twoStageThresholdChars,
+    stage2BatchMaxChars,
+    stage2BatchMaxLines,
     ...(userPersona ? { userPersona } : {}),
     ...(payload.worldbookContext ? { worldbookContext: payload.worldbookContext } : {}),
     ...(payload.characterLocks ? { characterLocks: payload.characterLocks } : {}),

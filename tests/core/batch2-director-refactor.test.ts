@@ -529,9 +529,9 @@ describe('Batch 2 任务 2 & 4：D0 零静态字典 + 两阶段核心引擎', ()
           { status: 200 },
         );
       }
-      // Stage 2 各批次扁平 JSONL
+      // Stage 2 各批次扁平 JSONL（messages 为 [system, user(通告单), assistant(ack), user(本批原文)]）
       const msgs = body.messages as Array<{ role: string; content: string }>;
-      const userText = msgs.find((m) => m.role === 'user')?.content ?? '';
+      const userText = msgs.filter((m) => m.role === 'user').at(-1)?.content ?? '';
       const nums = [...userText.matchAll(/^L(\d{3})\s*\|/gmu)].map((m) =>
         Number.parseInt(m[1] ?? '1', 10),
       );
@@ -569,7 +569,6 @@ describe('Batch 2 任务 2 & 4：D0 零静态字典 + 两阶段核心引擎', ()
         apiBase: 'http://127.0.0.1:9999/v1',
         indexMode: 'd0',
         reasoningEffort: '',
-        stage2ReasoningEffort: 'low',
       },
       fetchImpl: mockFetch as unknown as typeof fetch,
     });
@@ -583,25 +582,30 @@ describe('Batch 2 任务 2 & 4：D0 零静态字典 + 两阶段核心引擎', ()
     expect(result.stage1Stats?.rejectedIds).toEqual(['bg:bg_hallucinated']);
     expect(result.usage.maxTurnPromptTokens).toBe(2100);
 
-    // 验证 Stage 1 无 reasoning_effort（保持默认）、Stage 2 传 low
+    // 验证全局统一思考深度（默认不传 reasoning_effort，Stage 1 与 Stage 2 一致）
     expect(seenBodies[0]).not.toHaveProperty('reasoning_effort');
-    expect(seenBodies[2]?.reasoning_effort).toBe('low');
-    expect(seenBodies[3]?.reasoning_effort).toBe('low');
+    expect(seenBodies[2]).not.toHaveProperty('reasoning_effort');
+    expect(seenBodies[3]).not.toHaveProperty('reasoning_effort');
 
-    // 验证 Stage 2 彻底丢弃 Stage 1 历史，且 Batch 1 与 Batch 2 的 system prefix 逐字节一致（KV-Cache 友好）
+    // 验证统一同头架构：Stage 1 与 Stage 2 共享逐字节一致的 System + Full Tools，
+    // Stage 2 彻底丢弃 Stage 1 历史，且 Batch 1 与 Batch 2 共享 [system, user(通告单), assistant(ack)] 前缀（KV-Cache 友好）
+    const s1Msgs = seenBodies[0]?.messages as Array<{ role: string; content: string }>;
     const b1Msgs = seenBodies[2]?.messages as Array<{ role: string; content: string }>;
     const b2Msgs = seenBodies[3]?.messages as Array<{ role: string; content: string }>;
-    expect(b1Msgs).toHaveLength(2);
-    expect(b2Msgs).toHaveLength(2);
+    expect(b1Msgs).toHaveLength(4);
+    expect(b2Msgs).toHaveLength(4);
+    expect(b1Msgs[0]?.content).toBe(s1Msgs[0]?.content);
     expect(b1Msgs[0]?.content).toBe(b2Msgs[0]?.content);
-    expect(b1Msgs[0]?.content).toContain('bg_hillside');
-    expect(b1Msgs[0]?.content).not.toContain('bg_hallucinated');
+    expect(b1Msgs[1]?.content).toBe(b2Msgs[1]?.content);
+    expect(b1Msgs[1]?.content).toContain('bg_hillside');
+    expect(b1Msgs[1]?.content).not.toContain('bg_hallucinated');
+    expect(seenBodies[2]?.tools).toEqual(seenBodies[0]?.tools);
 
-    // 验证 normalizeExtensionSettings 保留显式 stage2ReasoningEffort='' 而不覆盖回 low
+    // 验证 normalizeExtensionSettings 默认值与可调阈值配置
     expect(normalizeExtensionSettings({}).indexMode).toBe('d0');
-    expect(normalizeExtensionSettings({}).stage2ReasoningEffort).toBe('low');
-    expect(normalizeExtensionSettings({ stage2ReasoningEffort: '' }).stage2ReasoningEffort).toBe(
-      '',
-    );
+    expect(normalizeExtensionSettings({}).reasoningEffort).toBe('');
+    expect(
+      normalizeExtensionSettings({ twoStageThresholdChars: 3500 }).twoStageThresholdChars,
+    ).toBe(3500);
   });
 });

@@ -1,7 +1,7 @@
 /**
  * 本地 DeepSeek / OpenAI 兼容导演执行器（仅供 `scripts/playground/server.mjs` 与 `eval-floor.mjs` 复用）。
  * - 100% 委托给生产构建产物 `dist/tavernhelper/index.js` 中的共享核心 `runDirectorEngine`（与真酒馆浏览器端零漂移）；
- * - 完整透传 `worldbookContext`、`characterLocks`、`recentAssets`、`stage2ReasoningEffort`、`pipelineMode`；
+ * - 完整透传 `worldbookContext`、`characterLocks`、`recentAssets`、`reasoningEffort`、`twoStageThresholdChars`、`stage2BatchMaxChars`、`stage2BatchMaxLines`、`pipelineMode`；
  * - 严禁日志打印或回传 API Key；可选读取本地 `.env.local` 默认配置（已在 .gitignore 忽略）。
  */
 
@@ -322,12 +322,21 @@ export async function runDirectorFloor(rootDir, requestBody, runtimeHooks = {}) 
     typeof requestBody?.maxOutputTokens === 'number' ? requestBody.maxOutputTokens : 0,
   );
   const reasoningEffort = core.normalizeReasoningEffort(requestBody?.reasoningEffort);
-  const stage2ReasoningEffort =
-    requestBody &&
-    'stage2ReasoningEffort' in requestBody &&
-    typeof requestBody.stage2ReasoningEffort === 'string'
-      ? core.normalizeReasoningEffort(requestBody.stage2ReasoningEffort)
-      : 'low';
+  const twoStageThresholdChars = core.clampTwoStageThresholdChars(
+    typeof requestBody?.twoStageThresholdChars === 'number'
+      ? requestBody.twoStageThresholdChars
+      : undefined,
+  );
+  const stage2BatchMaxChars = core.clampStage2BatchMaxChars(
+    typeof requestBody?.stage2BatchMaxChars === 'number'
+      ? requestBody.stage2BatchMaxChars
+      : undefined,
+  );
+  const stage2BatchMaxLines = core.clampStage2BatchMaxLines(
+    typeof requestBody?.stage2BatchMaxLines === 'number'
+      ? requestBody.stage2BatchMaxLines
+      : undefined,
+  );
   const enablePrtsWikiSearch = requestBody?.enablePrtsWikiSearch !== false;
   const temperature = typeof requestBody?.temperature === 'number' ? requestBody.temperature : 0.2;
   const pipelineMode =
@@ -405,7 +414,9 @@ export async function runDirectorFloor(rootDir, requestBody, runtimeHooks = {}) 
       maxContextTokens,
       maxOutputTokens,
       reasoningEffort,
-      stage2ReasoningEffort,
+      twoStageThresholdChars,
+      stage2BatchMaxChars,
+      stage2BatchMaxLines,
       enablePrtsWikiSearch,
       temperature,
       pipelineMode,
@@ -494,7 +505,6 @@ export async function runDirectorFloor(rootDir, requestBody, runtimeHooks = {}) 
     writeMode: engineResult.writeMode,
     model: engineResult.model,
     reasoningEffort: engineResult.reasoningEffort,
-    stage2ReasoningEffort: engineResult.stage2ReasoningEffort,
     repaired: engineResult.repaired,
     partial: engineResult.partial,
     truncated: engineResult.truncated,
@@ -698,7 +708,7 @@ export function formatDirectorRunMarkdown(run, meta = {}) {
     '',
     `- **时间**: ${safeMeta.timestamp ?? new Date().toISOString()}`,
     `- **来源**: ${safeMeta.source ?? 'playground'}${safeMeta.floor !== undefined ? ` / Floor #${safeMeta.floor}` : ''}`,
-    `- **模型 / 模式 / 管线**: \`${safeRun.model ?? '-'}\` / \`${safeRun.mode ?? '-'}\` / \`${safeRun.pipelineMode ?? '-'}\` (Stage1=${safeRun.reasoningEffort || 'default'}, Stage2=${safeRun.stage2ReasoningEffort || 'default'})`,
+    `- **模型 / 模式 / 管线**: \`${safeRun.model ?? '-'}\` / \`${safeRun.mode ?? '-'}\` / \`${safeRun.pipelineMode ?? '-'}\` (reasoning=${safeRun.reasoningEffort || 'default'})`,
     `- **总耗时**: ${safeRun.latencyMs ?? 0} ms | **模型轮次**: ${safeRun.modelTurns ?? 0} | **工具调用**: ${safeRun.toolCallCount ?? 0} 次（Stage2 补查 ${safeRun.stage2ExtraToolCalls ?? 0}，零命中 ${safeRun.zeroHitToolCalls ?? 0}）| **分批拍数**: ${batchText} | **自修**: ${safeRun.repaired ? '是' : '否'} | **部分/截断**: ${safeRun.partial ? '⚠️ 部分' : '完整'} / ${safeRun.truncated ? '⚠️ 截断' : '正常'}`,
     `- **自然段行覆盖**: ${covText}${safeRun.completedLineRange ? ` · 已完成区间: ${safeRun.completedLineRange}` : ''}${Array.isArray(cov?.missingRanges) && cov.missingRanges.length > 0 ? ` · 缺失区间: ${cov.missingRanges.slice(0, 8).join(', ')}` : ''}`,
     `- **finish_reason 序列**: ${(safeRun.finishReasons ?? []).join(' → ') || '-'}`,

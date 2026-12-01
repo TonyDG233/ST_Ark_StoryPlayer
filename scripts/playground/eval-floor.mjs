@@ -54,7 +54,9 @@ function parseCliArgs(argv) {
     maxAgentTurns: undefined,
     maxOutputTokens: 0,
     reasoningEffort: '',
-    stage2ReasoningEffort: undefined,
+    twoStageThresholdChars: undefined,
+    stage2BatchMaxChars: undefined,
+    stage2BatchMaxLines: undefined,
     persona: '',
     userName: '',
     outDir: DEFAULT_OUT_DIR,
@@ -124,8 +126,18 @@ function parseCliArgs(argv) {
       i += 1;
       continue;
     }
-    if (arg === '--stage2-reasoning-effort') {
-      opts.stage2ReasoningEffort = takeValue(i, arg).trim();
+    if (arg === '--two-stage-threshold') {
+      opts.twoStageThresholdChars = Number.parseInt(takeValue(i, arg), 10);
+      i += 1;
+      continue;
+    }
+    if (arg === '--batch-max-chars') {
+      opts.stage2BatchMaxChars = Number.parseInt(takeValue(i, arg), 10);
+      i += 1;
+      continue;
+    }
+    if (arg === '--batch-max-lines') {
+      opts.stage2BatchMaxLines = Number.parseInt(takeValue(i, arg), 10);
       i += 1;
       continue;
     }
@@ -279,8 +291,15 @@ async function main() {
       : {}),
     ...(opts.maxOutputTokens > 0 ? { maxOutputTokens: opts.maxOutputTokens } : {}),
     ...(opts.reasoningEffort ? { reasoningEffort: opts.reasoningEffort } : {}),
-    ...(opts.stage2ReasoningEffort !== undefined
-      ? { stage2ReasoningEffort: opts.stage2ReasoningEffort }
+    ...(typeof opts.twoStageThresholdChars === 'number' &&
+    Number.isFinite(opts.twoStageThresholdChars)
+      ? { twoStageThresholdChars: opts.twoStageThresholdChars }
+      : {}),
+    ...(typeof opts.stage2BatchMaxChars === 'number' && Number.isFinite(opts.stage2BatchMaxChars)
+      ? { stage2BatchMaxChars: opts.stage2BatchMaxChars }
+      : {}),
+    ...(typeof opts.stage2BatchMaxLines === 'number' && Number.isFinite(opts.stage2BatchMaxLines)
+      ? { stage2BatchMaxLines: opts.stage2BatchMaxLines }
       : {}),
     ...(opts.persona ? { userPersona: opts.persona } : {}),
     ...(userName ? { userName } : {}),

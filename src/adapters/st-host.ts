@@ -16,6 +16,14 @@ import {
   DEFAULT_MAX_CONTEXT_TOKENS,
   DEFAULT_MAX_OUTPUT_TOKENS,
 } from '../core/director/compact-index';
+import {
+  clampStage2BatchMaxChars,
+  clampStage2BatchMaxLines,
+  clampTwoStageThresholdChars,
+  DEFAULT_TWO_STAGE_THRESHOLD_CHARS,
+  STAGE2_BATCH_MAX_CHARS,
+  STAGE2_BATCH_MAX_LINES,
+} from '../core/director/director-engine';
 import { normalizeReasoningEffort, type ReasoningEffort } from '../core/director/draft-store';
 import {
   normalizeWorldbookPortraitMode,
@@ -125,8 +133,14 @@ export interface ArkExtensionSettings {
   readonly maxAgentTurns: number;
   readonly maxContextTokens: number;
   readonly maxOutputTokens: number;
+  /** 全局统一思考深度（作用于全会话所有阶段与轮次；默认 `""` 不传）。 */
   readonly reasoningEffort: ReasoningEffort;
-  readonly stage2ReasoningEffort: ReasoningEffort;
+  /** 双阶段起切字数阈值（0 = 始终双阶段；正数如 3500 表示 ≤ 该字数走单阶段）。 */
+  readonly twoStageThresholdChars: number;
+  /** 阶段二单批最大字符数（默认 3200，可调 800..20000）。 */
+  readonly stage2BatchMaxChars: number;
+  /** 阶段二单批最大自然段行数（默认 48，可调 10..200）。 */
+  readonly stage2BatchMaxLines: number;
   readonly enablePrtsWikiSearch: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
@@ -148,7 +162,9 @@ export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
   maxContextTokens: DEFAULT_MAX_CONTEXT_TOKENS,
   maxOutputTokens: DEFAULT_MAX_OUTPUT_TOKENS,
   reasoningEffort: '',
-  stage2ReasoningEffort: 'low',
+  twoStageThresholdChars: DEFAULT_TWO_STAGE_THRESHOLD_CHARS,
+  stage2BatchMaxChars: STAGE2_BATCH_MAX_CHARS,
+  stage2BatchMaxLines: STAGE2_BATCH_MAX_LINES,
   enablePrtsWikiSearch: true,
   prtsOnlineAssets: true,
   bindUserMacro: true,
@@ -315,10 +331,15 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     typeof obj.maxOutputTokens === 'number' ? obj.maxOutputTokens : undefined,
   );
   const reasoningEffort = normalizeReasoningEffort(obj.reasoningEffort);
-  const stage2ReasoningEffort: ReasoningEffort =
-    'stage2ReasoningEffort' in obj && typeof obj.stage2ReasoningEffort === 'string'
-      ? normalizeReasoningEffort(obj.stage2ReasoningEffort)
-      : DEFAULT_ARK_EXTENSION_SETTINGS.stage2ReasoningEffort;
+  const twoStageThresholdChars = clampTwoStageThresholdChars(
+    typeof obj.twoStageThresholdChars === 'number' ? obj.twoStageThresholdChars : undefined,
+  );
+  const stage2BatchMaxChars = clampStage2BatchMaxChars(
+    typeof obj.stage2BatchMaxChars === 'number' ? obj.stage2BatchMaxChars : undefined,
+  );
+  const stage2BatchMaxLines = clampStage2BatchMaxLines(
+    typeof obj.stage2BatchMaxLines === 'number' ? obj.stage2BatchMaxLines : undefined,
+  );
   const enablePrtsWikiSearch =
     typeof obj.enablePrtsWikiSearch === 'boolean'
       ? obj.enablePrtsWikiSearch
@@ -357,7 +378,9 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     maxContextTokens,
     maxOutputTokens,
     reasoningEffort,
-    stage2ReasoningEffort,
+    twoStageThresholdChars,
+    stage2BatchMaxChars,
+    stage2BatchMaxLines,
     enablePrtsWikiSearch,
     prtsOnlineAssets,
     bindUserMacro,

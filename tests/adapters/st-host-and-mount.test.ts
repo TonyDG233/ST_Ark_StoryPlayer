@@ -1069,7 +1069,10 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
 
   it('索引模式默认为 d0（30 轮），设置抽屉附带计费说明小字且切换 full/d0 自动联动轮次为 1/30', () => {
     expect(DEFAULT_ARK_EXTENSION_SETTINGS.indexMode).toBe('d0');
-    expect(DEFAULT_ARK_EXTENSION_SETTINGS.stage2ReasoningEffort).toBe('low');
+    expect(DEFAULT_ARK_EXTENSION_SETTINGS.reasoningEffort).toBe('');
+    expect(DEFAULT_ARK_EXTENSION_SETTINGS.twoStageThresholdChars).toBe(0);
+    expect(DEFAULT_ARK_EXTENSION_SETTINGS.stage2BatchMaxChars).toBe(3200);
+    expect(DEFAULT_ARK_EXTENSION_SETTINGS.stage2BatchMaxLines).toBe(48);
     expect(DEFAULT_ARK_EXTENSION_SETTINGS.maxAgentTurns).toBe(30);
 
     const rt = createStExtensionRuntime({

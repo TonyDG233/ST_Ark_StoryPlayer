@@ -794,9 +794,25 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
           } else if (op.op === 'actor.exit') {
             const state = stateOf(op.slot);
             if (state.portraitId !== null) {
-              memory.delete(portraitIdentity(state.portraitId));
+              const fadeMs = instantMode ? 0 : Math.max(0, op.fadeMs ?? 0);
+              if (fadeMs <= 0) {
+                memory.delete(portraitIdentity(state.portraitId));
+                clearSlot(state);
+              } else {
+                const exitToken = state.token;
+                const exitIdKey = portraitIdentity(state.portraitId);
+                state.element.style.transition = `opacity ${fadeMs}ms linear`;
+                state.element.style.opacity = '0';
+                void waitMs(fadeMs).then(() => {
+                  if (exitToken === state.token && state.portraitId !== null) {
+                    memory.delete(exitIdKey);
+                    clearSlot(state);
+                  }
+                });
+              }
+            } else {
+              clearSlot(state);
             }
-            clearSlot(state);
           } else if (op.op === 'actor.focus') {
             layer.focus(op.slots, op.dimOthers ?? true);
           }

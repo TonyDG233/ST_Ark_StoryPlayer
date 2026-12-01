@@ -607,6 +607,20 @@ export function formatFloorOutlineForPrompt(pretag: PretaggedFloorResult): strin
   return lines.join('\n');
 }
 
+/** 构造全管线（单阶段 / 两阶段 Stage 1 / 两阶段 Stage 2）逐字节一致的统一静态 System Prompt。 */
+export function buildUnifiedDirectorSystemPrompt(
+  compactIndex: CompactDirectorIndex,
+  maxAgentTurns: number = DEFAULT_MAX_AGENT_TURNS,
+  customPromptProfile?: CustomDirectorPromptProfile | null,
+): string {
+  const effectiveMaxAgentTurns = clampMaxAgentTurns(maxAgentTurns);
+  const baseRules = buildStaticSystemRules(compactIndex.mode, effectiveMaxAgentTurns);
+  const extraRules = customPromptProfile?.extraRulesAppend?.trim();
+  const rules =
+    extraRules !== undefined && extraRules.length > 0 ? `${baseRules}\n\n${extraRules}` : baseRules;
+  return `${rules}\n\n${compactIndex.text}`;
+}
+
 /**
  * 装配「100% 静态 System Prompt（KV Cache 友好）」+「极薄无状态 User Prompt（含记事板与非破坏预标区块）」。
  */
@@ -636,11 +650,11 @@ export function buildDirectorFloorPrompt(options: {
   const effectiveMaxAgentTurns = clampMaxAgentTurns(
     options.maxAgentTurns ?? DEFAULT_MAX_AGENT_TURNS,
   );
-  const baseRules = buildStaticSystemRules(options.compactIndex.mode, effectiveMaxAgentTurns);
-  const extraRules = options.customPromptProfile?.extraRulesAppend?.trim();
-  const rules =
-    extraRules !== undefined && extraRules.length > 0 ? `${baseRules}\n\n${extraRules}` : baseRules;
-  const system = `${rules}\n\n${options.compactIndex.text}`;
+  const system = buildUnifiedDirectorSystemPrompt(
+    options.compactIndex,
+    effectiveMaxAgentTurns,
+    options.customPromptProfile,
+  );
 
   const pretag = pretagFloorMessage(options.prose, options.variables);
   const writeMode: DirectorWriteMode =
@@ -957,19 +971,13 @@ export function getDirectorToolsForMode(
   return base;
 }
 
-/** 阶段二轻量逃生口检索工具（仅保留 5 项轻量资产检索 + 可选 PRTS Wiki，不含 VFS/写稿工具，避免阶段二重复扫读全文浪费 Token）。 */
+/**
+ * 兼容导出：同头架构下阶段二与阶段一共享完整工具集合（恢复 VFS 查阅能力并保证 KV-Cache 前缀一致）。
+ */
 export function getStage2EscapeHatchTools(
   enablePrtsWikiSearch = true,
 ): readonly OpenAiToolDefinition[] {
-  const tools: OpenAiToolDefinition[] = [
-    ...LEGACY_CATALOG_SEARCH_TOOLS,
-    SEARCH_GENERIC_NPCS_TOOL,
-    SEARCH_SFX_TOOL,
-  ];
-  if (enablePrtsWikiSearch) {
-    tools.push(PRTS_WIKI_OPENAI_TOOL);
-  }
-  return tools;
+  return getDirectorToolsForMode('d0', { enablePrtsWikiSearch, writeMode: 'fast' });
 }
 
 /** 默认全量工具定义（`d0` + PRTS Wiki）。 */

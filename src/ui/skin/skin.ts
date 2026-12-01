@@ -64,7 +64,9 @@ export interface SkinExtensionSettings {
   readonly maxContextTokens?: number;
   readonly maxOutputTokens?: number;
   readonly reasoningEffort?: '' | 'low' | 'high' | 'max';
-  readonly stage2ReasoningEffort?: '' | 'low' | 'high' | 'max';
+  readonly twoStageThresholdChars?: number;
+  readonly stage2BatchMaxChars?: number;
+  readonly stage2BatchMaxLines?: number;
   readonly enablePrtsWikiSearch?: boolean;
   readonly prtsOnlineAssets: boolean;
   readonly bindUserMacro: boolean;
@@ -1673,7 +1675,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       (val) => emitExtSettings({ worldbookPortraitMode: val }),
     );
     const reasoningEffortRow = makeChoiceRow<'' | 'low' | 'high' | 'max'>(
-      '阶段一规划思考深度',
+      '全局思考深度（作用于全会话所有阶段）',
       [
         { value: '', label: '默认(不传)' },
         { value: 'low', label: 'low' },
@@ -1682,17 +1684,6 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       ],
       () => currentExtSettings?.reasoningEffort ?? '',
       (val) => emitExtSettings({ reasoningEffort: val }),
-    );
-    const stage2ReasoningEffortRow = makeChoiceRow<'' | 'low' | 'high' | 'max'>(
-      '阶段二编剧思考深度',
-      [
-        { value: 'low', label: 'low(默认省费)' },
-        { value: '', label: '默认(不传)' },
-        { value: 'high', label: 'high' },
-        { value: 'max', label: 'max' },
-      ],
-      () => currentExtSettings?.stage2ReasoningEffort ?? 'low',
-      (val) => emitExtSettings({ stage2ReasoningEffort: val }),
     );
 
     const streamingPlaybackRow = makeChoiceRow<'on' | 'off'>(
@@ -1716,7 +1707,6 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       streamingPlaybackRow,
       worldbookModeRow,
       reasoningEffortRow,
-      stage2ReasoningEffortRow,
       prtsWikiRow,
       prtsRow,
       macroRow,
@@ -1829,6 +1819,55 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
         if (Number.isFinite(parsed)) {
           emitExtSettings({
             maxOutputTokens: parsed <= 0 ? 0 : Math.min(384000, Math.max(256, parsed)),
+          });
+        }
+      },
+    );
+    makeTextField(
+      '双阶段起切字数阈值（0=始终双阶段；如 3500 表示 ≤3500 字走单阶段）',
+      'twoStageThresholdChars',
+      'text',
+      '0',
+      () => String(currentExtSettings?.twoStageThresholdChars ?? 0),
+      (raw) => {
+        if (raw.length === 0) {
+          emitExtSettings({ twoStageThresholdChars: 0 });
+          return;
+        }
+        const parsed = Number.parseInt(raw, 10);
+        if (Number.isFinite(parsed)) {
+          emitExtSettings({
+            twoStageThresholdChars: Math.min(100000, Math.max(0, parsed)),
+          });
+        }
+      },
+    );
+    makeTextField(
+      '阶段二单批最大字数（800–20000，默认 3200）',
+      'stage2BatchMaxChars',
+      'text',
+      '3200',
+      () => String(currentExtSettings?.stage2BatchMaxChars ?? 3200),
+      (raw) => {
+        const parsed = Number.parseInt(raw, 10);
+        if (Number.isFinite(parsed)) {
+          emitExtSettings({
+            stage2BatchMaxChars: Math.min(20000, Math.max(800, parsed)),
+          });
+        }
+      },
+    );
+    makeTextField(
+      '阶段二单批最大行数（10–200，默认 48）',
+      'stage2BatchMaxLines',
+      'text',
+      '48',
+      () => String(currentExtSettings?.stage2BatchMaxLines ?? 48),
+      (raw) => {
+        const parsed = Number.parseInt(raw, 10);
+        if (Number.isFinite(parsed)) {
+          emitExtSettings({
+            stage2BatchMaxLines: Math.min(200, Math.max(10, parsed)),
           });
         }
       },

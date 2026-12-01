@@ -214,6 +214,7 @@ export {
   buildD0CatalogDirectorySummary,
   buildDirectorFloorPrompt,
   buildRepairHint,
+  buildUnifiedDirectorSystemPrompt,
   type CompactDirectorIndex,
   type CompactIndexLimits,
   type CompactIndexMode,
@@ -250,6 +251,10 @@ export {
   renderPromptTemplate,
 } from './core/director/default-prompts';
 export {
+  clampStage2BatchMaxChars,
+  clampStage2BatchMaxLines,
+  clampTwoStageThresholdChars,
+  DEFAULT_TWO_STAGE_THRESHOLD_CHARS,
   type DirectorBatchCompiledEvent,
   type DirectorEngineInput,
   type DirectorEngineResult,

@@ -32,11 +32,14 @@ async function startMockDirectorApi(): Promise<{
       const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as MockOpenAiReq;
       const idx = calls.length;
       calls.push(parsed);
-      const sysContent = parsed.messages[0]?.content ?? '';
-      const userContent = parsed.messages[1]?.content ?? '';
-      const currentFloorProse = userContent.split('[当前楼层正文]')[1] ?? userContent;
+      const lastUserContent =
+        parsed.messages.filter((m) => m.role === 'user').at(-1)?.content ?? '';
+      const currentFloorProse =
+        lastUserContent.split('[当前楼层正文]')[1] ??
+        lastUserContent.split('[本批原文')[1] ??
+        lastUserContent;
       const isKalts = currentFloorProse.includes('前线的监测数据已经传回来了');
-      const isStage1 = sysContent.includes('阶段一') && !sysContent.includes('阶段二');
+      const isStage1 = lastUserContent.includes('阶段一') && !lastUserContent.includes('阶段二');
       const replyContent = isStage1
         ? JSON.stringify({
             scenes: [{ lines: 'L001-L005', background: 'bg_rhodesroom' }],
