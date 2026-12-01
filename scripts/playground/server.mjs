@@ -1156,7 +1156,9 @@ async function resolvePreset(name) {
       title: showcase.title,
       group: showcase.group,
       expected: showcase.expected,
-      dsl: showcase.dsl,
+      ...(typeof showcase.dsl === 'string' ? { dsl: showcase.dsl } : {}),
+      ...(typeof showcase.jsonl === 'string' ? { jsonl: showcase.jsonl } : {}),
+      ...(showcase.allowedAssets !== undefined ? { allowedAssets: showcase.allowedAssets } : {}),
       provenance: { note: showcase.expected },
     };
   }

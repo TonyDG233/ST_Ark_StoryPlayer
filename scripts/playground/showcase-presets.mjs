@@ -227,6 +227,182 @@ export const SHOWCASE_SCENES = [
       '[name="阿米娅"]分支汇合完毕，全部特效已清空。',
     ].join('\n'),
   },
+  {
+    id: 'showcase-presets-story-cinema',
+    group: '8. 语义预设演示集 (Phase 2)',
+    title: '11 · 语义预设 A：转场/回忆灰度/持续走位归位/暗幕多行独白/宽屏条+景深',
+    expected:
+      '视觉预期：① 单人居中(slot=1) + 默认350ms淡入；② stage.set 自动黑幕切场（官剧中位数）与 scene.flashback_in/out 白幕灰度回忆闭环；③ actor.step_closer + actor.lean_in 保持偏移、actor.reset_pos 归位；④ monologue.dim_open + 多行居中 Sticker + 左对齐档案 Sticker + Subtitle 卡 + dim_close 干净撤幕；⑤ camera.cinema_bars + zoom_in + blur_bg + bg_pan 无黑边露馅。',
+    allowedAssets: {
+      backgrounds: ['bg_rhodesroom', '60_g1_rhodescorridor_bc', '60_g3_cvilizationtombstone'],
+      portraits: ['char_002_amiya_1', 'avg_003_kalts_1', 'char_010_chen_1'],
+      bgms: ['darkness01'],
+    },
+    jsonl: [
+      {
+        op: 'stage.set',
+        background: 'bg_rhodesroom',
+        location: { title: '罗德岛舰桥', subtitle: '常规巡检 · 语义预设演练 A' },
+        actors: [{ action: 'enter', slot: 1, portraitId: 'char_002_amiya_1' }],
+        speaker: '阿米娅',
+        text: '【1/9 开场单人居中】单名在场角色位于中槽 slot=1，入场自带默认 350ms 柔和淡入，不占多余槽位。',
+      },
+      {
+        presets: [
+          { name: 'actor.lean_in', slot: 1, level: 'strong', speed: 'fast' },
+          { name: 'camera.blur_bg', on: true, level: 'subtle', speed: 'fast' },
+        ],
+        speaker: '阿米娅',
+        text: '【2/9 持续贴近 + 背景虚化】actor.lean_in 放大压迫，同时 camera.blur_bg 虚化背景、立绘保持锐利清晰。',
+      },
+      {
+        presets: [
+          { name: 'actor.reset_pos', slot: 1, speed: 'fast' },
+          { name: 'camera.blur_bg', on: false, speed: 'fast' },
+        ],
+        speaker: '阿米娅',
+        text: '【3/9 平滑归位】actor.reset_pos 将立绘平滑退回基准倍率，camera.blur_bg(on:false) 恢复背景清晰。',
+      },
+      {
+        op: 'stage.set',
+        preset: { name: 'scene.flashback_in', speed: 'fast' },
+        background: '60_g1_rhodescorridor_bc',
+        actors: [{ action: 'enter', slot: 1, portraitId: 'avg_003_kalts_1' }],
+        speaker: '凯尔希',
+        text: '【4/9 白幕进入灰度回忆】scene.flashback_in 白幕切入并自动开启灰度滤镜（旧立绘/状态已自动清退）。',
+      },
+      {
+        presets: [
+          { name: 'monologue.dim_open', dim: 'mid', speed: 'fast' },
+          { name: 'monologue.sticker_line', align: 'center' },
+        ],
+        sticker: '【5/9 暗幕多行居中独白】长廊尽头的灯光早已熄灭。',
+      },
+      {
+        preset: { name: 'monologue.sticker_line', align: 'center' },
+        sticker: '\n\n只有雨水顺着防爆玻璃缓慢滑落，前文保留不覆盖。',
+      },
+      {
+        presets: ['monologue.clear_text', { name: 'monologue.sticker_line', align: 'left' }],
+        sticker:
+          '【档案记录 #042 · 左对齐】\n时间：1101年冬\n状态：暗幕保持不散，仅翻页切换左对齐档案排版。',
+      },
+      {
+        preset: { name: 'monologue.dim_close', speed: 'fast' },
+        speaker: '凯尔希',
+        text: '【7/10 暗幕关闭回归对白】monologue.dim_close 清空浮字并平滑撤去暗幕，回到灰度回忆场景。',
+      },
+      {
+        preset: { name: 'scene.flashback_out', speed: 'fast' },
+        op: 'stage.set',
+        background: '60_g3_cvilizationtombstone',
+        location: { title: '荒原遗迹', subtitle: '现实回归 · 宽屏运镜' },
+        bgeffect: { name: 'rain' },
+        actors: [
+          { action: 'enter', slot: 0, portraitId: 'char_002_amiya_1' },
+          { action: 'enter', slot: 2, portraitId: 'char_010_chen_1' },
+        ],
+        speaker: '陈',
+        text: '【8/10 退出回忆 + 暴雨双人对峙】白幕复彩回归现实，自动清退灰度滤镜并切换双人槽位 0/2。',
+      },
+      {
+        presets: [
+          { name: 'camera.cinema_bars', on: true, level: 'subtle', speed: 'fast' },
+          { name: 'camera.zoom_in', level: 'subtle', speed: 'fast' },
+          { name: 'camera.bg_pan', direction: 'right', level: 'subtle', speed: 'fast' },
+        ],
+        speaker: '陈',
+        text: '【9/10 电影上下遮幅黑条 + 镜头推近 + 背景缓移】上下 20px 羽化黑条、1.08× 轻推镜头且背景无黑边露馅。',
+      },
+      {
+        presets: [
+          { name: 'camera.cinema_bars', on: false, speed: 'fast' },
+          { name: 'camera.zoom_reset', speed: 'fast' },
+          { name: 'monologue.subtitle_card', align: 'center', dim: 'mid' },
+        ],
+        subtitle: '—— 10/10 居中字幕卡 Subtitle Card 验收完毕 ——',
+      },
+    ]
+      .map((beat) => {
+        const clean = { ...beat };
+        delete clean.presets_unused;
+        return JSON.stringify(clean);
+      })
+      .join('\n'),
+  },
+  {
+    id: 'showcase-presets-combat-react',
+    group: '8. 语义预设演示集 (Phase 2)',
+    title: '12 · 语义预设 B：侧滑进退/弹性反应(点头·惊跳·抖动·突进)/斩击·爆炸·红闪',
+    expected:
+      '视觉预期：① actor.slide_enter 两侧平滑滑入 + 淡入；② actor.nod / actor.startle / actor.shiver / actor.lunge 播完 100% 自动回正；③ impact.slash / impact.explosion / impact.thunder / impact.damage_red 依次呈现白闪/红闪衰减、前景粒子与震屏且绝不卡住遮罩；④ actor.slide_exit 侧滑淡出。',
+    allowedAssets: {
+      backgrounds: ['60_g1_rhodescorridor_bc', 'bg_rhodesroom'],
+      portraits: ['char_002_amiya_1', 'char_010_chen_1', 'avg_003_kalts_1'],
+      bgms: ['darkness01'],
+    },
+    jsonl: [
+      {
+        op: 'stage.set',
+        background: '60_g1_rhodescorridor_bc',
+        presets: [
+          { name: 'actor.slide_enter', slot: 0, direction: 'left', distance: 'mid', speed: 'fast' },
+          {
+            name: 'actor.slide_enter',
+            slot: 2,
+            direction: 'right',
+            distance: 'mid',
+            speed: 'fast',
+          },
+        ],
+        actors: [
+          { action: 'enter', slot: 0, portraitId: 'char_010_chen_1' },
+          { action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' },
+        ],
+        speaker: '陈',
+        text: '【1/6 两侧滑入登场】actor.slide_enter 配合双人对峙槽位 0/2，先解码图像再平滑滑入。',
+      },
+      {
+        presets: [
+          { name: 'actor.nod', slot: 0, intensity: 'mid' },
+          { name: 'actor.startle', slot: 2, intensity: 'mid' },
+        ],
+        speaker: '凯尔希',
+        text: '【2/6 瞬时点头与惊跳】actor.nod（左）与 actor.startle（右）触发上弹动画，播完自动回正。',
+      },
+      {
+        presets: [
+          { name: 'actor.lunge', slot: 0, direction: 'right', intensity: 'mid' },
+          { name: 'impact.slash', intensity: 'heavy' },
+          { name: 'actor.shiver', slot: 2, intensity: 'heavy' },
+        ],
+        text: '【3/6 突进 + 猩红斩击 + 受击颤栗】左槽前冲弹回，叠加白闪衰减、猩红斩击特效、震屏与右槽高频抖动。',
+      },
+      {
+        preset: { name: 'impact.explosion', intensity: 'mid' },
+        text: '【4/6 重爆强闪冲击】impact.explosion 强白爆闪后平滑散去，触发爆炸前景粒子与重震屏，无遮罩残留。',
+      },
+      {
+        presets: [
+          { name: 'impact.damage_red', intensity: 'mid' },
+          { name: 'audio.bgm_dip', level: 'low', speed: 'fast' },
+        ],
+        speaker: '陈',
+        text: '【5/6 主角受创红闪 + 压低 BGM】血红遮罩瞬闪后自然褪去，不挡视线，同时平滑压低 BGM 音量。',
+      },
+      {
+        presets: [
+          { name: 'actor.slide_exit', slot: 2, direction: 'right', distance: 'mid', speed: 'fast' },
+          { name: 'audio.bgm_restore', speed: 'fast' },
+        ],
+        actors: [{ action: 'exit', slot: 2 }],
+        speaker: '陈',
+        text: '【6/6 侧滑离场 + BGM 复原】右槽向右侧平滑滑出并渐隐消失，战斗语义预设验收完毕。',
+      },
+    ]
+      .map((beat) => JSON.stringify(beat))
+      .join('\n'),
+  },
 ];
 
 export const SHOWCASE_MAP = new Map(SHOWCASE_SCENES.map((scene) => [scene.id, scene]));

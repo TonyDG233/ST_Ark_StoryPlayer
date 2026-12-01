@@ -482,6 +482,12 @@ async function loadPreset(name, options = {}) {
   } else {
     setExpectedBanner('', '');
   }
+  if (typeof preset.jsonl === 'string' && preset.jsonl.length > 0) {
+    return playAnnotations(preset.jsonl, preset.allowedAssets, preset.emotionMap, {
+      ...(typeof options === 'object' && options !== null ? options : {}),
+      keepExpected: Boolean(preset.expected),
+    });
+  }
   return playDsl(preset.dsl, preset.title, {
     ...(typeof options === 'object' && options !== null ? options : {}),
     keepExpected: Boolean(preset.expected),

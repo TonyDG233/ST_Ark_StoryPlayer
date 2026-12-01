@@ -562,6 +562,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     const fadeMs = instantMode ? 0 : (op.fadeMs ?? 150);
     const hasPosTween = !instantMode && (op.fromX !== undefined || op.fromY !== undefined);
     const hasAlphaFrom = !instantMode && op.alphaFrom !== undefined && fadeMs > 0;
+    const token = state.token;
     if ((hasPosTween || hasAlphaFrom) && fadeMs > 0) {
       const endX = state.x;
       const endY = state.y;
@@ -574,16 +575,27 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
         state.element.style.opacity = String(op.alphaFrom);
       }
       applyLayout(state);
+      await renderSlot(state, warnings);
+      if (token !== state.token) {
+        return;
+      }
       void state.element.offsetWidth;
       state.x = endX;
       state.y = endY;
       state.element.style.transition = `left ${fadeMs}ms cubic-bezier(0.215, 0.61, 0.355, 1), top ${fadeMs}ms cubic-bezier(0.215, 0.61, 0.355, 1), opacity ${fadeMs}ms linear, filter 180ms linear`;
+      applyLayout(state);
     } else {
       state.element.style.transition =
         fadeMs <= 0 ? 'none' : `opacity ${fadeMs}ms linear, filter 180ms linear`;
+      applyLayout(state);
+      if (!sameCharacterInSlot && fadeMs > 0) {
+        void state.element.offsetWidth;
+      }
+      await renderSlot(state, warnings);
+      if (token !== state.token) {
+        return;
+      }
     }
-    applyLayout(state);
-    await renderSlot(state, warnings);
     if (op.alpha !== undefined) {
       state.element.style.opacity = String(op.alpha);
     } else {

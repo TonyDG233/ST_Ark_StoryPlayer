@@ -36,6 +36,8 @@ import {
   toSlot,
 } from './annotation-normalize';
 import {
+  type ActorEnterModifier,
+  type ActorExitModifier,
   BG_EFFECT_NAME_MAP,
   buildHardSceneResetOps,
   buildStageClearOps,
@@ -43,9 +45,13 @@ import {
   CURTAIN_DIRECTION_ALIASES,
   DIRECTOR_THREE_ACTOR_SPREAD_X,
   FOCUSOUT_TARGET_ALIASES,
+  mergePresetExpansions,
+  type OverlayTextDefaults,
+  parseExplicitTransitionMode,
   resolveStagingPreset,
   SCREEN_EFFECT_NAME_MAP,
   STAGING_DEFAULT_TIMINGS,
+  STAGING_PRESET_REGISTRY,
   type StagingPresetExpansion,
 } from './staging-presets';
 
@@ -96,6 +102,8 @@ export interface CompileAnnotationsInput {
   characterLocks?: Readonly<Record<string, CharacterLockRule>>;
   /** 上一楼遗留的在场立绘（用于跨楼 stage.set 硬切场清退与同场发言焦点纠偏）。 */
   initialActors?: readonly InitialStageActor[];
+  /** 上一楼遗留的当前背景 ID（用于跨楼 `stage.set` 换背景时识别场景切换并自动套用默认黑幕转场）。 */
+  initialBackground?: string | null;
   /** 为 true 时，某角色包尚未完成表情打标仅记 info 并静默回退标准基准立绘，不计入 degraded。 */
   silentMissingEmotionMap?: boolean;
   /** 可选单拍最大字数拆拍上限（默认 `0` 禁用编译期逗号劈拍）。 */
@@ -171,6 +179,9 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'delayMs',
   'delay',
   'preset',
+  'presets',
+  'transition',
+  'transitionSpeed',
   'decision',
 ]);
 
@@ -201,6 +212,7 @@ interface CompileContext {
   silentMissingEmotionMap: boolean;
   maxBeatChars: number;
   scratchpadNote: string | null;
+  activeBackground: string | null;
   activeActors: Map<0 | 1 | 2 | 3, string>;
   threeActorSpreadActive: boolean;
   lastFocusedSlots: readonly (0 | 1 | 2 | 3)[] | null;
@@ -263,13 +275,51 @@ function resolveActorEmotion(
   );
 }
 
+function peekValidBackgroundTarget(
+  context: CompileContext,
+  raw: unknown,
+): { readonly valid: boolean; readonly id: string | null } {
+  if (raw === null) return { valid: true, id: null };
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    const lowered = trimmed.toLowerCase();
+    if (lowered === 'none' || lowered === 'clear' || lowered === 'off') {
+      return { valid: true, id: null };
+    }
+    if (trimmed.length === 0 || !context.backgrounds.has(raw)) {
+      return { valid: false, id: null };
+    }
+    return { valid: true, id: raw };
+  }
+  if (isRecord(raw)) {
+    const rawId = raw.id;
+    if (rawId === null) return { valid: true, id: null };
+    const parsedId = asNonEmptyString(rawId);
+    if (parsedId === undefined) return { valid: false, id: null };
+    const lowered = parsedId.trim().toLowerCase();
+    if (lowered === 'none' || lowered === 'clear' || lowered === 'off') {
+      return { valid: true, id: null };
+    }
+    if (!context.backgrounds.has(parsedId)) return { valid: false, id: null };
+    return { valid: true, id: parsedId };
+  }
+  return { valid: false, id: null };
+}
+
 function processBackground(
   context: CompileContext,
   slice: number,
   raw: unknown,
   topFadeMsRaw?: unknown,
+  defaultFadeMs?: number,
 ): void {
-  const topFadeMs = parseOptionalFadeMs(context.reporter, slice, 'backgroundFadeMs', topFadeMsRaw);
+  const explicitTopFadeMs = parseOptionalFadeMs(
+    context.reporter,
+    slice,
+    'backgroundFadeMs',
+    topFadeMsRaw,
+  );
+  const topFadeMs = explicitTopFadeMs ?? defaultFadeMs;
 
   if (raw === null) {
     pushOp(context, slice, {
@@ -277,6 +327,7 @@ function processBackground(
       id: null,
       ...(topFadeMs === undefined ? {} : { fadeMs: topFadeMs }),
     });
+    context.activeBackground = null;
     return;
   }
 
@@ -289,6 +340,7 @@ function processBackground(
         id: null,
         ...(topFadeMs === undefined ? {} : { fadeMs: topFadeMs }),
       });
+      context.activeBackground = null;
       return;
     }
     if (trimmed.length === 0) {
@@ -304,6 +356,7 @@ function processBackground(
       id: raw,
       ...(topFadeMs === undefined ? {} : { fadeMs: topFadeMs }),
     });
+    context.activeBackground = raw;
     return;
   }
 
@@ -374,6 +427,7 @@ function processBackground(
       ...(yScale === undefined ? {} : { yScale }),
       ...(block === undefined ? {} : { block }),
     });
+    context.activeBackground = id;
     return;
   }
 
@@ -617,6 +671,22 @@ function processText(
   }
 }
 
+function findMatchingEnterModifier(
+  modifiers: readonly ActorEnterModifier[] | undefined,
+  slot: 0 | 1 | 2 | 3,
+): ActorEnterModifier | undefined {
+  if (modifiers === undefined || modifiers.length === 0) return undefined;
+  return modifiers.find((m) => m.slot === slot) ?? modifiers.find((m) => m.slot === undefined);
+}
+
+function findMatchingExitModifier(
+  modifiers: readonly ActorExitModifier[] | undefined,
+  slot: 0 | 1 | 2 | 3,
+): ActorExitModifier | undefined {
+  if (modifiers === undefined || modifiers.length === 0) return undefined;
+  return modifiers.find((m) => m.slot === slot) ?? modifiers.find((m) => m.slot === undefined);
+}
+
 function processEnterActor(
   context: CompileContext,
   slice: number,
@@ -624,6 +694,7 @@ function processEnterActor(
   slot: 0 | 1 | 2 | 3,
   blockedLockedSlots: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
+  enterModifiers?: readonly ActorEnterModifier[],
 ): void {
   const rawPortraitId = asNonEmptyString(item.portraitId);
   if (rawPortraitId === undefined) {
@@ -676,6 +747,7 @@ function processEnterActor(
   }
   const expr = resolveActorEmotion(context, slice, portraitId, item);
   const pos = parseActorPos(context.reporter, slice, item);
+  const modifier = findMatchingEnterModifier(enterModifiers, slot);
   const rawScale = asFiniteNumber(item.scale);
   const scale =
     rawScale !== undefined
@@ -685,14 +757,16 @@ function processEnterActor(
   const alphaFrom =
     rawAlphaFrom !== undefined
       ? clampRangeWithSoftWarning(context.reporter, slice, 'actors[].alphaFrom', rawAlphaFrom, 0, 1)
-      : undefined;
+      : modifier?.alphaFrom;
   const rawAlpha = asFiniteNumber(item.alpha);
   const alpha =
     rawAlpha !== undefined
       ? clampRangeWithSoftWarning(context.reporter, slice, 'actors[].alpha', rawAlpha, 0, 1)
       : undefined;
-  const fadeMs =
+  const explicitFadeMs =
     parseOptionalFadeMs(context.reporter, slice, 'actors[].fadeMs', item.fadeMs) ?? pos.durationMs;
+  const fadeMs = explicitFadeMs ?? modifier?.fadeMs ?? STAGING_DEFAULT_TIMINGS.actorEnterFadeMs;
+  const fromX = pos.fromX ?? modifier?.fromX;
   const block = typeof item.block === 'boolean' ? item.block : undefined;
 
   pushOp(context, slice, {
@@ -702,12 +776,12 @@ function processEnterActor(
     ...(expr === undefined ? {} : { expr }),
     ...(pos.x === undefined ? {} : { x: pos.x }),
     ...(pos.y === undefined ? {} : { y: pos.y }),
-    ...(pos.fromX === undefined ? {} : { fromX: pos.fromX }),
+    ...(fromX === undefined ? {} : { fromX }),
     ...(pos.fromY === undefined ? {} : { fromY: pos.fromY }),
     ...(scale === undefined ? {} : { scale }),
     ...(alphaFrom === undefined ? {} : { alphaFrom }),
     ...(alpha === undefined ? {} : { alpha }),
-    ...(fadeMs === undefined ? {} : { fadeMs }),
+    fadeMs,
     ...(block === undefined ? {} : { block }),
   });
   context.activeActors.set(slot, portraitId);
@@ -902,29 +976,46 @@ function processExitActor(
   slice: number,
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
+  exitModifiers?: readonly ActorExitModifier[],
 ): void {
-  const hasMotionExit =
+  const modifier = findMatchingExitModifier(exitModifiers, slot);
+  const hasExplicitMotion =
     item.direction !== undefined ||
     item.pos !== undefined ||
     item.x !== undefined ||
     item.y !== undefined;
-  if (hasMotionExit) {
+  if (hasExplicitMotion) {
     processActorMotionAction(context, slice, item, slot, 'exit');
     context.activeActors.delete(slot);
     return;
   }
-  let fadeMs: number | undefined;
+  let explicitFadeMs: number | undefined;
   if (item.fadeMs !== undefined) {
     const parsed = asFiniteNumber(item.fadeMs);
     if (parsed === undefined || parsed < 0) {
       degrade(context, `slice ${slice}：exit.fadeMs 非法，已丢弃该值`);
     } else {
-      fadeMs = parsed;
+      explicitFadeMs = parsed;
     }
   }
-  const op: StageOp =
-    fadeMs === undefined ? { op: 'actor.exit', slot } : { op: 'actor.exit', slot, fadeMs };
-  pushOp(context, slice, op);
+  if (
+    explicitFadeMs === undefined &&
+    modifier !== undefined &&
+    (modifier.direction !== undefined || modifier.x !== undefined)
+  ) {
+    pushOp(context, slice, {
+      op: 'actor.action',
+      slot,
+      action: 'exit',
+      ...(modifier.direction === undefined ? {} : { direction: modifier.direction }),
+      ...(modifier.x === undefined ? {} : { x: modifier.x }),
+      durationMs: modifier.fadeMs ?? STAGING_DEFAULT_TIMINGS.actorExitFadeMs,
+    });
+    context.activeActors.delete(slot);
+    return;
+  }
+  const fadeMs = explicitFadeMs ?? modifier?.fadeMs ?? STAGING_DEFAULT_TIMINGS.actorExitFadeMs;
+  pushOp(context, slice, { op: 'actor.exit', slot, fadeMs });
   context.activeActors.delete(slot);
 }
 
@@ -934,6 +1025,8 @@ function processActors(
   raw: unknown,
   blockedLockedSlots: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
+  enterModifiers?: readonly ActorEnterModifier[],
+  exitModifiers?: readonly ActorExitModifier[],
 ): void {
   if (!Array.isArray(raw)) {
     degrade(context, `slice ${slice}：actors 不是数组，已丢弃`);
@@ -964,11 +1057,19 @@ function processActors(
       continue;
     }
     if (action === 'enter') {
-      processEnterActor(context, slice, item, slot, blockedLockedSlots, currentSpeaker);
+      processEnterActor(
+        context,
+        slice,
+        item,
+        slot,
+        blockedLockedSlots,
+        currentSpeaker,
+        enterModifiers,
+      );
     } else if (action === 'pose') {
       processPoseActor(context, slice, item, slot, blockedLockedSlots, currentSpeaker);
     } else if (action === 'exit') {
-      processExitActor(context, slice, item, slot);
+      processExitActor(context, slice, item, slot, exitModifiers);
     } else {
       processActorMotionAction(context, slice, item, slot, action);
     }
@@ -1819,7 +1920,12 @@ function parseOptionalAlignment(raw: unknown): 'left' | 'center' | 'right' {
   return 'center';
 }
 
-function processSubtitle(context: CompileContext, slice: number, raw: unknown): boolean {
+function processSubtitle(
+  context: CompileContext,
+  slice: number,
+  raw: unknown,
+  defaults?: OverlayTextDefaults,
+): boolean {
   const text =
     typeof raw === 'string'
       ? asNonEmptyString(raw)
@@ -1833,15 +1939,19 @@ function processSubtitle(context: CompileContext, slice: number, raw: unknown): 
     return false;
   }
   const extra = isRecord(raw) ? raw : {};
-  const x = asFiniteNumber(extra.x);
-  const y = asFiniteNumber(extra.y);
+  const x = asFiniteNumber(extra.x) ?? defaults?.x;
+  const y = asFiniteNumber(extra.y) ?? defaults?.y;
   const rawWidth = asFiniteNumber(extra.width);
-  const width = rawWidth !== undefined && rawWidth > 0 ? rawWidth : undefined;
+  const width = rawWidth !== undefined && rawWidth > 0 ? rawWidth : defaults?.width;
   const rawSize = asFiniteNumber(extra.size);
-  const size = rawSize !== undefined && rawSize > 0 ? rawSize : undefined;
-  const alignment = parseOptionalAlignment(extra.alignment);
+  const size = rawSize !== undefined && rawSize > 0 ? rawSize : defaults?.size;
+  const alignment =
+    extra.alignment !== undefined
+      ? parseOptionalAlignment(extra.alignment)
+      : (defaults?.alignment ?? 'center');
   const delayMs =
     parseOptionalFadeMs(context.reporter, slice, 'subtitle.delayMs', extra.delayMs) ??
+    defaults?.delayMs ??
     STAGING_DEFAULT_TIMINGS.overlayTextDelayMs;
 
   pushOp(context, slice, {
@@ -1859,7 +1969,12 @@ function processSubtitle(context: CompileContext, slice: number, raw: unknown): 
   return true;
 }
 
-function processSticker(context: CompileContext, slice: number, raw: unknown): boolean {
+function processSticker(
+  context: CompileContext,
+  slice: number,
+  raw: unknown,
+  defaults?: OverlayTextDefaults,
+): boolean {
   const text =
     typeof raw === 'string'
       ? asNonEmptyString(raw)
@@ -1874,13 +1989,16 @@ function processSticker(context: CompileContext, slice: number, raw: unknown): b
   }
   const extra = isRecord(raw) ? raw : {};
   const id = asNonEmptyString(extra.id) ?? 'director_sticker';
-  const x = asFiniteNumber(extra.x);
-  const y = asFiniteNumber(extra.y);
+  const x = asFiniteNumber(extra.x) ?? defaults?.x;
+  const y = asFiniteNumber(extra.y) ?? defaults?.y;
   const rawWidth = asFiniteNumber(extra.width);
-  const width = rawWidth !== undefined && rawWidth > 0 ? rawWidth : undefined;
+  const width = rawWidth !== undefined && rawWidth > 0 ? rawWidth : defaults?.width;
   const rawSize = asFiniteNumber(extra.size);
-  const size = rawSize !== undefined && rawSize > 0 ? rawSize : undefined;
-  const alignment = parseOptionalAlignment(extra.alignment);
+  const size = rawSize !== undefined && rawSize > 0 ? rawSize : defaults?.size;
+  const alignment =
+    extra.alignment !== undefined
+      ? parseOptionalAlignment(extra.alignment)
+      : (defaults?.alignment ?? 'center');
   const color = asNonEmptyString(extra.color)?.trim();
   const rawAlphaFrom = asFiniteNumber(extra.alphaFrom);
   const alphaFrom =
@@ -1894,6 +2012,7 @@ function processSticker(context: CompileContext, slice: number, raw: unknown): b
       : undefined;
   const delayMs =
     parseOptionalFadeMs(context.reporter, slice, 'sticker.delayMs', extra.delayMs) ??
+    defaults?.delayMs ??
     STAGING_DEFAULT_TIMINGS.overlayTextDelayMs;
   const durationMs = parseOptionalFadeMs(
     context.reporter,
@@ -1901,7 +2020,7 @@ function processSticker(context: CompileContext, slice: number, raw: unknown): b
     'sticker.durationMs',
     extra.durationMs,
   );
-  const multi = typeof extra.multi === 'boolean' ? extra.multi : undefined;
+  const multi = typeof extra.multi === 'boolean' ? extra.multi : defaults?.multi;
   const hideLog = typeof extra.hideLog === 'boolean' ? extra.hideLog : undefined;
   // Bug #4 修复：Sticker 显示正文时默认 block: true 等待点击/播完，避免瞬间掠过失效（显式 false 除外）。
   const block = typeof extra.block === 'boolean' ? extra.block : true;
@@ -1925,7 +2044,7 @@ function processSticker(context: CompileContext, slice: number, raw: unknown): b
     block,
   });
   context.activeSticker = true;
-  context.keepSticker = extra.keep === true || multi === true;
+  context.keepSticker = extra.keep === true || defaults?.keep === true || multi === true;
   return true;
 }
 
@@ -2006,6 +2125,8 @@ function hasResettableStageSetPayload(
     payload.delayMs !== undefined ||
     payload.delay !== undefined ||
     payload.preset !== undefined ||
+    payload.presets !== undefined ||
+    payload.transition !== undefined ||
     payload.decision !== undefined
   ) {
     return true;
@@ -2182,18 +2303,98 @@ function processStagePayload(
     context.activeSticker = false;
   }
 
-  // 解析语义预设（Phase 1 仅打通透明展开骨架，Phase 2 挂载校准词表）。
-  let presetExpansion: StagingPresetExpansion | null = null;
+  // 解析语义预设（支持 preset 单项/数组 与 presets 数组）+ 顶层显式 transition / 温和切场默认。
+  const presetExpansions: StagingPresetExpansion[] = [];
+  let hasTransitionPreset = false;
+  const rawPresetItems: unknown[] = [];
   if (payload.preset !== undefined) {
-    const resolvedPreset = resolveStagingPreset(payload.preset);
+    if (Array.isArray(payload.preset)) {
+      rawPresetItems.push(...payload.preset);
+    } else {
+      rawPresetItems.push(payload.preset);
+    }
+  }
+  if (payload.presets !== undefined) {
+    if (Array.isArray(payload.presets)) {
+      rawPresetItems.push(...payload.presets);
+    } else {
+      degradeSoft(context, `slice ${slice}：presets 应为数组，已忽略`);
+    }
+  }
+  for (const rawItem of rawPresetItems) {
+    const resolvedPreset = resolveStagingPreset(rawItem);
     if (resolvedPreset === null) {
       degradeSoft(context, `slice ${slice}：preset 格式非法，已忽略`);
     } else if (resolvedPreset.entry === null) {
       degradeSoft(context, `slice ${slice}：未知演出预设 "${resolvedPreset.id}"，已忽略`);
     } else {
-      presetExpansion = resolvedPreset.entry.expand(resolvedPreset.params);
+      if (resolvedPreset.entry.category === 'transition') {
+        hasTransitionPreset = true;
+      }
+      presetExpansions.push(resolvedPreset.entry.expand(resolvedPreset.params));
     }
   }
+
+  let explicitHardCut = false;
+  if (payload.transition !== undefined) {
+    const mode = parseExplicitTransitionMode(payload.transition);
+    if (mode === null) {
+      degradeSoft(
+        context,
+        `slice ${slice}：未知 transition "${String(payload.transition)}"，已忽略`,
+      );
+    } else if (mode === 'cut' || mode === 'none') {
+      explicitHardCut = true;
+      hasTransitionPreset = true;
+    } else if (!hasTransitionPreset) {
+      const presetId =
+        mode === 'white'
+          ? 'scene.white_cut'
+          : mode === 'crossfade'
+            ? 'scene.crossfade'
+            : 'scene.black_cut';
+      const entry = STAGING_PRESET_REGISTRY.get(presetId);
+      if (entry !== undefined) {
+        presetExpansions.unshift(
+          entry.expand(
+            payload.transitionSpeed !== undefined ? { speed: payload.transitionSpeed } : {},
+          ),
+        );
+        hasTransitionPreset = true;
+      }
+    }
+  }
+
+  const hasExplicitBgFade =
+    payload.backgroundFadeMs !== undefined ||
+    (isRecord(payload.background) &&
+      (payload.background.fadeMs !== undefined || payload.background.durationMs !== undefined));
+
+  // 温和缺省切场：仅当 stage.set 切换至不同于当前在场的新背景且 AI 未显式指定转场/黑幕/叠化时，
+  // 自动走官剧标准 `scene.black_cut` 四步链；显式 `transition: "cut" | "none"` 可 100% 关闭。
+  if (
+    isHardSceneReset &&
+    payload.background !== undefined &&
+    !hasTransitionPreset &&
+    payload.fade === undefined &&
+    payload.blocker === undefined &&
+    !hasExplicitBgFade
+  ) {
+    const targetBg = peekValidBackgroundTarget(context, payload.background);
+    if (
+      targetBg.valid &&
+      context.activeBackground !== null &&
+      targetBg.id !== context.activeBackground
+    ) {
+      const blackCutEntry = STAGING_PRESET_REGISTRY.get('scene.black_cut');
+      if (blackCutEntry !== undefined) {
+        presetExpansions.unshift(blackCutEntry.expand({}));
+      }
+    }
+  }
+
+  const presetExpansion =
+    presetExpansions.length > 0 ? mergePresetExpansions(presetExpansions) : null;
 
   // 1) 前置对话隐藏（如黑幕转场前先藏起底部对话框）
   if (payload.hideDialog !== undefined) {
@@ -2272,7 +2473,20 @@ function processStagePayload(
 
   // 5) 背景、音频、环境粒子、人物、焦点
   if (payload.background !== undefined) {
-    processBackground(context, slice, payload.background, payload.backgroundFadeMs);
+    const defaultBgFadeMs = explicitHardCut
+      ? 0
+      : presetExpansion?.backgroundFadeMs !== undefined
+        ? presetExpansion.backgroundFadeMs
+        : !isHardSceneReset
+          ? STAGING_DEFAULT_TIMINGS.patchBackgroundFadeMs
+          : undefined;
+    processBackground(
+      context,
+      slice,
+      payload.background,
+      payload.backgroundFadeMs,
+      defaultBgFadeMs,
+    );
   }
   if (payload.bgTween !== undefined) {
     processBgTween(context, slice, payload.bgTween);
@@ -2296,7 +2510,15 @@ function processStagePayload(
   const blockedLockedSlots = new Set<0 | 1 | 2 | 3>();
   const rawSpeaker = asNonEmptyString(payload.speaker);
   if (payload.actors !== undefined) {
-    processActors(context, slice, payload.actors, blockedLockedSlots, rawSpeaker);
+    processActors(
+      context,
+      slice,
+      payload.actors,
+      blockedLockedSlots,
+      rawSpeaker,
+      presetExpansion?.enterModifiers,
+      presetExpansion?.exitModifiers,
+    );
   }
   syncThreeActorHorizontalSpread(
     context,
@@ -2350,10 +2572,25 @@ function processStagePayload(
     processFade(context, slice, payload.fade);
   }
 
-  // 7) 预设后置 op 与显式停顿
+  // 7) 预设后置 op、状态提示同步与显式停顿
   if (presetExpansion?.postOps !== undefined) {
     for (const op of presetExpansion.postOps) {
       pushOp(context, slice, op);
+    }
+  }
+  if (presetExpansion?.stateHints !== undefined) {
+    const hints = presetExpansion.stateHints;
+    if (hints.cameraEffect !== undefined) context.activeCameraEffect = hints.cameraEffect;
+    if (hints.curtain !== undefined) context.activeCurtain = hints.curtain;
+    if (hints.cameraZoom !== undefined) context.activeCameraZoom = hints.cameraZoom;
+    if (hints.focusout !== undefined) context.activeFocusout = hints.focusout;
+    if (hints.stickerCleared) {
+      context.activeSticker = false;
+      context.keepSticker = false;
+    }
+    if (hints.subtitleCleared) {
+      context.activeSubtitle = false;
+      context.keepSubtitle = false;
     }
   }
   const rawDelay = payload.delayMs ?? payload.delay;
@@ -2366,10 +2603,10 @@ function processStagePayload(
     processLocation(context, slice, payload.location);
   }
   if (payload.subtitle !== undefined) {
-    processSubtitle(context, slice, payload.subtitle);
+    processSubtitle(context, slice, payload.subtitle, presetExpansion?.subtitleDefaults);
   }
   if (payload.sticker !== undefined) {
-    processSticker(context, slice, payload.sticker);
+    processSticker(context, slice, payload.sticker, presetExpansion?.stickerDefaults);
   }
 
   // 显式指定 focus 时 100% 忠实执行；仅当 AI 省略 focus 时应用对称默认聚焦规则。
@@ -2501,6 +2738,7 @@ function processClear(context: CompileContext, slice: number): void {
   for (const op of clearOps) {
     pushOp(context, slice, op);
   }
+  context.activeBackground = null;
   context.activeActors.clear();
   context.threeActorSpreadActive = false;
   context.lastFocusedSlots = null;
@@ -2640,6 +2878,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
     maxBeatChars: input.maxBeatChars ?? 0,
     scratchpadNote: null,
+    activeBackground: input.initialBackground ?? null,
     activeActors: initialActors,
     threeActorSpreadActive: initialActors.has(0) && initialActors.has(1) && initialActors.has(2),
     lastFocusedSlots: null,
