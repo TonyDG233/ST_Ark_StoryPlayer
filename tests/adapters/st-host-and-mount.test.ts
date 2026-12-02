@@ -1099,17 +1099,59 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
     const modeButtons = Array.from(
       rt.root.querySelectorAll<HTMLButtonElement>('.ark-sp-set-btns button'),
     );
+    const d0Btn = modeButtons.find((b) => b.textContent?.includes('d0'));
     const fullBtn = modeButtons.find((b) => b.textContent?.includes('full'));
     const tieredBtn = modeButtons.find((b) => b.textContent?.includes('tiered'));
+    expect(d0Btn).toBeDefined();
     expect(fullBtn).toBeDefined();
-    expect(tieredBtn).toBeDefined();
+    expect(tieredBtn).toBeUndefined();
 
     fullBtn?.click();
     expect(turnsInput?.value).toBe('1');
 
-    tieredBtn?.click();
+    d0Btn?.click();
     expect(turnsInput?.value).toBe('30');
 
     rt.dispose();
+  });
+
+  it('旧版持久化设置（v1：tiered / 15 轮 / 0 阈值）自动一次性迁移为 v2（d0 / 30 轮 / 6000 阈值），迁移后保留用户手动修改', () => {
+    const extSettings: Record<string, unknown> = {
+      [ST_EXTENSION_SETTINGS_KEY]: {
+        apiBase: 'https://api.deepseek.com',
+        model: 'deepseek-chat',
+        apiKey: 'sk-legacy-plain',
+        indexMode: 'tiered',
+        maxAgentTurns: 15,
+        twoStageThresholdChars: 0,
+        filePointers: { chat1: 'ark_stage_chat1_1_1700000000.json' },
+      },
+    };
+    const saveSpy = vi.fn();
+    const fakeWin = {
+      SillyTavern: {
+        getContext: () => ({
+          extensionSettings: extSettings,
+          saveSettingsDebounced: saveSpy,
+        }),
+      },
+    } as unknown as Window;
+
+    const migrated = readStExtensionSettings(fakeWin);
+    expect(migrated.indexMode).toBe('d0');
+    expect(migrated.maxAgentTurns).toBe(30);
+    expect(migrated.twoStageThresholdChars).toBe(6000);
+    expect(migrated.apiKey).toBe('sk-legacy-plain');
+    expect(saveSpy).toHaveBeenCalledTimes(1);
+
+    const persistedAfter = extSettings[ST_EXTENSION_SETTINGS_KEY] as Record<string, unknown>;
+    expect(persistedAfter.settingsVersion).toBe(2);
+    expect(persistedAfter.filePointers).toEqual({ chat1: 'ark_stage_chat1_1_1700000000.json' });
+
+    // 升级至 v2 后用户手动改为 15 轮或 0 阈值，再次读取绝不被二次覆盖
+    writeStExtensionSettings({ maxAgentTurns: 15, twoStageThresholdChars: 0 }, fakeWin);
+    const reread = readStExtensionSettings(fakeWin);
+    expect(reread.maxAgentTurns).toBe(15);
+    expect(reread.twoStageThresholdChars).toBe(0);
   });
 });

@@ -291,6 +291,25 @@ describe('resolvePortraitRenderPlan', () => {
     });
   });
 
+  it('兼容 face_emotions v3 复合主键（packId|groupIndex|spriteName）并精确命中 face-patch 与 whole', () => {
+    expect(resolvePortraitRenderPlan('avg_003_kalts_1', 'avg_003_kalts_1|0|2$1', layouts)).toEqual({
+      mode: 'face-patch',
+      packId: 'avg_003_kalts_1',
+      baseSprite: 'avg_003_kalts_1$1',
+      patchSprite: '2$1',
+      faceRect: [551, 62, 687, 243],
+      baseRawWidth: 1280,
+      baseRawHeight: 1280,
+    });
+    expect(
+      resolvePortraitRenderPlan('char_002_amiya_1', 'char_002_amiya_1|0|char_002_amiya_3', layouts),
+    ).toEqual({
+      mode: 'whole',
+      packId: 'char_002_amiya_1',
+      sprite: 'char_002_amiya_3',
+    });
+  });
+
   it('未知包或空 sprites 返回 null', () => {
     expect(resolvePortraitRenderPlan('missing', '1', layouts)).toBeNull();
     expect(resolvePortraitRenderPlan('empty', '1', { empty: makePack(900, 0, 180) })).toBeNull();

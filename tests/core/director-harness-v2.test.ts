@@ -742,14 +742,14 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(st2.actors[1]?.x ?? 0).toBe(0);
     expect(st2.actors[2]?.x).toBe(DIRECTOR_THREE_ACTOR_SPREAD_X);
 
-    // 验证实际 1280×720 渲染几何中心严格为 340 / 640 / 940（相邻间距 300px）
+    // 验证实际 1280×720 渲染几何中心严格为 280 / 640 / 1000（相邻间距 360px，宽体立绘零遮挡）
     const boxGeo = { size: { x: 1000, y: 1000 }, pos: { x: 0, y: 180 } };
     const b0 = computeActorBox(boxGeo, SLOT_POS[0], { dx: st2.actors[0]?.x ?? 0 });
     const b1 = computeActorBox(boxGeo, SLOT_POS[1], { dx: st2.actors[1]?.x ?? 0 });
     const b2 = computeActorBox(boxGeo, SLOT_POS[2], { dx: st2.actors[2]?.x ?? 0 });
-    expect(b0.left + b0.width / 2).toBe(340);
+    expect(b0.left + b0.width / 2).toBe(280);
     expect(b1.left + b1.width / 2).toBe(640);
-    expect(b2.left + b2.width / 2).toBe(940);
+    expect(b2.left + b2.width / 2).toBe(1000);
 
     const st3 = stageAt(res.script.ops, s3End);
     expect(st3.actors[0]?.x).toBe(0);
@@ -760,6 +760,59 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(st4.actors[0]?.x).toBe(-DIRECTOR_THREE_ACTOR_SPREAD_X);
     expect(st4.actors[1]?.x ?? 0).toBe(0);
     expect(st4.actors[2]?.x).toBe(DIRECTOR_THREE_ACTOR_SPREAD_X);
+
+    // 回归：三人同框叠加 actor.step_closer / actor.reset_pos 不得破坏外扩导致人物叠脸；
+    // 且 stage.set 硬切场未声明新 sfx 时自动停掉上一场景的循环环境音效
+    const regJsonl = [
+      JSON.stringify({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          sfx: { key: 'd_amb_engine', loop: true },
+          actors: [
+            { action: 'enter', slot: 0, portraitId: 'avg_003_kalts_1' },
+            { action: 'enter', slot: 1, portraitId: 'char_002_amiya_1' },
+            { action: 'enter', slot: 2, portraitId: 'char_007_closre_1' },
+          ],
+          preset: { id: 'actor.step_closer', slot: 0 },
+          text: '三人同框左槽贴近。',
+        },
+      }),
+      JSON.stringify({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          preset: { id: 'actor.reset_pos', slot: 0 },
+          text: '左槽回正仍保持三人外扩。',
+        },
+      }),
+      JSON.stringify({
+        slice: 3,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          text: '切场到新场景，未声明 sfx。',
+        },
+      }),
+    ].join('\n');
+    const regRes = compileFromAnnotations({
+      jsonl: regJsonl,
+      allowedAssets: {
+        ...expanded.bundle.allowedAssets,
+        portraits: [...expanded.bundle.allowedAssets.portraits, 'char_002_amiya_1'],
+      },
+    });
+    const regSt1 = stageAt(regRes.script.ops, (regRes.sliceToOpRange[1]?.end ?? 1) - 1);
+    expect(regSt1.actors[0]?.x).toBeLessThanOrEqual(-100);
+    expect(regSt1.actors[2]?.x).toBe(DIRECTOR_THREE_ACTOR_SPREAD_X);
+    const regSt2 = stageAt(regRes.script.ops, (regRes.sliceToOpRange[2]?.end ?? 1) - 1);
+    expect(regSt2.actors[0]?.x).toBe(-DIRECTOR_THREE_ACTOR_SPREAD_X);
+    const slice3Ops = regRes.script.ops.slice(
+      regRes.sliceToOpRange[3]?.start ?? 0,
+      regRes.sliceToOpRange[3]?.end ?? 0,
+    );
+    expect(slice3Ops.some((o) => o.op === 'audio.stopSfx')).toBe(true);
   });
 
   it('full 模式正确透传 4 工具且支持多轮 Agent 调用（绝不被误锁为单轮）', async () => {

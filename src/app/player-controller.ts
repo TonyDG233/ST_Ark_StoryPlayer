@@ -26,8 +26,10 @@ import {
   type SkinExtensionSettings,
   type SkinHistoryItem,
   type SkinOverlayMode,
+  type SkinPortraitCharacterOption,
   type SkinPortraitOverrides,
   type SkinPreferences,
+  type SkinUploadedPortraitResult,
 } from '../ui/skin/skin';
 import { createStageRenderer, type StageRenderer } from '../ui/stage-renderer';
 
@@ -52,6 +54,13 @@ export interface StoryPlayerControllerOptions {
   readonly onRedirectActiveFloor?: () => void;
   readonly portraitOverrides?: SkinPortraitOverrides;
   readonly onPortraitOverridesChange?: (next: SkinPortraitOverrides) => void | Promise<void>;
+  readonly portraitCatalog?: readonly SkinPortraitCharacterOption[];
+  readonly onLoadPortraitCatalog?: () =>
+    | Promise<readonly SkinPortraitCharacterOption[]>
+    | readonly SkinPortraitCharacterOption[];
+  readonly onUploadUserPortraitFile?: (
+    file: File,
+  ) => Promise<SkinUploadedPortraitResult> | SkinUploadedPortraitResult;
   readonly onExportSidecarArchive?: () => Promise<string> | string;
   readonly onImportSidecarArchive?: (
     rawJson: string,
@@ -1152,6 +1161,13 @@ export function createStoryPlayerController(
     ...(options.onPortraitOverridesChange === undefined
       ? {}
       : { onPortraitOverridesChange: options.onPortraitOverridesChange }),
+    ...(options.portraitCatalog === undefined ? {} : { portraitCatalog: options.portraitCatalog }),
+    ...(options.onLoadPortraitCatalog === undefined
+      ? {}
+      : { onLoadPortraitCatalog: options.onLoadPortraitCatalog }),
+    ...(options.onUploadUserPortraitFile === undefined
+      ? {}
+      : { onUploadUserPortraitFile: options.onUploadUserPortraitFile }),
     ...(options.onExportSidecarArchive === undefined
       ? {}
       : { onExportSidecarArchive: options.onExportSidecarArchive }),

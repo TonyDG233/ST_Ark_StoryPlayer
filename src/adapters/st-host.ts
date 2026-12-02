@@ -38,6 +38,7 @@ export const ST_EXTENSION_SETTINGS_KEY = 'st_ark_story_player';
 export const ST_LOCAL_SETTINGS_STORAGE_KEY = 'ark-sp:extension-settings:v1';
 export const ST_LOCAL_FILE_POINTERS_STORAGE_KEY = 'ark-sp:file-pointers:v1';
 export const MAX_EXTENSION_SETTINGS_BYTES = 8 * 1024;
+export const SETTINGS_SCHEMA_VERSION = 2;
 export const TAVERN_HELPER_MAIN_BUTTON_NAME = 'Ark播放器';
 export const API_KEY_OBFUSCATION_PREFIX = 'obf:v1:';
 
@@ -400,11 +401,61 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
   };
 }
 
-function toPersistedSettingsPayload(settings: ArkExtensionSettings): ArkExtensionSettings {
+function toPersistedSettingsPayload(
+  settings: ArkExtensionSettings,
+): ArkExtensionSettings & { readonly settingsVersion: number } {
   return {
     ...settings,
+    settingsVersion: SETTINGS_SCHEMA_VERSION,
     apiKey: obfuscateApiKey(settings.apiKey),
   };
+}
+
+function migrateLegacyPersistedSettings(raw: unknown): {
+  readonly settings: ArkExtensionSettings;
+  readonly needsPersist: boolean;
+} {
+  let normalized = normalizeExtensionSettings(raw);
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { settings: normalized, needsPersist: false };
+  }
+  const rawObj = raw as Record<string, unknown>;
+  const rawVersion =
+    typeof rawObj.settingsVersion === 'number' && Number.isFinite(rawObj.settingsVersion)
+      ? Math.trunc(rawObj.settingsVersion)
+      : 1;
+  let needsPersist = false;
+
+  if (rawVersion < SETTINGS_SCHEMA_VERSION) {
+    needsPersist = true;
+    const migratedIndexMode: CompactIndexMode =
+      normalized.indexMode === 'tiered' ? 'd0' : normalized.indexMode;
+    const migratedMaxAgentTurns =
+      migratedIndexMode !== 'full' && normalized.maxAgentTurns === 15
+        ? DEFAULT_MAX_AGENT_TURNS
+        : normalized.maxAgentTurns;
+    const migratedTwoStageThreshold =
+      normalized.twoStageThresholdChars === 0
+        ? DEFAULT_TWO_STAGE_THRESHOLD_CHARS
+        : normalized.twoStageThresholdChars;
+    normalized = {
+      ...normalized,
+      indexMode: migratedIndexMode,
+      maxAgentTurns: migratedMaxAgentTurns,
+      twoStageThresholdChars: migratedTwoStageThreshold,
+    };
+  }
+
+  // 若检测到旧版明文 apiKey，静默原地迁移为 obf:v1:... 混淆存储
+  if (
+    typeof rawObj.apiKey === 'string' &&
+    rawObj.apiKey.trim().length > 0 &&
+    !rawObj.apiKey.trim().startsWith(API_KEY_OBFUSCATION_PREFIX)
+  ) {
+    needsPersist = true;
+  }
+
+  return { settings: normalized, needsPersist };
 }
 
 export function readStExtensionSettings(win?: Window | null): ArkExtensionSettings {
@@ -412,14 +463,9 @@ export function readStExtensionSettings(win?: Window | null): ArkExtensionSettin
   if (ctx?.extensionSettings && typeof ctx.extensionSettings === 'object') {
     const raw = ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY];
     if (raw !== undefined) {
-      const normalized = normalizeExtensionSettings(raw);
-      // 若检测到旧版明文 apiKey，静默原地迁移为 obf:v1:... 混淆存储
-      const rawObj = raw as Record<string, unknown>;
-      if (
-        typeof rawObj?.apiKey === 'string' &&
-        rawObj.apiKey.trim().length > 0 &&
-        !rawObj.apiKey.trim().startsWith(API_KEY_OBFUSCATION_PREFIX)
-      ) {
+      const { settings: normalized, needsPersist } = migrateLegacyPersistedSettings(raw);
+      if (needsPersist) {
+        const rawObj = raw as Record<string, unknown>;
         const preservedPointers = sanitizeFilePointers(rawObj.filePointers);
         ctx.extensionSettings[ST_EXTENSION_SETTINGS_KEY] =
           Object.keys(preservedPointers).length > 0
@@ -438,7 +484,19 @@ export function readStExtensionSettings(win?: Window | null): ArkExtensionSettin
   try {
     const stored = target?.localStorage?.getItem(ST_LOCAL_SETTINGS_STORAGE_KEY);
     if (stored) {
-      return normalizeExtensionSettings(JSON.parse(stored));
+      const parsed: unknown = JSON.parse(stored);
+      const { settings: normalized, needsPersist } = migrateLegacyPersistedSettings(parsed);
+      if (needsPersist) {
+        try {
+          target?.localStorage?.setItem(
+            ST_LOCAL_SETTINGS_STORAGE_KEY,
+            JSON.stringify(toPersistedSettingsPayload(normalized)),
+          );
+        } catch {
+          // 忽略受限存储异常
+        }
+      }
+      return normalized;
     }
   } catch {
     // 忽略受限存储异常

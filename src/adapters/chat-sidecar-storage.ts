@@ -816,3 +816,187 @@ export function createChatSidecarStorage(
     },
   };
 }
+
+export interface UploadUserPortraitResult {
+  readonly url: string;
+  readonly storage: 'tavern-files' | 'data-url';
+  readonly bytes: number;
+}
+
+export interface UploadUserPortraitOptions {
+  readonly win?: Window | null;
+  readonly fetchImpl?: typeof fetch;
+  readonly getRequestHeaders?: () => Record<string, string>;
+  readonly maxDimension?: number;
+}
+
+const MAX_PORTRAIT_INPUT_BYTES = 12 * 1024 * 1024;
+const DEFAULT_PORTRAIT_MAX_DIM = 1024;
+
+function bytesToBase64Chunked(bytes: Uint8Array): string {
+  const chunkSize = 0x8000;
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    let binary = '';
+    for (let j = 0; j < slice.length; j += 1) {
+      binary += String.fromCharCode(slice[j] ?? 0);
+    }
+    parts.push(binary);
+  }
+  return btoa(parts.join(''));
+}
+
+async function readFileAsDataUrl(file: File): Promise<string> {
+  if (typeof FileReader !== 'undefined') {
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
+          resolve(reader.result);
+        } else {
+          reject(new Error('读取图片失败：内容不是有效的图片 Data URL'));
+        }
+      };
+      reader.onerror = () => reject(new Error('读取本地图片文件失败'));
+      reader.readAsDataURL(file);
+    });
+  }
+  const buf = await file.arrayBuffer();
+  const mime = file.type?.startsWith('image/') ? file.type : 'image/png';
+  return `data:${mime};base64,${bytesToBase64Chunked(new Uint8Array(buf))}`;
+}
+
+async function compressPortraitDataUrl(
+  rawDataUrl: string,
+  maxDimension: number,
+  win?: Window | null,
+): Promise<string> {
+  const targetDoc = win?.document ?? (typeof document !== 'undefined' ? document : null);
+  if (targetDoc === null) {
+    return rawDataUrl;
+  }
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = targetDoc.createElement('img');
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('图片解码失败'));
+      el.src = rawDataUrl;
+    });
+    const natW = img.naturalWidth || img.width;
+    const natH = img.naturalHeight || img.height;
+    if (natW <= 0 || natH <= 0) {
+      return rawDataUrl;
+    }
+    const scale = Math.min(1, maxDimension / Math.max(natW, natH));
+    const dstW = Math.max(1, Math.round(natW * scale));
+    const dstH = Math.max(1, Math.round(natH * scale));
+    const canvas = targetDoc.createElement('canvas');
+    canvas.width = dstW;
+    canvas.height = dstH;
+    const ctx = canvas.getContext('2d');
+    if (ctx === null) {
+      return rawDataUrl;
+    }
+    ctx.clearRect(0, 0, dstW, dstH);
+    ctx.drawImage(img, 0, 0, dstW, dstH);
+    const webp = canvas.toDataURL('image/webp', 0.9);
+    if (webp.startsWith('data:image/webp;base64,')) {
+      return webp;
+    }
+    const png = canvas.toDataURL('image/png');
+    return png.startsWith('data:image/') ? png : rawDataUrl;
+  } catch {
+    return rawDataUrl;
+  }
+}
+
+function parseImageDataUrl(
+  dataUrl: string,
+): { readonly ext: string; readonly base64: string } | null {
+  const match = /^data:image\/([a-zA-Z0-9+.-]+);base64,([A-Za-z0-9+/=\s]+)$/u.exec(dataUrl.trim());
+  if (!match?.[1] || !match[2]) {
+    return null;
+  }
+  const subtype = match[1].toLowerCase();
+  const ext =
+    subtype === 'webp'
+      ? 'webp'
+      : subtype === 'jpeg' || subtype === 'jpg'
+        ? 'jpg'
+        : subtype === 'gif'
+          ? 'gif'
+          : 'png';
+  return {
+    ext,
+    base64: match[2].replace(/\s+/gu, ''),
+  };
+}
+
+/**
+ * 将用户选择的本地立绘图片缩放压缩后永久化存储：
+ * - 优先通过 SillyTavern 原生 `/api/files/upload` 写入 `/user/files/ark_user_portrait_<hash>.<ext>`（零膨胀）；
+ * - 宿主不支持 `/api/files/upload` 时优雅降级为压缩后的 `data:image/...;base64,...` 随本聊旁挂配置持久保存。
+ */
+export async function uploadUserPortraitFile(
+  file: File,
+  options: UploadUserPortraitOptions = {},
+): Promise<UploadUserPortraitResult> {
+  const isImageMime = file.type.startsWith('image/');
+  const isImageName = /\.(?:png|webp|jpe?g|gif)$/iu.test(file.name);
+  if (!isImageMime && !isImageName) {
+    throw new Error('请选择 PNG / WebP / JPG 格式的本地图片文件');
+  }
+  if (file.size > MAX_PORTRAIT_INPUT_BYTES) {
+    throw new Error('图片体积超过 12 MB，请先裁剪或压缩后再上传');
+  }
+  const rawDataUrl = await readFileAsDataUrl(file);
+  const maxDim = Math.max(256, Math.min(2048, options.maxDimension ?? DEFAULT_PORTRAIT_MAX_DIM));
+  const finalDataUrl = await compressPortraitDataUrl(rawDataUrl, maxDim, options.win);
+  const parsed = parseImageDataUrl(finalDataUrl);
+  if (parsed === null) {
+    throw new Error('无法解析所选图片内容');
+  }
+  const approxBytes = Math.floor((parsed.base64.length * 3) / 4);
+
+  const fetchImpl = options.fetchImpl ?? resolveDefaultFetch(options.win);
+  const detectedCtx = options.fetchImpl === undefined ? getStContext(options.win) : null;
+  const canTryTavernFiles =
+    fetchImpl !== null &&
+    (options.fetchImpl !== undefined ||
+      (detectedCtx !== null && typeof detectedCtx.getRequestHeaders === 'function'));
+
+  if (canTryTavernFiles && fetchImpl !== null) {
+    const hash = hashFloorText(parsed.base64);
+    const filename = `ark_user_portrait_${hash}.${parsed.ext}`;
+    const csrfHeaders = options.getRequestHeaders?.() ?? readStRequestHeaders(options.win);
+    try {
+      const resp = await fetchImpl('/api/files/upload', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...csrfHeaders,
+        },
+        body: JSON.stringify({
+          name: filename,
+          data: parsed.base64,
+        }),
+      });
+      if (resp.ok) {
+        return {
+          url: `/user/files/${filename}`,
+          storage: 'tavern-files',
+          bytes: approxBytes,
+        };
+      }
+    } catch {
+      // 宿主接口不可用时自动回退 data URL
+    }
+  }
+
+  return {
+    url: finalDataUrl,
+    storage: 'data-url',
+    bytes: approxBytes,
+  };
+}

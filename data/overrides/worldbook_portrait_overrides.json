@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "description": "用户人工覆写层：覆盖 data/generated/worldbook_portrait_map.json 中的个别默认立绘绑定（仅在构建期合流，不修改自动生成原表）",
+  "entries": {
+    "wb:48": {
+      "packId": "char_002_amiya_1",
+      "matchReason": "user_override_early_amiya_default",
+      "reviewStatus": "verified",
+      "note": "阿米娅本格默认指向早期常规制服 char_002_amiya_1（切城/主线前期，freq=2755），避免切城开局跳出第十章常服 avg_npc_394_1"
+    },
+    "wb:369": {
+      "fallbackPackId": "char_002_amiya_1",
+      "note": "炉芯终曲皮肤缺失包回退同步指向早期常规制服"
+    },
+    "wb:852": {
+      "fallbackPackId": "char_002_amiya_1",
+      "note": "又一年秋季皮肤缺失包回退同步指向早期常规制服"
+    }
+  }
+}

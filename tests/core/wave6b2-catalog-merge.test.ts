@@ -384,4 +384,45 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
     // 直接使用 buildDirectorCatalogBundle 也支持全套旁路
     expect(typeof buildDirectorCatalogBundle).toBe('function');
   });
+
+  it('7. face_emotions.json v3 复合主键（packId|groupIndex|spriteName）写入 emotionMap 时自动提取纯 spriteName', () => {
+    const withFaces = expandRuntimeCatalogPackage(makeBaseRuntimePkg(), {
+      faceEmotions: {
+        schemaVersion: 3,
+        sourceVersion: { portraitLayoutsSchema: 2, hubsSha256: 'test' },
+        faces: {
+          avg_003_kalts_1: {
+            groups: [
+              {
+                groupIndex: 0,
+                state: {
+                  shortLabel: '常规',
+                  outfit: '白大褂',
+                  prop: '无',
+                  sceneUsage: '常规对话',
+                  pose: '正面',
+                },
+                items: [
+                  {
+                    id: 'avg_003_kalts_1|0|2$1',
+                    coreEmotion: '严肃',
+                    faceOccluded: false,
+                    nuanceTags: ['冷静'],
+                    eyes: 'open',
+                    mouth: 'closed',
+                    usageContexts: ['分析局势'],
+                    evidenceSource: 'visual',
+                    confidence: 0.95,
+                    visualCue: '眉头微锁',
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        missing: [],
+      },
+    });
+    expect(withFaces.bundle.emotionMap.avg_003_kalts_1?.严肃).toBe('2$1');
+  });
 });

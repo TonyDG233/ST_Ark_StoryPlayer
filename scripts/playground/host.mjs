@@ -231,7 +231,7 @@ let extSettings =
         maxContextTokens: 400000,
         maxOutputTokens: 0,
         reasoningEffort: '',
-        twoStageThresholdChars: 0,
+        twoStageThresholdChars: 6000,
         stage2BatchMaxChars: 3200,
         stage2BatchMaxLines: 48,
         enablePrtsWikiSearch: true,

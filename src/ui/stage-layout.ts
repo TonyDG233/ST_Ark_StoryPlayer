@@ -236,7 +236,16 @@ function selectTargetSprite(
   if (pack.sprites.length === 0) {
     return undefined;
   }
-  const token = (diffToken ?? '').trim();
+  let token = (diffToken ?? '').trim();
+  if (token.includes('|')) {
+    const parts = token.split('|');
+    if (parts.length >= 3) {
+      const tail = parts.slice(2).join('|').trim();
+      if (tail.length > 0) {
+        token = tail;
+      }
+    }
+  }
   if (token.length === 0) {
     const exactSelf = pack.sprites.find((sprite) => sprite.name === requestedPackId);
     if (exactSelf !== undefined) {

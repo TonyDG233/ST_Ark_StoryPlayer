@@ -425,4 +425,44 @@ describe('AudioController', () => {
     controller.dispose();
     expect(web.close).toHaveBeenCalledTimes(1);
   });
+
+  it('SFX 防死机护栏：短于 2s 的单次音效强制关闭 loop；异步解码期间调用 stopSfx 绝不残留幽灵音轨', async () => {
+    const web = createWebAudio();
+    web.decodeAudioData.mockResolvedValueOnce({ duration: 0.35 } as unknown as AudioBuffer);
+    stubFetch();
+    const controller = new AudioController({
+      doc: document,
+      capability: () => 'ok',
+      audioContextFactory: () => web.context,
+    });
+
+    // 1. 0.35s 短音效传 loop: true，必须被强制改回 loop: false 并记警告
+    controller.playSfx('short_click', 'https://cdn.test/click.mp3', {
+      channel: 'amb',
+      loop: true,
+    });
+    await flush();
+    expect(web.sources).toHaveLength(1);
+    expect(web.sources[0]?.loop).toBe(false);
+    expect(controller.getWarnings().some((w) => w.includes('已自动关闭循环'))).toBe(true);
+
+    // 2. 在途异步解码期间调用 stopSfx()：解码完成后绝不可 start()
+    let resolveDecode: (buf: AudioBuffer) => void = () => {};
+    web.decodeAudioData.mockImplementationOnce(
+      () =>
+        new Promise<AudioBuffer>((resolve) => {
+          resolveDecode = resolve;
+        }),
+    );
+    controller.playSfx('rain_loop', 'https://cdn.test/rain.mp3', {
+      channel: 'env',
+      loop: true,
+    });
+    controller.stopSfx(undefined, 0);
+    resolveDecode({ duration: 8.5 } as unknown as AudioBuffer);
+    await flush();
+    expect(web.sources).toHaveLength(1);
+    expect(controller.getState().sfx).toEqual([]);
+    controller.dispose();
+  });
 });

@@ -152,6 +152,24 @@ export interface SkinPortraitOverrides {
   readonly characterLocks: Readonly<Record<string, SkinPortraitLock>>;
 }
 
+export interface SkinPortraitFormOption {
+  readonly packId: string;
+  readonly label: string;
+  readonly previewUrl: string | null;
+}
+
+export interface SkinPortraitCharacterOption {
+  readonly entityId: string;
+  readonly name: string;
+  readonly aliases: readonly string[];
+  readonly forms: readonly SkinPortraitFormOption[];
+}
+
+export interface SkinUploadedPortraitResult {
+  readonly url: string;
+  readonly storage: 'tavern-files' | 'data-url';
+}
+
 export interface AvgSkinOptions {
   readonly doc: Document;
   readonly onPrev: () => void;
@@ -179,6 +197,13 @@ export interface AvgSkinOptions {
   readonly onRedirectActiveFloor?: () => void;
   readonly portraitOverrides?: SkinPortraitOverrides;
   readonly onPortraitOverridesChange?: (next: SkinPortraitOverrides) => void | Promise<void>;
+  readonly portraitCatalog?: readonly SkinPortraitCharacterOption[];
+  readonly onLoadPortraitCatalog?: () =>
+    | Promise<readonly SkinPortraitCharacterOption[]>
+    | readonly SkinPortraitCharacterOption[];
+  readonly onUploadUserPortraitFile?: (
+    file: File,
+  ) => Promise<SkinUploadedPortraitResult> | SkinUploadedPortraitResult;
   readonly onExportSidecarArchive?: () => Promise<string> | string;
   readonly onImportSidecarArchive?: (
     rawJson: string,
@@ -215,6 +240,7 @@ export interface AvgSkin {
   setPreferences(prefs: SkinPreferences): void;
   setExtensionSettings(next: SkinExtensionSettings): void;
   setPortraitOverrides(next: SkinPortraitOverrides): void;
+  setPortraitCatalog(items: readonly SkinPortraitCharacterOption[]): void;
   setFullscreenState(active: boolean, visible?: boolean): void;
   setVisible(visible: boolean): void;
   dispose(): void;
@@ -1513,7 +1539,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       : {}),
     characterLocks: { ...(options.portraitOverrides?.characterLocks ?? {}) },
   };
+  let portraitCatalog: readonly SkinPortraitCharacterOption[] = options.portraitCatalog
+    ? [...options.portraitCatalog]
+    : [];
   let syncPortraitOverridesUi: (() => void) | null = null;
+  let syncPortraitCatalogUi: (() => void) | null = null;
   const extSyncers: Array<() => void> = [];
   let renderDiagnosticsPane: (() => void) | null = null;
 
@@ -1601,14 +1631,13 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       () => currentExtSettings?.triggerMode ?? 'manual',
       (triggerMode) => emitExtSettings({ triggerMode }),
     );
-    const modeRow = makeChoiceRow<'d0' | 'tiered' | 'full'>(
+    const modeRow = makeChoiceRow<'d0' | 'full'>(
       '索引模式',
       [
         { value: 'd0', label: '零字典两阶段 (d0·默认)' },
-        { value: 'tiered', label: '分级+工具 (tiered)' },
         { value: 'full', label: '全量直出 (full)' },
       ],
-      () => currentExtSettings?.indexMode ?? 'd0',
+      () => (currentExtSettings?.indexMode === 'full' ? 'full' : 'd0'),
       (indexMode) =>
         emitExtSettings({
           indexMode,
@@ -1618,7 +1647,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     const modeNote = doc.createElement('div');
     modeNote.className = 'ark-sp-set-hint ark-sp-set-note';
     modeNote.textContent =
-      'DeepSeek 官方等按 Token 计费 API 推荐「d0 零字典两阶段」（最小 Token、无静态干扰、全量走工具检索）；按调用次数计额的反代可选「全量 (full)」（默认 1 轮直出）。';
+      'DeepSeek 官方等按 Token 计费 API 推荐「d0 零字典两阶段」（短楼单阶段直出、长楼自动先探索再清历史写稿，高命中 KV Cache）；按调用次数计额的反代可选「全量直出 (full)」（默认 1 轮直出）。';
     modeRow.row.appendChild(modeNote);
     const prtsWikiRow = makeChoiceRow<'on' | 'off'>(
       'PRTS Wiki 未标素材检索',
@@ -1860,34 +1889,87 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       },
     );
 
-    // ===== 本聊立绘自定义与角色锁定（轻量内联区，零弹窗） =====
+    // ===== 本聊立绘自定义与角色锁定（本地图片上传 + 中文名搜索形态点选 + 高级折叠兜底） =====
     if (options.onPortraitOverridesChange !== undefined) {
       const overrideHeading = doc.createElement('div');
       overrideHeading.className = 'ark-sp-set-heading';
       overrideHeading.textContent = '本聊立绘锁定与主角外观（仅作用于当前聊天）';
       extSection.appendChild(overrideHeading);
 
-      const userRow = doc.createElement('div');
-      userRow.className = 'ark-sp-set-row';
-      const userLabel = doc.createElement('div');
-      userLabel.className = 'ark-sp-set-label';
-      userLabel.textContent = '{{user}} 专属立绘（packId 或图片 URL，留空自动按博士/无立绘规则）';
-      const userBar = doc.createElement('div');
-      userBar.className = 'ark-sp-override-bar';
-      const userInput = doc.createElement('input');
-      userInput.type = 'text';
-      userInput.className = 'ark-sp-set-input';
-      userInput.dataset.arkPortraitOverride = 'user';
-      userInput.placeholder = '如 avg_npc_048 或 https://.../portrait.png';
-      userInput.spellcheck = false;
-      userInput.addEventListener('click', (event) => event.stopPropagation());
-      const userSaveBtn = doc.createElement('button');
-      userSaveBtn.type = 'button';
-      userSaveBtn.className = 'ark-sp-set-action';
-      userSaveBtn.dataset.arkAction = 'save-user-portrait';
-      userSaveBtn.textContent = '保存';
       const overrideHint = doc.createElement('div');
       overrideHint.className = 'ark-sp-set-hint';
+
+      let catalogLoading = false;
+      let catalogLoaded = portraitCatalog.length > 0;
+      let selectedCharacter: SkinPortraitCharacterOption | null = null;
+      let pendingUploadTargetChar: string | null = null;
+
+      const isDirectImageUrl = (value: string): boolean =>
+        /^(?:https?:\/\/|data:image\/|\/|blob:)/iu.test(value.trim());
+
+      const findCatalogFormMeta = (
+        packId: string,
+      ): {
+        readonly charName: string;
+        readonly label: string;
+        readonly previewUrl: string | null;
+      } | null => {
+        const lower = packId.trim().toLowerCase();
+        if (lower.length === 0) return null;
+        for (const ch of portraitCatalog) {
+          for (const form of ch.forms) {
+            if (form.packId.toLowerCase() === lower) {
+              return { charName: ch.name, label: form.label, previewUrl: form.previewUrl };
+            }
+          }
+        }
+        return null;
+      };
+
+      const describeBoundPortrait = (
+        raw: string,
+      ): { readonly text: string; readonly previewUrl: string | null } => {
+        const trimmed = raw.trim();
+        if (trimmed.length === 0) {
+          return { text: '默认：按博士 / 无立绘规则', previewUrl: null };
+        }
+        if (trimmed.startsWith('/user/files/')) {
+          return { text: '本地上传图片（酒馆持久化文件）', previewUrl: trimmed };
+        }
+        if (trimmed.startsWith('data:image/')) {
+          return { text: '本地上传图片（本聊内嵌保存）', previewUrl: trimmed };
+        }
+        if (isDirectImageUrl(trimmed)) {
+          return { text: '自定义图片链接', previewUrl: trimmed };
+        }
+        const meta = findCatalogFormMeta(trimmed);
+        if (meta !== null) {
+          return { text: `${meta.charName} · ${meta.label}`, previewUrl: meta.previewUrl };
+        }
+        return { text: trimmed, previewUrl: null };
+      };
+
+      const uploadPortraitFile = async (file: File): Promise<SkinUploadedPortraitResult> => {
+        if (options.onUploadUserPortraitFile !== undefined) {
+          return await Promise.resolve(options.onUploadUserPortraitFile(file));
+        }
+        if (typeof FileReader !== 'undefined') {
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              if (typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
+                resolve(reader.result);
+              } else {
+                reject(new Error('所选文件不是有效的图片'));
+              }
+            };
+            reader.onerror = () => reject(new Error('读取本地图片失败'));
+            reader.readAsDataURL(file);
+          });
+          return { url: dataUrl, storage: 'data-url' };
+        }
+        throw new Error('当前环境不支持读取本地图片');
+      };
 
       const emitPortraitOverrides = (next: SkinPortraitOverrides, tip: string): void => {
         currentPortraitOverrides = {
@@ -1904,6 +1986,133 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
           });
       };
 
+      const ensurePortraitCatalogLoaded = (): void => {
+        if (catalogLoaded || catalogLoading || options.onLoadPortraitCatalog === undefined) {
+          return;
+        }
+        catalogLoading = true;
+        overrideHint.textContent = '正在加载干员/NPC 立绘目录…';
+        void Promise.resolve(options.onLoadPortraitCatalog())
+          .then((items) => {
+            portraitCatalog = [...items];
+            catalogLoaded = true;
+            catalogLoading = false;
+            overrideHint.textContent = '';
+            syncPortraitCatalogUi?.();
+          })
+          .catch(() => {
+            catalogLoading = false;
+            overrideHint.textContent = '加载立绘目录失败，可展开下方高级栏手动绑定';
+          });
+      };
+
+      // ----- 1. {{user}} 专属立绘（本地上传持久化 + 缩略图预览） -----
+      const userRow = doc.createElement('div');
+      userRow.className = 'ark-sp-set-row';
+      const userLabel = doc.createElement('div');
+      userLabel.className = 'ark-sp-set-label';
+      userLabel.textContent = '{{user}} 专属立绘（主角外观）';
+
+      const userCard = doc.createElement('div');
+      userCard.className = 'ark-sp-portrait-user-card';
+
+      const userThumb = doc.createElement('div');
+      userThumb.className = 'ark-sp-portrait-thumb';
+      userThumb.dataset.arkPortraitPreview = 'user';
+
+      const userMetaWrap = doc.createElement('div');
+      userMetaWrap.className = 'ark-sp-portrait-user-meta';
+
+      const userStatusText = doc.createElement('div');
+      userStatusText.className = 'ark-sp-portrait-user-status';
+
+      const userActions = doc.createElement('div');
+      userActions.className = 'ark-sp-portrait-user-actions';
+
+      const userFileInput = doc.createElement('input');
+      userFileInput.type = 'file';
+      userFileInput.accept = 'image/png,image/webp,image/jpeg,image/gif';
+      userFileInput.hidden = true;
+      userFileInput.dataset.arkPortraitUpload = 'user';
+
+      const userUploadBtn = doc.createElement('button');
+      userUploadBtn.type = 'button';
+      userUploadBtn.className = 'ark-sp-set-action';
+      userUploadBtn.dataset.arkAction = 'upload-user-portrait';
+      userUploadBtn.textContent = '上传本地图片';
+      userUploadBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        userFileInput.click();
+      });
+
+      const userClearBtn = doc.createElement('button');
+      userClearBtn.type = 'button';
+      userClearBtn.className = 'ark-sp-override-rm';
+      userClearBtn.dataset.arkAction = 'clear-user-portrait';
+      userClearBtn.textContent = '恢复默认';
+      userClearBtn.hidden = true;
+      userClearBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        emitPortraitOverrides(
+          {
+            characterLocks: { ...currentPortraitOverrides.characterLocks },
+          },
+          '已恢复 {{user}} 默认立绘规则（重播或下一楼生效）',
+        );
+      });
+
+      userFileInput.addEventListener('change', () => {
+        const file = userFileInput.files?.[0];
+        userFileInput.value = '';
+        if (!file) return;
+        userUploadBtn.disabled = true;
+        overrideHint.textContent = '正在处理并保存本地立绘图片…';
+        void uploadPortraitFile(file)
+          .then((res) => {
+            const storageLabel =
+              res.storage === 'tavern-files'
+                ? '已持久化到酒馆文件目录'
+                : '已压缩并内嵌保存到本聊存档';
+            emitPortraitOverrides(
+              {
+                userCustomPortraitId: res.url,
+                characterLocks: { ...currentPortraitOverrides.characterLocks },
+              },
+              `已保存 {{user}} 专属立绘（${storageLabel}，重播或下一楼生效）`,
+            );
+          })
+          .catch((err) => {
+            overrideHint.textContent = `上传失败：${err instanceof Error ? err.message : String(err)}`;
+          })
+          .finally(() => {
+            userUploadBtn.disabled = false;
+          });
+      });
+
+      userActions.append(userUploadBtn, userClearBtn, userFileInput);
+      userMetaWrap.append(userStatusText, userActions);
+      userCard.append(userThumb, userMetaWrap);
+
+      // 折叠高级兜底：仍保留手动填入 packId / URL，避免普通用户困惑
+      const userAdvDetails = doc.createElement('details');
+      userAdvDetails.className = 'ark-sp-override-advanced';
+      userAdvDetails.addEventListener('click', (event) => event.stopPropagation());
+      const userAdvSummary = doc.createElement('summary');
+      userAdvSummary.textContent = '高级：手动填写立绘 ID 或外链 URL';
+      const userBar = doc.createElement('div');
+      userBar.className = 'ark-sp-override-bar';
+      const userInput = doc.createElement('input');
+      userInput.type = 'text';
+      userInput.className = 'ark-sp-set-input';
+      userInput.dataset.arkPortraitOverride = 'user';
+      userInput.placeholder = '如 avg_npc_048 或 https://.../portrait.png';
+      userInput.spellcheck = false;
+      userInput.addEventListener('click', (event) => event.stopPropagation());
+      const userSaveBtn = doc.createElement('button');
+      userSaveBtn.type = 'button';
+      userSaveBtn.className = 'ark-sp-set-action';
+      userSaveBtn.dataset.arkAction = 'save-user-portrait';
+      userSaveBtn.textContent = '保存';
       userSaveBtn.addEventListener('click', (event) => {
         event.stopPropagation();
         const val = userInput.value.trim();
@@ -1916,14 +2125,339 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
         );
       });
       userBar.append(userInput, userSaveBtn);
-      userRow.append(userLabel, userBar);
+      userAdvDetails.append(userAdvSummary, userBar);
+
+      userRow.append(userLabel, userCard, userAdvDetails);
       extSection.appendChild(userRow);
 
+      // ----- 2. 角色立绘锁定（中文名搜索 + 缩略图形态卡片点选 + OC 上传/无立绘） -----
       const lockAddRow = doc.createElement('div');
       lockAddRow.className = 'ark-sp-set-row';
       const lockAddLabel = doc.createElement('div');
       lockAddLabel.className = 'ark-sp-set-label';
-      lockAddLabel.textContent = '角色立绘锁定（强制绑定指定立绘包或强制无立绘）';
+      lockAddLabel.textContent =
+        '角色立绘锁定（按中文名搜索立绘形态，或绑定本地图片 / 强制无立绘）';
+
+      const charSearchInput = doc.createElement('input');
+      charSearchInput.type = 'search';
+      charSearchInput.className = 'ark-sp-set-input';
+      charSearchInput.dataset.arkPortraitLock = 'search';
+      charSearchInput.placeholder = '搜索角色名或别称（如 苇草、阿米娅、凯尔希），或输入 OC 名…';
+      charSearchInput.autocomplete = 'off';
+      charSearchInput.spellcheck = false;
+      charSearchInput.addEventListener('click', (event) => event.stopPropagation());
+
+      const charUploadFileInput = doc.createElement('input');
+      charUploadFileInput.type = 'file';
+      charUploadFileInput.accept = 'image/png,image/webp,image/jpeg,image/gif';
+      charUploadFileInput.hidden = true;
+      charUploadFileInput.dataset.arkPortraitUpload = 'character';
+      charUploadFileInput.addEventListener('change', () => {
+        const file = charUploadFileInput.files?.[0];
+        const targetChar = pendingUploadTargetChar;
+        charUploadFileInput.value = '';
+        pendingUploadTargetChar = null;
+        if (!file || !targetChar) return;
+        overrideHint.textContent = `正在为「${targetChar}」保存本地立绘图片…`;
+        void uploadPortraitFile(file)
+          .then((res) => {
+            const nextLocks: Record<string, SkinPortraitLock> = {
+              ...currentPortraitOverrides.characterLocks,
+              [targetChar]: { mode: 'bind', packId: res.url },
+            };
+            selectedCharacter = null;
+            charSearchInput.value = '';
+            renderCharacterSearchResults();
+            renderCharacterFormPicker();
+            emitPortraitOverrides(
+              {
+                ...(currentPortraitOverrides.userCustomPortraitId
+                  ? { userCustomPortraitId: currentPortraitOverrides.userCustomPortraitId }
+                  : {}),
+                characterLocks: nextLocks,
+              },
+              `已为「${targetChar}」绑定本地上传立绘（重播或下一楼生效）`,
+            );
+          })
+          .catch((err) => {
+            overrideHint.textContent = `上传失败：${err instanceof Error ? err.message : String(err)}`;
+          });
+      });
+
+      const searchResultsBox = doc.createElement('div');
+      searchResultsBox.className = 'ark-sp-portrait-search-results';
+      searchResultsBox.hidden = true;
+
+      const formPickerBox = doc.createElement('div');
+      formPickerBox.className = 'ark-sp-portrait-form-picker';
+      formPickerBox.hidden = true;
+
+      const bindCharacterLock = (
+        charName: string,
+        rule: SkinPortraitLock,
+        labelText: string,
+      ): void => {
+        const nextLocks: Record<string, SkinPortraitLock> = {
+          ...currentPortraitOverrides.characterLocks,
+          [charName]: rule,
+        };
+        selectedCharacter = null;
+        charSearchInput.value = '';
+        renderCharacterSearchResults();
+        renderCharacterFormPicker();
+        emitPortraitOverrides(
+          {
+            ...(currentPortraitOverrides.userCustomPortraitId
+              ? { userCustomPortraitId: currentPortraitOverrides.userCustomPortraitId }
+              : {}),
+            characterLocks: nextLocks,
+          },
+          `已锁定「${charName}」→ ${labelText}（重播或下一楼生效）`,
+        );
+      };
+
+      const renderThumbContent = (
+        container: HTMLElement,
+        previewUrl: string | null,
+        fallbackText: string,
+      ): void => {
+        container.replaceChildren();
+        if (previewUrl !== null && previewUrl.length > 0) {
+          const img = doc.createElement('img');
+          img.src = previewUrl;
+          img.alt = fallbackText;
+          img.loading = 'lazy';
+          img.className = 'ark-sp-portrait-thumb-img';
+          img.addEventListener('error', () => {
+            container.replaceChildren();
+            const span = doc.createElement('span');
+            span.className = 'ark-sp-portrait-thumb-fallback';
+            span.textContent = fallbackText;
+            container.appendChild(span);
+          });
+          container.appendChild(img);
+          return;
+        }
+        const span = doc.createElement('span');
+        span.className = 'ark-sp-portrait-thumb-fallback';
+        span.textContent = fallbackText;
+        container.appendChild(span);
+      };
+
+      const renderCharacterFormPicker = (): void => {
+        formPickerBox.replaceChildren();
+        const ch = selectedCharacter;
+        if (ch === null) {
+          formPickerBox.hidden = true;
+          return;
+        }
+        formPickerBox.hidden = false;
+
+        const head = doc.createElement('div');
+        head.className = 'ark-sp-portrait-picker-head';
+        const title = doc.createElement('span');
+        title.textContent = `选择「${ch.name}」的立绘形态`;
+        const closePickerBtn = doc.createElement('button');
+        closePickerBtn.type = 'button';
+        closePickerBtn.className = 'ark-sp-override-rm';
+        closePickerBtn.textContent = '收起';
+        closePickerBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          selectedCharacter = null;
+          renderCharacterFormPicker();
+        });
+        head.append(title, closePickerBtn);
+
+        const grid = doc.createElement('div');
+        grid.className = 'ark-sp-portrait-form-grid';
+        const existingLock = currentPortraitOverrides.characterLocks[ch.name];
+
+        for (const form of ch.forms) {
+          const card = doc.createElement('button');
+          card.type = 'button';
+          card.className = 'ark-sp-portrait-form-card';
+          card.dataset.arkFormPack = form.packId;
+          if (existingLock?.mode === 'bind' && existingLock.packId === form.packId) {
+            card.classList.add('ark-sp-set-on');
+          }
+          const thumb = doc.createElement('div');
+          thumb.className = 'ark-sp-portrait-form-thumb';
+          renderThumbContent(thumb, form.previewUrl, ch.name.slice(0, 2));
+          const lbl = doc.createElement('span');
+          lbl.className = 'ark-sp-portrait-form-label';
+          lbl.textContent = form.label;
+          card.append(thumb, lbl);
+          card.addEventListener('click', (event) => {
+            event.stopPropagation();
+            bindCharacterLock(ch.name, { mode: 'bind', packId: form.packId }, form.label);
+          });
+          grid.appendChild(card);
+        }
+
+        const noneCard = doc.createElement('button');
+        noneCard.type = 'button';
+        noneCard.className = 'ark-sp-portrait-form-card ark-sp-portrait-form-special';
+        noneCard.dataset.arkFormMode = 'none';
+        if (existingLock?.mode === 'none') {
+          noneCard.classList.add('ark-sp-set-on');
+        }
+        const noneThumb = doc.createElement('div');
+        noneThumb.className = 'ark-sp-portrait-form-thumb';
+        renderThumbContent(noneThumb, null, '无');
+        const noneLbl = doc.createElement('span');
+        noneLbl.className = 'ark-sp-portrait-form-label';
+        noneLbl.textContent = '强制无立绘';
+        noneCard.append(noneThumb, noneLbl);
+        noneCard.addEventListener('click', (event) => {
+          event.stopPropagation();
+          bindCharacterLock(ch.name, { mode: 'none' }, '强制无立绘');
+        });
+        grid.appendChild(noneCard);
+
+        const uploadCard = doc.createElement('button');
+        uploadCard.type = 'button';
+        uploadCard.className = 'ark-sp-portrait-form-card ark-sp-portrait-form-special';
+        uploadCard.dataset.arkFormMode = 'upload';
+        const uploadThumb = doc.createElement('div');
+        uploadThumb.className = 'ark-sp-portrait-form-thumb';
+        renderThumbContent(uploadThumb, null, '+图');
+        const uploadLbl = doc.createElement('span');
+        uploadLbl.className = 'ark-sp-portrait-form-label';
+        uploadLbl.textContent = '上传本地图';
+        uploadCard.append(uploadThumb, uploadLbl);
+        uploadCard.addEventListener('click', (event) => {
+          event.stopPropagation();
+          pendingUploadTargetChar = ch.name;
+          charUploadFileInput.click();
+        });
+        grid.appendChild(uploadCard);
+
+        formPickerBox.append(head, grid);
+      };
+
+      const renderCharacterSearchResults = (): void => {
+        searchResultsBox.replaceChildren();
+        const rawQuery = charSearchInput.value.trim();
+        if (rawQuery.length === 0) {
+          searchResultsBox.hidden = true;
+          return;
+        }
+        const qLower = rawQuery.toLowerCase();
+        const scored: Array<{
+          readonly item: SkinPortraitCharacterOption;
+          readonly score: number;
+        }> = [];
+        for (const item of portraitCatalog) {
+          const nameLower = item.name.toLowerCase();
+          let score = 0;
+          if (nameLower === qLower) {
+            score = 100;
+          } else if (nameLower.startsWith(qLower)) {
+            score = 80;
+          } else if (nameLower.includes(qLower)) {
+            score = 60;
+          } else if (item.aliases.some((a) => a.toLowerCase() === qLower)) {
+            score = 75;
+          } else if (item.aliases.some((a) => a.toLowerCase().includes(qLower))) {
+            score = 45;
+          } else if (item.forms.some((f) => f.label.toLowerCase().includes(qLower))) {
+            score = 30;
+          }
+          if (score > 0) {
+            scored.push({ item, score });
+          }
+        }
+        scored.sort((a, b) => b.score - a.score || b.item.forms.length - a.item.forms.length);
+        const topMatches = scored.slice(0, 8);
+
+        for (const { item } of topMatches) {
+          const btn = doc.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ark-sp-portrait-search-item';
+          btn.dataset.arkPortraitCandidate = item.name;
+
+          const thumb = doc.createElement('div');
+          thumb.className = 'ark-sp-portrait-mini-thumb';
+          renderThumbContent(thumb, item.forms[0]?.previewUrl ?? null, item.name.slice(0, 1));
+
+          const info = doc.createElement('div');
+          info.className = 'ark-sp-portrait-search-info';
+          const nameEl = doc.createElement('span');
+          nameEl.className = 'ark-sp-portrait-search-name';
+          nameEl.textContent = item.name;
+          const subEl = doc.createElement('span');
+          subEl.className = 'ark-sp-portrait-search-sub';
+          const aliasPreview = item.aliases.slice(0, 2).join(' / ');
+          subEl.textContent =
+            aliasPreview.length > 0
+              ? `${item.forms.length} 种形态 · ${aliasPreview}`
+              : `${item.forms.length} 种形态`;
+          info.append(nameEl, subEl);
+
+          btn.append(thumb, info);
+          btn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            selectedCharacter = item;
+            searchResultsBox.hidden = true;
+            renderCharacterFormPicker();
+          });
+          searchResultsBox.appendChild(btn);
+        }
+
+        // 无完全同名命中时提供 OC / 自定义角色快捷操作（上传本地图 / 强制无立绘）
+        const hasExactNameMatch = topMatches.some(
+          (entry) => entry.item.name.toLowerCase() === qLower,
+        );
+        if (!hasExactNameMatch) {
+          const customBar = doc.createElement('div');
+          customBar.className = 'ark-sp-portrait-custom-actions';
+
+          const customUploadBtn = doc.createElement('button');
+          customUploadBtn.type = 'button';
+          customUploadBtn.className = 'ark-sp-set-action';
+          customUploadBtn.dataset.arkAction = 'upload-custom-character-portrait';
+          customUploadBtn.textContent = `为「${rawQuery}」上传本地立绘`;
+          customUploadBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            pendingUploadTargetChar = rawQuery;
+            charUploadFileInput.click();
+          });
+
+          const customNoneBtn = doc.createElement('button');
+          customNoneBtn.type = 'button';
+          customNoneBtn.className = 'ark-sp-override-rm';
+          customNoneBtn.dataset.arkAction = 'lock-custom-character-none';
+          customNoneBtn.textContent = `锁定「${rawQuery}」无立绘`;
+          customNoneBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            bindCharacterLock(rawQuery, { mode: 'none' }, '强制无立绘');
+          });
+
+          customBar.append(customUploadBtn, customNoneBtn);
+          searchResultsBox.appendChild(customBar);
+        }
+
+        searchResultsBox.hidden = false;
+      };
+
+      charSearchInput.addEventListener('focus', () => {
+        ensurePortraitCatalogLoaded();
+        if (charSearchInput.value.trim().length > 0) {
+          renderCharacterSearchResults();
+        }
+      });
+      charSearchInput.addEventListener('input', () => {
+        ensurePortraitCatalogLoaded();
+        renderCharacterSearchResults();
+      });
+
+      // 折叠高级兜底：保留手动填写角色名 + packId / URL（兼容高阶用户与旧脚本）
+      const lockAdvDetails = doc.createElement('details');
+      lockAdvDetails.className = 'ark-sp-override-advanced';
+      lockAdvDetails.addEventListener('click', (event) => event.stopPropagation());
+      const lockAdvSummary = doc.createElement('summary');
+      lockAdvSummary.textContent = '高级：手动填写角色名与 packId / URL';
+
       const lockForm = doc.createElement('div');
       lockForm.className = 'ark-sp-override-form';
       const lockNameInput = doc.createElement('input');
@@ -1993,9 +2527,20 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       });
 
       lockForm.append(lockNameInput, lockModeSelect, lockPackInput, lockAddBtn);
+      lockAdvDetails.append(lockAdvSummary, lockForm);
+
       const lockList = doc.createElement('ul');
       lockList.className = 'ark-sp-override-list';
-      lockAddRow.append(lockAddLabel, lockForm, lockList, overrideHint);
+      lockAddRow.append(
+        lockAddLabel,
+        charSearchInput,
+        charUploadFileInput,
+        searchResultsBox,
+        formPickerBox,
+        lockList,
+        lockAdvDetails,
+        overrideHint,
+      );
       extSection.appendChild(lockAddRow);
 
       syncPortraitOverridesUi = () => {
@@ -2003,6 +2548,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
         if (userInput.value !== nextUser) {
           userInput.value = nextUser;
         }
+        const userDesc = describeBoundPortrait(nextUser);
+        userStatusText.textContent = userDesc.text;
+        renderThumbContent(userThumb, userDesc.previewUrl, nextUser.length > 0 ? '立绘' : '默认');
+        userClearBtn.hidden = nextUser.length === 0;
+
         lockList.replaceChildren();
         const entries = Object.entries(currentPortraitOverrides.characterLocks);
         if (entries.length === 0) {
@@ -2016,9 +2566,29 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
           const li = doc.createElement('li');
           li.className = 'ark-sp-override-item';
           li.dataset.arkLockKey = charName;
-          const desc = doc.createElement('span');
-          desc.textContent =
-            rule.mode === 'none' ? `${charName} → 强制无立绘` : `${charName} → ${rule.packId}`;
+
+          const leftWrap = doc.createElement('div');
+          leftWrap.className = 'ark-sp-override-item-main';
+
+          if (rule.mode === 'bind') {
+            const boundDesc = describeBoundPortrait(rule.packId);
+            const miniThumb = doc.createElement('div');
+            miniThumb.className = 'ark-sp-portrait-mini-thumb';
+            renderThumbContent(miniThumb, boundDesc.previewUrl, charName.slice(0, 1));
+            const desc = doc.createElement('span');
+            desc.className = 'ark-sp-override-item-label';
+            desc.textContent = `${charName} → ${boundDesc.text}`;
+            leftWrap.append(miniThumb, desc);
+          } else {
+            const miniThumb = doc.createElement('div');
+            miniThumb.className = 'ark-sp-portrait-mini-thumb';
+            renderThumbContent(miniThumb, null, '无');
+            const desc = doc.createElement('span');
+            desc.className = 'ark-sp-override-item-label';
+            desc.textContent = `${charName} → 强制无立绘`;
+            leftWrap.append(miniThumb, desc);
+          }
+
           const rmBtn = doc.createElement('button');
           rmBtn.type = 'button';
           rmBtn.className = 'ark-sp-override-rm';
@@ -2037,10 +2607,24 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
               `已移除「${charName}」的立绘锁定`,
             );
           });
-          li.append(desc, rmBtn);
+          li.append(leftWrap, rmBtn);
           lockList.appendChild(li);
         }
       };
+
+      syncPortraitCatalogUi = () => {
+        syncPortraitOverridesUi?.();
+        if (charSearchInput.value.trim().length > 0) {
+          renderCharacterSearchResults();
+        }
+        if (selectedCharacter !== null) {
+          const refreshed =
+            portraitCatalog.find((c) => c.entityId === selectedCharacter?.entityId) ?? null;
+          selectedCharacter = refreshed;
+          renderCharacterFormPicker();
+        }
+      };
+
       syncPortraitOverridesUi();
     }
 
@@ -2686,6 +3270,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     syncPortraitOverridesUi?.();
   }
 
+  function setPortraitCatalog(items: readonly SkinPortraitCharacterOption[]): void {
+    portraitCatalog = [...items];
+    syncPortraitCatalogUi?.();
+  }
+
   function setFullscreenState(active: boolean, visible = true): void {
     if (fullscreenBtn === null) {
       return;
@@ -2749,6 +3338,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     setPreferences,
     setExtensionSettings,
     setPortraitOverrides,
+    setPortraitCatalog,
     setFullscreenState,
     setVisible,
     dispose,

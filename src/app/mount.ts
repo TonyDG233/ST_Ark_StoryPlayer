@@ -20,6 +20,7 @@ import {
   type ChatSidecarStorage,
   cacheEntryToSidecarFloor,
   createChatSidecarStorage,
+  uploadUserPortraitFile,
 } from '../adapters/chat-sidecar-storage';
 import {
   buildFloorCacheKey,
@@ -62,6 +63,8 @@ import { createStageFrame, type StageFrame } from '../ui/skin/frame';
 import type {
   SkinChatLogContext,
   SkinDiagnosticsSnapshot,
+  SkinPortraitCharacterOption,
+  SkinPortraitFormOption,
   SkinRenderedFloorItem,
   SkinTavernFloorMessage,
 } from '../ui/skin/skin';
@@ -347,6 +350,10 @@ export function createStExtensionRuntime(
 
   const dynamicResolver: AssetResolver = {
     resolve(logicalId, kind) {
+      const trimmed = logicalId.trim();
+      if (/^(?:data:image\/|\/user\/files\/|blob:)/iu.test(trimmed)) {
+        return trimmed;
+      }
       if (options.localAssetOverride !== undefined) {
         const localHit = options.localAssetOverride.resolve(logicalId, kind);
         if (localHit !== null) {
@@ -947,6 +954,15 @@ export function createStExtensionRuntime(
         lockCount: Object.keys(nextOverrides.characterLocks).length,
       });
     },
+    onLoadPortraitCatalog: async () => {
+      const catalogs = await ensureCatalogs();
+      return buildPortraitCatalogOptions(catalogs);
+    },
+    onUploadUserPortraitFile: (file) =>
+      uploadUserPortraitFile(file, {
+        win,
+        ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+      }),
     onExportSidecarArchive: async () => {
       const chatId = readStChatIdentity(win);
       return sidecarStorage.exportArchiveJson(chatId, cache);
@@ -1072,6 +1088,42 @@ export function createStExtensionRuntime(
       ?.click();
   }
 
+  function buildPortraitCatalogOptions(
+    loaded: LoadedRuntimeCatalogs,
+  ): readonly SkinPortraitCharacterOption[] {
+    const out: SkinPortraitCharacterOption[] = [];
+    for (const entity of loaded.bundle.entities) {
+      const nonDupPacks = entity.packs.filter(
+        (pack) =>
+          pack.visualDuplicateOf === undefined &&
+          !(pack.specialTags?.includes('april_fools') ?? false),
+      );
+      const effectivePacks = nonDupPacks.length > 0 ? nonDupPacks : entity.packs;
+      const forms: SkinPortraitFormOption[] = effectivePacks.map((pack) => {
+        const defaultSprite =
+          loaded.bundle.defaultSprites[pack.packId] ??
+          loaded.portraitLayouts.portraits[pack.packId]?.sprites[0]?.name;
+        const previewUrl =
+          defaultSprite !== undefined
+            ? dynamicResolver.resolve(`${pack.packId}/${defaultSprite}`, 'portrait')
+            : null;
+        return {
+          packId: pack.packId,
+          label: pack.stateLabel || '常规',
+          previewUrl,
+        };
+      });
+      if (forms.length === 0) continue;
+      out.push({
+        entityId: entity.entityId,
+        name: entity.name,
+        aliases: entity.aliases,
+        forms,
+      });
+    }
+    return out;
+  }
+
   async function ensureCatalogs(): Promise<LoadedRuntimeCatalogs> {
     if (loadedCatalogs !== null) {
       return loadedCatalogs;
@@ -1094,6 +1146,7 @@ export function createStExtensionRuntime(
             portraitLayouts: loaded.portraitLayouts,
             allowPrtsTemplateFallback: true,
           });
+          controller.skin.setPortraitCatalog(buildPortraitCatalogOptions(loaded));
           logger.info('catalog', '运行时导演目录加载完成', {
             source: loaded.source,
             ms: Date.now() - startedAt,

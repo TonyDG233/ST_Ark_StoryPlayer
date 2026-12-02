@@ -238,7 +238,6 @@
             <label for="director-mode">索引模式</label>
             <select id="director-mode" class="host-select">
               <option value="d0" selected>d0 · 零静态字典两阶段（默认省费高保真）</option>
-              <option value="tiered">tiered · 分级精简字典 + 两阶段工具检索</option>
               <option value="full">full · 全量静态字典直出（默认 1 轮，适合按次计额反代）</option>
             </select>
             <div style="grid-column: 1 / -1; font-size: 11px; color: #9aa3b2; line-height: 1.4;">
@@ -289,7 +288,7 @@
               min="1"
               max="100"
               value="30"
-              placeholder="tiered 默认 30 / full 默认 1"
+              placeholder="d0 默认 30 / full 默认 1"
             />
 
             <label for="director-max-output">输出上限</label>

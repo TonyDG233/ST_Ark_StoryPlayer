@@ -620,6 +620,26 @@ export function deriveSfxMeta(
   };
 }
 
+/**
+ * 兼容 face_emotions.json v3 复合主键（`packId|groupIndex|spriteName`，如 `char_002_amiya_1|0|char_002_amiya_10`）
+ * 与纯贴图名，始终提取用于 `portrait_layouts.json` 匹配的真实 `spriteName`。
+ */
+export function extractFaceSpriteName(rawId: string): string {
+  const trimmed = rawId.trim();
+  if (!trimmed.includes('|')) {
+    return trimmed;
+  }
+  const parts = trimmed.split('|');
+  if (parts.length >= 3) {
+    const tail = parts.slice(2).join('|').trim();
+    if (tail.length > 0) {
+      return tail;
+    }
+  }
+  const last = parts[parts.length - 1]?.trim();
+  return last && last.length > 0 ? last : trimmed;
+}
+
 function buildEmotionMapFromFaceEmotions(
   faceEmotions: FaceEmotionsFile | null | undefined,
 ): Record<string, Record<string, string>> {
@@ -644,6 +664,7 @@ function buildEmotionMapFromFaceEmotions(
         if (item.faceOccluded || item.coreEmotion === null) {
           continue;
         }
+        const spriteName = extractFaceSpriteName(item.id);
         const verified = item.reviewStatus === 'verified' ? 1 : 0;
         const prev = bestByEmotion.get(item.coreEmotion);
         const better =
@@ -656,10 +677,10 @@ function buildEmotionMapFromFaceEmotions(
           (verified === prev.verified &&
             item.confidence === prev.confidence &&
             group.groupIndex === prev.groupIndex &&
-            compareAsc(item.id, prev.spriteId) < 0);
+            compareAsc(spriteName, prev.spriteId) < 0);
         if (better) {
           bestByEmotion.set(item.coreEmotion, {
-            spriteId: item.id,
+            spriteId: spriteName,
             verified,
             confidence: item.confidence,
             groupIndex: group.groupIndex,

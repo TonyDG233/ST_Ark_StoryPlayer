@@ -115,6 +115,8 @@ interface SfxChannelEntry {
 
 const INSTANT_THRESHOLD_MS = 10;
 const CROSSFADE_TAIL_MS = 200;
+/** 短单次音效禁止开启无缝循环（防止 0.1~1.5s 短脉冲循环成死机锯齿噪音）。 */
+const MIN_LOOPABLE_SFX_DURATION_SEC = 2.0;
 
 function clamp01(value: number): number {
   if (!Number.isFinite(value)) {
@@ -156,6 +158,8 @@ export class AudioController {
   private backend: 'webaudio' | 'native' | 'idle' = 'idle';
   private disposed = false;
   private token = 0;
+  private sfxGeneration = 0;
+  private readonly sfxChannelTokens = new Map<string, number>();
   private context: WebAudioLike | null | undefined = undefined;
   private masterBgmGain: GainNodeLike | null = null;
   private masterSfxGain: GainNodeLike | null = null;
@@ -299,7 +303,15 @@ export class AudioController {
         ? options.delayMs
         : 0;
 
-    // 同名声道重新播放先停旧声道，不同声道并发混音（m_allSoundChannels）。
+    // 同名声道重新播放先停旧声道，并递增声道取消令牌使在途异步解码失效。
+    const generation = this.sfxGeneration;
+    const channelToken = (this.sfxChannelTokens.get(channel) ?? 0) + 1;
+    this.sfxChannelTokens.set(channel, channelToken);
+    const isStillValid = (): boolean =>
+      !this.disposed &&
+      generation === this.sfxGeneration &&
+      this.sfxChannelTokens.get(channel) === channelToken;
+
     const existing = this.sfxChannels.get(channel);
     if (existing !== undefined) {
       this.sfxChannels.delete(channel);
@@ -307,22 +319,28 @@ export class AudioController {
     }
 
     const launch = (): void => {
-      if (this.disposed) {
+      if (!isStillValid()) {
         return;
       }
       if (this.canUseWebAudio(url)) {
-        void this.startWebSfx(url, loop, scriptVol)
+        void this.startWebSfx(url, loop, scriptVol, isStillValid)
           .then((playback) => {
-            if (this.disposed) {
+            if (playback === null) {
+              return;
+            }
+            if (!isStillValid()) {
               playback.stop(0);
               return;
             }
             this.adoptSfx(channel, logicalId, scriptVol, playback, true);
           })
           .catch((error) => {
+            if (!isStillValid()) {
+              return;
+            }
             this.onCorsBlocked?.(url);
             this.warn(`Web Audio 音效失败，改用原生元素：${describeError(error)}`);
-            if (!this.disposed) {
+            if (isStillValid()) {
               this.adoptSfx(
                 channel,
                 logicalId,
@@ -356,6 +374,7 @@ export class AudioController {
     }
     const effectiveFade = fadeMs >= INSTANT_THRESHOLD_MS ? fadeMs : 0;
     if (channel !== undefined) {
+      this.sfxChannelTokens.set(channel, (this.sfxChannelTokens.get(channel) ?? 0) + 1);
       const entry = this.sfxChannels.get(channel);
       if (entry !== undefined) {
         this.sfxChannels.delete(channel);
@@ -363,6 +382,8 @@ export class AudioController {
       }
       return;
     }
+    this.sfxGeneration += 1;
+    this.sfxChannelTokens.clear();
     for (const [key, entry] of [...this.sfxChannels]) {
       this.sfxChannels.delete(key);
       entry.stop(effectiveFade);
@@ -436,6 +457,8 @@ export class AudioController {
       return;
     }
     this.token += 1;
+    this.sfxGeneration += 1;
+    this.sfxChannelTokens.clear();
     this.detachBgm(0);
     for (const entry of this.sfxChannels.values()) {
       entry.stop(0);
@@ -700,6 +723,24 @@ export class AudioController {
     element.src = url;
     element.volume = clamp01(scriptVol * this.effectiveMasterSfx());
 
+    const handleLoadedMetadata = (): void => {
+      element.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      if (
+        loop &&
+        Number.isFinite(element.duration) &&
+        element.duration > 0 &&
+        element.duration < MIN_LOOPABLE_SFX_DURATION_SEC
+      ) {
+        element.loop = false;
+        this.warn(
+          `短单次音效（${element.duration.toFixed(2)}s < ${MIN_LOOPABLE_SFX_DURATION_SEC}s）已自动关闭循环，防止刺耳噪音`,
+        );
+      }
+    };
+    if (loop) {
+      element.addEventListener('loadedmetadata', handleLoadedMetadata);
+    }
+
     const listeners: Array<() => void> = [];
     const handleEnded = (): void => {
       element.removeEventListener('ended', handleEnded);
@@ -713,6 +754,7 @@ export class AudioController {
 
     return {
       stop: (fadeMs = 0) => {
+        element.removeEventListener('loadedmetadata', handleLoadedMetadata);
         element.removeEventListener('ended', handleEnded);
         if (fadeMs <= 0) {
           element.pause();
@@ -935,20 +977,37 @@ export class AudioController {
     });
   }
 
-  private async startWebSfx(url: string, loop: boolean, scriptVol: number): Promise<Playback> {
+  private async startWebSfx(
+    url: string,
+    loop: boolean,
+    scriptVol: number,
+    isStillValid: () => boolean,
+  ): Promise<Playback | null> {
     const context = this.ensureContext();
     const masterOut = this.masterSfxGain;
     if (context === null || masterOut === null) {
       throw new Error('音频上下文不可用');
     }
     const buffer = await this.loadBuffer(url);
-    if (this.disposed) {
-      throw new Error('控制器已销毁');
+    if (!isStillValid()) {
+      return null;
     }
     this.backend = 'webaudio';
+    let effectiveLoop = loop;
+    if (
+      effectiveLoop &&
+      Number.isFinite(buffer.duration) &&
+      buffer.duration > 0 &&
+      buffer.duration < MIN_LOOPABLE_SFX_DURATION_SEC
+    ) {
+      effectiveLoop = false;
+      this.warn(
+        `短单次音效（${buffer.duration.toFixed(2)}s < ${MIN_LOOPABLE_SFX_DURATION_SEC}s）已自动关闭循环，防止刺耳噪音`,
+      );
+    }
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.loop = loop;
+    source.loop = effectiveLoop;
     const channelGain = context.createGain();
     channelGain.gain.value = clamp01(scriptVol);
     source.connect(channelGain);

@@ -5,6 +5,7 @@ import {
   computeChatHash,
   createChatSidecarStorage,
   sidecarFloorToCacheEntry,
+  uploadUserPortraitFile,
 } from '../../src/adapters/chat-sidecar-storage';
 import { createFloorDirectorCache } from '../../src/adapters/director-cache';
 import { createRuntimeLogger } from '../../src/adapters/runtime-logger';
@@ -530,5 +531,38 @@ describe('Wave 6C-1A: 独立聊天旁挂持久化 (COW)、断点续播与立绘�
     };
     expect(Object.keys(saved.floors)).toHaveLength(15);
     storage.dispose();
+  });
+
+  it('9. uploadUserPortraitFile：优先通过 /api/files/upload 持久化返回 /user/files/...，接口不可用时降级压缩 data URL，并拒绝非图片', async () => {
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const file = new File([pngBytes], 'doctor_oc.png', { type: 'image/png' });
+
+    const uploadedPayloads: Array<{ name: string; data: string }> = [];
+    const okFetch: typeof fetch = async (input, init) => {
+      expect(String(input)).toBe('/api/files/upload');
+      uploadedPayloads.push(
+        JSON.parse(String(init?.body ?? '{}')) as { name: string; data: string },
+      );
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+
+    const resOk = await uploadUserPortraitFile(file, {
+      fetchImpl: okFetch,
+      getRequestHeaders: () => ({ 'X-CSRF-Token': 'tok' }),
+    });
+    expect(resOk.storage).toBe('tavern-files');
+    expect(resOk.url).toMatch(/^\/user\/files\/ark_user_portrait_[0-9a-f]+\.png$/u);
+    expect(uploadedPayloads).toHaveLength(1);
+    expect(uploadedPayloads[0]?.data.length).toBeGreaterThan(0);
+
+    const failFetch: typeof fetch = async () => new Response('Not Found', { status: 404 });
+    const resFallback = await uploadUserPortraitFile(file, { fetchImpl: failFetch });
+    expect(resFallback.storage).toBe('data-url');
+    expect(resFallback.url.startsWith('data:image/png;base64,')).toBe(true);
+
+    const badFile = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    await expect(uploadUserPortraitFile(badFile, { fetchImpl: okFetch })).rejects.toThrow(
+      /PNG|WebP|JPG/u,
+    );
   });
 });

@@ -170,6 +170,10 @@
       "fromEntityId": "npc:爱布拉娜"
     },
     {
+      "entityId": "char_450_necras",
+      "fromEntityId": "pack:avg_npc_236"
+    },
+    {
       "entityId": "npc:孽茨雷",
       "fromEntityId": "pack:avg_npc_420_1"
     },
@@ -201,9 +205,9 @@
   "splits": [],
   "packOverrides": {
     "char_002_amiya_1": {
-      "packRole": "operator",
-      "stateLabel": "干员默认",
-      "visualDiff": "黑色连帽外套配蓝色内衬、白衬衫与短裙，双手无武器，标准干员立绘。"
+      "packRole": "story_default",
+      "stateLabel": "早期常规制服（切城/前期主线）",
+      "visualDiff": "黑色连帽外套配蓝色内衬、白衬衫与短裙，双手无武器，切城与早期主线经典默认立绘。"
     },
     "char_002_amiya_summer_2": {
       "packRole": "outfit_or_state",
@@ -216,9 +220,9 @@
       "visualDiff": "白色层叠长裙外罩黑蓝短外套，双手呈黑色爪状、无武器，是升变后的医疗形态。"
     },
     "avg_npc_394_1": {
-      "packRole": "story_default",
+      "packRole": "outfit_or_state",
       "stateLabel": "主线常服（第十章）",
-      "visualDiff": "黑蓝立领长外套配条纹领带与短裙，颈戴项圈，手持断刃残剑，主线剧情常服。"
+      "visualDiff": "黑蓝立领长外套配条纹领带与短裙，颈戴项圈，手持断刃残剑，第十章以后主线剧情常服。"
     },
     "avg_npc_1295_1": {
       "packRole": "young_or_past",
@@ -229,6 +233,11 @@
       "packRole": "battle_damaged",
       "stateLabel": "战损/战斗常服",
       "visualDiff": "同款黑蓝外套但衣摆破损、右臂覆黑色爪甲并背残破武器，明显战损。"
+    },
+    "avg_npc_236": {
+      "packRole": "disguise",
+      "stateLabel": "深池领袖黑影",
+      "visualDiff": "被紫色火焰笼罩的早期深池领袖黑影轮廓形态。"
     }
   }
 }

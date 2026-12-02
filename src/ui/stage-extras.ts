@@ -54,6 +54,7 @@ export interface StageExtrasLayer {
     instant?: boolean,
   ): Promise<void>;
   getFocusoutMap(): Readonly<Record<'bg' | 'char' | 'cg' | 'cgitem', number>>;
+  setPortraitLayouts(next?: PortraitLayoutTable): void;
   reset(targets?: {
     bg: readonly HTMLElement[];
     char: HTMLElement;
@@ -156,7 +157,8 @@ export function createStageExtrasLayer(options: {
   clock?: TimerClock;
   reducedMotion?: boolean;
 }): StageExtrasLayer {
-  const { doc, loader, portraitLayouts } = options;
+  const { doc, loader } = options;
+  let portraitLayouts = options.portraitLayouts;
   const clock = options.clock ?? createTimerClock(doc);
   const reduced = options.reducedMotion ?? prefersReducedMotion(doc);
 
@@ -708,6 +710,9 @@ export function createStageExtrasLayer(options: {
     },
     getFocusoutMap() {
       return { ...focusoutState };
+    },
+    setPortraitLayouts(next) {
+      portraitLayouts = next;
     },
     reset(targets) {
       largeBgStrip.replaceChildren();

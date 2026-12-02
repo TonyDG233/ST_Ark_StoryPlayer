@@ -927,6 +927,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       clock.clearTimeout(handle);
     }
     timers.clear();
+    // 重播/重导/切换楼层时必须立即停止全部 SFX 与 BGM，防止上一轮循环音效残留叠播
+    audio.stopSfx(undefined, 0);
+    audio.stopBgm(0);
     camera.reset();
     transitions.clearBlocker();
     void transitions.clearBackground(0);
@@ -1218,6 +1221,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     },
     setPortraitLayouts(next) {
       spriteLayer.setPortraitLayouts(next);
+      extras.setPortraitLayouts(next);
     },
     setVignetteVisible(visible) {
       vignette.hidden = !visible;

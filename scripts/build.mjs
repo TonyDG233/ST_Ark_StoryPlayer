@@ -219,11 +219,11 @@ async function buildRuntimeCatalogPackage(version) {
         ]),
       ].filter((a) => typeof a === 'string' && a.trim().length > 0 && a !== name);
       const role =
-        (typeof stateOv?.packRole === 'string' && stateOv.packRole.trim().length > 0
-          ? stateOv.packRole.trim()
-          : undefined) ??
         (typeof entityPackOv?.packRole === 'string' && entityPackOv.packRole.trim().length > 0
           ? entityPackOv.packRole.trim()
+          : undefined) ??
+        (typeof stateOv?.packRole === 'string' && stateOv.packRole.trim().length > 0
+          ? stateOv.packRole.trim()
           : undefined) ??
         entry.packRole ??
         'story_default';
@@ -236,8 +236,8 @@ async function buildRuntimeCatalogPackage(version) {
           ? entityPackOv.stateLabel.trim()
           : undefined;
       const stateLabel =
-        (rawStateOvLabel !== undefined && rawStateOvLabel !== name ? rawStateOvLabel : undefined) ??
         entityPackStateLabel ??
+        (rawStateOvLabel !== undefined && rawStateOvLabel !== name ? rawStateOvLabel : undefined) ??
         rawStateOvLabel ??
         (typeof entry.stateLabel === 'string' && entry.stateLabel.trim().length > 0
           ? entry.stateLabel.trim()
@@ -572,23 +572,57 @@ function buildOptions(outfile, format, version, extraPlugins = []) {
   };
 }
 
+/** 读取世界书立绘映射表并合流可选用户覆写层（data/overrides/worldbook_portrait_overrides.json），绝不修改原表。 */
+async function buildMergedWorldbookMapBuffer() {
+  const baseDoc = await readOptionalJson(path.join(generatedDir, 'worldbook_portrait_map.json'));
+  if (baseDoc === null || typeof baseDoc !== 'object') {
+    return null;
+  }
+  const ovDoc = await readOptionalJson(
+    path.join(overridesDir, 'worldbook_portrait_overrides.json'),
+  );
+  const ovEntries =
+    ovDoc?.entries && typeof ovDoc.entries === 'object' && !Array.isArray(ovDoc.entries)
+      ? ovDoc.entries
+      : null;
+  if (ovEntries === null || !Array.isArray(baseDoc.entries)) {
+    return Buffer.from(JSON.stringify(baseDoc), 'utf8');
+  }
+  const mergedEntries = baseDoc.entries.map((entry) => {
+    const patch = typeof entry?.id === 'string' ? ovEntries[entry.id] : undefined;
+    if (!patch || typeof patch !== 'object') {
+      return entry;
+    }
+    const next = { ...entry };
+    if (patch.packId !== undefined) next.packId = patch.packId;
+    if (patch.fallbackPackId !== undefined) next.fallbackPackId = patch.fallbackPackId;
+    if (typeof patch.matchReason === 'string' && patch.matchReason.trim().length > 0) {
+      next.matchReason = patch.matchReason.trim();
+    }
+    if (typeof patch.reviewStatus === 'string' && patch.reviewStatus.trim().length > 0) {
+      next.reviewStatus = patch.reviewStatus.trim();
+    }
+    return next;
+  });
+  return Buffer.from(JSON.stringify({ ...baseDoc, entries: mergedEntries }), 'utf8');
+}
+
 /** 打包酒馆助手单体自包含产物（.bundle.js + .tavernhelper.json）。 */
-async function buildTavernHelperSelfContained(version, runtimeJson) {
+async function buildTavernHelperSelfContained(version, runtimeJson, mergedWorldbookMapBuf) {
   const rawCss = await readFile(styleFile, 'utf8');
   const minifiedCss = (await esbuild.transform(rawCss, { loader: 'css', minify: true })).code;
   const runtimeGzipB64 = gzipSync(Buffer.from(runtimeJson, 'utf8'), { level: 9 }).toString(
     'base64',
   );
 
-  const [faceBuf, bgSemBuf, bgmSemBuf, genericNpcSemBuf, sfxSemBuf, worldbookMapBuf] =
-    await Promise.all([
-      readOptionalBuffer(path.join(generatedDir, 'face_emotions.json')),
-      readOptionalBuffer(path.join(generatedDir, 'background_semantics.json')),
-      readOptionalBuffer(path.join(generatedDir, 'bgm_semantics.json')),
-      readOptionalBuffer(path.join(generatedDir, 'generic_npc_semantics.json')),
-      readOptionalBuffer(path.join(generatedDir, 'sfx_semantics.json')),
-      readOptionalBuffer(path.join(generatedDir, 'worldbook_portrait_map.json')),
-    ]);
+  const [faceBuf, bgSemBuf, bgmSemBuf, genericNpcSemBuf, sfxSemBuf] = await Promise.all([
+    readOptionalBuffer(path.join(generatedDir, 'face_emotions.json')),
+    readOptionalBuffer(path.join(generatedDir, 'background_semantics.json')),
+    readOptionalBuffer(path.join(generatedDir, 'bgm_semantics.json')),
+    readOptionalBuffer(path.join(generatedDir, 'generic_npc_semantics.json')),
+    readOptionalBuffer(path.join(generatedDir, 'sfx_semantics.json')),
+  ]);
+  const worldbookMapBuf = mergedWorldbookMapBuf ?? (await buildMergedWorldbookMapBuffer());
   const faceEmotionsGzipB64 =
     faceBuf !== null ? gzipSync(faceBuf, { level: 9 }).toString('base64') : null;
   const backgroundSemanticsGzipB64 =
@@ -678,14 +712,13 @@ async function copyAssets(version) {
   const runtimeJson = JSON.stringify(runtimeCatalog);
   await writeFile(path.join(distDir, 'runtime-catalogs.json'), runtimeJson, 'utf8');
 
-  // 旁路热插拔文件：若已落盘则自动随 dist/ 复制，缺失静默跳过零报错（含 §17 sfx_semantics / §18 worldbook_portrait_map）
+  // 旁路热插拔文件：若已落盘则自动随 dist/ 复制，缺失静默跳过零报错（含 §17 sfx_semantics / §18 worldbook_portrait_map + 用户覆写合流）
   const optionalSidecarFiles = [
     'face_emotions.json',
     'background_semantics.json',
     'bgm_semantics.json',
     'generic_npc_semantics.json',
     'sfx_semantics.json',
-    'worldbook_portrait_map.json',
   ];
   const copiedOptional = [];
   for (const name of optionalSidecarFiles) {
@@ -697,8 +730,13 @@ async function copyAssets(version) {
       // 文件尚未生成属正常状态
     }
   }
+  const mergedWorldbookMapBuf = await buildMergedWorldbookMapBuffer();
+  if (mergedWorldbookMapBuf !== null) {
+    await writeFile(path.join(distDir, 'worldbook_portrait_map.json'), mergedWorldbookMapBuf);
+    copiedOptional.push('worldbook_portrait_map.json');
+  }
 
-  await buildTavernHelperSelfContained(version, runtimeJson);
+  await buildTavernHelperSelfContained(version, runtimeJson, mergedWorldbookMapBuf);
 
   if (extDir.length > 0) {
     await mkdir(extDir, { recursive: true });

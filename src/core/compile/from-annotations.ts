@@ -233,6 +233,7 @@ interface CompileContext {
   activeCutin: boolean;
   activeTint: boolean;
   activeRumble: boolean;
+  activeLoopSfx: boolean;
   reporter: NormalizeReporter;
 }
 
@@ -565,6 +566,7 @@ function processBgmVolume(context: CompileContext, slice: number, raw: unknown):
 function processSfx(context: CompileContext, slice: number, raw: unknown): void {
   if (raw === null) {
     pushOp(context, slice, { op: 'audio.stopSfx' });
+    context.activeLoopSfx = false;
     return;
   }
   if (typeof raw === 'string') {
@@ -576,6 +578,7 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
     const lowered = key.trim().toLowerCase();
     if (lowered === 'none' || lowered === 'stop' || lowered === 'clear' || lowered === 'off') {
       pushOp(context, slice, { op: 'audio.stopSfx' });
+      context.activeLoopSfx = false;
       return;
     }
     if (context.sfxByLower.size > 0) {
@@ -604,6 +607,9 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
         ...(channel === undefined ? {} : { channel }),
         ...(fadeMs === undefined ? {} : { fadeMs }),
       });
+      if (channel === undefined) {
+        context.activeLoopSfx = false;
+      }
       return;
     }
     const rawKey = asNonEmptyString(raw.key);
@@ -637,6 +643,9 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
       ...(loop === undefined ? {} : { loop }),
       ...(delayMs === undefined ? {} : { delayMs }),
     });
+    if (loop === true) {
+      context.activeLoopSfx = true;
+    }
     return;
   }
   degrade(context, `slice ${slice}：sfx 值非法，已丢弃`);
@@ -2487,6 +2496,10 @@ function processStagePayload(
       context.keepSticker = false;
       context.explicitKeepSticker = false;
     }
+    if (context.activeLoopSfx && payload.sfx === undefined) {
+      pushOp(context, slice, { op: 'audio.stopSfx', fadeMs: 600 });
+      context.activeLoopSfx = false;
+    }
     const resetResult = buildHardSceneResetOps(
       {
         activeActors: context.activeActors,
@@ -2667,7 +2680,8 @@ function processStagePayload(
     }
   }
   if (presetExpansion?.postOps !== undefined) {
-    for (const op of presetExpansion.postOps) {
+    for (const rawOp of presetExpansion.postOps) {
+      let op = rawOp;
       // 同拍刚通过 enterModifier 注入 silhouette/alpha 的槽位跳过重复 pose/action 补丁
       if (
         (op.op === 'actor.pose' &&
@@ -2682,6 +2696,19 @@ function processStagePayload(
           enteredSlotsInBeat.has(op.slot))
       ) {
         continue;
+      }
+      // 三人同屏（slot 0/1/2 均在场）保护：actor.reset_pos 归位到外扩基准，actor.step_closer/step_back 相对外扩基准偏移且不侵入中槽安全区
+      if (
+        context.threeActorSpreadActive &&
+        op.op === 'actor.action' &&
+        op.action === 'move' &&
+        (op.slot === 0 || op.slot === 2) &&
+        typeof op.x === 'number'
+      ) {
+        const base = op.slot === 0 ? -DIRECTOR_THREE_ACTOR_SPREAD_X : DIRECTOR_THREE_ACTOR_SPREAD_X;
+        const shiftedX = op.x === 0 ? base : base + op.x;
+        const safeX = op.slot === 0 ? Math.min(shiftedX, -100) : Math.max(shiftedX, 100);
+        op = { ...op, x: safeX };
       }
       pushOp(context, slice, op);
       if (op.op === 'actor.focus') {
@@ -2790,9 +2817,17 @@ function syncThreeActorHorizontalSpread(
       const op = context.ops[i];
       if (op?.op !== 'actor.enter' || op.x !== undefined) continue;
       if (op.slot === 0) {
-        context.ops[i] = { ...op, x: -DIRECTOR_THREE_ACTOR_SPREAD_X };
+        context.ops[i] = {
+          ...op,
+          x: -DIRECTOR_THREE_ACTOR_SPREAD_X,
+          ...(op.fromX === undefined ? {} : { fromX: op.fromX - DIRECTOR_THREE_ACTOR_SPREAD_X }),
+        };
       } else if (op.slot === 2) {
-        context.ops[i] = { ...op, x: DIRECTOR_THREE_ACTOR_SPREAD_X };
+        context.ops[i] = {
+          ...op,
+          x: DIRECTOR_THREE_ACTOR_SPREAD_X,
+          ...(op.fromX === undefined ? {} : { fromX: op.fromX + DIRECTOR_THREE_ACTOR_SPREAD_X }),
+        };
       }
     }
     if (!context.threeActorSpreadActive) {
@@ -2879,6 +2914,7 @@ function processClear(context: CompileContext, slice: number): void {
   context.activeCutin = false;
   context.activeTint = false;
   context.activeRumble = false;
+  context.activeLoopSfx = false;
 }
 
 function processScratchpad(
@@ -3025,6 +3061,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     activeCutin: false,
     activeTint: false,
     activeRumble: false,
+    activeLoopSfx: false,
     reporter: {
       degrade: (msg) => degrade(context, msg),
       degradeSoft: (msg) => degradeSoft(context, msg),

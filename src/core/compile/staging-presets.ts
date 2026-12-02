@@ -11,8 +11,8 @@
 
 import type { StageOp } from '../ir/schema';
 
-/** 导演三人同屏（slot 0/1/2 全部在场）时左右外扩偏移量（px，1280×720 基准）。 */
-export const DIRECTOR_THREE_ACTOR_SPREAD_X = 100;
+/** 导演三人同屏（slot 0/1/2 全部在场）时左右外扩偏移量（px，1280×720 基准：280 / 640 / 1000，间距 360px 避免宽立绘与武器遮挡中位角色）。 */
+export const DIRECTOR_THREE_ACTOR_SPREAD_X = 160;
 
 /**
  * 显式集中管理的编译器默认时序表（毫秒）：
