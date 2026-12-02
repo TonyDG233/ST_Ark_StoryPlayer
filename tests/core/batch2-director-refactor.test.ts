@@ -429,6 +429,7 @@ describe('Batch 2 任务 2 & 4：D0 零静态字典 + 两阶段核心引擎', ()
           { name: '凯尔希', portraitId: 'avg_003_kalts_1' },
           { name: '原创主角', portraitId: '无（原创角色，保持无立绘）' },
           { name: '旁观者', portraitId: 'none' },
+          { name: 'AMa-10', portraitId: null, note: '前文明机械体状态' },
           { name: '幻觉角色', portraitId: 'avg_fake_999' },
         ],
         backgrounds: ['bg_hillside', 'bg_not_exist'],
@@ -450,7 +451,15 @@ describe('Batch 2 任务 2 & 4：D0 零静态字典 + 两阶段核心引擎', ()
         'sfx:sfx_fake',
       ]),
     );
-    expect(formatValidatedAssetSheetMarkdown(sheet)).toContain('bg_hillside');
+    expect(sheet.noPortraitCharacters?.map((c) => c.name)).toEqual([
+      '原创主角',
+      '旁观者',
+      'AMa-10',
+    ]);
+    const sheetMd = formatValidatedAssetSheetMarkdown(sheet);
+    expect(sheetMd).toContain('bg_hillside');
+    expect(sheetMd).toContain('### 无立绘角色');
+    expect(sheetMd).toContain('AMa-10 (前文明机械体状态)');
 
     // 验证批量切分：短楼单批，长楼均衡分批
     const shortPretag = pretagFloorMessage('第一段。\n\n第二段。');

@@ -248,6 +248,32 @@ describe('Wave 6B-1 / Batch 2：纯自然段行号 L001.. + 编译器兼容性 +
       expect(payload.suggestions.some((s) => s.includes('avg_003_kalts_1'))).toBe(true);
     }
 
+    // 原创角色 / 前文明机械体代号查询 0 命中：不返回风马牛不相及的具名干员诱导顶包，并在 hint 明确禁止顶包
+    const ocRes = runTool('search_characters', { query: '阮薇薇' }, deps);
+    expect(ocRes.ok).toBe(true);
+    if (ocRes.ok) {
+      const payload = ocRes.result as {
+        hits: unknown[];
+        suggestions: string[];
+        hint: string;
+      };
+      expect(payload.hits).toEqual([]);
+      expect(payload.suggestions).toEqual([]);
+      expect(payload.hint).toContain('严禁借用无关具名干员立绘顶包');
+    }
+    const mechRes = runTool('search_characters', { query: 'Ama-10' }, deps);
+    expect(mechRes.ok).toBe(true);
+    if (mechRes.ok) {
+      const payload = mechRes.result as {
+        hits: unknown[];
+        suggestions: string[];
+        hint: string;
+      };
+      expect(payload.hits).toEqual([]);
+      expect(payload.suggestions).toEqual([]);
+      expect(payload.hint).toContain('保持无立绘纯对白');
+    }
+
     // 空过滤条件保持向后兼容返回 []
     const emptyBg = runTool('search_backgrounds', {}, deps);
     expect(emptyBg).toEqual({ ok: true, result: [] });

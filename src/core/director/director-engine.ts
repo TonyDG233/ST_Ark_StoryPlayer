@@ -229,9 +229,15 @@ export interface ValidatedSfxPlan {
   readonly intensity?: string;
 }
 
+export interface ValidatedNoPortraitPlan {
+  readonly name: string;
+  readonly reason?: string;
+}
+
 export interface ValidatedAssetSheet {
   readonly scenes: readonly ValidatedScenePlan[];
   readonly characters: readonly ValidatedCharacterPlan[];
+  readonly noPortraitCharacters?: readonly ValidatedNoPortraitPlan[];
   readonly genericNpcs: readonly ValidatedGenericNpcPlan[];
   readonly backgrounds: readonly ValidatedBackgroundPlan[];
   readonly bgms: readonly ValidatedBgmPlan[];
@@ -863,6 +869,7 @@ export function parseAndValidateAssetSheet(
   const bgMap = new Map<string, ValidatedBackgroundPlan>();
   const bgmMap = new Map<string, ValidatedBgmPlan>();
   const charMap = new Map<string, ValidatedCharacterPlan>();
+  const noPortraitMap = new Map<string, ValidatedNoPortraitPlan>();
   const npcMap = new Map<string, ValidatedGenericNpcPlan>();
   const sfxMap = new Map<string, ValidatedSfxPlan>();
   const scenes: ValidatedScenePlan[] = [];
@@ -1030,19 +1037,52 @@ export function parseAndValidateAssetSheet(
       for (const rawChar of parsed.characters) {
         if (rawChar === null || typeof rawChar !== 'object' || Array.isArray(rawChar)) continue;
         const obj = rawChar as Record<string, unknown>;
+        const rawName = asTrimmedString(obj.name);
         const rawPid =
           asTrimmedString(obj.portraitId) ?? asTrimmedString(obj.packId) ?? asTrimmedString(obj.id);
+        const explicitNone =
+          obj.portraitId === null ||
+          rawPid === undefined ||
+          /^(?:none|null|无(?:立绘)?(?:\s*[（(].*[)）])?)$/iu.test(rawPid);
+        if (explicitNone) {
+          if (rawName) {
+            const key = rawName.toLowerCase();
+            if (!noPortraitMap.has(key)) {
+              const reason = asTrimmedString(obj.note) ?? asTrimmedString(obj.form);
+              noPortraitMap.set(key, {
+                name: rawName,
+                ...(reason ? { reason } : {}),
+              });
+            }
+          }
+          continue;
+        }
         const pid = resolvePortrait(rawPid);
         if (pid) {
           if (bundle.isGenericNpcPortrait(pid)) {
-            upsertNpc(pid, asTrimmedString(obj.name), asTrimmedString(obj.note));
+            upsertNpc(pid, rawName, asTrimmedString(obj.note));
           } else {
-            upsertChar(
-              pid,
-              asTrimmedString(obj.name),
-              asTrimmedString(obj.form),
-              asTrimmedString(obj.note),
-            );
+            upsertChar(pid, rawName, asTrimmedString(obj.form), asTrimmedString(obj.note));
+          }
+        }
+      }
+    }
+    if (Array.isArray(parsed.noPortraitCharacters)) {
+      for (const rawItem of parsed.noPortraitCharacters) {
+        if (typeof rawItem === 'string') {
+          const name = rawItem.trim();
+          if (name.length > 0 && !noPortraitMap.has(name.toLowerCase())) {
+            noPortraitMap.set(name.toLowerCase(), { name });
+          }
+        } else if (rawItem !== null && typeof rawItem === 'object' && !Array.isArray(rawItem)) {
+          const obj = rawItem as Record<string, unknown>;
+          const name = asTrimmedString(obj.name);
+          if (name && !noPortraitMap.has(name.toLowerCase())) {
+            const reason = asTrimmedString(obj.reason) ?? asTrimmedString(obj.note);
+            noPortraitMap.set(name.toLowerCase(), {
+              name,
+              ...(reason ? { reason } : {}),
+            });
           }
         }
       }
@@ -1080,6 +1120,7 @@ export function parseAndValidateAssetSheet(
   return {
     scenes,
     characters: [...charMap.values()],
+    ...(noPortraitMap.size > 0 ? { noPortraitCharacters: [...noPortraitMap.values()] } : {}),
     genericNpcs: [...npcMap.values()],
     backgrounds: [...bgMap.values()],
     bgms: [...bgmMap.values()],
@@ -1136,6 +1177,13 @@ export function formatValidatedAssetSheetMarkdown(
       const form = ch.form ? `[${ch.form}]` : '';
       const note = ch.note ? ` | ${ch.note}` : '';
       lines.push(`- ${ch.name}${form}: ${ch.portraitId}${em}${note}`);
+    }
+  }
+
+  if (sheet.noPortraitCharacters && sheet.noPortraitCharacters.length > 0) {
+    lines.push('### 无立绘角色（严禁入场立绘或借其他干员顶包，仅保留 speaker 与台词）');
+    for (const item of sheet.noPortraitCharacters) {
+      lines.push(`- ${item.name}${item.reason ? ` (${item.reason})` : ''}`);
     }
   }
 

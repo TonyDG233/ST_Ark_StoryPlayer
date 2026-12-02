@@ -915,14 +915,9 @@ function buildCharacterZeroHitFallback(
   const ranked = index.characters
     .map((entry) => ({
       entry,
-      score: bestFieldSimilarity(queries, [
-        entry.name,
-        entry.id,
-        entry.form ?? '',
-        ...entry.aliases,
-      ]),
+      score: bestFieldSimilarity(queries, [entry.name, entry.id, ...entry.aliases]),
     }))
-    .filter((item) => item.score >= 0.2)
+    .filter((item) => item.score >= 0.5)
     .sort((a, b) => (b.score !== a.score ? b.score - a.score : compareIds(a.entry.id, b.entry.id)))
     .slice(0, FUZZY_SUGGESTION_LIMIT);
 
@@ -930,7 +925,10 @@ function buildCharacterZeroHitFallback(
     hits: [],
     searchedScope: `characters(${index.characters.length})`,
     suggestions: ranked.map((item) => formatCharacterHitCompact(toCharacterHit(item.entry))),
-    hint: '精确检索未命中；以上为最相近候选。若要检索别称/泛化人群/NPC 包，可缩短关键词或调用 vfs_grep("/catalog/characters.tsv", ...)。',
+    hint:
+      ranked.length > 0
+        ? '精确检索未命中；仅当确属拼写相近的官方同一角色时才参考以上候选。若该角色为原创角色(OC)、机械体/非人形/终端语音或官方无对应形态的角色，严禁借用其他具名干员顶包，请保持无立绘纯对白（仅无名士兵/市民等泛化路人可调用 search_generic_npcs）。'
+        : '精确检索未命中官方具名角色。若该角色为原创角色(OC)、机械体/非人形/终端语音或官方无对应形态的角色，请直接保持无立绘纯对白（并在阶段一通告单将 portraitId 设为 null），严禁借用无关具名干员立绘顶包；仅无名士兵/市民等泛化路人可调用 search_generic_npcs。',
   };
 }
 
