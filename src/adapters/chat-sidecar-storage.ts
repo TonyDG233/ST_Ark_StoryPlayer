@@ -40,6 +40,7 @@ export interface ChatSidecarFloorRecord {
   readonly mesId: number;
   readonly swipeId: number;
   readonly contentHash: string;
+  readonly proseHash?: string;
   readonly mode: CompactIndexMode;
   readonly expandedJsonl: string;
   readonly startSnapshot: CompressedStageSnapshot | null;
@@ -237,6 +238,9 @@ export function normalizeChatSidecarArchive(raw: ChatSidecarArchive): ChatSideca
       mesId: floor.mesId,
       swipeId: floor.swipeId,
       contentHash: floor.contentHash,
+      ...(typeof floor.proseHash === 'string' && floor.proseHash.length > 0
+        ? { proseHash: floor.proseHash }
+        : {}),
       mode: floor.mode === 'full' ? 'full' : floor.mode === 'tiered' ? 'tiered' : 'd0',
       expandedJsonl: floor.expandedJsonl,
       startSnapshot: floor.startSnapshot ?? null,
@@ -279,6 +283,9 @@ export function cacheEntryToSidecarFloor(entry: FloorDirectorCacheEntry): ChatSi
     mesId: entry.mesId,
     swipeId: entry.swipeId,
     contentHash: entry.contentHash,
+    ...(typeof entry.proseHash === 'string' && entry.proseHash.length > 0
+      ? { proseHash: entry.proseHash }
+      : {}),
     mode: entry.mode,
     expandedJsonl: entry.jsonl,
     startSnapshot: entry.startSnapshot ?? null,
@@ -313,6 +320,9 @@ export function sidecarFloorToCacheEntry(
     mesId: floor.mesId,
     swipeId: floor.swipeId,
     contentHash: floor.contentHash,
+    ...(typeof floor.proseHash === 'string' && floor.proseHash.length > 0
+      ? { proseHash: floor.proseHash }
+      : {}),
     mode: floor.mode,
     jsonl: floor.expandedJsonl,
     startSnapshot: floor.startSnapshot ?? null,

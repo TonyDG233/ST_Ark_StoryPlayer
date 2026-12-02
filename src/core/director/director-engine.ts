@@ -2006,6 +2006,10 @@ export async function runDirectorEngine(
       if (draftStore.getBeatCount() > 0) {
         usedDraftStore = true;
         const snap = draftStore.finalize();
+        // 若中间轮次曾触及 length 上限但后续已通过 finish_script 补完且零漏段告警，解除 partial 标记以免跳过缓存落盘
+        if (draftFinished && snap.finishWarnings.length === 0) {
+          partial = false;
+        }
         batchSizes.push(...snap.batchSizes);
         collectedLintIssues.push(...draftStore.getLastLintIssues());
         if (snap.finishWarnings.length > 0) {
@@ -2140,6 +2144,9 @@ export async function runDirectorEngine(
           candidateOut = revisedJsonl;
           initialCompiled = revisedCompiled;
           finalLint = lintAfter;
+          if (repairFinish !== 'length' && !lintAfter.shouldRevise) {
+            partial = false;
+          }
         } else if (isEmptyInitial) {
           partial = true;
         }

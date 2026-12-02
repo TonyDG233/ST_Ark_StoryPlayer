@@ -25,8 +25,11 @@ import {
 import {
   buildFloorCacheKey,
   createFloorDirectorCache,
+  extractStableProseForCache,
   extractUsedAssetsSummary,
   type FloorDirectorCache,
+  type FloorDirectorCacheEntry,
+  hashFloorProse,
 } from '../adapters/director-cache';
 import {
   createRuntimeLogger,
@@ -252,6 +255,24 @@ export function getMountedExtensionRuntime(doc?: Document): StExtensionRuntime |
   return root !== null ? (RUNTIME_BY_ROOT.get(root) ?? null) : null;
 }
 
+function resolveHostIndexedDb(win: Window | null): IDBFactory | null {
+  try {
+    if (win !== null && typeof win.indexedDB !== 'undefined' && win.indexedDB !== null) {
+      return win.indexedDB;
+    }
+  } catch {
+    // 忽略跨域/受限窗口 indexedDB 读取异常
+  }
+  try {
+    if (typeof globalThis.indexedDB !== 'undefined' && globalThis.indexedDB !== null) {
+      return globalThis.indexedDB;
+    }
+  } catch {
+    // 忽略受限环境异常
+  }
+  return null;
+}
+
 function parseMesIdArg(arg: unknown): number | null {
   if (typeof arg === 'number' && Number.isInteger(arg) && arg >= 0) {
     return arg;
@@ -322,7 +343,11 @@ export function createStExtensionRuntime(
     logger.debug('ui', '已向宿主 <head> 注入内嵌样式', { bytes: options.inlineCss.length });
   }
 
-  const cache = options.cache ?? createFloorDirectorCache();
+  const cache =
+    options.cache ??
+    createFloorDirectorCache({
+      indexedDB: resolveHostIndexedDb(win),
+    });
   const sidecarStorage =
     options.sidecarStorage ??
     createChatSidecarStorage({
@@ -336,6 +361,7 @@ export function createStExtensionRuntime(
   let activeMesId: number | null = null;
   let activeChatIdentity: string | null = null;
   let activeCacheKey: string | null = null;
+  let stagePlaySessionSeq = 0;
   let resumeBannerBeat: number | null = null;
   const hydratedChats = new Set<string>();
   let isGenerating = false;
@@ -605,6 +631,7 @@ export function createStExtensionRuntime(
 
   function close(): void {
     if (disposed) return;
+    stagePlaySessionSeq += 1;
     pendingInlineSend = false;
     pendingInlineSendBaselineMesId = null;
     controller.skin.setComposerBusy(false);
@@ -749,6 +776,51 @@ export function createStExtensionRuntime(
     }
   }
 
+  async function findCachedFloorEntry(floor: {
+    readonly chatIdentity: string;
+    readonly mesId: number;
+    readonly swipeId: number;
+    readonly contentHash: string;
+    readonly text: string;
+  }): Promise<{
+    readonly entry: FloorDirectorCacheEntry | null;
+    readonly matchedBy: 'exact' | 'prose' | 'legacy' | null;
+  }> {
+    const exactKey = buildFloorCacheKey({
+      chatIdentity: floor.chatIdentity,
+      mesId: floor.mesId,
+      swipeId: floor.swipeId,
+      contentHash: floor.contentHash,
+    });
+    const exactHit = await cache.get(exactKey);
+    if (exactHit !== null) {
+      return { entry: exactHit, matchedBy: 'exact' };
+    }
+    const stableProse = extractStableProseForCache(floor.text);
+    const currentProseHash = hashFloorProse(floor.text);
+    const sameFloorCandidates = (await cache.listByChat(floor.chatIdentity)).filter(
+      (item) => item.mesId === floor.mesId && item.swipeId === floor.swipeId,
+    );
+    for (const candidate of sameFloorCandidates) {
+      if (candidate.proseHash !== undefined && candidate.proseHash === currentProseHash) {
+        return { entry: candidate, matchedBy: 'prose' };
+      }
+    }
+    if (stableProse.length > 0) {
+      for (const candidate of sameFloorCandidates) {
+        if (candidate.proseHash !== undefined) continue;
+        const excerpt = (candidate.usedAssetsSummary?.lastLineExcerpt ?? '')
+          .replace(/…+$/u, '')
+          .replace(/\s+/gu, ' ')
+          .trim();
+        if (excerpt.length >= 6 && stableProse.includes(excerpt)) {
+          return { entry: candidate, matchedBy: 'legacy' };
+        }
+      }
+    }
+    return { entry: null, matchedBy: null };
+  }
+
   async function syncLatestFloorCacheVisualState(): Promise<void> {
     if (disposed || latestFloorButton === null) return;
     const mesId = latestFloorButton.getAttachedMesId();
@@ -762,13 +834,7 @@ export function createStExtensionRuntime(
       latestFloorButton.setFloorState(mesId, 'idle');
       return;
     }
-    const key = buildFloorCacheKey({
-      chatIdentity: floor.chatIdentity,
-      mesId: floor.mesId,
-      swipeId: floor.swipeId,
-      contentHash: floor.contentHash,
-    });
-    const hit = await cache.get(key);
+    const { entry: hit } = await findCachedFloorEntry(floor);
     if (!disposed) {
       latestFloorButton.setFloorState(mesId, hit !== null ? 'cached' : 'idle');
     }
@@ -1192,18 +1258,25 @@ export function createStExtensionRuntime(
     const openStage = playOptions.openStage !== false;
     const forceRedirect = playOptions.forceRedirect === true;
     const source = playOptions.source ?? 'manual';
+    let myPlaySessionId: number | null = null;
+    if (openStage) {
+      stagePlaySessionSeq += 1;
+      myPlaySessionId = stagePlaySessionSeq;
+    }
+    const stillOwnsStage = (): boolean =>
+      openStage && !disposed && myPlaySessionId === stagePlaySessionSeq;
 
     const floor = readStFloorMessage(mesId, { win, doc });
     if (floor === null) {
       logger.warn('director', '未找到可播放正文', { mesId, source });
-      if (openStage) {
+      if (stillOwnsStage()) {
         open();
         showStatus(`未找到第 ${mesId} 楼的可播放正文`, false);
       }
       throw new Error(`未找到第 ${mesId} 楼的可播放正文`);
     }
 
-    if (openStage) {
+    if (stillOwnsStage()) {
       open();
       controller.setMacros(resolveMacros());
       showStatus('正在加载运行时导演目录…', false);
@@ -1224,14 +1297,14 @@ export function createStExtensionRuntime(
     const existingFlight = !forceRedirect ? inFlightDirects.get(cacheKey) : undefined;
     if (existingFlight !== undefined) {
       logger.info('director', '命中进行中的同楼层并发任务，复用结果', { mesId, source });
-      if (openStage) {
+      if (stillOwnsStage()) {
         showStatus(`正在等待第 #${mesId} 楼导演完成…`, false);
       }
       const res = await existingFlight;
-      if (openStage) {
+      if (stillOwnsStage()) {
         const catalogs = await ensureCatalogs();
-        const cached = await cache.get(cacheKey);
-        if (cached !== null) {
+        const { entry: cached } = await findCachedFloorEntry(floor);
+        if (cached !== null && stillOwnsStage()) {
           const hostNames = readStHostNames(win);
           const playerNames = [
             '{{user}}',
@@ -1250,7 +1323,7 @@ export function createStExtensionRuntime(
           });
           activeMesId = floor.mesId;
           activeChatIdentity = floor.chatIdentity;
-          activeCacheKey = cacheKey;
+          activeCacheKey = cached.key;
           hideStatus();
           syncInlineComposerAvailability();
           await controller.load(compiled.playableScript, { startImmediately: true });
@@ -1266,7 +1339,10 @@ export function createStExtensionRuntime(
       latestFloorButton?.setFloorState(floor.mesId, 'directing');
       try {
         const catalogs = await ensureCatalogs();
-        const cached = forceRedirect ? null : await cache.get(cacheKey);
+        const lookup = forceRedirect
+          ? { entry: null, matchedBy: null }
+          : await findCachedFloorEntry(floor);
+        const cached = lookup.entry;
         const previousStage =
           cached?.startSnapshot !== undefined
             ? cached.startSnapshot
@@ -1307,17 +1383,24 @@ export function createStExtensionRuntime(
             opsCount: compiled.playableScript.ops.length,
             at: new Date().toISOString(),
           };
-          logger.info('cache', '命中楼层导演缓存', {
-            mesId: floor.mesId,
-            swipeId: floor.swipeId,
-            ops: compiled.playableScript.ops.length,
-            resumeBeat: savedBeatIndex,
-            source,
-          });
-          if (openStage) {
+          logger.info(
+            'cache',
+            lookup.matchedBy === 'exact'
+              ? '命中楼层导演缓存'
+              : '命中同楼正文指纹缓存（忽略非正文标签/空白变动）',
+            {
+              mesId: floor.mesId,
+              swipeId: floor.swipeId,
+              matchedBy: lookup.matchedBy,
+              ops: compiled.playableScript.ops.length,
+              resumeBeat: savedBeatIndex,
+              source,
+            },
+          );
+          if (stillOwnsStage()) {
             activeMesId = floor.mesId;
             activeChatIdentity = floor.chatIdentity;
-            activeCacheKey = cacheKey;
+            activeCacheKey = cached.key;
             hideStatus();
             syncInlineComposerAvailability();
             await controller.load(compiled.playableScript, {
@@ -1344,7 +1427,7 @@ export function createStExtensionRuntime(
           };
         }
 
-        if (openStage) {
+        if (stillOwnsStage()) {
           if (activeMesId !== null && activeMesId !== floor.mesId) {
             controller.renderer.getAudio().stopSfx(undefined, 0);
           }
@@ -1439,7 +1522,7 @@ export function createStExtensionRuntime(
           logger,
           ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
           onStageProgress: (ev) => {
-            if (!openStage || disposed) return;
+            if (!stillOwnsStage()) return;
             if (!streamLoaded) {
               showStatus(ev.message, false);
             } else if (ev.stage === 'stage2_batch_start' || ev.stage === 'stage2_batch_done') {
@@ -1452,7 +1535,7 @@ export function createStExtensionRuntime(
           ...(useStreamingPlayback
             ? {
                 onBatchCompiled: async (batchEv) => {
-                  if (disposed) return;
+                  if (!stillOwnsStage()) return;
                   const nextStatusLabel = batchEv.isFinal
                     ? batchEv.partial
                       ? `部分完成（至 L${String(batchEv.endLine).padStart(3, '0')}），可继续观看或重导`
@@ -1515,6 +1598,7 @@ export function createStExtensionRuntime(
           mesId: floor.mesId,
           swipeId: floor.swipeId,
           contentHash: floor.contentHash,
+          proseHash: hashFloorProse(floor.text),
           mode: result.mode,
           jsonl: result.jsonl,
           startSnapshot: previousStage,
@@ -1573,7 +1657,7 @@ export function createStExtensionRuntime(
           streamed: streamLoaded,
         });
 
-        if (openStage) {
+        if (stillOwnsStage()) {
           activeMesId = floor.mesId;
           activeChatIdentity = floor.chatIdentity;
           activeCacheKey = cacheKey;
@@ -1597,6 +1681,8 @@ export function createStExtensionRuntime(
                 : null,
             });
           }
+          await syncChatLogContextToSkin();
+        } else if (!disposed) {
           await syncChatLogContextToSkin();
         }
         return {

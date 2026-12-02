@@ -32,11 +32,11 @@ function compileSingle(
 }
 
 describe('compileFromAnnotations', () => {
-  it('混合夹具统计精确：17 行 / 20 op / 5 降级', () => {
+  it('混合夹具统计精确：17 行 / 21 op / 5 降级', () => {
     const result = compileMixed();
 
     expect(result.stats).toEqual({ lines: 17, accepted: 17, rejected: 0, degraded: 5 });
-    expect(result.script.ops).toHaveLength(20);
+    expect(result.script.ops).toHaveLength(21);
     expect(result.script.irVersion).toBe(1);
     expect(result.script.source).toBe('annotations');
   });
@@ -58,6 +58,7 @@ describe('compileFromAnnotations', () => {
       { op: 'screen.flash', color: '#ffffff', durationMs: 100 },
       { op: 'screen.fade', direction: 'out', color: '#000000', durationMs: 150 },
       { op: 'actor.enter', slot: 3, portraitId: 'p-03', expr: 'worry', fadeMs: 700 },
+      { op: 'actor.exit', slot: 1, fadeMs: 0 },
       { op: 'actor.enter', slot: 0, portraitId: 'p-02', fadeMs: 700 },
       { op: 'actor.exit', slot: 0 },
       { op: 'actor.exit', slot: 1 },
@@ -82,9 +83,9 @@ describe('compileFromAnnotations', () => {
       8: { start: 9, end: 10 },
       9: { start: 10, end: 11 },
       10: { start: 11, end: 12 },
-      14: { start: 12, end: 14 },
-      16: { start: 14, end: 19 },
-      17: { start: 19, end: 20 },
+      14: { start: 12, end: 15 },
+      16: { start: 15, end: 20 },
+      17: { start: 20, end: 21 },
     });
   });
 
@@ -372,9 +373,9 @@ describe('compileFromAnnotations', () => {
     });
 
     expect(result.sliceToOpRange[101]).toEqual({ start: 0, end: 2 });
-    expect(result.sliceToOpRange[117]).toEqual({ start: 19, end: 20 });
+    expect(result.sliceToOpRange[117]).toEqual({ start: 20, end: 21 });
     expect(result.sliceToOpRange[1]).toBeUndefined();
-    expect(result.script.ops).toHaveLength(20);
+    expect(result.script.ops).toHaveLength(21);
   });
 
   it('accepted > 0 时 repairHint 为 null', () => {
@@ -723,5 +724,156 @@ describe('compileFromAnnotations', () => {
       op: 'audio.stopSfx',
       fadeMs: 2000,
     });
+  });
+
+  it('同一具名角色跨槽位迁移自动清理原槽位防复制人且不误触发三人外扩，同时保留泛化路人双槽位', () => {
+    const jsonl = [
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-01',
+          actors: [{ action: 'enter', slot: 1, portraitId: 'p-02' }],
+          speaker: '德克萨斯',
+          text: '单人居中开场。',
+        },
+      }),
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          actors: [
+            { action: 'enter', slot: 0, portraitId: 'p-01' },
+            { action: 'enter', slot: 2, portraitId: 'p-02' },
+          ],
+          speaker: '能天使',
+          text: '看来新人身手不错嘛！',
+        },
+      }),
+      toJsonlLine({
+        slice: 3,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-02',
+          actors: [
+            { action: 'enter', slot: 0, portraitId: 'p-04' },
+            { action: 'enter', slot: 2, portraitId: 'p-04' },
+          ],
+          text: '两名同款龙门路人同时入场。',
+        },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: COMPILE_ALLOWED_ASSETS,
+      isGenericNpcPortrait: (pid) => pid === 'p-04',
+    });
+
+    const s2 = res.sliceToOpRange[2];
+    const s2Ops = res.script.ops.slice(s2?.start, s2?.end);
+    // 德克萨斯从 slot 1 迁往 slot 2 时必须先清理 slot 1，避免双德克萨斯残留与误触三人外扩
+    expect(s2Ops).toContainEqual({ op: 'actor.exit', slot: 1, fadeMs: 0 });
+    const enter0 = s2Ops.find((o) => o.op === 'actor.enter' && o.slot === 0);
+    const enter2 = s2Ops.find((o) => o.op === 'actor.enter' && o.slot === 2);
+    expect(enter0 && 'x' in enter0 ? enter0.x : undefined).toBeUndefined();
+    expect(enter2 && 'x' in enter2 ? enter2.x : undefined).toBeUndefined();
+
+    // 泛化路人同拍双槽入场保留双位
+    const s3 = res.sliceToOpRange[3];
+    const s3Ops = res.script.ops.slice(s3?.start, s3?.end);
+    expect(s3Ops.filter((o) => o.op === 'actor.enter' && o.portraitId === 'p-04')).toHaveLength(2);
+  });
+
+  it('actor.lean_in 放大态自动回收护栏：焦点移给他人、扩至三人同屏或满 3 拍自动回正 scale=1', () => {
+    const jsonl = [
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-01',
+          actors: [
+            { action: 'enter', slot: 0, portraitId: 'p-01' },
+            { action: 'enter', slot: 2, portraitId: 'p-02' },
+          ],
+          preset: { name: 'actor.lean_in', slot: 2, level: 'strong' },
+          focus: 2,
+          speaker: '德克萨斯',
+          text: '靠近压迫。',
+        },
+      }),
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          focus: 0,
+          speaker: '能天使',
+          text: '焦点切回能天使，德克萨斯应自动收回放大态。',
+        },
+      }),
+      toJsonlLine({
+        slice: 3,
+        op: 'stage.patch',
+        payload: {
+          preset: { name: 'actor.lean_in', slot: 2, level: 'subtle' },
+          focus: 2,
+          text: '再次贴近。',
+        },
+      }),
+      toJsonlLine({
+        slice: 4,
+        op: 'stage.patch',
+        payload: {
+          actors: [{ action: 'enter', slot: 1, portraitId: 'p-03' }],
+          text: '大帝居中入场扩至三人同屏，德克萨斯自动回正比例。',
+        },
+      }),
+      toJsonlLine({
+        slice: 5,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-02',
+          actors: [{ action: 'enter', slot: 1, portraitId: 'p-02' }],
+          preset: { name: 'actor.lean_in', slot: 1, level: 'strong' },
+          text: '单人特写第 1 拍。',
+        },
+      }),
+      toJsonlLine({ slice: 6, op: 'stage.patch', payload: { text: '保持第 2 拍。' } }),
+      toJsonlLine({ slice: 7, op: 'stage.patch', payload: { text: '保持第 3 拍。' } }),
+      toJsonlLine({
+        slice: 8,
+        op: 'stage.patch',
+        payload: { text: '第 4 拍满 3 拍上限自动回正。' },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: COMPILE_ALLOWED_ASSETS,
+    });
+
+    const sliceOps = (n: number) => {
+      const r = res.sliceToOpRange[n];
+      return res.script.ops.slice(r?.start, r?.end);
+    };
+
+    // Slice 2: 焦点移给 slot 0 → slot 2 自动回正 scale: 1
+    expect(sliceOps(2)).toContainEqual(
+      expect.objectContaining({ op: 'actor.action', slot: 2, action: 'zoom', scale: 1 }),
+    );
+    // Slice 4: 扩至三人同屏 → slot 2 自动回正 scale: 1
+    expect(sliceOps(4)).toContainEqual(
+      expect.objectContaining({ op: 'actor.action', slot: 2, action: 'zoom', scale: 1 }),
+    );
+    // Slice 6 & 7: 仍在安全期内不回正；Slice 8 满 3 拍自动回正 scale: 1
+    expect(sliceOps(6).some((o) => o.op === 'actor.action' && o.slot === 1 && o.scale === 1)).toBe(
+      false,
+    );
+    expect(sliceOps(7).some((o) => o.op === 'actor.action' && o.slot === 1 && o.scale === 1)).toBe(
+      false,
+    );
+    expect(sliceOps(8)).toContainEqual(
+      expect.objectContaining({ op: 'actor.action', slot: 1, action: 'zoom', scale: 1 }),
+    );
   });
 });

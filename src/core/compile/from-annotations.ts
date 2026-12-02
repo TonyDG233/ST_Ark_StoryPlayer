@@ -210,6 +210,7 @@ interface CompileContext {
   emotionMap: EmotionMap | undefined;
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
   resolvePortraitEntity: ((portraitId: string) => string | null) | undefined;
+  isGenericNpcPortrait: ((portraitId: string) => boolean) | undefined;
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
   characterLocks: readonly NormalizedCharacterLock[];
   customAllowedPortraitUrls: ReadonlySet<string>;
@@ -219,6 +220,8 @@ interface CompileContext {
   activeBackground: string | null;
   activeBgm: string | null;
   activeActors: Map<0 | 1 | 2 | 3, string>;
+  /** 各槽位立绘放大（actor.lean_in / scale > 1）安全倒计时（拍数），防止放大态永久锁死成巨人。 */
+  activeActorZoomBeatsLeft: Map<0 | 1 | 2 | 3, number>;
   threeActorSpreadActive: boolean;
   /** 双人误挤相邻槽位（0+1 / 1+2）时的中槽自动对称位移（0 / -200 / +200），不改原 slot 编号。 */
   adjacentTwoActorSpreadSlot1X: number;
@@ -834,12 +837,94 @@ function findMatchingExitModifier(
   return modifiers.find((m) => m.slot === slot) ?? modifiers.find((m) => m.slot === undefined);
 }
 
+function portraitBaseIdentity(portraitId: string): string {
+  const hash = portraitId.indexOf('#');
+  const packId = hash >= 0 ? portraitId.slice(0, hash) : portraitId;
+  const dollar = packId.indexOf('$');
+  return (dollar >= 0 ? packId.slice(0, dollar) : packId).trim().toLowerCase();
+}
+
+function isSameNamedCharacter(
+  context: CompileContext,
+  portraitA: string,
+  portraitB: string,
+): boolean {
+  if (
+    context.isGenericNpcPortrait?.(portraitA) === true ||
+    context.isGenericNpcPortrait?.(portraitB) === true
+  ) {
+    return false;
+  }
+  if (portraitBaseIdentity(portraitA) === portraitBaseIdentity(portraitB)) {
+    return true;
+  }
+  if (context.resolvePortraitEntity !== undefined) {
+    const entityA = context.resolvePortraitEntity(portraitA);
+    const entityB = context.resolvePortraitEntity(portraitB);
+    if (entityA !== null && entityB !== null && entityA === entityB) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function exitDuplicateCharacterSlots(
+  context: CompileContext,
+  slice: number,
+  targetSlot: 0 | 1 | 2 | 3,
+  portraitId: string,
+  explicitlyExitedSlots: ReadonlySet<0 | 1 | 2 | 3>,
+  enteredInBeat: ReadonlySet<0 | 1 | 2 | 3>,
+): void {
+  for (const [otherSlot, activePid] of [...context.activeActors.entries()]) {
+    if (
+      otherSlot === targetSlot ||
+      explicitlyExitedSlots.has(otherSlot) ||
+      enteredInBeat.has(otherSlot)
+    ) {
+      continue;
+    }
+    if (isSameNamedCharacter(context, activePid, portraitId)) {
+      pushOp(context, slice, { op: 'actor.exit', slot: otherSlot, fadeMs: 0 });
+      context.activeActors.delete(otherSlot);
+      context.activeActorZoomBeatsLeft.delete(otherSlot);
+      context.infos.push(
+        `slice ${slice}：角色 "${portraitId}" 从槽位 ${otherSlot} 迁至槽位 ${targetSlot}，已自动清理原槽位防分身`,
+      );
+    }
+  }
+}
+
+function recordActorScaleZoomState(
+  context: CompileContext,
+  slot: 0 | 1 | 2 | 3,
+  scale: number | undefined,
+  zoomedInBeat: Set<0 | 1 | 2 | 3>,
+  resetZoomInBeat: Set<0 | 1 | 2 | 3>,
+): void {
+  if (scale === undefined) {
+    return;
+  }
+  if (scale > 1.01) {
+    context.activeActorZoomBeatsLeft.set(slot, 3);
+    zoomedInBeat.add(slot);
+    resetZoomInBeat.delete(slot);
+  } else {
+    context.activeActorZoomBeatsLeft.delete(slot);
+    resetZoomInBeat.add(slot);
+  }
+}
+
 function processEnterActor(
   context: CompileContext,
   slice: number,
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
   blockedLockedSlots: Set<0 | 1 | 2 | 3>,
+  explicitlyExitedSlots: ReadonlySet<0 | 1 | 2 | 3>,
+  enteredInBeat: Set<0 | 1 | 2 | 3>,
+  zoomedInBeat: Set<0 | 1 | 2 | 3>,
+  resetZoomInBeat: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
   enterModifiers?: readonly ActorEnterModifier[],
 ): void {
@@ -917,6 +1002,15 @@ function processEnterActor(
   const fromX = pos.fromX ?? modifier?.fromX;
   const block = typeof item.block === 'boolean' ? item.block : undefined;
 
+  exitDuplicateCharacterSlots(
+    context,
+    slice,
+    slot,
+    portraitId,
+    explicitlyExitedSlots,
+    enteredInBeat,
+  );
+  const prevPortraitInSlot = context.activeActors.get(slot);
   pushOp(context, slice, {
     op: 'actor.enter',
     slot,
@@ -934,6 +1028,16 @@ function processEnterActor(
     ...(block === undefined ? {} : { block }),
   });
   context.activeActors.set(slot, portraitId);
+  enteredInBeat.add(slot);
+  if (scale !== undefined) {
+    recordActorScaleZoomState(context, slot, scale, zoomedInBeat, resetZoomInBeat);
+  } else if (
+    prevPortraitInSlot === undefined ||
+    !isSameNamedCharacter(context, prevPortraitInSlot, portraitId)
+  ) {
+    context.activeActorZoomBeatsLeft.delete(slot);
+    resetZoomInBeat.add(slot);
+  }
 }
 
 function processPoseActor(
@@ -942,6 +1046,10 @@ function processPoseActor(
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
   blockedLockedSlots: Set<0 | 1 | 2 | 3>,
+  explicitlyExitedSlots: ReadonlySet<0 | 1 | 2 | 3>,
+  enteredInBeat: ReadonlySet<0 | 1 | 2 | 3>,
+  zoomedInBeat: Set<0 | 1 | 2 | 3>,
+  resetZoomInBeat: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
 ): void {
   let portraitId: string | undefined;
@@ -973,6 +1081,7 @@ function processPoseActor(
           if (context.activeActors.has(slot)) {
             pushOp(context, slice, { op: 'actor.exit', slot });
             context.activeActors.delete(slot);
+            context.activeActorZoomBeatsLeft.delete(slot);
           }
           context.infos.push(
             `slice ${slice}：命中本聊立绘锁定 "${matchedLock.key}=无立绘"，已拦截换姿`,
@@ -1010,6 +1119,16 @@ function processPoseActor(
     }
   }
 
+  if (portraitId !== undefined) {
+    exitDuplicateCharacterSlots(
+      context,
+      slice,
+      slot,
+      portraitId,
+      explicitlyExitedSlots,
+      enteredInBeat,
+    );
+  }
   pushOp(context, slice, {
     op: 'actor.pose',
     slot,
@@ -1044,6 +1163,7 @@ function processPoseActor(
       ...(scale === undefined ? {} : { scale }),
       durationMs: pos.durationMs ?? STAGING_DEFAULT_TIMINGS.actorPoseMoveMs,
     });
+    recordActorScaleZoomState(context, slot, scale, zoomedInBeat, resetZoomInBeat);
   }
 }
 
@@ -1053,6 +1173,8 @@ function processActorMotionAction(
   item: Record<string, unknown>,
   slot: 0 | 1 | 2 | 3,
   action: 'move' | 'jump' | 'shake' | 'zoom' | 'exit',
+  zoomedInBeat?: Set<0 | 1 | 2 | 3>,
+  resetZoomInBeat?: Set<0 | 1 | 2 | 3>,
 ): void {
   const pos = parseActorPos(context.reporter, slice, item);
   const rawScale = asFiniteNumber(item.scale);
@@ -1118,6 +1240,11 @@ function processActorMotionAction(
     durationMs,
     ...(block === undefined ? {} : { block }),
   });
+  if (action === 'exit') {
+    context.activeActorZoomBeatsLeft.delete(slot);
+  } else if (zoomedInBeat !== undefined && resetZoomInBeat !== undefined) {
+    recordActorScaleZoomState(context, slot, scale, zoomedInBeat, resetZoomInBeat);
+  }
 }
 
 function processExitActor(
@@ -1136,6 +1263,7 @@ function processExitActor(
   if (hasExplicitMotion) {
     processActorMotionAction(context, slice, item, slot, 'exit');
     context.activeActors.delete(slot);
+    context.activeActorZoomBeatsLeft.delete(slot);
     return;
   }
   let explicitFadeMs: number | undefined;
@@ -1161,11 +1289,13 @@ function processExitActor(
       durationMs: modifier.fadeMs ?? STAGING_DEFAULT_TIMINGS.actorExitFadeMs,
     });
     context.activeActors.delete(slot);
+    context.activeActorZoomBeatsLeft.delete(slot);
     return;
   }
   const fadeMs = explicitFadeMs ?? modifier?.fadeMs ?? STAGING_DEFAULT_TIMINGS.actorExitFadeMs;
   pushOp(context, slice, { op: 'actor.exit', slot, fadeMs });
   context.activeActors.delete(slot);
+  context.activeActorZoomBeatsLeft.delete(slot);
 }
 
 function processActors(
@@ -1173,6 +1303,8 @@ function processActors(
   slice: number,
   raw: unknown,
   blockedLockedSlots: Set<0 | 1 | 2 | 3>,
+  zoomedInBeat: Set<0 | 1 | 2 | 3>,
+  resetZoomInBeat: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
   enterModifiers?: readonly ActorEnterModifier[],
   exitModifiers?: readonly ActorExitModifier[],
@@ -1181,6 +1313,15 @@ function processActors(
     degrade(context, `slice ${slice}：actors 不是数组，已丢弃`);
     return;
   }
+  const explicitlyExitedSlots = new Set<0 | 1 | 2 | 3>();
+  for (const item of raw) {
+    if (!isRecord(item) || item.action !== 'exit') continue;
+    const slot = toSlot(asFiniteNumber(item.slot));
+    if (slot !== undefined) {
+      explicitlyExitedSlots.add(slot);
+    }
+  }
+  const enteredInBeat = new Set<0 | 1 | 2 | 3>();
   for (let index = 0; index < raw.length; index += 1) {
     const item = raw[index];
     if (!isRecord(item)) {
@@ -1212,15 +1353,30 @@ function processActors(
         item,
         slot,
         blockedLockedSlots,
+        explicitlyExitedSlots,
+        enteredInBeat,
+        zoomedInBeat,
+        resetZoomInBeat,
         currentSpeaker,
         enterModifiers,
       );
     } else if (action === 'pose') {
-      processPoseActor(context, slice, item, slot, blockedLockedSlots, currentSpeaker);
+      processPoseActor(
+        context,
+        slice,
+        item,
+        slot,
+        blockedLockedSlots,
+        explicitlyExitedSlots,
+        enteredInBeat,
+        zoomedInBeat,
+        resetZoomInBeat,
+        currentSpeaker,
+      );
     } else if (action === 'exit') {
       processExitActor(context, slice, item, slot, exitModifiers);
     } else {
-      processActorMotionAction(context, slice, item, slot, action);
+      processActorMotionAction(context, slice, item, slot, action, zoomedInBeat, resetZoomInBeat);
     }
   }
 }
@@ -2747,6 +2903,10 @@ function processStagePayload(
     clearActiveLoopSfx(context);
   }
 
+  const prevZoomedSlots = new Set<0 | 1 | 2 | 3>(context.activeActorZoomBeatsLeft.keys());
+  const zoomedInBeat = new Set<0 | 1 | 2 | 3>();
+  const resetZoomInBeat = new Set<0 | 1 | 2 | 3>();
+
   // 4) stage.set 硬切场语义：委托 staging-presets 统一清理上一场景残留状态（含 cameraEffect/zoom/focusout）。
   if (isHardSceneReset && hasResettableStageSetPayload(context, payload)) {
     if (context.activeSubtitle && payload.subtitle === undefined) {
@@ -2807,6 +2967,7 @@ function processStagePayload(
     }
     for (const slot of resetResult.exitedSlots) {
       context.activeActors.delete(slot);
+      context.activeActorZoomBeatsLeft.delete(slot);
       context.infos.push(`slice ${slice}：stage.set 切场自动清退未声明旧立绘 slot ${slot}`);
     }
     if (resetResult.clearedCurtain) context.activeCurtain = false;
@@ -2890,6 +3051,8 @@ function processStagePayload(
       slice,
       payload.actors,
       blockedLockedSlots,
+      zoomedInBeat,
+      resetZoomInBeat,
       rawSpeaker,
       presetExpansion?.enterModifiers,
       presetExpansion?.exitModifiers,
@@ -3045,6 +3208,12 @@ function processStagePayload(
       pushOp(context, slice, op);
       if (op.op === 'actor.focus') {
         context.lastFocusedSlots = op.slots;
+      } else if (op.op === 'actor.action') {
+        if (op.action === 'exit') {
+          context.activeActorZoomBeatsLeft.delete(op.slot);
+        } else {
+          recordActorScaleZoomState(context, op.slot, op.scale, zoomedInBeat, resetZoomInBeat);
+        }
       } else if (op.op === 'audio.stopSfx') {
         clearActiveLoopSfx(context, op.channel);
       } else if (op.op === 'stage.bgEffect') {
@@ -3095,34 +3264,41 @@ function processStagePayload(
   }
 
   // 显式指定 focus 时 100% 忠实执行；仅当 AI 省略 focus 时应用对称默认聚焦规则。
-  if (payload.text !== undefined && asNonEmptyString(payload.text) !== undefined) {
-    if (payload.focus === undefined && context.activeActors.size > 0) {
-      const speaker = asNonEmptyString(payload.speaker);
-      const dimOthers = typeof payload.dimOthers === 'boolean' ? payload.dimOthers : true;
-      if (speaker !== undefined) {
-        const matchedSlot = findMatchingActiveSlot(context, speaker);
-        if (matchedSlot !== undefined) {
-          const alreadyFocused =
-            context.lastFocusedSlots !== null &&
-            context.lastFocusedSlots.length === 1 &&
-            context.lastFocusedSlots[0] === matchedSlot;
-          if (!alreadyFocused) {
-            pushOp(context, slice, { op: 'actor.focus', slots: [matchedSlot], dimOthers });
-            context.lastFocusedSlots = [matchedSlot];
-          }
-        } else if (
-          context.matchSpeakerToPortrait !== undefined ||
-          context.resolvePortrait !== undefined
-        ) {
-          const alreadyDimmed =
-            context.lastFocusedSlots !== null && context.lastFocusedSlots.length === 0;
-          if (!alreadyDimmed) {
-            pushOp(context, slice, { op: 'actor.focus', slots: [], dimOthers });
-            context.lastFocusedSlots = [];
-          }
+  const hasNonEmptyText =
+    payload.text !== undefined && asNonEmptyString(payload.text) !== undefined;
+  if (hasNonEmptyText && payload.focus === undefined && context.activeActors.size > 0) {
+    const speaker = asNonEmptyString(payload.speaker);
+    const dimOthers = typeof payload.dimOthers === 'boolean' ? payload.dimOthers : true;
+    if (speaker !== undefined) {
+      const matchedSlot = findMatchingActiveSlot(context, speaker);
+      if (matchedSlot !== undefined) {
+        const alreadyFocused =
+          context.lastFocusedSlots !== null &&
+          context.lastFocusedSlots.length === 1 &&
+          context.lastFocusedSlots[0] === matchedSlot;
+        if (!alreadyFocused) {
+          pushOp(context, slice, { op: 'actor.focus', slots: [matchedSlot], dimOthers });
+          context.lastFocusedSlots = [matchedSlot];
+        }
+      } else if (
+        context.matchSpeakerToPortrait !== undefined ||
+        context.resolvePortrait !== undefined
+      ) {
+        const alreadyDimmed =
+          context.lastFocusedSlots !== null && context.lastFocusedSlots.length === 0;
+        if (!alreadyDimmed) {
+          pushOp(context, slice, { op: 'actor.focus', slots: [], dimOthers });
+          context.lastFocusedSlots = [];
         }
       }
     }
+  }
+
+  // 立绘放大态（actor.lean_in / scale > 1）安全回收护栏：
+  // 焦点移至其他说话人、舞台扩至三人同屏、或持续满 3 拍未再显式放大时自动平滑回正至 scale=1，避免巨人化锁死全楼。
+  syncActorZoomAutoRecovery(context, slice, prevZoomedSlots, zoomedInBeat, resetZoomInBeat);
+
+  if (hasNonEmptyText) {
     processText(context, slice, payload);
   } else if (payload.speaker !== undefined) {
     context.warnings.push(`slice ${slice}：speaker 缺少 text，已忽略`);
@@ -3131,6 +3307,49 @@ function processStagePayload(
     processDecision(context, slice, payload.decision);
   }
   return payload;
+}
+
+function syncActorZoomAutoRecovery(
+  context: CompileContext,
+  slice: number,
+  prevZoomedSlots: ReadonlySet<0 | 1 | 2 | 3>,
+  zoomedInBeat: ReadonlySet<0 | 1 | 2 | 3>,
+  resetZoomInBeat: ReadonlySet<0 | 1 | 2 | 3>,
+): void {
+  if (prevZoomedSlots.size === 0) {
+    return;
+  }
+  for (const slot of prevZoomedSlots) {
+    if (
+      !context.activeActors.has(slot) ||
+      zoomedInBeat.has(slot) ||
+      resetZoomInBeat.has(slot) ||
+      !context.activeActorZoomBeatsLeft.has(slot)
+    ) {
+      continue;
+    }
+    const remaining = (context.activeActorZoomBeatsLeft.get(slot) ?? 1) - 1;
+    const focusShiftedAway =
+      context.lastFocusedSlots !== null &&
+      context.lastFocusedSlots.length > 0 &&
+      !context.lastFocusedSlots.includes(slot);
+    const expandedToThree = context.threeActorSpreadActive;
+    if (focusShiftedAway || expandedToThree || remaining <= 0) {
+      pushOp(context, slice, {
+        op: 'actor.action',
+        slot,
+        action: 'zoom',
+        scale: 1,
+        durationMs: STAGING_DEFAULT_TIMINGS.threeActorSpreadMs,
+      });
+      context.activeActorZoomBeatsLeft.delete(slot);
+      context.infos.push(
+        `slice ${slice}：槽位 ${slot} 立绘放大态已自动回正至 scale=1（防持续巨人化残留）`,
+      );
+    } else {
+      context.activeActorZoomBeatsLeft.set(slot, remaining);
+    }
+  }
 }
 
 function syncThreeActorHorizontalSpread(
@@ -3282,6 +3501,7 @@ function processClear(context: CompileContext, slice: number): void {
   }
   context.activeBackground = null;
   context.activeActors.clear();
+  context.activeActorZoomBeatsLeft.clear();
   context.threeActorSpreadActive = false;
   context.adjacentTwoActorSpreadSlot1X = 0;
   context.lastFocusedSlots = null;
@@ -3432,6 +3652,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     emotionMap: input.emotionMap,
     resolvePortrait: input.resolvePortrait,
     resolvePortraitEntity: input.resolvePortraitEntity,
+    isGenericNpcPortrait: input.isGenericNpcPortrait,
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
     characterLocks,
     customAllowedPortraitUrls,
@@ -3441,6 +3662,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     activeBackground: input.initialBackground ?? null,
     activeBgm: null,
     activeActors: initialActors,
+    activeActorZoomBeatsLeft: new Map(),
     threeActorSpreadActive: initialActors.has(0) && initialActors.has(1) && initialActors.has(2),
     adjacentTwoActorSpreadSlot1X: 0,
     lastFocusedSlots: null,

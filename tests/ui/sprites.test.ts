@@ -668,6 +668,33 @@ describe('SpriteLayer', () => {
     expect(recorder.calls[3]?.slice(5)).toEqual([551, 62, 136, 181]);
   });
 
+  it('同一角色跨槽位迁移（slot 1 → slot 2 / slot 0）自动清理旧槽防止复制人，同批双槽入场予以保留', async () => {
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({
+        texas: 'https://cdn.test/texas.png',
+        exusiai: 'https://cdn.test/exusiai.png',
+      }),
+    });
+
+    await layer.apply([{ op: 'actor.enter', slot: 1, portraitId: 'texas' }]);
+    expect(layer.getSlots().map((s) => s.portraitId)).toEqual([null, 'texas', null, null]);
+
+    // 从居中 slot 1 迁往右侧 slot 2，同时能天使入左侧 slot 0：原 slot 1 必须立即清空
+    await layer.apply([{ op: 'actor.enter', slot: 0, portraitId: 'exusiai' }]);
+    await layer.apply([{ op: 'actor.enter', slot: 2, portraitId: 'texas' }]);
+    expect(layer.getSlots().map((s) => s.portraitId)).toEqual(['exusiai', null, 'texas', null]);
+    expect(slotElement(layer, 1)?.children.length).toBe(0);
+
+    // 同批显式双槽入场同一立绘（如双人镜面/双路人）保留两个槽位
+    layer.clearAll();
+    await layer.apply([
+      { op: 'actor.enter', slot: 0, portraitId: 'texas' },
+      { op: 'actor.enter', slot: 2, portraitId: 'texas' },
+    ]);
+    expect(layer.getSlots().map((s) => s.portraitId)).toEqual(['texas', null, 'texas', null]);
+  });
+
   it('源码扫描：UI 层不包含画布像素读回 API', () => {
     const currentDir = path.dirname(fileURLToPath(import.meta.url));
     const root = path.resolve(currentDir, '..', '..');

@@ -923,16 +923,19 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     }
   }
 
-  function resetStage(): void {
+  function resetStage(options?: { keepBgm?: boolean }): void {
     removeBlockerListener();
     showBlocker(false);
     for (const handle of timers) {
       clock.clearTimeout(handle);
     }
     timers.clear();
-    // 重播/重导/切换楼层时必须立即停止全部 SFX 与 BGM，防止上一轮循环音效残留叠播
+    // 重播/重导/切换楼层时必须立即停止全部 SFX 与 BGM，防止上一轮循环音效残留叠播；
+    // 回退「上一句」/ LOG 跳转且目标快照仍有 BGM 时保留在播音轨，交由 AudioController.IsSameAudio 同曲无缝续播。
     audio.stopSfx(undefined, 0);
-    audio.stopBgm(0);
+    if (options?.keepBgm !== true) {
+      audio.stopBgm(0);
+    }
     camera.reset();
     transitions.clearBlocker();
     void transitions.clearBackground(0);
@@ -989,7 +992,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
       const prevNoMotion = root.dataset.noMotion;
       root.dataset.noMotion = 'true';
       try {
-        resetStage();
+        resetStage({ keepBgm: state.audio.bgm !== null });
         if (state.background !== null) {
           await executeOp(
             {

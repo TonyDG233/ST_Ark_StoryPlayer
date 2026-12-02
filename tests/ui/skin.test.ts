@@ -371,4 +371,67 @@ describe('createAvgSkin', () => {
 
     skin.dispose();
   });
+
+  it('LOG 右侧渲染楼层纵栏点击楼层时保持纵栏停留原位，不弹回底部最新楼层', () => {
+    const skin = createAvgSkin({
+      doc: document,
+      onPrev: () => {},
+      onAuto: () => {},
+      onSkip: () => {},
+      onToggle: () => {},
+    });
+    document.body.appendChild(skin.element);
+
+    const renderedFloors = Array.from({ length: 20 }, (_, i) => ({
+      mesId: i + 1,
+      swipeId: 0,
+      speaker: `角色${i + 1}`,
+      preview: `第 ${i + 1} 楼内容`,
+      current: i === 19,
+      cached: true,
+    }));
+    const tavernMessages = renderedFloors.map((f) => ({
+      mesId: f.mesId,
+      swipeId: 0,
+      isUser: false,
+      isSystem: false,
+      speaker: f.speaker,
+      text: f.preview,
+      cached: true,
+      current: f.current,
+    }));
+
+    skin.setChatLogContext({
+      activeMesId: 20,
+      tavernMessages,
+      renderedFloors,
+    });
+    skin.setOverlay('history');
+    // 切换至酒馆原消息页签
+    skin.element.querySelector<HTMLButtonElement>('.ark-sp-log-tab:last-of-type')?.click();
+
+    const railList = skin.element.querySelector<HTMLElement>('.ark-sp-floor-rail-list');
+    expect(railList).not.toBeNull();
+    const currentBtn = skin.element.querySelector<HTMLButtonElement>(
+      '.ark-sp-floor-rail-btn[data-current]',
+    );
+    const currentScrollSpy = vi.fn();
+    if (currentBtn !== null) {
+      currentBtn.scrollIntoView = currentScrollSpy;
+    }
+
+    // 模拟用户将右侧纵栏向上滚到顶部并点击 #2 楼
+    if (railList !== null) {
+      railList.scrollTop = 12;
+    }
+    const btn2 = skin.element.querySelector<HTMLButtonElement>(
+      '.ark-sp-floor-rail-btn[data-ark-mesid="2"]',
+    );
+    btn2?.click();
+
+    expect(railList?.scrollTop).toBe(12);
+    expect(currentScrollSpy).not.toHaveBeenCalled();
+
+    skin.dispose();
+  });
 });

@@ -1154,4 +1154,105 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
     expect(reread.maxAgentTurns).toBe(15);
     expect(reread.twoStageThresholdChars).toBe(0);
   });
+
+  it('后续楼层触发插件改写前楼非正文标签（UpdateVariable/thinking）后回看前楼仍命中正文指纹缓存，真正换 Swipe 或改写正文才重新导演', async () => {
+    const chatList = [
+      { name: '博士', is_user: true, mes: '开场', swipe_id: 0 },
+      {
+        name: '阿米娅',
+        is_user: false,
+        mes: '<thinking>草稿</thinking>\n第二楼核心剧情正文。\n<UpdateVariable>hp=100</UpdateVariable>',
+        swipe_id: 0,
+      },
+      { name: '博士', is_user: true, mes: '继续', swipe_id: 0 },
+      { name: '阿米娅', is_user: false, mes: '第三楼剧情正文。', swipe_id: 0 },
+    ];
+    window.SillyTavern = {
+      getCurrentChatId: () => 'prose-hash-cache-chat',
+      getContext: () => ({
+        characters: [{ name: '阿米娅' }],
+        characterId: 0,
+        name1: '博士',
+        name2: '阿米娅',
+        chatId: 'prose-hash-cache-chat',
+        chat: chatList,
+        eventSource: { on: () => undefined, removeListener: () => undefined },
+        eventTypes: {},
+        extensionSettings: {},
+      }),
+    };
+
+    const gzB64 = gzipSync(Buffer.from(JSON.stringify(SAMPLE_RUNTIME_PKG), 'utf8')).toString(
+      'base64',
+    );
+    let apiCalls = 0;
+    const mockFetch = vi.fn(async () => {
+      apiCalls += 1;
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: JSON.stringify({
+                  slice: 1,
+                  op: 'stage.set',
+                  payload: {
+                    background: 'bg_rhodesroom',
+                    speaker: '阿米娅',
+                    text: `第 ${apiCalls} 次导演台词。`,
+                  },
+                }),
+              },
+            },
+          ],
+          usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+
+    const rt = createStExtensionRuntime({
+      doc: document,
+      win: window,
+      instant: true,
+      cache: createFloorDirectorCache({ indexedDB: null }),
+      embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
+      fetchImpl: mockFetch as unknown as typeof fetch,
+      reinstall: true,
+    });
+    rt.updateSettings({
+      apiBase: 'http://127.0.0.1:9999/v1',
+      indexMode: 'full',
+      prtsOnlineAssets: false,
+    });
+
+    // 1. 首次导演第 1 楼与第 3 楼
+    const first = await rt.playFloor(1, { openStage: true });
+    expect(first.fromCache).toBe(false);
+    expect(apiCalls).toBe(1);
+
+    // 模拟跑第三楼时 MVU/数据库/总结插件剥离了第二楼的 <UpdateVariable> 和 <thinking>
+    if (chatList[1] !== undefined) {
+      chatList[1].mes = '第二楼核心剧情正文。';
+    }
+    const third = await rt.playFloor(3, { openStage: true });
+    expect(third.fromCache).toBe(false);
+    expect(apiCalls).toBe(2);
+
+    // 2. 回看第二楼：原始 contentHash 已变但正文指纹未变，必须直接命中缓存不重导
+    const replay = await rt.playFloor(1, { openStage: true });
+    expect(replay.fromCache).toBe(true);
+    expect(apiCalls).toBe(2);
+
+    // 3. 真正切 Swipe 或改写第二楼正文：必须未命中并重新导演
+    if (chatList[1] !== undefined) {
+      chatList[1].mes = '彻底重写后的新剧情内容。';
+    }
+    const rewritten = await rt.playFloor(1, { openStage: true });
+    expect(rewritten.fromCache).toBe(false);
+    expect(apiCalls).toBe(3);
+
+    rt.dispose();
+  });
 });

@@ -25,6 +25,8 @@ export interface FloorDirectorCacheEntry {
   readonly mesId: number;
   readonly swipeId: number;
   readonly contentHash: string;
+  /** 剔除非正文插件标签（thinking/UpdateVariable/tableEdit/status/details 等）与空白后的稳定正文指纹。 */
+  readonly proseHash?: string;
   readonly mode: CompactIndexMode;
   readonly jsonl: string;
   /** 进入本楼时的开场舞台快照（用于跨楼回跳独立还原舞台）。 */
@@ -89,6 +91,28 @@ export function hashFloorText(text: string): string {
     hash = Math.imul(hash, 0x01000193);
   }
   return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+const NON_PROSE_CACHE_BLOCK_RE =
+  /<(thinking|thought|cot|reasoning|updatevariable|tableedit|table_edit|status|statusbar|summary|details|style|script|memory|memory_summary)\b[^>]*>[\s\S]*?<\/\1>/giu;
+
+/** 剔除酒馆插件/正则会在后续楼层动态改写的非正文元数据块，生成稳定正文文本供缓存命中兜底。 */
+export function extractStableProseForCache(text: string): string {
+  let cleaned = text.replace(/<!--[\s\S]*?-->/gu, '');
+  let prev = '';
+  while (cleaned !== prev) {
+    prev = cleaned;
+    cleaned = cleaned.replace(NON_PROSE_CACHE_BLOCK_RE, '');
+  }
+  // 剔除开头残留的孤立闭合思维链标签块（如 `... </konatan_planning~>`）
+  cleaned = cleaned.replace(/^\s*[\s\S]*?<\/[a-zA-Z0-9_\u4e00-\u9fff~-]{2,64}>\s*/u, (match) =>
+    match.length < cleaned.length * 0.75 ? '' : match,
+  );
+  return cleaned.replace(/\s+/gu, ' ').trim();
+}
+
+export function hashFloorProse(text: string): string {
+  return hashFloorText(extractStableProseForCache(text));
 }
 
 export function estimateCacheEntryBytes(entry: FloorDirectorCacheEntry): number {
@@ -183,6 +207,9 @@ export function normalizeFloorCacheEntry(
     mesId: raw.mesId,
     swipeId: raw.swipeId,
     contentHash: raw.contentHash,
+    ...(typeof raw.proseHash === 'string' && raw.proseHash.length > 0
+      ? { proseHash: raw.proseHash }
+      : {}),
     mode: raw.mode,
     jsonl: raw.jsonl,
     startSnapshot: raw.startSnapshot ?? null,

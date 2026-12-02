@@ -393,4 +393,69 @@ describe('StageRenderer', () => {
     expect(bgB.style.opacity).toBe('0');
     renderer.dispose();
   });
+
+  it('applySnapshot 回退上一句时同曲 BGM 无缝续播不重播，切曲与停曲正常生效', async () => {
+    vi.restoreAllMocks();
+    const playMock = vi.fn(() => Promise.resolve());
+    const pauseMock = vi.fn();
+    const createdAudios: HTMLAudioElement[] = [];
+    const originalCreate = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation(((
+      tagName: string,
+      options?: ElementCreationOptions,
+    ) => {
+      const el = options === undefined ? originalCreate(tagName) : originalCreate(tagName, options);
+      if (tagName.toLowerCase() === 'audio') {
+        const audioEl = el as HTMLAudioElement;
+        audioEl.play = playMock;
+        audioEl.pause = pauseMock;
+        createdAudios.push(audioEl);
+      } else if (tagName.toLowerCase() === 'img') {
+        queueMicrotask(() => {
+          (el as HTMLImageElement).dispatchEvent(new Event('load'));
+        });
+      }
+      return el;
+    }) as typeof document.createElement);
+
+    const renderer = createStageRenderer({
+      doc: document,
+      container: createContainer(),
+      assetLoader: createLoader({
+        bgm_bar: 'https://cdn.test/bgm_bar.mp3',
+        bgm_street: 'https://cdn.test/bgm_street.mp3',
+      }),
+      instant: true,
+    });
+
+    await renderer.applyOp({ op: 'audio.bgm', key: 'bgm_bar', fadeMs: 0 });
+    expect(createdAudios).toHaveLength(1);
+    expect(playMock).toHaveBeenCalledTimes(1);
+
+    // 连续两次 applySnapshot 回到同曲 BGM 拍：不新建音频元素也不重新 play()
+    const sameBgmState = {
+      background: null,
+      image: null,
+      actors: [null, null, null, null] as [null, null, null, null],
+      camera: { zoom: 1, shake: null },
+      screen: { fade: 'none' as const, flash: 0, blocker: null },
+      audio: { bgm: 'bgm_bar', sfx: [] },
+      lastText: null,
+      dialogVisible: true,
+    };
+    await renderer.applySnapshot(sameBgmState);
+    await renderer.applySnapshot(sameBgmState);
+    expect(createdAudios).toHaveLength(1);
+    expect(playMock).toHaveBeenCalledTimes(1);
+
+    // applySnapshot 切到不同 BGM：正常切曲
+    await renderer.applySnapshot({ ...sameBgmState, audio: { bgm: 'bgm_street', sfx: [] } });
+    expect(createdAudios).toHaveLength(2);
+    expect(playMock).toHaveBeenCalledTimes(2);
+
+    // applySnapshot 回到无 BGM 拍：正常停曲
+    await renderer.applySnapshot({ ...sameBgmState, audio: { bgm: null, sfx: [] } });
+    expect(pauseMock).toHaveBeenCalled();
+    renderer.dispose();
+  });
 });

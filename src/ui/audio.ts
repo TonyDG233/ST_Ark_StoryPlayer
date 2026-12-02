@@ -241,6 +241,7 @@ export class AudioController {
   private readonly sfxChannels = new Map<string, SfxChannelEntry>();
   private readonly bufferCache = new Map<string, Promise<AudioBuffer>>();
   private bgm: BgmEntry | null = null;
+  private pendingBgmUrls: { introUrl: string | null; loopUrl: string } | null = null;
   private bgmLogicalId: string | null = null;
   private scriptBgmVolume = 1;
   private masterBgmVolume = 1;
@@ -310,6 +311,7 @@ export class AudioController {
     const primary = loopUrl ?? introUrl;
     if (primary === null) {
       this.token += 1;
+      this.pendingBgmUrls = null;
       this.detachBgm(0);
       this.bgmLogicalId = logicalId;
       this.warn(`BGM 资源不可用，保持静音：${logicalId}`);
@@ -323,17 +325,29 @@ export class AudioController {
         ? options.delayMs
         : 0;
 
-    // 原版 AssetMusicInfo.IsSameAudio：intro 与 loop URL 均一致时不重播，仅平滑调音量。
+    // 原版 AssetMusicInfo.IsSameAudio：intro 与 loop URL 均一致时不重播，仅平滑调音量；
+    // 兼容在途异步加载中的同曲重复触发（如快速连点「上一句」），避免中断重下。
     if (this.bgm !== null && this.bgm.introUrl === introUrl && this.bgm.loopUrl === primary) {
       this.bgmLogicalId = logicalId;
       this.scriptBgmVolume = nextScriptVol;
       this.bgm.setScriptVolume(nextScriptVol, fadeMs);
       return;
     }
+    if (
+      this.bgm === null &&
+      this.pendingBgmUrls !== null &&
+      this.pendingBgmUrls.introUrl === introUrl &&
+      this.pendingBgmUrls.loopUrl === primary
+    ) {
+      this.bgmLogicalId = logicalId;
+      this.scriptBgmVolume = nextScriptVol;
+      return;
+    }
 
     this.token += 1;
     const token = this.token;
     this.scriptBgmVolume = nextScriptVol;
+    this.pendingBgmUrls = { introUrl, loopUrl: primary };
     this.detachBgm(fadeMs);
     this.bgmLogicalId = logicalId;
 
@@ -375,6 +389,7 @@ export class AudioController {
       return;
     }
     this.token += 1;
+    this.pendingBgmUrls = null;
     this.detachBgm(fadeMs >= INSTANT_THRESHOLD_MS ? fadeMs : 0);
     this.bgmLogicalId = null;
   }
@@ -569,6 +584,7 @@ export class AudioController {
     this.token += 1;
     this.sfxGeneration += 1;
     this.sfxChannelTokens.clear();
+    this.pendingBgmUrls = null;
     this.detachBgm(0);
     for (const entry of this.sfxChannels.values()) {
       entry.stop(0);
@@ -685,6 +701,7 @@ export class AudioController {
       entry.stop(0);
       return;
     }
+    this.pendingBgmUrls = null;
     this.bgm = entry;
   }
 

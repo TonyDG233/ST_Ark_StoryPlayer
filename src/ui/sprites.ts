@@ -125,6 +125,7 @@ interface SlotState {
   level: SpriteLevel;
   focused: boolean;
   dimmed: boolean;
+  exiting: boolean;
   x: number;
   y: number;
   scale: number;
@@ -225,6 +226,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       level: 'none',
       focused: false,
       dimmed: false,
+      exiting: false,
       x: 0,
       y: 0,
       scale: 1,
@@ -312,12 +314,19 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     );
     state.focused = false;
     state.dimmed = false;
+    state.exiting = false;
     applyLayout(state);
   }
 
-  function findSlotOf(portraitId: string): SlotIndex | undefined {
+  function findSlotOf(
+    portraitId: string,
+    excludeSlots?: ReadonlySet<SlotIndex>,
+  ): SlotIndex | undefined {
     const idKey = portraitIdentity(portraitId);
     for (const state of slots) {
+      if (excludeSlots?.has(state.slot)) {
+        continue;
+      }
       if (state.portraitId !== null && portraitIdentity(state.portraitId) === idKey) {
         return state.slot;
       }
@@ -607,6 +616,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     op: Extract<StageOp, { op: 'actor.enter' }>,
     warnings: string[],
     instantMode: boolean,
+    enteredInBatch?: Set<SlotIndex>,
   ): Promise<void> {
     const portraitId = op.portraitId;
     const idKey = portraitIdentity(portraitId);
@@ -618,23 +628,21 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
         warnings.push(`立绘槽位记忆生效：${portraitId} 请求槽位 ${op.slot}，沿用槽位 ${existing}`);
       }
     } else {
-      // 允许同一角色被剧本显式从其他槽位迁移至新槽位（如单人 m → 双人 l/r），不锁死旧槽。
-      const previousSlot = findSlotOf(portraitId);
+      // 同一角色跨槽位迁移（如单人 slot 1 → 双人 slot 0/2 或 0 ↔ 2）时立即清理原槽位，防止立绘残留形成复制人；
+      // 同一次 apply(ops) 批内显式同拍入场的双槽位（如双人对照同图/双路人）予以保留。
+      const previousSlot = findSlotOf(portraitId, enteredInBatch);
       if (previousSlot !== undefined && previousSlot !== op.slot) {
-        const oldState = stateOf(previousSlot);
-        // 仅当新槽位不是同一角色重复登场时清理原槽；允许双人对照同角色（如双凯尔希）。
-        const targetState = stateOf(op.slot);
-        if (targetState.portraitId === null && op.slot === 1) {
-          clearSlot(oldState);
-        }
+        clearSlot(stateOf(previousSlot));
       }
     }
 
     const state = stateOf(target);
     const prevPortraitId = state.portraitId;
     const sameCharacterInSlot =
-      prevPortraitId !== null && portraitIdentity(prevPortraitId) === idKey;
+      !state.exiting && prevPortraitId !== null && portraitIdentity(prevPortraitId) === idKey;
     const replacingOccupiedSlot = prevPortraitId !== null && !sameCharacterInSlot;
+    state.exiting = false;
+    enteredInBatch?.add(target);
 
     if (replacingOccupiedSlot) {
       warnings.push(`槽位 ${target} 原占用者 ${prevPortraitId} 被退出`);
@@ -809,6 +817,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
             : op.direction === 'up'
               ? 180
               : 0;
+      state.exiting = true;
       state.x += deltaX;
       state.y += deltaY;
       state.element.style.transition = `left ${ms}ms cubic-bezier(0.215, 0.61, 0.355, 1), top ${ms}ms cubic-bezier(0.215, 0.61, 0.355, 1), opacity ${ms}ms linear`;
@@ -916,7 +925,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     }
 
     const state = stateOf(target);
-    if (state.portraitId === null) {
+    if (state.portraitId === null || state.exiting) {
       warnings.push(`换姿失败：槽位 ${target} 当前无立绘`);
       return;
     }
@@ -942,10 +951,11 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     async apply(ops, applyOptions) {
       const warnings: string[] = [];
       const instantMode = applyOptions?.instant ?? defaultInstant;
+      const enteredInBatch = new Set<SlotIndex>();
       for (const op of ops) {
         try {
           if (op.op === 'actor.enter') {
-            await enter(op, warnings, instantMode);
+            await enter(op, warnings, instantMode, enteredInBatch);
           } else if (op.op === 'actor.pose') {
             await pose(op, warnings);
           } else if (op.op === 'actor.action') {
@@ -958,6 +968,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
                 memory.delete(portraitIdentity(state.portraitId));
                 clearSlot(state);
               } else {
+                state.exiting = true;
                 const exitToken = state.token;
                 const exitIdKey = portraitIdentity(state.portraitId);
                 state.element.style.transition = `opacity ${fadeMs}ms linear`;

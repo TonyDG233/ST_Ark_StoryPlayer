@@ -942,7 +942,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
           historyList.querySelector<HTMLElement>('.ark-sp-history-item:last-of-type');
         alignElementTopInContainer(historyList, targetItem);
       }
-      scrollRailToLatest();
+      // 仅在首次打开 LOG 或切换视图时自动滚向当前/最新楼层；
+      // 用户主动在右侧楼层纵栏点选某楼预览/确认时保持纵栏停留在原地，绝不弹回底部。
+      if (explicitMesId === undefined) {
+        scrollRailToLatest();
+      }
     };
 
     runAlign();
