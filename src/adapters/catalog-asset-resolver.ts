@@ -45,7 +45,36 @@ function lookupCI<T>(record: Readonly<Record<string, T>> | undefined, key: strin
 }
 
 function encodeSegmentIfNeeded(segment: string): string {
-  return /%[0-9a-fA-F]{2}/u.test(segment) ? segment : encodeURIComponent(segment);
+  return /%[0-9a-fA-F]{2}/u.test(segment)
+    ? segment.replace(/#/gu, '%23')
+    : encodeURIComponent(segment);
+}
+
+/**
+ * 纠正 PRTS 大小写敏感立绘目录名：
+ * `portrait_layouts.json` 中部分包的 `onlineBase` 目录段被统一转成了小写（如 `char_259_jessica_1/`），
+ * 而 PRTS CDN 实际路径与 `bodySprite` 前缀大小写一致（如 `char_259_Jessica_1/`、`avg_502_Yato_1/`、`char_264_Mountain_1/`）。
+ */
+function restorePrtsPortraitDirCasing(
+  onlinePack: string,
+  bodySprite: string | null | undefined,
+): string {
+  if (typeof bodySprite !== 'string' || bodySprite.length === 0) {
+    return onlinePack;
+  }
+  const trimmed = onlinePack.replace(/\/+$/u, '');
+  const lastSlash = trimmed.lastIndexOf('/');
+  const dirSeg = lastSlash >= 0 ? trimmed.slice(lastSlash + 1) : trimmed;
+  if (dirSeg.length === 0) {
+    return onlinePack;
+  }
+  if (bodySprite.toLowerCase().startsWith(dirSeg.toLowerCase())) {
+    const canonicalDir = bodySprite.slice(0, dirSeg.length);
+    if (canonicalDir !== dirSeg) {
+      return lastSlash >= 0 ? `${trimmed.slice(0, lastSlash + 1)}${canonicalDir}` : canonicalDir;
+    }
+  }
+  return onlinePack;
 }
 
 function encodePathSegments(raw: string): string {
@@ -129,7 +158,8 @@ export function createCatalogAssetResolver(sources: CatalogAssetResolverSources)
       const sprite = pack?.sprites.find(
         (item) => item.name.toLowerCase() === spriteName.toLowerCase(),
       );
-      const onlinePack = pack?.onlineBase ?? packId.toLowerCase();
+      const rawOnlinePack = pack?.onlineBase ?? packId.toLowerCase();
+      const onlinePack = restorePrtsPortraitDirCasing(rawOnlinePack, pack?.bodySprite);
       const onlineName = sprite?.onlineName ?? spriteName.toLowerCase();
       if (!allowFallback && pack === undefined) {
         return null;

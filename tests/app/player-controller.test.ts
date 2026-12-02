@@ -250,4 +250,38 @@ describe('StoryPlayerController', () => {
     expect(vignette?.hidden).toBe(false);
     controller.dispose();
   });
+
+  it('单批全文已覆盖（allLinesCovered=true）时提前隐藏进度 `+` 号并显示中性校验文案，真正分批未覆盖时保留 `+`', async () => {
+    const { controller } = setup(true);
+    const progressEl = controller.skin.element.querySelector<HTMLElement>('.ark-sp-progress');
+
+    await controller.load(
+      {
+        irVersion: 1,
+        source: 'annotations',
+        ops: [{ op: 'text.narrate', text: '第一句。' }],
+      },
+      {
+        startImmediately: true,
+        streaming: true,
+        allLinesCovered: false,
+        streamStatusLabel: '正在继续编排后续演出…',
+      },
+    );
+    expect(progressEl?.textContent).toBe('1 / 1+');
+    expect(controller.getSnapshot().streamStatusLabel).toBe('正在继续编排后续演出…');
+
+    // 追加完剩余行且标记 allLinesCovered=true（尚待 finish_script）-> 立即隐藏 `+`
+    await controller.appendOps([{ op: 'text.narrate', text: '第二句。' }], {
+      isFinal: false,
+      allLinesCovered: true,
+    });
+    expect(progressEl?.textContent).toBe('1 / 2');
+    expect(controller.getSnapshot().streamStatusLabel).toBe('正在校验收尾…');
+
+    await controller.appendOps([], { isFinal: true });
+    expect(progressEl?.textContent).toBe('1 / 2');
+    expect(controller.getSnapshot().streamStatusLabel).toBeNull();
+    controller.dispose();
+  });
 });

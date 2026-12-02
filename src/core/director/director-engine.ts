@@ -312,6 +312,8 @@ export interface DirectorBatchCompiledEvent {
   readonly startLine: number;
   readonly endLine: number;
   readonly isFinal: boolean;
+  /** 本楼全部原文行是否均已覆盖（单批覆盖全文但尚待 finish_script 时为 true，避免 UI 显示误导性 `+` 或假批次号）。 */
+  readonly allLinesCovered?: boolean;
   readonly failed: boolean;
   readonly partial: boolean;
   /** 本批新增的增量 StageOp[]（不含前序批，也不含 seedOps）。 */
@@ -1168,7 +1170,7 @@ export function formatValidatedAssetSheetMarkdown(
     options.worldbookContext.promptLines.length > 0
   ) {
     lines.push(
-      `### 世界书激活形态参考\n${options.worldbookContext.promptLines.slice(0, 12).join('\n')}`,
+      `### 角色当前默认形态参考（按剧情状态积极切换）\n${options.worldbookContext.promptLines.slice(0, 12).join('\n')}`,
     );
   }
 
@@ -1650,10 +1652,10 @@ export async function runDirectorEngine(
     ) {
       const modeNote =
         worldbookContext.mode === 'lock'
-          ? '（世界书锁定模式：单形态已自动绑定，多形态并存可自由切换）'
-          : '（世界书软标注：默认优先对齐当前激活形态，回忆/闪回或创意演出仍可自由切换其他形态）';
+          ? '（世界书锁定模式：多形态交集角色的当前形态已自动绑定，多形态并存可自由切换）'
+          : '（常规参考：以下为多形态角色当前默认形态，请根据剧情回忆/幼年/战损/伪装/换装/异格状态合理且积极地切换立绘）';
       lines.push(
-        `[当前世界书激活形态]${modeNote}\n${worldbookContext.promptLines.slice(0, 12).join('\n')}`,
+        `[角色当前默认形态]${modeNote}\n${worldbookContext.promptLines.slice(0, 12).join('\n')}`,
       );
     }
     if (pretag.statusClues.length > 0) {
@@ -1775,12 +1777,14 @@ export async function runDirectorEngine(
           reasoningTokens: 0,
         });
 
+        const allCovered = draftStore.isAllContentCovered();
         await options.onBatchCompiled?.({
           batchIndex: batchIdx,
           totalBatches: batchIdx + 1,
           startLine: 1,
           endLine: totalProseLines,
           isFinal: false,
+          allLinesCovered: allCovered,
           failed: false,
           partial: false,
           newOps,
@@ -1798,7 +1802,7 @@ export async function runDirectorEngine(
           totalBatches: batchIdx + 1,
           startLine: 1,
           endLine: totalProseLines,
-          message: `已开播（已完成第 ${batchIdx + 1} 批 · 累计 ${draftStore.getBeatCount()} 拍，继续补齐后续）…`,
+          message: allCovered ? '正在校验收尾…' : '正在继续编排后续演出…',
         });
       };
 

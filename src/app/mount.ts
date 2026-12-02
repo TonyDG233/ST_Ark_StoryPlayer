@@ -1439,7 +1439,9 @@ export function createStExtensionRuntime(
                     ? batchEv.partial
                       ? `部分完成（至 L${String(batchEv.endLine).padStart(3, '0')}），可继续观看或重导`
                       : null
-                    : `已开播（后台补齐第 ${Math.min(batchEv.totalBatches, batchEv.batchIndex + 2)}/${batchEv.totalBatches} 批）…`;
+                    : batchEv.allLinesCovered
+                      ? '正在校验收尾…'
+                      : '正在继续编排后续演出…';
                   if (!streamLoaded) {
                     if (batchEv.failed || batchEv.newOps.length === 0) {
                       return;
@@ -1459,6 +1461,7 @@ export function createStExtensionRuntime(
                       {
                         startImmediately: true,
                         streaming: !batchEv.isFinal,
+                        allLinesCovered: batchEv.allLinesCovered === true,
                         streamStatusLabel: nextStatusLabel,
                       },
                     );
@@ -1466,6 +1469,7 @@ export function createStExtensionRuntime(
                   }
                   await controller.appendOps(batchEv.newOps, {
                     isFinal: batchEv.isFinal,
+                    allLinesCovered: batchEv.allLinesCovered === true,
                     batchIndex: batchEv.batchIndex,
                     totalBatches: batchEv.totalBatches,
                     partial: batchEv.partial,
@@ -1843,6 +1847,17 @@ export function createStExtensionRuntime(
     }
   }
 
+  const onHostPageHide = (): void => {
+    void sidecarStorage.flush(activeChatIdentity ?? undefined);
+  };
+  if (win !== null) {
+    try {
+      win.addEventListener('pagehide', onHostPageHide);
+    } catch {
+      // 忽略只读窗口事件绑定受限
+    }
+  }
+
   const onIframeUnload = (): void => {
     logger.info('teardown', '收到 iframe 卸载事件，执行宿主资源清理');
     runtime.dispose();
@@ -1900,6 +1915,7 @@ export function createStExtensionRuntime(
       }
       if (win !== null) {
         try {
+          win.removeEventListener('pagehide', onHostPageHide);
           win.removeEventListener('resize', onViewportLayoutChange);
           win.removeEventListener('orientationchange', onViewportLayoutChange);
           win.visualViewport?.removeEventListener('resize', onViewportLayoutChange);

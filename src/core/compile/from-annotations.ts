@@ -163,6 +163,7 @@ const STAGE_PAYLOAD_KEYS: ReadonlySet<string> = new Set([
   'dimOthers',
   'keepActors',
   'keepBgEffect',
+  'keepSfx',
   'cameraShake',
   'cameraZoom',
   'cameraEffect',
@@ -204,9 +205,11 @@ interface CompileContext {
   portraits: ReadonlySet<string>;
   bgms: ReadonlySet<string>;
   sfxByLower: ReadonlyMap<string, string>;
+  loopableSfxLower: ReadonlySet<string>;
   anchors: Readonly<Record<string, AnchorTextEntry>> | undefined;
   emotionMap: EmotionMap | undefined;
   resolvePortrait: ((rawRef: string) => string | null) | undefined;
+  resolvePortraitEntity: ((portraitId: string) => string | null) | undefined;
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
   characterLocks: readonly NormalizedCharacterLock[];
   customAllowedPortraitUrls: ReadonlySet<string>;
@@ -214,6 +217,7 @@ interface CompileContext {
   maxBeatChars: number;
   scratchpadNote: string | null;
   activeBackground: string | null;
+  activeBgm: string | null;
   activeActors: Map<0 | 1 | 2 | 3, string>;
   threeActorSpreadActive: boolean;
   lastFocusedSlots: readonly (0 | 1 | 2 | 3)[] | null;
@@ -442,6 +446,73 @@ function processBackground(
   degrade(context, `slice ${slice}：background 值非法，已丢弃`);
 }
 
+function isNonClearingLocation(raw: unknown): boolean {
+  if (raw === null || raw === undefined) {
+    return false;
+  }
+  const checkText = (value: unknown): boolean => {
+    if (typeof value !== 'string') return false;
+    const trimmed = value.trim();
+    const lowered = trimmed.toLowerCase();
+    return trimmed.length > 0 && lowered !== 'none' && lowered !== 'clear' && lowered !== 'off';
+  };
+  if (typeof raw === 'string') {
+    return checkText(raw);
+  }
+  if (isRecord(raw)) {
+    return checkText(raw.title ?? raw.text);
+  }
+  return false;
+}
+
+function peekBgmTarget(
+  context: CompileContext,
+  raw: unknown,
+  topFadeMsRaw?: unknown,
+):
+  | { readonly kind: 'stop' }
+  | { readonly kind: 'play'; readonly key: string; readonly explicitFadeMs?: number }
+  | null {
+  const isStopWord = (s: string): boolean => {
+    const l = s.trim().toLowerCase();
+    return l.length === 0 || l === 'none' || l === 'stop' || l === 'clear' || l === 'off';
+  };
+  const topFade = asFiniteNumber(topFadeMsRaw);
+  if (raw === null) {
+    return { kind: 'stop' };
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (isStopWord(trimmed)) {
+      return { kind: 'stop' };
+    }
+    if (!context.bgms.has(trimmed)) {
+      return null;
+    }
+    return {
+      kind: 'play',
+      key: trimmed,
+      ...(topFade === undefined ? {} : { explicitFadeMs: topFade }),
+    };
+  }
+  if (isRecord(raw)) {
+    const objFade = asFiniteNumber(raw.fadeMs ?? raw.durationMs) ?? topFade;
+    const rawKey = raw.key;
+    if (rawKey === null || rawKey === undefined) {
+      return { kind: 'stop' };
+    }
+    const key = asNonEmptyString(rawKey)?.trim();
+    if (key === undefined || isStopWord(key)) {
+      return { kind: 'stop' };
+    }
+    if (!context.bgms.has(key)) {
+      return null;
+    }
+    return { kind: 'play', key, ...(objFade === undefined ? {} : { explicitFadeMs: objFade }) };
+  }
+  return null;
+}
+
 function processBgm(
   context: CompileContext,
   slice: number,
@@ -450,10 +521,12 @@ function processBgm(
 ): void {
   const topFadeMs = parseOptionalFadeMs(context.reporter, slice, 'bgmFadeMs', topFadeMsRaw);
   const stopBgm = (fadeMs?: number): void => {
+    const effectiveFadeMs = fadeMs ?? STAGING_DEFAULT_TIMINGS.bgmStopFadeMs;
     pushOp(context, slice, {
       op: 'audio.stopBgm',
-      ...(fadeMs === undefined ? {} : { fadeMs }),
+      fadeMs: effectiveFadeMs,
     });
+    context.activeBgm = null;
   };
 
   if (raw === null) {
@@ -477,11 +550,13 @@ function processBgm(
       degrade(context, `slice ${slice}：BGM id "${trimmed}" 不在白名单，已丢弃`);
       return;
     }
+    const effectiveFadeMs = topFadeMs ?? STAGING_DEFAULT_TIMINGS.bgmFadeMs;
     pushOp(context, slice, {
       op: 'audio.bgm',
       key: trimmed,
-      ...(topFadeMs === undefined ? {} : { fadeMs: topFadeMs }),
+      fadeMs: effectiveFadeMs,
     });
+    context.activeBgm = trimmed;
     return;
   }
   if (isRecord(raw)) {
@@ -515,12 +590,14 @@ function processBgm(
         volume = clampRangeWithSoftWarning(context.reporter, slice, 'bgm.volume', v, 0, 1);
       }
     }
+    const effectiveFadeMs = objFadeMs ?? STAGING_DEFAULT_TIMINGS.bgmFadeMs;
     pushOp(context, slice, {
       op: 'audio.bgm',
       key,
-      ...(objFadeMs === undefined ? {} : { fadeMs: objFadeMs }),
+      fadeMs: effectiveFadeMs,
       ...(volume === undefined ? {} : { volume }),
     });
+    context.activeBgm = key;
     return;
   }
   degrade(context, `slice ${slice}：bgm 值非法，已丢弃`);
@@ -633,7 +710,18 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
         volume = clampRangeWithSoftWarning(context.reporter, slice, 'sfx.volume', v, 0, 1);
       }
     }
-    const loop = typeof raw.loop === 'boolean' ? raw.loop : undefined;
+    let loop = typeof raw.loop === 'boolean' ? raw.loop : undefined;
+    if (
+      loop === true &&
+      context.loopableSfxLower.size > 0 &&
+      !context.loopableSfxLower.has(key.trim().toLowerCase())
+    ) {
+      loop = false;
+      degradeSoft(
+        context,
+        `slice ${slice}：SFX "${key}" 为一次性/非循环音效（once），已自动关闭 loop 防循环断档`,
+      );
+    }
     const delayMs = parseOptionalFadeMs(context.reporter, slice, 'sfx.delayMs', raw.delayMs);
     pushOp(context, slice, {
       op: 'audio.sfx',
@@ -2389,7 +2477,25 @@ function processStagePayload(
           );
           effectiveParams = { ...resolvedPreset.params, portraitId: undefined };
         } else {
-          effectiveParams = { ...resolvedPreset.params, portraitId: checkedPid };
+          let cutinExpr: string | undefined;
+          if (
+            resolvedPreset.entry.id === 'state.cutin_show' &&
+            typeof resolvedPreset.params.emotion === 'string'
+          ) {
+            cutinExpr = resolveEmotionFromTable(
+              context.reporter,
+              slice,
+              checkedPid,
+              resolvedPreset.params.emotion,
+              context.emotionMap,
+              context.silentMissingEmotionMap,
+            );
+          }
+          effectiveParams = {
+            ...resolvedPreset.params,
+            portraitId: checkedPid,
+            ...(cutinExpr === undefined ? {} : { expr: cutinExpr }),
+          };
         }
       }
       presetExpansions.push(resolvedPreset.entry.expand(effectiveParams));
@@ -2431,26 +2537,32 @@ function processStagePayload(
     (isRecord(payload.background) &&
       (payload.background.fadeMs !== undefined || payload.background.durationMs !== undefined));
 
-  // 温和缺省切场：仅当 stage.set 切换至不同于当前在场的新背景且 AI 未显式指定转场/黑幕/叠化时，
-  // 自动走官剧标准 `scene.black_cut` 四步链；显式 `transition: "cut" | "none"` 可 100% 关闭。
+  const targetBgPeek =
+    payload.background !== undefined
+      ? peekValidBackgroundTarget(context, payload.background)
+      : null;
+  const isBgChangedToNew =
+    targetBgPeek?.valid === true &&
+    context.activeBackground !== null &&
+    targetBgPeek.id !== context.activeBackground;
+
+  // 温和缺省切场：当 `stage.set` 换新背景，或 `stage.patch` 同时更换新背景并亮出新地点横幅（`location`），
+  // 且 AI 未显式指定转场/黑幕/叠化时，自动走官剧标准 `scene.black_cut` 四步链给观众留出时空与情绪切换的呼吸时间；
+  // 显式 `transition: "cut" | "none"` / `scene.crossfade` / `backgroundFadeMs` 可 100% 覆写。
+  const isMajorSceneChange =
+    isHardSceneReset ||
+    (payload.background !== undefined && isNonClearingLocation(payload.location));
   if (
-    isHardSceneReset &&
-    payload.background !== undefined &&
+    isMajorSceneChange &&
+    isBgChangedToNew &&
     !hasTransitionPreset &&
     payload.fade === undefined &&
     payload.blocker === undefined &&
     !hasExplicitBgFade
   ) {
-    const targetBg = peekValidBackgroundTarget(context, payload.background);
-    if (
-      targetBg.valid &&
-      context.activeBackground !== null &&
-      targetBg.id !== context.activeBackground
-    ) {
-      const blackCutEntry = STAGING_PRESET_REGISTRY.get('scene.black_cut');
-      if (blackCutEntry !== undefined) {
-        presetExpansions.unshift(blackCutEntry.expand({}));
-      }
+    const blackCutEntry = STAGING_PRESET_REGISTRY.get('scene.black_cut');
+    if (blackCutEntry !== undefined) {
+      presetExpansions.unshift(blackCutEntry.expand({}));
     }
   }
 
@@ -2460,6 +2572,41 @@ function processStagePayload(
   // 1) 前置对话隐藏（如黑幕转场前先藏起底部对话框）
   if (payload.hideDialog !== undefined) {
     processHideDialog(context, slice, payload.hideDialog);
+  }
+
+  // 1.5) 黑/白幕转场与 BGM / 循环 SFX 联动：若同拍有幕布淡出且正在停曲/换新曲，或正有遗留循环 SFX，
+  // 提前在幕布渐入前启动平滑淡出，避免旧旋律或引擎/雨声在黑幕后继续僵响。
+  const preFadeOutOp = presetExpansion?.preOps?.find(
+    (op): op is Extract<StageOp, { op: 'screen.fade' }> =>
+      op.op === 'screen.fade' && op.direction === 'out',
+  );
+  let bgmHandledBeforePreOps = false;
+  if (preFadeOutOp !== undefined && payload.bgm !== undefined && context.activeBgm !== null) {
+    const bgmPeek = peekBgmTarget(context, payload.bgm, payload.bgmFadeMs);
+    if (bgmPeek?.kind === 'stop') {
+      processBgm(context, slice, payload.bgm, payload.bgmFadeMs);
+      bgmHandledBeforePreOps = true;
+    } else if (
+      bgmPeek?.kind === 'play' &&
+      bgmPeek.key !== context.activeBgm &&
+      bgmPeek.explicitFadeMs !== 0
+    ) {
+      const outFadeMs = Math.max(
+        300,
+        Math.min(preFadeOutOp.durationMs, STAGING_DEFAULT_TIMINGS.bgmStopFadeMs),
+      );
+      pushOp(context, slice, { op: 'audio.stopBgm', fadeMs: outFadeMs });
+      context.activeBgm = null;
+    }
+  }
+  const shouldGentleFadeLoopSfx =
+    context.activeLoopSfx &&
+    payload.sfx === undefined &&
+    payload.keepSfx !== true &&
+    (isHardSceneReset || preFadeOutOp !== undefined || isBgChangedToNew);
+  if (shouldGentleFadeLoopSfx && preFadeOutOp !== undefined) {
+    pushOp(context, slice, { op: 'audio.stopSfx', fadeMs: 800 });
+    context.activeLoopSfx = false;
   }
 
   // 2) 预设前置 op
@@ -2482,6 +2629,18 @@ function processStagePayload(
     processFade(context, slice, payload.fade);
   }
 
+  // 3.5) 温和循环 SFX 兜底：若 `stage.patch` 换至不同背景且未显式 `keepSfx: true` 或传新 `sfx`，平滑淡出遗留循环环境音。
+  if (
+    context.activeLoopSfx &&
+    payload.sfx === undefined &&
+    payload.keepSfx !== true &&
+    isBgChangedToNew &&
+    !isHardSceneReset
+  ) {
+    pushOp(context, slice, { op: 'audio.stopSfx', fadeMs: 800 });
+    context.activeLoopSfx = false;
+  }
+
   // 4) stage.set 硬切场语义：委托 staging-presets 统一清理上一场景残留状态（含 cameraEffect/zoom/focusout）。
   if (isHardSceneReset && hasResettableStageSetPayload(context, payload)) {
     if (context.activeSubtitle && payload.subtitle === undefined) {
@@ -2496,8 +2655,8 @@ function processStagePayload(
       context.keepSticker = false;
       context.explicitKeepSticker = false;
     }
-    if (context.activeLoopSfx && payload.sfx === undefined) {
-      pushOp(context, slice, { op: 'audio.stopSfx', fadeMs: 600 });
+    if (context.activeLoopSfx && payload.sfx === undefined && payload.keepSfx !== true) {
+      pushOp(context, slice, { op: 'audio.stopSfx', fadeMs: 800 });
       context.activeLoopSfx = false;
     }
     const resetResult = buildHardSceneResetOps(
@@ -2577,7 +2736,7 @@ function processStagePayload(
   if (payload.bgTween !== undefined) {
     processBgTween(context, slice, payload.bgTween);
   }
-  if (payload.bgm !== undefined) {
+  if (payload.bgm !== undefined && !bgmHandledBeforePreOps) {
     processBgm(context, slice, payload.bgm, payload.bgmFadeMs);
   }
   if (payload.bgmVolume !== undefined) {
@@ -2679,9 +2838,51 @@ function processStagePayload(
       enteredSlotsInBeat.add(existingOp.slot);
     }
   }
+  let cutinIntercepted = false;
   if (presetExpansion?.postOps !== undefined) {
     for (const rawOp of presetExpansion.postOps) {
       let op = rawOp;
+      // 同人分身防呆：若 `state.cutin_show` 指向的立绘（或同实体角色）当前已在主舞台槽位上，
+      // 严禁在旁边再弹一条重复人物竖条，改为对该在场槽位进行聚焦与可选表情切换。
+      if (op.op === 'stage.cutin' && op.portraitId !== null) {
+        const targetLower = op.portraitId.trim().toLowerCase();
+        const targetEntity = context.resolvePortraitEntity?.(op.portraitId) ?? null;
+        let matchedActiveSlot: 0 | 1 | 2 | 3 | null = null;
+        for (const [slot, activePid] of context.activeActors.entries()) {
+          if (activePid.trim().toLowerCase() === targetLower) {
+            matchedActiveSlot = slot;
+            break;
+          }
+          if (targetEntity !== null) {
+            const activeEntity = context.resolvePortraitEntity?.(activePid) ?? null;
+            if (activeEntity !== null && activeEntity === targetEntity) {
+              matchedActiveSlot = slot;
+              break;
+            }
+          }
+        }
+        if (matchedActiveSlot !== null) {
+          cutinIntercepted = true;
+          degradeSoft(
+            context,
+            `slice ${slice}：角色 "${op.portraitId}" 已在主舞台 slot ${matchedActiveSlot} 在场，已拦截重复 state.cutin_show 分身并转为在场焦点强调`,
+          );
+          if (op.expr !== undefined) {
+            pushOp(context, slice, {
+              op: 'actor.pose',
+              slot: matchedActiveSlot,
+              expr: op.expr,
+            });
+          }
+          pushOp(context, slice, {
+            op: 'actor.focus',
+            slots: [matchedActiveSlot],
+            dimOthers: true,
+          });
+          context.lastFocusedSlots = [matchedActiveSlot];
+          continue;
+        }
+      }
       // 同拍刚通过 enterModifier 注入 silhouette/alpha 的槽位跳过重复 pose/action 补丁
       if (
         (op.op === 'actor.pose' &&
@@ -2724,7 +2925,7 @@ function processStagePayload(
     if (hints.focusout !== undefined) context.activeFocusout = hints.focusout;
     if (hints.bgEffect !== undefined) context.activeBgEffect = hints.bgEffect;
     if (hints.interlude !== undefined) context.activeInterlude = hints.interlude;
-    if (hints.cutin !== undefined) context.activeCutin = hints.cutin;
+    if (hints.cutin !== undefined && !cutinIntercepted) context.activeCutin = hints.cutin;
     if (hints.tint !== undefined) context.activeTint = hints.tint;
     if (hints.rumble !== undefined) context.activeRumble = hints.rumble;
     if (hints.stickerCleared) {
@@ -3008,6 +3209,13 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
       sfxByLower.set(trimmed.toLowerCase(), trimmed);
     }
   }
+  const loopableSfxLower = new Set<string>();
+  for (const sfxKey of input.allowedAssets.loopableSfx ?? []) {
+    const trimmed = sfxKey.trim();
+    if (trimmed.length > 0) {
+      loopableSfxLower.add(trimmed.toLowerCase());
+    }
+  }
   const customPortraitRaw = input.userCustomPortraitId ?? input.boundPlayerPortrait;
   const customPortraitTrimmed =
     typeof customPortraitRaw === 'string' && customPortraitRaw.trim().length > 0
@@ -3032,9 +3240,11 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     portraits: new Set(input.allowedAssets.portraits),
     bgms: new Set(input.allowedAssets.bgms),
     sfxByLower,
+    loopableSfxLower,
     anchors: input.anchors,
     emotionMap: input.emotionMap,
     resolvePortrait: input.resolvePortrait,
+    resolvePortraitEntity: input.resolvePortraitEntity,
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
     characterLocks,
     customAllowedPortraitUrls,
@@ -3042,6 +3252,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     maxBeatChars: input.maxBeatChars ?? 0,
     scratchpadNote: null,
     activeBackground: input.initialBackground ?? null,
+    activeBgm: null,
     activeActors: initialActors,
     threeActorSpreadActive: initialActors.has(0) && initialActors.has(1) && initialActors.has(2),
     lastFocusedSlots: null,

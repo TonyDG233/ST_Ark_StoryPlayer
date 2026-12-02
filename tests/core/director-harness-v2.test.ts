@@ -584,6 +584,22 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       expect(sys).toContain('严禁在 `/chat` 中');
     }
     expect(tieredPrompt.system).toContain('并发调用');
+
+    // 4 区块结构核验：独立审美块（视窗即摄像机置顶）→ 协议与默认兜底透明清单 → 工具与预设硬性手册 → 独立负面避坑清单
+    const aestheticsIdx = fullPrompt.system.indexOf('【一、明日方舟官方演出审美与视听文法】');
+    const protocolIdx = fullPrompt.system.indexOf('【二、输出协议与系统默认兜底透明清单】');
+    const playbookIdx = fullPrompt.system.indexOf('【三、工具与语义预设硬性手册】');
+    const negativeIdx = fullPrompt.system.indexOf('【四、输出前负面避坑自查清单');
+    expect(aestheticsIdx).toBeGreaterThan(0);
+    expect(protocolIdx).toBeGreaterThan(aestheticsIdx);
+    expect(playbookIdx).toBeGreaterThan(protocolIdx);
+    expect(negativeIdx).toBeGreaterThan(playbookIdx);
+    expect(fullPrompt.system).toContain('视窗即摄像机');
+    expect(fullPrompt.system).toContain('仅平移背景层、绝不移动前景立绘');
+    expect(fullPrompt.system).toContain('系统默认兜底行为清单');
+    expect(fullPrompt.system).toContain('列举/盘点人物');
+    expect(fullPrompt.system).toContain('keepSfx');
+    expect(fullPrompt.system).toContain('严禁对当前已在主舞台槽位');
   });
 
   it('显式 focus（含 focus="none" 与 dimOthers:false）100% 忠实执行；省略 focus 时应用对称默认规则', () => {

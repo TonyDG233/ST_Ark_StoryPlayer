@@ -1073,6 +1073,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
   sfxMeta.sort((a, b) =>
     b.frequency !== a.frequency ? b.frequency - a.frequency : compareAsc(a.key, b.key),
   );
+  const loopableSfxKeys = sfxMeta.filter((item) => item.isLoop).map((item) => item.key);
 
   // CG 目录（可选）
   const indexCgs: CgEntry[] = [];
@@ -1201,6 +1202,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       portraits: allAllowedPortraits,
       bgms: allBgmKeys,
       ...(allSfxKeys.length > 0 ? { sfx: allSfxKeys } : {}),
+      ...(loopableSfxKeys.length > 0 ? { loopableSfx: loopableSfxKeys } : {}),
     },
     emotionMap,
     defaultSprites,

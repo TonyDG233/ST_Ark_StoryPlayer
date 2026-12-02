@@ -3,8 +3,8 @@
  * - 严禁读取或传输任何世界书条目 `content` 正文或触发词，仅接收 `{ uid, comment, disable, worldVersion }` 元数据；
  * - 严格按三级优先级匹配：`comment` 精确匹配 → `uid` 匹配（强执行 `uidReuseGuards` 防 v0.1 跨类误撞）→ 剥离括号尾注后的归一化名兜底；
  * - 支持三种用户可控模式：
- *   1. `annotate`（软标注·默认）：仅给导演上下文与角色检索结果追加 `[当前世界书激活形态]` 标注，保留全部形态与创意切换空间；
- *   2. `lock`（直接挂钩锁定）：对单形态激活角色产出低优先级 `CharacterLockRule`；若同一角色同时开启多种形态则自动降级为多形态并存提示；
+ *   1. `annotate`（软标注·默认）：仅对「世界书存在多种形态 × 立绘表存在多种立绘」的交集角色追加 `[当前默认形态]` 参考，保留全部形态与创意切换空间；
+ *   2. `lock`（直接挂钩锁定）：对交集内单形态激活角色产出低优先级 `CharacterLockRule`；若同一角色同时开启多种形态则自动降级为多形态并存提示；
  *   3. `off`（关闭）：完全不读取或干预。
  */
 
@@ -41,7 +41,7 @@ export interface WorldbookMatchedForm {
 export interface ResolvedWorldbookPortraitContext {
   readonly mode: WorldbookPortraitMode;
   readonly matchedForms: readonly WorldbookMatchedForm[];
-  /** `annotate` 与 `lock` 模式下均用于给 `search_characters` 检索结果加标 `[当前世界书激活形态]`。 */
+  /** `annotate` 与 `lock` 模式下均用于给 `search_characters` 检索结果加标 `[当前默认形态]`（仅限多形态交集角色）。 */
   readonly activePackLabels: Readonly<Record<string, string>>;
   /** 仅在 `lock` 模式下对单形态激活实体产出（多形态并存自动降级不强锁）。 */
   readonly locks: Readonly<Record<string, CharacterLockRule>>;
@@ -169,8 +169,27 @@ export function resolveWorldbookPortraitContext(options: {
   const byExactComment = new Map<string, WorldbookPortraitMapEntry>();
   const byUid = new Map<number, WorldbookPortraitMapEntry>();
   const byCoreName = new Map<string, WorldbookPortraitMapEntry[]>();
+  // 统计世界书映射表中每个实体/角色家族实际拥有的不同立绘包数：
+  // 仅「世界书多形态 ∩ 立绘多形态」（≥2 个不同立绘包）的交集角色才输出默认形态参考，
+  // 避免世界书单条目角色（如赫德雷/空等）被误标默认包而束缚模型根据剧情切换幼年/回忆/战损/换装立绘。
+  const distinctPacksByEntity = new Map<string, Set<string>>();
+  const distinctPacksByFamily = new Map<string, Set<string>>();
 
   for (const entry of options.map.entries) {
+    const resolvedEntryPack = entry.packId ?? entry.fallbackPackId;
+    if (resolvedEntryPack !== null) {
+      if (entry.entityId !== null) {
+        const entSet = distinctPacksByEntity.get(entry.entityId) ?? new Set<string>();
+        entSet.add(resolvedEntryPack);
+        distinctPacksByEntity.set(entry.entityId, entSet);
+      }
+      const famKey = entry.familyName.trim().toLowerCase();
+      if (famKey.length > 0) {
+        const famSet = distinctPacksByFamily.get(famKey) ?? new Set<string>();
+        famSet.add(resolvedEntryPack);
+        distinctPacksByFamily.set(famKey, famSet);
+      }
+    }
     for (const c of entry.comments) {
       const norm = normalizeParensAndSpaces(c);
       if (!byExactComment.has(norm)) {
@@ -310,10 +329,20 @@ export function resolveWorldbookPortraitContext(options: {
     const first = distinct[0];
     if (first === undefined) continue;
 
+    // 交集过滤：世界书映射表本身未区分多形态（不同立绘包数 < 2）的角色不输出默认标注与硬锁，
+    // 让导演自由根据剧情语境检索并切换全部立绘状态。
+    const famKey = first.familyName.trim().toLowerCase();
+    const hasMultiFormIntersection =
+      (distinctPacksByEntity.get(entityId)?.size ?? 0) >= 2 ||
+      (famKey.length > 0 && (distinctPacksByFamily.get(famKey)?.size ?? 0) >= 2);
+    if (!hasMultiFormIntersection) {
+      continue;
+    }
+
     for (const f of distinct) {
       const tag =
         f.formDetail && f.formDetail !== f.formTag ? `${f.formTag}·${f.formDetail}` : f.formTag;
-      activePackLabels[f.packId] = `[当前世界书激活形态:${tag}]`;
+      activePackLabels[f.packId] = `[当前默认形态:${tag}]`;
     }
 
     if (distinct.length > 1) {
@@ -336,7 +365,7 @@ export function resolveWorldbookPortraitContext(options: {
       formDetail: first.formDetail,
     } as WorldbookPortraitMapEntry);
     promptLines.push(
-      `- ${first.familyName}（当前世界书激活形态：${first.coreName}/${formLabel}）→ 优先使用 ${first.packId}`,
+      `- ${first.familyName}（当前默认形态：${first.coreName}/${formLabel}，默认基准 ${first.packId}；仅作常规参考，若剧情涉及回忆/幼年/战损/伪装/换装/异格，请积极切换对应立绘包）`,
     );
 
     if (mode === 'lock') {

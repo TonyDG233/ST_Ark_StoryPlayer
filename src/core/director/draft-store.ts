@@ -92,6 +92,8 @@ export interface DraftBeatStore {
     options?: { readonly forceAcceptFinish?: boolean },
   ): DraftStoreToolResult;
   isFinished(): boolean;
+  /** 本楼全部正文行/锚点是否均已被当前草稿覆盖（用于单批成稿或末批落盘前提前隐藏流式进度 `+` 与误导批次提示）。 */
+  isAllContentCovered(): boolean;
   getBeatCount(): number;
   getBatchSizes(): readonly number[];
   /** 提取当前草稿最新编译结果中 `[startSlice..endSlice]` 对应的增量 StageOp[]（用于流式推送）。 */
@@ -474,6 +476,7 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
   let finishWarnings: string[] = [];
   let lastCompileResult: CompileAnnotationsResult | null = null;
   let lastLintIssues: StagingLintIssue[] = [];
+  let lastAllCovered = false;
 
   function ingestSkippedRefs(raw: unknown): number {
     if (!Array.isArray(raw)) return 0;
@@ -557,6 +560,9 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
     const lineCoverageRatio = totalLines > 0 ? coveredLinesCount / totalLines : 1;
     const nextUncoveredLine =
       missingLineNums.length > 0 ? formatLineId(missingLineNums[0] ?? 1) : null;
+    lastAllCovered =
+      (totalLines > 0 && missingLineNums.length === 0) ||
+      (totalAnchors > 0 && missingAnchors.length === 0);
 
     let decisionCount = 0;
     let backgroundCount = 0;
@@ -969,6 +975,7 @@ export function createDraftBeatStore(options: CreateDraftBeatStoreOptions): Draf
       return finishScript(rawArgs, { forceAccept: runOptions?.forceAcceptFinish });
     },
     isFinished: () => finished,
+    isAllContentCovered: () => lastAllCovered,
     getBeatCount: () => beats.length,
     getBatchSizes: () => [...batchSizes],
     getCompiledRangeOps(startSlice: number, endSlice: number): readonly StageOp[] {

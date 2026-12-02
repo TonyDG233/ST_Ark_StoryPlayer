@@ -189,4 +189,81 @@ describe('CatalogAssetResolver 本地优先与 PRTS Wiki 线上回退', () => {
       'https://torappu.prts.wiki/assets/audio/music/act1mainss/m_sys_act1mainss_intro.mp3',
     );
   });
+
+  it('修复 PRTS 立绘目录大小写敏感（char_259_Jessica_1 / avg_502_Yato_1 / char_264_Mountain_1 / npc_2004_Alty）', () => {
+    const resolver = createCatalogAssetResolver({
+      portraitLayouts: {
+        schemaVersion: 2,
+        layoutScaleK: 0.72,
+        portraits: {
+          char_259_jessica_1: {
+            bodySprite: 'char_259_Jessica_1',
+            geometrySource: 'prts-pos-size',
+            onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/char_259_jessica_1/',
+            sprites: [
+              {
+                name: 'char_259_Jessica_6',
+                onlineName: 'char_259_Jessica_6',
+                alias: 'move',
+                availability: 'local+online',
+              },
+            ],
+          },
+          avg_502_yato_1: {
+            bodySprite: 'avg_502_Yato_1$1',
+            geometrySource: 'prts-pos-size',
+            onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/avg_502_yato_1/',
+            sprites: [
+              {
+                name: 'avg_502_Yato_1$1',
+                onlineName: 'avg_502_Yato_1%241',
+                alias: '',
+                availability: 'local+online',
+              },
+            ],
+          },
+          char_264_mountain_1: {
+            bodySprite: 'char_264_Mountain_1#1',
+            geometrySource: 'prts-pos-size',
+            onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/char_264_mountain_1/',
+            sprites: [
+              {
+                name: 'char_264_Mountain_1#1',
+                onlineName: 'char_264_Mountain_1#1',
+                alias: '',
+                availability: 'local+online',
+              },
+            ],
+          },
+          npc_2004_alty: {
+            bodySprite: 'npc_2004_Alty_1',
+            geometrySource: 'prts-pos-size',
+            onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/npc_2004_alty/',
+            sprites: [
+              {
+                name: 'npc_2004_Alty_1',
+                onlineName: 'npc_2004_Alty_1',
+                alias: '',
+                availability: 'local+online',
+              },
+            ],
+          },
+        },
+        sourceVersion: { charactersDirCount: 4, hubsSha256: 'test' },
+      },
+    });
+
+    expect(resolver.resolve('char_259_jessica_1/char_259_Jessica_6', 'portrait')).toBe(
+      'https://torappu.prts.wiki/assets/avg/characters/char_259_Jessica_1/char_259_Jessica_6.png',
+    );
+    expect(resolver.resolve('avg_502_yato_1/avg_502_Yato_1$1', 'portrait')).toBe(
+      'https://torappu.prts.wiki/assets/avg/characters/avg_502_Yato_1/avg_502_Yato_1%241.png',
+    );
+    expect(resolver.resolve('char_264_mountain_1/char_264_Mountain_1#1', 'portrait')).toBe(
+      'https://torappu.prts.wiki/assets/avg/characters/char_264_Mountain_1/char_264_Mountain_1%231.png',
+    );
+    expect(resolver.resolve('npc_2004_alty/npc_2004_Alty_1', 'portrait')).toBe(
+      'https://torappu.prts.wiki/assets/avg/characters/npc_2004_Alty/npc_2004_Alty_1.png',
+    );
+  });
 });

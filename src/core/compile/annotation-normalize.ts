@@ -12,6 +12,8 @@ export interface AllowedAssets {
   bgms: readonly string[];
   /** 可选音效白名单（提供且非空时校验并规范化 sfx key，拦截幻觉 ID；留空则保持兼容透传）。 */
   sfx?: readonly string[];
+  /** 可选允许循环播放的 SFX 键集合（来自目录 isLoopable；提供且非空时，对非循环型音效自动关闭 loop）。 */
+  loopableSfx?: readonly string[];
 }
 
 export interface EmotionMap {

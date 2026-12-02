@@ -689,7 +689,9 @@ export function createChatSidecarStorage(
           },
         };
         memoryArchives.set(cleanId, next);
-        void schedulePersist(cleanId, false);
+        // 阅读进度仅记入内存与 IndexedDB 热缓存并标脏，绝不在翻句期间反复触发 /api/files COW 上传删旧；
+        // 统一在退出剧场、切换聊天或页面卸载 flush() 时合并落盘 1 次。
+        dirtyChats.add(cleanId);
       }
       if (cache !== undefined && cacheKey !== undefined) {
         void cache

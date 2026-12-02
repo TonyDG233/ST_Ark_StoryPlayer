@@ -111,6 +111,25 @@ function makeSampleMap(): WorldbookPortraitMapFile {
         reviewStatus: 'verified',
       },
       {
+        id: 'wb:466',
+        entityId: 'char_450_necras',
+        packId: 'avg_450_necras_1',
+        fallbackPackId: null,
+        formTag: '常规',
+        formDetail: null,
+        familyName: '死芒',
+        coreName: '死芒',
+        prefix: '[角色]',
+        versions: ['v0.2', 'v0.5'],
+        uidsByVersion: { 'v0.2': [466], 'v0.5': [466] },
+        uids: [466],
+        comments: ['[角色]:死芒(与领袖选一开)'],
+        matchStatus: 'exact',
+        matchReason: 'exact',
+        confidence: 0.98,
+        reviewStatus: 'verified',
+      },
+      {
         id: 'wb:839',
         entityId: 'char_1020_reed2',
         packId: 'avg_1020_reed2_1',
@@ -128,6 +147,25 @@ function makeSampleMap(): WorldbookPortraitMapFile {
         matchReason: 'exact',
         confidence: 0.98,
         reviewStatus: 'verified',
+      },
+      {
+        id: 'wb:901',
+        entityId: 'char_4088_hodrer',
+        packId: 'avg_4088_hodrer_1',
+        fallbackPackId: null,
+        formTag: '常规',
+        formDetail: null,
+        familyName: '赫德雷',
+        coreName: '赫德雷',
+        prefix: '[角色]',
+        versions: ['v0.5'],
+        uidsByVersion: { 'v0.5': [901] },
+        uids: [901],
+        comments: ['[角色]:赫德雷'],
+        matchStatus: 'exact',
+        matchReason: 'exact',
+        confidence: 0.98,
+        reviewStatus: 'auto',
       },
     ],
   };
@@ -184,8 +222,20 @@ describe('Wave 6C-1B: §18 世界书三模立绘映射、uidReuseGuards 防误�
     });
     expect(annotated.matchedForms[0]?.matchedBy).toBe('normalized_name');
     expect(annotated.locks).toEqual({});
-    expect(annotated.activePackLabels.avg_1029_Yato2_1).toContain('当前世界书激活形态');
+    expect(annotated.activePackLabels.avg_1029_Yato2_1).toContain('当前默认形态');
     expect(annotated.promptLines[0]).toContain('avg_1029_Yato2_1');
+    expect(annotated.promptLines[0]).toContain('请积极切换对应立绘包');
+
+    // 交集过滤：世界书映射表本身仅有单一条目（赫德雷）时，不输出默认标注与硬锁，避免束缚模型切换多形态立绘
+    const singleEntryOnly = resolveWorldbookPortraitContext({
+      map,
+      mode: 'lock',
+      activeEntries: [{ uid: 901, comment: '[角色]:赫德雷', disable: false }],
+    });
+    expect(singleEntryOnly.matchedForms).toHaveLength(1);
+    expect(singleEntryOnly.activePackLabels).toEqual({});
+    expect(singleEntryOnly.promptLines).toEqual([]);
+    expect(singleEntryOnly.locks).toEqual({});
 
     // lock 模式下同一实体同时开启常规+异格 -> 自动降级为多形态并存提示，不强锁单包
     const multiForm = resolveWorldbookPortraitContext({
@@ -259,7 +309,7 @@ describe('Wave 6C-1B: §18 世界书三模立绘映射、uidReuseGuards 防误�
     if (searchRes.ok) {
       const hits = searchRes.result as string[];
       expect(hits).toHaveLength(2);
-      expect(hits.find((h) => h.startsWith('avg_1029_Yato2_1'))).toContain('[当前世界书激活形态');
+      expect(hits.find((h) => h.startsWith('avg_1029_Yato2_1'))).toContain('[当前默认形态');
       expect(hits.find((h) => h.startsWith('avg_502_nblade_1'))).toBeDefined();
     }
 
@@ -269,7 +319,7 @@ describe('Wave 6C-1B: §18 世界书三模立绘映射、uidReuseGuards 防误�
       prose: '夜刀点点头。',
       worldbookContext: annotated,
     });
-    expect(prompt.user).toContain('[当前世界书激活形态]');
+    expect(prompt.user).toContain('[角色当前默认形态]');
     expect(prompt.user).toContain('avg_1029_Yato2_1');
   });
 

@@ -61,6 +61,7 @@ export interface CgItemState {
 export interface CutinState {
   widgetId: string;
   portraitId: string;
+  expr?: string;
   width?: number;
   offsetX?: number;
   offsetY?: number;
@@ -677,6 +678,7 @@ function applyOp(state: StageState, op: StageOp): void {
         [op.widgetId]: {
           widgetId: op.widgetId,
           portraitId: op.portraitId,
+          ...(op.expr === undefined ? {} : { expr: op.expr }),
           ...(op.width === undefined ? {} : { width: op.width }),
           ...(op.offsetX === undefined ? {} : { offsetX: op.offsetX }),
           ...(op.offsetY === undefined ? {} : { offsetY: op.offsetY }),

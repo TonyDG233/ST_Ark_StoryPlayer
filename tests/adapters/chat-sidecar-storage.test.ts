@@ -174,27 +174,27 @@ describe('Wave 6C-1A: 独立聊天旁挂持久化 (COW)、断点续播与立绘�
       writePointer: (h, n) => {
         if (n) pointers[h] = n;
       },
-      debounceMs: 5000,
+      debounceMs: 10,
     });
     const chatId = 'st:char1:debounce';
     await storage.upsertFloor(chatId, makeSampleFloor(1, 0), { immediate: true });
     expect(uploadCount).toBe(1);
 
-    // 连续点击推进 4 拍，仅触发防抖合并，不立即发请求
-    storage.updateFloorBeatIndex(chatId, 1, 1);
-    storage.updateFloorBeatIndex(chatId, 1, 2);
-    storage.updateFloorBeatIndex(chatId, 1, 3);
-    storage.updateFloorBeatIndex(chatId, 1, 4);
+    // 连续点击推进 50 拍，即使超过 debounceMs 也绝不触发 /api/files/upload 刷屏
+    for (let i = 1; i <= 50; i += 1) {
+      storage.updateFloorBeatIndex(chatId, 1, i);
+    }
+    await new Promise((r) => setTimeout(r, 40));
     expect(uploadCount).toBe(1);
 
-    // 退出剧场触发 flush() -> 合并为 1 次上传且落盘最终拍号 4
+    // 退出剧场触发 flush() -> 合并为 1 次上传且落盘最终拍号 50
     await storage.flush(chatId);
     expect(uploadCount).toBe(2);
     const latestFile = pointers[computeChatHash(chatId)] ?? '';
     const saved = JSON.parse(uploaded.get(latestFile) ?? '{}') as {
       floors: Record<string, { lastBeatIndex: number }>;
     };
-    expect(saved.floors['1']?.lastBeatIndex).toBe(4);
+    expect(saved.floors['1']?.lastBeatIndex).toBe(50);
     storage.dispose();
   });
 

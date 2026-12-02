@@ -559,11 +559,15 @@ function buildStaticSystemRules(mode: CompactIndexMode, maxAgentTurns: number): 
   return [
     joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.roleIntro),
     '',
+    joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.aesthetics),
+    '',
     renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.protocol, { emotions }),
+    '',
+    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.pacingAndRules, { toolPolicy }),
     '',
     COMPACT_EFFECTOR_PLAYBOOK,
     '',
-    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.pacingAndRules, { toolPolicy }),
+    joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.negativeChecklist),
   ].join('\n');
 }
 
@@ -726,10 +730,10 @@ export function buildDirectorFloorPrompt(options: {
   ) {
     const modeNote =
       options.worldbookContext.mode === 'lock'
-        ? '（世界书锁定模式：单形态已自动绑定，多形态并存可自由切换）'
-        : '（世界书软标注：默认优先对齐当前激活形态，回忆/闪回或创意演出仍可自由切换其他形态）';
+        ? '（世界书锁定模式：多形态交集角色的当前形态已自动绑定，多形态并存可自由切换）'
+        : '（常规参考：以下为多形态角色当前默认形态，请根据剧情回忆/幼年/战损/伪装/换装/异格状态合理且积极地切换立绘）';
     userLines.push(
-      `[当前世界书激活形态]${modeNote}\n${options.worldbookContext.promptLines.slice(0, 12).join('\n')}`,
+      `[角色当前默认形态]${modeNote}\n${options.worldbookContext.promptLines.slice(0, 12).join('\n')}`,
     );
   }
 

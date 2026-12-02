@@ -39,6 +39,7 @@ const FLAT_BEAT_KNOWN_KEYS: ReadonlySet<string> = new Set([
   'dimOthers',
   'keepActors',
   'keepBgEffect',
+  'keepSfx',
   'cameraShake',
   'cameraZoom',
   'cameraEffect',

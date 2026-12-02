@@ -46,7 +46,7 @@ describe('compileFromAnnotations', () => {
 
     expect(result.script.ops).toEqual([
       { op: 'stage.background', id: 'bg-01' },
-      { op: 'audio.bgm', key: 'bgm-01' },
+      { op: 'audio.bgm', key: 'bgm-01', fadeMs: 1200 },
       { op: 'text.narrate', text: '旁白一。' },
       { op: 'text.say', speaker: '角色A', text: '对白一。' },
       { op: 'audio.sfx', key: 'sfx-01' },
@@ -107,7 +107,7 @@ describe('compileFromAnnotations', () => {
   it('bgm 映射并受白名单约束', () => {
     const result = compileSingle({ bgm: 'bgm-01' });
 
-    expect(result.script.ops).toEqual([{ op: 'audio.bgm', key: 'bgm-01' }]);
+    expect(result.script.ops).toEqual([{ op: 'audio.bgm', key: 'bgm-01', fadeMs: 1200 }]);
   });
 
   it('sfx 映射（无白名单约束）', () => {
@@ -183,7 +183,7 @@ describe('compileFromAnnotations', () => {
 
     expect(result.script.ops).toEqual([
       { op: 'stage.background', id: 'bg-02' },
-      { op: 'audio.bgm', key: 'bgm-01' },
+      { op: 'audio.bgm', key: 'bgm-01', fadeMs: 1200 },
       { op: 'audio.sfx', key: 'sfx-01' },
     ]);
   });
@@ -223,7 +223,7 @@ describe('compileFromAnnotations', () => {
   it('幻觉 background 被丢弃但不丢整行', () => {
     const result = compileSingle({ background: 'bg-hallucinated', bgm: 'bgm-01' });
 
-    expect(result.script.ops).toEqual([{ op: 'audio.bgm', key: 'bgm-01' }]);
+    expect(result.script.ops).toEqual([{ op: 'audio.bgm', key: 'bgm-01', fadeMs: 1200 }]);
     expect(result.stats.degraded).toBe(1);
     expect(result.warnings).toHaveLength(1);
     expect(result.warnings[0]?.includes('bg-hallucinated')).toBe(true);
@@ -435,5 +435,204 @@ describe('compileFromAnnotations', () => {
       fadeMs: 700,
     });
     expect(res.script.ops).toContainEqual({ op: 'camera.shake', amplitude: 100, durationMs: 0 });
+  });
+
+  it('loopableSfx 门禁：非循环(once)音效传 loop:true 自动降级为单次播放，可循环音效保留 loop:true', () => {
+    const jsonl = [
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.patch',
+        payload: { sfx: { key: 'sfx_once_bang', loop: true, channel: 'env' } },
+      }),
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: { sfx: { key: 'sfx_env_engine', loop: true, channel: 'env' } },
+      }),
+    ].join('\n');
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: {
+        ...COMPILE_ALLOWED_ASSETS,
+        sfx: ['sfx_once_bang', 'sfx_env_engine'],
+        loopableSfx: ['sfx_env_engine'],
+      },
+    });
+    expect(res.script.ops).toEqual([
+      { op: 'audio.sfx', key: 'sfx_once_bang', channel: 'env', loop: false },
+      { op: 'audio.sfx', key: 'sfx_env_engine', channel: 'env', loop: true },
+    ]);
+    expect(res.warnings.some((w) => w.includes('非循环音效') && w.includes('sfx_once_bang'))).toBe(
+      true,
+    );
+    expect(res.structuralErrors).toEqual([]);
+  });
+
+  it('转场与 BGM 平滑护栏：BGM 显式 0ms 保留硬切；stage.patch 换新背景+新 location 自动走黑幕并在黑幕渐入前淡出旧 BGM，旅途蒙太奇无 location 保持 600ms 叠化', () => {
+    const jsonl = [
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.set',
+        payload: { background: 'bg-01', bgm: 'bgm-01', text: '启程。' },
+      }),
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: { background: 'bg-02', text: '游历山川，旋律悠扬。' },
+      }),
+      toJsonlLine({
+        slice: 3,
+        op: 'stage.patch',
+        payload: {
+          background: 'bg-01',
+          location: { title: '皇宫 · 大殿' },
+          bgm: 'bgm-02',
+          text: '回到皇宫。',
+        },
+      }),
+      toJsonlLine({
+        slice: 4,
+        op: 'stage.patch',
+        payload: { bgm: null },
+      }),
+      toJsonlLine({
+        slice: 5,
+        op: 'stage.patch',
+        payload: { bgm: 'bgm-01', bgmFadeMs: 0 },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: { ...COMPILE_ALLOWED_ASSETS, bgms: ['bgm-01', 'bgm-02'] },
+    });
+
+    // Slice 2（无 location 的旅途蒙太奇）：平滑 600ms 叠化且无黑幕
+    const s2 = res.sliceToOpRange[2];
+    expect(s2).toBeDefined();
+    const s2Ops = res.script.ops.slice(s2?.start, s2?.end);
+    expect(s2Ops).toEqual([
+      { op: 'stage.background', id: 'bg-02', fadeMs: 600 },
+      { op: 'text.narrate', text: '游历山川，旋律悠扬。' },
+    ]);
+
+    // Slice 3（新背景 + 新 location + 切新 BGM）：先 stopBgm(1600) → 黑幕淡出 → 幕后换背景与淡入新 BGM → 黑幕淡入
+    const s3 = res.sliceToOpRange[3];
+    expect(s3).toBeDefined();
+    const s3Ops = res.script.ops.slice(s3?.start, s3?.end);
+    const stopIdx = s3Ops.findIndex((o) => o.op === 'audio.stopBgm');
+    const fadeOutIdx = s3Ops.findIndex((o) => o.op === 'screen.fade' && o.direction === 'out');
+    const bgIdx = s3Ops.findIndex((o) => o.op === 'stage.background');
+    const bgmIdx = s3Ops.findIndex((o) => o.op === 'audio.bgm' && o.key === 'bgm-02');
+    const fadeInIdx = s3Ops.findIndex((o) => o.op === 'screen.fade' && o.direction === 'in');
+    expect(stopIdx).toBeGreaterThanOrEqual(0);
+    expect(fadeOutIdx).toBeGreaterThan(stopIdx);
+    expect(bgIdx).toBeGreaterThan(fadeOutIdx);
+    expect(bgmIdx).toBeGreaterThan(bgIdx);
+    expect(fadeInIdx).toBeGreaterThan(bgmIdx);
+
+    // Slice 4（bgm: null）：默认 1600ms 淡出
+    const s4 = res.sliceToOpRange[4];
+    expect(res.script.ops.slice(s4?.start, s4?.end)).toEqual([
+      { op: 'audio.stopBgm', fadeMs: 1600 },
+    ]);
+
+    // Slice 5（显式 bgmFadeMs: 0）：100% 尊重硬切
+    const s5 = res.sliceToOpRange[5];
+    expect(res.script.ops.slice(s5?.start, s5?.end)).toEqual([
+      { op: 'audio.bgm', key: 'bgm-01', fadeMs: 0 },
+    ]);
+  });
+
+  it('循环 SFX 温和兜底与 keepSfx 覆写：换新背景自动 800ms 淡出，传 keepSfx:true 可显式延续', () => {
+    const jsonl = [
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.set',
+        payload: { background: 'bg-01', sfx: { key: 'sfx_rain', loop: true, channel: 'env' } },
+      }),
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: { background: 'bg-02', keepSfx: true, text: '雨中继续前行。' },
+      }),
+      toJsonlLine({
+        slice: 3,
+        op: 'stage.patch',
+        payload: { background: 'bg-01', text: '推门进屋。' },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: {
+        ...COMPILE_ALLOWED_ASSETS,
+        sfx: ['sfx_rain'],
+        loopableSfx: ['sfx_rain'],
+      },
+    });
+    const s2 = res.sliceToOpRange[2];
+    const s3 = res.sliceToOpRange[3];
+    expect(res.script.ops.slice(s2?.start, s2?.end).some((o) => o.op === 'audio.stopSfx')).toBe(
+      false,
+    );
+    expect(res.script.ops.slice(s3?.start, s3?.end)).toContainEqual({
+      op: 'audio.stopSfx',
+      fadeMs: 800,
+    });
+  });
+
+  it('state.cutin_show 防同人分身护栏：已在场角色拦截重复竖条并降级焦点+表情，场外角色放行并携带 expr', () => {
+    const jsonl = [
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-01',
+          actors: [{ action: 'enter', slot: 1, portraitId: 'p-01' }],
+        },
+      }),
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          preset: { name: 'state.cutin_show', portraitId: 'p-01', side: 'right', emotion: '生气' },
+          text: '她的眼神骤然一冷。',
+        },
+      }),
+      toJsonlLine({
+        slice: 3,
+        op: 'stage.patch',
+        payload: {
+          preset: { name: 'state.cutin_show', portraitId: 'p-02', side: 'left', emotion: '严肃' },
+          text: '远处的暗影低声回应。',
+        },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: COMPILE_ALLOWED_ASSETS,
+      emotionMap: COMPILE_EMOTION_MAP,
+    });
+
+    // Slice 2：p-01 已在 slot 1 在场 -> 拦截 stage.cutin，降级为 pose(angry) + focus([1])
+    const s2 = res.sliceToOpRange[2];
+    const s2Ops = res.script.ops.slice(s2?.start, s2?.end);
+    expect(s2Ops.some((o) => o.op === 'stage.cutin')).toBe(false);
+    expect(s2Ops).toContainEqual({ op: 'actor.pose', slot: 1, expr: 'angry' });
+    expect(s2Ops).toContainEqual({ op: 'actor.focus', slots: [1], dimOthers: true });
+    expect(res.warnings.some((w) => w.includes('拦截重复 state.cutin_show 分身'))).toBe(true);
+
+    // Slice 3：p-02 不在场 -> 正常放行 stage.cutin 且带入解析后的 expr
+    const s3 = res.sliceToOpRange[3];
+    const s3Ops = res.script.ops.slice(s3?.start, s3?.end);
+    expect(s3Ops).toContainEqual(
+      expect.objectContaining({
+        op: 'stage.cutin',
+        portraitId: 'p-02',
+        expr: 'calm',
+      }),
+    );
   });
 });

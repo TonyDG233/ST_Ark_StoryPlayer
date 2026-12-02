@@ -39,6 +39,10 @@ export const STAGING_DEFAULT_TIMINGS = {
   bgTweenMs: 1000,
   /** 缺省 bgmVolume 音量包络淡变时长。 */
   bgmVolumeFadeMs: 1000,
+  /** 缺省 BGM 切曲淡入/交叉淡变时长（显式传 0 可瞬切）。 */
+  bgmFadeMs: 1200,
+  /** 缺省 BGM 停止淡出时长（显式传 0 可瞬停）。 */
+  bgmStopFadeMs: 1600,
   /** 缺省 actor.enter 淡入时长（对齐官剧 P25=700ms 温和渐变，显式传 0 可瞬现）。 */
   actorEnterFadeMs: 700,
   /** 缺省 actor.exit 淡出时长（对齐官剧 P25=700ms 温和渐隐，显式传 0 可瞬退）。 */
@@ -1753,7 +1757,8 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'state.cutin_show',
     category: 'state',
-    summary: '高光单侧特写切入条（对齐官剧恒定 200px 宽度，适合战斗眼神特写或连线人物）',
+    summary:
+      '场外人物/异地分屏/回忆掠影单侧竖条（对齐官剧 200px 窄条，仅用于未在主舞台出场的角色）',
     expand(params) {
       const speed = pickSpeed(params.speed, 'normal');
       const fadeMs = speed === 'fast' ? 250 : speed === 'slow' ? 950 : 550;
@@ -1764,12 +1769,17 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
           ? params.portraitId.trim()
           : null;
       if (portraitId === null) return {};
+      const expr =
+        typeof params.expr === 'string' && params.expr.trim().length > 0
+          ? params.expr.trim()
+          : undefined;
       return {
         postOps: [
           {
             op: 'stage.cutin',
             widgetId: 'director_cutin',
             portraitId,
+            ...(expr === undefined ? {} : { expr }),
             width: 200,
             offsetX,
             fadeMs,

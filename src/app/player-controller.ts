@@ -75,6 +75,7 @@ export interface StoryPlayerControllerOptions {
 
 export interface AppendOpsMeta {
   readonly isFinal?: boolean;
+  readonly allLinesCovered?: boolean;
   readonly batchIndex?: number;
   readonly totalBatches?: number;
   readonly partial?: boolean;
@@ -118,6 +119,7 @@ export interface StoryPlayerController {
       readonly startImmediately?: boolean;
       readonly startBeatIndex?: number;
       readonly streaming?: boolean;
+      readonly allLinesCovered?: boolean;
       readonly streamStatusLabel?: string | null;
     },
   ): Promise<void>;
@@ -289,6 +291,7 @@ export function createStoryPlayerController(
   let cursor = -1;
   let playedSliceWatermark = -1;
   let streamFinal = true;
+  let linesComplete = true;
   let partialStream = false;
   let streamStatusLabel: string | null = null;
   let totalDialogues = 0;
@@ -370,7 +373,7 @@ export function createStoryPlayerController(
     const lineNum = Math.max(0, currentHistoryIndex + 1);
     const pageSuffix =
       currentPages.length > 1 ? ` · 页 ${pageIndex + 1}/${currentPages.length}` : '';
-    const streamSuffix = streamFinal ? '' : '+';
+    const streamSuffix = streamFinal || linesComplete ? '' : '+';
     skin.setProgress(`${lineNum} / ${totalDialogues}${streamSuffix}${pageSuffix}`);
   }
 
@@ -1320,6 +1323,7 @@ export function createStoryPlayerController(
       cursor = -1;
       playedSliceWatermark = -1;
       streamFinal = loadOptions?.streaming !== true;
+      linesComplete = streamFinal || loadOptions?.allLinesCovered === true;
       partialStream = false;
       streamStatusLabel = loadOptions?.streamStatusLabel ?? null;
       totalDialogues = countDialogueOps(mutableOps);
@@ -1388,6 +1392,9 @@ export function createStoryPlayerController(
 
       if (meta?.isFinal === true) {
         streamFinal = true;
+        linesComplete = true;
+      } else if (meta?.allLinesCovered === true) {
+        linesComplete = true;
       }
       if (meta?.partial === true) {
         partialStream = true;
@@ -1396,13 +1403,8 @@ export function createStoryPlayerController(
         streamStatusLabel = meta.statusLabel;
       } else if (streamFinal) {
         streamStatusLabel = null;
-      } else if (
-        typeof meta?.batchIndex === 'number' &&
-        typeof meta?.totalBatches === 'number' &&
-        meta.totalBatches > 0
-      ) {
-        const nextBatchNum = Math.min(meta.totalBatches, meta.batchIndex + 2);
-        streamStatusLabel = `已开播（后台补齐第 ${nextBatchNum}/${meta.totalBatches} 批）…`;
+      } else {
+        streamStatusLabel = linesComplete ? '正在校验收尾…' : '正在继续编排后续演出…';
       }
 
       if (phase === 'waiting_stream') {

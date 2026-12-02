@@ -269,7 +269,7 @@ describe('模块 1：解耦目录适配器与名称/状态/表情优雅降级', 
     // 顺序必须满足：背景/BGM → 角色入场 → focus → 对白停靠
     expect(compiled.script.ops).toEqual([
       { op: 'stage.background', id: 'bg_rhodesroom' },
-      { op: 'audio.bgm', key: 'm_dia_rhodes_calm' },
+      { op: 'audio.bgm', key: 'm_dia_rhodes_calm', fadeMs: 1200 },
       { op: 'actor.enter', slot: 0, portraitId: 'char_002_amiya_1', expr: '2$1', fadeMs: 700 },
       { op: 'actor.enter', slot: 2, portraitId: 'avg_003_kalts_1', fadeMs: 700 },
       { op: 'actor.focus', slots: [0], dimOthers: true },

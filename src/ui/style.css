@@ -615,14 +615,50 @@
   will-change: clip-path, opacity, transform;
 }
 
-/* 200px 窄条特写：放大聚焦头肩/上半身，不再缩小露全腿 */
+.ark-sp-cutin::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(0, 0, 0, 0) 20%,
+    rgba(0, 0, 0, 0) 76%,
+    rgba(0, 0, 0, 0.56) 100%
+  );
+}
+
+/* 200px 场外人物/异地分屏/回忆掠影竖条：头肩近景构图，支持整身图与脸部贴片合成 */
 .ark-sp-cutin-img {
-  width: 860px;
-  height: 860px;
-  margin-top: 24px;
+  width: 1120px;
+  height: 1120px;
+  margin-top: -28px;
   max-width: none;
   object-fit: contain;
   object-position: top center;
+}
+
+.ark-sp-cutin-composite {
+  position: relative;
+  width: 1120px;
+  height: 1120px;
+  margin-top: -28px;
+  flex: none;
+}
+
+.ark-sp-cutin-composite-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
+}
+
+.ark-sp-cutin-composite-face {
+  position: absolute;
+  pointer-events: none;
 }
 
 .ark-sp-animtexts {

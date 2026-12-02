@@ -188,6 +188,7 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       op: z.literal('stage.cutin'),
       widgetId: NonEmptyIdentifierSchema,
       portraitId: NonEmptyIdentifierSchema.nullable(),
+      expr: NonEmptyIdentifierSchema.optional(),
       width: z.number().positive().optional(),
       offsetX: z.number().optional(),
       offsetY: z.number().optional(),

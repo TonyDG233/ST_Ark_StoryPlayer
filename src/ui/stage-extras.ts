@@ -223,11 +223,14 @@ export function createStageExtrasLayer(options: {
     });
   }
 
-  async function resolvePortraitImg(portraitId: string): Promise<HTMLImageElement | null> {
+  async function resolvePortraitImg(
+    portraitId: string,
+    expr?: string,
+  ): Promise<HTMLImageElement | null> {
     if (portraitLayouts !== undefined) {
       const hash = portraitId.indexOf('#');
       const packId = hash >= 0 ? portraitId.slice(0, hash) : portraitId;
-      const diff = hash >= 0 ? portraitId.slice(hash + 1) : null;
+      const diff = expr ?? (hash >= 0 ? portraitId.slice(hash + 1) : null);
       const plan = resolvePortraitRenderPlan(packId, diff, portraitLayouts);
       if (plan !== null) {
         const spriteName = plan.mode === 'whole' ? plan.sprite : plan.baseSprite;
@@ -243,6 +246,48 @@ export function createStageExtrasLayer(options: {
     } catch {
       return null;
     }
+  }
+
+  /** 为 CharacterCutin 构建支持整身图与脸部贴片（face-patch）双模式的立绘节点，保留表情差分。 */
+  async function resolveCutinPortraitNode(
+    portraitId: string,
+    expr?: string,
+  ): Promise<HTMLElement | null> {
+    if (portraitLayouts !== undefined) {
+      const hash = portraitId.indexOf('#');
+      const packId = hash >= 0 ? portraitId.slice(0, hash) : portraitId;
+      const diff = expr ?? (hash >= 0 ? portraitId.slice(hash + 1) : null);
+      const plan = resolvePortraitRenderPlan(packId, diff, portraitLayouts);
+      if (plan !== null && plan.mode === 'face-patch') {
+        try {
+          const [baseImg, patchImg] = await Promise.all([
+            loader.loadImage(portraitLogicalId(plan.packId, plan.baseSprite), 'portrait'),
+            loader.loadImage(portraitLogicalId(plan.packId, plan.patchSprite), 'portrait'),
+          ]);
+          const wrap = doc.createElement('div');
+          wrap.className = 'ark-sp-cutin-composite';
+          baseImg.className = 'ark-sp-cutin-composite-base';
+          patchImg.className = 'ark-sp-cutin-composite-face';
+          const [x0, y0, x1, y1] = plan.faceRect;
+          const bw = Math.max(1, plan.baseRawWidth);
+          const bh = Math.max(1, plan.baseRawHeight);
+          patchImg.style.left = `${(x0 / bw) * 100}%`;
+          patchImg.style.top = `${(y0 / bh) * 100}%`;
+          patchImg.style.width = `${((x1 - x0) / bw) * 100}%`;
+          patchImg.style.height = `${((y1 - y0) / bh) * 100}%`;
+          wrap.append(baseImg, patchImg);
+          return wrap;
+        } catch {
+          // 补丁加载失败时降级仅加载基体立绘
+        }
+      }
+    }
+    const img = await resolvePortraitImg(portraitId, expr);
+    if (img === null) {
+      return null;
+    }
+    img.className = 'ark-sp-cutin-img';
+    return img;
   }
 
   function applyBlurToNodes(nodes: readonly HTMLElement[], amount: number, ms: number): void {
@@ -542,11 +587,11 @@ export function createStageExtrasLayer(options: {
         }
         return;
       }
-      const img = await resolvePortraitImg(op.portraitId);
+      const portraitNode = await resolveCutinPortraitNode(op.portraitId, op.expr);
       if (disposed) {
         return;
       }
-      if (img === null) {
+      if (portraitNode === null) {
         warnings.push(`CharacterCutin 立绘不可用：${op.portraitId}`);
         return;
       }
@@ -559,8 +604,7 @@ export function createStageExtrasLayer(options: {
       strip.style.width = `${width}px`;
       strip.style.left = `${640 + offsetX - width / 2}px`;
       strip.style.top = `${-offsetY}px`;
-      img.className = 'ark-sp-cutin-img';
-      strip.replaceChildren(img);
+      strip.replaceChildren(portraitNode);
       if (existing === undefined) {
         cutinsEl.appendChild(strip);
         cutinMap.set(op.widgetId, strip);

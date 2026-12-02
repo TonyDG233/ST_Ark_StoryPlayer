@@ -323,7 +323,7 @@ describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准�
           { name: 'actor.silhouette', slot: 1, on: false },
           { name: 'actor.emoji', slot: 1, kind: 'question' },
           { name: 'comm.call_open', portraitId: 'avg_003_kalts_1', side: 'right' },
-          { name: 'state.cutin_show', portraitId: 'char_010_chen_1', side: 'left' },
+          { name: 'state.cutin_show', portraitId: 'avg_003_kalts_1', side: 'left' },
           { name: 'impact.arts', intensity: 'heavy' },
           { name: 'env.tint', tone: 'red_alert', level: 'subtle' },
           { name: 'camera.rumble_start', intensity: 'mid' },
@@ -387,7 +387,7 @@ describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准�
       s2.some(
         (op) =>
           op.op === 'stage.cutin' &&
-          op.portraitId === 'char_010_chen_1' &&
+          op.portraitId === 'avg_003_kalts_1' &&
           op.width === 200 &&
           op.offsetX === -380,
       ),

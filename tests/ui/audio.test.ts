@@ -465,4 +465,124 @@ describe('AudioController', () => {
     expect(controller.getState().sfx).toEqual([]);
     controller.dispose();
   });
+
+  it('长循环 SFX 溶解交融（Crossfade Loop）：WebAudio 与原生元素在距尾交融区间提前淡入下一轨且可干净停止', async () => {
+    const fake = createFakeClock();
+    const web = createWebAudio();
+    web.decodeAudioData.mockResolvedValueOnce({ duration: 4.0 } as unknown as AudioBuffer);
+    stubFetch();
+    const controller = new AudioController({
+      doc: document,
+      capability: () => 'ok',
+      audioContextFactory: () => web.context,
+      clock: fake.clock,
+    });
+
+    controller.playSfx('engine_loop', 'https://cdn.test/engine.mp3', {
+      channel: 'env',
+      loop: true,
+    });
+    await flush();
+
+    // 首轨使用双声道交融循环，原生 source.loop=false，并在 duration - fadeSec (4.0 - 0.6 = 3.4s) 启动第二轨
+    expect(web.sources).toHaveLength(1);
+    expect(web.sources[0]?.loop).toBe(false);
+
+    fake.advance(3400);
+    expect(web.sources.length).toBeGreaterThanOrEqual(2);
+
+    controller.stopSfx('env', 0);
+    expect(controller.getState().sfx).toEqual([]);
+    controller.dispose();
+
+    // 原生 <audio> 同样支持双元素溶解交融
+    const native = createAudioFactory();
+    const nativeCtrl = new AudioController({
+      doc: document,
+      capability: () => 'blocked',
+      audioElementFactory: native.factory,
+      clock: fake.clock,
+    });
+    nativeCtrl.playSfx('rain_native', 'https://cdn.test/rain.mp3', {
+      channel: 'env',
+      loop: true,
+    });
+    expect(native.records).toHaveLength(1);
+    const first = native.records[0];
+    first?.setTime(0, 6.0);
+    first?.emit('loadedmetadata');
+    expect(first?.el.loop).toBe(false);
+    // 距尾 0.4s（< 0.6s 交融窗）触发 timeupdate -> 拉起副元素接力
+    first?.setTime(5.6, 6.0);
+    first?.emit('timeupdate');
+    expect(native.records).toHaveLength(2);
+    expect(native.records[1]?.played).toBe(1);
+    nativeCtrl.stopSfx('env', 0);
+    expect(native.records[1]?.pauses).toBeGreaterThanOrEqual(1);
+    nativeCtrl.dispose();
+  });
+
+  it('BGM 贴拍微交融循环：WebAudio 自动裁去 MP3 静音头尾并做 180ms 双轨接力，原生元素做 250ms 双元素接力', async () => {
+    const fake = createFakeClock();
+    const web = createWebAudio();
+    const sr = 1000;
+    const len = 4000; // 4.0s
+    const pcm = new Float32Array(len);
+    // 前 50ms 与后 50ms 为 MP3 编码静音 padding，中间 0.05..3.95s 为有效音频（3.9s）
+    for (let i = 50; i < 3950; i += 1) {
+      pcm[i] = 0.5;
+    }
+    web.decodeAudioData.mockResolvedValueOnce({
+      duration: 4.0,
+      sampleRate: sr,
+      length: len,
+      numberOfChannels: 1,
+      getChannelData: () => pcm,
+    } as unknown as AudioBuffer);
+    stubFetch();
+
+    const ctrl = new AudioController({
+      doc: document,
+      capability: () => 'ok',
+      audioContextFactory: () => web.context,
+      clock: fake.clock,
+    });
+    ctrl.playBgm('bgm-beat', 'https://cdn.test/bgm_beat.mp3');
+    await flush();
+
+    // 首轨从裁剪起点 0.05s 开始播放有效时长 3.9s，loop=false
+    expect(web.sources).toHaveLength(1);
+    expect(web.sources[0]?.loop).toBe(false);
+    expect(web.sources[0]?.start.mock.calls[0]?.[0]).toBe(0);
+    expect(web.sources[0]?.start.mock.calls[0]?.[1]).toBeCloseTo(0.05, 6);
+    expect(web.sources[0]?.start.mock.calls[0]?.[2]).toBeCloseTo(3.9, 6);
+
+    // 推进至 stepSec = 3.9 - 0.18 = 3.72s，拉起第二轨微交融接力
+    fake.advance(3720);
+    expect(web.sources.length).toBeGreaterThanOrEqual(2);
+    ctrl.stopBgm(0);
+    ctrl.dispose();
+
+    // 原生 <audio> BGM 双元素 250ms 贴拍微交融
+    const native = createAudioFactory();
+    const nativeCtrl = new AudioController({
+      doc: document,
+      capability: () => 'blocked',
+      audioElementFactory: native.factory,
+      clock: fake.clock,
+    });
+    nativeCtrl.playBgm('bgm-native-loop', 'https://cdn.test/bgm_loop.mp3');
+    expect(native.records).toHaveLength(1);
+    const first = native.records[0];
+    first?.setTime(0, 60.0);
+    first?.emit('loadedmetadata');
+    expect(first?.el.loop).toBe(false);
+    first?.setTime(59.8, 60.0);
+    first?.emit('timeupdate');
+    expect(native.records).toHaveLength(2);
+    expect(native.records[1]?.played).toBe(1);
+    nativeCtrl.stopBgm(0);
+    expect(native.records[1]?.pauses).toBeGreaterThanOrEqual(1);
+    nativeCtrl.dispose();
+  });
 });

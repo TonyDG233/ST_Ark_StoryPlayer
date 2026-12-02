@@ -648,7 +648,23 @@ async function resolvePortraitOnlineUrl(packId, spriteName) {
             (item) => typeof item?.name === 'string' && item.name.toLowerCase() === lowerSprite,
           )
         : null;
-      const onlinePack = packHit.value?.onlineBase ?? packId.toLowerCase();
+      const rawOnlinePack = packHit.value?.onlineBase ?? packId.toLowerCase();
+      let onlinePack = rawOnlinePack;
+      const bodySprite = packHit.value?.bodySprite;
+      if (typeof bodySprite === 'string' && bodySprite.length > 0) {
+        const trimmedPack = rawOnlinePack.replace(/\/+$/u, '');
+        const lastSlash = trimmedPack.lastIndexOf('/');
+        const dirSeg = lastSlash >= 0 ? trimmedPack.slice(lastSlash + 1) : trimmedPack;
+        if (dirSeg.length > 0 && bodySprite.toLowerCase().startsWith(dirSeg.toLowerCase())) {
+          const canonicalDir = bodySprite.slice(0, dirSeg.length);
+          if (canonicalDir !== dirSeg) {
+            onlinePack =
+              lastSlash >= 0
+                ? `${trimmedPack.slice(0, lastSlash + 1)}${canonicalDir}`
+                : canonicalDir;
+          }
+        }
+      }
       const onlineName = spriteEntry?.onlineName ?? spriteName.toLowerCase();
       if (/^https?:\/\//iu.test(onlinePack)) {
         const base = onlinePack.replace(/\/+$/u, '');

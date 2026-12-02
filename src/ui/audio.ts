@@ -75,7 +75,7 @@ interface BufferSourceLike {
   onended: (() => void) | null;
   connect(destination: unknown): unknown;
   disconnect(): void;
-  start(when?: number): void;
+  start(when?: number, offset?: number, duration?: number): void;
   stop(when?: number): void;
 }
 
@@ -117,6 +117,96 @@ const INSTANT_THRESHOLD_MS = 10;
 const CROSSFADE_TAIL_MS = 200;
 /** 短单次音效禁止开启无缝循环（防止 0.1~1.5s 短脉冲循环成死机锯齿噪音）。 */
 const MIN_LOOPABLE_SFX_DURATION_SEC = 2.0;
+/** 循环环境音效双轨溶解交融最大交叠时长（秒；按时长自动钳位至 ≤ 25% 音长）。 */
+const SFX_CROSSFADE_MAX_SEC = 0.6;
+/** BGM 启用双轨贴拍微交融循环的最短音长门槛（秒）。 */
+const BGM_CROSSFADE_MIN_DURATION_SEC = 1.5;
+/** WebAudio BGM 循环贴拍微交融交叠时长（秒，配合 MP3 静音头尾裁切避免破拍）。 */
+const BGM_WEB_CROSSFADE_SEC = 0.18;
+/** 原生 `<audio>` BGM 循环双元素贴拍微交融交叠时长（秒，跨过浏览器 loop 重启卡顿与 MP3 padding）。 */
+const BGM_NATIVE_CROSSFADE_SEC = 0.25;
+/** WebAudio 自动裁切 MP3 编码静音头尾的振幅门限（约 -55 dB）与单端上限（秒）。 */
+const BGM_SILENCE_TRIM_THRESHOLD = 0.0018;
+const BGM_SILENCE_TRIM_MAX_SEC = 0.12;
+
+function findAudioBufferTrimRange(buffer: AudioBuffer): {
+  readonly startSec: number;
+  readonly endSec: number;
+  readonly durationSec: number;
+} {
+  const rawDur = Number.isFinite(buffer.duration) ? Math.max(0, buffer.duration) : 0;
+  const sampleRate =
+    typeof buffer.sampleRate === 'number' && Number.isFinite(buffer.sampleRate)
+      ? buffer.sampleRate
+      : 0;
+  const length =
+    typeof buffer.length === 'number' && Number.isFinite(buffer.length) ? buffer.length : 0;
+  const numChannels =
+    typeof buffer.numberOfChannels === 'number' && buffer.numberOfChannels > 0
+      ? Math.min(2, buffer.numberOfChannels)
+      : 0;
+  if (
+    rawDur <= 0 ||
+    sampleRate <= 0 ||
+    length <= 0 ||
+    numChannels === 0 ||
+    typeof buffer.getChannelData !== 'function'
+  ) {
+    return { startSec: 0, endSec: rawDur, durationSec: rawDur };
+  }
+
+  const maxTrimSamples = Math.min(
+    Math.floor(BGM_SILENCE_TRIM_MAX_SEC * sampleRate),
+    Math.floor(length * 0.15),
+  );
+  if (maxTrimSamples <= 0) {
+    return { startSec: 0, endSec: rawDur, durationSec: rawDur };
+  }
+
+  const channels: Float32Array[] = [];
+  for (let ch = 0; ch < numChannels; ch += 1) {
+    try {
+      channels.push(buffer.getChannelData(ch));
+    } catch {
+      return { startSec: 0, endSec: rawDur, durationSec: rawDur };
+    }
+  }
+
+  let startSample = 0;
+  while (startSample < maxTrimSamples) {
+    let loud = false;
+    for (const data of channels) {
+      if (Math.abs(data[startSample] ?? 0) > BGM_SILENCE_TRIM_THRESHOLD) {
+        loud = true;
+        break;
+      }
+    }
+    if (loud) break;
+    startSample += 1;
+  }
+
+  let endSample = length - 1;
+  const minEndSample = Math.max(startSample + 1, length - maxTrimSamples);
+  while (endSample > minEndSample) {
+    let loud = false;
+    for (const data of channels) {
+      if (Math.abs(data[endSample] ?? 0) > BGM_SILENCE_TRIM_THRESHOLD) {
+        loud = true;
+        break;
+      }
+    }
+    if (loud) break;
+    endSample -= 1;
+  }
+
+  const startSec = startSample / sampleRate;
+  const endSec = Math.min(rawDur, (endSample + 1) / sampleRate);
+  const durationSec = Math.max(0, endSec - startSec);
+  if (durationSec <= 0.1) {
+    return { startSec: 0, endSec: rawDur, durationSec: rawDur };
+  }
+  return { startSec, endSec, durationSec };
+}
 
 function clamp01(value: number): number {
   if (!Number.isFinite(value)) {
@@ -602,35 +692,132 @@ export class AudioController {
     fadeMs: number,
     initialScriptVol: number,
   ): BgmEntry {
-    const element = this.elementFactory();
-    element.preload = 'auto';
-    element.loop = true;
-    element.src = url;
+    let activeEl = this.elementFactory();
+    let standbyEl: HTMLAudioElement | null = null;
     let scriptVol = clamp01(initialScriptVol);
+    let stopped = false;
+    let crossfadeSec = 0;
+    let crossfading = false;
     const targetVol = () => clamp01(scriptVol * this.effectiveMasterBgm());
-    element.volume = fadeMs > 0 ? 0 : targetVol();
-    this.safePlay(element);
+
+    const triggerCrossfade = (): void => {
+      if (stopped || crossfading || crossfadeSec <= 0) {
+        return;
+      }
+      crossfading = true;
+      const outgoing = activeEl;
+      const incoming = standbyEl ?? this.elementFactory();
+      standbyEl = outgoing;
+      activeEl = incoming;
+
+      outgoing.removeEventListener('timeupdate', onTimeUpdate);
+      outgoing.removeEventListener('ended', onEndedFallback);
+
+      incoming.preload = 'auto';
+      incoming.loop = false;
+      if (incoming.src !== url) {
+        incoming.src = url;
+      }
+      try {
+        incoming.currentTime = 0;
+      } catch {
+        // 忽略未就绪 currentTime 重置异常
+      }
+      incoming.volume = 0;
+      incoming.addEventListener('timeupdate', onTimeUpdate);
+      incoming.addEventListener('ended', onEndedFallback);
+      this.safePlay(incoming);
+
+      const fadeDurationMs = Math.max(120, Math.round(crossfadeSec * 1000));
+      this.ramp(incoming, targetVol(), fadeDurationMs, () => {
+        crossfading = false;
+      });
+      this.ramp(outgoing, 0, fadeDurationMs, () => {
+        outgoing.pause();
+      });
+    };
+
+    const onTimeUpdate = (): void => {
+      if (stopped || crossfading || crossfadeSec <= 0) {
+        return;
+      }
+      const dur = activeEl.duration;
+      if (!Number.isFinite(dur) || dur <= 0) {
+        return;
+      }
+      if (dur - activeEl.currentTime <= crossfadeSec) {
+        triggerCrossfade();
+      }
+    };
+
+    const onEndedFallback = (): void => {
+      if (stopped) {
+        return;
+      }
+      if (crossfadeSec > 0) {
+        triggerCrossfade();
+      }
+    };
+
+    const onLoadedMetadata = (): void => {
+      activeEl.removeEventListener('loadedmetadata', onLoadedMetadata);
+      if (stopped) {
+        return;
+      }
+      const dur = activeEl.duration;
+      if (Number.isFinite(dur) && dur >= BGM_CROSSFADE_MIN_DURATION_SEC) {
+        // 启用双元素贴拍微交融循环，消除原生 <audio loop> 的 MP3 静音接缝与重启停顿。
+        crossfadeSec = Math.min(BGM_NATIVE_CROSSFADE_SEC, dur * 0.15);
+        activeEl.loop = false;
+        activeEl.addEventListener('timeupdate', onTimeUpdate);
+        activeEl.addEventListener('ended', onEndedFallback);
+      }
+    };
+
+    activeEl.preload = 'auto';
+    activeEl.loop = true;
+    activeEl.src = url;
+    activeEl.volume = fadeMs > 0 ? 0 : targetVol();
+    activeEl.addEventListener('loadedmetadata', onLoadedMetadata);
+    this.safePlay(activeEl);
     if (fadeMs > 0) {
-      this.ramp(element, targetVol(), fadeMs);
+      this.ramp(activeEl, targetVol(), fadeMs);
     }
     return {
       introUrl: null,
       loopUrl: url,
       stop: (stopFadeMs = 0) => {
-        if (stopFadeMs <= 0) {
-          element.pause();
+        if (stopped) {
           return;
         }
-        this.ramp(element, 0, stopFadeMs, () => {
-          element.pause();
-        });
+        stopped = true;
+        activeEl.removeEventListener('loadedmetadata', onLoadedMetadata);
+        activeEl.removeEventListener('timeupdate', onTimeUpdate);
+        activeEl.removeEventListener('ended', onEndedFallback);
+        standbyEl?.removeEventListener('timeupdate', onTimeUpdate);
+        standbyEl?.removeEventListener('ended', onEndedFallback);
+        const finish = (): void => {
+          activeEl.pause();
+          standbyEl?.pause();
+        };
+        if (stopFadeMs <= 0) {
+          finish();
+          return;
+        }
+        this.ramp(activeEl, 0, stopFadeMs, finish);
+        if (standbyEl !== null) {
+          this.ramp(standbyEl, 0, stopFadeMs);
+        }
       },
       setScriptVolume: (value, ms = 0) => {
         scriptVol = clamp01(value);
-        this.ramp(element, targetVol(), ms);
+        this.ramp(activeEl, targetVol(), ms);
       },
       syncMaster: () => {
-        element.volume = targetVol();
+        activeEl.volume = targetVol();
+        if (standbyEl !== null && crossfading) {
+          standbyEl.volume = Math.min(standbyEl.volume, targetVol());
+        }
       },
     };
   }
@@ -648,14 +835,91 @@ export class AudioController {
     const targetVol = () => clamp01(scriptVol * this.effectiveMasterBgm());
     intro.volume = fadeMs > 0 ? 0 : targetVol();
 
-    const loop = this.elementFactory();
-    loop.preload = 'auto';
-    loop.loop = true;
-    loop.src = loopUrl;
-    loop.volume = 0;
+    let activeLoop = this.elementFactory();
+    let standbyLoop: HTMLAudioElement | null = null;
+    activeLoop.preload = 'auto';
+    activeLoop.loop = true;
+    activeLoop.src = loopUrl;
+    activeLoop.volume = 0;
 
     let switched = false;
     let stopped = false;
+    let loopCrossfadeSec = 0;
+    let loopCrossfading = false;
+
+    const triggerLoopCrossfade = (): void => {
+      if (stopped || !switched || loopCrossfading || loopCrossfadeSec <= 0) {
+        return;
+      }
+      loopCrossfading = true;
+      const outgoing = activeLoop;
+      const incoming = standbyLoop ?? this.elementFactory();
+      standbyLoop = outgoing;
+      activeLoop = incoming;
+
+      outgoing.removeEventListener('timeupdate', onLoopTimeUpdate);
+      outgoing.removeEventListener('ended', onLoopEndedFallback);
+
+      incoming.preload = 'auto';
+      incoming.loop = false;
+      if (incoming.src !== loopUrl) {
+        incoming.src = loopUrl;
+      }
+      try {
+        incoming.currentTime = 0;
+      } catch {
+        // 忽略未就绪 currentTime 重置异常
+      }
+      incoming.volume = 0;
+      incoming.addEventListener('timeupdate', onLoopTimeUpdate);
+      incoming.addEventListener('ended', onLoopEndedFallback);
+      this.safePlay(incoming);
+
+      const fadeDurationMs = Math.max(120, Math.round(loopCrossfadeSec * 1000));
+      this.ramp(incoming, targetVol(), fadeDurationMs, () => {
+        loopCrossfading = false;
+      });
+      this.ramp(outgoing, 0, fadeDurationMs, () => {
+        outgoing.pause();
+      });
+    };
+
+    const onLoopTimeUpdate = (): void => {
+      if (stopped || !switched || loopCrossfading || loopCrossfadeSec <= 0) {
+        return;
+      }
+      const dur = activeLoop.duration;
+      if (!Number.isFinite(dur) || dur <= 0) {
+        return;
+      }
+      if (dur - activeLoop.currentTime <= loopCrossfadeSec) {
+        triggerLoopCrossfade();
+      }
+    };
+
+    const onLoopEndedFallback = (): void => {
+      if (stopped || !switched) {
+        return;
+      }
+      if (loopCrossfadeSec > 0) {
+        triggerLoopCrossfade();
+      }
+    };
+
+    const onLoopLoadedMetadata = (): void => {
+      activeLoop.removeEventListener('loadedmetadata', onLoopLoadedMetadata);
+      if (stopped) {
+        return;
+      }
+      const dur = activeLoop.duration;
+      if (Number.isFinite(dur) && dur >= BGM_CROSSFADE_MIN_DURATION_SEC) {
+        loopCrossfadeSec = Math.min(BGM_NATIVE_CROSSFADE_SEC, dur * 0.15);
+        activeLoop.loop = false;
+        activeLoop.addEventListener('timeupdate', onLoopTimeUpdate);
+        activeLoop.addEventListener('ended', onLoopEndedFallback);
+      }
+    };
+    activeLoop.addEventListener('loadedmetadata', onLoopLoadedMetadata);
 
     const onTimeUpdate = (): void => {
       if (switched || stopped) {
@@ -669,8 +933,8 @@ export class AudioController {
         return;
       }
       switched = true;
-      this.safePlay(loop);
-      this.ramp(loop, targetVol(), CROSSFADE_TAIL_MS);
+      this.safePlay(activeLoop);
+      this.ramp(activeLoop, targetVol(), CROSSFADE_TAIL_MS);
       this.ramp(intro, 0, CROSSFADE_TAIL_MS, () => {
         intro.pause();
       });
@@ -691,85 +955,195 @@ export class AudioController {
         }
         stopped = true;
         intro.removeEventListener('timeupdate', onTimeUpdate);
+        activeLoop.removeEventListener('loadedmetadata', onLoopLoadedMetadata);
+        activeLoop.removeEventListener('timeupdate', onLoopTimeUpdate);
+        activeLoop.removeEventListener('ended', onLoopEndedFallback);
+        standbyLoop?.removeEventListener('timeupdate', onLoopTimeUpdate);
+        standbyLoop?.removeEventListener('ended', onLoopEndedFallback);
         const finish = (): void => {
           intro.pause();
-          loop.pause();
+          activeLoop.pause();
+          standbyLoop?.pause();
         };
         if (stopFadeMs <= 0) {
           finish();
           return;
         }
         this.ramp(intro, 0, stopFadeMs, finish);
-        this.ramp(loop, 0, stopFadeMs);
+        this.ramp(activeLoop, 0, stopFadeMs);
+        if (standbyLoop !== null) {
+          this.ramp(standbyLoop, 0, stopFadeMs);
+        }
       },
       setScriptVolume: (value, ms = 0) => {
         scriptVol = clamp01(value);
-        this.ramp(switched ? loop : intro, targetVol(), ms);
+        this.ramp(switched ? activeLoop : intro, targetVol(), ms);
       },
       syncMaster: () => {
         if (!switched) {
           intro.volume = targetVol();
         } else {
-          loop.volume = targetVol();
+          activeLoop.volume = targetVol();
+          if (standbyLoop !== null && loopCrossfading) {
+            standbyLoop.volume = Math.min(standbyLoop.volume, targetVol());
+          }
         }
       },
     };
   }
 
   private createNativeSfxPlayback(url: string, loop: boolean, scriptVol: number): Playback {
-    const element = this.elementFactory();
-    element.preload = 'auto';
-    element.loop = loop;
-    element.src = url;
-    element.volume = clamp01(scriptVol * this.effectiveMasterSfx());
-
-    const handleLoadedMetadata = (): void => {
-      element.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      if (
-        loop &&
-        Number.isFinite(element.duration) &&
-        element.duration > 0 &&
-        element.duration < MIN_LOOPABLE_SFX_DURATION_SEC
-      ) {
-        element.loop = false;
-        this.warn(
-          `短单次音效（${element.duration.toFixed(2)}s < ${MIN_LOOPABLE_SFX_DURATION_SEC}s）已自动关闭循环，防止刺耳噪音`,
-        );
-      }
-    };
-    if (loop) {
-      element.addEventListener('loadedmetadata', handleLoadedMetadata);
-    }
-
+    let targetVol = clamp01(scriptVol * this.effectiveMasterSfx());
+    let activeEl = this.elementFactory();
+    let standbyEl: HTMLAudioElement | null = null;
+    let stopped = false;
+    let crossfadeSec = 0;
+    let crossfading = false;
     const listeners: Array<() => void> = [];
-    const handleEnded = (): void => {
-      element.removeEventListener('ended', handleEnded);
+
+    const fireEnded = (): void => {
       for (const callback of listeners) {
         callback();
       }
       listeners.length = 0;
     };
 
-    this.safePlay(element);
+    const handleSingleEnded = (): void => {
+      activeEl.removeEventListener('ended', handleSingleEnded);
+      fireEnded();
+    };
+
+    const triggerNativeCrossfade = (): void => {
+      if (stopped || crossfading || crossfadeSec <= 0) {
+        return;
+      }
+      crossfading = true;
+      const outgoing = activeEl;
+      const incoming = standbyEl ?? this.elementFactory();
+      standbyEl = outgoing;
+      activeEl = incoming;
+
+      outgoing.removeEventListener('timeupdate', handleTimeUpdate);
+      outgoing.removeEventListener('ended', handleLoopFallbackEnded);
+
+      incoming.preload = 'auto';
+      incoming.loop = false;
+      if (incoming.src !== url) {
+        incoming.src = url;
+      }
+      try {
+        incoming.currentTime = 0;
+      } catch {
+        // 忽略未就绪 currentTime 重置异常
+      }
+      incoming.volume = 0;
+      incoming.addEventListener('timeupdate', handleTimeUpdate);
+      incoming.addEventListener('ended', handleLoopFallbackEnded);
+      this.safePlay(incoming);
+
+      const fadeMs = Math.max(150, Math.round(crossfadeSec * 1000));
+      this.ramp(incoming, targetVol, fadeMs, () => {
+        crossfading = false;
+      });
+      this.ramp(outgoing, 0, fadeMs, () => {
+        outgoing.pause();
+      });
+    };
+
+    const handleTimeUpdate = (): void => {
+      if (stopped || crossfading || crossfadeSec <= 0) {
+        return;
+      }
+      const dur = activeEl.duration;
+      if (!Number.isFinite(dur) || dur <= 0) {
+        return;
+      }
+      if (dur - activeEl.currentTime <= crossfadeSec) {
+        triggerNativeCrossfade();
+      }
+    };
+
+    const handleLoopFallbackEnded = (): void => {
+      if (stopped) {
+        return;
+      }
+      if (crossfadeSec > 0) {
+        triggerNativeCrossfade();
+      }
+    };
+
+    const handleLoadedMetadata = (): void => {
+      activeEl.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      if (!loop || stopped) {
+        return;
+      }
+      const dur = activeEl.duration;
+      if (Number.isFinite(dur) && dur > 0 && dur < MIN_LOOPABLE_SFX_DURATION_SEC) {
+        activeEl.loop = false;
+        activeEl.addEventListener('ended', handleSingleEnded);
+        this.warn(
+          `短单次音效（${dur.toFixed(2)}s < ${MIN_LOOPABLE_SFX_DURATION_SEC}s）已自动关闭循环，防止刺耳噪音`,
+        );
+        return;
+      }
+      if (Number.isFinite(dur) && dur >= MIN_LOOPABLE_SFX_DURATION_SEC) {
+        // 启用双轨溶解交融循环，消除原生 <audio loop> MP3 头尾静音断档。
+        crossfadeSec = Math.min(SFX_CROSSFADE_MAX_SEC, dur * 0.25);
+        activeEl.loop = false;
+        activeEl.addEventListener('timeupdate', handleTimeUpdate);
+        activeEl.addEventListener('ended', handleLoopFallbackEnded);
+      }
+    };
+
+    activeEl.preload = 'auto';
+    activeEl.loop = loop;
+    activeEl.src = url;
+    activeEl.volume = targetVol;
+    if (loop) {
+      activeEl.addEventListener('loadedmetadata', handleLoadedMetadata);
+    }
+    this.safePlay(activeEl);
 
     return {
       stop: (fadeMs = 0) => {
-        element.removeEventListener('loadedmetadata', handleLoadedMetadata);
-        element.removeEventListener('ended', handleEnded);
-        if (fadeMs <= 0) {
-          element.pause();
+        if (stopped) {
           return;
         }
-        this.ramp(element, 0, fadeMs, () => {
-          element.pause();
-        });
+        stopped = true;
+        activeEl.removeEventListener('loadedmetadata', handleLoadedMetadata);
+        activeEl.removeEventListener('timeupdate', handleTimeUpdate);
+        activeEl.removeEventListener('ended', handleLoopFallbackEnded);
+        activeEl.removeEventListener('ended', handleSingleEnded);
+        if (standbyEl !== null) {
+          standbyEl.removeEventListener('timeupdate', handleTimeUpdate);
+          standbyEl.removeEventListener('ended', handleLoopFallbackEnded);
+        }
+        const stopEl = (el: HTMLAudioElement): void => {
+          if (fadeMs <= 0) {
+            el.pause();
+            return;
+          }
+          this.ramp(el, 0, fadeMs, () => {
+            el.pause();
+          });
+        };
+        stopEl(activeEl);
+        if (standbyEl !== null) {
+          stopEl(standbyEl);
+        }
       },
       setVolume: (value, fadeMs = 0) => {
-        this.ramp(element, clamp01(value), fadeMs);
+        targetVol = clamp01(value);
+        if (stopped) {
+          return;
+        }
+        this.ramp(activeEl, targetVol, fadeMs);
       },
       onEnded: (callback) => {
         listeners.push(callback);
-        element.addEventListener('ended', handleEnded);
+        if (!loop) {
+          activeEl.addEventListener('ended', handleSingleEnded);
+        }
       },
     };
   }
@@ -889,39 +1263,152 @@ export class AudioController {
 
     const startTime = context.currentTime;
     const sources: BufferSourceLike[] = [];
+    const voiceGains: GainNodeLike[] = [];
+    const activeVoices = new Set<{ source: BufferSourceLike; gain: GainNodeLike }>();
+    let loopTimer: unknown = null;
+    let stopped = false;
 
-    if (introBuffer !== null) {
-      const introSource = context.createBufferSource();
-      introSource.buffer = introBuffer;
-      introSource.loop = false;
-      introSource.connect(trackGain);
+    const clearLoopTimer = (): void => {
+      if (loopTimer !== null) {
+        this.clock.clearTimeout(loopTimer);
+        this.timers.delete(loopTimer);
+        loopTimer = null;
+      }
+    };
 
-      const loopSource = context.createBufferSource();
-      loopSource.buffer = loopBuffer;
-      loopSource.loop = true;
-      loopSource.connect(trackGain);
+    const loopTrim = findAudioBufferTrimRange(loopBuffer);
+    const useCrossfadeLoop = loopTrim.durationSec >= BGM_CROSSFADE_MIN_DURATION_SEC;
 
-      // 样本级无缝衔接：loop 在 intro 精确结束时刻启动，零停顿间隙。
-      const introDuration = Number.isFinite(introBuffer.duration)
-        ? Math.max(0, introBuffer.duration)
-        : 0;
-      introSource.start(startTime);
-      loopSource.start(startTime + introDuration);
-      sources.push(introSource, loopSource);
+    if (!useCrossfadeLoop) {
+      if (introBuffer !== null) {
+        const introSource = context.createBufferSource();
+        introSource.buffer = introBuffer;
+        introSource.loop = false;
+        introSource.connect(trackGain);
+
+        const loopSource = context.createBufferSource();
+        loopSource.buffer = loopBuffer;
+        loopSource.loop = true;
+        loopSource.connect(trackGain);
+
+        // 样本级无缝衔接：loop 在 intro 精确结束时刻启动，零停顿间隙。
+        const introDuration = Number.isFinite(introBuffer.duration)
+          ? Math.max(0, introBuffer.duration)
+          : 0;
+        introSource.start(startTime);
+        loopSource.start(startTime + introDuration);
+        sources.push(introSource, loopSource);
+      } else {
+        const loopSource = context.createBufferSource();
+        loopSource.buffer = loopBuffer;
+        loopSource.loop = true;
+        loopSource.connect(trackGain);
+        loopSource.start(startTime);
+        sources.push(loopSource);
+      }
     } else {
-      const loopSource = context.createBufferSource();
-      loopSource.buffer = loopBuffer;
-      loopSource.loop = true;
-      loopSource.connect(trackGain);
-      loopSource.start(startTime);
-      sources.push(loopSource);
+      // 真实长 BGM：先裁去 MP3 头尾静音 padding，再用双轨 180ms 贴拍微交融循环，消除接缝且不破拍。
+      const fadeSec = Math.min(BGM_WEB_CROSSFADE_SEC, loopTrim.durationSec * 0.15);
+      const stepSec = Math.max(0.2, loopTrim.durationSec - fadeSec);
+
+      const spawnLoopVoice = (
+        when: number,
+        fadeIn: boolean,
+      ): { source: BufferSourceLike; gain: GainNodeLike } => {
+        const source = context.createBufferSource();
+        source.buffer = loopBuffer;
+        source.loop = false;
+        const voiceGain = context.createGain();
+        if (fadeIn) {
+          voiceGain.gain.setValueAtTime(0, when);
+          voiceGain.gain.linearRampToValueAtTime(1, when + fadeSec);
+        } else {
+          voiceGain.gain.setValueAtTime(1, when);
+        }
+        const fadeOutStart = when + stepSec;
+        voiceGain.gain.setValueAtTime(1, fadeOutStart);
+        voiceGain.gain.linearRampToValueAtTime(0, fadeOutStart + fadeSec);
+
+        source.connect(voiceGain);
+        voiceGain.connect(trackGain);
+        const voice = { source, gain: voiceGain };
+        activeVoices.add(voice);
+        source.onended = () => {
+          activeVoices.delete(voice);
+          try {
+            source.disconnect();
+            voiceGain.disconnect();
+          } catch {
+            // 忽略断开异常
+          }
+        };
+        if (loopTrim.startSec > 0 || loopTrim.endSec < loopBuffer.duration) {
+          source.start(when, loopTrim.startSec, loopTrim.durationSec);
+        } else {
+          source.start(when);
+        }
+        return voice;
+      };
+
+      const scheduleNextLoop = (delayMs: number): void => {
+        clearLoopTimer();
+        if (stopped || this.disposed || token !== this.token) {
+          return;
+        }
+        const handle = this.clock.setTimeout(() => {
+          this.timers.delete(handle);
+          loopTimer = null;
+          if (stopped || this.disposed || token !== this.token) {
+            return;
+          }
+          spawnLoopVoice(context.currentTime, true);
+          scheduleNextLoop(Math.max(120, Math.round(stepSec * 1000)));
+        }, delayMs);
+        this.timers.add(handle);
+        loopTimer = handle;
+      };
+
+      if (introBuffer !== null) {
+        const introTrim = findAudioBufferTrimRange(introBuffer);
+        const introSource = context.createBufferSource();
+        introSource.buffer = introBuffer;
+        introSource.loop = false;
+        const introGain = context.createGain();
+        const introOverlap = Math.min(fadeSec * 0.5, introTrim.durationSec * 0.15);
+        const loopStartAt = startTime + Math.max(0, introTrim.durationSec - introOverlap);
+        if (introOverlap > 0.01) {
+          introGain.gain.setValueAtTime(1, startTime);
+          introGain.gain.setValueAtTime(1, loopStartAt);
+          introGain.gain.linearRampToValueAtTime(0, loopStartAt + introOverlap);
+        } else {
+          introGain.gain.setValueAtTime(1, startTime);
+        }
+        introSource.connect(introGain);
+        introGain.connect(trackGain);
+        if (introTrim.startSec > 0 || introTrim.endSec < introBuffer.duration) {
+          introSource.start(startTime, introTrim.startSec, introTrim.durationSec);
+        } else {
+          introSource.start(startTime);
+        }
+        sources.push(introSource);
+        voiceGains.push(introGain);
+
+        spawnLoopVoice(loopStartAt, introOverlap > 0.01);
+        const firstLoopDelayMs = Math.max(
+          120,
+          Math.round((Math.max(0, introTrim.durationSec - introOverlap) + stepSec) * 1000),
+        );
+        scheduleNextLoop(firstLoopDelayMs);
+      } else {
+        spawnLoopVoice(startTime, false);
+        scheduleNextLoop(Math.max(120, Math.round(stepSec * 1000)));
+      }
     }
 
     if (fadeMs > 0) {
       this.rampGain(context, trackGain, scriptVol, fadeMs);
     }
 
-    let stopped = false;
     this.adoptBgm(token, {
       introUrl,
       loopUrl,
@@ -930,6 +1417,7 @@ export class AudioController {
           return;
         }
         stopped = true;
+        clearLoopTimer();
         const now = context.currentTime;
         const stopAt = stopFadeMs > 0 ? now + stopFadeMs / 1000 : now;
         if (stopFadeMs > 0) {
@@ -946,6 +1434,17 @@ export class AudioController {
             // 源可能尚未启动或已结束，忽略。
           }
         }
+        for (const voice of activeVoices) {
+          try {
+            if (stopFadeMs > 0) {
+              voice.source.stop(stopAt);
+            } else {
+              voice.source.stop();
+            }
+          } catch {
+            // 源可能尚未启动或已结束，忽略。
+          }
+        }
         const cleanup = (): void => {
           for (const source of sources) {
             try {
@@ -954,6 +1453,22 @@ export class AudioController {
               // 忽略。
             }
           }
+          for (const gain of voiceGains) {
+            try {
+              gain.disconnect();
+            } catch {
+              // 忽略。
+            }
+          }
+          for (const voice of activeVoices) {
+            try {
+              voice.source.disconnect();
+              voice.gain.disconnect();
+            } catch {
+              // 忽略。
+            }
+          }
+          activeVoices.clear();
           try {
             trackGain.disconnect();
           } catch {
@@ -1005,22 +1520,84 @@ export class AudioController {
         `短单次音效（${buffer.duration.toFixed(2)}s < ${MIN_LOOPABLE_SFX_DURATION_SEC}s）已自动关闭循环，防止刺耳噪音`,
       );
     }
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.loop = effectiveLoop;
     const channelGain = context.createGain();
     channelGain.gain.value = clamp01(scriptVol);
-    source.connect(channelGain);
     channelGain.connect(masterOut);
 
     let stopped = false;
     let endedCallback: (() => void) | null = null;
-    source.onended = () => {
-      if (!stopped) {
-        endedCallback?.();
-      }
-    };
-    source.start(context.currentTime);
+    const activeVoices = new Set<{ source: BufferSourceLike; gain: GainNodeLike }>();
+
+    const useCrossfadeLoop =
+      effectiveLoop &&
+      Number.isFinite(buffer.duration) &&
+      buffer.duration >= MIN_LOOPABLE_SFX_DURATION_SEC;
+
+    if (useCrossfadeLoop) {
+      const crossfadeSec = Math.min(SFX_CROSSFADE_MAX_SEC, buffer.duration * 0.25);
+      const crossfadeMs = Math.round(crossfadeSec * 1000);
+      const stepMs = Math.max(200, Math.round((buffer.duration - crossfadeSec) * 1000));
+
+      const spawnVoice = (fadeInMs: number): { source: BufferSourceLike; gain: GainNodeLike } => {
+        const src = context.createBufferSource();
+        src.buffer = buffer;
+        src.loop = false;
+        const vGain = context.createGain();
+        vGain.gain.value = fadeInMs > 0 ? 0 : 1;
+        src.connect(vGain);
+        vGain.connect(channelGain);
+        src.start(context.currentTime);
+        if (fadeInMs > 0) {
+          this.rampGain(context, vGain, 1, fadeInMs);
+        }
+        const voice = { source: src, gain: vGain };
+        activeVoices.add(voice);
+        return voice;
+      };
+
+      const scheduleNextHandoff = (currentVoice: {
+        source: BufferSourceLike;
+        gain: GainNodeLike;
+      }): void => {
+        this.schedule(() => {
+          if (stopped || !isStillValid()) {
+            return;
+          }
+          const nextVoice = spawnVoice(crossfadeMs);
+          this.rampGain(context, currentVoice.gain, 0, crossfadeMs);
+          this.schedule(() => {
+            activeVoices.delete(currentVoice);
+            try {
+              currentVoice.source.stop();
+            } catch {
+              // 忽略已自然结束
+            }
+            try {
+              currentVoice.source.disconnect();
+              currentVoice.gain.disconnect();
+            } catch {
+              // 忽略
+            }
+          }, crossfadeMs + 50);
+          scheduleNextHandoff(nextVoice);
+        }, stepMs);
+      };
+
+      const firstVoice = spawnVoice(0);
+      scheduleNextHandoff(firstVoice);
+    } else {
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.loop = effectiveLoop;
+      source.connect(channelGain);
+      source.onended = () => {
+        if (!stopped) {
+          endedCallback?.();
+        }
+      };
+      source.start(context.currentTime);
+      activeVoices.add({ source, gain: channelGain });
+    }
 
     return {
       stop: (fadeMs = 0) => {
@@ -1032,18 +1609,30 @@ export class AudioController {
         if (fadeMs > 0) {
           this.rampGain(context, channelGain, 0, fadeMs);
         }
-        try {
-          if (fadeMs > 0) {
-            source.stop(now + fadeMs / 1000);
-          } else {
-            source.stop();
+        for (const voice of activeVoices) {
+          try {
+            if (fadeMs > 0) {
+              voice.source.stop(now + fadeMs / 1000);
+            } else {
+              voice.source.stop();
+            }
+          } catch {
+            // 忽略。
           }
-        } catch {
-          // 忽略。
         }
         const cleanup = (): void => {
+          for (const voice of [...activeVoices]) {
+            activeVoices.delete(voice);
+            try {
+              voice.source.disconnect();
+              if (voice.gain !== channelGain) {
+                voice.gain.disconnect();
+              }
+            } catch {
+              // 忽略。
+            }
+          }
           try {
-            source.disconnect();
             channelGain.disconnect();
           } catch {
             // 忽略。
