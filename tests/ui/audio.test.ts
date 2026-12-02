@@ -607,4 +607,75 @@ describe('AudioController', () => {
     expect(ctrl.getState().sfx).toEqual([]);
     ctrl.dispose();
   });
+
+  it('防内存泄漏：WebAudio 单次 SFX 结束自动 disconnect 节点，PCM 缓存按字节预算淘汰大 BGM，原生音频停止释放 src', async () => {
+    const gainDisconnects: Array<ReturnType<typeof vi.fn>> = [];
+    const web = createWebAudio();
+    const origCreateGain = web.context.createGain.bind(web.context);
+    (web.context as unknown as { createGain: () => unknown }).createGain = () => {
+      const g = origCreateGain() as unknown as { disconnect: ReturnType<typeof vi.fn> };
+      gainDisconnects.push(g.disconnect);
+      return g;
+    };
+    stubFetch();
+    const ctrl = new AudioController({
+      doc: document,
+      capability: () => 'ok',
+      audioContextFactory: () => web.context,
+    });
+
+    // 1. 单次 SFX 自然结束后 source 与专属 channelGain 必须全部 disconnect，避免音频图节点泄漏
+    ctrl.playSfx('shot', 'https://cdn.test/shot.mp3');
+    await flush();
+    expect(web.sources).toHaveLength(1);
+    const sfxSource = web.sources[0];
+    // gainDisconnects[0]=masterBgm, [1]=masterSfx, [2]=channelGain
+    const channelGainDisconnect = gainDisconnects[2];
+    expect(sfxSource?.onended).toBeTypeOf('function');
+    sfxSource?.onended?.();
+    expect(sfxSource?.disconnect).toHaveBeenCalledTimes(1);
+    expect(channelGainDisconnect).toHaveBeenCalledTimes(1);
+    expect(ctrl.getState().sfx).toEqual([]);
+
+    // 2. PCM 字节预算（48 MB）：连续解码 3 首 ~30 MB 大 BGM 后，首首 BGM 应被淘汰并重新解码
+    web.decodeAudioData.mockImplementation(
+      async () =>
+        ({
+          duration: 180,
+          length: 4_000_000,
+          numberOfChannels: 2, // 4_000_000 * 2 * 4 = 32 MB
+        }) as unknown as AudioBuffer,
+    );
+    web.decodeAudioData.mockClear();
+    ctrl.playBgm('b1', 'https://cdn.test/bgm1.mp3');
+    await flush();
+    ctrl.playBgm('b2', 'https://cdn.test/bgm2.mp3');
+    await flush();
+    ctrl.playBgm('b3', 'https://cdn.test/bgm3.mp3');
+    await flush();
+    expect(web.decodeAudioData).toHaveBeenCalledTimes(3);
+    // 再次播放 b1 时由于超出 48MB 预算已被 LRU 淘汰，会重新解码而不是无限驻留内存
+    ctrl.playBgm('b1', 'https://cdn.test/bgm1.mp3');
+    await flush();
+    expect(web.decodeAudioData).toHaveBeenCalledTimes(4);
+    ctrl.dispose();
+
+    // 3. 原生 <audio> 停止与单次播放结束时必须释放 src 以便回收系统媒体解码器
+    const native = createAudioFactory();
+    const nativeCtrl = new AudioController({
+      doc: document,
+      capability: () => 'blocked',
+      audioElementFactory: native.factory,
+    });
+    nativeCtrl.playBgm('bgm-native', 'https://cdn.test/bgm.mp3');
+    nativeCtrl.playSfx('sfx-once', 'https://cdn.test/sfx.mp3');
+    expect(native.records[0]?.el.src).toBe('https://cdn.test/bgm.mp3');
+    expect(native.records[1]?.el.src).toBe('https://cdn.test/sfx.mp3');
+
+    nativeCtrl.stopBgm(0);
+    expect(native.records[0]?.el.src).toBe('');
+    native.records[1]?.emit('ended');
+    expect(native.records[1]?.el.src).toBe('');
+    nativeCtrl.dispose();
+  });
 });

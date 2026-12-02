@@ -327,8 +327,17 @@ describe('Wave 6C-1A: 独立聊天旁挂持久化 (COW)、断点续播与立绘�
     });
     expect(prompt.user).toContain('[本聊立绘锁定]');
     expect(prompt.user).toContain('玩家专属立绘=https://example.test/custom-doc.png');
+    expect(prompt.user).not.toContain('[玩家立绘占位规则]');
     expect(prompt.user).toContain('凯尔希=avg_003_kalts_alt');
     expect(prompt.user).toContain('阿米娅=无立绘');
+
+    // 未导入玩家专属立绘时，自动注入 __USER_NO_PORTRAIT__ 占位符指引
+    const promptWithoutUserPortrait = buildDirectorFloorPrompt({
+      compactIndex: compact,
+      prose: '凯尔希与阿米娅在舰桥对话。',
+    });
+    expect(promptWithoutUserPortrait.user).toContain('[玩家立绘占位规则]');
+    expect(promptWithoutUserPortrait.user).toContain('__USER_NO_PORTRAIT__');
 
     // 编译器确定性覆写：AI 输出 avg_003_kalts_1 被强制替换为 avg_003_kalts_alt；阿米娅被强制无立绘拦截
     const jsonl = JSON.stringify({
@@ -564,5 +573,38 @@ describe('Wave 6C-1A: 独立聊天旁挂持久化 (COW)、断点续播与立绘�
     await expect(uploadUserPortraitFile(badFile, { fetchImpl: okFetch })).rejects.toThrow(
       /PNG|WebP|JPG/u,
     );
+  });
+
+  it('10. 高频推进拍号防抖写入热缓存且跳过全表 LRU 裁剪扫描，flush 时一次性落最新拍号', async () => {
+    const hotCache = createFloorDirectorCache({ indexedDB: null });
+    const chatId = 'st:char1:beat-debounce';
+    const entry = sidecarFloorToCacheEntry(chatId, makeSampleFloor(1, 0));
+    await hotCache.put(entry, chatId);
+
+    const putSpy = vi.spyOn(hotCache, 'put');
+    const pruneSpy = vi.spyOn(hotCache, 'pruneIfNeeded');
+
+    const storage = createChatSidecarStorage({
+      fetchImpl: async () => new Response(JSON.stringify({ ok: true }), { status: 200 }),
+      readPointers: () => ({}),
+      writePointer: () => {},
+      debounceMs: 1000,
+    });
+    await storage.upsertFloor(chatId, makeSampleFloor(1, 0), { immediate: true });
+
+    // 连续点击 40 拍：期间绝不逐拍触发 hotCache.put / pruneIfNeeded
+    for (let beat = 1; beat <= 40; beat += 1) {
+      storage.updateFloorBeatIndex(chatId, 1, beat, hotCache, entry.key);
+    }
+    expect(putSpy).toHaveBeenCalledTimes(0);
+    expect(pruneSpy).toHaveBeenCalledTimes(0);
+
+    // 退出剧场 flush() -> 合并为 1 次带 skipPrune: true 的轻量热缓存更新
+    await storage.flush(chatId);
+    expect(putSpy).toHaveBeenCalledTimes(1);
+    expect(putSpy.mock.calls[0]?.[2]).toEqual({ skipPrune: true });
+    expect(pruneSpy).toHaveBeenCalledTimes(0);
+    expect((await hotCache.get(entry.key))?.lastBeatIndex).toBe(40);
+    storage.dispose();
   });
 });

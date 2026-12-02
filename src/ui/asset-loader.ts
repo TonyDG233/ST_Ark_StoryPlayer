@@ -25,6 +25,8 @@ export interface AssetLoaderOptions {
   probeCors?: (url: string) => Promise<Capability>;
   timeoutMs?: number;
   clock?: TimerClock;
+  /** 内存已解码图片 LRU 上限（默认桌面 48、移动端 28，控制显存占用）。 */
+  maxCacheSize?: number;
 }
 
 export type AssetErrorReason = 'unresolved' | 'load' | 'timeout' | 'disposed';
@@ -48,7 +50,19 @@ export class AssetLoadError extends Error {
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
-const MAX_IMAGE_CACHE_SIZE = 128;
+const DESKTOP_MAX_IMAGE_CACHE_SIZE = 48;
+const MOBILE_MAX_IMAGE_CACHE_SIZE = 28;
+
+function resolveDefaultMaxImageCacheSize(doc: Document): number {
+  try {
+    if (doc.defaultView?.matchMedia?.('(pointer: coarse)').matches === true) {
+      return MOBILE_MAX_IMAGE_CACHE_SIZE;
+    }
+  } catch {
+    // 忽略 matchMedia 不可用
+  }
+  return DESKTOP_MAX_IMAGE_CACHE_SIZE;
+}
 
 /** 能力记忆按域名归档；相对 URL 归入空域名（同源）。 */
 export function domainOf(url: string): string {
@@ -71,6 +85,7 @@ export class AssetLoader {
   private readonly resolver: AssetResolver;
   private readonly probe: AssetLoaderOptions['probeCors'];
   private readonly timeoutMs: number;
+  private readonly maxCacheSize: number;
   private readonly clock: TimerClock;
   private readonly capabilities = new Map<string, Capability>();
   private readonly probes = new Map<string, Promise<Capability>>();
@@ -83,6 +98,10 @@ export class AssetLoader {
     this.resolver = options.resolver;
     this.probe = options.probeCors;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.maxCacheSize = Math.max(
+      4,
+      Math.trunc(options.maxCacheSize ?? resolveDefaultMaxImageCacheSize(this.doc)),
+    );
     this.clock = options.clock ?? createTimerClock(this.doc);
   }
 
@@ -190,12 +209,32 @@ export class AssetLoader {
     }
   }
 
+  /** 按 LRU 裁剪已解码图片内存缓存（退出剧场或切换长楼层时释放显存）。 */
+  trimCache(maxEntries: number): void {
+    const limit = Math.max(0, Math.trunc(maxEntries));
+    while (this.imageCache.size > limit) {
+      const oldestKey = this.imageCache.keys().next().value;
+      if (oldestKey === undefined) {
+        break;
+      }
+      this.imageCache.delete(oldestKey);
+    }
+  }
+
+  /** 当前已缓存的解码图片数量（供诊断与测试使用）。 */
+  getCacheSize(): number {
+    return this.imageCache.size;
+  }
+
   private rememberDecodedImage(cacheKey: string, el: HTMLImageElement): void {
     if (this.imageCache.has(cacheKey)) {
       this.imageCache.delete(cacheKey);
-    } else if (this.imageCache.size >= MAX_IMAGE_CACHE_SIZE) {
-      const oldestKey = this.imageCache.keys().next().value;
-      if (oldestKey !== undefined) {
+    } else {
+      while (this.imageCache.size >= this.maxCacheSize) {
+        const oldestKey = this.imageCache.keys().next().value;
+        if (oldestKey === undefined) {
+          break;
+        }
         this.imageCache.delete(oldestKey);
       }
     }

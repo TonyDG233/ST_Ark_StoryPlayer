@@ -701,10 +701,12 @@ export function buildDirectorFloorPrompt(options: {
     userLines.push(up.metaVfsHint);
   }
 
+  let hasCustomUserPortrait = false;
   if (options.portraitOverrides !== undefined && options.portraitOverrides !== null) {
     const lockParts: string[] = [];
     const customUser = options.portraitOverrides.userCustomPortraitId?.trim();
     if (customUser && customUser.length > 0) {
+      hasCustomUserPortrait = true;
       lockParts.push(`玩家专属立绘=${customUser}`);
     }
     const locks = options.portraitOverrides.characterLocks;
@@ -720,6 +722,9 @@ export function buildDirectorFloorPrompt(options: {
     if (lockParts.length > 0) {
       userLines.push(`[本聊立绘锁定] ${lockParts.join(' | ')}`);
     }
+  }
+  if (!hasCustomUserPortrait) {
+    userLines.push(up.userNoPortraitRule);
   }
 
   if (

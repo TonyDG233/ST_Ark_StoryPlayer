@@ -147,7 +147,9 @@ interface HistoryEntry {
   readonly speaker: string | null;
   readonly text: string;
   readonly decisionValue: string | null;
-  readonly executedOps: readonly StageOp[];
+  /** 主时间线未发生分支偏离时，仅记录前缀长度，避免每拍 O(N) 克隆 executedOps。 */
+  readonly executedOpCount: number;
+  readonly branchedOps: readonly StageOp[] | null;
 }
 
 /** 原版 PC 2.7.91 自动播放三档等待公式：`baseMs + perCharMs * length`。 */
@@ -299,6 +301,8 @@ export function createStoryPlayerController(
   let predicateActive = true;
   let pendingDecision: Extract<StageOp, { op: 'flow.decision' }> | null = null;
   let executedOps: StageOp[] = [];
+  let timelineOps: StageOp[] = [];
+  let timelineDiverged = false;
   let history: HistoryEntry[] = [];
   let currentHistoryIndex = -1;
   let currentSpeaker: string | null = null;
@@ -365,6 +369,35 @@ export function createStoryPlayerController(
     } catch {
       // 存储受限时降级为本页内存态。
     }
+  }
+
+  function recordExecutedOp(op: StageOp): void {
+    const idx = executedOps.length;
+    executedOps.push(op);
+    if (!timelineDiverged) {
+      if (idx === timelineOps.length) {
+        timelineOps.push(op);
+      } else if (timelineOps[idx] !== op) {
+        timelineDiverged = true;
+      }
+    }
+  }
+
+  function captureHistoryOps(): {
+    readonly executedOpCount: number;
+    readonly branchedOps: readonly StageOp[] | null;
+  } {
+    if (!timelineDiverged && executedOps.length <= timelineOps.length) {
+      return { executedOpCount: executedOps.length, branchedOps: null };
+    }
+    return { executedOpCount: executedOps.length, branchedOps: [...executedOps] };
+  }
+
+  function resolveHistoryOps(entry: HistoryEntry): StageOp[] {
+    if (entry.branchedOps !== null) {
+      return [...entry.branchedOps];
+    }
+    return timelineOps.slice(0, entry.executedOpCount);
   }
 
   function currentPageText(): string {
@@ -662,7 +695,7 @@ export function createStoryPlayerController(
           speaker: resolvedSpeaker,
           text: resolvedText,
           decisionValue: activeDecisionValue,
-          executedOps: [...executedOps],
+          ...captureHistoryOps(),
         });
         currentHistoryIndex = history.length - 1;
       }
@@ -845,7 +878,7 @@ export function createStoryPlayerController(
         return;
       }
 
-      executedOps.push(op);
+      recordExecutedOp(op);
 
       if (op.op === 'text.say' || op.op === 'text.narrate') {
         multilineBuffer = '';
@@ -858,7 +891,7 @@ export function createStoryPlayerController(
             speaker,
             text: expandedText,
             decisionValue: activeDecisionValue,
-            executedOps: [...executedOps],
+            ...captureHistoryOps(),
           });
           currentHistoryIndex = history.length - 1;
           continue;
@@ -881,7 +914,7 @@ export function createStoryPlayerController(
                 ...prev,
                 opIndex: cursor,
                 text: combined,
-                executedOps: [...executedOps],
+                ...captureHistoryOps(),
               };
             }
           } else {
@@ -890,7 +923,7 @@ export function createStoryPlayerController(
               speaker,
               text: combined,
               decisionValue: activeDecisionValue,
-              executedOps: [...executedOps],
+              ...captureHistoryOps(),
             });
             currentHistoryIndex = history.length - 1;
           }
@@ -909,7 +942,7 @@ export function createStoryPlayerController(
               ...prev,
               opIndex: cursor,
               text: combined,
-              executedOps: [...executedOps],
+              ...captureHistoryOps(),
             };
           }
           enterDialogue(speaker, combined, cursor, false, false);
@@ -1144,7 +1177,7 @@ export function createStoryPlayerController(
         cursor -= 1;
         break;
       }
-      executedOps.push(op);
+      recordExecutedOp(op);
       if (op.op === 'text.say' || op.op === 'text.narrate') {
         multilineBuffer = '';
         multilineOpen = false;
@@ -1155,7 +1188,7 @@ export function createStoryPlayerController(
           speaker,
           text: expandedText,
           decisionValue: activeDecisionValue,
-          executedOps: [...executedOps],
+          ...captureHistoryOps(),
         });
         currentHistoryIndex = history.length - 1;
         if (currentHistoryIndex >= targetBeat) {
@@ -1176,7 +1209,7 @@ export function createStoryPlayerController(
               ...prev,
               opIndex: cursor,
               text: combined,
-              executedOps: [...executedOps],
+              ...captureHistoryOps(),
             };
           }
         } else {
@@ -1185,7 +1218,7 @@ export function createStoryPlayerController(
             speaker,
             text: combined,
             decisionValue: activeDecisionValue,
-            executedOps: [...executedOps],
+            ...captureHistoryOps(),
           });
           currentHistoryIndex = history.length - 1;
         }
@@ -1197,7 +1230,8 @@ export function createStoryPlayerController(
 
     const landed = history[currentHistoryIndex];
     if (landed !== undefined) {
-      const snapState = stageAt(landed.executedOps, landed.executedOps.length - 1);
+      const landedOps = resolveHistoryOps(landed);
+      const snapState = stageAt(landedOps, landedOps.length - 1);
       const snapWarnings = await renderer.applySnapshot(snapState);
       if (snapWarnings.length > 0) {
         warnings.push(...snapWarnings);
@@ -1207,6 +1241,8 @@ export function createStoryPlayerController(
     }
     cursor = -1;
     executedOps = [];
+    timelineOps = [];
+    timelineDiverged = false;
     await stepUntilStop(token, false);
   }
 
@@ -1227,7 +1263,8 @@ export function createStoryPlayerController(
     cursor = entry.opIndex;
     activeDecisionValue = entry.decisionValue;
     predicateActive = true;
-    executedOps = [...entry.executedOps];
+    executedOps = resolveHistoryOps(entry);
+    timelineDiverged = entry.branchedOps !== null;
 
     const state = stageAt(executedOps, executedOps.length - 1);
     const snapWarnings = await renderer.applySnapshot(state);
@@ -1499,6 +1536,8 @@ export function createStoryPlayerController(
       predicateActive = true;
       pendingDecision = null;
       executedOps = [];
+      timelineOps = [];
+      timelineDiverged = false;
       history = [];
       currentHistoryIndex = -1;
       currentSpeaker = null;

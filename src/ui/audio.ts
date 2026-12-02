@@ -217,6 +217,24 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
+const MAX_BUFFER_CACHE_ENTRIES = 32;
+const MAX_BUFFER_CACHE_BYTES = 48 * 1024 * 1024;
+
+function estimateAudioBufferBytes(buffer: AudioBuffer): number {
+  const len =
+    typeof buffer.length === 'number' && Number.isFinite(buffer.length) ? buffer.length : 0;
+  const channels =
+    typeof buffer.numberOfChannels === 'number' && Number.isFinite(buffer.numberOfChannels)
+      ? buffer.numberOfChannels
+      : 2;
+  if (len > 0 && channels > 0) {
+    return len * channels * 4;
+  }
+  const dur =
+    typeof buffer.duration === 'number' && Number.isFinite(buffer.duration) ? buffer.duration : 0;
+  return Math.max(4096, Math.round(dur * 48_000 * 2 * 4));
+}
+
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -237,9 +255,12 @@ export class AudioController {
   private readonly clock: TimerClock;
   private readonly elementFactory: () => HTMLAudioElement;
   private readonly timers = new Set<unknown>();
+  private readonly activeRamps = new WeakMap<HTMLAudioElement, unknown>();
   private readonly warnings: string[] = [];
   private readonly sfxChannels = new Map<string, SfxChannelEntry>();
   private readonly bufferCache = new Map<string, Promise<AudioBuffer>>();
+  private readonly bufferCacheBytes = new Map<string, number>();
+  private bufferCacheTotalBytes = 0;
   private bgm: BgmEntry | null = null;
   private pendingBgmUrls: { introUrl: string | null; loopUrl: string } | null = null;
   private bgmLogicalId: string | null = null;
@@ -591,6 +612,8 @@ export class AudioController {
     }
     this.sfxChannels.clear();
     this.bufferCache.clear();
+    this.bufferCacheBytes.clear();
+    this.bufferCacheTotalBytes = 0;
     for (const handle of this.timers) {
       this.clock.clearTimeout(handle);
     }
@@ -639,15 +662,50 @@ export class AudioController {
     );
   }
 
-  private schedule(callback: () => void, ms: number): void {
+  private schedule(callback: () => void, ms: number): unknown {
     const handle = this.clock.setTimeout(() => {
       this.timers.delete(handle);
       callback();
     }, ms);
     this.timers.add(handle);
+    return handle;
+  }
+
+  private cancelRamp(element: HTMLAudioElement): void {
+    const prev = this.activeRamps.get(element);
+    if (prev !== undefined) {
+      this.clock.clearTimeout(prev);
+      this.timers.delete(prev);
+      this.activeRamps.delete(element);
+    }
+  }
+
+  private releaseAudioElement(element: HTMLAudioElement | null): void {
+    if (element === null) {
+      return;
+    }
+    this.cancelRamp(element);
+    try {
+      element.pause();
+    } catch {
+      // 忽略暂停异常
+    }
+    try {
+      if (typeof element.removeAttribute === 'function') {
+        element.removeAttribute('src');
+      } else {
+        element.src = '';
+      }
+      if (typeof element.load === 'function') {
+        element.load();
+      }
+    } catch {
+      // 忽略释放媒体解码器异常
+    }
   }
 
   private ramp(element: HTMLAudioElement, target: number, ms: number, done?: () => void): void {
+    this.cancelRamp(element);
     const from = clamp01(element.volume);
     const to = clamp01(target);
     if (ms <= 0) {
@@ -658,16 +716,19 @@ export class AudioController {
     const steps = Math.max(1, Math.ceil(ms / 30));
     let step = 0;
     const advance = (): void => {
+      this.activeRamps.delete(element);
       step += 1;
       const ratio = Math.min(1, step / steps);
       element.volume = clamp01(from + (to - from) * ratio);
       if (step < steps) {
-        this.schedule(advance, 30);
+        const nextHandle = this.schedule(advance, 30);
+        this.activeRamps.set(element, nextHandle);
       } else {
         done?.();
       }
     };
-    this.schedule(advance, 30);
+    const firstHandle = this.schedule(advance, 30);
+    this.activeRamps.set(element, firstHandle);
   }
 
   private safePlay(element: HTMLAudioElement): void {
@@ -843,8 +904,8 @@ export class AudioController {
         standbyEl?.removeEventListener('timeupdate', onTimeUpdate);
         standbyEl?.removeEventListener('ended', onEndedFallback);
         const finish = (): void => {
-          activeEl.pause();
-          standbyEl?.pause();
+          this.releaseAudioElement(activeEl);
+          this.releaseAudioElement(standbyEl);
         };
         if (stopFadeMs <= 0) {
           finish();
@@ -982,7 +1043,7 @@ export class AudioController {
       this.safePlay(activeLoop);
       this.ramp(activeLoop, targetVol(), CROSSFADE_TAIL_MS);
       this.ramp(intro, 0, CROSSFADE_TAIL_MS, () => {
-        intro.pause();
+        this.releaseAudioElement(intro);
       });
     };
 
@@ -1007,9 +1068,9 @@ export class AudioController {
         standbyLoop?.removeEventListener('timeupdate', onLoopTimeUpdate);
         standbyLoop?.removeEventListener('ended', onLoopEndedFallback);
         const finish = (): void => {
-          intro.pause();
-          activeLoop.pause();
-          standbyLoop?.pause();
+          this.releaseAudioElement(intro);
+          this.releaseAudioElement(activeLoop);
+          this.releaseAudioElement(standbyLoop);
         };
         if (stopFadeMs <= 0) {
           finish();
@@ -1056,6 +1117,7 @@ export class AudioController {
 
     const handleSingleEnded = (): void => {
       activeEl.removeEventListener('ended', handleSingleEnded);
+      this.releaseAudioElement(activeEl);
       fireEnded();
     };
 
@@ -1166,11 +1228,11 @@ export class AudioController {
         }
         const stopEl = (el: HTMLAudioElement): void => {
           if (fadeMs <= 0) {
-            el.pause();
+            this.releaseAudioElement(el);
             return;
           }
           this.ramp(el, 0, fadeMs, () => {
-            el.pause();
+            this.releaseAudioElement(el);
           });
         };
         stopEl(activeEl);
@@ -1246,6 +1308,30 @@ export class AudioController {
     );
   }
 
+  private deleteBufferCacheEntry(url: string): void {
+    this.bufferCache.delete(url);
+    const prevBytes = this.bufferCacheBytes.get(url);
+    if (prevBytes !== undefined) {
+      this.bufferCacheBytes.delete(url);
+      this.bufferCacheTotalBytes = Math.max(0, this.bufferCacheTotalBytes - prevBytes);
+    }
+  }
+
+  private evictBufferCache(preserveUrl?: string): void {
+    for (const key of this.bufferCache.keys()) {
+      const overCount = this.bufferCache.size > MAX_BUFFER_CACHE_ENTRIES;
+      const overBytes =
+        this.bufferCacheTotalBytes > MAX_BUFFER_CACHE_BYTES && this.bufferCache.size > 1;
+      if (!overCount && !overBytes) {
+        break;
+      }
+      if (key === preserveUrl && this.bufferCache.size > 1) {
+        continue;
+      }
+      this.deleteBufferCacheEntry(key);
+    }
+  }
+
   private loadBuffer(url: string): Promise<AudioBuffer> {
     const cached = this.bufferCache.get(url);
     if (cached !== undefined) {
@@ -1269,16 +1355,24 @@ export class AudioController {
       const data = await response.arrayBuffer();
       return await context.decodeAudioData(data);
     })();
-    promise.catch(() => {
-      this.bufferCache.delete(url);
-    });
-    if (this.bufferCache.size >= 64) {
-      const oldestKey = this.bufferCache.keys().next().value;
-      if (oldestKey !== undefined) {
-        this.bufferCache.delete(oldestKey);
-      }
-    }
+    void promise.then(
+      (decoded) => {
+        if (!this.disposed && this.bufferCache.get(url) === promise) {
+          const bytes = estimateAudioBufferBytes(decoded);
+          const prevBytes = this.bufferCacheBytes.get(url) ?? 0;
+          this.bufferCacheBytes.set(url, bytes);
+          this.bufferCacheTotalBytes = Math.max(0, this.bufferCacheTotalBytes - prevBytes + bytes);
+          this.evictBufferCache(url);
+        }
+      },
+      () => {
+        if (this.bufferCache.get(url) === promise) {
+          this.deleteBufferCacheEntry(url);
+        }
+      },
+    );
     this.bufferCache.set(url, promise);
+    this.evictBufferCache(url);
     return promise;
   }
 
@@ -1351,6 +1445,13 @@ export class AudioController {
         introSource.buffer = introBuffer;
         introSource.loop = false;
         introSource.connect(trackGain);
+        introSource.onended = () => {
+          try {
+            introSource.disconnect();
+          } catch {
+            // 忽略断开异常
+          }
+        };
 
         const loopSource = context.createBufferSource();
         loopSource.buffer = loopBuffer;
@@ -1451,6 +1552,14 @@ export class AudioController {
         }
         introSource.connect(introGain);
         introGain.connect(trackGain);
+        introSource.onended = () => {
+          try {
+            introSource.disconnect();
+            introGain.disconnect();
+          } catch {
+            // 忽略断开异常
+          }
+        };
         if (introTrim.startSec > 0 || introTrim.endSec < introBuffer.duration) {
           introSource.start(startTime, introTrim.startSec, introTrim.durationSec);
         } else {
@@ -1656,13 +1765,21 @@ export class AudioController {
       source.buffer = buffer;
       source.loop = effectiveLoop;
       source.connect(channelGain);
+      const voice = { source, gain: channelGain };
+      activeVoices.add(voice);
       source.onended = () => {
+        activeVoices.delete(voice);
+        try {
+          source.disconnect();
+          channelGain.disconnect();
+        } catch {
+          // 忽略重复断开异常
+        }
         if (!stopped) {
           endedCallback?.();
         }
       };
       source.start(context.currentTime);
-      activeVoices.add({ source, gain: channelGain });
     }
 
     return {

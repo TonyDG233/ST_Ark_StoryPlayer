@@ -634,12 +634,19 @@ export function createStExtensionRuntime(
     stagePlaySessionSeq += 1;
     pendingInlineSend = false;
     pendingInlineSendBaselineMesId = null;
+    lastSyncedBeatProgressKey = null;
     controller.skin.setComposerBusy(false);
     hideStatus();
     controller.setAuto(false);
     controller.setOverlay('none');
+    controller.renderer.cancelPendingWaits();
     controller.renderer.getAudio().stopBgm(0);
     controller.renderer.getAudio().stopSfx(undefined, 0);
+    // 退出剧场后停止后台 60fps 粒子画布、相机震动 RAF 与覆盖文本打字机，并裁剪图片解码缓存释放显存
+    controller.renderer.getEffects().clearAll();
+    controller.renderer.getCamera().reset();
+    controller.renderer.getOverlayText().clearAll();
+    assetLoader.trimCache(16);
     controller.skin.setVisible(false);
     root.removeAttribute('data-ark-force-landscape');
     root.hidden = true;
@@ -983,6 +990,7 @@ export function createStExtensionRuntime(
   }
 
   const seenRenderWarnings = new Set<string>();
+  let lastSyncedBeatProgressKey: string | null = null;
 
   const controller = createStoryPlayerController({
     doc,
@@ -1006,22 +1014,24 @@ export function createStExtensionRuntime(
         hideStatus();
       }
       if (activeChatIdentity !== null && activeMesId !== null && !snapshot.streaming) {
+        let nextBeat: number | null = null;
         if (snapshot.phase === 'waiting_input' && snapshot.dialogueIndex >= 0) {
-          sidecarStorage.updateFloorBeatIndex(
-            activeChatIdentity,
-            activeMesId,
-            snapshot.dialogueIndex,
-            cache,
-            activeCacheKey ?? undefined,
-          );
+          nextBeat = snapshot.dialogueIndex;
         } else if (snapshot.phase === 'ended') {
-          sidecarStorage.updateFloorBeatIndex(
-            activeChatIdentity,
-            activeMesId,
-            0,
-            cache,
-            activeCacheKey ?? undefined,
-          );
+          nextBeat = 0;
+        }
+        if (nextBeat !== null) {
+          const progressKey = `${activeChatIdentity}:${activeMesId}:${activeCacheKey ?? ''}:${nextBeat}`;
+          if (progressKey !== lastSyncedBeatProgressKey) {
+            lastSyncedBeatProgressKey = progressKey;
+            sidecarStorage.updateFloorBeatIndex(
+              activeChatIdentity,
+              activeMesId,
+              nextBeat,
+              cache,
+              activeCacheKey ?? undefined,
+            );
+          }
         }
       }
     },
@@ -1324,6 +1334,8 @@ export function createStExtensionRuntime(
           activeMesId = floor.mesId;
           activeChatIdentity = floor.chatIdentity;
           activeCacheKey = cached.key;
+          lastSyncedBeatProgressKey = null;
+          seenRenderWarnings.clear();
           hideStatus();
           syncInlineComposerAvailability();
           await controller.load(compiled.playableScript, { startImmediately: true });
@@ -1401,6 +1413,8 @@ export function createStExtensionRuntime(
             activeMesId = floor.mesId;
             activeChatIdentity = floor.chatIdentity;
             activeCacheKey = cached.key;
+            lastSyncedBeatProgressKey = null;
+            seenRenderWarnings.clear();
             hideStatus();
             syncInlineComposerAvailability();
             await controller.load(compiled.playableScript, {
@@ -1551,6 +1565,8 @@ export function createStExtensionRuntime(
                     activeMesId = floor.mesId;
                     activeChatIdentity = floor.chatIdentity;
                     activeCacheKey = cacheKey;
+                    lastSyncedBeatProgressKey = null;
+                    seenRenderWarnings.clear();
                     hideStatus();
                     syncInlineComposerAvailability();
                     await controller.load(
@@ -1661,6 +1677,10 @@ export function createStExtensionRuntime(
           activeMesId = floor.mesId;
           activeChatIdentity = floor.chatIdentity;
           activeCacheKey = cacheKey;
+          if (!streamLoaded) {
+            lastSyncedBeatProgressKey = null;
+            seenRenderWarnings.clear();
+          }
           hideStatus();
           syncInlineComposerAvailability();
           if (!streamLoaded) {

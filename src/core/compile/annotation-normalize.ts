@@ -40,6 +40,32 @@ export interface NormalizedCharacterLock {
   readonly rule: CharacterLockRule;
 }
 
+/**
+ * 未导入专属立绘时的 `{{user}}` 官方默认占位符：
+ * - 引导导演 Agent 在需要填写 `{{user}}` 立绘位时直接填入此占位符，避免出于补全惯性错贴路人 NPC 立绘；
+ * - 编译器检测到此占位符时静默忽略全部立绘侧指令（不入场、不换姿、不聚焦空槽、不报错、不降级），仅正常处理对话文本。
+ */
+export const USER_NO_PORTRAIT_PLACEHOLDER = '__USER_NO_PORTRAIT__';
+
+const USER_NO_PORTRAIT_PLACEHOLDER_ALIASES: ReadonlySet<string> = new Set([
+  '__user_no_portrait__',
+  'user_no_portrait',
+  '{{user_no_portrait}}',
+  '[user_no_portrait]',
+  '__user_placeholder__',
+  'user_placeholder',
+  '{{user_placeholder}}',
+]);
+
+/** 判断传入值是否为玩家无立绘占位符（容错常见大小写与括号写法）。 */
+export function isUserNoPortraitPlaceholder(raw: unknown): boolean {
+  if (typeof raw !== 'string') {
+    return false;
+  }
+  const normalized = raw.trim().toLowerCase();
+  return normalized.length > 0 && USER_NO_PORTRAIT_PLACEHOLDER_ALIASES.has(normalized);
+}
+
 /** 官方默认「博士」立绘白名单（保留导出以兼容既有配置与测试）。 */
 export const OFFICIAL_DOCTOR_PORTRAIT_IDS: ReadonlySet<string> = new Set([
   'avg_npc_048',

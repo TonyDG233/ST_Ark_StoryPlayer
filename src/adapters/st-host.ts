@@ -1386,6 +1386,18 @@ export function attachStLatestFloorButton(options: {
     mountParent.appendChild(dock);
   }
 
+  let pendingRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function scheduleRefresh(): void {
+    if (detached || pendingRefreshTimer !== null) {
+      return;
+    }
+    pendingRefreshTimer = setTimeout(() => {
+      pendingRefreshTimer = null;
+      refresh();
+    }, 120);
+  }
+
   function ensureChatObserver(): HTMLElement | null {
     const chatRoot = doc.getElementById('chat');
     const ObserverCtor =
@@ -1421,7 +1433,7 @@ export function attachStLatestFloorButton(options: {
             return false;
           });
           if (relevant) {
-            refresh();
+            scheduleRefresh();
           }
         });
         chatObserver.observe(chatRoot, { childList: true, subtree: true });
@@ -1433,7 +1445,7 @@ export function attachStLatestFloorButton(options: {
     if (bodyObserver === null && doc.body !== null && ObserverCtor !== undefined) {
       bodyObserver = new ObserverCtor(() => {
         if (doc.getElementById('chat') !== null) {
-          refresh();
+          scheduleRefresh();
         }
       });
       bodyObserver.observe(doc.body, { childList: true, subtree: true });
@@ -1481,6 +1493,10 @@ export function attachStLatestFloorButton(options: {
 
   function detach(): void {
     detached = true;
+    if (pendingRefreshTimer !== null) {
+      clearTimeout(pendingRefreshTimer);
+      pendingRefreshTimer = null;
+    }
     chatObserver?.disconnect();
     chatObserver = null;
     bodyObserver?.disconnect();

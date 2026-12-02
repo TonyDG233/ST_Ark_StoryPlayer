@@ -48,10 +48,19 @@ export interface FloorDirectorCacheEntry {
   readonly approxBytes?: number;
 }
 
+export interface FloorDirectorCachePutOptions {
+  /** 仅更新轻量字段（如 lastBeatIndex）时跳过全表 LRU 裁剪扫描，避免高频点击卡顿。 */
+  readonly skipPrune?: boolean;
+}
+
 export interface FloorDirectorCache {
   readonly backend: 'indexeddb' | 'memory';
   get(key: string): Promise<FloorDirectorCacheEntry | null>;
-  put(entry: FloorDirectorCacheEntry, activeChatIdentity?: string): Promise<void>;
+  put(
+    entry: FloorDirectorCacheEntry,
+    activeChatIdentity?: string,
+    putOptions?: FloorDirectorCachePutOptions,
+  ): Promise<void>;
   findPreviousSnapshot(
     chatIdentity: string,
     beforeMesId: number,
@@ -74,6 +83,7 @@ const INDEX_LAST_ACCESSED = 'by_last_accessed';
 export const DEFAULT_MAX_CACHE_ENTRIES = 500;
 export const DEFAULT_MAX_CACHE_BYTES = 20 * 1024 * 1024;
 const PROTECTED_ACTIVE_CHAT_FLOORS = 50;
+const ACCESS_TOUCH_INTERVAL_MS = 60_000;
 
 export function buildFloorCacheKey(parts: {
   readonly chatIdentity: string;
@@ -325,10 +335,12 @@ function createMemoryFloorCache(limits: {
       store.set(key, normalized);
       return normalized;
     },
-    async put(entry, activeChatIdentity) {
+    async put(entry, activeChatIdentity, putOptions) {
       const normalized = normalizeFloorCacheEntry(entry);
       store.set(normalized.key, normalized);
-      await pruneIfNeeded(activeChatIdentity ?? normalized.chatIdentity);
+      if (putOptions?.skipPrune !== true) {
+        await pruneIfNeeded(activeChatIdentity ?? normalized.chatIdentity);
+      }
     },
     async findPreviousSnapshot(chatIdentity, beforeMesId) {
       let best: FloorDirectorCacheEntry | null = null;
@@ -497,31 +509,46 @@ export function createFloorDirectorCache(options?: {
           tx.objectStore(STORE_NAME).get(key),
         );
         if (result === undefined) return null;
-        const normalized = normalizeFloorCacheEntry({
-          ...result,
-          lastAccessedAt: new Date().toISOString(),
-        });
-        // 异步刷新 lastAccessedAt（失败静默不影响读取）
-        try {
-          const touchTx = db.transaction(STORE_NAME, 'readwrite');
-          touchTx.objectStore(STORE_NAME).put(normalized);
-        } catch {
-          // 忽略访问时间刷新失败
+        const nowMs = Date.now();
+        const prevAccessedMs =
+          typeof result.lastAccessedAt === 'string'
+            ? Date.parse(result.lastAccessedAt)
+            : Number.NaN;
+        const needsTouch =
+          !Number.isFinite(prevAccessedMs) || nowMs - prevAccessedMs >= ACCESS_TOUCH_INTERVAL_MS;
+        const normalized = normalizeFloorCacheEntry(
+          needsTouch
+            ? {
+                ...result,
+                lastAccessedAt: new Date(nowMs).toISOString(),
+              }
+            : result,
+        );
+        // 仅距上次访问超过 60s 时才异步刷新 lastAccessedAt，避免频繁读缓存触发冗余读写事务
+        if (needsTouch) {
+          try {
+            const touchTx = db.transaction(STORE_NAME, 'readwrite');
+            touchTx.objectStore(STORE_NAME).put(normalized);
+          } catch {
+            // 忽略访问时间刷新失败
+          }
         }
         return normalized;
       } catch {
         return fallback.get(key);
       }
     },
-    async put(entry, activeChatIdentity) {
+    async put(entry, activeChatIdentity, putOptions) {
       const normalized = normalizeFloorCacheEntry(entry);
-      await fallback.put(normalized, activeChatIdentity);
+      await fallback.put(normalized, activeChatIdentity, putOptions);
       const db = await getDb();
       if (db === null) return;
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         await txRequest(tx.objectStore(STORE_NAME).put(normalized));
-        await pruneIfNeeded(activeChatIdentity ?? normalized.chatIdentity);
+        if (putOptions?.skipPrune !== true) {
+          await pruneIfNeeded(activeChatIdentity ?? normalized.chatIdentity);
+        }
       } catch {
         // 降级保留在内存缓存，绝不写 settings
       }

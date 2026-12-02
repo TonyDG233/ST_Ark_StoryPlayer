@@ -384,6 +384,39 @@ export function createChatSidecarStorage(
   const debounceTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const writeChains = new Map<string, Promise<void>>();
   const seqByChatHash = new Map<string, number>();
+  const pendingBeatCacheWrites = new Map<
+    string,
+    {
+      chatIdentity: string;
+      cache: FloorDirectorCache;
+      cacheKey: string;
+      beatIndex: number;
+      timer: ReturnType<typeof setTimeout> | null;
+    }
+  >();
+  const beatCacheDebounceMs = Math.max(200, Math.min(2000, debounceMs));
+
+  async function flushBeatCacheWrite(cacheKey: string): Promise<void> {
+    const pending = pendingBeatCacheWrites.get(cacheKey);
+    if (pending === undefined) return;
+    if (pending.timer !== null) {
+      clearTimeout(pending.timer);
+    }
+    pendingBeatCacheWrites.delete(cacheKey);
+    if (disposed) return;
+    try {
+      const hit = await pending.cache.get(pending.cacheKey);
+      if (hit !== null && (hit.lastBeatIndex ?? 0) !== pending.beatIndex) {
+        await pending.cache.put(
+          { ...hit, lastBeatIndex: pending.beatIndex },
+          pending.chatIdentity,
+          { skipPrune: true },
+        );
+      }
+    } catch {
+      // 忽略断点写缓存异常
+    }
+  }
 
   const detectedStCtx = options.fetchImpl === undefined ? getStContext(options.win) : null;
   let fileBackendUnavailable =
@@ -703,18 +736,21 @@ export function createChatSidecarStorage(
         // 统一在退出剧场、切换聊天或页面卸载 flush() 时合并落盘 1 次。
         dirtyChats.add(cleanId);
       }
-      if (cache !== undefined && cacheKey !== undefined) {
-        void cache
-          .get(cacheKey)
-          .then((hit) => {
-            if (hit !== null && (hit.lastBeatIndex ?? 0) !== normalizedBeat) {
-              return cache.put({ ...hit, lastBeatIndex: normalizedBeat }, cleanId);
-            }
-            return undefined;
-          })
-          .catch(() => {
-            // 忽略断点写缓存异常
-          });
+      if (cache !== undefined && cacheKey !== undefined && !disposed) {
+        const prev = pendingBeatCacheWrites.get(cacheKey);
+        if (prev?.timer !== null && prev !== undefined) {
+          clearTimeout(prev.timer);
+        }
+        const entry = {
+          chatIdentity: cleanId,
+          cache,
+          cacheKey,
+          beatIndex: normalizedBeat,
+          timer: setTimeout(() => {
+            void flushBeatCacheWrite(cacheKey);
+          }, beatCacheDebounceMs),
+        };
+        pendingBeatCacheWrites.set(cacheKey, entry);
       }
     },
     async updatePortraitOverrides(chatIdentity, overrides, updateOptions) {
@@ -752,11 +788,18 @@ export function createChatSidecarStorage(
       await schedulePersist(cleanId, false);
     },
     async flush(chatIdentity) {
+      const filterChatId =
+        chatIdentity !== undefined ? chatIdentity.trim() || 'standalone:default' : null;
       const targets =
-        chatIdentity !== undefined
-          ? [chatIdentity.trim() || 'standalone:default']
+        filterChatId !== null
+          ? [filterChatId]
           : [...new Set([...dirtyChats, ...debounceTimers.keys()])];
       const promises: Promise<void>[] = [];
+      for (const [cacheKey, pending] of [...pendingBeatCacheWrites.entries()]) {
+        if (filterChatId === null || pending.chatIdentity === filterChatId) {
+          promises.push(flushBeatCacheWrite(cacheKey));
+        }
+      }
       for (const id of targets) {
         const timer = debounceTimers.get(id);
         if (timer !== undefined) {
@@ -824,6 +867,12 @@ export function createChatSidecarStorage(
         clearTimeout(timer);
       }
       debounceTimers.clear();
+      for (const pending of pendingBeatCacheWrites.values()) {
+        if (pending.timer !== null) {
+          clearTimeout(pending.timer);
+        }
+      }
+      pendingBeatCacheWrites.clear();
       dirtyChats.clear();
     },
   };

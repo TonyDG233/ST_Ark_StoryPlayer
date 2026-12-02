@@ -23,6 +23,7 @@ import {
   findMatchingCharacterLock,
   type InitialStageActor,
   isRecord,
+  isUserNoPortraitPlaceholder,
   type NormalizedCharacterLock,
   type NormalizeReporter,
   normalizeRgbChannelToUnit,
@@ -66,8 +67,10 @@ export {
   EMOTION_FALLBACK_CHAINS,
   EMOTION_NAMES,
   isDoctorPlayerIdentity,
+  isUserNoPortraitPlaceholder,
   OFFICIAL_DOCTOR_PORTRAIT_IDS,
   stripMatchingOuterQuotes,
+  USER_NO_PORTRAIT_PLACEHOLDER,
 } from './annotation-normalize';
 export type { StagingPresetEntry, StagingPresetExpansion } from './staging-presets';
 export {
@@ -220,6 +223,8 @@ interface CompileContext {
   activeBackground: string | null;
   activeBgm: string | null;
   activeActors: Map<0 | 1 | 2 | 3, string>;
+  /** 仅挂有玩家无立绘占位符的虚拟槽位（后端静默忽略其入场/换姿/动作/退场/聚焦，不占实际舞台槽位）。 */
+  placeholderSlots: Set<0 | 1 | 2 | 3>;
   /** 各槽位立绘放大（actor.lean_in / scale > 1）安全倒计时（拍数），防止放大态永久锁死成巨人。 */
   activeActorZoomBeatsLeft: Map<0 | 1 | 2 | 3, number>;
   threeActorSpreadActive: boolean;
@@ -933,6 +938,16 @@ function processEnterActor(
     degrade(context, `slice ${slice}：enter 缺少合法 portraitId，已丢弃该元素`);
     return;
   }
+  if (isUserNoPortraitPlaceholder(rawPortraitId)) {
+    blockedLockedSlots.add(slot);
+    if (!context.activeActors.has(slot)) {
+      context.placeholderSlots.add(slot);
+    }
+    context.infos.push(
+      `slice ${slice}：检测到玩家无立绘占位符 "${rawPortraitId}"，已静默忽略立绘入场并仅保留对白文本`,
+    );
+    return;
+  }
   let portraitId = resolvePortraitAgainstWhitelist(
     context.reporter,
     slice,
@@ -1028,6 +1043,7 @@ function processEnterActor(
     ...(block === undefined ? {} : { block }),
   });
   context.activeActors.set(slot, portraitId);
+  context.placeholderSlots.delete(slot);
   enteredInBeat.add(slot);
   if (scale !== undefined) {
     recordActorScaleZoomState(context, slot, scale, zoomedInBeat, resetZoomInBeat);
@@ -1052,6 +1068,18 @@ function processPoseActor(
   resetZoomInBeat: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
 ): void {
+  if (
+    isUserNoPortraitPlaceholder(item.portraitId) ||
+    (item.portraitId === undefined &&
+      context.placeholderSlots.has(slot) &&
+      !context.activeActors.has(slot))
+  ) {
+    blockedLockedSlots.add(slot);
+    if (!context.activeActors.has(slot)) {
+      context.placeholderSlots.add(slot);
+    }
+    return;
+  }
   let portraitId: string | undefined;
   let portraitDropped = false;
   if (item.portraitId !== undefined) {
@@ -1316,6 +1344,9 @@ function processActors(
   const explicitlyExitedSlots = new Set<0 | 1 | 2 | 3>();
   for (const item of raw) {
     if (!isRecord(item) || item.action !== 'exit') continue;
+    if (isUserNoPortraitPlaceholder(item.portraitId)) {
+      continue;
+    }
     const slot = toSlot(asFiniteNumber(item.slot));
     if (slot !== undefined) {
       explicitlyExitedSlots.add(slot);
@@ -1374,8 +1405,15 @@ function processActors(
         currentSpeaker,
       );
     } else if (action === 'exit') {
+      if (context.placeholderSlots.has(slot) && !context.activeActors.has(slot)) {
+        context.placeholderSlots.delete(slot);
+        continue;
+      }
       processExitActor(context, slice, item, slot, exitModifiers);
     } else {
+      if (context.placeholderSlots.has(slot) && !context.activeActors.has(slot)) {
+        continue;
+      }
       processActorMotionAction(context, slice, item, slot, action, zoomedInBeat, resetZoomInBeat);
     }
   }
@@ -2501,6 +2539,9 @@ function collectDeclaredActorSlots(payload: Record<string, unknown>): Set<0 | 1 
     ) {
       continue;
     }
+    if (isUserNoPortraitPlaceholder(item.portraitId)) {
+      continue;
+    }
     const slot = toSlot(asFiniteNumber(item.slot));
     if (slot !== undefined) {
       slots.add(slot);
@@ -2678,6 +2719,12 @@ function processStagePayload(
       let effectiveParams: Readonly<Record<string, unknown>> = resolvedPreset.params;
       if (typeof resolvedPreset.params.portraitId === 'string') {
         const rawPid = resolvedPreset.params.portraitId.trim();
+        if (isUserNoPortraitPlaceholder(rawPid)) {
+          context.infos.push(
+            `slice ${slice}：预设 "${resolvedPreset.id}" 命中玩家无立绘占位符 "${rawPid}"，已静默忽略`,
+          );
+          continue;
+        }
         const checkedPid = resolvePortraitAgainstWhitelist(
           context.reporter,
           slice,
@@ -2986,6 +3033,7 @@ function processStagePayload(
     if (resetResult.clearedCutin) context.activeCutin = false;
     if (resetResult.clearedTint) context.activeTint = false;
     if (resetResult.clearedRumble) context.activeRumble = false;
+    context.placeholderSlots.clear();
     context.lastFocusedSlots = null;
   }
 
@@ -3071,8 +3119,15 @@ function processStagePayload(
     payload.focus !== undefined
       ? processFocus(context, slice, payload.focus, payload.dimOthers)
       : null;
-  if (blockedLockedSlots.size > 0 && explicitFocus !== null) {
-    const remainingSlots = explicitFocus.slots.filter((s) => !blockedLockedSlots.has(s));
+  if (
+    explicitFocus !== null &&
+    (blockedLockedSlots.size > 0 || context.placeholderSlots.size > 0)
+  ) {
+    const remainingSlots = explicitFocus.slots.filter(
+      (s) =>
+        !blockedLockedSlots.has(s) &&
+        !(context.placeholderSlots.has(s) && !context.activeActors.has(s)),
+    );
     if (remainingSlots.length !== explicitFocus.slots.length) {
       context.ops[explicitFocus.opIndex] = {
         op: 'actor.focus',
@@ -3124,6 +3179,17 @@ function processStagePayload(
   if (presetExpansion?.postOps !== undefined) {
     for (const rawOp of presetExpansion.postOps) {
       let op = rawOp;
+      // 玩家无立绘占位符虚拟槽位：静默忽略所有针对该槽位的预设立绘动作/换姿/退场
+      if (
+        (op.op === 'actor.enter' ||
+          op.op === 'actor.pose' ||
+          op.op === 'actor.action' ||
+          op.op === 'actor.exit') &&
+        context.placeholderSlots.has(op.slot) &&
+        !context.activeActors.has(op.slot)
+      ) {
+        continue;
+      }
       // 同人分身防呆：若 `state.cutin_show` 指向的立绘（或同实体角色）当前已在主舞台槽位上，
       // 严禁在旁边再弹一条重复人物竖条，改为对该在场槽位进行聚焦与可选表情切换。
       if (op.op === 'stage.cutin' && op.portraitId !== null) {
@@ -3501,6 +3567,7 @@ function processClear(context: CompileContext, slice: number): void {
   }
   context.activeBackground = null;
   context.activeActors.clear();
+  context.placeholderSlots.clear();
   context.activeActorZoomBeatsLeft.clear();
   context.threeActorSpreadActive = false;
   context.adjacentTwoActorSpreadSlot1X = 0;
@@ -3662,6 +3729,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     activeBackground: input.initialBackground ?? null,
     activeBgm: null,
     activeActors: initialActors,
+    placeholderSlots: new Set(),
     activeActorZoomBeatsLeft: new Map(),
     threeActorSpreadActive: initialActors.has(0) && initialActors.has(1) && initialActors.has(2),
     adjacentTwoActorSpreadSlot1X: 0,

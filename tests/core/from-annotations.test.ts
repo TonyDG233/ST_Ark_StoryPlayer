@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { compileFromAnnotations } from '../../src/core/compile/from-annotations';
+import {
+  compileFromAnnotations,
+  USER_NO_PORTRAIT_PLACEHOLDER,
+} from '../../src/core/compile/from-annotations';
 import { parseStageScript, serializeStageScript } from '../../src/core/ir/schema';
 import {
   ALL_THIRTEEN_EMOTIONS,
@@ -875,5 +878,115 @@ describe('compileFromAnnotations', () => {
     expect(sliceOps(8)).toContainEqual(
       expect.objectContaining({ op: 'actor.action', slot: 1, action: 'zoom', scale: 1 }),
     );
+  });
+
+  it('玩家无立绘占位符 __USER_NO_PORTRAIT__：静默忽略全部立绘侧指令、零告警零降级、完整保留对白文本且不阻断真角色复用该槽位', () => {
+    const jsonl = [
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-01',
+          actors: [
+            { action: 'enter', slot: 0, portraitId: USER_NO_PORTRAIT_PLACEHOLDER },
+            { action: 'enter', slot: 2, portraitId: 'p-01' },
+          ],
+          speaker: '{{user}}',
+          text: '我们走吧。',
+        },
+      }),
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          actors: [{ action: 'pose', slot: 0, emotion: '微笑' }],
+          preset: { name: 'actor.nod', slot: 0 },
+          focus: 0,
+          speaker: '{{user}}',
+          text: '这次交给我来掩护。',
+        },
+      }),
+      toJsonlLine({
+        slice: 3,
+        op: 'stage.patch',
+        payload: {
+          preset: {
+            name: 'state.cutin_show',
+            portraitId: USER_NO_PORTRAIT_PLACEHOLDER,
+            side: 'left',
+          },
+          actors: [{ action: 'exit', slot: 0 }],
+          speaker: '{{user}}',
+          text: '出发！',
+        },
+      }),
+      toJsonlLine({
+        slice: 4,
+        op: 'stage.patch',
+        payload: {
+          actors: [{ action: 'enter', slot: 0, portraitId: 'p-02' }],
+          speaker: '德克萨斯',
+          text: '别掉队。',
+        },
+      }),
+      toJsonlLine({
+        slice: 5,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-02',
+          actors: [{ action: 'enter', slot: 0, portraitId: USER_NO_PORTRAIT_PLACEHOLDER }],
+          speaker: '{{user}}',
+          text: '切场后旧槽位仍应正常清退。',
+        },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: COMPILE_ALLOWED_ASSETS,
+      emotionMap: COMPILE_EMOTION_MAP,
+    });
+
+    expect(res.stats.degraded).toBe(0);
+    expect(res.warnings).toEqual([]);
+    expect(res.structuralErrors).toEqual([]);
+
+    const sliceOps = (n: number) => {
+      const r = res.sliceToOpRange[n];
+      return res.script.ops.slice(r?.start, r?.end);
+    };
+
+    // Slice 1: slot 0 占位符静默忽略，仅 p-01 在 slot 2 入场，且对话文本正常输出
+    expect(sliceOps(1).filter((o) => o.op === 'actor.enter')).toEqual([
+      expect.objectContaining({ op: 'actor.enter', slot: 2, portraitId: 'p-01' }),
+    ]);
+    expect(sliceOps(1)).toContainEqual({ op: 'text.say', speaker: '{{user}}', text: '我们走吧。' });
+
+    // Slice 2: 占位符槽位上的 pose / actor.nod / focus 全部静默忽略，focus 降为全员变暗
+    expect(sliceOps(2).some((o) => o.op === 'actor.pose' || o.op === 'actor.action')).toBe(false);
+    expect(sliceOps(2)).toContainEqual({ op: 'actor.focus', slots: [], dimOthers: true });
+    expect(sliceOps(2)).toContainEqual({
+      op: 'text.say',
+      speaker: '{{user}}',
+      text: '这次交给我来掩护。',
+    });
+
+    // Slice 3: state.cutin_show 与 exit 占位符均静默忽略，仅保留台词
+    expect(sliceOps(3).some((o) => o.op === 'stage.cutin' || o.op === 'actor.exit')).toBe(false);
+    expect(sliceOps(3)).toContainEqual({ op: 'text.say', speaker: '{{user}}', text: '出发！' });
+
+    // Slice 4: 真实角色 p-02 后续可正常入场占用 slot 0
+    expect(sliceOps(4)).toContainEqual(
+      expect.objectContaining({ op: 'actor.enter', slot: 0, portraitId: 'p-02' }),
+    );
+
+    // Slice 5: stage.set 硬切场传占位符到旧占用槽 slot 0 时，旧角色 p-02 仍被清退，占位符不入场
+    expect(sliceOps(5)).toContainEqual(expect.objectContaining({ op: 'actor.exit', slot: 0 }));
+    expect(sliceOps(5).some((o) => o.op === 'actor.enter')).toBe(false);
+    expect(sliceOps(5)).toContainEqual({
+      op: 'text.say',
+      speaker: '{{user}}',
+      text: '切场后旧槽位仍应正常清退。',
+    });
   });
 });

@@ -200,4 +200,37 @@ describe('AssetLoader', () => {
     expect(images).toHaveLength(1);
     expect(loaded.src).toBe('https://cdn.test/bg1.png');
   });
+
+  it('内存 LRU 图片缓存严格受 maxCacheSize 限制，trimCache 可主动裁剪释放显存', async () => {
+    const images = captureImages();
+    const loader = new AssetLoader({
+      doc: document,
+      maxCacheSize: 4,
+      resolver: createResolver({
+        bg1: 'https://cdn.test/bg1.png',
+        bg2: 'https://cdn.test/bg2.png',
+        bg3: 'https://cdn.test/bg3.png',
+        bg4: 'https://cdn.test/bg4.png',
+        bg5: 'https://cdn.test/bg5.png',
+      }),
+    });
+
+    for (const id of ['bg1', 'bg2', 'bg3', 'bg4', 'bg5'] as const) {
+      const p = loader.loadImage(id, 'background');
+      images[images.length - 1]?.dispatchEvent(new Event('load'));
+      await p;
+    }
+    expect(loader.getCacheSize()).toBe(4);
+
+    // bg1 已被淘汰，重新加载需新建 img 元素
+    const reload1 = loader.loadImage('bg1', 'background');
+    expect(images).toHaveLength(6);
+    images[images.length - 1]?.dispatchEvent(new Event('load'));
+    await reload1;
+
+    loader.trimCache(2);
+    expect(loader.getCacheSize()).toBe(2);
+    loader.dispose();
+    expect(loader.getCacheSize()).toBe(0);
+  });
 });
