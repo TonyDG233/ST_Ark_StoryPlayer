@@ -1362,4 +1362,31 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     }
     vfs.dispose();
   });
+
+  it('pretagFloorMessage 过滤 <silu>/<weizhi>/<summary> 与未知短 XML 标签：仅保留单一主正文进 L001..LNNN，状态锚点仍入 meta 与 clues', () => {
+    const raw = [
+      '<silu>先推进舰桥对话，注意保持紧张节奏。</silu>',
+      '<weizhi>地点：罗德岛舰桥\n时间：深夜\n在场：凯尔希、阿米娅</weizhi>',
+      '<content>',
+      '深夜的舰桥只剩下仪器低沉的嗡鸣声。凯尔希站在全息星图前，指尖轻轻划过切尔诺伯格的边界线。',
+      '“情况比我们预想的更糟，博士。”凯尔希没有回头，语气依然冷静而克制，“外围侦察小队已经失去了信号。”',
+      '阿米娅握紧了手中的终端，微微向前迈了一步，目光坚定地迎向屏幕上的红色警报。',
+      '</content>',
+      '<summary>本回总结：凯尔希通报外围侦察小队失联，阿米娅准备接应。</summary>',
+      '<custom_critique>文风点评：整体氛围偏冷峻，下一轮可加强冲突。</custom_critique>',
+    ].join('\n');
+
+    const res = pretagFloorMessage(raw);
+    expect(res.lines.length).toBe(3);
+    expect(res.formattedLinesForDirector).toContain('深夜的舰桥');
+    expect(res.formattedLinesForDirector).not.toContain('先推进舰桥对话');
+    expect(res.formattedLinesForDirector).not.toContain('罗德岛舰桥');
+    expect(res.formattedLinesForDirector).not.toContain('本回总结');
+    expect(res.formattedLinesForDirector).not.toContain('文风点评');
+    // <weizhi> 状态锚点仍被提炼进 statusClues 且全部非正文元块完整留存在 /current/meta.md
+    expect(res.statusClues.some((c) => c.includes('罗德岛舰桥'))).toBe(true);
+    expect(res.formattedCurrentMetaVfs).toContain('weizhi');
+    expect(res.formattedCurrentMetaVfs).toContain('summary');
+    expect(res.formattedCurrentMetaVfs).toContain('custom_critique');
+  });
 });

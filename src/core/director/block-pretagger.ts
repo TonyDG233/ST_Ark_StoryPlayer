@@ -153,10 +153,27 @@ const STATUS_OR_META_TAGS = new Set([
   'current_event',
   'progress',
   'variables',
+  'weizhi',
+  'summary',
+  'recap',
+  'review',
+  'comment',
+  'comments',
+  'eval',
+  'evaluation',
+  'feedback',
+  'meta',
+  'note',
+  'notes',
+  'guide',
+  'hint',
   '状态',
   '状态栏',
   '变量',
+  '位置',
   '摘要',
+  '总结',
+  '概括',
   '记忆',
   '存档',
   '属性',
@@ -164,6 +181,11 @@ const STATUS_OR_META_TAGS = new Set([
   '系统提示',
   '设定',
   '吐槽',
+  '点评',
+  '评价',
+  '感想',
+  '前情提要',
+  '前情回顾',
 ]);
 
 const CHOICE_TAGS = new Set([
@@ -716,6 +738,59 @@ export function pretagFloorMessage(
         '尾段编号选项列表，疑似玩家选项（弱提示）',
         split.choiceBlock,
       );
+    }
+  }
+
+  // 消歧规则：排除显眼思维链/状态/选项后，若存在多个正文候选块且存在占主体篇幅（≥ 55%）的主正文块，
+  // 其余较短的未知 XML 标签块（如未入表的位置锚定、总结、点评、引导块）不再标为正文候选，
+  // 统一降级为非正文元信息（保留进 /current/meta.md 与状态线索提取，绝不编入 L001..LNNN 强迫朗读）。
+  const proseCandidateIndices: number[] = [];
+  let totalProseCandidateChars = 0;
+  for (let i = 0; i < blocks.length; i += 1) {
+    const b = blocks[i];
+    if (b?.hint === 'probable_prose') {
+      proseCandidateIndices.push(i);
+      totalProseCandidateChars += b.originalChars;
+    }
+  }
+  if (proseCandidateIndices.length >= 2 && totalProseCandidateChars > 0) {
+    let primaryIdx = proseCandidateIndices[0] ?? 0;
+    for (const idx of proseCandidateIndices) {
+      if ((blocks[idx]?.originalChars ?? 0) > (blocks[primaryIdx]?.originalChars ?? 0)) {
+        primaryIdx = idx;
+      }
+    }
+    const primaryBlock = blocks[primaryIdx];
+    if (
+      primaryBlock !== undefined &&
+      primaryBlock.originalChars >= totalProseCandidateChars * 0.55
+    ) {
+      for (const idx of proseCandidateIndices) {
+        if (idx === primaryIdx) continue;
+        const other = blocks[idx];
+        if (other === undefined || other.tagName === null) continue;
+        if (other.originalChars < primaryBlock.originalChars * 0.45 || other.originalChars < 600) {
+          statusTexts.push(other.rawText);
+          const plain = stripHtmlTagsLight(other.rawText);
+          let display = plain.length > 0 ? plain : other.rawText;
+          let truncated = false;
+          if (display.length > MAX_STATUS_PREVIEW_CHARS) {
+            display =
+              display.slice(0, MAX_STATUS_PREVIEW_CHARS) +
+              renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.pretag.statusFoldSuffix, {
+                chars: other.rawText.length,
+              });
+            truncated = true;
+          }
+          blocks[idx] = {
+            ...other,
+            hint: 'probable_status',
+            reason: `非主正文未知 XML 标签 <${other.tagName}>（已存在主正文块），降级为元信息参考`,
+            text: display,
+            truncated,
+          };
+        }
+      }
     }
   }
 

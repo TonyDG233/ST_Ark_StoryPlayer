@@ -102,11 +102,11 @@ export function isMobileViewport(width: number, height: number, win?: Window | n
   }
   const longEdge = Math.max(width, height);
   const shortEdge = Math.min(width, height);
-  if ((longEdge <= 1000 && shortEdge <= 600) || (longEdge <= 1280 && shortEdge <= 560)) {
+  if (longEdge <= 1000 && shortEdge <= 600) {
     return true;
   }
   try {
-    if (win?.matchMedia?.('(pointer: coarse)')?.matches === true && longEdge <= 1280) {
+    if (win?.matchMedia?.('(pointer: coarse)')?.matches === true && longEdge <= 1024) {
       return true;
     }
   } catch {
@@ -639,6 +639,7 @@ export function createStExtensionRuntime(
     hideStatus();
     controller.setAuto(false);
     controller.setOverlay('none');
+    controller.skin.setStandby(null);
     controller.renderer.cancelPendingWaits();
     controller.renderer.getAudio().stopBgm(0);
     controller.renderer.getAudio().stopSfx(undefined, 0);
@@ -1288,6 +1289,7 @@ export function createStExtensionRuntime(
 
     if (stillOwnsStage()) {
       open();
+      controller.skin.setStandby(null);
       controller.setMacros(resolveMacros());
       showStatus('正在加载运行时导演目录…', false);
     }
@@ -1721,6 +1723,21 @@ export function createStExtensionRuntime(
         });
         if (openStage) {
           showStatus(`剧场导演失败：${detail}`, true);
+          if (
+            stillOwnsStage() &&
+            (activeMesId === null || controller.getSnapshot().phase === 'idle')
+          ) {
+            controller.skin.setStandby({
+              label: `第 #${floor.mesId} 楼待渲染（可在左上角 ⚙ 配置模型后点击重试）`,
+              primaryLabel: '开始渲染',
+              showRedirect: false,
+              onPrimary: () => {
+                void playFloor(floor.mesId, { openStage: true, source: 'manual' }).catch(() => {
+                  // 错误已通过状态条与日志呈现
+                });
+              },
+            });
+          }
         }
         throw error;
       } finally {
@@ -1739,6 +1756,68 @@ export function createStExtensionRuntime(
     playOptions: PlayFloorOptions = {},
   ): Promise<PlayFloorResult> {
     return executeFloorDirect(mesId, playOptions);
+  }
+
+  async function openStandbyForLatestFloor(): Promise<void> {
+    if (disposed) return;
+    stagePlaySessionSeq += 1;
+    const mySession = stagePlaySessionSeq;
+    open();
+    hideStatus();
+    controller.setAuto(false);
+    controller.setOverlay('none');
+    controller.renderer.cancelPendingWaits();
+    controller.renderer.getAudio().stopBgm(0);
+    controller.renderer.getAudio().stopSfx(undefined, 0);
+    controller.renderer.reset();
+    controller.skin.setCaptionVisible(false);
+    controller.skin.setDecision(null);
+    controller.skin.setEnded(false);
+
+    const latestId = findLatestAiFloorId({ win, doc });
+    if (latestId === null) {
+      controller.skin.setStandby({
+        label: '当前聊天尚无 AI 楼层',
+        primaryLabel: '配置模型',
+        showRedirect: false,
+        onPrimary: () => openSettings('director'),
+      });
+      await syncChatLogContextToSkin();
+      return;
+    }
+
+    const floor = readStFloorMessage(latestId, { win, doc });
+    if (floor !== null) {
+      await ensureChatHydrated(floor.chatIdentity);
+    }
+    if (disposed || mySession !== stagePlaySessionSeq) {
+      return;
+    }
+    const cachedLookup = floor !== null ? await findCachedFloorEntry(floor) : { entry: null };
+    if (disposed || mySession !== stagePlaySessionSeq) {
+      return;
+    }
+    const hasCached = cachedLookup.entry !== null;
+    controller.skin.setStandby({
+      label: hasCached ? `第 #${latestId} 楼已缓存 · 等待播放` : `第 #${latestId} 楼待渲染`,
+      primaryLabel: hasCached ? '继续播放' : '开始渲染',
+      showRedirect: hasCached,
+      onPrimary: () => {
+        void playFloor(latestId, { openStage: true, source: 'script-button' }).catch(() => {
+          // 错误已通过状态条与日志呈现
+        });
+      },
+      onRedirect: () => {
+        void playFloor(latestId, {
+          forceRedirect: true,
+          openStage: true,
+          source: 'manual',
+        }).catch(() => {
+          // 错误已通过状态条与日志呈现
+        });
+      },
+    });
+    await syncChatLogContextToSkin();
   }
 
   async function playLatestFloor(): Promise<PlayFloorResult | null> {
@@ -1823,9 +1902,11 @@ export function createStExtensionRuntime(
       hostWin: win,
       logger,
       onClick: () => {
-        logger.info('ui', '点击酒馆助手脚本按钮', { button: TAVERN_HELPER_MAIN_BUTTON_NAME });
-        void playLatestFloor().catch(() => {
-          // 错误已通过状态条与日志呈现
+        logger.info('ui', '点击酒馆助手脚本按钮（进入黑屏待渲染态）', {
+          button: TAVERN_HELPER_MAIN_BUTTON_NAME,
+        });
+        void openStandbyForLatestFloor().catch(() => {
+          // 忽略异常
         });
       },
     });

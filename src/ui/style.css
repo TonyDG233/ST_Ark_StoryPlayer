@@ -2702,26 +2702,17 @@
   font-size: 26px;
 }
 
-.ark-player[data-ark-mobile="true"] .ark-sp-skin:not([data-ended]) .ark-sp-caption {
-  right: 112px;
-  bottom: 20px;
-  left: 48px;
-  grid-template-columns: 22% 1fr;
-  gap: 4%;
-}
-
 .ark-player[data-ark-mobile="true"] .ark-sp-speaker {
-  font-size: calc(var(--ark-sp-story-name-size) + 8px);
+  font-size: calc(var(--ark-sp-story-name-size) + 4px);
 }
 
 .ark-player[data-ark-mobile="true"] .ark-sp-text {
-  max-height: 240px;
-  font-size: calc(var(--ark-sp-story-font-size) + 10px);
-  line-height: calc(var(--ark-sp-story-line-height) + 12px);
+  font-size: calc(var(--ark-sp-story-font-size) + 5px);
+  line-height: calc(var(--ark-sp-story-line-height) + 7px);
 }
 
 .ark-player[data-ark-mobile="true"] .ark-sp-progress {
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .ark-player[data-ark-mobile="true"] .ark-sp-settings {

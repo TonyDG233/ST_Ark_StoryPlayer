@@ -214,6 +214,15 @@ export interface AvgSkinOptions {
 
 export type SkinOverlayMode = 'none' | 'history' | 'settings';
 
+export interface SkinStandbyState {
+  readonly label: string;
+  readonly primaryLabel: string;
+  readonly primaryDisabled?: boolean;
+  readonly showRedirect?: boolean;
+  readonly onPrimary: () => void;
+  readonly onRedirect?: () => void;
+}
+
 export interface AvgSkin {
   readonly element: HTMLElement;
   setSpeaker(speaker: string | null): void;
@@ -236,6 +245,7 @@ export interface AvgSkin {
   getOverlay(): SkinOverlayMode;
   setHiddenUi(hidden: boolean): void;
   setEnded(ended: boolean): void;
+  setStandby(state: SkinStandbyState | null): void;
   setInlineComposerEnabled(enabled: boolean): void;
   setComposerBusy(busy: boolean, statusLabel?: string): void;
   setComposerValue(value: string, focus?: boolean): void;
@@ -529,6 +539,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   let composerCollapsed = false;
   let composerBusy = false;
   let isEnded = false;
+  let standbyState: SkinStandbyState | null = null;
   let currentDecision: SkinDecisionState | null = null;
 
   const endDock = doc.createElement('div');
@@ -577,11 +588,27 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   inlineComposer.append(composerHead, composerRow);
 
   function syncComposerUi(): void {
-    const showComposer = isEnded && inlineComposerEnabled && options.onSendReply !== undefined;
+    const showStandby = standbyState !== null;
+    const showEnded = !showStandby && isEnded;
+    const showBar = showStandby || showEnded;
+    const showComposer = showEnded && inlineComposerEnabled && options.onSendReply !== undefined;
     inlineComposer.hidden = !showComposer;
-    endDock.hidden = !isEnded;
-    element.toggleAttribute('data-ended', isEnded);
+    endBar.hidden = !showBar;
+    endDock.hidden = !showBar;
+    element.toggleAttribute('data-ended', showEnded);
+    element.toggleAttribute('data-standby', showStandby);
     element.toggleAttribute('data-has-composer', showComposer);
+    if (standbyState !== null) {
+      endText.textContent = standbyState.label;
+      replayBtn.textContent = standbyState.primaryLabel;
+      replayBtn.disabled = standbyState.primaryDisabled === true;
+      endRedirectBtn.hidden = standbyState.showRedirect !== true;
+    } else {
+      endText.textContent = '本段已读完';
+      replayBtn.textContent = '重播';
+      replayBtn.disabled = false;
+      endRedirectBtn.hidden = options.onRedirectActiveFloor === undefined;
+    }
     composerRow.hidden = composerCollapsed;
     inlineComposer.toggleAttribute('data-collapsed', composerCollapsed);
     composerToggleBtn.textContent = composerCollapsed ? '展开输入' : '收起输入';
@@ -628,20 +655,42 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     }
   });
 
-  // ===== 终态收尾条 =====
+  // ===== 终态收尾条（复用承载未渲染待机态与播放完成终态） =====
   const endBar = doc.createElement('div');
   endBar.className = 'ark-sp-end';
   endBar.hidden = true;
+  endBar.addEventListener('click', (event) => {
+    event.stopPropagation();
+  });
   const endText = doc.createElement('span');
   endText.className = 'ark-sp-end-label';
   endText.textContent = '本段已读完';
   const replayBtn = doc.createElement('button');
   replayBtn.type = 'button';
   replayBtn.className = 'ark-sp-end-btn ark-sp-end-primary';
+  replayBtn.dataset.arkAction = 'end-primary';
   replayBtn.textContent = '重播';
   replayBtn.addEventListener('click', (event) => {
     event.stopPropagation();
+    if (standbyState !== null) {
+      standbyState.onPrimary();
+      return;
+    }
     options.onReplay?.();
+  });
+  const endRedirectBtn = doc.createElement('button');
+  endRedirectBtn.type = 'button';
+  endRedirectBtn.className = 'ark-sp-end-btn';
+  endRedirectBtn.dataset.arkAction = 'end-redirect';
+  endRedirectBtn.textContent = '重新渲染';
+  endRedirectBtn.hidden = options.onRedirectActiveFloor === undefined;
+  endRedirectBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (standbyState !== null) {
+      (standbyState.onRedirect ?? options.onRedirectActiveFloor)?.();
+      return;
+    }
+    options.onRedirectActiveFloor?.();
   });
   const endLogBtn = doc.createElement('button');
   endLogBtn.type = 'button';
@@ -651,7 +700,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     event.stopPropagation();
     options.onHistory?.();
   });
-  endBar.append(endText, replayBtn, endLogBtn);
+  endBar.append(endText, replayBtn, endRedirectBtn, endLogBtn);
   if (options.onExit !== undefined) {
     const endExitBtn = doc.createElement('button');
     endExitBtn.type = 'button';
@@ -3313,7 +3362,14 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
 
   function setEnded(ended: boolean): void {
     isEnded = ended;
-    endBar.hidden = !ended;
+    if (ended) {
+      standbyState = null;
+    }
+    syncComposerUi();
+  }
+
+  function setStandby(state: SkinStandbyState | null): void {
+    standbyState = state;
     syncComposerUi();
   }
 
@@ -3428,6 +3484,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     getOverlay,
     setHiddenUi,
     setEnded,
+    setStandby,
     setInlineComposerEnabled,
     setComposerBusy,
     setComposerValue,

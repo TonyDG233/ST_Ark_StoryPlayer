@@ -1255,4 +1255,136 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
 
     rt.dispose();
   });
+
+  it('酒馆助手按钮进入黑屏待渲染态不直接触发模型；未配置模型报错回落待机态可点开始渲染；播放终态底栏支持一键重新渲染', async () => {
+    document.body.innerHTML = `
+      <div id="chat">
+        <div class="mes" mesid="0" is_user="true">
+          <div class="mes_block"><div class="mes_text">你好</div></div>
+        </div>
+        <div class="mes" mesid="1" is_user="false">
+          <div class="mes_block"><div class="mes_text">罗德岛深夜的甲板。</div></div>
+        </div>
+      </div>
+    `;
+    const eventHandlers = new Map<string, Array<() => void>>();
+    const winWithTh = window as unknown as Record<string, unknown>;
+    winWithTh.SillyTavern = {
+      getContext: () => ({
+        chatId: 'standby-flow-chat',
+        characterId: 0,
+        chat: [
+          { mes: '你好', is_user: true, is_system: false, name: '博士', swipe_id: 0 },
+          {
+            mes: '罗德岛深夜的甲板。',
+            is_user: false,
+            is_system: false,
+            name: '阿米娅',
+            swipe_id: 0,
+          },
+        ],
+        extensionSettings: {},
+        saveSettingsDebounced: vi.fn(),
+      }),
+    };
+    winWithTh.getScriptId = () => 'script-standby-test';
+    winWithTh.getScriptButtons = () => [];
+    winWithTh.replaceScriptButtons = vi.fn();
+    winWithTh.getButtonEvent = (name: string) => `btn_ev:${name}`;
+    winWithTh.eventOn = (ev: string, fn: () => void) => {
+      const list = eventHandlers.get(ev) ?? [];
+      list.push(fn);
+      eventHandlers.set(ev, list);
+    };
+
+    const gzB64 = gzipSync(Buffer.from(JSON.stringify(SAMPLE_RUNTIME_PKG), 'utf8')).toString(
+      'base64',
+    );
+    let apiCalls = 0;
+    const mockFetch = vi.fn(async () => {
+      apiCalls += 1;
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: JSON.stringify({
+                  slice: 1,
+                  op: 'stage.set',
+                  payload: {
+                    background: 'bg_rhodesroom',
+                    speaker: '阿米娅',
+                    text: `第 ${apiCalls} 次渲染对白。`,
+                  },
+                }),
+              },
+            },
+          ],
+          usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+
+    const rt = createStExtensionRuntime({
+      doc: document,
+      win: window,
+      instant: true,
+      cache: createFloorDirectorCache({ indexedDB: null }),
+      embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
+      fetchImpl: mockFetch as unknown as typeof fetch,
+      reinstall: true,
+    });
+    rt.updateSettings({
+      apiBase: 'http://127.0.0.1:9999/v1',
+      indexMode: 'full',
+      prtsOnlineAssets: false,
+    });
+
+    // 1. 点击酒馆助手按钮：进入黑屏待机态，绝不直接触发导演 API 请求
+    for (const fn of eventHandlers.get('btn_ev:Ark播放器') ?? []) {
+      fn();
+    }
+    await new Promise((r) => setTimeout(r, 20));
+    expect(rt.root.hidden).toBe(false);
+    expect(apiCalls).toBe(0);
+    const primaryBtn = rt.root.querySelector<HTMLButtonElement>('[data-ark-action="end-primary"]');
+    const redirectBtn = rt.root.querySelector<HTMLButtonElement>(
+      '[data-ark-action="end-redirect"]',
+    );
+    expect(primaryBtn?.textContent).toBe('开始渲染');
+    expect(redirectBtn?.hidden).toBe(true);
+
+    // 2. 点击底栏「开始渲染」后才触发第 1 次渲染，推进至终态后应出现「重播」+「重新渲染」
+    primaryBtn?.click();
+    await new Promise((r) => setTimeout(r, 40));
+    expect(apiCalls).toBe(1);
+    await rt.controller.advance();
+    expect(rt.controller.getSnapshot().phase).toBe('ended');
+    expect(primaryBtn?.textContent).toBe('重播');
+    expect(redirectBtn?.hidden).toBe(false);
+    expect(redirectBtn?.textContent).toBe('重新渲染');
+
+    // 3. 点击终态底栏「重新渲染」直接重导本楼
+    redirectBtn?.click();
+    await new Promise((r) => setTimeout(r, 40));
+    expect(apiCalls).toBe(2);
+
+    // 4. 已有缓存时再点酒馆助手按钮：仍进黑屏待机态不自动播，但主按钮为「继续播放」且附带「重新渲染」
+    for (const fn of eventHandlers.get('btn_ev:Ark播放器') ?? []) {
+      fn();
+    }
+    await new Promise((r) => setTimeout(r, 20));
+    expect(apiCalls).toBe(2);
+    expect(primaryBtn?.textContent).toBe('继续播放');
+    expect(redirectBtn?.hidden).toBe(false);
+
+    rt.dispose();
+    delete winWithTh.getScriptId;
+    delete winWithTh.getScriptButtons;
+    delete winWithTh.replaceScriptButtons;
+    delete winWithTh.getButtonEvent;
+    delete winWithTh.eventOn;
+  });
 });
