@@ -318,12 +318,27 @@ export function createStoryPlayerController(
   let runToken = 0;
   const warnings: string[] = [];
   let typeTimer: unknown = null;
+  let typeRafHandle: number | null = null;
   let autoTimer: unknown = null;
+  const view = doc.defaultView;
+  const useRafTyping =
+    options.clock === undefined &&
+    view !== null &&
+    typeof view.requestAnimationFrame === 'function' &&
+    typeof view.cancelAnimationFrame === 'function';
 
   function clearTypeTimer(): void {
     if (typeTimer !== null) {
       clock.clearTimeout(typeTimer);
       typeTimer = null;
+    }
+    if (
+      typeRafHandle !== null &&
+      view !== null &&
+      typeof view.cancelAnimationFrame === 'function'
+    ) {
+      view.cancelAnimationFrame(typeRafHandle);
+      typeRafHandle = null;
     }
   }
 
@@ -425,7 +440,7 @@ export function createStoryPlayerController(
     revealedCount = typingChars.length;
     const page = currentPages[pageIndex];
     if (page !== undefined) {
-      skin.setRichRuns(page.runs);
+      skin.setRichRuns(page.runs, { incremental: true });
     } else {
       skin.setText('');
     }
@@ -565,12 +580,41 @@ export function createStoryPlayerController(
     skin.setAdvance(false);
     syncUi();
 
+    if (useRafTyping && view !== null) {
+      // 真实浏览器下走 rAF 时间累加 + 就地增量更新文本节点：零 replaceChildren、零每字 scrollTop 回流、掉帧自动追齐
+      let startTs = 0;
+      const tickRaf = (ts: number): void => {
+        typeRafHandle = null;
+        if (disposed || !typing) {
+          return;
+        }
+        if (startTs === 0) {
+          startTs = ts;
+        }
+        const targetCount = Math.min(
+          typingChars.length,
+          1 + Math.floor(Math.max(0, ts - startTs) / delayMs),
+        );
+        if (targetCount > revealedCount) {
+          revealedCount = targetCount;
+          skin.setRichRuns(sliceRichRuns(typingChars, 0, revealedCount), { incremental: true });
+        }
+        if (revealedCount >= typingChars.length) {
+          finishTyping();
+          return;
+        }
+        typeRafHandle = view.requestAnimationFrame(tickRaf);
+      };
+      typeRafHandle = view.requestAnimationFrame(tickRaf);
+      return;
+    }
+
     const step = (): void => {
       if (disposed || !typing) {
         return;
       }
       revealedCount = Math.min(typingChars.length, revealedCount + 1);
-      skin.setRichRuns(sliceRichRuns(typingChars, 0, revealedCount));
+      skin.setRichRuns(sliceRichRuns(typingChars, 0, revealedCount), { incremental: true });
       if (revealedCount >= typingChars.length) {
         finishTyping();
         return;
@@ -624,9 +668,15 @@ export function createStoryPlayerController(
       }
     }
     startPageDisplay(showInstant);
-    // 玩家读当前句时将紧随其后的若干拍提权到后台预热队首
+    // 玩家读当前句时将紧随其后的若干拍延迟一拍再提权到后台预热队首，绝不抢占点击首帧绘制
     if (!showInstant && cursor + 1 < mutableOps.length) {
-      enqueuePreloadOps(mutableOps.slice(cursor + 1, cursor + 28), true);
+      const nextSlice = mutableOps.slice(cursor + 1, cursor + 28);
+      const epoch = preloadEpoch;
+      clock.setTimeout(() => {
+        if (!disposed && epoch === preloadEpoch) {
+          enqueuePreloadOps(nextSlice, true);
+        }
+      }, 0);
     }
   }
 
@@ -983,7 +1033,13 @@ export function createStoryPlayerController(
           }
         }
         if (preloads.length > 0) {
-          await Promise.all(preloads);
+          // 最多等待 250ms 完成同帧无缝换图；若移动网络慢加载则直接放行，绝不让点击冻住
+          await Promise.race([
+            Promise.all(preloads),
+            new Promise<void>((resolve) => {
+              clock.setTimeout(resolve, 250);
+            }),
+          ]);
           if (disposed || token !== runToken) {
             return;
           }

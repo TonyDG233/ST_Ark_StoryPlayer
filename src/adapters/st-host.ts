@@ -1019,6 +1019,16 @@ export function sendStHostChatMessage(
   if (textarea === null || sendBtn === null) {
     return { ok: false, reason: '未找到酒馆原生输入框（#send_textarea / #send_but）' };
   }
+  const sendBtnDisabled = 'disabled' in sendBtn && Boolean((sendBtn as HTMLButtonElement).disabled);
+  const sendBtnHidden =
+    sendBtn.hidden ||
+    sendBtn.style.display === 'none' ||
+    (win !== null &&
+      typeof win.getComputedStyle === 'function' &&
+      win.getComputedStyle(sendBtn).display === 'none');
+  if (sendBtnDisabled || sendBtnHidden) {
+    return { ok: false, reason: '酒馆当前正在生成中，请稍后再发送' };
+  }
   const EventCtor = (win as (Window & { Event?: typeof Event }) | null)?.Event ?? Event;
   textarea.value = text;
   textarea.dispatchEvent(new EventCtor('input', { bubbles: true }));

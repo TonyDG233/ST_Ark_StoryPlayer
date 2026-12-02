@@ -12,6 +12,59 @@ import {
   sliceRichRuns,
 } from '../core/text/rich-text';
 
+function isPlainRun(run: RichRun): boolean {
+  return run.color === null && !run.bold && !run.italic && run.size === null;
+}
+
+function createRunNode(doc: Document, run: RichRun): Node {
+  if (isPlainRun(run)) {
+    return doc.createTextNode(run.text);
+  }
+  const span = doc.createElement('span');
+  if (run.color !== null) {
+    span.style.color = run.color;
+  }
+  if (run.bold) {
+    span.style.fontWeight = '700';
+  }
+  if (run.italic) {
+    span.style.fontStyle = 'italic';
+    if (run.color === null) {
+      span.className = 'ark-sp-rich-italic';
+    }
+  }
+  if (run.size !== null) {
+    span.style.fontSize = `${run.size}px`;
+  }
+  span.textContent = run.text;
+  return span;
+}
+
+function nodeMatchesRunStyle(node: Node, run: RichRun): boolean {
+  if (isPlainRun(run)) {
+    return node.nodeType === 3;
+  }
+  if (node.nodeType !== 1) {
+    return false;
+  }
+  const el = node as HTMLElement;
+  if (el.tagName !== 'SPAN') {
+    return false;
+  }
+  const wantColor = run.color ?? '';
+  const wantWeight = run.bold ? '700' : '';
+  const wantItalic = run.italic ? 'italic' : '';
+  const wantSize = run.size !== null ? `${run.size}px` : '';
+  const wantClass = run.italic && run.color === null ? 'ark-sp-rich-italic' : '';
+  return (
+    el.style.color === wantColor &&
+    el.style.fontWeight === wantWeight &&
+    el.style.fontStyle === wantItalic &&
+    el.style.fontSize === wantSize &&
+    el.className === wantClass
+  );
+}
+
 /** 将折叠后的富文本样式片段安全渲染到目标容器。 */
 export function renderRichRuns(
   doc: Document,
@@ -23,28 +76,60 @@ export function renderRichRuns(
     if (run.text.length === 0) {
       continue;
     }
-    if (run.color === null && !run.bold && !run.italic && run.size === null) {
-      container.appendChild(doc.createTextNode(run.text));
-      continue;
+    container.appendChild(createRunNode(doc, run));
+  }
+}
+
+/**
+ * 增量就地更新富文本 DOM（打字机热路径专用）：
+ * 仅修改文本内容变化的尾部 TextNode 或追加新样式片段，彻底避免每字 `replaceChildren()` 触发移动端整层重排重绘。
+ */
+export function updateRichRunsIncremental(
+  doc: Document,
+  container: HTMLElement,
+  runs: readonly RichRun[],
+): void {
+  const nonEmpty: RichRun[] = [];
+  for (const run of runs) {
+    if (run.text.length > 0) {
+      nonEmpty.push(run);
     }
-    const span = doc.createElement('span');
-    if (run.color !== null) {
-      span.style.color = run.color;
+  }
+  const children = container.childNodes;
+  // 若节点数变少或前缀样式结构不匹配，回退全量重建
+  if (children.length > nonEmpty.length) {
+    renderRichRuns(doc, container, nonEmpty);
+    return;
+  }
+  for (let i = 0; i < children.length; i += 1) {
+    const node = children[i];
+    const run = nonEmpty[i];
+    if (node === undefined || run === undefined || !nodeMatchesRunStyle(node, run)) {
+      renderRichRuns(doc, container, nonEmpty);
+      return;
     }
-    if (run.bold) {
-      span.style.fontWeight = '700';
-    }
-    if (run.italic) {
-      span.style.fontStyle = 'italic';
-      if (run.color === null) {
-        span.className = 'ark-sp-rich-italic';
+    if (node.nodeType === 3) {
+      const textNode = node as Text;
+      if (textNode.data !== run.text) {
+        textNode.data = run.text;
+      }
+    } else {
+      const first = node.firstChild;
+      if (first !== null && first.nodeType === 3 && node.childNodes.length === 1) {
+        const textNode = first as Text;
+        if (textNode.data !== run.text) {
+          textNode.data = run.text;
+        }
+      } else if (node.textContent !== run.text) {
+        node.textContent = run.text;
       }
     }
-    if (run.size !== null) {
-      span.style.fontSize = `${run.size}px`;
+  }
+  for (let i = children.length; i < nonEmpty.length; i += 1) {
+    const run = nonEmpty[i];
+    if (run !== undefined) {
+      container.appendChild(createRunNode(doc, run));
     }
-    span.textContent = run.text;
-    container.appendChild(span);
   }
 }
 

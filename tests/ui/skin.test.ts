@@ -330,4 +330,45 @@ describe('createAvgSkin', () => {
 
     skin.dispose();
   });
+
+  it('打字机增量更新就地复用已有文本节点，终态回复选项默认精简 3 项且可展开其余项', () => {
+    const skin = createAvgSkin({
+      doc: document,
+      onPrev: () => {},
+      onAuto: () => {},
+      onSkip: () => {},
+      onToggle: () => {},
+      onSendReply: vi.fn(),
+    });
+    document.body.appendChild(skin.element);
+    skin.setInlineComposerEnabled(true);
+
+    // 1) 增量就地更新不重建 TextNode / <span>
+    skin.setRichRuns([{ text: '你', color: null, bold: false, italic: false, size: null }]);
+    const textEl = skin.element.querySelector<HTMLElement>('.ark-sp-text');
+    const firstNode = textEl?.firstChild;
+    skin.setRichRuns(
+      [{ text: '你好，博士', color: null, bold: false, italic: false, size: null }],
+      {
+        incremental: true,
+      },
+    );
+    expect(textEl?.firstChild).toBe(firstNode);
+    expect(textEl?.textContent).toBe('你好，博士');
+
+    // 2) 终态选项超过 3 项时默认仅显示前 3 项 + 展开按钮，避免滚动条
+    skin.setDecision({
+      options: ['选项一', '选项二', '选项三', '选项四', '选项五'],
+      values: ['1', '2', '3', '4', '5'],
+      terminal: true,
+    });
+    expect(skin.element.querySelectorAll('.ark-sp-choice')).toHaveLength(3);
+    const moreBtn = skin.element.querySelector<HTMLButtonElement>('.ark-sp-choice-more');
+    expect(moreBtn?.textContent).toContain('展开其余 2 项');
+    moreBtn?.click();
+    expect(skin.element.querySelectorAll('.ark-sp-choice')).toHaveLength(5);
+    expect(skin.element.querySelector('.ark-sp-choice-more')).toBeNull();
+
+    skin.dispose();
+  });
 });

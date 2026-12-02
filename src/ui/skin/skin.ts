@@ -6,7 +6,7 @@
 
 import type { AssetCoverageSummary } from '../../core/director/runtime-catalog';
 import type { RichRun } from '../../core/text/rich-text';
-import { renderRichRuns, renderRichText } from '../rich-text-dom';
+import { renderRichRuns, renderRichText, updateRichRunsIncremental } from '../rich-text-dom';
 import { renderTavernMessageBody } from './tavern-log-render';
 
 /** LOG 列表倒序分批渐进渲染每批条数（兼顾千楼秒开与流畅向上加载）。 */
@@ -218,7 +218,7 @@ export interface AvgSkin {
   readonly element: HTMLElement;
   setSpeaker(speaker: string | null): void;
   setText(text: string): void;
-  setRichRuns(runs: readonly RichRun[]): void;
+  setRichRuns(runs: readonly RichRun[], options?: { readonly incremental?: boolean }): void;
   setCaptionVisible(visible: boolean): void;
   setAdvance(done: boolean): void;
   setAuto(on: boolean): void;
@@ -3082,7 +3082,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     text.scrollTop = 0;
   }
 
-  function setRichRuns(runs: readonly RichRun[]): void {
+  function setRichRuns(runs: readonly RichRun[], opts?: { readonly incremental?: boolean }): void {
+    if (opts?.incremental === true) {
+      updateRichRunsIncremental(doc, text, runs);
+      return;
+    }
     renderRichRuns(doc, text, runs);
     text.scrollTop = 0;
   }
@@ -3147,59 +3151,88 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       ? '— 选择回复（点击填入输入框 · 右侧按钮一键发送） —'
       : '— 做出选择 —';
 
-    decision.options.forEach((opt, index) => {
-      const btn = doc.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ark-sp-choice';
-      btn.dataset.choiceIndex = String(index);
-      const keyBadge = doc.createElement('span');
-      keyBadge.className = 'ark-sp-choice-key';
-      keyBadge.textContent = String(index + 1);
-      const textSpan = doc.createElement('span');
-      textSpan.className = 'ark-sp-choice-text';
-      renderRichText(doc, textSpan, opt);
-      btn.append(keyBadge, textSpan);
+    const TERMINAL_DEFAULT_LIMIT = 3;
+    let expandedAll =
+      decision.terminal !== true || decision.options.length <= TERMINAL_DEFAULT_LIMIT;
 
-      if (useComposerBridge) {
-        const row = doc.createElement('div');
-        row.className = 'ark-sp-choice-row';
-        btn.title = '点击填入下方输入框以编辑或发送';
-        btn.addEventListener('click', (event) => {
-          event.stopPropagation();
-          composerCollapsed = false;
-          syncComposerUi();
-          composerInput.value = opt;
-          composerInput.focus();
-          try {
-            composerInput.setSelectionRange(opt.length, opt.length);
-          } catch {
-            // 忽略非标准 DOM 环境的 setSelectionRange 差异
-          }
-        });
+    const renderChoiceList = (): void => {
+      choicesWrap.replaceChildren();
+      const visibleCount = expandedAll
+        ? decision.options.length
+        : Math.min(TERMINAL_DEFAULT_LIMIT, decision.options.length);
 
-        const quickSend = doc.createElement('button');
-        quickSend.type = 'button';
-        quickSend.className = 'ark-sp-choice-send';
-        quickSend.dataset.choiceIndex = String(index);
-        quickSend.textContent = '发送 ▸';
-        quickSend.title = '一键发送该选项';
-        quickSend.setAttribute('aria-label', `一键发送：${opt}`);
-        quickSend.disabled = composerBusy;
-        quickSend.addEventListener('click', (event) => {
-          event.stopPropagation();
-          submitReplyText(opt);
-        });
+      for (let index = 0; index < visibleCount; index += 1) {
+        const opt = decision.options[index];
+        if (opt === undefined) continue;
+        const btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ark-sp-choice';
+        btn.dataset.choiceIndex = String(index);
+        const keyBadge = doc.createElement('span');
+        keyBadge.className = 'ark-sp-choice-key';
+        keyBadge.textContent = String(index + 1);
+        const textSpan = doc.createElement('span');
+        textSpan.className = 'ark-sp-choice-text';
+        renderRichText(doc, textSpan, opt);
+        btn.append(keyBadge, textSpan);
 
-        row.append(btn, quickSend);
-        choicesWrap.appendChild(row);
-      } else {
-        btn.addEventListener('click', (event) => {
-          event.stopPropagation();
-          options.onChoose?.(index, decision.values[index] ?? String(index + 1));
-        });
-        choicesWrap.appendChild(btn);
+        if (useComposerBridge) {
+          const row = doc.createElement('div');
+          row.className = 'ark-sp-choice-row';
+          btn.title = '点击填入下方输入框以编辑或发送';
+          btn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            composerCollapsed = false;
+            syncComposerUi();
+            composerInput.value = opt;
+            composerInput.focus();
+            try {
+              composerInput.setSelectionRange(opt.length, opt.length);
+            } catch {
+              // 忽略非标准 DOM 环境的 setSelectionRange 差异
+            }
+          });
+
+          const quickSend = doc.createElement('button');
+          quickSend.type = 'button';
+          quickSend.className = 'ark-sp-choice-send';
+          quickSend.dataset.choiceIndex = String(index);
+          quickSend.textContent = '发送 ▸';
+          quickSend.title = '一键发送该选项';
+          quickSend.setAttribute('aria-label', `一键发送：${opt}`);
+          quickSend.disabled = composerBusy;
+          quickSend.addEventListener('click', (event) => {
+            event.stopPropagation();
+            submitReplyText(opt);
+          });
+
+          row.append(btn, quickSend);
+          choicesWrap.appendChild(row);
+        } else {
+          btn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            options.onChoose?.(index, decision.values[index] ?? String(index + 1));
+          });
+          choicesWrap.appendChild(btn);
+        }
       }
-    });
+
+      const hiddenCount = decision.options.length - visibleCount;
+      if (hiddenCount > 0) {
+        const moreBtn = doc.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'ark-sp-choice-more';
+        moreBtn.textContent = `展开其余 ${hiddenCount} 项选项 ▾`;
+        moreBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          expandedAll = true;
+          renderChoiceList();
+        });
+        choicesWrap.appendChild(moreBtn);
+      }
+    };
+
+    renderChoiceList();
     branch.hidden = false;
   }
 
