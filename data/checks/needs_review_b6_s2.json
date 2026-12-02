@@ -1,0 +1,1115 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T08:53:30Z",
+  "threshold": 0.78,
+  "singleSignalSources": [
+    "alias",
+    "ref",
+    "script",
+    "visual"
+  ],
+  "scannedItems": 704,
+  "count": 100,
+  "items": [
+    {
+      "id": "avg_110_deepcl_1|0|3$1",
+      "pack": "avg_110_deepcl_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_264_f12yin_1|0|10$1",
+      "pack": "avg_264_f12yin_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|0|1$1",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|0|10$1",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|0|11$1",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|0|12$1",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|0|9$1",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|1|1$2",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|1|2$2",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|1|3$2",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|1|4$2",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|1|5$2",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|1|6$2",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|1|7$2",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_362_saga_1|1|8$2",
+      "pack": "avg_362_saga_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_391_rosmon_1|0|8$1",
+      "pack": "avg_391_rosmon_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_391_rosmon_1|1|8$2",
+      "pack": "avg_391_rosmon_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4017_puzzle_1|0|2$1",
+      "pack": "avg_4017_puzzle_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4017_puzzle_1|0|3$1",
+      "pack": "avg_4017_puzzle_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4133_logos_1|0|11$1",
+      "pack": "avg_4133_logos_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4133_logos_1|0|14$1",
+      "pack": "avg_4133_logos_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4133_logos_1|0|15$1",
+      "pack": "avg_4133_logos_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4133_logos_1|0|16$1",
+      "pack": "avg_4133_logos_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4133_logos_1|0|4$1",
+      "pack": "avg_4133_logos_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4187_graceb_1|0|5$1",
+      "pack": "avg_4187_graceb_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4187_graceb_1|0|7$1",
+      "pack": "avg_4187_graceb_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4219_yukari_1|0|11$1",
+      "pack": "avg_4219_yukari_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4219_yukari_1|0|5$1",
+      "pack": "avg_4219_yukari_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4219_yukari_1|1|11$2",
+      "pack": "avg_4219_yukari_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4219_yukari_1|1|5$2",
+      "pack": "avg_4219_yukari_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4219_yukari_1|2|11$3",
+      "pack": "avg_4219_yukari_1",
+      "groupIndex": 2,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4219_yukari_1|2|5$3",
+      "pack": "avg_4219_yukari_1",
+      "groupIndex": 2,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4219_yukari_1|3|11$4",
+      "pack": "avg_4219_yukari_1",
+      "groupIndex": 3,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4219_yukari_1|3|5$4",
+      "pack": "avg_4219_yukari_1",
+      "groupIndex": 3,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4229_aphris_1|0|13$1",
+      "pack": "avg_4229_aphris_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4229_aphris_1|0|2$1",
+      "pack": "avg_4229_aphris_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4229_aphris_1|0|3$1",
+      "pack": "avg_4229_aphris_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4229_aphris_1|0|4$1",
+      "pack": "avg_4229_aphris_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4229_aphris_1|1|13$2",
+      "pack": "avg_4229_aphris_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4229_aphris_1|1|2$2",
+      "pack": "avg_4229_aphris_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4229_aphris_1|1|3$2",
+      "pack": "avg_4229_aphris_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_4229_aphris_1|1|4$2",
+      "pack": "avg_4229_aphris_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_484_robrta_1|0|4$1",
+      "pack": "avg_484_robrta_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1117_1|0|10$1",
+      "pack": "avg_npc_1117_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1117_1|0|4$1",
+      "pack": "avg_npc_1117_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1117_1|0|5$1",
+      "pack": "avg_npc_1117_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1117_1|0|6$1",
+      "pack": "avg_npc_1117_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1382_1|0|12$1",
+      "pack": "avg_npc_1382_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1382_1|0|13$1",
+      "pack": "avg_npc_1382_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1382_1|0|14$1",
+      "pack": "avg_npc_1382_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1382_1|0|16$1",
+      "pack": "avg_npc_1382_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1382_1|0|17$1",
+      "pack": "avg_npc_1382_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1382_1|0|18$1",
+      "pack": "avg_npc_1382_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1382_1|0|5$1",
+      "pack": "avg_npc_1382_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1541_1|0|6$1",
+      "pack": "avg_npc_1541_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1543_1|0|7$1",
+      "pack": "avg_npc_1543_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1543_1|0|8$1",
+      "pack": "avg_npc_1543_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|0|2$1",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|0|3$1",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|0|4$1",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.81,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|0|6$1",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.81,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|0|7$1",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|0|8$1",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.8,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|1|2$2",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|1|3$2",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|1|4$2",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.81,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|1|6$2",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.81,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|1|7$2",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1866_1|1|8$2",
+      "pack": "avg_npc_1866_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.8,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1901_1|0|11$1",
+      "pack": "avg_npc_1901_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1901_1|0|6$1",
+      "pack": "avg_npc_1901_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1901_1|0|7$1",
+      "pack": "avg_npc_1901_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1901_1|0|8$1",
+      "pack": "avg_npc_1901_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1901_1|1|11$2",
+      "pack": "avg_npc_1901_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1901_1|1|6$2",
+      "pack": "avg_npc_1901_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1901_1|1|7$2",
+      "pack": "avg_npc_1901_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_1901_1|1|8$2",
+      "pack": "avg_npc_1901_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2249_1|0|10$1",
+      "pack": "avg_npc_2249_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|0|3$1",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|0|7$1",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|0|8$1",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|1|3$2",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|1|7$2",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|1|8$2",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|2|3$3",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 2,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|2|7$3",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 2,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_2266_1|2|8$3",
+      "pack": "avg_npc_2266_1",
+      "groupIndex": 2,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_357_1|0|9$1",
+      "pack": "avg_npc_357_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avg_npc_487_1|0|13$1",
+      "pack": "avg_npc_487_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avgnew_147_shining_1|0|7$1",
+      "pack": "avgnew_147_shining_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avgnew_275_breeze_1|0|3$1",
+      "pack": "avgnew_275_breeze_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avgnew_400_weedy_1|0|3$1",
+      "pack": "avgnew_400_weedy_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "avgnew_400_weedy_1|1|3$2",
+      "pack": "avgnew_400_weedy_1",
+      "groupIndex": 1,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "char_199_yak_1|0|char_199_yak_6",
+      "pack": "char_199_yak_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "char_199_yak_1|0|char_199_yak_7",
+      "pack": "char_199_yak_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "char_208_melan_1|0|char_208_melan_7",
+      "pack": "char_208_melan_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "char_210_stward_1|0|char_210_stward_7",
+      "pack": "char_210_stward_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.83,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "char_458_rfrost_1|0|char_458_rfrost_1_2",
+      "pack": "char_458_rfrost_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "char_458_rfrost_1|0|char_458_rfrost_1_3",
+      "pack": "char_458_rfrost_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    },
+    {
+      "id": "char_458_rfrost_1|0|char_458_rfrost_1_4",
+      "pack": "char_458_rfrost_1",
+      "groupIndex": 0,
+      "reasons": [
+        "single-signal:visual"
+      ],
+      "confidence": 0.82,
+      "evidenceSource": "visual",
+      "reviewStatus": "auto"
+    }
+  ]
+}
