@@ -474,6 +474,7 @@ export function createStoryPlayerController(
       return;
     }
     const sprites = renderer.getSprites();
+    const audio = renderer.getAudio();
     const collected: { key: string; run: () => Promise<void> }[] = [];
     const batchSeen = new Set<string>();
     const pushTask = (key: string, run: () => Promise<void>): void => {
@@ -514,6 +515,12 @@ export function createStoryPlayerController(
         const pid = op.portraitId;
         const expr = op.expr ?? null;
         pushTask(`actor:${pid}:${expr ?? ''}`, () => sprites.preload(pid, expr));
+      } else if (op.op === 'audio.sfx') {
+        const sfxKey = op.key;
+        const url = options.assetLoader.resolveUrl(sfxKey, 'sfx');
+        if (url !== null) {
+          pushTask(`sfx:${sfxKey}`, () => audio.preloadSfx(url));
+        }
       }
     }
 

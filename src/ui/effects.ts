@@ -259,10 +259,48 @@ interface ActiveEffectInstance {
   elapsedSec: number;
 }
 
+const stampCache = new Map<string, HTMLCanvasElement>();
+
+function getRadialStamp(
+  doc: Document | null,
+  key: string,
+  size: number,
+  stops: readonly [number, string][],
+): HTMLCanvasElement | null {
+  const cached = stampCache.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  if (doc === null) {
+    return null;
+  }
+  try {
+    const off = doc.createElement('canvas');
+    off.width = size;
+    off.height = size;
+    const octx = off.getContext('2d');
+    if (octx === null) {
+      return null;
+    }
+    const half = size / 2;
+    const grad = octx.createRadialGradient(half, half, 0.5, half, half, half);
+    for (const [offset, color] of stops) {
+      grad.addColorStop(offset, color);
+    }
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, size, size);
+    stampCache.set(key, off);
+    return off;
+  } catch {
+    return null;
+  }
+}
+
 function drawArchetype(
   ctx: CanvasRenderingContext2D,
   inst: ActiveEffectInstance,
   timeSec: number,
+  doc: Document | null = null,
 ): void {
   const rng = mulberry32(inst.seed);
   const cx = STAGE_W / 2 + inst.x;
@@ -334,20 +372,28 @@ function drawArchetype(
     }
     case 'smoke': {
       const dark = inst.variant === 'dark';
+      const rgb = dark ? '16, 18, 22' : '212, 218, 226';
+      const stamp = getRadialStamp(doc, dark ? 'smoke:dark' : 'smoke:light', 128, [
+        [0, `rgba(${rgb}, ${dark ? 0.34 : 0.2})`],
+        [1, `rgba(${rgb}, 0)`],
+      ]);
       const count = 14;
       for (let i = 0; i < count; i += 1) {
         const bx = rng() * STAGE_W;
         const by = STAGE_H * (0.28 + rng() * 0.68);
         const rad = 110 + rng() * 150;
         const x = ((bx + timeSec * (18 + rng() * 24)) % (STAGE_W + rad * 2)) - rad;
-        const grad = ctx.createRadialGradient(x, by, 8, x, by, rad);
-        const rgb = dark ? '16, 18, 22' : '212, 218, 226';
-        grad.addColorStop(0, `rgba(${rgb}, ${dark ? 0.34 : 0.2})`);
-        grad.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(x, by, rad, 0, Math.PI * 2);
-        ctx.fill();
+        if (stamp !== null) {
+          ctx.drawImage(stamp, x - rad, by - rad, rad * 2, rad * 2);
+        } else {
+          const grad = ctx.createRadialGradient(x, by, 8, x, by, rad);
+          grad.addColorStop(0, `rgba(${rgb}, ${dark ? 0.34 : 0.2})`);
+          grad.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, by, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       break;
     }
@@ -564,6 +610,25 @@ function drawArchetype(
     case 'sparkle': {
       // 柔和缓慢漂浮并周期闪烁的星光光点与十字星芒（适用于 bgeffect: sparkles）
       const isGold = inst.variant === 'gold';
+      const goldStamp = getRadialStamp(doc, 'sparkle:gold', 48, [
+        [0, 'rgba(255, 255, 255, 0.85)'],
+        [0.45, 'rgba(255, 228, 152, 0.45)'],
+        [1, 'rgba(255, 228, 152, 0)'],
+      ]);
+      const warmStamp = isGold
+        ? goldStamp
+        : getRadialStamp(doc, 'sparkle:warm', 48, [
+            [0, 'rgba(255, 255, 255, 0.85)'],
+            [0.45, 'rgba(255, 240, 196, 0.45)'],
+            [1, 'rgba(255, 240, 196, 0)'],
+          ]);
+      const coolStamp = isGold
+        ? goldStamp
+        : getRadialStamp(doc, 'sparkle:cool', 48, [
+            [0, 'rgba(255, 255, 255, 0.85)'],
+            [0.45, 'rgba(214, 240, 255, 0.45)'],
+            [1, 'rgba(214, 240, 255, 0)'],
+          ]);
       const count = 52;
       for (let i = 0; i < count; i += 1) {
         const bx = rng() * STAGE_W;
@@ -577,17 +642,24 @@ function drawArchetype(
         const y = (by - timeSec * driftY + STAGE_H * 4) % STAGE_H;
         const baseR = 1.8 + rng() * 3.2;
         const rgb = isGold ? '255, 228, 152' : i % 3 === 0 ? '255, 240, 196' : '214, 240, 255';
+        const stamp = isGold ? goldStamp : i % 3 === 0 ? warmStamp : coolStamp;
 
-        // 柔光光晕
+        // 柔光光晕（优先复用预烘焙离线贴图，避免每帧 52 次 createRadialGradient 分配）
         const haloR = baseR * 3.4;
-        const grad = ctx.createRadialGradient(x, y, 0.5, x, y, haloR);
-        grad.addColorStop(0, `rgba(255, 255, 255, ${(twinkle * 0.85).toFixed(2)})`);
-        grad.addColorStop(0.45, `rgba(${rgb}, ${(twinkle * 0.45).toFixed(2)})`);
-        grad.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(x, y, haloR, 0, Math.PI * 2);
-        ctx.fill();
+        if (stamp !== null) {
+          ctx.globalAlpha = twinkle;
+          ctx.drawImage(stamp, x - haloR, y - haloR, haloR * 2, haloR * 2);
+          ctx.globalAlpha = 1;
+        } else {
+          const grad = ctx.createRadialGradient(x, y, 0.5, x, y, haloR);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${(twinkle * 0.85).toFixed(2)})`);
+          grad.addColorStop(0.45, `rgba(${rgb}, ${(twinkle * 0.45).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(${rgb}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(x, y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         // 大颗粒附加细锐四角星芒
         if (i % 4 === 0 && twinkle > 0.5) {
@@ -708,6 +780,13 @@ export function createEffectsLayer(options: {
   const view = doc.defaultView;
   const raf = view?.requestAnimationFrame?.bind(view) ?? null;
   const caf = view?.cancelAnimationFrame?.bind(view) ?? null;
+  const isTouchMobile = (() => {
+    try {
+      return view?.matchMedia?.('(pointer: coarse)')?.matches === true;
+    } catch {
+      return false;
+    }
+  })();
 
   const bgCanvas = doc.createElement('canvas');
   bgCanvas.className = 'ark-sp-fx-bg';
@@ -747,7 +826,7 @@ export function createEffectsLayer(options: {
       inst.elapsedSec = deterministic ? DETERMINISTIC_PHASE_SEC : inst.elapsedSec + dtSec;
       const ctx = inst.target === 'bg' ? bgCtx : fgCtx;
       if (ctx !== null) {
-        drawArchetype(ctx, inst, inst.elapsedSec);
+        drawArchetype(ctx, inst, inst.elapsedSec, doc);
         if (inst.target === 'bg') {
           bgHasDrawn = true;
         } else {
@@ -769,7 +848,7 @@ export function createEffectsLayer(options: {
       }
       const ctx = inst.target === 'bg' ? bgCtx : fgCtx;
       if (ctx !== null) {
-        drawArchetype(ctx, inst, inst.elapsedSec);
+        drawArchetype(ctx, inst, inst.elapsedSec, doc);
         if (inst.target === 'bg') {
           bgHasDrawn = true;
         } else {
@@ -797,6 +876,18 @@ export function createEffectsLayer(options: {
     const step = (ts: number): void => {
       rafHandle = null;
       if (disposed) {
+        return;
+      }
+      // 移动端触屏且仅有持续环境粒子（无瞬时战斗爆发）时节流至 ~30fps，砍半 GPU 填充负载；战斗刀光/火花仍保持满帧
+      if (
+        isTouchMobile &&
+        oneshotEffects.length === 0 &&
+        lastTimestamp !== 0 &&
+        ts - lastTimestamp < 32
+      ) {
+        if (bgEffects.size > 0) {
+          rafHandle = raf(step);
+        }
         return;
       }
       const dt =

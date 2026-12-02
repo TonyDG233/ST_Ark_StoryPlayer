@@ -118,6 +118,13 @@ const COT_TAG_STEMS: readonly string[] = [
   'thought',
   'silu',
   'recall',
+  '思考',
+  '思路',
+  '规划',
+  '推演',
+  '草稿',
+  '思维',
+  '反思',
 ];
 
 function isCotTagName(lowerTag: string): boolean {
@@ -146,9 +153,31 @@ const STATUS_OR_META_TAGS = new Set([
   'current_event',
   'progress',
   'variables',
+  '状态',
+  '状态栏',
+  '变量',
+  '摘要',
+  '记忆',
+  '存档',
+  '属性',
+  '面板',
+  '系统提示',
+  '设定',
+  '吐槽',
 ]);
 
-const CHOICE_TAGS = new Set(['options', 'choices', 'choice', 'actions', 'branch', 'branches']);
+const CHOICE_TAGS = new Set([
+  'options',
+  'choices',
+  'choice',
+  'actions',
+  'branch',
+  'branches',
+  '选项',
+  '分支',
+  '行动选项',
+  '可选行动',
+]);
 
 const MAX_COT_PREVIEW_CHARS = 320;
 const MAX_STATUS_PREVIEW_CHARS = 480;
@@ -581,11 +610,45 @@ export function pretagFloorMessage(
     });
   }
 
-  // 解析顶层成对 XML/HTML 块及自闭合占位标签（兼容含 ~ / . 等扩展字符的酒馆预设自定义标签），同时完整保留标签外的裸文本
-  const topTagRe =
-    /<([a-zA-Z][a-zA-Z0-9_~.-]*)(?:\s[^<>]*)?\/>|<([a-zA-Z][a-zA-Z0-9_~.-]*)(?:\s[^<>]*)?>([\s\S]*?)<\/\2\s*>/gu;
-
+  // 0) 置顶无开合仅闭合 XML 兜底（如预设 prefill 开标签导致回复以 `...</konatan_planning~>` 开头）：
+  // 严格限定：从文本开头至首个闭合标签 `</tag>` 之间非空且不含任何其他 XML 标签。
   let lastIndex = 0;
+  const leadingCloseRe = /<\/([a-zA-Z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff~.-]{0,31})\s*>/u;
+  const anyXmlTagRe =
+    /<\/?[a-zA-Z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff~.-]{0,31}(?:\s[^<>]*)?\/?>/u;
+  const leadingClose = leadingCloseRe.exec(cleaned);
+  if (leadingClose !== null) {
+    const orphanTag = leadingClose[1] ?? '';
+    const orphanPrefix = cleaned.slice(0, leadingClose.index);
+    if (orphanTag.length > 0 && orphanPrefix.trim().length > 0 && !anyXmlTagRe.test(orphanPrefix)) {
+      const classified = classifyTaggedBlock(orphanTag, orphanPrefix, customFoldTagSet);
+      if (classified.choices.length > 0) {
+        detectedChoices.push(...classified.choices);
+      }
+      if (classified.hint === 'probable_prose') {
+        const split = splitTrailingChoiceBlock(orphanPrefix);
+        pushBlock(orphanTag, 'probable_prose', classified.reason, split.mainText);
+        if (split.choiceBlock !== null) {
+          detectedChoices.push(...split.choices);
+          pushBlock(
+            orphanTag,
+            'probable_choices',
+            '正文尾段编号选项列表，疑似玩家选项（弱提示）',
+            split.choiceBlock,
+          );
+        }
+      } else {
+        pushBlock(orphanTag, classified.hint, classified.reason, orphanPrefix);
+      }
+      lastIndex = leadingClose.index + leadingClose[0].length;
+    }
+  }
+
+  // 解析顶层成对 XML/HTML 块及自闭合占位标签（兼容中文标签名及含 ~ / . 等扩展字符的酒馆预设自定义标签），同时完整保留标签外的裸文本
+  const topTagRe =
+    /<([a-zA-Z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff~.-]{0,31})(?:\s[^<>]*)?\/>|<([a-zA-Z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff~.-]{0,31})(?:\s[^<>]*)?>([\s\S]*?)<\/\2\s*>/gu;
+
+  topTagRe.lastIndex = lastIndex;
   let match: RegExpExecArray | null = topTagRe.exec(cleaned);
   while (match !== null) {
     const before = cleaned.slice(lastIndex, match.index).trim();

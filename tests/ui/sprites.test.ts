@@ -116,7 +116,7 @@ describe('SpriteLayer', () => {
     }
   });
 
-  it('显式开启 slotMemory 时同一立绘留在原槽位；默认模式遵从剧本显式 slot 且聚焦不改 zIndex', async () => {
+  it('显式开启 slotMemory 时同一立绘留在原槽位；默认模式遵从剧本显式 slot 且聚焦动态提层', async () => {
     const withMem = createSpriteLayer({
       doc: document,
       loader: createLoader({ hero: 'https://cdn.test/hero.png' }),
@@ -134,7 +134,7 @@ describe('SpriteLayer', () => {
     });
     await defaultLayer.apply([{ op: 'actor.enter', slot: 0, portraitId: 'hero' }]);
     defaultLayer.focus([0], true);
-    expect((slotElement(defaultLayer, 0) as HTMLElement | null)?.style.zIndex).toBe('2');
+    expect((slotElement(defaultLayer, 0) as HTMLElement | null)?.style.zIndex).toBe('12');
   });
 
   it('槽位被其他立绘占用时先退出原占用者', async () => {
@@ -559,7 +559,7 @@ describe('SpriteLayer', () => {
     expect(element?.style.transformOrigin).toBe('bottom center');
   });
 
-  it('焦点仅压暗其余槽位，不篡改固定叠放层级', async () => {
+  it('焦点高亮槽位动态提层至压暗角色之上，避免右槽压暗武器遮挡中槽发言人脸部', async () => {
     const layer = createSpriteLayer({
       doc: document,
       loader: createLoader({
@@ -569,17 +569,103 @@ describe('SpriteLayer', () => {
     });
 
     await layer.apply([
-      { op: 'actor.enter', slot: 0, portraitId: 'a' },
       { op: 'actor.enter', slot: 1, portraitId: 'b' },
+      { op: 'actor.enter', slot: 2, portraitId: 'a' },
       { op: 'actor.focus', slots: [1], dimOthers: true },
     ]);
 
     const focused = slotElement(layer, 1) as HTMLElement | null;
-    const other = slotElement(layer, 0) as HTMLElement | null;
-    expect(focused?.style.zIndex).toBe('1');
+    const other = slotElement(layer, 2) as HTMLElement | null;
+    expect(focused?.style.zIndex).toBe('11');
     expect(focused?.classList.contains('ark-sp-focus')).toBe(true);
-    expect(other?.style.zIndex).toBe('2');
+    expect(other?.style.zIndex).toBe('3');
     expect(other?.classList.contains('ark-sp-dim')).toBe(true);
+    expect(Number(focused?.style.zIndex)).toBeGreaterThan(Number(other?.style.zIndex));
+  });
+
+  it('同槽位连续切换脸部贴片复用同一 canvas 且只重绘脸部脏区', async () => {
+    const recorder = createCanvasRecorder();
+    const createSpy = vi.spyOn(recorder.factory, 'create');
+    const portraitLayouts: PortraitLayoutTable = {
+      avg_003_kalts_1: {
+        bodySprite: 'avg_003_kalts_1$1',
+        geometrySource: 'prts-pos-size',
+        width: 890,
+        height: 890,
+        left: -445,
+        top: 95,
+        size: { x: 890, y: 890 },
+        pos: { x: 0, y: 180 },
+        onlineBase: 'https://torappu.prts.wiki/assets/avg/characters/avg_003_kalts_1/',
+        sprites: [
+          {
+            name: 'avg_003_kalts_1$1',
+            onlineName: 'avg_003_kalts_1%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: [551, 62, 687, 243],
+            isBody: true,
+            isWholeBody: false,
+            geometrySource: 'prts-pos-size',
+            rawWidth: 1280,
+            rawHeight: 1280,
+            groupIndex: 0,
+          },
+          {
+            name: '2$1',
+            onlineName: '2%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: null,
+            isBody: false,
+            isWholeBody: false,
+            geometrySource: 'face-rect',
+            rawWidth: 256,
+            rawHeight: 256,
+            groupIndex: 0,
+          },
+          {
+            name: '3$1',
+            onlineName: '3%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: null,
+            isBody: false,
+            isWholeBody: false,
+            geometrySource: 'face-rect',
+            rawWidth: 256,
+            rawHeight: 256,
+            groupIndex: 0,
+          },
+        ],
+      },
+    };
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({
+        'avg_003_kalts_1/avg_003_kalts_1$1': 'https://cdn.test/body.png',
+        'avg_003_kalts_1/2$1': 'https://cdn.test/face2.png',
+        'avg_003_kalts_1/3$1': 'https://cdn.test/face3.png',
+      }),
+      canvasFactory: recorder.factory,
+      portraitLayouts,
+    });
+
+    await layer.apply([{ op: 'actor.enter', slot: 1, portraitId: 'avg_003_kalts_1', expr: '2$1' }]);
+    const firstCanvas = slotElement(layer, 1)?.querySelector('canvas');
+    expect(createSpy).toHaveBeenCalledTimes(1);
+
+    await layer.apply([{ op: 'actor.pose', slot: 1, expr: '3$1' }]);
+    const secondCanvas = slotElement(layer, 1)?.querySelector('canvas');
+    expect(createSpy).toHaveBeenCalledTimes(1);
+    expect(secondCanvas).toBe(firstCanvas);
+    // 第二次换表情采用 9 参数局部回填基体脸区，不再整图重绘 1280x1280
+    expect(recorder.calls).toHaveLength(4);
+    expect(recorder.calls[2]?.slice(5)).toEqual([551, 62, 136, 181]);
+    expect(recorder.calls[3]?.slice(5)).toEqual([551, 62, 136, 181]);
   });
 
   it('源码扫描：UI 层不包含画布像素读回 API', () => {

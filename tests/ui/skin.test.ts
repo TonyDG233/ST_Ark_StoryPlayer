@@ -249,7 +249,7 @@ describe('createAvgSkin', () => {
           mesId: 1,
           swipeId: 0,
           isUser: false,
-          isSystem: false,
+          isSystem: true,
           speaker: '阿米娅',
           text: '博士，我们该出发了。',
           cached: false,

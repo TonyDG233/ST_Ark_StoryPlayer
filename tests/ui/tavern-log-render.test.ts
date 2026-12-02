@@ -197,4 +197,49 @@ describe('Wave 6C-1A 补丁：LOG 千楼渐进渲染 + XML/代码块折叠抽屉
     expect((window as unknown as { __xss?: number }).__xss).toBeUndefined();
     expect((window as unknown as { __xss_script?: number }).__xss_script).toBeUndefined();
   });
+
+  it('4. 中文 XML 标签与置顶仅闭合 XML（如 prefill 省略开标签的 </konatan_planning~>）均正确归类折叠渲染', () => {
+    const userMsg = [
+      '以下是用户的本轮输入：',
+      '<本轮用户输入>',
+      '转到商队老板的视角，描写他摆脱溃兵后的反应。',
+      '</本轮用户输入>',
+      '<状态栏>',
+      '地点：荒野商道',
+      '</状态栏>',
+    ].join('\n');
+
+    const userSegs = parseTavernLogSegments(userMsg);
+    const inputSeg = userSegs.find((s) => s.kind === 'xml' && s.tagName === '本轮用户输入');
+    const statusSeg = userSegs.find((s) => s.kind === 'xml' && s.tagName === '状态栏');
+    expect(inputSeg).toMatchObject({ kind: 'xml', tagName: '本轮用户输入', defaultOpen: true });
+    expect(statusSeg).toMatchObject({ kind: 'xml', tagName: '状态栏', defaultOpen: false });
+
+    const prefilledCotMsg = [
+      '- 阶段四·大纲背景落地',
+      '- 阶段五·台词重构',
+      '</konatan_planning~>',
+      '',
+      '风雪压低了荒野上的篝火。',
+    ].join('\n');
+
+    const cotSegs = parseTavernLogSegments(prefilledCotMsg);
+    expect(cotSegs[0]).toMatchObject({
+      kind: 'xml',
+      tagName: 'konatan_planning~',
+      hint: 'probable_cot',
+      defaultOpen: false,
+    });
+    expect(cotSegs[1]).toMatchObject({
+      kind: 'prose',
+    });
+    expect(cotSegs[1]?.kind === 'prose' ? cotSegs[1].text.trim() : '').toBe(
+      '风雪压低了荒野上的篝火。',
+    );
+
+    // 若闭合标签之前区间内存在其他 XML 标签，则不做置顶兜底误吞
+    const mixedMsg = '<foo>内容</foo>正文</bar>';
+    const mixedSegs = parseTavernLogSegments(mixedMsg);
+    expect(mixedSegs[0]).toMatchObject({ kind: 'xml', tagName: 'foo' });
+  });
 });

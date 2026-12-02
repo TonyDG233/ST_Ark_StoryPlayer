@@ -66,6 +66,8 @@ export interface CompactRuntimeCharacterPack {
   readonly tags?: readonly string[];
   /** 视觉渲染特效提示（如 `shadow_mask`、`spectral`、`hologram`）。 */
   readonly vfx?: string;
+  /** 多形态角色的主线出现章节区分提示（如 `主线10章` / `主线9-14章`），单形态角色省略。 */
+  readonly ch?: string;
   readonly freq: number;
   readonly defaultSprite?: string;
 }
@@ -272,6 +274,7 @@ export function expandRuntimeCatalogPackage(
         : { groupLabels: [...item.groups] }),
       ...(item.tags === undefined || item.tags.length === 0 ? {} : { specialTags: [...item.tags] }),
       ...(item.vfx === undefined ? {} : { visualEffect: item.vfx }),
+      ...(item.ch === undefined ? {} : { chapterHint: item.ch }),
     };
 
     const cand = {

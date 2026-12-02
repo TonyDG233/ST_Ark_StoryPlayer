@@ -58,6 +58,7 @@ export interface CharacterPackMeta {
   readonly groupLabels?: readonly string[];
   readonly specialTags?: readonly string[];
   readonly visualEffect?: string;
+  readonly chapterHint?: string;
   readonly isGenericNpc?: boolean;
   readonly frequency: number;
   readonly hasFaceEmotions: boolean;
@@ -813,6 +814,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
           ...(groupLabels.length === 0 ? {} : { groupLabels }),
           ...(specialTags.length === 0 ? {} : { specialTags }),
           ...(visualEffect === undefined ? {} : { visualEffect }),
+          ...(entry.chapterHint === undefined ? {} : { chapterHint: entry.chapterHint }),
           frequency: entry.frequency,
           hasFaceEmotions: ems.length > 0,
           emotions: ems,
@@ -919,6 +921,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         ? { specialTags: [...meta.specialTags] }
         : {}),
       ...(meta?.visualEffect !== undefined ? { visualEffect: meta.visualEffect } : {}),
+      ...(meta?.chapterHint !== undefined ? { chapterHint: meta.chapterHint } : {}),
     });
   }
 

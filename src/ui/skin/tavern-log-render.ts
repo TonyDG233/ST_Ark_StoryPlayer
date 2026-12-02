@@ -29,7 +29,20 @@ export type TavernLogSegment =
       readonly selfClosing: boolean;
     };
 
-const EXPLICIT_PROSE_TAGS = new Set(['content', 'story', 'prose', 'narrative', 'response', 'text']);
+const EXPLICIT_PROSE_TAGS = new Set([
+  'content',
+  'story',
+  'prose',
+  'narrative',
+  'response',
+  'text',
+  '正文',
+  '剧情',
+  '故事',
+  '回复',
+  '本轮用户输入',
+  '用户输入',
+]);
 
 const INLINE_HTML_SKIP_TAGS = new Set([
   'b',
@@ -101,6 +114,34 @@ function findNextFenceAtOrAfter(
   return { start, end, lang, code };
 }
 
+function findLeadingOrphanCloseXml(text: string): {
+  end: number;
+  tagName: string;
+  content: string;
+} | null {
+  const closeRe = /<\/([a-zA-Z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff.:~-]{0,31})\s*>/u;
+  const anyTagRe =
+    /<\/?[a-zA-Z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff.:~-]{0,31}(?:\s[^<>]*)?\/?>/u;
+  const match = closeRe.exec(text);
+  if (match === null) {
+    return null;
+  }
+  const tagName = match[1] ?? '';
+  if (tagName.length === 0 || INLINE_HTML_SKIP_TAGS.has(tagName.toLowerCase())) {
+    return null;
+  }
+  const prefix = text.slice(0, match.index);
+  // 严格限定：确认置顶（文本起始到闭合标签之间非空）且该区间内无任何其他 XML 标签
+  if (prefix.trim().length === 0 || anyTagRe.test(prefix)) {
+    return null;
+  }
+  return {
+    end: match.index + match[0].length,
+    tagName,
+    content: prefix,
+  };
+}
+
 function findNextXmlBlockAtOrAfter(
   text: string,
   fromIndex: number,
@@ -111,7 +152,7 @@ function findNextXmlBlockAtOrAfter(
   content: string;
   selfClosing: boolean;
 } | null {
-  const openRe = /<([a-zA-Z_][a-zA-Z0-9_.:~-]*)(\s[^<>]*)?(\/?)>/gu;
+  const openRe = /<([a-zA-Z_\u4e00-\u9fff][a-zA-Z0-9_\u4e00-\u9fff.:~-]{0,31})(\s[^<>]*)?(\/?)>/gu;
   openRe.lastIndex = fromIndex;
   let match = openRe.exec(text);
   while (match !== null) {
@@ -156,6 +197,24 @@ export function parseTavernLogSegments(raw: string): TavernLogSegment[] {
   const text = raw.replace(/\r\n?/gu, '\n');
   const out: TavernLogSegment[] = [];
   let cursor = 0;
+
+  // 置顶仅含闭合标签的 XML 兜底（如开标签在预设 prefill 中）：确认置顶且区间内无其他 XML 时折叠渲染
+  const leadingOrphan = findLeadingOrphanCloseXml(text);
+  if (leadingOrphan !== null) {
+    const { hint, defaultOpen } = classifyXmlBlockForLog(
+      leadingOrphan.tagName,
+      leadingOrphan.content,
+    );
+    out.push({
+      kind: 'xml',
+      tagName: leadingOrphan.tagName,
+      content: leadingOrphan.content,
+      hint,
+      defaultOpen,
+      selfClosing: false,
+    });
+    cursor = leadingOrphan.end;
+  }
 
   while (cursor < text.length) {
     const nextFence = findNextFenceAtOrAfter(text, cursor);

@@ -129,6 +129,13 @@ interface SlotState {
   y: number;
   scale: number;
   token: number;
+  cachedCanvas: HTMLCanvasElement | null;
+  cachedContext: SpriteCanvasContext | null;
+  cachedWidth: number;
+  cachedHeight: number;
+  cachedBaseImage: HTMLImageElement | null;
+  cachedPatchImage: HTMLImageElement | null;
+  cachedFaceRectKey: string | null;
 }
 
 function createDefaultCanvasFactory(doc: Document): CanvasFactory {
@@ -222,6 +229,13 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       y: 0,
       scale: 1,
       token: 0,
+      cachedCanvas: null,
+      cachedContext: null,
+      cachedWidth: 0,
+      cachedHeight: 0,
+      cachedBaseImage: null,
+      cachedPatchImage: null,
+      cachedFaceRectKey: null,
     };
     return state;
   });
@@ -256,13 +270,25 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     style.top = `${box.top}px`;
     style.width = `${box.width}px`;
     style.height = `${box.height}px`;
-    // 严格遵守客户端固定兄弟叠放序 m(1) < l(2) < r(3) < c(4)，聚焦只改亮度不改 zIndex。
-    style.zIndex = String(box.z);
+    // 常规保持客户端固定叠放序 m(1) < l(2) < r(3) < c(4)；
+    // 当槽位处于聚焦高亮态（focused && !dimmed）时提层 +10，防止压暗角色的武器/衣摆遮挡说话者面部。
+    const effectiveZ = state.focused && !state.dimmed ? box.z + 10 : box.z;
+    style.zIndex = String(effectiveZ);
     style.transformOrigin = 'bottom center';
   }
 
   for (const state of slots) {
     applyLayout(state);
+  }
+
+  function resetCanvasCache(state: SlotState): void {
+    state.cachedCanvas = null;
+    state.cachedContext = null;
+    state.cachedWidth = 0;
+    state.cachedHeight = 0;
+    state.cachedBaseImage = null;
+    state.cachedPatchImage = null;
+    state.cachedFaceRectKey = null;
   }
 
   function clearSlot(state: SlotState): void {
@@ -273,6 +299,7 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     state.x = 0;
     state.y = 0;
     state.scale = 1;
+    resetCanvasCache(state);
     state.element.replaceChildren();
     state.element.style.removeProperty('opacity');
     state.element.style.removeProperty('transition');
@@ -299,6 +326,9 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   }
 
   function applyStatic(state: SlotState, portraitId: string): void {
+    state.cachedBaseImage = null;
+    state.cachedPatchImage = null;
+    state.cachedFaceRectKey = null;
     const fallback = doc.createElement('div');
     fallback.className = 'ark-sp-sprite-static';
     fallback.textContent = portraitId;
@@ -309,6 +339,9 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
 
   /** 整身 `<img>` 与局部换脸 `<canvas>` 共享完全一致的盒模型与定位类，避免切表情尺寸跳动。 */
   function mountWholeImage(state: SlotState, image: HTMLImageElement, level: SpriteLevel): void {
+    state.cachedBaseImage = null;
+    state.cachedPatchImage = null;
+    state.cachedFaceRectKey = null;
     image.className = 'ark-sp-sprite-media ark-sp-sprite-img';
     state.element.replaceChildren(image);
     state.element.classList.add('ark-sp-active');
@@ -323,21 +356,79 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     canvasWidth: number,
     canvasHeight: number,
   ): boolean {
+    const rectKey = `${rect.x},${rect.y},${rect.width},${rect.height}`;
+    const canReuseCanvas =
+      state.cachedCanvas !== null &&
+      state.cachedContext !== null &&
+      state.cachedWidth === canvasWidth &&
+      state.cachedHeight === canvasHeight;
+
     let canvas: HTMLCanvasElement;
     let context: SpriteCanvasContext | null;
-    try {
-      const made = canvasFactory.create(canvasWidth, canvasHeight);
-      canvas = made.canvas;
-      context = made.context;
-    } catch {
-      return false;
+    if (canReuseCanvas && state.cachedCanvas !== null) {
+      canvas = state.cachedCanvas;
+      context = state.cachedContext;
+    } else {
+      try {
+        const made = canvasFactory.create(canvasWidth, canvasHeight);
+        canvas = made.canvas;
+        context = made.context;
+      } catch {
+        return false;
+      }
+      if (context === null) {
+        return false;
+      }
+      canvas.className = 'ark-sp-sprite-media ark-sp-sprite-canvas';
+      state.cachedCanvas = canvas;
+      state.cachedContext = context;
+      state.cachedWidth = canvasWidth;
+      state.cachedHeight = canvasHeight;
+      state.cachedBaseImage = null;
+      state.cachedPatchImage = null;
+      state.cachedFaceRectKey = null;
     }
     if (context === null) {
       return false;
     }
-    context.clearRect(0, 0, canvasWidth, canvasHeight);
-    context.setCompositeOperation('source-over');
-    context.drawImage(base, 0, 0, canvasWidth, canvasHeight);
+
+    const mountedOnSlot =
+      state.element.firstChild === canvas && state.element.childNodes.length === 1;
+    // 同槽同基体同表情贴片已挂载时直接零成本复用，避免移动端重复光栅化
+    if (
+      mountedOnSlot &&
+      state.cachedBaseImage === base &&
+      state.cachedPatchImage === patch &&
+      state.cachedFaceRectKey === rectKey
+    ) {
+      state.element.classList.add('ark-sp-active');
+      return true;
+    }
+
+    const canPartialRedraw =
+      mountedOnSlot &&
+      state.cachedBaseImage === base &&
+      state.cachedFaceRectKey === rectKey &&
+      canvasWidth > 0 &&
+      canvasHeight > 0;
+
+    if (canPartialRedraw) {
+      // 仅重绘脸部脏矩形：从基体回填脸区再叠新贴片，省去整幅 1024²/2048² 主线程重画与显存抖动
+      context.clearRect(rect.x, rect.y, rect.width, rect.height);
+      context.setCompositeOperation('source-over');
+      const baseSrcW = base.naturalWidth > 0 ? base.naturalWidth : canvasWidth;
+      const baseSrcH = base.naturalHeight > 0 ? base.naturalHeight : canvasHeight;
+      const sx = (rect.x / canvasWidth) * baseSrcW;
+      const sy = (rect.y / canvasHeight) * baseSrcH;
+      const sw = (rect.width / canvasWidth) * baseSrcW;
+      const sh = (rect.height / canvasHeight) * baseSrcH;
+      context.drawImage(base, sx, sy, sw, sh, rect.x, rect.y, rect.width, rect.height);
+    } else {
+      context.clearRect(0, 0, canvasWidth, canvasHeight);
+      context.setCompositeOperation('source-over');
+      context.drawImage(base, 0, 0, canvasWidth, canvasHeight);
+    }
+
     const sourceWidth = patch.naturalWidth > 0 ? patch.naturalWidth : rect.width;
     const sourceHeight = patch.naturalHeight > 0 ? patch.naturalHeight : rect.height;
     context.drawImage(
@@ -351,8 +442,12 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       rect.width,
       rect.height,
     );
-    canvas.className = 'ark-sp-sprite-media ark-sp-sprite-canvas';
-    state.element.replaceChildren(canvas);
+    if (!mountedOnSlot) {
+      state.element.replaceChildren(canvas);
+    }
+    state.cachedBaseImage = base;
+    state.cachedPatchImage = patch;
+    state.cachedFaceRectKey = rectKey;
     state.element.classList.add('ark-sp-active');
     return true;
   }

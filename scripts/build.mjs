@@ -276,6 +276,57 @@ async function buildRuntimeCatalogPackage(version) {
         ...(defaultSprite ? { defaultSprite } : {}),
       });
     }
+
+    // 为多形态角色按原始 chapters 提炼极短主线章节归属提示（如「主线10章」vs「主线9-14章」），
+    // 仅在同一实体拥有 ≥2 个非重复包且章节分布存在差异时写入，帮助导演在无世界书提示时区分不同时期形态。
+    const formatMainChaptersHint = (chapters) => {
+      if (!Array.isArray(chapters) || chapters.length === 0) return undefined;
+      const nums = new Set();
+      for (const ch of chapters) {
+        if (typeof ch !== 'string') continue;
+        const m = ch.match(/level_(?:main|st)_(\d{2})/iu);
+        if (m) nums.add(Number(m[1]));
+      }
+      if (nums.size === 0) return undefined;
+      const sorted = [...nums].sort((a, b) => a - b);
+      const ranges = [];
+      let start = sorted[0];
+      let prev = sorted[0];
+      for (let i = 1; i < sorted.length; i += 1) {
+        if (sorted[i] === prev + 1) {
+          prev = sorted[i];
+        } else {
+          ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+          start = sorted[i];
+          prev = sorted[i];
+        }
+      }
+      ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+      return `主线${ranges.join('/')}章`;
+    };
+    const packsByEntity = new Map();
+    for (const item of characters) {
+      if (item.dupOf) continue;
+      let list = packsByEntity.get(item.entityId);
+      if (!list) {
+        list = [];
+        packsByEntity.set(item.entityId, list);
+      }
+      list.push(item);
+    }
+    for (const list of packsByEntity.values()) {
+      if (list.length < 2) continue;
+      const hints = list.map((item) =>
+        formatMainChaptersHint(charDoc.characters[item.id]?.chapters),
+      );
+      const distinct = new Set(hints.filter(Boolean));
+      if (distinct.size < 2) continue;
+      for (let i = 0; i < list.length; i += 1) {
+        if (hints[i]) {
+          list[i].ch = hints[i];
+        }
+      }
+    }
   }
 
   const portraits = {};

@@ -220,6 +220,8 @@ interface CompileContext {
   activeBgm: string | null;
   activeActors: Map<0 | 1 | 2 | 3, string>;
   threeActorSpreadActive: boolean;
+  /** 双人误挤相邻槽位（0+1 / 1+2）时的中槽自动对称位移（0 / -200 / +200），不改原 slot 编号。 */
+  adjacentTwoActorSpreadSlot1X: number;
   lastFocusedSlots: readonly (0 | 1 | 2 | 3)[] | null;
   activeSubtitle: boolean;
   keepSubtitle: boolean;
@@ -230,6 +232,8 @@ interface CompileContext {
   explicitKeepSticker: boolean;
   activeCurtain: boolean;
   activeBgEffect: boolean;
+  /** camera.speedline 剩余安全拍数倒计时（防止导演漏关导致全屏速度线锁死整楼）。 */
+  activeSpeedlineBeatsLeft: number | null;
   activeCameraEffect: boolean;
   activeCameraZoom: boolean;
   activeFocusout: boolean;
@@ -1831,6 +1835,9 @@ function processBgEffect(context: CompileContext, slice: number, raw: unknown): 
       ...(layer !== undefined ? { layer: Math.trunc(layer) } : {}),
     });
     context.activeBgEffect = false;
+    if (layer === undefined || Math.trunc(layer) === 2) {
+      context.activeSpeedlineBeatsLeft = null;
+    }
     return;
   }
   const mapped = BG_EFFECT_NAME_MAP[lower] ?? rawName.trim();
@@ -1855,6 +1862,9 @@ function processBgEffect(context: CompileContext, slice: number, raw: unknown): 
     ...(fadeMs === undefined ? {} : { fadeMs }),
     ...(flip === undefined ? {} : { flip }),
   });
+  if (mapped === 'avg_speedline') {
+    context.activeSpeedlineBeatsLeft = 3;
+  }
   context.activeBgEffect = true;
 }
 
@@ -2473,6 +2483,8 @@ function processStagePayload(
   // 解析语义预设（支持 preset 单项/数组 与 presets 数组）+ 顶层显式 transition / 温和切场默认。
   const presetExpansions: StagingPresetExpansion[] = [];
   let hasTransitionPreset = false;
+  let hasProximityPreset = false;
+  let hasExplicitSpeedlinePreset = false;
   const rawPresetItems: unknown[] = [];
   if (payload.preset !== undefined) {
     if (Array.isArray(payload.preset)) {
@@ -2497,6 +2509,15 @@ function processStagePayload(
     } else {
       if (resolvedPreset.entry.category === 'transition') {
         hasTransitionPreset = true;
+      }
+      if (
+        resolvedPreset.entry.id === 'actor.step_closer' ||
+        resolvedPreset.entry.id === 'actor.lean_in'
+      ) {
+        hasProximityPreset = true;
+      }
+      if (resolvedPreset.entry.id === 'camera.speedline') {
+        hasExplicitSpeedlinePreset = true;
       }
       let effectiveParams: Readonly<Record<string, unknown>> = resolvedPreset.params;
       if (typeof resolvedPreset.params.portraitId === 'string') {
@@ -2645,6 +2666,20 @@ function processStagePayload(
     }
   }
 
+  // 1.3) camera.speedline 持久态安全熔断：开启后最多持续 3 拍，若导演未显式关闭则自动收尾，杜绝速度线锁死全楼。
+  if (
+    context.activeSpeedlineBeatsLeft !== null &&
+    !hasExplicitSpeedlinePreset &&
+    !isHardSceneReset
+  ) {
+    context.activeSpeedlineBeatsLeft -= 1;
+    if (context.activeSpeedlineBeatsLeft <= 0) {
+      pushOp(context, slice, { op: 'stage.bgEffect', name: null, layer: 2 });
+      context.activeSpeedlineBeatsLeft = null;
+      context.infos.push(`slice ${slice}：camera.speedline 达到安全拍数上限，已自动收尾关闭`);
+    }
+  }
+
   // 1.5) 黑/白幕转场与 BGM / 循环 SFX 联动：若同拍有幕布淡出且正在停曲/换新曲，或正有遗留循环 SFX，
   // 提前在幕布渐入前启动平滑淡出，避免旧旋律或引擎/雨声在黑幕后继续僵响。
   const preFadeOutOp = presetExpansion?.preOps?.find(
@@ -2775,7 +2810,13 @@ function processStagePayload(
       context.infos.push(`slice ${slice}：stage.set 切场自动清退未声明旧立绘 slot ${slot}`);
     }
     if (resetResult.clearedCurtain) context.activeCurtain = false;
-    if (resetResult.clearedBgEffect) context.activeBgEffect = false;
+    if (resetResult.clearedBgEffect) {
+      context.activeBgEffect = false;
+      context.activeSpeedlineBeatsLeft = null;
+    }
+    if (resetResult.exitedSlots.length > 0 && !context.activeActors.has(1)) {
+      context.adjacentTwoActorSpreadSlot1X = 0;
+    }
     if (resetResult.clearedLocation) context.activeLocation = false;
     if (resetResult.clearedCameraEffect) context.activeCameraEffect = false;
     if (resetResult.clearedCameraZoom) context.activeCameraZoom = false;
@@ -2838,6 +2879,7 @@ function processStagePayload(
   }
 
   const prevSlot0Active = context.activeActors.has(0);
+  const prevSlot1Active = context.activeActors.has(1);
   const prevSlot2Active = context.activeActors.has(2);
   const actorsStartOpIdx = context.ops.length;
   const blockedLockedSlots = new Set<0 | 1 | 2 | 3>();
@@ -2858,7 +2900,9 @@ function processStagePayload(
     slice,
     actorsStartOpIdx,
     prevSlot0Active,
+    prevSlot1Active,
     prevSlot2Active,
+    hasProximityPreset,
   );
   const explicitFocus =
     payload.focus !== undefined
@@ -2986,11 +3030,29 @@ function processStagePayload(
         const safeX = op.slot === 0 ? Math.min(shiftedX, -100) : Math.max(shiftedX, 100);
         op = { ...op, x: safeX };
       }
+      // 双人相邻槽位（0+1 / 1+2）自动对称外扩保护：actor.reset_pos 归位到对称基准
+      if (
+        context.adjacentTwoActorSpreadSlot1X !== 0 &&
+        op.op === 'actor.action' &&
+        op.action === 'move' &&
+        op.slot === 1 &&
+        typeof op.x === 'number'
+      ) {
+        const base = context.adjacentTwoActorSpreadSlot1X;
+        const shiftedX = op.x === 0 ? base : base + op.x;
+        op = { ...op, x: shiftedX };
+      }
       pushOp(context, slice, op);
       if (op.op === 'actor.focus') {
         context.lastFocusedSlots = op.slots;
       } else if (op.op === 'audio.stopSfx') {
         clearActiveLoopSfx(context, op.channel);
+      } else if (op.op === 'stage.bgEffect') {
+        if (op.name === 'avg_speedline') {
+          context.activeSpeedlineBeatsLeft = 3;
+        } else if (op.name === null && (op.layer === undefined || op.layer === 2)) {
+          context.activeSpeedlineBeatsLeft = null;
+        }
       }
     }
   }
@@ -3076,18 +3138,64 @@ function syncThreeActorHorizontalSpread(
   slice: number,
   actorsStartOpIdx: number,
   prevSlot0Active: boolean,
+  prevSlot1Active: boolean,
   prevSlot2Active: boolean,
+  hasProximityPreset: boolean,
 ): void {
-  const isThreeActorNow =
-    context.activeActors.has(0) && context.activeActors.has(1) && context.activeActors.has(2);
+  const has0 = context.activeActors.has(0);
+  const has1 = context.activeActors.has(1);
+  const has2 = context.activeActors.has(2);
+  const isThreeActorNow = has0 && has1 && has2;
+  const isAdjacentTwoNow = !isThreeActorNow && has1 && has0 !== has2;
 
   let enteredSlot0InSlice = false;
+  let enteredSlot1InSlice = false;
   let enteredSlot2InSlice = false;
+  let slot1HasExplicitEnterX = false;
   for (let i = actorsStartOpIdx; i < context.ops.length; i += 1) {
     const op = context.ops[i];
     if (op?.op !== 'actor.enter') continue;
     if (op.slot === 0) enteredSlot0InSlice = true;
+    if (op.slot === 1) {
+      enteredSlot1InSlice = true;
+      if (op.x !== undefined) slot1HasExplicitEnterX = true;
+    }
     if (op.slot === 2) enteredSlot2InSlice = true;
+  }
+
+  // 双人误挤相邻槽位自动对称保护：当原单人已占中槽 slot 1、后续拍新增左/右槽角色且未挪走中槽（也无显式贴近预设）时，
+  // 自动将既有中槽平滑移至对称位（-200 或 +200，间距扩至标准 400px），保留原 slot 编号不变以免后续换表情/退场错槽；
+  // 同拍刻意同时入场 0+1 / 1+2 的显式亲近镜头则忠实保留。
+  if (isAdjacentTwoNow && !hasProximityPreset && !slot1HasExplicitEnterX) {
+    const targetSlot1X = has2 ? -200 : 200;
+    const wasSoloCenter = prevSlot1Active && !prevSlot0Active && !prevSlot2Active;
+    if (
+      wasSoloCenter &&
+      !enteredSlot1InSlice &&
+      context.adjacentTwoActorSpreadSlot1X !== targetSlot1X
+    ) {
+      pushOp(context, slice, {
+        op: 'actor.action',
+        slot: 1,
+        action: 'move',
+        x: targetSlot1X,
+        durationMs: STAGING_DEFAULT_TIMINGS.threeActorSpreadMs,
+      });
+      context.adjacentTwoActorSpreadSlot1X = targetSlot1X;
+    } else if (enteredSlot1InSlice) {
+      context.adjacentTwoActorSpreadSlot1X = 0;
+    }
+  } else if (context.adjacentTwoActorSpreadSlot1X !== 0) {
+    if (has1 && !enteredSlot1InSlice) {
+      pushOp(context, slice, {
+        op: 'actor.action',
+        slot: 1,
+        action: 'move',
+        x: 0,
+        durationMs: STAGING_DEFAULT_TIMINGS.threeActorSpreadMs,
+      });
+    }
+    context.adjacentTwoActorSpreadSlot1X = 0;
   }
 
   if (isThreeActorNow) {
@@ -3175,6 +3283,7 @@ function processClear(context: CompileContext, slice: number): void {
   context.activeBackground = null;
   context.activeActors.clear();
   context.threeActorSpreadActive = false;
+  context.adjacentTwoActorSpreadSlot1X = 0;
   context.lastFocusedSlots = null;
   context.activeSubtitle = false;
   context.keepSubtitle = false;
@@ -3183,6 +3292,7 @@ function processClear(context: CompileContext, slice: number): void {
   context.keepSticker = false;
   context.explicitKeepSticker = false;
   context.activeBgEffect = false;
+  context.activeSpeedlineBeatsLeft = null;
   context.activeLocation = false;
   context.activeCurtain = false;
   context.activeCameraEffect = false;
@@ -3332,6 +3442,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     activeBgm: null,
     activeActors: initialActors,
     threeActorSpreadActive: initialActors.has(0) && initialActors.has(1) && initialActors.has(2),
+    adjacentTwoActorSpreadSlot1X: 0,
     lastFocusedSlots: null,
     activeSubtitle: false,
     keepSubtitle: false,
@@ -3342,6 +3453,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     explicitKeepSticker: false,
     activeCurtain: false,
     activeBgEffect: false,
+    activeSpeedlineBeatsLeft: null,
     activeCameraEffect: false,
     activeCameraZoom: false,
     activeFocusout: false,

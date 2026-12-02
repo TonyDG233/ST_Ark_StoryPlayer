@@ -36,6 +36,9 @@ export function renderRichRuns(
     }
     if (run.italic) {
       span.style.fontStyle = 'italic';
+      if (run.color === null) {
+        span.className = 'ark-sp-rich-italic';
+      }
     }
     if (run.size !== null) {
       span.style.fontSize = `${run.size}px`;

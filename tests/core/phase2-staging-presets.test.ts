@@ -542,4 +542,50 @@ describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准�
       expect(fullMd).toContain(id);
     }
   });
+
+  it('camera.speedline 开启后若导演遗忘关闭，第 3 拍自动熔断收尾关闭', () => {
+    const res = compile([
+      {
+        preset: { name: 'camera.speedline', on: true },
+        text: '疾冲突破防线！',
+      },
+      { text: '炮火擦肩而过。' },
+      { text: '众人稳住阵脚。' },
+      { text: '战斗告一段落，气氛归于平静。' },
+    ]);
+    const bgEffectOps = res.script.ops.filter((op) => op.op === 'stage.bgEffect');
+    expect(bgEffectOps).toContainEqual({
+      op: 'stage.bgEffect',
+      name: 'avg_speedline',
+      layer: 2,
+    });
+    expect(bgEffectOps).toContainEqual({
+      op: 'stage.bgEffect',
+      name: null,
+      layer: 2,
+    });
+    expect(res.infos.some((info) => info.includes('camera.speedline 达到安全拍数上限'))).toBe(true);
+  });
+
+  it('双人误挤相邻槽位 1+2 自动对称外扩中槽 x=-200，退场或三人同屏时归零', () => {
+    const res = compile([
+      {
+        actors: [{ action: 'enter', slot: 1, portraitId: 'char_002_amiya_1' }],
+        text: '阿米娅独自站在路中央。',
+      },
+      {
+        actors: [{ action: 'enter', slot: 2, portraitId: 'avg_003_kalts_1' }],
+        text: '凯尔希从右侧走来。',
+      },
+      {
+        actors: [{ action: 'exit', slot: 2 }],
+        text: '凯尔希先行离场。',
+      },
+    ]);
+    const slot1Moves = res.script.ops.filter(
+      (op): op is Extract<typeof op, { op: 'actor.action' }> =>
+        op.op === 'actor.action' && op.slot === 1 && op.action === 'move',
+    );
+    expect(slot1Moves.map((op) => op.x)).toEqual([-200, 0]);
+  });
 });

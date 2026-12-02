@@ -99,11 +99,11 @@ export function isMobileViewport(width: number, height: number, win?: Window | n
   }
   const longEdge = Math.max(width, height);
   const shortEdge = Math.min(width, height);
-  if (longEdge <= 1000 && shortEdge <= 600) {
+  if ((longEdge <= 1000 && shortEdge <= 600) || (longEdge <= 1280 && shortEdge <= 560)) {
     return true;
   }
   try {
-    if (win?.matchMedia?.('(pointer: coarse)')?.matches === true && longEdge <= 1024) {
+    if (win?.matchMedia?.('(pointer: coarse)')?.matches === true && longEdge <= 1280) {
       return true;
     }
   } catch {
@@ -714,10 +714,10 @@ export function createStExtensionRuntime(
         cached: true,
       });
     }
-    // 侧栏同时列出尚未渲染的历史 AI 楼层，允许玩家点击确认后直接渲染并播放
+    // 侧栏同时列出尚未渲染的历史 AI 楼层（含被 SillyTavern `/hide` 或记忆插件标为 `is_system: true` 的隐藏剧情楼）
     for (const floor of floors) {
       if (renderedFloorMap.has(floor.mesId)) continue;
-      if (floor.isUser || floor.isSystem || floor.text.trim().length === 0) continue;
+      if (floor.isUser || floor.text.trim().length === 0) continue;
       const rawPreview = floor.text.replace(/\s+/gu, ' ').trim() || `第 #${floor.mesId} 楼`;
       renderedFloorMap.set(floor.mesId, {
         mesId: floor.mesId,

@@ -94,7 +94,7 @@
   transition:
     opacity 150ms linear,
     filter 180ms linear;
-  will-change: opacity, filter, left, top;
+  will-change: opacity, transform;
 }
 
 .ark-sp-sprite.ark-sp-active {
@@ -1985,7 +1985,8 @@
   font-weight: 700;
 }
 
-.ark-sp-log-italic {
+.ark-sp-log-italic,
+.ark-sp-rich-italic {
   color: #bcc6dc;
   font-style: italic;
 }
@@ -2671,17 +2672,26 @@
   font-size: 26px;
 }
 
+.ark-player[data-ark-mobile="true"] .ark-sp-skin:not([data-ended]) .ark-sp-caption {
+  right: 112px;
+  bottom: 20px;
+  left: 48px;
+  grid-template-columns: 22% 1fr;
+  gap: 4%;
+}
+
 .ark-player[data-ark-mobile="true"] .ark-sp-speaker {
-  font-size: calc(var(--ark-sp-story-name-size) + 4px);
+  font-size: calc(var(--ark-sp-story-name-size) + 8px);
 }
 
 .ark-player[data-ark-mobile="true"] .ark-sp-text {
-  font-size: calc(var(--ark-sp-story-font-size) + 5px);
-  line-height: calc(var(--ark-sp-story-line-height) + 7px);
+  max-height: 240px;
+  font-size: calc(var(--ark-sp-story-font-size) + 10px);
+  line-height: calc(var(--ark-sp-story-line-height) + 12px);
 }
 
 .ark-player[data-ark-mobile="true"] .ark-sp-progress {
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .ark-player[data-ark-mobile="true"] .ark-sp-settings {
@@ -2948,8 +2958,8 @@
   justify-content: flex-end;
   gap: 8px;
   width: 100%;
-  margin: 10px 0 2px;
-  padding: 6px 0 0;
+  margin: 10px 0 34px;
+  padding: 6px 36px 0 0;
   border-top: 1px dashed rgba(255, 207, 40, 0.26);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }

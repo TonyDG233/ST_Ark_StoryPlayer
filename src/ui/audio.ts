@@ -787,8 +787,17 @@ export class AudioController {
       const dur = activeEl.duration;
       if (Number.isFinite(dur) && dur >= BGM_CROSSFADE_MIN_DURATION_SEC) {
         // 启用双元素贴拍微交融循环，消除原生 <audio loop> 的 MP3 静音接缝与重启停顿。
+        // 提前建好 standbyEl 并设置 preload=auto，避免曲尾切换瞬间冷启动缓冲导致断断续续。
         crossfadeSec = Math.min(BGM_NATIVE_CROSSFADE_SEC, dur * 0.15);
         activeEl.loop = false;
+        if (standbyEl === null) {
+          const preloaded = this.elementFactory();
+          preloaded.preload = 'auto';
+          preloaded.loop = false;
+          preloaded.volume = 0;
+          preloaded.src = url;
+          standbyEl = preloaded;
+        }
         activeEl.addEventListener('timeupdate', onTimeUpdate);
         activeEl.addEventListener('ended', onEndedFallback);
       }
@@ -1209,9 +1218,23 @@ export class AudioController {
     }
   }
 
+  /** 静默预热单条音效至 WebAudio bufferCache（仅在 CORS 允许且音频上下文可用时触发），避免战斗高潮首次触发音效时现场解码掉帧。 */
+  preloadSfx(url: string | null): Promise<void> {
+    if (this.disposed || url === null || url.length === 0 || !this.canUseWebAudio(url)) {
+      return Promise.resolve();
+    }
+    return this.loadBuffer(url).then(
+      () => undefined,
+      () => undefined,
+    );
+  }
+
   private loadBuffer(url: string): Promise<AudioBuffer> {
     const cached = this.bufferCache.get(url);
     if (cached !== undefined) {
+      // LRU 刷新访问顺序
+      this.bufferCache.delete(url);
+      this.bufferCache.set(url, cached);
       return cached;
     }
     const promise = (async () => {
@@ -1232,6 +1255,12 @@ export class AudioController {
     promise.catch(() => {
       this.bufferCache.delete(url);
     });
+    if (this.bufferCache.size >= 64) {
+      const oldestKey = this.bufferCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        this.bufferCache.delete(oldestKey);
+      }
+    }
     this.bufferCache.set(url, promise);
     return promise;
   }

@@ -21,6 +21,7 @@ export interface CharacterHit {
   id: string;
   name: string;
   form?: string;
+  chapterHint?: string;
   emotions: string[];
 }
 
@@ -215,12 +216,16 @@ function bestFieldSimilarity(queries: readonly string[], fields: readonly string
 
 /** 紧凑单行格式化：`id | name | form | emotions` */
 export function formatCharacterHitCompact(hit: CharacterHit, worldbookBadge?: string): string {
-  const formText =
+  const baseFormText =
     worldbookBadge && worldbookBadge.length > 0
       ? hit.form
         ? `${worldbookBadge} ${hit.form}`
         : worldbookBadge
       : (hit.form ?? '常规');
+  const formText =
+    hit.chapterHint && hit.chapterHint.length > 0 && !baseFormText.includes(hit.chapterHint)
+      ? `${baseFormText} (${hit.chapterHint})`
+      : baseFormText;
   const emotionsText = hit.emotions.length > 0 ? hit.emotions.join(',') : '-';
   return `${sanitizePipeField(hit.id)} | ${sanitizePipeField(hit.name)} | ${sanitizePipeField(formText)} | ${sanitizePipeField(emotionsText)}`;
 }
@@ -302,6 +307,9 @@ function toCharacterHit(entry: CharacterEntry): CharacterHit {
   const hit: CharacterHit = { id: entry.id, name: entry.name, emotions: [...entry.emotions] };
   if (entry.form !== undefined) {
     hit.form = entry.form;
+  }
+  if (entry.chapterHint !== undefined) {
+    hit.chapterHint = entry.chapterHint;
   }
   return hit;
 }

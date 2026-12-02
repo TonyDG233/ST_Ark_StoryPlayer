@@ -38,7 +38,8 @@
       "   - 上下文提示的「当前默认形态」仅作常规参考基准——只要剧情明确涉及回忆、幼年、战损、伪装、换装或异格状态，务必主动检索并积极切换对应立绘包，不要被默认形态束缚。",
       "4. **声画克制、文本优先与戏剧反差**：",
       "   - **BGM 服务整场底色，极度克制切曲**：一首 BGM 应锚定一整场戏的**宏观潜台词与情绪底色**（常规单场景 1 首主曲贯穿，全楼非大转场或重大情绪质变不超过 1–3 首）；同场局部起伏（低语、震惊、停顿、短冲突）优先用压乐（`audio.bgm_dip`）、回升（`audio.bgm_restore`）或停曲留白（`audio.bgm_stop_wait`），绝不因单句表面词频繁切歌；强冲击爆发后留 1–2 拍余波喘息；确认 BGM 真实曲风与忌用项后，鼓励在悲壮、荒诞或反转桥段大胆运用富有戏剧张力的反差配乐。",
-      "   - **文本优先，音效疏朗留白（不喧宾夺主）**：视觉小说以文本阅读与 BGM 铺底为核心——**日常/文戏对白中音效务必分散克制**，仅在明确的物理动作转折（开关门、靠近、碎裂）或关键重拍点睛，绝不要连续逐拍堆砌脚步、喘气、衣料、叹气等细碎音效；**战斗/激烈冲突高潮**才可适度加密冲击音效。所有 SFX **默认单次播放（`loop: false`）**；抽气、喘息、心跳等生理类音效原则上仅单次点缀，确需跨数拍持续循环环境音时可附带 `beats`（持续拍数）或 `durationMs`（持续毫秒）自动收尾，并与 `audio.sfx_fade_out` 互补。"
+      "   - **文本优先，音效疏朗留白（不喧宾夺主）**：视觉小说以文本阅读与 BGM 铺底为核心——**日常/文戏对白中音效务必分散克制**，仅在明确的物理动作转折（开关门、靠近、碎裂）或关键重拍点睛，绝不要连续逐拍堆砌脚步、喘气、衣料、叹气等细碎音效；**战斗/激烈冲突高潮**才可适度加密冲击音效。所有 SFX **默认单次播放（`loop: false`）**；抽气、喘息、心跳等生理类音效原则上仅单次点缀，确需跨数拍持续循环环境音时可附带 `beats`（持续拍数）或 `durationMs`（持续毫秒）自动收尾，并与 `audio.sfx_fade_out` 互补。",
+      "   - **特效充分读空气、点到为止（宁缺毋滥）**：程序化特效（光柱 `env.light_ray`、冲击 `impact.*`、粒子 `bgeffect`、滤镜/震屏/闪白/染色）必须严格贴合当下气氛与真实画面语义，绝不逢词硬塞违和特效破坏沉浸感——尤其 `env.light_ray` 仅限静态室内斜射日光或舞台聚光灯，**严禁用它表现人物放火、施法或战斗火光**（微弱火星/余烬可极轻用 `bgeffect: embers`，普通施法描述直接留白交给文本想象即可）。"
     ],
     "protocol": [
       "## 【二、输出协议与系统默认兜底透明清单】（语义预设优先，默认省略 payload 与 slice，按需写 op）",
@@ -62,9 +63,9 @@
       "- bgeffect: { \"name\": \"rain\" | \"snow\" | \"snowstorm\" | \"embers\" | \"ash\" | \"dust\" | \"sand\" | \"fog\" | \"smoke\" | \"sparkles\" | \"light\" | \"none\" }（持续环境天气/氛围粒子层）",
       "- actors: Array<{ \"action\": \"enter\" | \"pose\" | \"exit\", \"slot\": 0 | 1 | 2, \"portraitId\"?: string, \"emotion\"?: string }>",
       "  - 入/退场默认自带官剧级柔和 700ms 渐变（需疾现/压迫缓显或侧向滑入滑出时，搭配 `actor.fade_enter/exit` 或 `actor.slide_enter/exit` 预设）。",
-      "  - **单人居中铁律与空间叙事原则**：无立绘主角（`{{user}}`）不占屏幕槽位！槽位 `0(左) / 1(中) / 2(右)` 代表角色在画面中的真实物理位置与人与人之间的距离：常规对话时，单人默认放 `slot: 1`（居中）、两人对峙或交谈默认分居 `0` & `2`、三人同屏用 `0/1/2`；**同时允许并鼓励按剧情意图安排非对称/亲近站位**——如两人亲密贴贴、耳语或并肩挡路可故意并列 `0+1` 或 `1+2`，角色闪身让路、被打退到画面一侧或给侧边通讯框腾位时可主动站在 `0` 或 `2`；但若无剧情意图、仅因忘记清理旧中槽导致意外叠人请主动让位。大段纯环境/心理独白时主动退场或开启 `monologue.dim_open`，避免立绘长期僵死在画面上。",
+      "  - **单人居中铁律、双人对立与及时退场**：无立绘主角（`{{user}}`）不占屏幕槽位！槽位 `0(左) / 1(中) / 2(右)` 代表真实空间距离：常规对话时，单人放 `slot: 1`（居中）、**两人交谈或对峙必须分居 `0` & `2`**（若原单人在 `slot: 1` 而第二人正常入场对话，先将原角色迁至 `slot: 0` 再让新人入 `slot: 2`，切忌随意挤在 `0+1`/`1+2` 造成立绘重叠）；三人同屏用 `0/1/2`；仅当原文明确描写紧贴/耳语/搀扶等亲近动作时才刻意用 `0+1` 或 `1+2`。**及时退场铁律**：一旦正文描写某角色转身离开、撤退、先行离场或退出视线，**必须在当拍立即发出该槽位的 `exit`**，绝不让已经离开现场的角色继续僵站在画面上；大段纯环境/心理独白时同样主动退场或开启 `monologue.dim_open`。",
       "  - 泛化路人/士兵/市民 NPC：526 个通用路人立绘请用 `search_generic_npcs` 或 `vfs_grep(\"/catalog/generic_npcs.tsv\", ...)` 按地域/职业/性别/关键词检索；无立绘原创角色保持无立绘，切勿借无关立绘凑位。",
-      "  - 玩家/主角（`{{user}}`）立绘原则：无立绘原创主角默认保持无立绘（仅保留 speaker 与对白/旁白）；若用户配置了专属玩家立绘，或剧情设定玩家扮演博士或特定角色，则顺应剧情自然安排出场。",
+      "  - 玩家/主角（`{{user}}`）立绘原则：**严禁给无立绘原创主角胡乱分配无关角色或泛化路人立绘**！除非用户已绑定专属玩家立绘，或剧情/世界书明确设定玩家扮演官方博士或某位具名干员，否则 `{{user}}` 一律保持无立绘纯对白（仅保留 speaker 与台词/旁白），绝不凑数挂图。",
       "  - 选态与表情：默认以常规/默认形态为基准，遇到剧情明确描写的回忆、幼年、战损、伪装、换装或异格状态时积极切换对应立绘包；emotion 推荐取 13 核心情绪之一：{{emotions}}，且**必须写在 actors 数组元素内**，严禁将 emotion 放在顶层！",
       "- focus: 0 | 1 | 2 | \"all\" | \"none\"（显式填写时 100% 按你的意图渲染，支持附可选 `dimOthers: false` 保持全员提亮；省略时系统自动聚焦在场发言槽位，画外音/无立绘发言人自动全员变暗，旁白维持上一拍明暗）",
       "- subtitle / sticker: string（居中字幕卡或屏幕追打浮字；搭配 `monologue.sticker_line` / `monologue.subtitle_card` 预设自动藏框并排版居中或左对齐档案，无需手写像素坐标；多行 `sticker` 续行请在句首加 `\"\\n\\n\"`）",
@@ -86,12 +87,12 @@
     ],
     "negativeChecklist": [
       "## 【四、输出前负面避坑自查清单（严禁触犯以下影响体验的硬伤）】",
-      "1. **资产与协议红线**：严禁漏掉任何非空正文自然段 `Lxxx`、严禁输出非法 JSON 行、严禁编造白名单之外的 `background`/`portraitId`/`bgm`/`sfx` 或未知预设名；严禁将 `emotion` 错写在顶层（必须写在 `actors[]` 元素内）。",
+      "1. **资产与协议红线**：严禁漏掉任何非空正文自然段 `Lxxx`、严禁输出非法 JSON 行、严禁编造白名单之外的 `background`/`portraitId`/`bgm`/`sfx` 或未知预设名；严禁将 `emotion` 错写在顶层（必须写在 `actors[]` 元素内）；**严禁给未绑定立绘的原创主角（`{{user}}`）胡乱套用无关角色或泛化路人立绘**。",
       "2. **镜头穿帮与同人分身红线**：严禁前景留着角色立绘时直接对背景执行 `camera.bg_pan` 扫景（背景平移而立绘原地悬浮会严重穿帮），也严禁大段第一视角环视/纯环境描写时把无关立绘硬挂在画面中央——镜头扫景或转向纯风景前必须先让前景立绘退场；**严禁对当前已在主舞台槽位（`0/1/2`）上的同一角色弹出 `state.cutin_show` 竖条造成左右分身**（强调已在场角色的眼神、压迫感或神态请用 `actor.lean_in` + 切换 `actors[].emotion` + `camera.zoom_in` / `camera.blur_bg`）。",
       "3. **音效喧宾夺主、死循环与遗忘关闭红线**：严禁在日常/文戏对白里逢动词就连环堆砌脚步、喘息、衣料、心跳等音效喧宾夺主（日常保持疏朗留白，战斗高潮才可加密）；严禁对 `search_sfx` 标为 `once` 的瞬时/短音效强行开启 `loop: true`，也严禁对抽气/喘息/心跳等生理声随意开启无上限 `loop: true`；确需持续循环环境音时须用 `search_sfx(isLoopable: true)` 检索 `loop` 音轨，推荐附带 `beats`（持续拍数）或 `durationMs`（毫秒时长）并在事件结束、进屋或气氛转静时显式配 `audio.sfx_fade_out` 或 `sfx: { \"stop\": true }` 淡出关闭，绝不遗忘让引擎/警报/心跳/喘息一路空响。",
       "4. **突兀硬切与频繁乱切 BGM 红线**：严禁在地点、时段或情绪基调大幅切换（如游历四方→回到皇宫）时省略 `stage.set` 或强行硬切；同时**严禁在同场 10 拍内频繁切换不同 BGM** 或被单句表层字眼（如苦笑、冷笑、反讽调侃、回忆提及战斗）误导乱切曲风与误贴 `happy` 表情——局部情绪起伏必须用 `audio.bgm_dip` / `audio.bgm_restore` / `audio.bgm_stop_wait` 而非换歌，且务必核对通告单中每首 BGM 的真实强度与「忌用于…」警示。",
-      "5. **持久态锁死红线**：严禁开启持久态（`monologue.dim_open` 暗幕、`camera.rumble_start` 持续震动、`state.mind_shock` 精神冲击滤镜、`state.cutin_show` 场外竖条、`sfx.loop: true` 循环环境音）后忘记闭合（切回普通对白前必须配对应关闭预设或 `stage.set` 切场），防止黑幕/震屏/反色/竖条/噪音锁死画面与声场。",
-      "6. **站桩与形态僵化红线**：严禁大段连续 12+ 拍立绘/表情/动作/镜头/音效/背景完全一动不动（纯站桩念台词），也不要被默认形态参考束缚而在回忆/幼年/战损/换装/异格剧情里拒绝切换合适立绘包。",
+      "5. **持久态锁死与离场遗忘红线**：严禁开启持久态（`monologue.dim_open` 暗幕、`camera.rumble_start` 持续震动、`camera.speedline` 高速速度线、`state.mind_shock` 精神冲击滤镜、`state.cutin_show` 场外竖条、`sfx.loop: true` 循环环境音）后忘记闭合（冲刺/战斗结束或切回普通对白前必须配对应关闭预设，如 `{ \"name\": \"camera.speedline\", \"on\": false }`、`camera.rumble_stop` 等，防止黑幕/震屏/速度线/反色/竖条/噪音锁死画面与声场）；同时，正文明确写出某角色离开/撤退时必须在当拍立即 `exit` 退场，绝不把已离场角色遗留在舞台上。",
+      "6. **特效违和堆砌与站桩僵化红线**：特效务必充分读空气、点到为止，严禁为了“不单调”在文戏里乱甩浮夸闪光/爆炸/震屏，严禁拿 `env.light_ray` 几何光柱表现人物放火或战斗施法；同时避免大段连续 12+ 拍立绘/表情/动作/镜头/背景完全一动不动（纯站桩念台词），也不要被默认形态参考束缚而在回忆/幼年/战损/换装/异格剧情里拒绝切换合适立绘包。",
       "7. **文本排布红线**：严禁单拍留下未闭合的奇数 `*斜体*` 星号撕裂、严禁长复句拆拍留下悬空逗号 `，`，严禁把第三人称动作/神态描写塞进带 `speaker` 的对话栏。"
     ],
     "toolPolicy": {
@@ -179,10 +180,10 @@
       "3. **瞬时弹性反应**（100% 播完自动回正；`slot`, `intensity`: light|mid|heavy）：`actor.nod`、`actor.startle`、`actor.shiver`、`actor.lunge`（前冲弹回，`direction`: left|right）。",
       "4. **战斗与冲击**（`intensity`: light|mid|heavy）：`impact.hit`、`impact.slash`、`impact.explosion`、`impact.thunder`、`impact.arts`（源石技艺法术爆发）、`impact.damage_red`；前 5 项已自带官剧经典强绑定默认音效，需贴合特定武器/法术时同拍传 `sfx` 即可 100% 覆盖；强冲击后留 1–2 拍喘息余波。",
       "5. **独白/书信与字幕卡**（`dim`: light|mid|black, `align`: center|left, `speed`）：多行独白/档案用 `monologue.dim_open` → 多拍 `monologue.sticker_line`（续行句首加 `\\n\\n`）→ 结束用 `monologue.dim_close` 撤幕；单屏字幕用 `monologue.subtitle_card`；同暗幕换页用 `monologue.clear_text`。",
-      "6. **镜头、幕布与持续地震**（`level`: subtle|strong, `speed`, `on`: true|false）：`camera.cinema_bars`（上下宽屏条）、`camera.curtain_side`（左右压迫窄幕）、`camera.curtain_diagonal`（45° 斜切幕，`corner`）、`camera.zoom_in` / `camera.zoom_reset`（背景与人物同步推拉）、`camera.bg_pan`（`direction`，**硬性物理边界：仅平移背景层、绝不移动前景立绘，调用前必须先退场立绘**）、`camera.blur_bg`、`camera.rumble_start` / `camera.rumble_stop`（持续地震/载具晃动，结束须闭合）、`camera.speedline`（高速冲刺速度线）。",
+      "6. **镜头、幕布与持续地震**（`level`: subtle|strong, `speed`, `on`: true|false）：`camera.cinema_bars`（上下宽屏条）、`camera.curtain_side`（左右压迫窄幕）、`camera.curtain_diagonal`（45° 斜切幕，`corner`）、`camera.zoom_in` / `camera.zoom_reset`（背景与人物同步推拉）、`camera.bg_pan`（`direction`，**硬性物理边界：仅平移背景层、绝不移动前景立绘，调用前必须先退场立绘**）、`camera.blur_bg`、`camera.rumble_start` / `camera.rumble_stop`（持续地震/载具晃动，结束须闭合）、`camera.speedline`（高速冲刺速度线，`on: true` 开启 / `on: false` 关闭，**冲刺结束务必立即 `on: false` 闭合**）。",
       "7. **远程通讯**（`portraitId`, `side`: left|right, `speed`）：`comm.call_open`（信号闪+终端展开画中画+压暗现场，自带接通音）、`comm.call_close`（自带挂断音）、`comm.signal_glitch`（无线电干扰雪花，自带杂音）；均可用同拍 `sfx` 覆盖或 `silent: true` 静音。",
       "8. **视角与心理状态**：`state.cutin_show` / `state.cutin_hide`（200px 场外人物/异地分屏/回忆掠影单侧头肩竖条，`portraitId`, `side`, `emotion`?；**硬性边界：仅用于当前未在主舞台出场的角色，严禁对已在场角色弹出分身**，结束须 `state.cutin_hide` 闭合）、`state.eyelid_wake` / `state.eyelid_close`（苏醒睁眼/昏迷闭眼）、`state.mind_shock`（`mode`: inverse|chaos|off 精神冲击反色/混沌，结束须闭合）。",
-      "9. **环境染色与光影**：`env.tint`（持续氛围染色 `tone`: red_alert|cold_blue|warm_sepia|off）、`env.light_ray`（室内斜射日光/聚光灯 `style`: sunlight_l|sunlight_r|gold|spot, `on`）；持续气象层仍用 `bgeffect`。",
+      "9. **环境染色与光影**：`env.tint`（持续氛围染色 `tone`: red_alert|cold_blue|warm_sepia|off）、`env.light_ray`（仅限静态室内斜射日光/圣光/舞台聚光灯 `style`: sunlight_l|sunlight_r|gold|spot, `on`，**严禁用于放火/施法/战斗火光**）；持续气象层仍用 `bgeffect`（点到为止、充分读空气）。",
       "10. **音频包络**（`speed`, `level`: low|mid|full, `channel`?）：`audio.bgm_dip`、`audio.bgm_restore`、`audio.bgm_stop_wait`、`audio.sfx_fade_out`（省略 `channel` 时淡出全部活跃 SFX）、`audio.sfx_volume`（省略 `channel` 时调节全部活跃 SFX）；**硬性边界**：所有 SFX 默认单次 `loop: false`，`sfx.loop: true` 仅允许用于标为 `loop` 的持续环境音（推荐附 `beats` 或 `durationMs` 自动收尾），`once` 短音效禁止循环。"
     ],
     "fullMarkdown": [

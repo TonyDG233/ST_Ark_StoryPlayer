@@ -11,6 +11,7 @@ export interface CharacterEntry {
   emotions: string[];
   specialTags?: string[];
   visualEffect?: string;
+  chapterHint?: string;
 }
 
 export interface GenericNpcEntry {

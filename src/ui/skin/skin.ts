@@ -789,12 +789,12 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
 
   const floorRail = doc.createElement('aside');
   floorRail.className = 'ark-sp-floor-rail';
-  floorRail.setAttribute('aria-label', '已渲染楼层快速跳转');
+  floorRail.setAttribute('aria-label', '全部楼层快速跳转与渲染');
   floorRail.hidden = true;
 
   const floorRailTitle = doc.createElement('div');
   floorRailTitle.className = 'ark-sp-floor-rail-title';
-  floorRailTitle.textContent = '已渲染楼层';
+  floorRailTitle.textContent = '楼层列表';
 
   const floorRailList = doc.createElement('div');
   floorRailList.className = 'ark-sp-floor-rail-list';
@@ -1029,7 +1029,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
         );
       });
       head.appendChild(cachedTag);
-    } else if (!msg.isUser && !msg.isSystem && msg.text.trim().length > 0) {
+    } else if (!msg.isUser && msg.text.trim().length > 0) {
       const renderTag = doc.createElement('button');
       renderTag.type = 'button';
       renderTag.className = 'ark-sp-tavern-tag ark-sp-tavern-tag-render';

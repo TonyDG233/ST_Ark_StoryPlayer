@@ -266,6 +266,7 @@ export const CharacterCatalogEntrySchema = z
     groupLabels: z.array(NonEmptyStringSchema).optional(),
     specialTags: z.array(NonEmptyStringSchema).optional(),
     visualEffect: NonEmptyStringSchema.optional(),
+    chapterHint: NonEmptyStringSchema.optional(),
   })
   .strict();
 
