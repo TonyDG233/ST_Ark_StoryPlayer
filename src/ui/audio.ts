@@ -33,6 +33,8 @@ export interface PlaySfxOptions {
   volume?: number;
   loop?: boolean;
   delayMs?: number;
+  /** 可选自动淡出时长（毫秒）：到时后若该声道仍为本次播放则自动平滑淡出停止。 */
+  durationMs?: number;
 }
 
 export interface AudioState {
@@ -392,6 +394,10 @@ export class AudioController {
       options.delayMs !== undefined && options.delayMs >= INSTANT_THRESHOLD_MS
         ? options.delayMs
         : 0;
+    const durationMs =
+      options.durationMs !== undefined && options.durationMs >= INSTANT_THRESHOLD_MS
+        ? options.durationMs
+        : 0;
 
     // 同名声道重新播放先停旧声道，并递增声道取消令牌使在途异步解码失效。
     const generation = this.sfxGeneration;
@@ -455,6 +461,20 @@ export class AudioController {
       this.schedule(launch, delayMs);
     } else {
       launch();
+    }
+
+    if (durationMs > 0) {
+      const autoFadeMs = Math.min(800, Math.max(120, Math.round(durationMs * 0.35)));
+      this.schedule(() => {
+        if (!isStillValid()) {
+          return;
+        }
+        const entry = this.sfxChannels.get(channel);
+        if (entry !== undefined) {
+          this.sfxChannels.delete(channel);
+          entry.stop(autoFadeMs);
+        }
+      }, delayMs + durationMs);
     }
   }
 

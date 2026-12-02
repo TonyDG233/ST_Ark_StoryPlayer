@@ -393,35 +393,37 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
 
     const baseLogicalId = portraitLogicalId(plan.packId, plan.baseSprite);
     const patchLogicalId = portraitLogicalId(plan.packId, plan.patchSprite);
-    let base: HTMLImageElement;
-    try {
-      base = await loader.loadImage(baseLogicalId, 'portrait');
-    } catch (error) {
+    // 并行拉取基体与脸部贴片，砍半微表情切换首载延迟
+    const [baseResult, patchResult] = await Promise.allSettled([
+      loader.loadImage(baseLogicalId, 'portrait'),
+      loader.loadImage(patchLogicalId, 'portrait'),
+    ]);
+    if (baseResult.status === 'rejected') {
       if (token === state.token) {
         applyStatic(state, portraitId);
-        warnings.push(`立绘基体加载失败，降级为剪影：${portraitId}（${describeError(error)}）`);
+        warnings.push(
+          `立绘基体加载失败，降级为剪影：${portraitId}（${describeError(baseResult.reason)}）`,
+        );
       }
       return true;
     }
+    const base = baseResult.value;
     if (token !== state.token) {
       return true;
     }
 
     const [x0, y0, x1, y1] = plan.faceRect;
     const faceRect: FaceRect = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
-    try {
-      const patch = await loader.loadImage(patchLogicalId, 'portrait');
-      if (token !== state.token) {
-        return true;
-      }
+    if (patchResult.status === 'fulfilled') {
+      const patch = patchResult.value;
       if (composeFacePatch(state, base, patch, faceRect, plan.baseRawWidth, plan.baseRawHeight)) {
         state.level = 'full';
         return true;
       }
       warnings.push(`画布合成不可用，降级为基体整图：${portraitId}`);
-    } catch (error) {
+    } else {
       warnings.push(
-        `表情贴片加载失败，降级为基体整图：${portraitId}/${plan.patchSprite}（${describeError(error)}）`,
+        `表情贴片加载失败，降级为基体整图：${portraitId}/${plan.patchSprite}（${describeError(patchResult.reason)}）`,
       );
     }
     if (token !== state.token) {

@@ -507,12 +507,12 @@ describe('compileFromAnnotations', () => {
       allowedAssets: { ...COMPILE_ALLOWED_ASSETS, bgms: ['bgm-01', 'bgm-02'] },
     });
 
-    // Slice 2（无 location 的旅途蒙太奇）：平滑 600ms 叠化且无黑幕
+    // Slice 2（无 location 的旅途蒙太奇）：平滑 600ms 非阻塞叠化且无黑幕
     const s2 = res.sliceToOpRange[2];
     expect(s2).toBeDefined();
     const s2Ops = res.script.ops.slice(s2?.start, s2?.end);
     expect(s2Ops).toEqual([
-      { op: 'stage.background', id: 'bg-02', fadeMs: 600 },
+      { op: 'stage.background', id: 'bg-02', fadeMs: 600, block: false },
       { op: 'text.narrate', text: '游历山川，旋律悠扬。' },
     ]);
 
@@ -634,5 +634,94 @@ describe('compileFromAnnotations', () => {
         expr: 'calm',
       }),
     );
+  });
+
+  it('循环 SFX 声道对齐 + audio.sfx_fade_out 全声道淡出 + beats/durationMs 可控止停', () => {
+    const jsonl = [
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-01',
+          sfx: { key: 'sfx_heartbeat', loop: true, beats: 2 },
+          text: '心跳骤然加速。',
+        },
+      }),
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: { text: '她屏住了呼吸。' },
+      }),
+      toJsonlLine({
+        slice: 3,
+        op: 'stage.patch',
+        payload: { text: '紧张感终于散去。' },
+      }),
+      toJsonlLine({
+        slice: 4,
+        op: 'stage.patch',
+        payload: {
+          sfx: { key: 'sfx_rain', loop: true, durationMs: 4500 },
+          text: '窗外下起了雨。',
+        },
+      }),
+      toJsonlLine({
+        slice: 5,
+        op: 'stage.patch',
+        payload: {
+          preset: 'audio.sfx_fade_out',
+          text: '关上窗，世界安静下来。',
+        },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: {
+        ...COMPILE_ALLOWED_ASSETS,
+        sfx: ['sfx_heartbeat', 'sfx_rain'],
+        loopableSfx: ['sfx_heartbeat', 'sfx_rain'],
+      },
+    });
+
+    // Slice 1: 未写 channel 的 loop SFX 自动归入 "env"
+    const s1 = res.sliceToOpRange[1];
+    expect(res.script.ops.slice(s1?.start, s1?.end)).toContainEqual({
+      op: 'audio.sfx',
+      key: 'sfx_heartbeat',
+      channel: 'env',
+      loop: true,
+    });
+
+    // Slice 2: beats 剩余 1，尚未停播
+    const s2 = res.sliceToOpRange[2];
+    expect(res.script.ops.slice(s2?.start, s2?.end).some((o) => o.op === 'audio.stopSfx')).toBe(
+      false,
+    );
+
+    // Slice 3: 满 2 拍，自动在 "env" 声道淡出 800ms
+    const s3 = res.sliceToOpRange[3];
+    expect(res.script.ops.slice(s3?.start, s3?.end)).toContainEqual({
+      op: 'audio.stopSfx',
+      channel: 'env',
+      fadeMs: 800,
+    });
+
+    // Slice 4: durationMs 透传至 audio.sfx
+    const s4 = res.sliceToOpRange[4];
+    expect(res.script.ops.slice(s4?.start, s4?.end)).toContainEqual({
+      op: 'audio.sfx',
+      key: 'sfx_rain',
+      channel: 'env',
+      loop: true,
+      durationMs: 4500,
+    });
+
+    // Slice 5: 未指定 channel 的 audio.sfx_fade_out 省略 channel，淡出全部活跃 SFX
+    const s5 = res.sliceToOpRange[5];
+    expect(res.script.ops.slice(s5?.start, s5?.end)).toContainEqual({
+      op: 'audio.stopSfx',
+      fadeMs: 2000,
+    });
   });
 });

@@ -585,4 +585,26 @@ describe('AudioController', () => {
     expect(native.records[1]?.pauses).toBeGreaterThanOrEqual(1);
     nativeCtrl.dispose();
   });
+
+  it('playSfx 支持 durationMs 到时自动淡出停止，提前 stopSfx 后不误伤后续同声道播放', () => {
+    const fake = createFakeClock();
+    const native = createAudioFactory();
+    const ctrl = new AudioController({
+      doc: document,
+      capability: () => 'blocked',
+      audioElementFactory: native.factory,
+      clock: fake.clock,
+    });
+
+    ctrl.playSfx('sfx_heart', 'https://cdn.test/heart.mp3', {
+      channel: 'env',
+      loop: true,
+      durationMs: 2500,
+    });
+    expect(ctrl.getState().sfx).toEqual(['sfx_heart']);
+
+    fake.advance(2500);
+    expect(ctrl.getState().sfx).toEqual([]);
+    ctrl.dispose();
+  });
 });

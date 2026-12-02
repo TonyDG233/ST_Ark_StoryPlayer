@@ -135,6 +135,8 @@ export interface SkinRenderedFloorItem {
   readonly speaker: string;
   readonly preview: string;
   readonly current: boolean;
+  /** 是否已渲染并缓存；为 false 时表示未渲染楼层，点击确认后将触发 AI 导演渲染并直接播放。 */
+  readonly cached?: boolean;
 }
 
 export interface SkinChatLogContext {
@@ -300,16 +302,32 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   element.className = 'ark-sp-skin';
 
   // 舞台点击推进热区（覆盖整个舞台；顶栏/抽屉/选项在其之上拦截事件）。
-  const hitArea = doc.createElement('button');
-  hitArea.type = 'button';
-  hitArea.className = 'ark-sp-hit';
-  hitArea.setAttribute('aria-label', '推进台词');
-  hitArea.addEventListener('click', () => {
+  // 使用 pointerdown 即时推进砍掉按下→抬起的 ~100ms 延迟，同时保留 click 防重入以兼容键盘/无障碍/自动化点击。
+  let lastPointerAdvanceAt = 0;
+  function triggerStageAdvance(fromPointerDown: boolean): void {
+    const now = Date.now();
+    if (fromPointerDown) {
+      lastPointerAdvanceAt = now;
+    } else if (now - lastPointerAdvanceAt < 380) {
+      return;
+    }
     if (element.hasAttribute('data-ui-hidden')) {
       (options.onRestore ?? options.onToggle)();
       return;
     }
     options.onAdvance?.();
+  }
+
+  const hitArea = doc.createElement('button');
+  hitArea.type = 'button';
+  hitArea.className = 'ark-sp-hit';
+  hitArea.setAttribute('aria-label', '推进台词');
+  hitArea.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    triggerStageAdvance(true);
+  });
+  hitArea.addEventListener('click', () => {
+    triggerStageAdvance(false);
   });
 
   // ===== 顶部极简单顶栏 =====
@@ -453,9 +471,18 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   // ===== 底部双栏对白栏 =====
   const caption = doc.createElement('div');
   caption.className = 'ark-sp-caption';
+  caption.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    const sel = doc.defaultView?.getSelection?.();
+    if (sel && !sel.isCollapsed) return;
+    triggerStageAdvance(true);
+  });
   caption.addEventListener('click', (event) => {
     event.stopPropagation();
-    options.onAdvance?.();
+    const sel = doc.defaultView?.getSelection?.();
+    if (sel && !sel.isCollapsed) return;
+    triggerStageAdvance(false);
   });
 
   const speaker = doc.createElement('div');
@@ -794,8 +821,13 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
 
     if (pendingJumpFloor !== null) {
       const who = pendingJumpFloor.speaker || '角色';
-      railConfirmText.textContent = `确认跳转至第 #${pendingJumpFloor.mesId} 楼（${who}）？`;
-      railConfirmOk.textContent = '确认跳转';
+      if (pendingJumpFloor.cached === false) {
+        railConfirmText.textContent = `确认渲染并播放第 #${pendingJumpFloor.mesId} 楼（${who}）？`;
+        railConfirmOk.textContent = '确认渲染';
+      } else {
+        railConfirmText.textContent = `确认跳转至第 #${pendingJumpFloor.mesId} 楼（${who}）？`;
+        railConfirmOk.textContent = '确认跳转';
+      }
       railConfirmBar.hidden = false;
       return;
     }
@@ -992,10 +1024,31 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
             speaker: msg.speaker,
             preview: msg.text.slice(0, 24),
             current: msg.current,
+            cached: true,
           },
         );
       });
       head.appendChild(cachedTag);
+    } else if (!msg.isUser && !msg.isSystem && msg.text.trim().length > 0) {
+      const renderTag = doc.createElement('button');
+      renderTag.type = 'button';
+      renderTag.className = 'ark-sp-tavern-tag ark-sp-tavern-tag-render';
+      renderTag.textContent = '未渲染 · 渲染';
+      renderTag.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const found = chatLogContext?.renderedFloors.find((f) => f.mesId === msg.mesId);
+        requestFloorJump(
+          found ?? {
+            mesId: msg.mesId,
+            swipeId: msg.swipeId,
+            speaker: msg.speaker,
+            preview: msg.text.slice(0, 24),
+            current: msg.current,
+            cached: false,
+          },
+        );
+      });
+      head.appendChild(renderTag);
     }
 
     const body = doc.createElement('div');
@@ -1206,7 +1259,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     tavernList.hidden = isArk;
     historyTip.textContent = isArk
       ? '点击任意一句立即跳回该帧'
-      : '只读展示酒馆原生聊天消息（不改写原消息）';
+      : '向上滚动浏览更早楼层；点击「未渲染 · 渲染」或右侧楼层确认后即可渲染并播放（不改写原消息）';
     if (overlayMode === 'history') {
       scrollActiveLogToTargetTop();
     }
@@ -1275,24 +1328,30 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     if (chatLogContext.renderedFloors.length === 0) {
       const hint = doc.createElement('div');
       hint.className = 'ark-sp-floor-rail-empty';
-      hint.textContent = '暂无已缓存楼层';
+      hint.textContent = '暂无可播放楼层';
       floorRailList.appendChild(hint);
     } else {
       for (const item of chatLogContext.renderedFloors) {
+        const isUncached = item.cached === false;
         const btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'ark-sp-floor-rail-btn';
         btn.dataset.arkMesid = String(item.mesId);
-        btn.title = `#${item.mesId} ${item.speaker}：${item.preview}`;
+        btn.title = isUncached
+          ? `#${item.mesId} ${item.speaker}（未渲染，点击确认渲染并播放）：${item.preview}`
+          : `#${item.mesId} ${item.speaker}（已渲染）：${item.preview}`;
         if (item.current) {
           btn.setAttribute('data-current', '');
+        }
+        if (isUncached) {
+          btn.setAttribute('data-uncached', '');
         }
         const num = doc.createElement('span');
         num.className = 'ark-sp-floor-rail-num';
         num.textContent = `#${item.mesId}`;
         const who = doc.createElement('span');
         who.className = 'ark-sp-floor-rail-who';
-        who.textContent = item.speaker.slice(0, 5) || 'AI';
+        who.textContent = isUncached ? '未渲染' : item.speaker.slice(0, 5) || 'AI';
         btn.append(num, who);
         btn.addEventListener('click', (event) => {
           event.stopPropagation();

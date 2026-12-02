@@ -480,6 +480,62 @@ function toBgmHit(entry: BgmEntry, score: number): BgmHit {
   return hit;
 }
 
+const BGM_SUMMARY_FORBIDDEN_RE =
+  /(?:[；;。]\s*)?(?:忌用于|不适合|勿用于|避免用于|切忌用于|不宜用于)/u;
+
+/** 拆分 BGM summary 的正向描述与“忌用于…”反面警示，避免检索正向命中禁忌词。 */
+export function splitBgmSummary(summary?: string): { positive: string; forbidden: string } {
+  if (summary === undefined || summary.length === 0) {
+    return { positive: '', forbidden: '' };
+  }
+  const match = BGM_SUMMARY_FORBIDDEN_RE.exec(summary);
+  if (match === null || match.index === undefined) {
+    return { positive: summary, forbidden: '' };
+  }
+  return {
+    positive: summary.slice(0, match.index),
+    forbidden: summary.slice(match.index),
+  };
+}
+
+/** 常用中文氛围检索词 → bgm_semantics.json 实际高频标签的轻量同义词扩展表。 */
+const BGM_MOOD_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  平静: ['舒缓', '安宁', '静谧', '平和', '柔和', '松弛'],
+  日常: ['惬意', '轻松', '松弛', '明快', '欢快', '生活'],
+  轻松: ['惬意', '松弛', '欢快', '轻快', '明快'],
+  悲伤: ['哀婉', '凄美', '忧郁', '悲壮', '伤感', '苍凉', '落寞', '凄凉'],
+  悲剧: ['悲壮', '哀婉', '凄美', '沉重', '沧桑', '绝望', '凄惨'],
+  绝望: ['悲壮', '压迫', '末日', '沉重', '窒息', '惨烈'],
+  紧张: ['紧迫', '压迫', '危机', '悬疑', '肃杀', '急促'],
+  悬疑: ['神秘', '潜伏', '暗涌', '诡谲', '侦探', '探查'],
+  潜行: ['潜伏', '悬疑', '暗涌', '紧迫', '低沉'],
+  温馨: ['温暖', '温情', '柔和', '治愈', '深情', '怀旧', '惬意'],
+  喜剧: ['欢快', '轻松', '俏皮', '诙谐', '明快', '轻快'],
+  浪漫: ['深情', '优雅', '温柔', '抒情', '唯美'],
+  战斗: ['激战', '激昂', '史诗', '狂暴', '冲锋', '交火', '爆发'],
+  压抑: ['压迫', '沉重', '阴郁', '暗黑', '低沉', '肃穆'],
+  神秘: ['空灵', '奇幻', '诡谲', '玄奥', '悬疑'],
+  严肃: ['肃穆', '庄重', '沉重', '冷峻', '庄严'],
+  抒情: ['深情', '怀旧', '悠远', '温暖', '哀婉'],
+};
+
+function expandBgmMoodSynonyms(tokens: readonly string[]): readonly string[] {
+  const seen = new Set(tokens);
+  const expanded: string[] = [];
+  for (const token of tokens) {
+    const syns = BGM_MOOD_SYNONYMS[token];
+    if (syns === undefined) continue;
+    for (const syn of syns) {
+      const norm = normalize(syn);
+      if (norm.length > 0 && !seen.has(norm)) {
+        seen.add(norm);
+        expanded.push(norm);
+      }
+    }
+  }
+  return expanded;
+}
+
 export function searchBgm(
   args: { mood: string; region?: string; intensity?: 1 | 2 | 3; limit?: number },
   index: DirectorIndex,
@@ -488,28 +544,60 @@ export function searchBgm(
   if (moodTokens.length === 0) {
     return [];
   }
+  const synonymTokens = expandBgmMoodSynonyms(moodTokens);
   const region = normalize(args.region ?? '');
   const limit = resolveSearchLimit(args.limit);
 
   const scored: { entry: BgmEntry; score: number }[] = [];
   for (const entry of index.bgms) {
-    // 严格零 titleZh 权重偏置：仅按 moods / scenes / keywords / summary + region + intensity 打分
-    let semanticScore = 0;
+    // 严格零 titleZh 权重偏置：仅按 moods / scenes / keywords / summary正向段 + region + intensity 打分
+    const { positive: positiveSummary, forbidden: forbiddenSummary } = splitBgmSummary(
+      entry.summary,
+    );
+    const positiveSummaryNorm = normalize(positiveSummary);
+    const forbiddenSummaryNorm = normalize(forbiddenSummary);
+
+    let exactScore = 0;
+    let synonymScore = 0;
+    let hitsForbidden = false;
+
     for (const token of moodTokens) {
+      if (forbiddenSummaryNorm.length > 0 && forbiddenSummaryNorm.includes(token)) {
+        hitsForbidden = true;
+      }
       if (entry.mood.some((item) => normalize(item).includes(token))) {
-        semanticScore += 3;
+        exactScore += 3;
       } else if (entry.scenes?.some((item) => normalize(item).includes(token))) {
-        semanticScore += 2;
+        exactScore += 2;
       } else if (entry.keywords?.some((item) => normalize(item).includes(token))) {
-        semanticScore += 2;
-      } else if (entry.summary !== undefined && normalize(entry.summary).includes(token)) {
-        semanticScore += 1;
+        exactScore += 2;
+      } else if (positiveSummaryNorm.length > 0 && positiveSummaryNorm.includes(token)) {
+        exactScore += 1.5;
       }
     }
+
+    for (const syn of synonymTokens) {
+      if (entry.mood.some((item) => normalize(item).includes(syn))) {
+        synonymScore = Math.max(synonymScore, 2);
+      } else if (entry.scenes?.some((item) => normalize(item).includes(syn))) {
+        synonymScore = Math.max(synonymScore, 1.5);
+      } else if (entry.keywords?.some((item) => normalize(item).includes(syn))) {
+        synonymScore = Math.max(synonymScore, 1.5);
+      } else if (positiveSummaryNorm.length > 0 && positiveSummaryNorm.includes(syn)) {
+        synonymScore = Math.max(synonymScore, 1);
+      }
+    }
+
+    const semanticScore = exactScore + synonymScore;
     if (semanticScore === 0) {
       continue;
     }
-    let score = semanticScore;
+    // 命中“忌用于…”反面警示且无直接正向词匹配时，直接过滤，杜绝把战歌/末日曲当日常/平静/喜剧曲返回
+    if (hitsForbidden && exactScore < 2) {
+      continue;
+    }
+
+    let score = semanticScore - (hitsForbidden ? 3 : 0);
     if (region.length > 0 && entry.region !== undefined) {
       if (normalize(entry.region).includes(region)) {
         score += 2;
@@ -522,6 +610,9 @@ export function searchBgm(
       } else if (distance === 1) {
         score += 1;
       }
+    }
+    if (score <= 0) {
+      continue;
     }
     scored.push({ entry, score });
   }
@@ -903,7 +994,7 @@ function buildBgmZeroHitFallback(
         ...entry.mood,
         ...(entry.scenes ?? []),
         ...(entry.keywords ?? []),
-        entry.summary ?? '',
+        splitBgmSummary(entry.summary).positive,
       ]),
     }))
     .filter((item) => item.score >= 0.15)

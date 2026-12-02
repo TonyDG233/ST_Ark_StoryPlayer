@@ -119,12 +119,13 @@ describe('Phase 2 · 10 大语义预设族（56 项）、官剧中位数校准�
     expect(s3.some((op) => op.op === 'screen.fade')).toBe(false);
     expect(s3).toContainEqual({ op: 'stage.background', id: 'bg_ruins', fadeMs: 0 });
 
-    // Slice 4: stage.patch 换图默认 350ms 叠化
+    // Slice 4: stage.patch 换图默认平滑非阻塞叠化
     const s4 = res.script.ops.slice(res.sliceToOpRange[4]?.start, res.sliceToOpRange[4]?.end);
     expect(s4).toContainEqual({
       op: 'stage.background',
       id: 'bg_room',
       fadeMs: STAGING_DEFAULT_TIMINGS.patchBackgroundFadeMs,
+      block: false,
     });
   });
 

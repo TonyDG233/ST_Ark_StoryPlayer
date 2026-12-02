@@ -284,4 +284,27 @@ describe('StoryPlayerController', () => {
     expect(controller.getSnapshot().streamStatusLabel).toBeNull();
     controller.dispose();
   });
+
+  it('playing 阻塞等待期间主动点击立刻快进收尾并出本拍台词（不吞点击）', async () => {
+    const { controller } = setup(false);
+    const loadPromise = controller.load(
+      {
+        irVersion: 1,
+        source: 'annotations',
+        ops: [
+          { op: 'ctrl.delay', ms: 5000 },
+          { op: 'text.narrate', text: '快进后立刻出现的句子。' },
+        ],
+      },
+      { startImmediately: true },
+    );
+
+    expect(controller.getSnapshot().phase).toBe('playing');
+    await controller.advance();
+    await loadPromise;
+
+    expect(controller.getSnapshot().phase).toBe('waiting_input');
+    expect(controller.getSnapshot().text).toBe('快进后立刻出现的句子。');
+    controller.dispose();
+  });
 });

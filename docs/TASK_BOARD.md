@@ -405,4 +405,22 @@
     - `src/core/ir/schema.ts`、`src/core/stage/stage-at.ts`、`src/core/compile/staging-presets.ts`、`src/core/compile/from-annotations.ts`、`src/ui/stage-extras.ts`、`src/ui/style.css` 三层整治 `state.cutin_show`（提示词重新定性为场外/异地/回忆掠影竖条、编译器拦截已在场同人分身并降级焦点/表情强调、渲染层新增 `expr` 与 face-patch 差分合成及 `1120px` 头肩近景+暗角构图）；
     - `src/core/director/default-prompts.json` 美学段补充「列举/盘点人物单人居中逐个亮相后即退场」走马灯节奏，并透明列明 `keepSfx` 与循环 SFX / `cutin` 兜底；
     - 同步合流旁路 Wave B6 `b6_s1`（`c5bf9d0`，Rank 241–300，+60 包），`data/generated/face_emotions.json` 累计达 **453 包 / 566 组 / 5,786 条微表情差分**，已随 `pnpm build` 打包进 `dist/` 与 `st-ark-storyplayer.tavernhelper.json`（`2,370 KB`）。
-  - **门禁**：主线 `src/ tests/ scripts/playground/` Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（425 files）、`pnpm test --run` **54 文件 / 627 用例全绿**、`pnpm build` verify ok（`index.js=786KB`，`th-json=2370KB` 已刷新）、Playwright E2E **18/18 全绿**、`git diff --stat -- data/ scripts/python/ src/core/compile/from-dsl.ts` 全空。
+  - **门禁**：主线 `src/ tests/ scripts/playground/` Biome 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（425 files）、`pnpm test --run` **54 文件 / 627 用例全绿**、`pnpm build` verify ok（`index.js=786KB`，`th-json=2370KB` 已刷新）、Playwright E2E **18/18 全绿**、`git diff --stat -- data/ scripts/python/ src/core/compile/from-dsl.ts` 全空（已提交为 `fa33706`）。
+- 2026-12-02（首轮外测反馈 5 项深度修复 + 旁路 Wave B6 `b6_s2` `46d67a7` 合流打包，会话 `e18ce6e6-4bca-4eb6-bd67-b3193541d426`，未 push、严守旁路与官剧 DSL 零干预）：
+  - **1) 根治 `search_bgm` 反向命中「忌用于…」Bug + 中文氛围同义词 + Stage 1 通告单信息富化**：
+    - `src/core/director/tools.ts` 拆分 `bgm_semantics.json` 的 `summary` 正向段与「忌用于/不适合/勿用于…」禁忌段（294/295 首含禁忌语），命中禁忌段直接过滤/降权，彻底消除搜「平静」返回激烈压迫曲、搜「喜剧」返回末日曲等严重假阳性；补充常用中文情绪同义词扩展表（`平静`/`悲伤`/`日常`/`紧张`/`温馨`/`喜剧` 等）；
+    - `src/core/director/director-engine.ts` 富化 `ValidatedAssetSheet`：`可用 BGM` 自动补全真实 `[强度1-3/地域] | moods | 完整summary（含忌用于）`，`可用音效 SFX` 自动补全 `[loop/once | 分类]`，`scenes[]` 支持 `tone`（本场深层情绪底色与潜台词说明），零增加 Stage 1 输出 token。
+  - **2) 修复循环 SFX 声道错位与 `audio.sfx_fade_out` 失效 Bug，新增 `beats` / `durationMs` 可控止停**：
+    - `src/core/compile/from-annotations.ts` 与 `src/core/ir/schema.ts`：所有 SFX 默认 `loop: false`；`loop: true` 未写 `channel` 时统一归入默认循环声道 `"env"`（自动顶替前序循环，防止抽气+心跳双循环叠罗汉；单次 SFX 保持独立可与环境音叠播）；新增可选 `beats`（编译器按拍倒计时自动 `800ms` 淡出）与 `durationMs`（`src/ui/audio.ts` 定时自动淡出并受取消令牌保护）；
+    - `src/core/compile/staging-presets.ts`：`audio.sfx_fade_out` 与 `audio.sfx_volume` 未显式传 `channel` 时省略 `channel`（淡出/调节全部活跃 SFX，修复此前硬编码 `"env"` 导致默认声道循环音 100% 漏关 Bug），并同步清零编译器 `activeLoopSfxDeadlines`。
+  - **3) 提示词无损补全（复杂剧情情绪/BGM 克制 + 文本优先音效疏朗美学）**：
+    - `src/core/director/default-prompts.json` 美学段、协议兜底段、负面清单与 Stage 1 任务增补：① BGM 服务整场宏观潜台词与情绪底色（单场景 1 首主曲、全楼 1–3 首，局部起伏用 `bgm_dip/stop_wait`，严禁 10 拍内频繁换曲与被单句苦笑/冷笑/反讽误导贴 `happy`）；② 文本优先、日常文戏音效疏朗留白不喧宾夺主（战斗高潮才可加密）；③ SFX 默认不循环、生理音单次点缀、`loop: true` 支持 `beats`/`durationMs` 与 `audio.sfx_fade_out` 互补；对齐 `search_bgm` 工具示例词。
+  - **4) 按序限流后台预热 + 点击跟手度全链路优化**：
+    - `src/ui/asset-loader.ts` 新增 128 张 LRU 已解码图片内存缓存、在途请求去重与静默 `preloadImage()`；
+    - `src/ui/sprites.ts` 将 `face-patch` 的 `base` 与 `patch` 由串行改为 `Promise.allSettled` 并行拉取；
+    - `src/app/player-controller.ts` 新增 4 路并发限流后台预热队列（于 `load()` 开播/重播与每次流式 `appendOps()` 自动按播放顺序预热整批图片，读当前句时将后续 2~3 拍提权至队首）、`phase === 'playing'` 阻塞过渡期点击立刻快进收尾不吞点击（配合 `stage-renderer.ts` `cancelPendingWaits({ keepBanner })`）、打字机首帧立出第 1 字；
+    - `src/core/compile/from-annotations.ts` 将无黑幕同场 `stage.patch` 换背景设为非阻塞（`block: false`）；`src/ui/skin/skin.ts` 主舞台热区与对白栏改用 `pointerdown` 即时推进（带 380ms `click` 防重入与选字保护）。
+  - **5) 双模式 LOG 酒馆原文与侧栏支持按需确认渲染历史未渲染楼层**：
+    - `src/app/mount.ts`、`src/ui/skin/skin.ts`、`src/ui/style.css`：侧栏同时列出历史未渲染 AI 楼层（虚线 `data-uncached` 区分），LOG 酒馆原文区向上滚动可浏览更早楼层并附「未渲染 · 渲染」按钮；点击弹出「确认渲染并播放第 #N 楼 / 确认渲染」二次确认条，确认后立刻关闭 LOG 浮层、切入导演等待态并在渲染/首批流式就绪后自动开播。
+  - **旁路 Wave B6 `b6_s2` 合流打包**：已纳入旁路提交 `46d67a7`（Rank 301–360，+60 包），`data/generated/face_emotions.json` 累计达 **513 包 / 640 组 / 6,490 条微表情差分**（频次加权覆盖率 46.85%），已全量打入 `dist/` 与 `ark-story-player.tavernhelper.json`（`2,457 KB`）。
+  - **门禁**：`pnpm exec biome check src/ tests/` 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（426 files）、`pnpm test --run` **54 文件 / 633 用例全绿**、`pnpm build` verify ok（`index.js=795KB`，`th-json=2457KB`）、Playwright E2E **18/18 全绿**、`git diff --stat -- data/ scripts/python/ src/core/compile/from-dsl.ts` 全空。

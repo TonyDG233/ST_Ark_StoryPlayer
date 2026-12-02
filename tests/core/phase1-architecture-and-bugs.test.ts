@@ -182,7 +182,12 @@ describe('Phase 1 · 4 项底层硬 Bug 修复与新增 IR 通道', () => {
       yScale: 1.1,
       block: true,
     });
-    expect(res.script.ops).toContainEqual({ op: 'stage.background', id: null, fadeMs: 300 });
+    expect(res.script.ops).toContainEqual({
+      op: 'stage.background',
+      id: null,
+      fadeMs: 300,
+      block: false,
+    });
   });
 
   it('Bug #3：同拍 fade out 先于切背景/换立绘、fade in 后于切背景；缺省 fade/flash 使用显式默认时长；stage.set 与 stage.clear 彻底清理相机与幕布残留', () => {

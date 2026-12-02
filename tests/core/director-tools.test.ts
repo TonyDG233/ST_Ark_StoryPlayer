@@ -188,6 +188,42 @@ describe('searchBgm', () => {
     const args = { mood: 'calm', region: '城邦', intensity: 1 as const };
     expect(searchBgm(args, INDEX)).toEqual(searchBgm(args, INDEX));
   });
+
+  it('过滤 summary 末尾“忌用于…”反面命中，并支持常见中文氛围同义词扩展', () => {
+    const bgmIdx = makeDirectorIndex({
+      bgms: [
+        {
+          key: 'bgm-battle-fierce',
+          mood: ['压迫', '激战'],
+          intensity: 3,
+          summary: '高能重鼓与电子低音轰鸣，适合惨烈交锋；忌用于平静日常或轻松喜剧。',
+        },
+        {
+          key: 'bgm-peaceful-garden',
+          mood: ['舒缓', '静谧'],
+          intensity: 1,
+          summary: '轻柔钢琴与弦乐铺陈，适合安宁闲谈；忌用于血腥交火。',
+        },
+        {
+          key: 'bgm-melancholy',
+          mood: ['哀婉', '凄美'],
+          intensity: 1,
+          summary: '独奏大提琴与低回木管，适合离别追忆；忌用于欢脱喜剧。',
+        },
+      ],
+      characters: [],
+      backgrounds: [],
+    });
+
+    const calmHits = searchBgm({ mood: '平静', intensity: 1 }, bgmIdx);
+    expect(calmHits.map((h) => h.key)).toEqual(['bgm-peaceful-garden']);
+
+    const sadHits = searchBgm({ mood: '悲伤' }, bgmIdx);
+    expect(sadHits.map((h) => h.key)).toEqual(['bgm-melancholy']);
+
+    const comedyHits = searchBgm({ mood: '喜剧' }, bgmIdx);
+    expect(comedyHits).toEqual([]);
+  });
 });
 
 describe('searchSfx', () => {

@@ -33,11 +33,12 @@
       "2. **转场呼吸感与时空留白**：",
       "   - 跨地点、跨时段或情绪基调急转（例如悠扬的游历旅途切回肃穆的皇宫大殿）时，务必使用 `stage.set` + `location` 给观众留出黑幕渐入、旧曲渐消、新曲渐起的心理切换时间，切忌生硬骤切；",
       "   - 同一段连续旅途蒙太奇或同地点昼夜/机位微变时，使用 `stage.patch` 换背景（不加新 `location` 横幅），让画面 600ms 平滑叠化、当前旋律连绵不断。",
-      "3. **人物形态与情绪的积极演绎**：",
-      "   - 结合台词与动作起伏积极切换 13 核心情绪（`actors[].emotion`）、站位远近与弹性反应；",
+      "3. **人物形态与情绪的积极演绎（读穿潜台词，不按字面乱贴）**：",
+      "   - 结合台词与动作起伏积极切换 13 核心情绪（`actors[].emotion`）、站位远近与弹性反应；面对复杂剧情时务必**先读穿整场潜台词与人物真实心境**（例如表面客套调侃实则试探压迫、悲剧里的苦笑/冷笑/反讽、强作镇定），切忌被单句里的“笑/哭/痛”等表层字眼带偏把苦笑或冷笑机械判成 `happy`；",
       "   - 上下文提示的「当前默认形态」仅作常规参考基准——只要剧情明确涉及回忆、幼年、战损、伪装、换装或异格状态，务必主动检索并积极切换对应立绘包，不要被默认形态束缚。",
-      "4. **声画克制与戏剧反差**：",
-      "   - 音频讲求留白与层次：低语/悬疑前压乐（`audio.bgm_dip`）或停曲留白（`audio.bgm_stop_wait`），强冲击爆发后留 1–2 拍余波喘息；确认 BGM 真实曲风后，鼓励在悲壮、荒诞或反转桥段大胆运用富有戏剧张力的反差配乐。"
+      "4. **声画克制、文本优先与戏剧反差**：",
+      "   - **BGM 服务整场底色，极度克制切曲**：一首 BGM 应锚定一整场戏的**宏观潜台词与情绪底色**（常规单场景 1 首主曲贯穿，全楼非大转场或重大情绪质变不超过 1–3 首）；同场局部起伏（低语、震惊、停顿、短冲突）优先用压乐（`audio.bgm_dip`）、回升（`audio.bgm_restore`）或停曲留白（`audio.bgm_stop_wait`），绝不因单句表面词频繁切歌；强冲击爆发后留 1–2 拍余波喘息；确认 BGM 真实曲风与忌用项后，鼓励在悲壮、荒诞或反转桥段大胆运用富有戏剧张力的反差配乐。",
+      "   - **文本优先，音效疏朗留白（不喧宾夺主）**：视觉小说以文本阅读与 BGM 铺底为核心——**日常/文戏对白中音效务必分散克制**，仅在明确的物理动作转折（开关门、靠近、碎裂）或关键重拍点睛，绝不要连续逐拍堆砌脚步、喘气、衣料、叹气等细碎音效；**战斗/激烈冲突高潮**才可适度加密冲击音效。所有 SFX **默认单次播放（`loop: false`）**；抽气、喘息、心跳等生理类音效原则上仅单次点缀，确需跨数拍持续循环环境音时可附带 `beats`（持续拍数）或 `durationMs`（持续毫秒）自动收尾，并与 `audio.sfx_fade_out` 互补。"
     ],
     "protocol": [
       "## 【二、输出协议与系统默认兜底透明清单】（语义预设优先，默认省略 payload 与 slice，按需写 op）",
@@ -48,7 +49,7 @@
       "- **`\"op\": \"director.scratchpad\"`（可选，仅置末行）**：`{\"op\":\"director.scratchpad\",\"note\":\"【场景时间】... 【在场与近期角色】... 【导演备忘】...\"}`（≤ 600 字，供下一楼无状态延续）。",
       "**系统默认兜底行为清单（省略对应参数时自动生效，显式传参 100% 覆写）**：",
       "- 切场黑幕兜底：`stage.set` 换新背景、或 `stage.patch` 同时换新背景且给出新 `location` 报幕时，若未显式指定转场/黑幕/叠化，自动套用 `scene.black_cut`（2.0s 黑幕渐入 → 幕后换场 → 1.5s 黑幕渐出），并在黑幕渐入期间自动把旧 BGM 淡出；若确需硬切传 `transition: \"cut\"`。",
-      "- 音频渐变与循环兜底：切换新 BGM 默认 1200ms 淡变、停止 BGM 默认 1600ms 淡出（传 `bgmFadeMs: 0` 可硬切）；`comm.call_open/close/signal_glitch` 与 `impact.slash/hit/explosion/thunder/arts` 共 8 项预设内置强绑定经典音效（同拍传 `sfx` 100% 覆写，传 `sfx: \"none\"` 或 `silent: true` 静音）；标为 `once` 的非循环短音效即使误写 `loop: true` 也会被自动降级为单次播放；**切场或更换不同新背景时**（含 `stage.set`、黑/白幕转场及 `stage.patch` 换新背景），若同拍未显式传新 `sfx` 且未传 `\"keepSfx\": true`，编译器会自动以 800ms 淡出遗留的循环环境音（确需让雨声/风声跨多张背景延续时显式加 `\"keepSfx\": true`）。",
+      "- 音频渐变与循环兜底：切换新 BGM 默认 1200ms 淡变、停止 BGM 默认 1600ms 淡出（传 `bgmFadeMs: 0` 可硬切）；`comm.call_open/close/signal_glitch` 与 `impact.slash/hit/explosion/thunder/arts` 共 8 项预设内置强绑定经典音效（同拍传 `sfx` 100% 覆写，传 `sfx: \"none\"` 或 `silent: true` 静音）；**所有 SFX 默认 `loop: false` 单次播放**，标为 `once` 的非循环短音效即使误写 `loop: true` 也会被自动降级为单次播放；`loop: true` 未写 `channel` 时统一归入默认循环声道 `\"env\"`（后开循环自动顶替前一个，不叠罗汉；支持附带 `beats` 持续拍数或 `durationMs` 持续毫秒到期自动 800ms 淡出，且 `audio.sfx_fade_out` 省略 `channel` 时淡出全部活跃 SFX）；**切场或更换不同新背景时**（含 `stage.set`、黑/白幕转场及 `stage.patch` 换新背景），若同拍未显式传新 `sfx` 且未传 `\"keepSfx\": true`，编译器会自动以 800ms 淡出遗留的循环环境音（确需让雨声/风声跨多张背景延续时显式加 `\"keepSfx\": true`）。",
       "- 画面与站位兜底：立绘入/退场默认 700ms 柔和渐变；三人同屏（`0/1/2`）自动左右外扩避免宽立绘重叠；同场 `stage.patch` 换背景（无新 `location`）默认 600ms 叠化；省略 `focus` 自动提亮在场发言槽位、画外音全员变暗、旁白保持上一拍明暗；若 `state.cutin_show` 误指向当前已在主舞台上的同一角色，编译器会自动拦截重复分身并降级为该在场槽位的焦点/表情强调。",
       "核心顶层字段（演出动作优先用 `preset` / `presets` 语义档位，无需手猜像素或毫秒数）：",
       "- sourceLines: [起始行号, 结束行号]（如 `[3, 3]` 或 `[4, 5]`，标明本拍对应 `L001..LNNN` 哪段原文，用于零漏段校验）",
@@ -56,7 +57,7 @@
       "- transition / transitionSpeed: `\"black\" | \"white\" | \"crossfade\" | \"cut\" | \"none\"` + `\"fast\" | \"normal\" | \"slow\"`（显式覆盖 `stage.set`/`stage.patch` 的切场方式；传 `\"cut\"` 或 `\"none\"` 可 100% 强制无黑幕硬切）",
       "- background: string（真实场景背景 ID，严禁编造）",
       "- bgm: string | null | \"none\"（真实 BGM 曲目 key；填 `null` 或 `\"none\"` 停曲；音量压低/恢复/停曲留白请用 `audio.bgm_*` 预设）",
-      "- sfx: string | { \"key\": string, \"loop\"?: boolean, \"channel\"?: string } | { \"stop\": true, \"channel\"?: string } | null（真实音效/环境声 key，严禁编造；`loop: true` 仅限 `search_sfx` 标为 `loop` 的持续环境音，单次 `once` 音效禁止循环）",
+      "- sfx: string | { \"key\": string, \"loop\"?: boolean, \"beats\"?: number, \"durationMs\"?: number, \"channel\"?: string } | { \"stop\": true, \"channel\"?: string } | null（真实音效/环境声 key，严禁编造；**默认单次播放 `loop: false`**；`loop: true` 仅限 `search_sfx` 标为 `loop` 的持续环境音，推荐同时写 `beats` 拍数或 `durationMs` 时长并搭配 `audio.sfx_fade_out` 收尾，单次 `once` 音效禁止循环）",
       "- location: { \"title\": string, \"subtitle\"?: string }（《明日方舟》原版左下角三层菱形地点/时间报幕卡，用于开场定场或切场报幕，严禁在同拍 text 中机械重复地点名）",
       "- bgeffect: { \"name\": \"rain\" | \"snow\" | \"snowstorm\" | \"embers\" | \"ash\" | \"dust\" | \"sand\" | \"fog\" | \"smoke\" | \"sparkles\" | \"light\" | \"none\" }（持续环境天气/氛围粒子层）",
       "- actors: Array<{ \"action\": \"enter\" | \"pose\" | \"exit\", \"slot\": 0 | 1 | 2, \"portraitId\"?: string, \"emotion\"?: string }>",
@@ -87,8 +88,8 @@
       "## 【四、输出前负面避坑自查清单（严禁触犯以下影响体验的硬伤）】",
       "1. **资产与协议红线**：严禁漏掉任何非空正文自然段 `Lxxx`、严禁输出非法 JSON 行、严禁编造白名单之外的 `background`/`portraitId`/`bgm`/`sfx` 或未知预设名；严禁将 `emotion` 错写在顶层（必须写在 `actors[]` 元素内）。",
       "2. **镜头穿帮与同人分身红线**：严禁前景留着角色立绘时直接对背景执行 `camera.bg_pan` 扫景（背景平移而立绘原地悬浮会严重穿帮），也严禁大段第一视角环视/纯环境描写时把无关立绘硬挂在画面中央——镜头扫景或转向纯风景前必须先让前景立绘退场；**严禁对当前已在主舞台槽位（`0/1/2`）上的同一角色弹出 `state.cutin_show` 竖条造成左右分身**（强调已在场角色的眼神、压迫感或神态请用 `actor.lean_in` + 切换 `actors[].emotion` + `camera.zoom_in` / `camera.blur_bg`）。",
-      "3. **音效死循环与遗忘关闭红线**：严禁对 `search_sfx` 标为 `once` 的瞬时/短音效强行开启 `loop: true`（如用短撞击声或单次噪音冒充引擎/环境持续声）；循环环境音须用 `search_sfx(isLoopable: true)` 检索标为 `loop` 的持续音轨，且属于**必须成对闭合的持久态**——事件结束、进屋或气氛转静时务必显式配 `audio.sfx_fade_out` 或 `sfx: { \"stop\": true }` 淡出关闭，绝不遗忘让引擎/警报/人群声一路空响。",
-      "4. **突兀硬切红线**：严禁在地点、时段或情绪基调大幅切换（如游历四方→回到皇宫）时省略 `stage.set` 或强行硬切，导致画面与音乐缺乏黑幕与淡变呼吸时间。",
+      "3. **音效喧宾夺主、死循环与遗忘关闭红线**：严禁在日常/文戏对白里逢动词就连环堆砌脚步、喘息、衣料、心跳等音效喧宾夺主（日常保持疏朗留白，战斗高潮才可加密）；严禁对 `search_sfx` 标为 `once` 的瞬时/短音效强行开启 `loop: true`，也严禁对抽气/喘息/心跳等生理声随意开启无上限 `loop: true`；确需持续循环环境音时须用 `search_sfx(isLoopable: true)` 检索 `loop` 音轨，推荐附带 `beats`（持续拍数）或 `durationMs`（毫秒时长）并在事件结束、进屋或气氛转静时显式配 `audio.sfx_fade_out` 或 `sfx: { \"stop\": true }` 淡出关闭，绝不遗忘让引擎/警报/心跳/喘息一路空响。",
+      "4. **突兀硬切与频繁乱切 BGM 红线**：严禁在地点、时段或情绪基调大幅切换（如游历四方→回到皇宫）时省略 `stage.set` 或强行硬切；同时**严禁在同场 10 拍内频繁切换不同 BGM** 或被单句表层字眼（如苦笑、冷笑、反讽调侃、回忆提及战斗）误导乱切曲风与误贴 `happy` 表情——局部情绪起伏必须用 `audio.bgm_dip` / `audio.bgm_restore` / `audio.bgm_stop_wait` 而非换歌，且务必核对通告单中每首 BGM 的真实强度与「忌用于…」警示。",
       "5. **持久态锁死红线**：严禁开启持久态（`monologue.dim_open` 暗幕、`camera.rumble_start` 持续震动、`state.mind_shock` 精神冲击滤镜、`state.cutin_show` 场外竖条、`sfx.loop: true` 循环环境音）后忘记闭合（切回普通对白前必须配对应关闭预设或 `stage.set` 切场），防止黑幕/震屏/反色/竖条/噪音锁死画面与声场。",
       "6. **站桩与形态僵化红线**：严禁大段连续 12+ 拍立绘/表情/动作/镜头/音效/背景完全一动不动（纯站桩念台词），也不要被默认形态参考束缚而在回忆/幼年/战损/换装/异格剧情里拒绝切换合适立绘包。",
       "7. **文本排布红线**：严禁单拍留下未闭合的奇数 `*斜体*` 星号撕裂、严禁长复句拆拍留下悬空逗号 `，`，严禁把第三人称动作/神态描写塞进带 `speaker` 的对话栏。"
@@ -123,12 +124,12 @@
       "- 场景背景：`search_backgrounds` / `vfs_grep(\"/catalog/backgrounds.tsv\", ...)`。规划 `scenes[].background` 时，存在明显空间或机位转换的段落请分别匹配对应子空间背景，并在 `backgrounds` 中列出备选子场景。",
       "- 具名角色：`search_characters`（核准每个出场角色的 `packId`、形态与可用表情；上楼快照或世界书已给出确切 ID 可直接沿用）。",
       "- 泛化路人 NPC：`search_generic_npcs`（同场多名路人尽量选不同 `packId`）。",
-      "- BGM：`search_bgm`（不确定曲风时补调 `search_prts_wiki`）。",
-      "- 音效 SFX：`search_sfx`（推荐用 `queries: [...]` 一次批量查完本楼所有关键音效）。",
+      "- BGM：`search_bgm`（不确定曲风时补调 `search_prts_wiki`）。**极度克制切曲**：先读穿整场潜台词与深层情绪底色，常规单场景只定 1 首主 BGM，全楼非大转场/重大情绪质变不超过 2–3 首，严禁按几句局部波动堆砌大量 BGM，并仔细避开返回结果中「忌用于…」的雷区曲目。",
+      "- 音效 SFX：`search_sfx`（推荐用 `queries: [...]` 一次批量查完本楼最关键的少量点睛音效；日常文戏保持疏朗克制、文本优先，战斗戏才可适度加密，不要为每个细碎动作都配音效）。",
       "",
       "输出严格 JSON 对象结构：",
       "{",
-      "  \"scenes\": [{\"lines\": \"L001-L045\", \"locationTitle\": \"主地点\", \"locationSubtitle\": \"时间或二级地点\", \"background\": \"真实bgId\", \"bgm\": \"真实bgmKey\", \"bgeffect\": \"rain|snow|embers|dust|fog|sparkles|none\", \"summary\": \"本场要点\"}],",
+      "  \"scenes\": [{\"lines\": \"L001-L045\", \"locationTitle\": \"主地点\", \"locationSubtitle\": \"时间或二级地点\", \"background\": \"真实bgId\", \"bgm\": \"真实bgmKey\", \"bgeffect\": \"rain|snow|embers|dust|fog|sparkles|none\", \"tone\": \"本场深层情绪底色与潜台词（如：表面寒暄实则压迫试探，全程锁死同一首悬疑底曲）\", \"summary\": \"本场要点\"}],",
       "  \"characters\": [{\"name\": \"角色名\", \"portraitId\": \"真实packId\", \"form\": \"形态说明\", \"note\": \"出场与表情要点\"}],",
       "  \"genericNpcs\": [{\"role\": \"称呼\", \"packId\": \"真实packId\", \"note\": \"简述\"}],",
       "  \"backgrounds\": [{\"id\": \"真实bgId\", \"use\": \"适用场景\"}],",
@@ -182,7 +183,7 @@
       "7. **远程通讯**（`portraitId`, `side`: left|right, `speed`）：`comm.call_open`（信号闪+终端展开画中画+压暗现场，自带接通音）、`comm.call_close`（自带挂断音）、`comm.signal_glitch`（无线电干扰雪花，自带杂音）；均可用同拍 `sfx` 覆盖或 `silent: true` 静音。",
       "8. **视角与心理状态**：`state.cutin_show` / `state.cutin_hide`（200px 场外人物/异地分屏/回忆掠影单侧头肩竖条，`portraitId`, `side`, `emotion`?；**硬性边界：仅用于当前未在主舞台出场的角色，严禁对已在场角色弹出分身**，结束须 `state.cutin_hide` 闭合）、`state.eyelid_wake` / `state.eyelid_close`（苏醒睁眼/昏迷闭眼）、`state.mind_shock`（`mode`: inverse|chaos|off 精神冲击反色/混沌，结束须闭合）。",
       "9. **环境染色与光影**：`env.tint`（持续氛围染色 `tone`: red_alert|cold_blue|warm_sepia|off）、`env.light_ray`（室内斜射日光/聚光灯 `style`: sunlight_l|sunlight_r|gold|spot, `on`）；持续气象层仍用 `bgeffect`。",
-      "10. **音频包络**（`speed`, `level`: low|mid|full, `channel`）：`audio.bgm_dip`、`audio.bgm_restore`、`audio.bgm_stop_wait`、`audio.sfx_fade_out`（循环环境音淡出）、`audio.sfx_volume`（环境声道音量渐变）；**硬性边界**：`sfx.loop: true` 仅允许用于标为 `loop` 的持续环境音，`once` 短音效禁止循环。"
+      "10. **音频包络**（`speed`, `level`: low|mid|full, `channel`?）：`audio.bgm_dip`、`audio.bgm_restore`、`audio.bgm_stop_wait`、`audio.sfx_fade_out`（省略 `channel` 时淡出全部活跃 SFX）、`audio.sfx_volume`（省略 `channel` 时调节全部活跃 SFX）；**硬性边界**：所有 SFX 默认单次 `loop: false`，`sfx.loop: true` 仅允许用于标为 `loop` 的持续环境音（推荐附 `beats` 或 `durationMs` 自动收尾），`once` 短音效禁止循环。"
     ],
     "fullMarkdown": [
       "# 《明日方舟》舞台演出导演手册（/docs/effectors.md）",
@@ -277,7 +278,7 @@
       "",
       "## 十、音频包络与分支记事板（`audio.*` / `decision` / `scratchpad`）",
       "- `audio.bgm_dip` / `audio.bgm_restore` / `audio.bgm_stop_wait`（低语压乐、复原、停曲留白）；鼓励对未知 BGM 调 `search_prts_wiki` 核验并善用反差配乐。",
-      "- `audio.sfx_fade_out` / `audio.sfx_volume`（`channel` 默认 `\"env\"`, `level`: `low`/`mid`/`full`, `speed`）：控制循环环境音（如雨声、警报、引擎）进退室内的 2.0s 平滑淡出与音量层次。",
+      "- `audio.sfx_fade_out` / `audio.sfx_volume`（`channel` 可选，省略时控制全部活跃 SFX；`level`: `low`/`mid`/`full`, `speed`）：控制循环环境音（如雨声、警报、引擎）进退室内的 2.0s 平滑淡出与音量层次；可与 `sfx: { \"loop\": true, \"beats\": N | \"durationMs\": ms }` 互补使用。",
       "- `decision` 仅在原楼含选项块时输出；`director.scratchpad` 末行 ≤ 600 字供下楼延续。",
       "",
       "---",
@@ -381,7 +382,7 @@
     "search_bgm": {
       "description": "按氛围情绪/场景、地域与强度（1-3）检索全量 295 首 BGM key（不因有无中文官方曲名而偏置排序；返回紧凑单行格式：key | region | intensity | moods | scenes | summary）。",
       "params": {
-        "mood": "情绪或适用场景词，如 战斗、紧张、日常、悲伤、悬疑、平静、潜行",
+        "mood": "氛围情绪或适用场景词，如 舒缓、哀婉、紧迫、压迫、悬疑、惬意、悲壮、战斗、深情、平静、日常（内置同义词扩展且自动排除忌用于该氛围的曲目）",
         "region": "可选地域名",
         "intensity": "强度 1(舒缓)-3(激烈)",
         "limit": "可选返回条数（默认 10，最大 15）"

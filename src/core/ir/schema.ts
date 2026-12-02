@@ -529,6 +529,7 @@ export const StageOpSchema = z.discriminatedUnion('op', [
       volume: UnitIntervalSchema.optional(),
       loop: z.boolean().optional(),
       delayMs: NonNegativeNumberSchema.optional(),
+      durationMs: NonNegativeNumberSchema.optional(),
     })
     .strict(),
   z

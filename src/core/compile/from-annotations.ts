@@ -238,6 +238,8 @@ interface CompileContext {
   activeTint: boolean;
   activeRumble: boolean;
   activeLoopSfx: boolean;
+  /** 活跃循环 SFX 声道及其可选拍数倒计时（null 表示无固定拍数上限，需显式关闭或切场淡出）。 */
+  activeLoopSfxDeadlines: Map<string, number | null>;
   reporter: NormalizeReporter;
 }
 
@@ -324,6 +326,7 @@ function processBackground(
   raw: unknown,
   topFadeMsRaw?: unknown,
   defaultFadeMs?: number,
+  defaultBlock?: boolean,
 ): void {
   const explicitTopFadeMs = parseOptionalFadeMs(
     context.reporter,
@@ -332,12 +335,14 @@ function processBackground(
     topFadeMsRaw,
   );
   const topFadeMs = explicitTopFadeMs ?? defaultFadeMs;
+  const blockOpt = defaultBlock === undefined ? {} : { block: defaultBlock };
 
   if (raw === null) {
     pushOp(context, slice, {
       op: 'stage.background',
       id: null,
       ...(topFadeMs === undefined ? {} : { fadeMs: topFadeMs }),
+      ...blockOpt,
     });
     context.activeBackground = null;
     return;
@@ -351,6 +356,7 @@ function processBackground(
         op: 'stage.background',
         id: null,
         ...(topFadeMs === undefined ? {} : { fadeMs: topFadeMs }),
+        ...blockOpt,
       });
       context.activeBackground = null;
       return;
@@ -367,6 +373,7 @@ function processBackground(
       op: 'stage.background',
       id: raw,
       ...(topFadeMs === undefined ? {} : { fadeMs: topFadeMs }),
+      ...blockOpt,
     });
     context.activeBackground = raw;
     return;
@@ -427,7 +434,7 @@ function processBackground(
             10,
           )
         : undefined;
-    const block = typeof raw.block === 'boolean' ? raw.block : undefined;
+    const block = typeof raw.block === 'boolean' ? raw.block : defaultBlock;
 
     pushOp(context, slice, {
       op: 'stage.background',
@@ -640,10 +647,20 @@ function processBgmVolume(context: CompileContext, slice: number, raw: unknown):
   pushOp(context, slice, { op: 'audio.bgmVolume', volume, fadeMs });
 }
 
+function clearActiveLoopSfx(context: CompileContext, channel?: string): void {
+  if (channel === undefined) {
+    context.activeLoopSfxDeadlines.clear();
+    context.activeLoopSfx = false;
+    return;
+  }
+  context.activeLoopSfxDeadlines.delete(channel);
+  context.activeLoopSfx = context.activeLoopSfxDeadlines.size > 0;
+}
+
 function processSfx(context: CompileContext, slice: number, raw: unknown): void {
   if (raw === null) {
     pushOp(context, slice, { op: 'audio.stopSfx' });
-    context.activeLoopSfx = false;
+    clearActiveLoopSfx(context);
     return;
   }
   if (typeof raw === 'string') {
@@ -655,7 +672,7 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
     const lowered = key.trim().toLowerCase();
     if (lowered === 'none' || lowered === 'stop' || lowered === 'clear' || lowered === 'off') {
       pushOp(context, slice, { op: 'audio.stopSfx' });
-      context.activeLoopSfx = false;
+      clearActiveLoopSfx(context);
       return;
     }
     if (context.sfxByLower.size > 0) {
@@ -684,9 +701,7 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
         ...(channel === undefined ? {} : { channel }),
         ...(fadeMs === undefined ? {} : { fadeMs }),
       });
-      if (channel === undefined) {
-        context.activeLoopSfx = false;
-      }
+      clearActiveLoopSfx(context, channel);
       return;
     }
     const rawKey = asNonEmptyString(raw.key);
@@ -723,15 +738,39 @@ function processSfx(context: CompileContext, slice: number, raw: unknown): void 
       );
     }
     const delayMs = parseOptionalFadeMs(context.reporter, slice, 'sfx.delayMs', raw.delayMs);
+    const rawDurMs =
+      raw.durationMs !== undefined
+        ? raw.durationMs
+        : typeof raw.durationSec === 'number' && Number.isFinite(raw.durationSec)
+          ? raw.durationSec * 1000
+          : undefined;
+    const durationMs =
+      rawDurMs !== undefined
+        ? parseOptionalFadeMs(context.reporter, slice, 'sfx.durationMs', rawDurMs)
+        : undefined;
+    const rawBeats = raw.beats ?? raw.loopBeats;
+    let loopBeats: number | null = null;
+    if (loop === true && rawBeats !== undefined) {
+      const parsedBeats = asFiniteNumber(rawBeats);
+      if (parsedBeats !== undefined && parsedBeats > 0) {
+        loopBeats = Math.max(1, Math.min(50, Math.round(parsedBeats)));
+      }
+    }
+    // 循环 SFX 未显式指定 channel 时统一归入默认循环声道 "env"，防止多个循环音叠加且确保与 audio.sfx_fade_out 对齐；
+    // 单次 SFX（loop !== true）保持 channel 省略，允许与背景循环环境音自然叠播。
+    const effectiveChannel = loop === true ? (channel ?? 'env') : channel;
     pushOp(context, slice, {
       op: 'audio.sfx',
       key,
-      ...(channel === undefined ? {} : { channel }),
+      ...(effectiveChannel === undefined ? {} : { channel: effectiveChannel }),
       ...(volume === undefined ? {} : { volume }),
       ...(loop === undefined ? {} : { loop }),
       ...(delayMs === undefined ? {} : { delayMs }),
+      ...(durationMs === undefined || durationMs <= 0 ? {} : { durationMs }),
     });
-    if (loop === true) {
+    if (loop === true && effectiveChannel !== undefined) {
+      // 若循环音附带了显式 durationMs，仍记录活跃态供切场提前淡出，但拍数倒计时仅由显式 beats 驱动
+      context.activeLoopSfxDeadlines.set(effectiveChannel, loopBeats);
       context.activeLoopSfx = true;
     }
     return;
@@ -2574,6 +2613,38 @@ function processStagePayload(
     processHideDialog(context, slice, payload.hideDialog);
   }
 
+  // 1.2) 带有显式 `beats` 拍数上限的循环 SFX 倒计时：到期后自动平滑淡出该声道（与显式 audio.sfx_fade_out 互补）。
+  if (context.activeLoopSfxDeadlines.size > 0) {
+    const expiredChannels: string[] = [];
+    for (const [ch, remaining] of context.activeLoopSfxDeadlines.entries()) {
+      if (remaining === null) continue;
+      const nextRemaining = remaining - 1;
+      if (nextRemaining <= 0) {
+        expiredChannels.push(ch);
+      } else {
+        context.activeLoopSfxDeadlines.set(ch, nextRemaining);
+      }
+    }
+    if (expiredChannels.length > 0) {
+      const hasExplicitStopAll =
+        payload.sfx === null ||
+        (typeof payload.sfx === 'string' &&
+          /^(?:none|stop|clear|off)$/iu.test(payload.sfx.trim())) ||
+        (isRecord(payload.sfx) &&
+          (payload.sfx.stop === true || payload.sfx.key === null) &&
+          asNonEmptyString(payload.sfx.channel) === undefined) ||
+        presetExpansion?.postOps?.some(
+          (op) => op.op === 'audio.stopSfx' && op.channel === undefined,
+        ) === true;
+      for (const ch of expiredChannels) {
+        clearActiveLoopSfx(context, ch);
+        if (!hasExplicitStopAll) {
+          pushOp(context, slice, { op: 'audio.stopSfx', channel: ch, fadeMs: 800 });
+        }
+      }
+    }
+  }
+
   // 1.5) 黑/白幕转场与 BGM / 循环 SFX 联动：若同拍有幕布淡出且正在停曲/换新曲，或正有遗留循环 SFX，
   // 提前在幕布渐入前启动平滑淡出，避免旧旋律或引擎/雨声在黑幕后继续僵响。
   const preFadeOutOp = presetExpansion?.preOps?.find(
@@ -2606,7 +2677,7 @@ function processStagePayload(
     (isHardSceneReset || preFadeOutOp !== undefined || isBgChangedToNew);
   if (shouldGentleFadeLoopSfx && preFadeOutOp !== undefined) {
     pushOp(context, slice, { op: 'audio.stopSfx', fadeMs: 800 });
-    context.activeLoopSfx = false;
+    clearActiveLoopSfx(context);
   }
 
   // 2) 预设前置 op
@@ -2638,7 +2709,7 @@ function processStagePayload(
     !isHardSceneReset
   ) {
     pushOp(context, slice, { op: 'audio.stopSfx', fadeMs: 800 });
-    context.activeLoopSfx = false;
+    clearActiveLoopSfx(context);
   }
 
   // 4) stage.set 硬切场语义：委托 staging-presets 统一清理上一场景残留状态（含 cameraEffect/zoom/focusout）。
@@ -2657,7 +2728,7 @@ function processStagePayload(
     }
     if (context.activeLoopSfx && payload.sfx === undefined && payload.keepSfx !== true) {
       pushOp(context, slice, { op: 'audio.stopSfx', fadeMs: 800 });
-      context.activeLoopSfx = false;
+      clearActiveLoopSfx(context);
     }
     const resetResult = buildHardSceneResetOps(
       {
@@ -2725,12 +2796,16 @@ function processStagePayload(
         : !isHardSceneReset
           ? STAGING_DEFAULT_TIMINGS.patchBackgroundFadeMs
           : undefined;
+    // 同场 stage.patch 无黑幕柔和叠化背景时非阻塞出字，避免白等 600ms 才响应点击
+    const nonBlockingSmoothPatchBg =
+      !isHardSceneReset && preFadeOutOp === undefined && !explicitHardCut;
     processBackground(
       context,
       slice,
       payload.background,
       payload.backgroundFadeMs,
       defaultBgFadeMs,
+      nonBlockingSmoothPatchBg ? false : undefined,
     );
   }
   if (payload.bgTween !== undefined) {
@@ -2914,6 +2989,8 @@ function processStagePayload(
       pushOp(context, slice, op);
       if (op.op === 'actor.focus') {
         context.lastFocusedSlots = op.slots;
+      } else if (op.op === 'audio.stopSfx') {
+        clearActiveLoopSfx(context, op.channel);
       }
     }
   }
@@ -3115,7 +3192,7 @@ function processClear(context: CompileContext, slice: number): void {
   context.activeCutin = false;
   context.activeTint = false;
   context.activeRumble = false;
-  context.activeLoopSfx = false;
+  clearActiveLoopSfx(context);
 }
 
 function processScratchpad(
@@ -3273,6 +3350,7 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     activeTint: false,
     activeRumble: false,
     activeLoopSfx: false,
+    activeLoopSfxDeadlines: new Map(),
     reporter: {
       degrade: (msg) => degrade(context, msg),
       degradeSoft: (msg) => degradeSoft(context, msg),

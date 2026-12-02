@@ -183,4 +183,21 @@ describe('AssetLoader', () => {
     expect(domainOf('/assets/a.png')).toBe('');
     expect(domainOf('assets/a.png')).toBe('');
   });
+
+  it('内存 LRU 图片缓存命中后直接复用，preloadImage 静默暖缓存不重复创建元素', async () => {
+    const images = captureImages();
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: createResolver({ bg1: 'https://cdn.test/bg1.png' }),
+    });
+
+    const preloadP = loader.preloadImage('bg1', 'background');
+    expect(images).toHaveLength(1);
+    images[0]?.dispatchEvent(new Event('load'));
+    await preloadP;
+
+    const loaded = await loader.loadImage('bg1', 'background');
+    expect(images).toHaveLength(1);
+    expect(loaded.src).toBe('https://cdn.test/bg1.png');
+  });
 });

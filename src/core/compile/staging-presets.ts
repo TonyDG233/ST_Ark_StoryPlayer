@@ -578,13 +578,6 @@ function pickBool(raw: unknown, fallback: boolean): boolean {
   return fallback;
 }
 
-function pickChannel(raw: unknown, fallback = 'env'): string {
-  if (typeof raw === 'string' && raw.trim().length > 0) {
-    return raw.trim();
-  }
-  return fallback;
-}
-
 const DIM_ALPHA: Readonly<Record<SemanticDim, number>> = {
   light: 0.48,
   mid: 0.66,
@@ -1647,28 +1640,49 @@ const PRESET_ENTRIES: readonly StagingPresetEntry[] = [
   {
     id: 'audio.sfx_fade_out',
     category: 'audio',
-    summary: '循环环境音效柔和淡出停止（对齐官剧 StopSound P50=2.0s，适合入室后雨声/警报渐远）',
+    summary:
+      '循环环境音效柔和淡出停止（对齐官剧 StopSound P50=2.0s；未指定 channel 时淡出全部活跃 SFX）',
     expand(params) {
-      const channel = pickChannel(params.channel, 'env');
+      const explicitChannel =
+        typeof params.channel === 'string' && params.channel.trim().length > 0
+          ? params.channel.trim()
+          : undefined;
       const speed = pickSpeed(params.speed, 'normal');
       const fadeMs = speed === 'fast' ? 800 : speed === 'slow' ? 3000 : 2000;
       return {
-        postOps: [{ op: 'audio.stopSfx', channel, fadeMs }],
+        postOps: [
+          {
+            op: 'audio.stopSfx',
+            ...(explicitChannel === undefined ? {} : { channel: explicitChannel }),
+            fadeMs,
+          },
+        ],
       };
     },
   },
   {
     id: 'audio.sfx_volume',
     category: 'audio',
-    summary: '调节循环环境音效声道音量（对齐官剧 SoundVolume P50=0.5 / 2.0s；level: low|mid|full）',
+    summary:
+      '调节循环环境音效声道音量（对齐官剧 SoundVolume P50=0.5 / 2.0s；未指定 channel 时调节全部活跃 SFX）',
     expand(params) {
-      const channel = pickChannel(params.channel, 'env');
+      const explicitChannel =
+        typeof params.channel === 'string' && params.channel.trim().length > 0
+          ? params.channel.trim()
+          : undefined;
       const level = pickAudioLevel(params.level, 'mid');
       const speed = pickSpeed(params.speed, 'normal');
       const volume = level === 'low' ? 0.2 : level === 'full' ? 1.0 : 0.5;
       const fadeMs = speed === 'fast' ? 800 : speed === 'slow' ? 3000 : 2000;
       return {
-        postOps: [{ op: 'audio.sfxVolume', channel, volume, fadeMs }],
+        postOps: [
+          {
+            op: 'audio.sfxVolume',
+            ...(explicitChannel === undefined ? {} : { channel: explicitChannel }),
+            volume,
+            fadeMs,
+          },
+        ],
       };
     },
   },

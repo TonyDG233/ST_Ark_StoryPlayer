@@ -71,7 +71,7 @@ export interface StageRenderer {
   setPortraitLayouts(next?: PortraitLayoutTable): void;
   setVignetteVisible(visible: boolean): void;
   setVignetteAlpha(alphaPercent: number): void;
-  cancelPendingWaits(): void;
+  cancelPendingWaits(options?: { keepBanner?: boolean }): void;
   reset(): void;
   getSprites(): SpriteLayer;
   getCamera(): CameraController;
@@ -321,7 +321,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     });
   }
 
-  function cancelPendingWaits(): void {
+  function cancelPendingWaits(cancelOptions?: { keepBanner?: boolean }): void {
     for (const handle of timers) {
       clock.clearTimeout(handle);
     }
@@ -331,7 +331,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     }
     pendingWaitResolvers.clear();
     transitions.cancelPending();
-    locationBannerLayer.clear();
+    if (cancelOptions?.keepBanner !== true) {
+      locationBannerLayer.clear();
+    }
   }
 
   function expandText(raw: string): string {
@@ -869,6 +871,7 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
           ...(op.volume === undefined ? {} : { volume: op.volume }),
           ...(op.loop === undefined ? {} : { loop: op.loop }),
           ...(op.delayMs === undefined ? {} : { delayMs: instantMode ? 0 : op.delayMs }),
+          ...(op.durationMs === undefined || instantMode ? {} : { durationMs: op.durationMs }),
         });
         return;
       }

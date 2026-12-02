@@ -1908,6 +1908,21 @@
   background: rgba(255, 207, 40, 0.26);
 }
 
+.ark-sp-tavern-tag-render {
+  cursor: pointer;
+  border-style: dashed;
+  border-color: rgba(226, 232, 240, 0.42);
+  color: #dbe3f0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ark-sp-tavern-tag-render:hover {
+  border-style: solid;
+  border-color: var(--ark-sp-accent);
+  color: var(--ark-sp-accent);
+  background: rgba(255, 207, 40, 0.16);
+}
+
 .ark-sp-tavern-text {
   color: #e6e8ef;
   font-size: 15px;
@@ -2158,6 +2173,19 @@
 }
 
 .ark-sp-floor-rail-btn:hover {
+  border-color: rgba(255, 207, 40, 0.65);
+  color: #ffffff;
+}
+
+.ark-sp-floor-rail-btn[data-uncached] {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(22, 24, 31, 0.72);
+  color: #8f97a8;
+}
+
+.ark-sp-floor-rail-btn[data-uncached]:hover {
+  border-style: solid;
   border-color: rgba(255, 207, 40, 0.65);
   color: #ffffff;
 }

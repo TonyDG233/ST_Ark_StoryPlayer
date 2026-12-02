@@ -229,4 +229,105 @@ describe('createAvgSkin', () => {
 
     skin.dispose();
   });
+
+  it('LOG 酒馆原文与侧栏均支持显示未渲染楼层，确认渲染后关闭浮层并触发跳转渲染回调', () => {
+    const onJump = vi.fn();
+    const skin = createAvgSkin({
+      doc: document,
+      onPrev: vi.fn(),
+      onAuto: vi.fn(),
+      onSkip: vi.fn(),
+      onToggle: vi.fn(),
+      onJumpToRenderedFloor: onJump,
+    });
+    document.body.appendChild(skin.element);
+
+    skin.setChatLogContext({
+      activeMesId: 3,
+      tavernMessages: [
+        {
+          mesId: 1,
+          swipeId: 0,
+          isUser: false,
+          isSystem: false,
+          speaker: '阿米娅',
+          text: '博士，我们该出发了。',
+          cached: false,
+          current: false,
+        },
+        {
+          mesId: 2,
+          swipeId: 0,
+          isUser: true,
+          isSystem: false,
+          speaker: '博士',
+          text: '走吧。',
+          cached: false,
+          current: false,
+        },
+        {
+          mesId: 3,
+          swipeId: 0,
+          isUser: false,
+          isSystem: false,
+          speaker: '阿米娅',
+          text: '抵达切尔诺伯格。',
+          cached: true,
+          current: true,
+        },
+      ],
+      renderedFloors: [
+        {
+          mesId: 1,
+          swipeId: 0,
+          speaker: '阿米娅',
+          preview: '博士，我们该出发了。',
+          current: false,
+          cached: false,
+        },
+        {
+          mesId: 3,
+          swipeId: 0,
+          speaker: '阿米娅',
+          preview: '抵达切尔诺伯格。',
+          current: true,
+          cached: true,
+        },
+      ],
+    });
+    skin.setOverlay('history');
+
+    // 侧栏展示未渲染楼层 #1 且带有 data-uncached
+    const railBtn1 = skin.element.querySelector<HTMLButtonElement>(
+      '.ark-sp-floor-rail-btn[data-ark-mesid="1"]',
+    );
+    expect(railBtn1).not.toBeNull();
+    expect(railBtn1?.hasAttribute('data-uncached')).toBe(true);
+
+    // 酒馆原文 #1 带「未渲染 · 渲染」按钮，用户楼 #2 不带渲染按钮
+    const renderBtn1 = skin.element.querySelector<HTMLButtonElement>(
+      '.ark-sp-tavern-item[data-ark-mesid="1"] .ark-sp-tavern-tag-render',
+    );
+    expect(renderBtn1?.textContent).toBe('未渲染 · 渲染');
+    expect(
+      skin.element.querySelector(
+        '.ark-sp-tavern-item[data-ark-mesid="2"] .ark-sp-tavern-tag-render',
+      ),
+    ).toBeNull();
+
+    // 点击侧栏 #1 -> 弹出确认渲染提示条；点击确认渲染 -> 关闭 LOG 并回调 onJump(1)
+    railBtn1?.click();
+    const confirmBar = skin.element.querySelector<HTMLElement>('.ark-sp-rail-confirm');
+    const confirmText = skin.element.querySelector<HTMLElement>('.ark-sp-rail-confirm-text');
+    const confirmOk = skin.element.querySelector<HTMLButtonElement>('.ark-sp-rail-confirm-ok');
+    expect(confirmBar?.hidden).toBe(false);
+    expect(confirmText?.textContent).toContain('确认渲染并播放第 #1 楼');
+    expect(confirmOk?.textContent).toBe('确认渲染');
+
+    confirmOk?.click();
+    expect(skin.getOverlay()).toBe('none');
+    expect(onJump).toHaveBeenCalledWith(1);
+
+    skin.dispose();
+  });
 });

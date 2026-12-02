@@ -48,6 +48,7 @@ export class AssetLoadError extends Error {
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
+const MAX_IMAGE_CACHE_SIZE = 128;
 
 /** 能力记忆按域名归档；相对 URL 归入空域名（同源）。 */
 export function domainOf(url: string): string {
@@ -73,6 +74,8 @@ export class AssetLoader {
   private readonly clock: TimerClock;
   private readonly capabilities = new Map<string, Capability>();
   private readonly probes = new Map<string, Promise<Capability>>();
+  private readonly imageCache = new Map<string, HTMLImageElement>();
+  private readonly imageInflight = new Map<string, Promise<HTMLImageElement>>();
   private disposed = false;
 
   constructor(options: AssetLoaderOptions) {
@@ -106,7 +109,8 @@ export class AssetLoader {
   }
 
   /**
-   * 加载图片元素。失败一律 reject `AssetLoadError`，由上层决定回退，不在本层吞掉。
+   * 加载图片元素（内置 LRU 已解码内存缓存与在途请求去重）。
+   * 失败一律 reject `AssetLoadError`，由上层决定回退，不在本层吞掉。
    */
   async loadImage(
     logicalId: string,
@@ -120,23 +124,82 @@ export class AssetLoader {
       throw new AssetLoadError(logicalId, kind, null, 'unresolved');
     }
 
+    const cacheKey = `${kind}:${url}`;
+    const cached = this.imageCache.get(cacheKey);
+    if (cached !== undefined) {
+      // LRU 提权至最新位置；未挂入文档流时零拷贝复用，已挂入文档流时 clone 防止同图双槽抢节点。
+      this.imageCache.delete(cacheKey);
+      this.imageCache.set(cacheKey, cached);
+      return cached.isConnected ? (cached.cloneNode(false) as HTMLImageElement) : cached;
+    }
+
+    const existingFlight = this.imageInflight.get(cacheKey);
+    if (existingFlight !== undefined) {
+      const master = await existingFlight;
+      if (this.disposed) {
+        throw new AssetLoadError(logicalId, kind, url, 'disposed');
+      }
+      return master.isConnected ? (master.cloneNode(false) as HTMLImageElement) : master;
+    }
+
     const el = this.doc.createElement('img');
     el.decoding = 'async';
     el.alt = '';
 
     this.maybeProbe(url);
 
-    const settled = this.waitForImage(el, logicalId, kind, url);
-    el.src = url;
-    await settled;
-    if (typeof el.decode === 'function') {
-      try {
-        await el.decode();
-      } catch {
-        // 部分测试环境或 SVG 场景下 decode 不可用时不影响已完成的 load。
+    const flight = (async (): Promise<HTMLImageElement> => {
+      const settled = this.waitForImage(el, logicalId, kind, url);
+      el.src = url;
+      await settled;
+      if (typeof el.decode === 'function') {
+        try {
+          await el.decode();
+        } catch {
+          // 部分测试环境或 SVG 场景下 decode 不可用时不影响已完成的 load。
+        }
+      }
+      if (!this.disposed) {
+        this.rememberDecodedImage(cacheKey, el);
+      }
+      return el;
+    })();
+
+    this.imageInflight.set(cacheKey, flight);
+    try {
+      return await flight;
+    } finally {
+      if (this.imageInflight.get(cacheKey) === flight) {
+        this.imageInflight.delete(cacheKey);
       }
     }
-    return el;
+  }
+
+  /** 静默预载并解码图片至内存 LRU 缓存，绝不抛错。 */
+  async preloadImage(
+    logicalId: string,
+    kind: 'portrait' | 'background' | 'cg' | 'item' | 'avatar',
+  ): Promise<void> {
+    if (this.disposed) {
+      return;
+    }
+    try {
+      await this.loadImage(logicalId, kind);
+    } catch {
+      // 预载失败静默忽略，真正渲染时走既有降级告警路径。
+    }
+  }
+
+  private rememberDecodedImage(cacheKey: string, el: HTMLImageElement): void {
+    if (this.imageCache.has(cacheKey)) {
+      this.imageCache.delete(cacheKey);
+    } else if (this.imageCache.size >= MAX_IMAGE_CACHE_SIZE) {
+      const oldestKey = this.imageCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        this.imageCache.delete(oldestKey);
+      }
+    }
+    this.imageCache.set(cacheKey, el);
   }
 
   /**
@@ -158,6 +221,8 @@ export class AssetLoader {
     this.disposed = true;
     this.probes.clear();
     this.capabilities.clear();
+    this.imageCache.clear();
+    this.imageInflight.clear();
   }
 
   private createAudioElement(): HTMLAudioElement {

@@ -186,6 +186,7 @@ export interface ValidatedScenePlan {
   readonly background?: string;
   readonly bgm?: string;
   readonly bgeffect?: string;
+  readonly tone?: string;
   readonly summary?: string;
 }
 
@@ -213,12 +214,19 @@ export interface ValidatedBgmPlan {
   readonly key: string;
   readonly titleZh?: string;
   readonly mood?: string;
+  readonly region?: string;
+  readonly intensity?: 1 | 2 | 3;
+  readonly moods?: readonly string[];
+  readonly summary?: string;
 }
 
 export interface ValidatedSfxPlan {
   readonly key: string;
   readonly nameZh?: string;
   readonly use?: string;
+  readonly category?: string;
+  readonly isLoop?: boolean;
+  readonly intensity?: string;
 }
 
 export interface ValidatedAssetSheet {
@@ -765,22 +773,21 @@ export function parseAndValidateAssetSheet(
   }
 
   const bgmByLower = new Map<string, string>();
-  const bgmTitleByKey = new Map<string, string>();
+  const bgmMetaByKey = new Map<string, (typeof bundle.bgms)[number]>();
   for (const key of bundle.allowedAssets.bgms) {
     bgmByLower.set(key.toLowerCase(), key);
   }
   for (const bgm of bundle.bgms) {
-    const label = bgm.titleZh ?? bgm.displayName;
-    if (label) bgmTitleByKey.set(bgm.key, label);
+    bgmMetaByKey.set(bgm.key, bgm);
   }
 
   const sfxByLower = new Map<string, string>();
-  const sfxNameByKey = new Map<string, string>();
+  const sfxMetaByKey = new Map<string, (typeof bundle.sfx)[number]>();
   for (const key of bundle.allowedAssets.sfx ?? []) {
     sfxByLower.set(key.toLowerCase(), key);
   }
   for (const sfx of bundle.sfx) {
-    if (sfx.nameZh) sfxNameByKey.set(sfx.key, sfx.nameZh);
+    sfxMetaByKey.set(sfx.key, sfx);
   }
 
   const portraitSet = new Set(bundle.allowedAssets.portraits);
@@ -873,11 +880,16 @@ export function parseAndValidateAssetSheet(
 
   const upsertBgm = (key: string, mood?: string): void => {
     if (!bgmMap.has(key)) {
-      const titleZh = bgmTitleByKey.get(key);
+      const meta = bgmMetaByKey.get(key);
+      const titleZh = meta?.titleZh ?? meta?.displayName;
       bgmMap.set(key, {
         key,
-        ...(titleZh === undefined ? {} : { titleZh }),
+        ...(titleZh ? { titleZh } : {}),
         ...(mood === undefined ? {} : { mood }),
+        ...(meta?.region ? { region: meta.region } : {}),
+        ...(meta?.intensity !== undefined ? { intensity: meta.intensity } : {}),
+        ...(meta?.mood && meta.mood.length > 0 ? { moods: meta.mood } : {}),
+        ...(meta?.summary ? { summary: meta.summary } : {}),
       });
     }
   };
@@ -909,11 +921,14 @@ export function parseAndValidateAssetSheet(
 
   const upsertSfx = (key: string, use?: string): void => {
     if (!sfxMap.has(key)) {
-      const nameZh = sfxNameByKey.get(key);
+      const meta = sfxMetaByKey.get(key);
       sfxMap.set(key, {
         key,
-        ...(nameZh === undefined ? {} : { nameZh }),
+        ...(meta?.nameZh ? { nameZh: meta.nameZh } : {}),
         ...(use === undefined ? {} : { use }),
+        ...(meta?.category ? { category: meta.category } : {}),
+        ...(meta !== undefined ? { isLoop: meta.isLoop } : {}),
+        ...(meta?.intensity ? { intensity: meta.intensity } : {}),
       });
     }
   };
@@ -970,9 +985,11 @@ export function parseAndValidateAssetSheet(
         const locationTitle = asTrimmedString(s.locationTitle);
         const locationSubtitle = asTrimmedString(s.locationSubtitle);
         const bgeffect = asTrimmedString(s.bgeffect);
+        const tone =
+          asTrimmedString(s.tone) ?? asTrimmedString(s.subtext) ?? asTrimmedString(s.moodArc);
         const summary = asTrimmedString(s.summary);
         if (bg) upsertBg(bg, locationTitle ?? summary);
-        if (bgm) upsertBgm(bgm, summary);
+        if (bgm) upsertBgm(bgm, tone ?? summary);
         scenes.push({
           lines: linesRange,
           ...(locationTitle === undefined ? {} : { locationTitle }),
@@ -980,6 +997,7 @@ export function parseAndValidateAssetSheet(
           ...(bg === undefined ? {} : { background: bg }),
           ...(bgm === undefined ? {} : { bgm }),
           ...(bgeffect === undefined ? {} : { bgeffect }),
+          ...(tone === undefined ? {} : { tone }),
           ...(summary === undefined ? {} : { summary }),
         });
       }
@@ -1094,6 +1112,7 @@ export function formatValidatedAssetSheetMarkdown(
         s.background ? `bg=${s.background}` : '',
         s.bgm ? `bgm=${s.bgm}` : '',
         s.bgeffect ? `bgeffect=${s.bgeffect}` : '',
+        s.tone ? `底色=${s.tone}` : '',
         s.summary ? `(${s.summary})` : '',
       ].filter((p) => p.length > 0);
       if (parts.length > 0) lines.push(`- ${parts.join(' | ')}`);
@@ -1128,22 +1147,35 @@ export function formatValidatedAssetSheetMarkdown(
   }
 
   if (sheet.bgms.length > 0) {
-    lines.push('### 可用 BGM');
+    lines.push('### 可用 BGM（已补全真实强度与忌用说明，请按整场底色严控切曲）');
     for (const bgm of sheet.bgms) {
-      const info = [bgm.titleZh, bgm.mood]
-        .filter((v): v is string => Boolean(v && v.length > 0))
-        .join(' · ');
-      lines.push(`- ${bgm.key}${info ? ` (${info})` : ''}`);
+      const badgeParts = [
+        bgm.intensity !== undefined ? `强度${bgm.intensity}` : '',
+        bgm.region ?? '',
+      ].filter((v) => v.length > 0);
+      const badge = badgeParts.length > 0 ? ` [${badgeParts.join('/')}]` : '';
+      const detailParts = [
+        bgm.titleZh,
+        bgm.moods && bgm.moods.length > 0 ? bgm.moods.join('/') : undefined,
+        bgm.summary,
+        bgm.mood ? `用途:${bgm.mood}` : undefined,
+      ].filter((v): v is string => Boolean(v && v.length > 0));
+      lines.push(
+        `- ${bgm.key}${badge}${detailParts.length > 0 ? ` | ${detailParts.join(' | ')}` : ''}`,
+      );
     }
   }
 
   if (sheet.sfx.length > 0) {
-    lines.push('### 可用音效 SFX');
+    lines.push('### 可用音效 SFX（默认单次不循环；仅 [loop] 条目允许 loop: true）');
     for (const sfx of sheet.sfx) {
+      const loopTag = sfx.isLoop === undefined ? '' : sfx.isLoop ? 'loop' : 'once';
+      const badgeParts = [loopTag, sfx.category ?? ''].filter((v) => v.length > 0);
+      const badge = badgeParts.length > 0 ? ` [${badgeParts.join('|')}]` : '';
       const info = [sfx.nameZh, sfx.use]
         .filter((v): v is string => Boolean(v && v.length > 0))
         .join(' · ');
-      lines.push(`- ${sfx.key}${info ? ` (${info})` : ''}`);
+      lines.push(`- ${sfx.key}${badge}${info ? ` (${info})` : ''}`);
     }
   }
 

@@ -434,6 +434,100 @@ export function createStoryPlayerController(
     scheduleAutoAdvance();
   }
 
+  let fastForwardBeat = false;
+  let preloadEpoch = 0;
+  let preloadActiveCount = 0;
+  const MAX_PRELOAD_CONCURRENCY = 4;
+  const preloadSeenKeys = new Set<string>();
+  const preloadQueue: { key: string; run: () => Promise<void> }[] = [];
+
+  function resetPreloadQueue(): void {
+    preloadEpoch += 1;
+    preloadQueue.length = 0;
+    preloadSeenKeys.clear();
+  }
+
+  function pumpPreloadQueue(epoch: number): void {
+    while (
+      !disposed &&
+      epoch === preloadEpoch &&
+      preloadActiveCount < MAX_PRELOAD_CONCURRENCY &&
+      preloadQueue.length > 0
+    ) {
+      const task = preloadQueue.shift();
+      if (task === undefined) break;
+      preloadActiveCount += 1;
+      void task
+        .run()
+        .catch(() => undefined)
+        .finally(() => {
+          preloadActiveCount -= 1;
+          if (!disposed && epoch === preloadEpoch) {
+            pumpPreloadQueue(epoch);
+          }
+        });
+    }
+  }
+
+  function enqueuePreloadOps(opsSlice: readonly StageOp[], prioritize = false): void {
+    if (disposed || instantRender || opsSlice.length === 0) {
+      return;
+    }
+    const sprites = renderer.getSprites();
+    const collected: { key: string; run: () => Promise<void> }[] = [];
+    const batchSeen = new Set<string>();
+    const pushTask = (key: string, run: () => Promise<void>): void => {
+      if (batchSeen.has(key)) return;
+      batchSeen.add(key);
+      if (preloadSeenKeys.has(key)) {
+        if (prioritize) {
+          const idx = preloadQueue.findIndex((item) => item.key === key);
+          if (idx > 0) {
+            const [existing] = preloadQueue.splice(idx, 1);
+            if (existing !== undefined) {
+              collected.push(existing);
+            }
+          }
+        }
+        return;
+      }
+      preloadSeenKeys.add(key);
+      collected.push({ key, run });
+    };
+
+    for (const op of opsSlice) {
+      if (op.op === 'stage.background' && op.id !== null && op.id !== 'bg_black') {
+        const bgId = op.id;
+        pushTask(`bg:${bgId}`, () => options.assetLoader.preloadImage(bgId, 'background'));
+      } else if (op.op === 'stage.image' && op.id !== null) {
+        const cgId = op.id;
+        pushTask(`cg:${cgId}`, () => options.assetLoader.preloadImage(cgId, 'cg'));
+      } else if (op.op === 'actor.enter') {
+        const pid = op.portraitId;
+        const expr = op.expr ?? null;
+        pushTask(`actor:${pid}:${expr ?? ''}`, () => sprites.preload(pid, expr));
+      } else if (op.op === 'actor.pose' && op.portraitId !== undefined) {
+        const pid = op.portraitId;
+        const expr = op.expr ?? null;
+        pushTask(`actor:${pid}:${expr ?? ''}`, () => sprites.preload(pid, expr));
+      } else if (op.op === 'stage.cutin' && op.portraitId !== null) {
+        const pid = op.portraitId;
+        const expr = op.expr ?? null;
+        pushTask(`actor:${pid}:${expr ?? ''}`, () => sprites.preload(pid, expr));
+      }
+    }
+
+    if (collected.length === 0) {
+      return;
+    }
+    if (prioritize) {
+      preloadQueue.unshift(...collected);
+    } else {
+      preloadQueue.push(...collected);
+    }
+    pumpPreloadQueue(preloadEpoch);
+  }
+
   function startPageDisplay(showInstant: boolean): void {
     clearTypeTimer();
     clearAutoTimer();
@@ -443,7 +537,7 @@ export function createStoryPlayerController(
     skin.setCaptionVisible(true);
 
     const delayMs = showInstant || instantRender || reduced ? 0 : prefs.typeDelayMs;
-    if (delayMs <= 0 || typingChars.length === 0) {
+    if (delayMs <= 0 || typingChars.length <= 1) {
       revealedCount = typingChars.length;
       typing = false;
       if (page !== undefined) {
@@ -457,9 +551,10 @@ export function createStoryPlayerController(
       return;
     }
 
-    revealedCount = 0;
+    // 首帧立即显示第 1 个字，避免点击后先闪空框再等一个 typeDelayMs 才出字
+    revealedCount = 1;
     typing = true;
-    skin.setRichRuns([]);
+    skin.setRichRuns(sliceRichRuns(typingChars, 0, 1));
     skin.setAdvance(false);
     syncUi();
 
@@ -522,6 +617,10 @@ export function createStoryPlayerController(
       }
     }
     startPageDisplay(showInstant);
+    // 玩家读当前句时将紧随其后的若干拍提权到后台预热队首
+    if (!showInstant && cursor + 1 < mutableOps.length) {
+      enqueuePreloadOps(mutableOps.slice(cursor + 1, cursor + 28), true);
+    }
   }
 
   function shouldRunPredicate(references: readonly string[] | null): boolean {
@@ -559,6 +658,7 @@ export function createStoryPlayerController(
 
   async function stepUntilStop(token: number, skipMode: boolean): Promise<void> {
     phase = 'playing';
+    fastForwardBeat = false;
     syncUi();
 
     while (!disposed && token === runToken) {
@@ -883,7 +983,7 @@ export function createStoryPlayerController(
         }
       }
 
-      const opWarnings = await renderer.applyOp(op, { instant: instantRender });
+      const opWarnings = await renderer.applyOp(op, { instant: instantRender || fastForwardBeat });
       if (opWarnings.length > 0) {
         warnings.push(...opWarnings);
       }
@@ -900,8 +1000,13 @@ export function createStoryPlayerController(
       return;
     }
     if (phase === 'playing') {
-      if (!fromAuto && !theaterMode && renderer.getLocationBanner().isActive()) {
-        renderer.getLocationBanner().fastForwardExit();
+      if (!fromAuto && !theaterMode) {
+        const bannerActive = renderer.getLocationBanner().isActive();
+        if (bannerActive) {
+          renderer.getLocationBanner().fastForwardExit();
+        }
+        fastForwardBeat = true;
+        renderer.cancelPendingWaits({ keepBanner: bannerActive });
       }
       return;
     }
@@ -1343,6 +1448,7 @@ export function createStoryPlayerController(
       warnings.length = 0;
 
       renderer.reset();
+      resetPreloadQueue();
       skin.setDecision(null);
       skin.setOverlay('none');
       skin.setHiddenUi(false);
@@ -1362,11 +1468,21 @@ export function createStoryPlayerController(
           Number.isFinite(loadOptions.startBeatIndex)
             ? Math.trunc(loadOptions.startBeatIndex)
             : 0;
+        const preloadSnapshot = [...mutableOps];
+        const preloadStartEpoch = preloadEpoch;
+        // 延迟一个微任务启动整楼按序限流后台预热，确保第 1 拍自身渲染最先发出请求、不被后续素材挤占连接
+        void Promise.resolve().then(() => {
+          if (!disposed && preloadStartEpoch === preloadEpoch) {
+            enqueuePreloadOps(preloadSnapshot, false);
+          }
+        });
         if (targetBeat > 0 && targetBeat < totalDialogues) {
           await fastForwardToBeat(token, targetBeat);
         } else {
           await stepUntilStop(token, false);
         }
+      } else {
+        enqueuePreloadOps(mutableOps, false);
       }
     },
     async appendOps(newOps, meta) {
@@ -1388,6 +1504,8 @@ export function createStoryPlayerController(
           }
         }
         totalDialogues += countDialogueOps(newOps);
+        // 新流式片段到达时，立刻按序把本批新增图片素材加入后台限流预热队列
+        enqueuePreloadOps(newOps, false);
       }
 
       if (meta?.isFinal === true) {
@@ -1574,6 +1692,7 @@ export function createStoryPlayerController(
       }
       disposed = true;
       runToken += 1;
+      resetPreloadQueue();
       clearTypeTimer();
       clearAutoTimer();
       doc.removeEventListener('keydown', onKeyDown);

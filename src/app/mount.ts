@@ -697,7 +697,7 @@ export function createStExtensionRuntime(
       };
     });
 
-    const renderedFloors: SkinRenderedFloorItem[] = [];
+    const renderedFloorMap = new Map<number, SkinRenderedFloorItem>();
     for (const [mesId, entry] of latestEntryByMesId.entries()) {
       const liveFloor = floorByMesId.get(mesId);
       const speaker = liveFloor?.speakerName || entry.usedAssetsSummary?.lastSpeaker || '角色';
@@ -705,15 +705,30 @@ export function createStExtensionRuntime(
         liveFloor?.text.replace(/\s+/gu, ' ').trim() ||
         entry.usedAssetsSummary?.lastLineExcerpt ||
         `第 #${mesId} 楼`;
-      renderedFloors.push({
+      renderedFloorMap.set(mesId, {
         mesId,
         swipeId: liveFloor?.swipeId ?? entry.swipeId,
         speaker,
         preview: rawPreview.length > 26 ? `${rawPreview.slice(0, 26)}…` : rawPreview,
         current: activeMesId === mesId,
+        cached: true,
       });
     }
-    renderedFloors.sort((a, b) => a.mesId - b.mesId);
+    // 侧栏同时列出尚未渲染的历史 AI 楼层，允许玩家点击确认后直接渲染并播放
+    for (const floor of floors) {
+      if (renderedFloorMap.has(floor.mesId)) continue;
+      if (floor.isUser || floor.isSystem || floor.text.trim().length === 0) continue;
+      const rawPreview = floor.text.replace(/\s+/gu, ' ').trim() || `第 #${floor.mesId} 楼`;
+      renderedFloorMap.set(floor.mesId, {
+        mesId: floor.mesId,
+        swipeId: floor.swipeId,
+        speaker: floor.speakerName || '角色',
+        preview: rawPreview.length > 26 ? `${rawPreview.slice(0, 26)}…` : rawPreview,
+        current: activeMesId === floor.mesId,
+        cached: false,
+      });
+    }
+    const renderedFloors = [...renderedFloorMap.values()].sort((a, b) => a.mesId - b.mesId);
 
     return {
       activeMesId,
@@ -1330,6 +1345,9 @@ export function createStExtensionRuntime(
         }
 
         if (openStage) {
+          if (activeMesId !== null && activeMesId !== floor.mesId) {
+            controller.renderer.getAudio().stopSfx(undefined, 0);
+          }
           showStatus(
             `正在调度 AI 导演（#${floor.mesId} · ${settings.indexMode} · ${settings.model}）…`,
             false,
