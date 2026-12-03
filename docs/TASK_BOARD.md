@@ -8,7 +8,7 @@
 
 **阶段①–⑤ MVP 全闭环与阶段⑥ Wave 6A / 6B-1 / 6B-2 / 6C-1A / 6C-1B + 阶段⑦官剧效果器全量摸底已全部落地**：
 
-- **数据打标旁路（WSL2 已交付全部 P0/P1 核心数据与 §17 SFX / §18 世界书映射）**：四 Tab 本地审查台已上线（`c9b3dfa`/`29c8cf3`，1,807/1,807 命中）；`character_states.json` 完成净 **132** 视觉去重、**183** 基础包着装锚点清零 `[常规]`、9 愚人节与特殊视觉标签、**195** 组 4D 状态；`character_names.json` 扩展至 **541** 条（含 16 条 `verified`）；`background_semantics.json` 达成 **1,081 / 1,081** 全覆盖；`face_emotions.json` v3 封装首批 **153 包 / 195 组 / 2,100 差分**（后续以 Neon 原地洗牌修复旧 DS 基线）；`character_entities.json` 跨名归并 **49** 条；`bgm_semantics.json` **295 / 295** 全覆盖；`generic_npc_semantics.json` **520 / 520** 全覆盖（6 名晋升具名配角）；**`sfx_semantics.json` 1,586 / 1,586 全覆盖**（`fb3fba6`）；**`worldbook_portrait_map.json` 813 条（含 `uidReuseGuards` 防 465/839 跨类误撞）正式冻结交付**（`b8f33c0`）。
+- **数据打标旁路（WSL2 已完成 7/8 核心资产域与本地具名微表情 100% 清零）**：四 Tab 本地审查台已上线（`c9b3dfa`/`29c8cf3`，1,807/1,807 命中）；`character_states.json` 完成净 **132** 视觉去重、**183** 基础包着装锚点清零 `[常规]`、9 愚人节与特殊视觉标签、**195** 组 4D 状态；`character_names.json` 扩展至 **541** 条（含 16 条 `verified`）；`background_semantics.json` 达成 **1,081 / 1,081** 全覆盖；`character_entities.json` 跨名归并 **49** 条；`bgm_semantics.json` **295 / 295** 全曲真听精洗（`5dbbcf5`）；`generic_npc_semantics.json` **520 / 520** 全覆盖（6 名晋升具名配角，待复验 86 包多差分）；**`sfx_semantics.json` 1,586 / 1,586 全覆盖与 1,231 条人工精洗**（`fb3fba6` / `59ed7dc`）；**`worldbook_portrait_map.json` 813 条冻结交付**（`b8f33c0`）；**`face_emotions.json` v3 完成 153 包旧基线盲审洗牌（`9a59487`）+ Wave B4–B10 共 13 批扩包收官（`61ef62d`），累计 916 包 / 1,115 组 / 11,005 条差分（全库频次覆盖率 83.65%，本地具名多差分队列 100% 清零）**。剩余唯一大域为 **CG 图包全量语义打标（`cg_semantics.json`，0 / 1,888）** 及非单立绘通用 NPC 复验 / 仅在线新版本 / 愚人节补标。
 - **UI / 剧情演出主线（Windows 主线，Wave 6B-2 `7888340` + Wave 6C-1A `bae2ad3` + 补丁 `025e35d`/`de17cff` + Wave 6C-1B 已落地）**：
   - **Wave 6C-1A 补丁 & 工具收口（`025e35d` + `de17cff`）**：`pnpm prompt:dump` 默认切 `tiered` 并附 11 组真实内存工具返回案例；热激活 `fb3fba6` 全量中文 SFX 语义（运行时可播 1,337/1,337 100% 覆盖，`tiered=17,815 tok`）；官剧 Top 15 清单补全官译中文活动/关卡名与脚本进度百分比；移除 `filePointers` 40 条硬上限与 HTTP 413 静默截断；LOG 全面升级（末楼顶部对齐 + 千楼倒序 25 条渐进加载零跳动 + 纯 DOM 零 `innerHTML` XML/代码块折叠抽屉与轻量排版 + 空态防截断 + Playground 原消息流同步）。
   - **Wave 6C-1B**：正式合流 `b8f33c0`（813 条世界书立绘映射 + 49 实体归并 + 520 通用 NPC），新增纯函数三级容错匹配器 `worldbook-matcher.ts`（严格执行 `uidReuseGuards` 防 v0.1 465/839 误撞，零读取世界书正文）与设置抽屉三模式开关 `worldbookPortraitMode`（`annotate` 软标注默认 / `lock` 直接锁定且多形态并存自动降级 / `off` 关闭）；构建期自动统计 8 大资产域三阶段覆盖率（无语义 / Agent 打标 / 人工校对）并渲染至设置抽屉「运行诊断」与 Playground；修复 Playground 网页端 vs CLI 漂移（`maxAgentTurns` 显式控件与脏 `localStorage` 自愈、跨楼自动清旧快照、`dist/` mtime 热刷新）并新增 `ab_runs/*.json` 一键载入回放。
@@ -17,7 +17,7 @@
 
 | 轨道 | 当前状态 | 下一步 | 写入边界 |
 | --- | --- | --- | --- |
-| 数据打标旁路（WSL2） | **背景 1,081 + 实体归并 40 + 角色状态 132 去重 + BGM 295 + 通用 NPC 526 全部交付**（`ab53845` → `abe5485`） | 完成 §17 冻结与 `data/generated/sfx_semantics.json`（1,586/1,586，主线已预埋热插拔，`pnpm build` 即生效），随后以 Neon 原地洗牌旧 DS 基线 B2/B3_s1 表情（保持 v3 Schema/路径不变）；日常互通写 `reference/agent_bridge/sidecar_status.md` | 只写 `reference/tagging_tasks/`、`reference/agent_bridge/sidecar_status.md`、`data/overrides/`、`data/checks/`（**不写 `docs/TASK_BOARD.md`**） |
+| 数据打标旁路（WSL2） | **7/8 核心域全交付 + 本地具名多差分微表情 916 包 100% 收官**（背景 1,081 / BGM 295 / SFX 1,586 / 通用 NPC 520 / 世界书映射 813 / 跨名归并 49 / 微表情 916 包·11,005 差分·频次覆盖率 83.65%，最新 `61ef62d`） | ① **最重要收尾工程：CG 图包 1,888 张全量语义打标**（`data/generated/cg_semantics.json`，当前 0/1,888）；② 非单立绘通用 NPC 复验（86 包多差分核查误归类）；③ 新版本/仅在线立绘打标（58 包，含 31 包多差分）；④ 愚人节立绘补标（9 包 / 60 差分）；日常互通写 `reference/agent_bridge/sidecar_status.md` | 只写 `reference/tagging_tasks/`、`reference/agent_bridge/sidecar_status.md`、`data/overrides/`、`data/checks/`（里程碑由主线同步 `docs/TASK_BOARD.md`，本次经用户显式授权同步打标板块） |
 | UI / 剧情演出主线（Windows） | **阶段⑥ Wave 6B-2（`7888340`）+ Wave 6C-1A（`bae2ad3`）+ 阶段⑦前置官剧效果器统计全部落地**（48 文件 / 587 单测 + 5/5 E2E，5,614 官剧统计完备） | **Wave 6C-1B**（待旁路交付多版本世界书映射后合流自动锁态）、**Wave 6C-2**（流式剧场 `appendOps` 水位线 + LOG 虚拟滚动置底 + 移动端键盘适配）与 **阶段⑦**（视听默认文法与 Unity 粒子精修，严守双红线） | 只读 `data/`，只写 `src/` / `docs/` / `reference/agent_bridge/mainline_status.md`，统一在里程碑维护 `docs/TASK_BOARD.md` |
 
 ## 2. 数据打标旁路
@@ -48,43 +48,51 @@
   - `f75008e` → `e27af65` → `da526b1`：`data/overrides/character_states.json` 完成净 **132** 视觉去重（`visualDuplicateOf`）、**183** 基础包着装锚点清零 `[常规]`、9 愚人节与特殊视觉标签、**195** 组 4D `groupState`；
   - `047613c`：`data/generated/face_emotions.json` v3 封装首批 **153** 包 / **195** 组 / **2,100** 条差分（注：旁路抽检发现旧 DS 基线 B2/B3_s1 串格率 21.47%，SFX 完成后将用 Neon 原地洗牌，v3 Schema/路径不变）；
   - `f3527fd` → `031c518`：落地 `docs/specs/TAGGING_PLAYBOOK_AND_PITFALLS.md`、冻结 `docs/DATA_SCHEMAS.md` §15/§16、`data/overrides/character_entities.json` 跨名归并 **40** 条（+23 别名回补）；
-  - `934272a`：**`data/generated/bgm_semantics.json` 295 / 295 全覆盖**；
-  - `abe5485`：**`data/generated/generic_npc_semantics.json` 526 / 526 全覆盖**（18 类受控 `role`）。
+  - `934272a` → `5dbbcf5`：**`data/generated/bgm_semantics.json` 295 / 295 全覆盖** + 全曲包络智能切片真听精洗与打标范式文档落盘；
+  - `abe5485`：**`data/generated/generic_npc_semantics.json` 520 / 520 全覆盖**（18 类受控 `role`，6 名晋升具名配角）；
+  - `a1dec83` → `fb3fba6` → `59ed7dc`：冻结 `docs/DATA_SCHEMAS.md` §17，**`data/generated/sfx_semantics.json` 1,586 / 1,586 全覆盖**，完成 1,231 条旧正则 SFX 语义全量人工精洗与去克隆硬门禁；
+  - `0c9ff65` → `83c1373` → `b8f33c0`：冻结 `docs/DATA_SCHEMAS.md` §18，**`data/generated/worldbook_portrait_map.json` 813 条冻结交付**（含 `uidReuseGuards` 防 465/839 跨类误撞，`character_entities.json` 扩至 49 条）；
+  - `6d64971` → `3bc47b8` → `4db7817` → `9a59487`：**旧表情 153 包基线盲审洗牌全部清零**（B1 3 包 + B2 30 包 + B3_s1 60 包 + B3_s2 60 包），配套省力核查三件套（Tier-1 分诊图、情绪聚类墙、指纹冲突核查）上线；
+  - `7366e4e` + `e60d672`：落地微表情增量扩包备料器（`prepare_face_expand_batch.py`）、无旧标验收模式、自动发现构建支持及空/偏移裁切框根修；
+  - **微表情全量增量扩包 Wave B4–B10（13 批全清零，本地具名多差分立绘队列 100% 收官）**：
+    - Wave B4：`b4_s1`（`8d8b196`, +60）+ `b4_s2`（`88dfc83`, +60）
+    - Wave B5：`b5_s1`（`e150cc6`, +60）+ `b5_s2`（`a4402f2`, +60）
+    - Wave B6：`b6_s1`（`c5bf9d0`, +60）+ `b6_s2`（`46d67a7`, +60）
+    - Wave B7：`b7_s1`（`ec28896`, +60）+ `b7_s2`（`8b15d99`, +60）
+    - Wave B8：`b8_s1`（`352d1cc`, +60）+ `b8_s2`（`40ed76b`, +60）
+    - Wave B9：`b9_s1`（`2f08247`, +60）+ `b9_s2`（`d57f17a`, +60）
+    - Wave B10 收官：`b10_s1`（`61ef62d`, +43，Rank 721–763 / freq 20–0，46 组 / 359 原生 + 21 继承 = 380 差分，R2=0 / R3=0 / trueConflict=0 / cropErrors=0，3 条 soft fpConflicts 均目视确认为误报）
+    - **最终累计成果**：`data/generated/face_emotions.json`（v3）覆盖 **916 包 / 1,115 组 / 11,005 条差分**（`missing=949`，全库 1,865 包频次加权覆盖率 **83.65%**，`8,400,272 bytes`，`sha256: 86e10d2c...`，本地具名多差分队列剩余 **0 包**；全部 873 历史包零漂移，double-build `cmp -s`、TS Zod、Python 9/9 单测、`check-assets` 全绿）。
 
-### 2.2 进行中
+### 2.2 进行中 / 阶段休整前待排期尾项
 
-- [ ] **§17 冻结与 `data/generated/sfx_semantics.json`（1,586 / 1,586 全量生成中）**；完成后启动 Neon 原地洗牌旧 DS 基线 B2/B3_s1 表情（保持 v3 Schema/路径不变）。
-
-- [ ] B1 10 页人工抽检（BASE 锚点、全差分分页、refband 不跨组、裁切包含眉眼鼻嘴下巴；已完成打标/合并）。
-- [ ] B2 30 包人工抽检（已完成打标/合并：107 页 / 398 条，mean 0.8752，needs_review 0；重点 8 个继承组与 6 个 4D pose 包）。
-- [ ] B3 s1 人工抽检（已完成打标/合并：253/253 页 PASS，832 条 mean 0.8718，needs_review 0；重点 12 个继承组、12 个 4D pose 包与 5 个重标包）。
-- [x] **B3 5 包定向重标（原阻塞项，已解除）**：`avg_1035_wisdel_1` / `avg_1040_blaze2_1` / `avg_4114_harold_1` / `avg_4235_thumpy_1` / `avg_npc_296_1` 已重生成带「证据下限」的 prompt 并重标 48 页，`avg_npc_296_1 p1` 补证据；`aggregate_face_batch.py --batch-name b3_s1` 重跑 253/253 PASS。
-- [x] B3 s1 F1 修复后 4 包定向重标（`avg_108_silent_1` / `avg_4072_ironmn_1` / `avg_4114_harold_1` / `avg_npc_296_1`；旧 results 与 merged 已移入 `_discarded/`，页面/差分/refband/prompt 已定向重建并重标，批次 current 832 差分 / 253 页，imageIssues 0）。
-- [ ] 人工抽检 B3 s2 `merged/`（重点 14 个多 group 包与 38 条弱证据：28 待标 + 10 继承）。
-- [ ] `portrait_face` 结果聚合的 schema 冻结复核（`docs/DATA_SCHEMAS.md` §13）。
+- **本地具名多差分微表情与 P0/P1 7 大核心资产域已收官**（当前 8 域仪表盘：立绘实体 1,797/1,808 100.00%、多形态状态 529/530 99.81%、微表情差分 916/1,865 频次覆盖率 83.65%、通用 NPC 520/520 100.00%、背景 1,081/1,085 100.00%、BGM 295/295 100.00%、SFX 1,586/1,586 100.00%、**CG 0/1,888 0.00%**）。
+- [x] **§17 冻结与 `data/generated/sfx_semantics.json`（1,586/1,586）及旧基线 153 包盲审洗牌**：已全部完成（`fb3fba6` / `59ed7dc` / `9a59487`）。
+- [ ] **后续收尾 4 项登记（按优先级排期，详见 §2.4）**：① **【最重要收尾工程】CG 图包全量语义打标（1,888 张）**；② **非单立绘通用 NPC 复验（86 包多差分核查）**；③ **新版本 / 仅在线立绘打标（58 包）**；④ **愚人节立绘补标（9 包 / 60 差分）**。
 
 ### 2.3 阻塞 / 风险
 
-- **表情数据待抽检**：B1 10 页、B2 30 包（107 页 / 398 差分）、B3 s1（253 页 / 832 差分）、B3 s2（60 包 / 239 页 / 841 条）均已聚合且 0 FAIL；抽检通过前不冻结 `face_emotions.json`；四批 mean 0.8886 / 0.8752 / 0.8718 / 0.8706，needs_review 均为 0。
-- **needs_review 阈值已被新证据规则架空（已知观测，不重跑 B1–B3）**：schema v5 §13.7 强制有有效 refband 必含 `ref`，且多信号置信度收敛在 0.85–0.95，旧的 `needs_review`（<0.78 或单信号）阈值实际已无条目，不能据此认为三批没有弱证据。现已落地：聚合 review 持久新增「仅 `visual+ref` 弱证据」子栏（含待标/继承分列），另有 `reports/weak_evidence_existing.md` 汇总存量三批（B1 1 条 / B2 3 条 / B3 s1 51 条）；b3_s2 为 38 条（28 待标 + 10 继承）。
-- **B3 5 包证据下限缺口（已修复）**：`avg_4235_thumpy_1` / `avg_1035_wisdel_1` / `avg_4114_harold_1` / `avg_1040_blaze2_1` / `avg_npc_296_1` 原 46 页 / 129 条缺 `ref`，已重生成带证据下限的 prompt 并重标 48 页 + `npc296 p1` 补证据，重聚合 253/253 PASS；静态复核：三批均未聚合 `_discarded/` / `_stale_legacy/`（B1 merged 3、B2 merged 38、B3 merged 76）。
-- **B3 s1 素材异常已清零（F1 修复 + 4 包定向重标）**：首轮 imageIssues 20 条（`avg_108_silent_1` 4、`avg_4072_ironmn_1` 9、`avg_4114_harold_1` 4、`avg_npc_296_1` 2）根因为整身差分被 `composite_face` 缩到 faceRect、128 脸贴片未用 hub `alphaTex` 去背、`classify_diffs` 用合成后面积比。已修 `face_batches.py` / `build_face_batch.py` 的合成器与 alpha 链路、`classify_diffs` 改用原始差分面积，4 包重标后 imageIssues 0 / failedPacks 0；`needs_review` 生成同时跳过 `_discarded/` 并按 `(pack,group,id)` 去重。
-- **NPC 名称与背景语义未完成**：`data/checks/character_unmapped_report.json` 显示 1,808 包中 537 个映射到 PRTS 名、1,270 个未映射（其中 499 个 `name` 为 null、26 个非 NPC 未映射、0 个疑似错名；`avg_6d5_1` 已标记为非立绘 `non_character`，不再计入未映射池）；地点词 → 背景 id 属 M6 欠账。
-- **表情覆盖率仍低**：`face_emotions.json` 仍为 pending，尚无正式表情表；渲染侧只能先走「官方 expression + 剧本先验」占位。
+- **CG 图包语义仍为 0%（最重要收尾欠账）**：全库 1,888 张 CG（`data/generated/cg_catalog.json`）尚未建立 `cg_semantics.json` 语义表，导演现阶段无法精准检索与调用剧情 CG；需冻结 Schema 契约（情景/人物/氛围/剧情上下文/多差分 CG 归组）后启动分批视觉+剧本双信号打标。
+- **非单立绘通用 NPC 存在误归类风险（本次只读快扫已实锤高疑似样本）**：微表情扩包排除队列中的 **86 包**多差分 `generic_npc`（`≥6` 差分 37 包、`4–5` 差分 19 包、`2–3` 差分 30 包）中，快扫发现一批高差分且具鲜明人设的角色因非标准主线 `story/`（如生息演算/集成战略）或早期宽口径归类落入通用池，典型如 `avg_npc_898_1`（40 差分，哥伦比亚西装大鸽子）、`avg_npc_801_1`–`805_1`（11–24 差分，生息演算王酋/曼提柯女/探险家/向导）、`avg_npc_1160_1`（14 差分，老修士）、`avg_npc_1242_1`（13 差分，炎国农家少女）、`avg_npc_1729_1` / `avg_npc_2245_1`（13 差分）、`avg_npc_2013_1` / `avg_npc_485_1` / `avg_npc_570_1`（11 差分）、`avg_npc_294_1`（10 差分，老船夫）等。需在下一轮复验中核查身份并决定「晋升具名池 + 补标微表情」或保留通用路人池。
+- **新版本 / 仅在线与愚人节立绘尚未覆盖**：本地解包未包含的 `online_only` 共 **58 包**（含 **31 包**多差分：怪物猎人联动 10 包 + 新干员/新活动 20 包 + 特殊号 `avg_npc_9998_1`，及 27 包单图）与 `april_fools` **9 包 / 60 差分**（`avg_npc_2250_1`–`2256_1`、`avg_npc_380_1`、`avg_npc_9999_1`）暂未打标；渲染层遇到缺失微表情或未建档包时可按基准图与 PRTS 在线兜底降级，不阻塞播放。
+- **历史说明（已解决留档）**：B1–B3 旧 DS 基线串格、B3 5 包证据下限缺口、F1 素材异常、空/偏移裁切框、全量背景与 NPC 映射均已修复并合库；扩包阶段已改用 Tier-1 分诊图 + 情绪聚类墙 + `fpConflicts` 三件套验收，替代旧版单一置信度阈值。
 
 ### 2.4 下一步勾选清单
 
-- [ ] 用户抽检 `b1_preview.png` 与 10 页页面/`merged/` 结果，确认分页/裁切/refband 口径与 29 条标注。
-- [x] 生成 `b2_top30` 任务包（30 包 / 107 页，`reference/tagging_tasks/portrait_face/b2_top30/plan.json`，生成时全部 `pending`，现已完成合并）。
-- [x] 执行 `b2_top30`（30 包 / 38 组 / 107 页；107/107 PASS，398 条合并完成，mean 0.8752）。
-- [ ] 人工抽检 B2 30 包 `merged/` 结果（重点 8 个继承组与 6 个 4D pose 包）。
-- [x] 执行 `b3_s1` 重聚合（`--batch-name b3_s1`；253/253 页 PASS，76 组 / 832 条，mean 0.8718）。
-- [ ] 人工抽检 B3 s1 `merged/` 结果（重点 12 个继承组、12 个 4D pose 包与 5 个重标包）。
-- [x] 生成并执行 `b3_s2`（60 包 / 78 组 / 239 页；239/239 PASS，841 条，mean 0.8706，0 FAIL，review 含弱证据子栏；3 包 Neon 定向修复验收通过）。
-- [ ] 人工抽检 `b3_s2` `merged/` 与弱证据子栏（28 待标 + 10 继承）；下一批 `b3_s3` 待指令，不自动启动。
-- [x] 三批收尾重聚合（`merge_b1_pages.py` + `aggregate_face_batch.py`；重写 `merged/`、`<batch>_report.json`、`<batch>_review.md`、`<batch>_anomalies.json` 与 `data/checks/needs_review*.json`）。
-- [x] 每批收尾产出 `reports/b2_report.json`（成功页/失败页/继承节省/置信度分布/needs_review）。
-- [ ] 结果只落 `reference/tagging_tasks/` 与 `data/checks/`，**不自动 commit**。
+- [x] B1–B3 旧基线 153 包全量盲审洗牌与 `face_emotions.json` v3 封装（`9a59487`）。
+- [x] Wave B4–B10 共 13 批本地具名多差分微表情扩包（`8d8b196` → `61ef62d`，累计 **916 包 / 1,115 组 / 11,005 差分**，本地具名多差分队列 100% 清零，频次覆盖率 **83.65%**）。
+- [ ] **【最重要收尾工程】CG 图包全量语义打标（`data/generated/cg_semantics.json`，1,888 张）**：
+  - 冻结 `docs/DATA_SCHEMAS.md` CG 语义契约（画面主体、氛围情绪、活动/关卡剧情上下文、关键演出触发语义、与 `background_semantics.json` 的边界及多差分/拼接 CG 归组规则）；
+  - 搭建剧本上下文提取 + 分页看图打标/质检/合库管线，分批完成全库 **1,888 张** CG 语义精标与主线只读合流。
+- [ ] **非单立绘通用 NPC 复验（86 包多差分 `generic_npc` 核查）**：
+  - 针对排除队列中未与单立绘重合的 **86 包**多差分通用 NPC（优先复核 `spr >= 6` 的 37 包，重点核查 `avg_npc_898_1`、`avg_npc_801_1`–`805_1`、`avg_npc_1160_1`、`avg_npc_1242_1`、`avg_npc_1729_1`、`avg_npc_2245_1`、`avg_npc_2013_1`、`avg_npc_485_1`、`avg_npc_570_1`、`avg_npc_294_1` 等高疑似误归入通用池角色）；
+  - 对确认为具名/重要剧情角色者：从通用 NPC 池移除、补写 `character_names.json` / `character_entities.json` 归属并纳入微表情补标；对确为多差分通用路人者明确策略（保留通用池或按需补表情）。
+- [ ] **新版本 / 仅在线立绘打标（`online_only` 58 包，含 31 包多差分）**：
+  - 覆盖怪物猎人联动 10 包（`avg_1029_Yato2_1`、`avg_1030_noirc2_1`、`avg_npc_750_1`–`761_1`）、高于本地解包版本的新干员/新活动 20 包（`avg_4244_tocka_1`–`4247_oxi_1`、`avg_npc_2327_1`、`avg_npc_2420_1`–`2432_1`、`2447_1`、`2462_1`）及 `avg_npc_9998_1`（另含 27 包单图）；
+  - 更新本地解包源或按需在线拉图完成实体/状态核名建档与多差分微表情补标。
+- [ ] **愚人节立绘打标（`april_fools` 9 包 / 60 差分）**：
+  - 覆盖 `avg_npc_2250_1`–`2256_1`、`avg_npc_380_1`、`avg_npc_9999_1`（共 60 张差分）；
+  - 独立批次补标微表情，同时保持 `april_fools` 隔离标签（不进常规静态字典、避免正经演出误召回串戏）。
 
 ## 3. UI / 剧情演出主线
 
@@ -162,12 +170,8 @@
 - **双 Agent 单写者约定**：日常状态互通统一读写 gitignored 的 `reference/agent_bridge/`（主线只写 `mainline_status.md`，WSL2 旁路只写 `sidecar_status.md` 与 `pipeline_progress.json`）；**`docs/TASK_BOARD.md` 由 Windows 主线在阶段里程碑统一同步维护**，彻底杜绝双线写冲突。
 - 交接：更新 §6，附提交哈希/文件路径/门禁结果；不写无证据的「已完成」。
 - **下阶段优先队列**：
-  1. **P0（旁路）**：补齐 `bgm_semantics.json` / `cg_semantics.json` 并写 `reference/agent_bridge/sidecar_status.md`；
-  2. **P1（旁路 · 跨名/幼名/称号/`?`尾缀多形态立绘自动化归并）**：当前 `build_character_catalog.py` 仅按「`baseCharId` + 精确同名」聚出 220 个多包实体，导致 `avg_npc_1121_1(薇薇安)` / `avg_npc_215_1(烛骑士)` → `char_4098_vvana(薇薇安娜)`、`avg_421_laplum_1(拉菲艾拉)` → 羽毛笔、以及 7 个末尾带 `?` 变体包（`能天使?`/`德克萨斯?`/`阿米娅?`/`Mon3tr?`/`娜斯提?`/`刻俄柏?`/`银灰?`）未并入本体。建议按 4 层可脚本化管线批量产出候选并写入 `data/overrides/character_entities.json`（主线 `build.mjs` 已全量合流，零代码改动生效）：
-     - **L1 确定性清洗**：剥离尾缀 `?`/`？`/引号归并 `?` 包；解析 `avg_<数字>_*` 干员编号段对齐 `char_<数字>_*`；
-     - **L2 本地剧情信号**：扫描 `observedSpeakers` 跨包交叉命中（如 `avg_4098_vvana_1` 自身 `observedSpeakers` 已含 `"薇薇安": 3`）+ 同活动章节子串/前缀匹配；
-     - **L3 PRTS MediaWiki 只读元数据 API**：用 `list=imageusage` / `prop=images` 反查干员词条「剧情立绘」挂载的 `Avg_npc_*` 文件归属，辅以 `redirects` 查询称号/本名重定向（只读元数据、严禁抓媒体/正文）；
-     - **L4 拼图快审落盘**：复用 `_compose_pose_grid.mjs` 左右拼图剔除同名异人/亲属误命中后写入 `character_entities.json`（`merges` + `packOverrides`）并重建 catalog。
+  1. **P0（旁路 · 最重要收尾工程）**：冻结 Schema 并启动 **CG 图包全量语义打标（`data/generated/cg_semantics.json`，1,888 张）**；此前 P0 的 `bgm_semantics.json`（295/295）、`sfx_semantics.json`（1,586/1,586）、`worldbook_portrait_map.json`（813 条）、`character_entities.json`（49 条跨名归并）及本地具名多差分微表情（916 包 / 11,005 差分）均已交付；
+  2. **P1（旁路 · 长尾立绘复验与补标）**：① **非单立绘通用 NPC 复验**（核查排除队列 86 包多差分 `generic_npc` 是否误归类，优先核查 37 包 `spr >= 6` 高疑似样本并晋升具名角色）；② **新版本 / 仅在线立绘打标**（`online_only` 58 包，含 31 包多差分：怪猎联动 10 包 + 新版本 20 包 + `avg_npc_9998_1`）；③ **愚人节立绘补标**（`april_fools` 9 包 / 60 差分，保持隔离标签防串戏）；
   3. **主线**：待旁路产出后只读合流；后续体验优化含同楼断点续播（按 `chatIdentity + mesId` 记 `lastBeatIndex`）与世界书可控管理扩展口。
 
 ## 6. 变更记录（追加）
@@ -424,3 +428,7 @@
     - `src/app/mount.ts`、`src/ui/skin/skin.ts`、`src/ui/style.css`：侧栏同时列出历史未渲染 AI 楼层（虚线 `data-uncached` 区分），LOG 酒馆原文区向上滚动可浏览更早楼层并附「未渲染 · 渲染」按钮；点击弹出「确认渲染并播放第 #N 楼 / 确认渲染」二次确认条，确认后立刻关闭 LOG 浮层、切入导演等待态并在渲染/首批流式就绪后自动开播。
   - **旁路 Wave B6 `b6_s2` 合流打包**：已纳入旁路提交 `46d67a7`（Rank 301–360，+60 包），`data/generated/face_emotions.json` 累计达 **513 包 / 640 组 / 6,490 条微表情差分**（频次加权覆盖率 46.85%），已全量打入 `dist/` 与 `ark-story-player.tavernhelper.json`（`2,457 KB`）。
   - **门禁**：`pnpm exec biome check src/ tests/` 0 错、`pnpm typecheck` 0 错、`pnpm guard` ok（426 files）、`pnpm test --run` **54 文件 / 633 用例全绿**、`pnpm build` verify ok（`index.js=795KB`，`th-json=2457KB`）、Playwright E2E **18/18 全绿**、`git diff --stat -- data/ scripts/python/ src/core/compile/from-dsl.ts` 全空。
+- 2026-12-04（数据打标旁路 Wave B4–B10 本地具名微表情队列 100% 收官 + 后续收尾队列建档，经用户显式授权仅更新打标相关板块，主线板块零改动）：
+  - **Wave B4–B10 全量收官**：累计完成 13 个增量扩包批次（`8d8b196` `b4_s1` → `88dfc83` `b4_s2` → `e150cc6` `b5_s1` → `a4402f2` `b5_s2` → `c5bf9d0` `b6_s1` → `46d67a7` `b6_s2` → `ec28896` `b7_s1` → `8b15d99` `b7_s2` → `352d1cc` `b8_s1` → `40ed76b` `b8_s2` → `2f08247` `b9_s1` → `d57f17a` `b9_s2` → **`61ef62d` `b10_s1`** 收官 43 包 / 46 组 / 380 差分），本地具名多差分立绘队列清零（`remaining=0`）。`data/generated/face_emotions.json`（v3）最终累计 **916 包 / 1,115 组 / 11,005 条差分**（`missing=949`，全库 1,865 包频次加权覆盖率 **83.65%**，`8,400,272 bytes`，`sha256: 86e10d2c...`）；`b10_s1` 质检门禁 `R2=0 / R3=0 / trueConflict=0 / weakEvidence=0 / alphaMissing=0 / cropErrors=0`，3 条 `soft fpConflicts` 均目视确认为误报；double-build `cmp -s`、873 历史包零漂移、TS Zod、Python 9/9 单测、`check-assets.mjs`（433 files）全绿。
+  - **非单立绘通用 NPC 只读快扫**：排查微表情排除队列中的 **86 包**多差分 `generic_npc`（`spr >= 6` 37 包、`4–5` 19 包、`2–3` 30 包），确认存在一批高疑似误归入通用池的具名/活动角色（如 `avg_npc_898_1` 40 差分、`avg_npc_801_1`–`805_1` 生息演算核心角色 11–24 差分、`avg_npc_1160_1` 老修士 14 差分、`avg_npc_1242_1` 13 差分、`avg_npc_1729_1` / `avg_npc_2245_1` 13 差分、`avg_npc_2013_1` / `avg_npc_485_1` / `avg_npc_570_1` 11 差分、`avg_npc_294_1` 老船夫 10 差分等），已登记待下一阶段逐一复验。
+  - **正式登记 4 项后续打标尾项**：① **【最重要收尾工程】CG 图包全量语义打标（`cg_semantics.json`，1,888 张）**；② **非单立绘通用 NPC 复验（86 包多差分）**；③ **新版本 / 仅在线立绘打标（`online_only` 58 包，含 31 包多差分）**；④ **愚人节立绘补标（`april_fools` 9 包 / 60 差分，保持隔离标签）**。
