@@ -62,6 +62,7 @@ import {
 import { resolveWorldbookPortraitContext } from '../core/director/worldbook-matcher';
 import { ARK_PLAYER_ROOT_ID } from '../types/domain';
 import { AssetLoader, type AssetResolver } from '../ui/asset-loader';
+import { createScreenWakeLock } from '../ui/screen-wake-lock';
 import { createStageFrame, type StageFrame } from '../ui/skin/frame';
 import type {
   SkinChatLogContext,
@@ -437,6 +438,18 @@ export function createStExtensionRuntime(
   viewportEl.appendChild(statusBanner);
 
   const frame = createStageFrame({ doc, container: viewportEl });
+  const screenWakeLock = createScreenWakeLock({
+    doc,
+    win,
+    container: root,
+    onModeChange(mode, reason) {
+      logger.debug('ui', '防息屏状态变更', { mode, reason });
+    },
+  });
+  let userExitedFullscreen = false;
+  let needsMobileFullscreenRecovery = false;
+  let viewportSyncRaf: number | null = null;
+  let viewportSyncTimer: ReturnType<typeof setTimeout> | null = null;
   const assetLoader = new AssetLoader({
     doc,
     resolver: dynamicResolver,
@@ -506,12 +519,38 @@ export function createStExtensionRuntime(
     return { width, height };
   }
 
+  function clearViewportBoxStyle(): void {
+    root.style.removeProperty('left');
+    root.style.removeProperty('top');
+    root.style.removeProperty('--ark-vp-w');
+    root.style.removeProperty('--ark-vp-h');
+  }
+
+  function clearScheduledViewportSync(): void {
+    if (viewportSyncRaf !== null) {
+      try {
+        (win ?? globalThis).cancelAnimationFrame?.(viewportSyncRaf);
+      } catch {
+        // 忽略 rAF 取消异常
+      }
+      viewportSyncRaf = null;
+    }
+    if (viewportSyncTimer !== null) {
+      clearTimeout(viewportSyncTimer);
+      viewportSyncTimer = null;
+    }
+  }
+
   function syncFullscreenButtonUi(): void {
     if (disposed) return;
     const { width, height } = readViewportSize();
     const isMobile = isMobileViewport(width, height, win);
     const active = doc.fullscreenElement === root;
-    controller.skin.setFullscreenState(active, !isMobile);
+    const canRequestFs =
+      typeof (root as { requestFullscreen?: unknown }).requestFullscreen === 'function';
+    // PC 端常显全屏按钮；移动端在原生全屏内隐藏保持简洁，一旦因息屏/切后台掉出全屏则立即显示兜底恢复按钮
+    const visible = !isMobile || (!active && canRequestFs);
+    controller.skin.setFullscreenState(active, visible);
   }
 
   function syncOrientationLayout(): void {
@@ -519,9 +558,20 @@ export function createStExtensionRuntime(
     if (root.hidden) {
       root.removeAttribute('data-ark-force-landscape');
       root.removeAttribute('data-ark-mobile');
+      clearViewportBoxStyle();
       return;
     }
     const { width, height } = readViewportSize();
+    const vv = win?.visualViewport;
+    // 非原生全屏时，按 visualViewport 真实可视矩形对齐位置与宽高，防止手机退全屏后导航栏/地址栏把浮层顶偏到一侧
+    if (doc.fullscreenElement !== root && vv && vv.width > 0 && vv.height > 0) {
+      root.style.left = `${Math.round(vv.offsetLeft)}px`;
+      root.style.top = `${Math.round(vv.offsetTop)}px`;
+      root.style.setProperty('--ark-vp-w', `${Math.round(vv.width)}px`);
+      root.style.setProperty('--ark-vp-h', `${Math.round(vv.height)}px`);
+    } else {
+      clearViewportBoxStyle();
+    }
     const isMobile = isMobileViewport(width, height, win);
     if (isMobile) {
       root.setAttribute('data-ark-mobile', 'true');
@@ -539,45 +589,63 @@ export function createStExtensionRuntime(
     frame.fit();
   }
 
+  /** 在全屏/亮屏/旋转切换后立即同步，并在动画落稳后（下一帧 + 250ms）复测排版，避免读到导航栏滑出中间态。 */
+  function scheduleViewportSync(): void {
+    syncOrientationLayout();
+    if (disposed || root.hidden) return;
+    clearScheduledViewportSync();
+    const rafHost = win ?? globalThis;
+    if (typeof rafHost.requestAnimationFrame === 'function') {
+      viewportSyncRaf = rafHost.requestAnimationFrame(() => {
+        viewportSyncRaf = null;
+        if (!disposed && !root.hidden) {
+          syncOrientationLayout();
+        }
+      });
+    }
+    viewportSyncTimer = setTimeout(() => {
+      viewportSyncTimer = null;
+      if (!disposed && !root.hidden) {
+        syncOrientationLayout();
+      }
+    }, 250);
+  }
+
   function toggleBrowserFullscreen(): void {
     if (disposed) return;
     try {
       if (doc.fullscreenElement === root) {
+        userExitedFullscreen = true;
+        needsMobileFullscreenRecovery = false;
         if (typeof doc.exitFullscreen === 'function') {
           void Promise.resolve(doc.exitFullscreen()).catch(() => {
             // 忽略退出全屏异常
           });
         }
       } else {
+        userExitedFullscreen = false;
+        needsMobileFullscreenRecovery = false;
         const reqFs = root.requestFullscreen as (() => Promise<void> | void) | undefined;
         if (typeof reqFs === 'function') {
           void Promise.resolve(reqFs.call(root)).catch(() => {
             // 浏览器策略拒绝全屏时静默回退页面内全屏
           });
         }
+        const { width, height } = readViewportSize();
+        if (
+          isMobileViewport(width, height, win) &&
+          controller.getPreferences().mobileAutoLandscape
+        ) {
+          tryLockLandscapeOrientation();
+        }
       }
     } catch {
       // 忽略全屏 API 不可用
     }
-    syncFullscreenButtonUi();
+    scheduleViewportSync();
   }
 
-  function tryEnterMobileNativeLandscape(): void {
-    const { width, height } = readViewportSize();
-    // 仅移动端自动静默尝试浏览器全屏 + 方向锁；PC 端默认只展开页面内全屏浮层，由顶栏图标按钮按需切换浏览器全屏
-    if (!isMobileViewport(width, height, win) || !controller.getPreferences().mobileAutoLandscape) {
-      return;
-    }
-    try {
-      const reqFs = root.requestFullscreen as (() => Promise<void> | void) | undefined;
-      if (typeof reqFs === 'function' && doc.fullscreenElement !== root) {
-        void Promise.resolve(reqFs.call(root)).catch(() => {
-          // 移动端或非手势场景被浏览器拒绝时静默回退 CSS 90° 横屏兜底
-        });
-      }
-    } catch {
-      // 忽略全屏 API 不支持
-    }
+  function tryLockLandscapeOrientation(): void {
     try {
       const orientation = (
         win?.screen as
@@ -597,6 +665,25 @@ export function createStExtensionRuntime(
     } catch {
       // 忽略方向锁不支持
     }
+  }
+
+  function tryEnterMobileNativeLandscape(): void {
+    const { width, height } = readViewportSize();
+    // 仅移动端自动静默尝试浏览器全屏 + 方向锁；PC 端默认只展开页面内全屏浮层，由顶栏图标按钮按需切换浏览器全屏
+    if (!isMobileViewport(width, height, win) || !controller.getPreferences().mobileAutoLandscape) {
+      return;
+    }
+    try {
+      const reqFs = root.requestFullscreen as (() => Promise<void> | void) | undefined;
+      if (typeof reqFs === 'function' && doc.fullscreenElement !== root) {
+        void Promise.resolve(reqFs.call(root)).catch(() => {
+          // 移动端或非手势场景被浏览器拒绝时静默回退 CSS 90° 横屏兜底
+        });
+      }
+    } catch {
+      // 忽略全屏 API 不支持
+    }
+    tryLockLandscapeOrientation();
   }
 
   function releaseNativeFullscreenAndOrientation(): void {
@@ -623,14 +710,21 @@ export function createStExtensionRuntime(
 
   function open(): void {
     if (disposed) return;
+    userExitedFullscreen = false;
+    needsMobileFullscreenRecovery = false;
     root.hidden = false;
     controller.skin.setVisible(true);
+    void screenWakeLock.acquire();
     tryEnterMobileNativeLandscape();
-    syncOrientationLayout();
+    scheduleViewportSync();
   }
 
   function close(): void {
     if (disposed) return;
+    clearScheduledViewportSync();
+    userExitedFullscreen = false;
+    needsMobileFullscreenRecovery = false;
+    screenWakeLock.release();
     stagePlaySessionSeq += 1;
     pendingInlineSend = false;
     pendingInlineSendBaselineMesId = null;
@@ -650,6 +744,7 @@ export function createStExtensionRuntime(
     assetLoader.trimCache(16);
     controller.skin.setVisible(false);
     root.removeAttribute('data-ark-force-landscape');
+    clearViewportBoxStyle();
     root.hidden = true;
     releaseNativeFullscreenAndOrientation();
     // 退出剧场时立即冲刷防抖队列，确保当前楼层断点与立绘锁定落盘不丢失
@@ -2033,20 +2128,73 @@ export function createStExtensionRuntime(
   const onViewportLayoutChange = (): void => {
     syncOrientationLayout();
   };
+  const onOrientationChange = (): void => {
+    scheduleViewportSync();
+  };
   const onFullscreenChange = (): void => {
-    syncFullscreenButtonUi();
-    frame.fit();
+    if (!disposed && !root.hidden) {
+      if (doc.fullscreenElement === root) {
+        userExitedFullscreen = false;
+        needsMobileFullscreenRecovery = false;
+      } else {
+        const { width, height } = readViewportSize();
+        if (
+          isMobileViewport(width, height, win) &&
+          controller.getPreferences().mobileAutoLandscape &&
+          !userExitedFullscreen
+        ) {
+          needsMobileFullscreenRecovery = true;
+        }
+      }
+    }
+    scheduleViewportSync();
+  };
+  const onVisibilityChange = (): void => {
+    if (disposed || root.hidden) return;
+    if (doc.visibilityState === 'visible') {
+      void screenWakeLock.acquire();
+      const { width, height } = readViewportSize();
+      if (
+        isMobileViewport(width, height, win) &&
+        controller.getPreferences().mobileAutoLandscape &&
+        doc.fullscreenElement !== root &&
+        !userExitedFullscreen
+      ) {
+        needsMobileFullscreenRecovery = true;
+      }
+      scheduleViewportSync();
+    }
+  };
+  const onRootUserGestureRecovery = (event: Event): void => {
+    if (disposed || root.hidden) return;
+    screenWakeLock.retryOnUserGesture();
+    if (!needsMobileFullscreenRecovery || userExitedFullscreen || doc.fullscreenElement === root) {
+      return;
+    }
+    const target = event.target;
+    if (
+      target !== null &&
+      typeof (target as Element).closest === 'function' &&
+      (target as Element).closest('.ark-sp-close, .ark-sp-fullscreen') !== null
+    ) {
+      return;
+    }
+    needsMobileFullscreenRecovery = false;
+    tryEnterMobileNativeLandscape();
   };
   try {
     doc.addEventListener('fullscreenchange', onFullscreenChange);
+    doc.addEventListener('visibilitychange', onVisibilityChange);
+    root.addEventListener('click', onRootUserGestureRecovery, true);
   } catch {
     // 忽略只读文档事件受限
   }
   if (win !== null) {
     try {
       win.addEventListener('resize', onViewportLayoutChange);
-      win.addEventListener('orientationchange', onViewportLayoutChange);
+      win.addEventListener('orientationchange', onOrientationChange);
       win.visualViewport?.addEventListener('resize', onViewportLayoutChange);
+      win.visualViewport?.addEventListener('scroll', onViewportLayoutChange);
     } catch {
       // 忽略只读窗口事件绑定受限
     }
@@ -2111,10 +2259,14 @@ export function createStExtensionRuntime(
       sidecarStorage.dispose();
       disposed = true;
       clearAutoTriggerTimer();
+      clearScheduledViewportSync();
+      screenWakeLock.dispose();
       inFlightDirects.clear();
       directingMesIds.clear();
       try {
         doc.removeEventListener('fullscreenchange', onFullscreenChange);
+        doc.removeEventListener('visibilitychange', onVisibilityChange);
+        root.removeEventListener('click', onRootUserGestureRecovery, true);
       } catch {
         // 忽略解绑异常
       }
@@ -2122,8 +2274,9 @@ export function createStExtensionRuntime(
         try {
           win.removeEventListener('pagehide', onHostPageHide);
           win.removeEventListener('resize', onViewportLayoutChange);
-          win.removeEventListener('orientationchange', onViewportLayoutChange);
+          win.removeEventListener('orientationchange', onOrientationChange);
           win.visualViewport?.removeEventListener('resize', onViewportLayoutChange);
+          win.visualViewport?.removeEventListener('scroll', onViewportLayoutChange);
         } catch {
           // 忽略解绑异常
         }

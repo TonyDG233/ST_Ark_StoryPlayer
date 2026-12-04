@@ -1387,4 +1387,131 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
     delete winWithTh.getButtonEvent;
     delete winWithTh.eventOn;
   });
+
+  it('移动端息屏/退全屏恢复闭环：亮屏重申请防息屏、visualViewport 校准不偏位、显出全屏兜底按钮且下一次点屏无缝自动回全屏', async () => {
+    const originalInnerW = window.innerWidth;
+    const originalInnerH = window.innerHeight;
+    const originalVisualViewport = window.visualViewport;
+    const originalVisibility = Object.getOwnPropertyDescriptor(document, 'visibilityState');
+    const originalWakeLock = (navigator as { wakeLock?: unknown }).wakeLock;
+
+    const setWinSize = (w: number, h: number): void => {
+      Object.defineProperty(window, 'innerWidth', { value: w, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: h, configurable: true });
+    };
+
+    try {
+      setWinSize(844, 390);
+      const vvListeners = new Map<string, Set<() => void>>();
+      const mockVv = {
+        width: 780,
+        height: 360,
+        offsetLeft: 48,
+        offsetTop: 12,
+        addEventListener: vi.fn((type: string, cb: () => void) => {
+          const set = vvListeners.get(type) ?? new Set<() => void>();
+          set.add(cb);
+          vvListeners.set(type, set);
+        }),
+        removeEventListener: vi.fn((type: string, cb: () => void) => {
+          vvListeners.get(type)?.delete(cb);
+        }),
+      };
+      Object.defineProperty(window, 'visualViewport', { value: mockVv, configurable: true });
+
+      const wakeReleaseSpy = vi.fn(async () => undefined);
+      const wakeRequestSpy = vi.fn(async () => ({
+        released: false,
+        release: wakeReleaseSpy,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      Object.defineProperty(navigator, 'wakeLock', {
+        value: { request: wakeRequestSpy },
+        configurable: true,
+      });
+
+      const rt = createStExtensionRuntime({
+        doc: document,
+        win: window,
+        instant: true,
+        cache: createFloorDirectorCache({ indexedDB: null }),
+        reinstall: true,
+      });
+
+      let fsEl: Element | null = null;
+      Object.defineProperty(document, 'fullscreenElement', {
+        get: () => fsEl,
+        configurable: true,
+      });
+      const reqFs = vi.fn(() => {
+        fsEl = rt.root;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      });
+      const exitFs = vi.fn(() => {
+        fsEl = null;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      });
+      rt.root.requestFullscreen = reqFs;
+      document.exitFullscreen = exitFs;
+
+      const fsBtn = rt.root.querySelector<HTMLButtonElement>('.ark-sp-fullscreen');
+
+      // 1. 移动端打开：进入全屏、申请防息屏、隐藏全屏图标，且全屏时不强写 visualViewport 偏移
+      rt.open();
+      await new Promise((r) => setTimeout(r, 10));
+      expect(reqFs).toHaveBeenCalledTimes(1);
+      expect(wakeRequestSpy).toHaveBeenCalledTimes(1);
+      expect(fsBtn?.hidden).toBe(true);
+      expect(rt.root.style.left).toBe('');
+
+      // 2. 模拟手机息屏：系统强制退出全屏并切入 hidden，随后亮屏回到 visible
+      fsEl = null;
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      document.dispatchEvent(new Event('fullscreenchange'));
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      await new Promise((r) => setTimeout(r, 10));
+
+      // 退全屏期间：顶栏全屏兜底按钮自动显现，且容器严格对齐 visualViewport 避开导航栏偏移
+      expect(fsBtn?.hidden).toBe(false);
+      expect(rt.root.style.left).toBe('48px');
+      expect(rt.root.style.top).toBe('12px');
+      expect(rt.root.style.getPropertyValue('--ark-vp-w')).toBe('780px');
+      expect(rt.root.style.getPropertyValue('--ark-vp-h')).toBe('360px');
+
+      // 3. 用户轻点舞台任意位置推进剧情：借合法用户手势自动无缝恢复原生全屏，并清空偏移重隐按钮
+      const viewport = rt.root.querySelector<HTMLElement>('.ark-player-viewport');
+      viewport?.click();
+      expect(reqFs).toHaveBeenCalledTimes(2);
+      expect(fsBtn?.hidden).toBe(true);
+      expect(rt.root.style.left).toBe('');
+
+      // 4. 关闭剧场：释放防息屏锁与全屏
+      rt.close();
+      expect(wakeReleaseSpy).toHaveBeenCalled();
+      rt.dispose();
+    } finally {
+      setWinSize(originalInnerW, originalInnerH);
+      Object.defineProperty(window, 'visualViewport', {
+        value: originalVisualViewport,
+        configurable: true,
+      });
+      if (originalVisibility) {
+        Object.defineProperty(document, 'visibilityState', originalVisibility);
+      }
+      Object.defineProperty(navigator, 'wakeLock', {
+        value: originalWakeLock,
+        configurable: true,
+      });
+      Object.defineProperty(document, 'fullscreenElement', {
+        value: null,
+        configurable: true,
+      });
+    }
+  });
 });

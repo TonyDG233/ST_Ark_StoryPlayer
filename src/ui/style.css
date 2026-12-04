@@ -2882,13 +2882,13 @@
 }
 
 /* ===== SillyTavern 全屏覆盖层与高隔离最新楼层底栏快捷入口（与 ST_Ark_StatusBar 零冲突） ===== */
-/* 纯黑不透明底 + 显式视口尺寸（100dvw/100dvh），彻底杜绝底层聊天正文透出与移动端 html{transform;height:0} 塌缩 */
+/* 纯黑不透明底 + 显式视口尺寸（支持 visualViewport 动态变量校准，退全屏不被导航栏顶偏） */
 .ark-player {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  width: var(--ark-vp-w, 100vw);
+  height: var(--ark-vp-h, 100vh);
   z-index: 99990;
   background: #000000;
   overflow: hidden;
@@ -2896,9 +2896,20 @@
 
 @supports (height: 100dvh) {
   .ark-player {
-    width: 100dvw;
-    height: 100dvh;
+    width: var(--ark-vp-w, 100dvw);
+    height: var(--ark-vp-h, 100dvh);
   }
+}
+
+.ark-sp-wakelock-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.01;
+  pointer-events: none;
+  z-index: 0;
+  object-fit: cover;
 }
 
 .ark-player-viewport {
@@ -2907,6 +2918,7 @@
   left: 0;
   width: 100%;
   height: 100%;
+  z-index: 1;
   overflow: hidden;
   background: #000000;
 }
@@ -2915,16 +2927,16 @@
 .ark-player[data-ark-force-landscape="true"] > .ark-player-viewport {
   top: 50%;
   left: 50%;
-  width: 100vh;
-  height: 100vw;
+  width: var(--ark-vp-h, 100vh);
+  height: var(--ark-vp-w, 100vw);
   transform: translate(-50%, -50%) rotate(90deg);
   transform-origin: center center;
 }
 
 @supports (height: 100dvh) {
   .ark-player[data-ark-force-landscape="true"] > .ark-player-viewport {
-    width: 100dvh;
-    height: 100dvw;
+    width: var(--ark-vp-h, 100dvh);
+    height: var(--ark-vp-w, 100dvw);
   }
 }
 
