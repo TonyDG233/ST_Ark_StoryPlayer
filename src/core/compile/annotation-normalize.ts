@@ -275,13 +275,18 @@ export function resolveEmotionFromTable(
   emotionMap: EmotionMap | undefined,
   silentMissingEmotionMap: boolean,
 ): string | undefined {
-  if (!EMOTIONS.has(emotion)) {
+  // 容错剥离导演原样带回的体态括号注解（如「悲伤(焦黑血衣濒死)」→「悲伤」）
+  const normalizedEmotion = emotion
+    .trim()
+    .replace(/[（(][^）)]*[）)]\s*$/u, '')
+    .trim();
+  if (!EMOTIONS.has(normalizedEmotion)) {
     reporter.degradeSoft(
       `slice ${slice}：情绪 "${emotion}" 不在 13 核心情绪白名单，已回退默认表情`,
     );
     return undefined;
   }
-  const core = emotion as CoreEmotion;
+  const core = normalizedEmotion as CoreEmotion;
   const table = emotionMap?.[portraitId];
   const direct = table?.[core];
   if (direct !== undefined && direct.trim().length > 0) {

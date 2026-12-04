@@ -904,7 +904,11 @@ export function parseAndValidateAssetSheet(
   const upsertChar = (portraitId: string, name?: string, form?: string, note?: string): void => {
     if (!charMap.has(portraitId)) {
       const meta = bundle.packMeta[portraitId];
-      const emotions = Object.keys(bundle.emotionMap[portraitId] ?? {});
+      const packNotes = bundle.emotionNotes?.[portraitId];
+      const emotions = Object.keys(bundle.emotionMap[portraitId] ?? {}).map((e) => {
+        const bodyNote = packNotes?.[e];
+        return bodyNote ? `${e}(${bodyNote})` : e;
+      });
       charMap.set(portraitId, {
         name: name ?? meta?.name ?? portraitId,
         portraitId,

@@ -152,7 +152,8 @@ export function createCatalogAssetResolver(sources: CatalogAssetResolverSources)
       if (slash <= 0 || slash === trimmed.length - 1) {
         return null;
       }
-      const packId = trimmed.slice(0, slash);
+      const rawPackId = trimmed.slice(0, slash);
+      const packId = rawPackId.replace(/@g\d+$/iu, '');
       const spriteName = trimmed.slice(slash + 1);
       const pack = lookupCI(sources.portraitLayouts?.portraits, packId);
       const sprite = pack?.sprites.find(

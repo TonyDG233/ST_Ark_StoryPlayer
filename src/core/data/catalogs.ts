@@ -678,6 +678,15 @@ export const FaceMouthStateSchema = z.enum([
   'open_wide',
   'occluded',
 ]);
+export const FaceBodyConditionSchema = z.enum([
+  'normal',
+  'battle_damaged',
+  'severe_injury',
+  'dying',
+  'silhouette',
+  'special_form',
+]);
+export type FaceBodyCondition = z.infer<typeof FaceBodyConditionSchema>;
 
 export const FaceEmotionItemSchema = z
   .object({
@@ -693,6 +702,8 @@ export const FaceEmotionItemSchema = z
     visualCue: NonEmptyStringSchema,
     reviewStatus: z.enum(['auto', 'verified']).optional(),
     inheritedFromGroup: NonNegativeIntSchema.optional(),
+    bodyCondition: FaceBodyConditionSchema.optional(),
+    bodyNote: NonEmptyStringSchema.optional(),
   })
   .strict()
   .superRefine((item, ctx) => {

@@ -180,11 +180,13 @@ function splitPortraitId(portraitId: string): {
   return { packId: portraitId, diffToken: undefined };
 }
 
-/** 角色淡变身份：忽略 `#表情` 与 `$形态` 后缀，用于识别同槽换表情与跨槽迁移。 */
+/** 角色淡变身份：忽略 `#表情`、`@gN` 派生子组与 `$形态` 后缀，用于识别同槽换表情/切形态与跨槽迁移。 */
 function portraitIdentity(portraitId: string): string {
   const { packId } = splitPortraitId(portraitId);
-  const dollar = packId.indexOf('$');
-  return (dollar >= 0 ? packId.slice(0, dollar) : packId).toLowerCase();
+  const at = packId.indexOf('@');
+  const withoutGroup = at >= 0 ? packId.slice(0, at) : packId;
+  const dollar = withoutGroup.indexOf('$');
+  return (dollar >= 0 ? withoutGroup.slice(0, dollar) : withoutGroup).toLowerCase();
 }
 
 export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {

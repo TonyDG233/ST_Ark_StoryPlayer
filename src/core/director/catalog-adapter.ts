@@ -130,6 +130,8 @@ export interface DirectorCatalogBundle {
   readonly index: DirectorIndex;
   readonly allowedAssets: AllowedAssets;
   readonly emotionMap: EmotionMap;
+  /** 仅记录带非 normal 体态备注的表情注解（packId -> coreEmotion -> bodyNote，用于给导演拼出「悲伤(濒死)」提示）。 */
+  readonly emotionNotes: Readonly<Record<string, Readonly<Record<string, string>>>>;
   readonly defaultSprites: Readonly<Record<string, string>>;
   readonly entities: readonly CharacterEntitySummary[];
   readonly packMeta: Readonly<Record<string, CharacterPackMeta>>;
@@ -641,65 +643,210 @@ export function extractFaceSpriteName(rawId: string): string {
   return last && last.length > 0 ? last : trimmed;
 }
 
+const BODY_CONDITION_FALLBACK_NOTE: Readonly<Record<string, string>> = {
+  battle_damaged: '战损',
+  severe_injury: '重伤',
+  dying: '濒死',
+  silhouette: '剪影',
+  special_form: '特殊异态',
+};
+
+function resolveEmotionBodyNote(
+  bodyCondition: string | undefined,
+  bodyNote: string | undefined,
+): string | null {
+  const cleanNote = bodyNote?.trim();
+  if (cleanNote && cleanNote.length > 0) {
+    return cleanNote;
+  }
+  if (bodyCondition !== undefined && bodyCondition !== 'normal') {
+    return BODY_CONDITION_FALLBACK_NOTE[bodyCondition] ?? bodyCondition;
+  }
+  return null;
+}
+
+const PLACEHOLDER_GROUP_LABEL_RE = /\(形态\d+\)|（形态\d+）/u;
+
+function isRealMultiGroupShortLabel(
+  label: string | undefined,
+  baseLabel?: string,
+): label is string {
+  const clean = label?.trim() ?? '';
+  if (clean.length === 0) return false;
+  if (clean === '常规' || clean === '默认' || PLACEHOLDER_GROUP_LABEL_RE.test(clean)) {
+    return false;
+  }
+  if (baseLabel !== undefined && clean === baseLabel.trim()) {
+    return false;
+  }
+  return true;
+}
+
+interface MultiGroupVariantInfo {
+  readonly subPackId: string;
+  readonly groupIndex: number;
+  readonly shortLabel: string;
+  readonly firstSpriteName: string;
+}
+
+function buildSingleGroupEmotionRecord(group: {
+  readonly items: readonly {
+    readonly id: string;
+    readonly coreEmotion: CoreEmotion | null;
+    readonly faceOccluded: boolean;
+    readonly confidence: number;
+    readonly reviewStatus?: 'auto' | 'verified' | undefined;
+    readonly bodyCondition?: string | undefined;
+    readonly bodyNote?: string | undefined;
+  }[];
+}): {
+  readonly emotions: Record<string, string>;
+  readonly notes: Record<string, string>;
+} {
+  const bestByEmotion = new Map<
+    CoreEmotion,
+    {
+      spriteId: string;
+      isNormalBody: number;
+      verified: number;
+      confidence: number;
+      bodyNote: string | null;
+    }
+  >();
+  const sortedItems = [...group.items].sort((a, b) => compareAsc(a.id, b.id));
+  for (const item of sortedItems) {
+    if (item.faceOccluded || item.coreEmotion === null) {
+      continue;
+    }
+    const spriteName = extractFaceSpriteName(item.id);
+    const note = resolveEmotionBodyNote(item.bodyCondition, item.bodyNote);
+    const isNormalBody = note === null ? 1 : 0;
+    const verified = item.reviewStatus === 'verified' ? 1 : 0;
+    const prev = bestByEmotion.get(item.coreEmotion);
+    // 同组同情绪若同时存在常规体态与重伤/濒死体态，常规体态严格优先；仅当某情绪只有异态图时保留并附带括号备注
+    const better =
+      prev === undefined ||
+      isNormalBody > prev.isNormalBody ||
+      (isNormalBody === prev.isNormalBody && verified > prev.verified) ||
+      (isNormalBody === prev.isNormalBody &&
+        verified === prev.verified &&
+        item.confidence > prev.confidence) ||
+      (isNormalBody === prev.isNormalBody &&
+        verified === prev.verified &&
+        item.confidence === prev.confidence &&
+        compareAsc(spriteName, prev.spriteId) < 0);
+    if (better) {
+      bestByEmotion.set(item.coreEmotion, {
+        spriteId: spriteName,
+        isNormalBody,
+        verified,
+        confidence: item.confidence,
+        bodyNote: note,
+      });
+    }
+  }
+  const emotions: Record<string, string> = {};
+  const notes: Record<string, string> = {};
+  for (const [emotion, picked] of [...bestByEmotion.entries()].sort((a, b) =>
+    compareAsc(a[0], b[0]),
+  )) {
+    emotions[emotion] = picked.spriteId;
+    if (picked.bodyNote !== null) {
+      notes[emotion] = picked.bodyNote;
+    }
+  }
+  return { emotions, notes };
+}
+
+function resolvePackBaseGroupIndex(
+  packId: string,
+  portraitLayouts: PortraitLayoutsFile | null | undefined,
+  sortedGroups: readonly { readonly groupIndex: number }[],
+): number {
+  const layout = portraitLayouts?.portraits[packId];
+  if (layout !== undefined) {
+    const bodySpriteName = layout.bodySprite;
+    if (typeof bodySpriteName === 'string' && bodySpriteName.length > 0) {
+      const matched = layout.sprites.find((s) => s.name === bodySpriteName);
+      if (matched?.groupIndex !== undefined) {
+        return matched.groupIndex;
+      }
+    }
+    const firstBody = layout.sprites.find((s) => s.isBody === true);
+    if (firstBody?.groupIndex !== undefined) {
+      return firstBody.groupIndex;
+    }
+  }
+  const hasZero = sortedGroups.some((g) => g.groupIndex === 0);
+  if (hasZero) return 0;
+  return sortedGroups[0]?.groupIndex ?? 0;
+}
+
 function buildEmotionMapFromFaceEmotions(
   faceEmotions: FaceEmotionsFile | null | undefined,
-): Record<string, Record<string, string>> {
-  const out: Record<string, Record<string, string>> = {};
+  portraitLayouts?: PortraitLayoutsFile | null,
+): {
+  readonly emotionMap: Record<string, Record<string, string>>;
+  readonly emotionNotes: Record<string, Record<string, string>>;
+  readonly multiGroupVariants: ReadonlyMap<string, readonly MultiGroupVariantInfo[]>;
+} {
+  const emotionMap: Record<string, Record<string, string>> = {};
+  const emotionNotes: Record<string, Record<string, string>> = {};
+  const multiGroupVariants = new Map<string, MultiGroupVariantInfo[]>();
   if (faceEmotions === null || faceEmotions === undefined) {
-    return out;
+    return { emotionMap, emotionNotes, multiGroupVariants };
   }
   const packIds = Object.keys(faceEmotions.faces).sort(compareAsc);
   for (const packId of packIds) {
     const facePack = faceEmotions.faces[packId];
-    if (facePack === undefined) {
+    if (facePack === undefined || facePack.groups.length === 0) {
       continue;
     }
-    const bestByEmotion = new Map<
-      CoreEmotion,
-      { spriteId: string; verified: number; confidence: number; groupIndex: number }
-    >();
     const sortedGroups = [...facePack.groups].sort((a, b) => a.groupIndex - b.groupIndex);
-    for (const group of sortedGroups) {
-      const sortedItems = [...group.items].sort((a, b) => compareAsc(a.id, b.id));
-      for (const item of sortedItems) {
-        if (item.faceOccluded || item.coreEmotion === null) {
-          continue;
-        }
-        const spriteName = extractFaceSpriteName(item.id);
-        const verified = item.reviewStatus === 'verified' ? 1 : 0;
-        const prev = bestByEmotion.get(item.coreEmotion);
-        const better =
-          prev === undefined ||
-          verified > prev.verified ||
-          (verified === prev.verified && item.confidence > prev.confidence) ||
-          (verified === prev.verified &&
-            item.confidence === prev.confidence &&
-            group.groupIndex < prev.groupIndex) ||
-          (verified === prev.verified &&
-            item.confidence === prev.confidence &&
-            group.groupIndex === prev.groupIndex &&
-            compareAsc(spriteName, prev.spriteId) < 0);
-        if (better) {
-          bestByEmotion.set(item.coreEmotion, {
-            spriteId: spriteName,
-            verified,
-            confidence: item.confidence,
-            groupIndex: group.groupIndex,
-          });
-        }
+    const baseGroupIndex = resolvePackBaseGroupIndex(packId, portraitLayouts, sortedGroups);
+    const baseGroup = sortedGroups.find((g) => g.groupIndex === baseGroupIndex) ?? sortedGroups[0];
+    if (baseGroup === undefined) {
+      continue;
+    }
+    // 父包严格锁死只取基准组（通常为 g0）表情，绝不跨组混选 g1/g2 贴图，彻底杜绝换表情突然转身/闪现姿势
+    const baseBuilt = buildSingleGroupEmotionRecord(baseGroup);
+    if (Object.keys(baseBuilt.emotions).length > 0) {
+      emotionMap[packId] = baseBuilt.emotions;
+      if (Object.keys(baseBuilt.notes).length > 0) {
+        emotionNotes[packId] = baseBuilt.notes;
       }
     }
-    if (bestByEmotion.size > 0) {
-      const record: Record<string, string> = {};
-      for (const [emotion, picked] of [...bestByEmotion.entries()].sort((a, b) =>
-        compareAsc(a[0], b[0]),
-      )) {
-        record[emotion] = picked.spriteId;
+
+    // 仅对已有真实中文区分标签的非基准组（排除「(形态1)」占位模板）自动派生独立子形态 `${packId}@g${groupIndex}`
+    const variants: MultiGroupVariantInfo[] = [];
+    for (const group of sortedGroups) {
+      if (group.groupIndex === baseGroup.groupIndex || group.items.length === 0) {
+        continue;
       }
-      out[packId] = record;
+      if (!isRealMultiGroupShortLabel(group.state?.shortLabel, baseGroup.state?.shortLabel)) {
+        continue;
+      }
+      const subPackId = `${packId}@g${group.groupIndex}`;
+      const subBuilt = buildSingleGroupEmotionRecord(group);
+      if (Object.keys(subBuilt.emotions).length > 0) {
+        emotionMap[subPackId] = subBuilt.emotions;
+        if (Object.keys(subBuilt.notes).length > 0) {
+          emotionNotes[subPackId] = subBuilt.notes;
+        }
+      }
+      const firstSprite = extractFaceSpriteName(group.items[0]?.id ?? '');
+      variants.push({
+        subPackId,
+        groupIndex: group.groupIndex,
+        shortLabel: group.state.shortLabel.trim(),
+        firstSpriteName: firstSprite.length > 0 ? firstSprite : `1$${group.groupIndex + 1}`,
+      });
+    }
+    if (variants.length > 0) {
+      multiGroupVariants.set(packId, variants);
     }
   }
-  return out;
+  return { emotionMap, emotionNotes, multiGroupVariants };
 }
 
 function hasAprilFoolsSpecialTag(tags?: readonly string[]): boolean {
@@ -720,7 +867,10 @@ function getSpecialPackRank(tags?: readonly string[], visualEffect?: string): nu
  * 汇总全套派生目录，产出解耦的导演索引、白名单、情绪映射与角色名/状态解析器。
  */
 export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): DirectorCatalogBundle {
-  const emotionMap = buildEmotionMapFromFaceEmotions(sources.faceEmotions);
+  const { emotionMap, emotionNotes, multiGroupVariants } = buildEmotionMapFromFaceEmotions(
+    sources.faceEmotions,
+    sources.portraitLayouts,
+  );
   const defaultSprites: Record<string, string> = {};
   const packMeta: Record<string, CharacterPackMeta> = {};
 
@@ -783,57 +933,91 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       entries.find((x) => x.entry.name)?.entry.name ??
       entityId;
 
-    const sortedPacks: CharacterPackMeta[] = entries
-      .map(({ id, entry }) => {
-        const ems = Object.keys(emotionMap[id] ?? {}) as CoreEmotion[];
-        const baseState = formatPackStateLabel(entry, hasPrimaryDefault);
-        const groupLabels = dedupeStrings(entry.groupLabels ?? []).filter((g) => g !== baseState);
-        const specialTags = dedupeStrings(entry.specialTags ?? []);
-        const visualEffect =
-          typeof entry.visualEffect === 'string' && entry.visualEffect.trim().length > 0
-            ? entry.visualEffect.trim()
-            : undefined;
-        const isAprilFools = hasAprilFoolsSpecialTag(specialTags);
-        const isShadowMask = hasShadowMaskSpecialTag(specialTags, visualEffect);
-        let mergedStateLabel =
-          groupLabels.length > 0 ? `${baseState}·${groupLabels.slice(0, 3).join('/')}` : baseState;
-        if (isAprilFools && !mergedStateLabel.includes('愚人节整活·非正剧')) {
-          mergedStateLabel = `${mergedStateLabel} [愚人节整活·非正剧]`;
-        } else if (isShadowMask && !mergedStateLabel.includes('剪影遮罩·未露面')) {
-          mergedStateLabel = `${mergedStateLabel} [剪影遮罩·未露面]`;
+    const rawPacks: CharacterPackMeta[] = [];
+    for (const { id, entry } of entries) {
+      const ems = Object.keys(emotionMap[id] ?? {}) as CoreEmotion[];
+      const baseState = formatPackStateLabel(entry, hasPrimaryDefault);
+      const groupLabels = dedupeStrings(entry.groupLabels ?? []).filter((g) => g !== baseState);
+      const specialTags = dedupeStrings(entry.specialTags ?? []);
+      const visualEffect =
+        typeof entry.visualEffect === 'string' && entry.visualEffect.trim().length > 0
+          ? entry.visualEffect.trim()
+          : undefined;
+      const isAprilFools = hasAprilFoolsSpecialTag(specialTags);
+      const isShadowMask = hasShadowMaskSpecialTag(specialTags, visualEffect);
+      let mergedStateLabel =
+        groupLabels.length > 0 ? `${baseState}·${groupLabels.slice(0, 3).join('/')}` : baseState;
+      if (isAprilFools && !mergedStateLabel.includes('愚人节整活·非正剧')) {
+        mergedStateLabel = `${mergedStateLabel} [愚人节整活·非正剧]`;
+      } else if (isShadowMask && !mergedStateLabel.includes('剪影遮罩·未露面')) {
+        mergedStateLabel = `${mergedStateLabel} [剪影遮罩·未露面]`;
+      }
+      const meta: CharacterPackMeta = {
+        packId: id,
+        entityId,
+        name: canonicalName,
+        packRole: entry.packRole,
+        stateLabel: mergedStateLabel,
+        ...(entry.visualDuplicateOf === undefined
+          ? {}
+          : { visualDuplicateOf: entry.visualDuplicateOf }),
+        ...(groupLabels.length === 0 ? {} : { groupLabels }),
+        ...(specialTags.length === 0 ? {} : { specialTags }),
+        ...(visualEffect === undefined ? {} : { visualEffect }),
+        ...(entry.chapterHint === undefined ? {} : { chapterHint: entry.chapterHint }),
+        frequency: entry.frequency,
+        hasFaceEmotions: ems.length > 0,
+        emotions: ems,
+      };
+      packMeta[id] = meta;
+      rawPacks.push(meta);
+
+      // 派生已有真实中文描述的多组子形态（如 avg_1014_nearl2_1@g1「光刃燃枪」）
+      if (entry.visualDuplicateOf === undefined) {
+        const variants = multiGroupVariants.get(id);
+        if (variants !== undefined && variants.length > 0) {
+          const layout = sources.portraitLayouts?.portraits[id];
+          for (const variant of variants) {
+            const subEms = Object.keys(emotionMap[variant.subPackId] ?? {}) as CoreEmotion[];
+            const groupBodySprite =
+              layout?.sprites.find((s) => s.groupIndex === variant.groupIndex && s.isBody === true)
+                ?.name ??
+              layout?.sprites.find((s) => s.groupIndex === variant.groupIndex)?.name ??
+              variant.firstSpriteName;
+            allowedPortraitSet.add(variant.subPackId);
+            packIdByLower.set(variant.subPackId.toLowerCase(), variant.subPackId);
+            defaultSprites[variant.subPackId] = groupBodySprite;
+            const subMeta: CharacterPackMeta = {
+              packId: variant.subPackId,
+              entityId,
+              name: canonicalName,
+              packRole: 'outfit_or_state',
+              stateLabel: variant.shortLabel,
+              ...(specialTags.length === 0 ? {} : { specialTags }),
+              ...(visualEffect === undefined ? {} : { visualEffect }),
+              ...(entry.chapterHint === undefined ? {} : { chapterHint: entry.chapterHint }),
+              frequency: entry.frequency,
+              hasFaceEmotions: subEms.length > 0,
+              emotions: subEms,
+            };
+            packMeta[variant.subPackId] = subMeta;
+            rawPacks.push(subMeta);
+          }
         }
-        const meta: CharacterPackMeta = {
-          packId: id,
-          entityId,
-          name: canonicalName,
-          packRole: entry.packRole,
-          stateLabel: mergedStateLabel,
-          ...(entry.visualDuplicateOf === undefined
-            ? {}
-            : { visualDuplicateOf: entry.visualDuplicateOf }),
-          ...(groupLabels.length === 0 ? {} : { groupLabels }),
-          ...(specialTags.length === 0 ? {} : { specialTags }),
-          ...(visualEffect === undefined ? {} : { visualEffect }),
-          ...(entry.chapterHint === undefined ? {} : { chapterHint: entry.chapterHint }),
-          frequency: entry.frequency,
-          hasFaceEmotions: ems.length > 0,
-          emotions: ems,
-        };
-        packMeta[id] = meta;
-        return meta;
-      })
-      .sort((a, b) => {
-        const aDup = a.visualDuplicateOf !== undefined ? 1 : 0;
-        const bDup = b.visualDuplicateOf !== undefined ? 1 : 0;
-        if (aDup !== bDup) return aDup - bDup;
-        const aSpec = getSpecialPackRank(a.specialTags, a.visualEffect);
-        const bSpec = getSpecialPackRank(b.specialTags, b.visualEffect);
-        if (aSpec !== bSpec) return aSpec - bSpec;
-        const rp = ROLE_PRIORITY[a.packRole] - ROLE_PRIORITY[b.packRole];
-        if (rp !== 0) return rp;
-        if (b.frequency !== a.frequency) return b.frequency - a.frequency;
-        return compareAsc(a.packId, b.packId);
-      });
+      }
+    }
+    const sortedPacks: CharacterPackMeta[] = rawPacks.sort((a, b) => {
+      const aDup = a.visualDuplicateOf !== undefined ? 1 : 0;
+      const bDup = b.visualDuplicateOf !== undefined ? 1 : 0;
+      if (aDup !== bDup) return aDup - bDup;
+      const aSpec = getSpecialPackRank(a.specialTags, a.visualEffect);
+      const bSpec = getSpecialPackRank(b.specialTags, b.visualEffect);
+      if (aSpec !== bSpec) return aSpec - bSpec;
+      const rp = ROLE_PRIORITY[a.packRole] - ROLE_PRIORITY[b.packRole];
+      if (rp !== 0) return rp;
+      if (b.frequency !== a.frequency) return b.frequency - a.frequency;
+      return compareAsc(a.packId, b.packId);
+    });
 
     const aliasPool: string[] = [];
     let totalFrequency = 0;
@@ -911,18 +1095,52 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       ...(meta?.stateLabel ? [`${name}#${meta.stateLabel}`] : []),
       ...entry.observedSpeakers.filter((o) => o.count >= 5).map((o) => o.name),
     ]).filter((a) => a !== name);
+    const packEmotionNotes = emotionNotes[packId];
+    const displayEmotions = (meta?.emotions ?? []).map((emotion) => {
+      const note = packEmotionNotes?.[emotion];
+      return note ? `${emotion}(${note})` : emotion;
+    });
     indexCharacters.push({
       id: packId,
       name,
       ...(meta?.stateLabel ? { form: meta.stateLabel } : {}),
       aliases,
-      emotions: [...(meta?.emotions ?? [])],
+      emotions: displayEmotions,
       ...(meta?.specialTags && meta.specialTags.length > 0
         ? { specialTags: [...meta.specialTags] }
         : {}),
       ...(meta?.visualEffect !== undefined ? { visualEffect: meta.visualEffect } : {}),
       ...(meta?.chapterHint !== undefined ? { chapterHint: meta.chapterHint } : {}),
     });
+
+    // 同步暴露已派生的真实多组子形态（如 avg_1014_nearl2_1@g1「光刃燃枪」）供 search_characters 与 VFS 检索
+    const variants = multiGroupVariants.get(packId);
+    if (variants !== undefined && variants.length > 0) {
+      for (const variant of variants) {
+        const subMeta = packMeta[variant.subPackId];
+        if (subMeta === undefined) continue;
+        const subNotes = emotionNotes[variant.subPackId];
+        const subDisplayEmotions = subMeta.emotions.map((emotion) => {
+          const note = subNotes?.[emotion];
+          return note ? `${emotion}(${note})` : emotion;
+        });
+        const subAliases = dedupeStrings([...aliases, `${name}#${variant.shortLabel}`]).filter(
+          (a) => a !== name,
+        );
+        indexCharacters.push({
+          id: variant.subPackId,
+          name,
+          form: variant.shortLabel,
+          aliases: subAliases,
+          emotions: subDisplayEmotions,
+          ...(subMeta.specialTags && subMeta.specialTags.length > 0
+            ? { specialTags: [...subMeta.specialTags] }
+            : {}),
+          ...(subMeta.visualEffect !== undefined ? { visualEffect: subMeta.visualEffect } : {}),
+          ...(subMeta.chapterHint !== undefined ? { chapterHint: subMeta.chapterHint } : {}),
+        });
+      }
+    }
   }
 
   // 泛化人群 / 通用路人 NPC（§16）：零静态 System Prompt 注入，全量纳入白名单、默认贴图、VFS 与结构化检索
@@ -1208,6 +1426,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       ...(loopableSfxKeys.length > 0 ? { loopableSfx: loopableSfxKeys } : {}),
     },
     emotionMap,
+    emotionNotes,
     defaultSprites,
     entities,
     packMeta,

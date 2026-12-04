@@ -169,19 +169,38 @@ export function computeActorBox(
   };
 }
 
+const VIRTUAL_GROUP_SUFFIX_RE = /^(.+)@g(\d+)$/iu;
+
+/** 解析虚拟多组子形态 ID（如 `avg_1014_nearl2_1@g1` → `{ basePackId: 'avg_1014_nearl2_1', groupIndex: 1 }`）。 */
+export function parseVirtualGroupPortraitId(rawPackId: string): {
+  readonly basePackId: string;
+  readonly groupIndex: number | null;
+} {
+  const trimmed = rawPackId.trim();
+  const match = VIRTUAL_GROUP_SUFFIX_RE.exec(trimmed);
+  if (match !== null && match[1] !== undefined && match[2] !== undefined) {
+    const parsedGroup = Number.parseInt(match[2], 10);
+    if (Number.isFinite(parsedGroup) && parsedGroup >= 0) {
+      return { basePackId: match[1], groupIndex: parsedGroup };
+    }
+  }
+  return { basePackId: trimmed, groupIndex: null };
+}
+
 /**
  * 解析 portraitId 对应的立绘包：
- * 1) 精确键；2) 大小写折叠匹配；3) 最长分隔符前缀匹配（`-`/`$`/`_`/`#`）。
+ * 1) 先剥离可选虚拟组后缀 `@gN`；2) 精确键；3) 大小写折叠匹配；4) 最长分隔符前缀匹配（`-`/`$`/`_`/`#`）。
  */
 export function findPortraitLayoutPack(
   layouts: PortraitLayoutTable,
   packId: string,
 ): MatchedPortraitPack | undefined {
-  const direct = layouts[packId];
+  const { basePackId } = parseVirtualGroupPortraitId(packId);
+  const direct = layouts[basePackId];
   if (direct !== undefined) {
-    return { packId, pack: direct };
+    return { packId: basePackId, pack: direct };
   }
-  const lowered = packId.toLowerCase();
+  const lowered = basePackId.toLowerCase();
   for (const [key, pack] of Object.entries(layouts)) {
     if (key.toLowerCase() === lowered) {
       return { packId: key, pack };
@@ -192,7 +211,7 @@ export function findPortraitLayoutPack(
     if (bestKey !== undefined && key.length <= bestKey.length) {
       continue;
     }
-    if (packId.length <= key.length) {
+    if (basePackId.length <= key.length) {
       continue;
     }
     const keyLower = key.toLowerCase();
@@ -334,17 +353,47 @@ function isValidFaceRect(
  *   杜绝整身差分被缩进 `face` 框；
  * - 仅小尺寸 `face-rect` 贴片且同组基体有合法 `face` 框与原始尺寸时，走 `mode: 'face-patch'`。
  */
+function defaultBodySpriteForGroup(
+  pack: PortraitLayoutPack,
+  packId: string,
+  groupIndex: number,
+): PortraitSprite | undefined {
+  const withFace = pack.sprites.find(
+    (sprite) =>
+      sprite.groupIndex === groupIndex &&
+      sprite.isBody === true &&
+      sprite.face !== undefined &&
+      sprite.face !== null,
+  );
+  if (withFace !== undefined) {
+    return withFace;
+  }
+  const groupBody = pack.sprites.find(
+    (sprite) => sprite.groupIndex === groupIndex && sprite.isBody === true,
+  );
+  if (groupBody !== undefined) {
+    return groupBody;
+  }
+  const firstInGroup = pack.sprites.find((sprite) => sprite.groupIndex === groupIndex);
+  return firstInGroup ?? defaultBodySprite(pack, packId);
+}
+
 export function resolvePortraitRenderPlan(
   packId: string,
   diffToken: string | null | undefined,
   layouts: PortraitLayoutTable,
 ): PortraitRenderPlan | null {
-  const matched = findPortraitLayoutPack(layouts, packId);
+  const { basePackId, groupIndex: requestedGroupIndex } = parseVirtualGroupPortraitId(packId);
+  const matched = findPortraitLayoutPack(layouts, basePackId);
   if (matched === undefined || matched.pack.sprites.length === 0) {
     return null;
   }
   const { packId: resolvedPackId, pack } = matched;
-  const target = selectTargetSprite(pack, resolvedPackId, packId, diffToken);
+  const hasExplicitDiff = typeof diffToken === 'string' && diffToken.trim().length > 0;
+  const target =
+    !hasExplicitDiff && requestedGroupIndex !== null
+      ? defaultBodySpriteForGroup(pack, resolvedPackId, requestedGroupIndex)
+      : selectTargetSprite(pack, resolvedPackId, basePackId, diffToken);
   if (target === undefined) {
     return null;
   }

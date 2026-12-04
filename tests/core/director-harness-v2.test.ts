@@ -1389,4 +1389,337 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(res.formattedCurrentMetaVfs).toContain('summary');
     expect(res.formattedCurrentMetaVfs).toContain('custom_critique');
   });
+
+  it('体态备注 bodyCondition/bodyNote：Schema 放行、工具输出「悲伤(焦黑血衣濒死)」、常规体态优先且编译器容错剥离括号', () => {
+    const faceEmotions = {
+      schemaVersion: 3 as const,
+      sourceVersion: { portraitLayoutsSchema: 2, hubsSha256: 'test' },
+      missing: [],
+      faces: {
+        avg_npc_079: {
+          packId: 'avg_npc_079',
+          groups: [
+            {
+              groupIndex: 0,
+              state: {
+                outfit: '常规便装',
+                prop: '无',
+                pose: '站立',
+                sceneUsage: '日常对话',
+                shortLabel: '常规',
+              },
+              items: [
+                {
+                  id: 'avg_npc_079|0|avg_npc_079_1',
+                  coreEmotion: '平静' as const,
+                  faceOccluded: false,
+                  nuanceTags: ['温和', '自然'],
+                  eyes: 'open' as const,
+                  mouth: 'closed' as const,
+                  usageContexts: ['日常对话'],
+                  evidenceSource: 'visual' as const,
+                  confidence: 0.95,
+                  visualCue: '常规温和表情',
+                  reviewStatus: 'verified' as const,
+                },
+                {
+                  id: 'avg_npc_079|0|avg_npc_079_6',
+                  coreEmotion: '悲伤' as const,
+                  faceOccluded: false,
+                  nuanceTags: ['濒死', '流血'],
+                  eyes: 'closed' as const,
+                  mouth: 'frown' as const,
+                  usageContexts: ['火灾重伤'],
+                  evidenceSource: 'visual' as const,
+                  confidence: 0.96,
+                  visualCue: '全身焦黑血衣濒死态',
+                  reviewStatus: 'verified' as const,
+                  bodyCondition: 'dying' as const,
+                  bodyNote: '焦黑血衣濒死',
+                },
+              ],
+            },
+          ],
+        },
+      },
+    };
+    const pkgWithAlina: RuntimeCatalogPackage = {
+      ...TEST_PKG,
+      characters: [
+        ...TEST_PKG.characters,
+        {
+          id: 'avg_npc_079',
+          entityId: 'npc_079',
+          name: '阿丽娜',
+          role: 'story_default',
+          state: '常规',
+          freq: 20,
+        },
+      ],
+    };
+    const expanded = expandRuntimeCatalogPackage(pkgWithAlina, { faceEmotions });
+    expect(expanded.bundle.emotionMap.avg_npc_079?.悲伤).toBe('avg_npc_079_6');
+    expect(expanded.bundle.emotionNotes.avg_npc_079?.悲伤).toBe('焦黑血衣濒死');
+
+    // search_characters 输出自动带括号提醒「悲伤(焦黑血衣濒死)」，不隐藏也不误触
+    const hits = searchCharacters({ query: '阿丽娜' }, expanded.bundle.index);
+    expect(hits[0]?.emotions).toContain('悲伤(焦黑血衣濒死)');
+    expect(hits[0]?.emotions).toContain('平静');
+
+    // 无论导演传「悲伤」还是直接抄「悲伤(焦黑血衣濒死)」，编译器都零告警精确命中 avg_npc_079_6
+    const compiled = compileFromAnnotations({
+      jsonl: [
+        JSON.stringify({
+          slice: 1,
+          op: 'stage.set',
+          payload: {
+            background: 'bg_rhodesroom',
+            actors: [
+              {
+                action: 'enter',
+                slot: 1,
+                portraitId: 'avg_npc_079',
+                emotion: '悲伤(焦黑血衣濒死)',
+              },
+            ],
+            speaker: '阿丽娜',
+            text: '……别哭，塔露拉。',
+          },
+        }),
+      ].join('\n'),
+      allowedAssets: expanded.bundle.allowedAssets,
+      emotionMap: expanded.bundle.emotionMap,
+    });
+    expect(compiled.warnings).toEqual([]);
+    expect(compiled.stats.degraded).toBe(0);
+    expect(compiled.script.ops).toContainEqual(
+      expect.objectContaining({
+        op: 'actor.enter',
+        slot: 1,
+        portraitId: 'avg_npc_079',
+        expr: 'avg_npc_079_6',
+      }),
+    );
+  });
+
+  it('同包多组严格隔离：父包锁死 g0 绝不跨组混抽 g1 表情；真实标签 g1 自动派生 @g1 子形态，占位标签 (形态1) 不外泄', () => {
+    const faceEmotions = {
+      schemaVersion: 3 as const,
+      sourceVersion: { portraitLayoutsSchema: 2, hubsSha256: 'test' },
+      missing: [],
+      faces: {
+        // 案例 1：g1 有真实中文区分标签「光刃燃枪」→ 自动派生 avg_1014_nearl2_1@g1，且 g0 严格只用 g0 贴图
+        avg_1014_nearl2_1: {
+          packId: 'avg_1014_nearl2_1',
+          groups: [
+            {
+              groupIndex: 0,
+              state: {
+                outfit: '常规白甲',
+                prop: '无',
+                pose: '常规站姿',
+                sceneUsage: '日常与正经对话',
+                shortLabel: '常规',
+              },
+              items: [
+                {
+                  id: 'avg_1014_nearl2_1|0|1$1',
+                  coreEmotion: '严肃' as const,
+                  faceOccluded: false,
+                  nuanceTags: ['冷静'],
+                  eyes: 'open' as const,
+                  mouth: 'closed' as const,
+                  usageContexts: ['日常对话'],
+                  evidenceSource: 'visual' as const,
+                  confidence: 0.72,
+                  visualCue: '常规严肃',
+                  reviewStatus: 'auto' as const,
+                },
+              ],
+            },
+            {
+              groupIndex: 1,
+              state: {
+                outfit: '铠甲',
+                prop: '光刃燃枪',
+                pose: '持枪迎战',
+                sceneUsage: '战斗拔剑',
+                shortLabel: '光刃燃枪',
+              },
+              items: [
+                {
+                  // 刻意给 g1 更高置信度 + verified，验证父包 g0 绝不会被 g1 抢走「严肃」
+                  id: 'avg_1014_nearl2_1|1|1$2',
+                  coreEmotion: '严肃' as const,
+                  faceOccluded: false,
+                  nuanceTags: ['肃杀'],
+                  eyes: 'open' as const,
+                  mouth: 'closed' as const,
+                  usageContexts: ['战斗'],
+                  evidenceSource: 'visual' as const,
+                  confidence: 0.99,
+                  visualCue: '燃枪严肃',
+                  reviewStatus: 'verified' as const,
+                },
+                {
+                  // g1 独有的「生气」绝不能混进父包 g0
+                  id: 'avg_1014_nearl2_1|1|3$2',
+                  coreEmotion: '生气' as const,
+                  faceOccluded: false,
+                  nuanceTags: ['怒斥'],
+                  eyes: 'open' as const,
+                  mouth: 'open_wide' as const,
+                  usageContexts: ['战斗'],
+                  evidenceSource: 'visual' as const,
+                  confidence: 0.98,
+                  visualCue: '燃枪怒喝',
+                  reviewStatus: 'verified' as const,
+                },
+              ],
+            },
+          ],
+        },
+        // 案例 2：g1 只有占位模板「(形态1)」→ 既不混入 g0，也不暴露无意义 @g1 子形态
+        avg_1016_ejya2_1: {
+          packId: 'avg_1016_ejya2_1',
+          groups: [
+            {
+              groupIndex: 0,
+              state: {
+                outfit: '便装',
+                prop: '无',
+                pose: '正面',
+                sceneUsage: '日常',
+                shortLabel: '常规',
+              },
+              items: [
+                {
+                  id: 'avg_1016_ejya2_1|0|1$1',
+                  coreEmotion: '微笑' as const,
+                  faceOccluded: false,
+                  nuanceTags: ['温柔'],
+                  eyes: 'open' as const,
+                  mouth: 'smile' as const,
+                  usageContexts: ['日常'],
+                  evidenceSource: 'visual' as const,
+                  confidence: 0.9,
+                  visualCue: 'g0 微笑',
+                  reviewStatus: 'verified' as const,
+                },
+              ],
+            },
+            {
+              groupIndex: 1,
+              state: {
+                outfit: '待标注',
+                prop: '待标注',
+                pose: '待标注',
+                sceneUsage: '待标注',
+                shortLabel: '纯烬艾雅法拉(形态1)',
+              },
+              items: [
+                {
+                  id: 'avg_1016_ejya2_1|1|2$2',
+                  coreEmotion: '惊讶' as const,
+                  faceOccluded: false,
+                  nuanceTags: ['吃惊'],
+                  eyes: 'open' as const,
+                  mouth: 'open_wide' as const,
+                  usageContexts: ['日常'],
+                  evidenceSource: 'visual' as const,
+                  confidence: 0.95,
+                  visualCue: 'g1 惊讶',
+                  reviewStatus: 'verified' as const,
+                },
+              ],
+            },
+          ],
+        },
+      },
+    };
+
+    const pkgMultiGroup: RuntimeCatalogPackage = {
+      ...TEST_PKG,
+      characters: [
+        ...TEST_PKG.characters,
+        {
+          id: 'avg_1014_nearl2_1',
+          entityId: 'char_1014_nearl2',
+          name: '耀骑士临光',
+          role: 'story_default',
+          state: '常规',
+          freq: 120,
+          defaultSprite: '1$1',
+        },
+        {
+          id: 'avg_1016_ejya2_1',
+          entityId: 'char_1016_ejya2',
+          name: '纯烬艾雅法拉',
+          role: 'story_default',
+          state: '常规',
+          freq: 90,
+          defaultSprite: '1$1',
+        },
+      ],
+    };
+
+    const expanded = expandRuntimeCatalogPackage(pkgMultiGroup, { faceEmotions });
+
+    // 1. 父包严格锁死 g0，绝不跨组混选 g1 的高置信度贴图或独有情绪
+    expect(expanded.bundle.emotionMap.avg_1014_nearl2_1).toEqual({ 严肃: '1$1' });
+    expect(expanded.bundle.emotionMap.avg_1016_ejya2_1).toEqual({ 微笑: '1$1' });
+
+    // 2. 真实标签 g1 自动派生为 avg_1014_nearl2_1@g1，占位标签不派生
+    expect(expanded.bundle.emotionMap['avg_1014_nearl2_1@g1']).toEqual({
+      严肃: '1$2',
+      生气: '3$2',
+    });
+    expect(expanded.bundle.emotionMap['avg_1016_ejya2_1@g1']).toBeUndefined();
+    expect(expanded.bundle.allowedAssets.portraits).toContain('avg_1014_nearl2_1@g1');
+    expect(expanded.bundle.allowedAssets.portraits).not.toContain('avg_1016_ejya2_1@g1');
+
+    // 3. 角色检索与引用解析均可精确命中派生形态
+    const nearlHits = searchCharacters({ query: '耀骑士临光' }, expanded.bundle.index);
+    expect(nearlHits.map((h) => h.id)).toContain('avg_1014_nearl2_1');
+    expect(nearlHits.map((h) => h.id)).toContain('avg_1014_nearl2_1@g1');
+    expect(expanded.bundle.resolvePortraitRef('耀骑士临光#光刃燃枪')).toBe('avg_1014_nearl2_1@g1');
+
+    // 4. 切形态编译零告警且同角色跨槽切换自动清退旧槽不重影
+    const compiled = compileFromAnnotations({
+      jsonl: [
+        JSON.stringify({
+          slice: 1,
+          op: 'stage.set',
+          payload: {
+            background: 'bg_rhodesroom',
+            actors: [
+              { action: 'enter', slot: 0, portraitId: 'avg_1014_nearl2_1', emotion: '严肃' },
+            ],
+            speaker: '耀骑士临光',
+            text: '卡西米尔的夜晚不会就此沉沦。',
+          },
+        }),
+        JSON.stringify({
+          slice: 2,
+          op: 'stage.patch',
+          payload: {
+            actors: [
+              { action: 'enter', slot: 2, portraitId: 'avg_1014_nearl2_1@g1', emotion: '生气' },
+            ],
+            speaker: '耀骑士临光',
+            text: '亮出你的武器！',
+          },
+        }),
+      ].join('\n'),
+      allowedAssets: expanded.bundle.allowedAssets,
+      emotionMap: expanded.bundle.emotionMap,
+      resolvePortrait: expanded.bundle.resolvePortraitRef,
+    });
+    expect(compiled.warnings).toEqual([]);
+    expect(compiled.stats.degraded).toBe(0);
+    const endState = stageAt(compiled.script.ops, compiled.script.ops.length - 1);
+    expect(endState.actors[0]).toBeNull();
+    expect(endState.actors[2]?.portraitId).toBe('avg_1014_nearl2_1@g1');
+    expect(endState.actors[2]?.expr).toBe('3$2');
+  });
 });

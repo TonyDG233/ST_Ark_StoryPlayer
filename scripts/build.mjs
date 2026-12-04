@@ -127,7 +127,7 @@ async function buildRuntimeCatalogPackage(version) {
     readOptionalJson(path.join(generatedDir, 'worldbook_portrait_map.json')),
   ]);
 
-  // 旁路只读合流：按 packId 聚合 character_states.json 中的 groups[].shortLabel + 精简 sceneUsage
+  // 旁路只读合流：父包仅挂基准组 g0 的 shortLabel（非 g0 多组由目录层自动派生独立 @gN 子形态，绝不混拼到父包制造假象）
   const groupLabelsByPack = new Map();
   if (statesOverride?.groups && typeof statesOverride.groups === 'object') {
     for (const [groupKey, groupVal] of Object.entries(statesOverride.groups).sort(([a], [b]) =>
@@ -135,6 +135,8 @@ async function buildRuntimeCatalogPackage(version) {
     )) {
       const pipe = groupKey.indexOf('|');
       const packId = pipe > 0 ? groupKey.slice(0, pipe) : groupKey;
+      const groupSuffix = pipe > 0 ? groupKey.slice(pipe + 1).toLowerCase() : 'g0';
+      if (groupSuffix !== 'g0' && groupSuffix !== '0') continue;
       const shortLabel = typeof groupVal?.shortLabel === 'string' ? groupVal.shortLabel.trim() : '';
       const rawUsage =
         typeof groupVal?.sceneUsage === 'string'

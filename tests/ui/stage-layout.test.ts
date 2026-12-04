@@ -7,6 +7,8 @@ import type {
 import {
   computeActorBox,
   computeSlotCenterX,
+  findPortraitLayoutPack,
+  parseVirtualGroupPortraitId,
   resolvePortraitRenderPlan,
   SLOT_POS,
   type StagePos,
@@ -313,5 +315,76 @@ describe('resolvePortraitRenderPlan', () => {
   it('未知包或空 sprites 返回 null', () => {
     expect(resolvePortraitRenderPlan('missing', '1', layouts)).toBeNull();
     expect(resolvePortraitRenderPlan('empty', '1', { empty: makePack(900, 0, 180) })).toBeNull();
+  });
+
+  it('支持同包多组派生子形态 packId@gN：查表剥离后缀、默认基体锁死目标组且渲染计划还原真实 packId', () => {
+    expect(parseVirtualGroupPortraitId('avg_1014_nearl2_1@g1')).toEqual({
+      basePackId: 'avg_1014_nearl2_1',
+      groupIndex: 1,
+    });
+    expect(parseVirtualGroupPortraitId('avg_1014_nearl2_1')).toEqual({
+      basePackId: 'avg_1014_nearl2_1',
+      groupIndex: null,
+    });
+
+    const multiGroupPack = makePack(
+      1024,
+      0,
+      180,
+      [
+        makeSprite({
+          name: 'avg_1014_nearl2_1$1',
+          isBody: true,
+          isWholeBody: false,
+          geometrySource: 'prts-pos-size',
+          face: [400, 100, 600, 300],
+          rawWidth: 1024,
+          rawHeight: 1024,
+          groupIndex: 0,
+        }),
+        makeSprite({
+          name: 'avg_1014_nearl2_1$2',
+          isBody: true,
+          isWholeBody: false,
+          geometrySource: 'prts-pos-size',
+          face: [410, 95, 610, 295],
+          rawWidth: 1024,
+          rawHeight: 1024,
+          groupIndex: 1,
+        }),
+        makeSprite({
+          name: '2$2',
+          isBody: false,
+          isWholeBody: false,
+          geometrySource: 'face-rect',
+          face: null,
+          rawWidth: 256,
+          rawHeight: 256,
+          groupIndex: 1,
+        }),
+      ],
+      'avg_1014_nearl2_1$1',
+    );
+    const table: PortraitLayoutTable = { avg_1014_nearl2_1: multiGroupPack };
+
+    expect(findPortraitLayoutPack(table, 'avg_1014_nearl2_1@g1')?.packId).toBe('avg_1014_nearl2_1');
+
+    // 不带 diffToken 时，@g1 自动落到 groupIndex=1 的基体，绝不回落 g0
+    expect(resolvePortraitRenderPlan('avg_1014_nearl2_1@g1', undefined, table)).toEqual({
+      mode: 'whole',
+      packId: 'avg_1014_nearl2_1',
+      sprite: 'avg_1014_nearl2_1$2',
+    });
+
+    // 带 g1 贴片 diffToken 时，正确叠加在 groupIndex=1 的基体上且 packId 为真实目录名
+    expect(resolvePortraitRenderPlan('avg_1014_nearl2_1@g1', '2$2', table)).toEqual({
+      mode: 'face-patch',
+      packId: 'avg_1014_nearl2_1',
+      baseSprite: 'avg_1014_nearl2_1$2',
+      patchSprite: '2$2',
+      faceRect: [410, 95, 610, 295],
+      baseRawWidth: 1024,
+      baseRawHeight: 1024,
+    });
   });
 });

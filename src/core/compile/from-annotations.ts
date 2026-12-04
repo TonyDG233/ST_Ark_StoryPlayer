@@ -845,8 +845,10 @@ function findMatchingExitModifier(
 function portraitBaseIdentity(portraitId: string): string {
   const hash = portraitId.indexOf('#');
   const packId = hash >= 0 ? portraitId.slice(0, hash) : portraitId;
-  const dollar = packId.indexOf('$');
-  return (dollar >= 0 ? packId.slice(0, dollar) : packId).trim().toLowerCase();
+  const at = packId.indexOf('@');
+  const withoutGroup = at >= 0 ? packId.slice(0, at) : packId;
+  const dollar = withoutGroup.indexOf('$');
+  return (dollar >= 0 ? withoutGroup.slice(0, dollar) : withoutGroup).trim().toLowerCase();
 }
 
 function isSameNamedCharacter(
