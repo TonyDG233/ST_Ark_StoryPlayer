@@ -201,6 +201,7 @@ export interface ValidatedCharacterPlan {
 export interface ValidatedGenericNpcPlan {
   readonly role: string;
   readonly packId: string;
+  readonly emotions?: readonly string[];
   readonly note?: string;
 }
 
@@ -922,9 +923,15 @@ export function parseAndValidateAssetSheet(
   const upsertNpc = (packId: string, role?: string, note?: string): void => {
     if (!npcMap.has(packId)) {
       const meta = bundle.packMeta[packId];
+      const packNotes = bundle.emotionNotes?.[packId];
+      const emotions = Object.keys(bundle.emotionMap[packId] ?? {}).map((e) => {
+        const bodyNote = packNotes?.[e];
+        return bodyNote ? `${e}(${bodyNote})` : e;
+      });
       npcMap.set(packId, {
         role: role ?? meta?.name ?? packId,
         packId,
+        ...(emotions.length > 0 ? { emotions } : {}),
         ...(note === undefined ? {} : { note }),
       });
     }
@@ -1194,7 +1201,9 @@ export function formatValidatedAssetSheetMarkdown(
   if (sheet.genericNpcs.length > 0) {
     lines.push('### 可用泛化路人 NPC 立绘');
     for (const npc of sheet.genericNpcs) {
-      lines.push(`- ${npc.role}: ${npc.packId}${npc.note ? ` (${npc.note})` : ''}`);
+      const em =
+        npc.emotions && npc.emotions.length > 0 ? ` | 表情: ${npc.emotions.join(',')}` : '';
+      lines.push(`- ${npc.role}: ${npc.packId}${em}${npc.note ? ` (${npc.note})` : ''}`);
     }
   }
 

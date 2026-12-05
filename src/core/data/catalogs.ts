@@ -678,13 +678,20 @@ export const FaceMouthStateSchema = z.enum([
   'open_wide',
   'occluded',
 ]);
+/**
+ * 体态分类（可选辅助字段；运行时以自由文本 `bodyNote` 为唯一主生效字段，新标数据可省略 `bodyCondition`）。
+ * - 推荐精简 5 分类：`normal | injured | armed_or_prop | silhouette | special_form`；
+ * - `battle_damaged | severe_injury | dying` 仅作历史兼容别名保留。
+ */
 export const FaceBodyConditionSchema = z.enum([
   'normal',
+  'injured',
+  'armed_or_prop',
+  'silhouette',
+  'special_form',
   'battle_damaged',
   'severe_injury',
   'dying',
-  'silhouette',
-  'special_form',
 ]);
 export type FaceBodyCondition = z.infer<typeof FaceBodyConditionSchema>;
 

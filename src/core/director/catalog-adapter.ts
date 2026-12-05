@@ -73,6 +73,7 @@ export interface GenericNpcMeta {
   readonly ageGroup: string;
   readonly visualBrief: string;
   readonly keywords: readonly string[];
+  readonly emotions?: readonly string[];
 }
 
 export interface CharacterEntitySummary {
@@ -644,11 +645,13 @@ export function extractFaceSpriteName(rawId: string): string {
 }
 
 const BODY_CONDITION_FALLBACK_NOTE: Readonly<Record<string, string>> = {
+  injured: '受伤',
+  armed_or_prop: '持械/道具',
+  silhouette: '剪影',
+  special_form: '特殊异态',
   battle_damaged: '战损',
   severe_injury: '重伤',
   dying: '濒死',
-  silhouette: '剪影',
-  special_form: '特殊异态',
 };
 
 function resolveEmotionBodyNote(
@@ -1143,14 +1146,26 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
     }
   }
 
-  // 泛化人群 / 通用路人 NPC（§16）：零静态 System Prompt 注入，全量纳入白名单、默认贴图、VFS 与结构化检索
+  // 泛化人群 / 通用路人 NPC（§16）：零静态 System Prompt 注入，全量纳入白名单、默认贴图、VFS 与结构化检索；
+  // 已晋升为具名角色或标记 nonCharacter 的包自动退池去重，多差分路人透出可用情绪（含 bodyNote 括号）
   const genericNpcsMeta: GenericNpcMeta[] = [];
   const indexGenericNpcs: GenericNpcEntry[] = [];
   if (sources.genericNpcSemantics !== null && sources.genericNpcSemantics !== undefined) {
     for (const packId of Object.keys(sources.genericNpcSemantics).sort(compareAsc)) {
       const sem = sources.genericNpcSemantics[packId];
       if (sem === undefined) continue;
+      const catalogEntry = sources.characters.characters[packId];
+      if (catalogEntry?.nonCharacter === true) continue;
+      const existingMeta = packMeta[packId];
+      if (existingMeta !== undefined && existingMeta.isGenericNpc !== true) continue;
+
       const keywords = dedupeStrings(sem.keywords);
+      const ems = Object.keys(emotionMap[packId] ?? {}) as CoreEmotion[];
+      const noteMap = emotionNotes[packId];
+      const displayEmotions = ems.map((emotion) => {
+        const note = noteMap?.[emotion];
+        return note ? `${emotion}(${note})` : emotion;
+      });
       genericNpcsMeta.push({
         packId,
         region: sem.region.trim(),
@@ -1159,6 +1174,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         ageGroup: sem.ageGroup,
         visualBrief: sem.visualBrief.trim(),
         keywords,
+        ...(displayEmotions.length > 0 ? { emotions: displayEmotions } : {}),
       });
       indexGenericNpcs.push({
         packId,
@@ -1168,6 +1184,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         ageGroup: sem.ageGroup,
         visualBrief: sem.visualBrief.trim(),
         keywords,
+        ...(displayEmotions.length > 0 ? { emotions: displayEmotions } : {}),
       });
       allowedPortraitSet.add(packId);
       genericNpcPackLowerSet.add(packId.toLowerCase());
@@ -1183,7 +1200,6 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
           '1$1';
       }
       if (packMeta[packId] === undefined) {
-        const ems = Object.keys(emotionMap[packId] ?? {}) as CoreEmotion[];
         packMeta[packId] = {
           packId,
           entityId: packId,

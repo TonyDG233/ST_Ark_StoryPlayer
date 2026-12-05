@@ -22,6 +22,7 @@ export interface GenericNpcEntry {
   ageGroup: 'child' | 'youth' | 'adult' | 'elder' | 'unknown';
   visualBrief: string;
   keywords: string[];
+  emotions?: string[];
 }
 
 export interface BackgroundEntry {

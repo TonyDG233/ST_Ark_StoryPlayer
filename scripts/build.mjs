@@ -179,7 +179,16 @@ async function buildRuntimeCatalogPackage(version) {
   const verifiedNames =
     namesOverride?.names && typeof namesOverride.names === 'object' ? namesOverride.names : {};
 
+  /** 判定立绘包最终是否属于通用路人池：override 显式写 generic:false 或赋予具名 name 时自动晋升出池。 */
+  const isPackGeneric = (entry, nameOv) => {
+    if (nameOv?.generic === true) return true;
+    if (nameOv?.generic === false) return false;
+    if (typeof nameOv?.name === 'string' && nameOv.name.trim().length > 0) return false;
+    return Boolean(entry?.isGenericNpc);
+  };
+
   const characters = [];
+  const promotedNamedIdSet = new Set();
   if (charDoc?.characters && typeof charDoc.characters === 'object') {
     for (const [id, entry] of Object.entries(charDoc.characters).sort(([a], [b]) =>
       a < b ? -1 : a > b ? 1 : 0,
@@ -190,12 +199,13 @@ async function buildRuntimeCatalogPackage(version) {
       if (entry?.nonCharacter || nameOv?.nonCharacter === true) {
         continue;
       }
-      const isGeneric = entry?.isGenericNpc || nameOv?.generic === true;
+      const isGeneric = isPackGeneric(entry, nameOv);
       const hasOverrideName =
         typeof nameOv?.name === 'string' && nameOv.name.trim().length > 0 && !isGeneric;
       if ((entry?.nameStatus !== 'mapped' && !hasOverrideName) || isGeneric) {
         continue;
       }
+      promotedNamedIdSet.add(id);
       const rawEntityId =
         (typeof entityPackOv?.entityId === 'string' && entityPackOv.entityId.trim().length > 0
           ? entityPackOv.entityId.trim()
@@ -475,7 +485,7 @@ async function buildRuntimeCatalogPackage(version) {
   const namedCandidatePacks = allCharEntries.filter(([id, c]) => {
     const ov = verifiedNames[id];
     if (!c || c.nonCharacter || ov?.nonCharacter === true) return false;
-    if (c.isGenericNpc || ov?.generic === true) return false;
+    if (isPackGeneric(c, ov)) return false;
     return true;
   });
   let nameVerified = 0;
@@ -508,11 +518,17 @@ async function buildRuntimeCatalogPackage(version) {
 
   const genericNpcIdSet = new Set([
     ...allCharEntries
-      .filter(([id, c]) => c && (c.isGenericNpc || verifiedNames[id]?.generic === true))
+      .filter(
+        ([id, c]) =>
+          c &&
+          !c.nonCharacter &&
+          verifiedNames[id]?.nonCharacter !== true &&
+          isPackGeneric(c, verifiedNames[id]),
+      )
       .map(([id]) => id),
     ...Object.keys(
       genericNpcSemDoc && typeof genericNpcSemDoc === 'object' ? genericNpcSemDoc : {},
-    ),
+    ).filter((id) => !promotedNamedIdSet.has(id)),
   ]);
   const npcCov = countSemanticMap([...genericNpcIdSet], genericNpcSemDoc);
 

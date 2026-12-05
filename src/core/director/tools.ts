@@ -52,6 +52,7 @@ export interface GenericNpcHit {
   gender: string;
   ageGroup: string;
   visualBrief: string;
+  emotions?: string[];
   score: number;
 }
 
@@ -257,15 +258,19 @@ export function formatBgmHitCompact(hit: Omit<BgmHit, 'score'>): string {
   ].join(' | ');
 }
 
-/** 紧凑单行格式化：`packId | region | role | gender | visualBrief` */
+/** 紧凑单行格式化：`packId | region | role | gender | visualBrief[ | 表情:...]` */
 export function formatGenericNpcHitCompact(hit: Omit<GenericNpcHit, 'score'>): string {
-  return [
+  const parts = [
     sanitizePipeField(hit.packId),
     sanitizePipeField(hit.region),
     sanitizePipeField(hit.role),
     sanitizePipeField(hit.gender),
     sanitizePipeField(hit.visualBrief),
-  ].join(' | ');
+  ];
+  if (hit.emotions !== undefined && hit.emotions.length > 0) {
+    parts.push(`表情:${hit.emotions.join(',')}`);
+  }
+  return parts.join(' | ');
 }
 
 /** 紧凑单行格式化：`key | category | intensity | loop/once | nameZh | scenes` */
@@ -653,6 +658,9 @@ function toGenericNpcHit(entry: GenericNpcEntry, score: number): GenericNpcHit {
     gender: entry.gender,
     ageGroup: entry.ageGroup,
     visualBrief: entry.visualBrief,
+    ...(entry.emotions !== undefined && entry.emotions.length > 0
+      ? { emotions: [...entry.emotions] }
+      : {}),
     score,
   };
 }

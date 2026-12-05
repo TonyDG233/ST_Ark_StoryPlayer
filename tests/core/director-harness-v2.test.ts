@@ -16,6 +16,7 @@ import {
   DIRECTOR_THREE_ACTOR_SPREAD_X,
   stripMatchingOuterQuotes,
 } from '../../src/core/compile/from-annotations';
+import { FaceEmotionsFileSchema } from '../../src/core/data/catalogs';
 import { pretagFloorMessage } from '../../src/core/director/block-pretagger';
 import { buildDirectorCatalogBundle } from '../../src/core/director/catalog-adapter';
 import {
@@ -32,6 +33,10 @@ import {
 } from '../../src/core/director/compact-index';
 import { DEFAULT_DIRECTOR_PROMPTS } from '../../src/core/director/default-prompts';
 import {
+  formatValidatedAssetSheetMarkdown,
+  parseAndValidateAssetSheet,
+} from '../../src/core/director/director-engine';
+import {
   COMPACT_EFFECTOR_PLAYBOOK,
   FULL_EFFECTOR_PLAYBOOK_MD,
 } from '../../src/core/director/effector-playbook';
@@ -39,7 +44,7 @@ import {
   expandRuntimeCatalogPackage,
   type RuntimeCatalogPackage,
 } from '../../src/core/director/runtime-catalog';
-import { searchBackgrounds, searchCharacters } from '../../src/core/director/tools';
+import { runTool, searchBackgrounds, searchCharacters } from '../../src/core/director/tools';
 import {
   buildDirectorVfs,
   createVfsToolExecutionState,
@@ -1721,5 +1726,305 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(endState.actors[0]).toBeNull();
     expect(endState.actors[2]?.portraitId).toBe('avg_1014_nearl2_1@g1');
     expect(endState.actors[2]?.expr).toBe('3$2');
+  });
+
+  it('议题 1 冻结口径：仅填 bodyNote（不填 bodyCondition）为主生效字段，让位常规体态、唯一时带括号透出且支持精简 5 分类', () => {
+    const faceEmotions = FaceEmotionsFileSchema.parse({
+      schemaVersion: 3,
+      sourceVersion: { portraitLayoutsSchema: 2, hubsSha256: 'test' },
+      missing: [],
+      faces: {
+        avg_npc_test_bodynote: {
+          groups: [
+            {
+              groupIndex: 0,
+              state: {
+                outfit: '常规便装',
+                prop: '无',
+                pose: '站立',
+                sceneUsage: '日常对话',
+                shortLabel: '常规',
+              },
+              items: [
+                {
+                  // 同组同情绪常规体态（置信度刻意更低，检验常规体态依然严格压过仅填 bodyNote 的异态图）
+                  id: 'avg_npc_test_bodynote|0|1$1',
+                  coreEmotion: '平静',
+                  faceOccluded: false,
+                  nuanceTags: ['自然', '平淡'],
+                  eyes: 'open',
+                  mouth: 'closed',
+                  usageContexts: ['日常对话'],
+                  evidenceSource: 'visual',
+                  confidence: 0.78,
+                  visualCue: '常规平静',
+                  reviewStatus: 'auto',
+                },
+                {
+                  // 仅填 bodyNote、完全不填 bodyCondition → 同样按非正常体态让位常规体态
+                  id: 'avg_npc_test_bodynote|0|2$1',
+                  coreEmotion: '平静',
+                  faceOccluded: false,
+                  nuanceTags: ['持械', '戒备'],
+                  eyes: 'open',
+                  mouth: 'closed',
+                  usageContexts: ['警戒'],
+                  evidenceSource: 'visual',
+                  confidence: 0.99,
+                  visualCue: '背武器箱平静',
+                  reviewStatus: 'verified',
+                  bodyNote: '背武器箱',
+                },
+                {
+                  // 唯一「生气」条目仅填 bodyNote 无 bodyCondition → 透出「生气(背武器箱)」
+                  id: 'avg_npc_test_bodynote|0|3$1',
+                  coreEmotion: '生气',
+                  faceOccluded: false,
+                  nuanceTags: ['厉声', '戒备'],
+                  eyes: 'narrowed',
+                  mouth: 'open_wide',
+                  usageContexts: ['冲突'],
+                  evidenceSource: 'visual',
+                  confidence: 0.94,
+                  visualCue: '背武器箱生气',
+                  reviewStatus: 'verified',
+                  bodyNote: '背武器箱',
+                },
+                {
+                  // 校验新精简分类 injured / armed_or_prop 均被 Schema 接受且兜底中文准确
+                  id: 'avg_npc_test_bodynote|0|4$1',
+                  coreEmotion: '痛苦',
+                  faceOccluded: false,
+                  nuanceTags: ['吃痛', '咬牙'],
+                  eyes: 'narrowed',
+                  mouth: 'frown',
+                  usageContexts: ['受伤'],
+                  evidenceSource: 'visual',
+                  confidence: 0.92,
+                  visualCue: '负伤吃痛',
+                  reviewStatus: 'verified',
+                  bodyCondition: 'injured',
+                },
+                {
+                  id: 'avg_npc_test_bodynote|0|5$1',
+                  coreEmotion: '严肃',
+                  faceOccluded: false,
+                  nuanceTags: ['拔剑', '沉着'],
+                  eyes: 'open',
+                  mouth: 'closed',
+                  usageContexts: ['迎战'],
+                  evidenceSource: 'visual',
+                  confidence: 0.91,
+                  visualCue: '持械严肃',
+                  reviewStatus: 'verified',
+                  bodyCondition: 'armed_or_prop',
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+    const pkgBodyNote: RuntimeCatalogPackage = {
+      ...TEST_PKG,
+      characters: [
+        ...TEST_PKG.characters,
+        {
+          id: 'avg_npc_test_bodynote',
+          entityId: 'npc_test_bodynote',
+          name: '测试角色',
+          role: 'story_default',
+          state: '常规',
+          freq: 30,
+        },
+      ],
+    };
+    const expanded = expandRuntimeCatalogPackage(pkgBodyNote, { faceEmotions });
+
+    // 1. 「平静」选中常规体态 1$1（不被高置信度 bodyNote-only 抢占），无括号备注
+    expect(expanded.bundle.emotionMap.avg_npc_test_bodynote?.平静).toBe('1$1');
+    expect(expanded.bundle.emotionNotes.avg_npc_test_bodynote?.平静).toBeUndefined();
+    // 2. 仅填 bodyNote 的「生气」与新枚举 injured / armed_or_prop 全部精准透出括号提醒
+    expect(expanded.bundle.emotionMap.avg_npc_test_bodynote?.生气).toBe('3$1');
+    expect(expanded.bundle.emotionNotes.avg_npc_test_bodynote?.生气).toBe('背武器箱');
+    expect(expanded.bundle.emotionNotes.avg_npc_test_bodynote?.痛苦).toBe('受伤');
+    expect(expanded.bundle.emotionNotes.avg_npc_test_bodynote?.严肃).toBe('持械/道具');
+
+    const hits = searchCharacters({ query: '测试角色' }, expanded.bundle.index);
+    expect(hits[0]?.emotions).toEqual(
+      expect.arrayContaining(['平静', '生气(背武器箱)', '痛苦(受伤)', '严肃(持械/道具)']),
+    );
+
+    // 3. 导演直抄「生气(背武器箱)」编译零告警命中 3$1
+    const compiled = compileFromAnnotations({
+      jsonl: JSON.stringify({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg_rhodesroom',
+          actors: [
+            {
+              action: 'enter',
+              slot: 1,
+              portraitId: 'avg_npc_test_bodynote',
+              emotion: '生气(背武器箱)',
+            },
+          ],
+          speaker: '测试角色',
+          text: '站住！',
+        },
+      }),
+      allowedAssets: expanded.bundle.allowedAssets,
+      emotionMap: expanded.bundle.emotionMap,
+    });
+    expect(compiled.warnings).toEqual([]);
+    expect(compiled.script.ops).toContainEqual(
+      expect.objectContaining({
+        op: 'actor.enter',
+        portraitId: 'avg_npc_test_bodynote',
+        expr: '3$1',
+      }),
+    );
+  });
+
+  it('议题 2：多差分通用 NPC 透出可用表情（含 bodyNote），且晋升为具名角色后自动退路人池防重影', () => {
+    const faceEmotions = FaceEmotionsFileSchema.parse({
+      schemaVersion: 3,
+      sourceVersion: { portraitLayoutsSchema: 2, hubsSha256: 'test' },
+      missing: [],
+      faces: {
+        avg_npc_092: {
+          groups: [
+            {
+              groupIndex: 0,
+              state: {
+                outfit: '旧棉袄',
+                prop: '无',
+                pose: '站立',
+                sceneUsage: '日常对话',
+                shortLabel: '常规',
+              },
+              items: [
+                {
+                  id: 'avg_npc_092|0|avg_npc_092_1',
+                  coreEmotion: '平静',
+                  faceOccluded: false,
+                  nuanceTags: ['苍老', '平静'],
+                  eyes: 'open',
+                  mouth: 'closed',
+                  usageContexts: ['日常'],
+                  evidenceSource: 'visual',
+                  confidence: 0.92,
+                  visualCue: '平静老汉',
+                  reviewStatus: 'verified',
+                },
+                {
+                  id: 'avg_npc_092|0|avg_npc_092_2',
+                  coreEmotion: '担忧',
+                  faceOccluded: false,
+                  nuanceTags: ['焦急', '皱眉'],
+                  eyes: 'narrowed',
+                  mouth: 'frown',
+                  usageContexts: ['遇险'],
+                  evidenceSource: 'visual',
+                  confidence: 0.91,
+                  visualCue: '手握木杖担忧',
+                  reviewStatus: 'verified',
+                  bodyNote: '拄拐杖',
+                },
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+    const pkgWithPromoted: RuntimeCatalogPackage = {
+      ...TEST_PKG,
+      characters: [
+        ...TEST_PKG.characters,
+        // avg_npc_1729_1 已晋升为具名角色「希尔达」
+        {
+          id: 'avg_npc_1729_1',
+          entityId: 'pack:avg_npc_1729_1',
+          name: '希尔达',
+          role: 'story_default',
+          state: '常规',
+          freq: 40,
+        },
+      ],
+    };
+
+    const expanded = expandRuntimeCatalogPackage(pkgWithPromoted, {
+      faceEmotions,
+      genericNpcSemantics: {
+        // 仍残留在旧 generic_npc_semantics.json 里的希尔达 → 必须自动退池去重
+        avg_npc_1729_1: {
+          region: '维多利亚',
+          role: '平民',
+          gender: 'female',
+          ageGroup: 'youth',
+          visualBrief: '维多利亚金发少女',
+          keywords: ['希尔达', '少女'],
+        },
+        // 真·多表情通用路人：乌萨斯老汉 → 保留在路人池且透出表情列表
+        avg_npc_092: {
+          region: '乌萨斯',
+          role: '平民',
+          gender: 'male',
+          ageGroup: 'elder',
+          visualBrief: '穿灰旧大衣的乌萨斯老汉',
+          keywords: ['老汉', '乌萨斯', '老人'],
+        },
+      },
+    });
+
+    // 1. 晋升具名的希尔达绝不再出现在通用路人池
+    expect(expanded.bundle.genericNpcs.map((n) => n.packId)).toEqual(['avg_npc_092']);
+    expect(expanded.bundle.isGenericNpcPortrait('avg_npc_1729_1')).toBe(false);
+    expect(expanded.bundle.isGenericNpcPortrait('avg_npc_092')).toBe(true);
+
+    // 2. search_generic_npcs 紧凑结果透出「表情:平静,担忧(拄拐杖)」
+    const toolRes = runTool(
+      'search_generic_npcs',
+      { region: '乌萨斯', keywords: ['老汉'] },
+      { index: expanded.bundle.index, context: { history: [], memory: [] } },
+    );
+    expect(toolRes.ok).toBe(true);
+    if (toolRes.ok) {
+      const lines = toolRes.result as string[];
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toContain('avg_npc_092');
+      expect(lines[0]).toContain('表情:平静,担忧(拄拐杖)');
+    }
+
+    // 3. /catalog/generic_npcs.tsv 同样不包含已晋升的希尔达，且包含乌萨斯老汉的表情列
+    const vfs = buildDirectorVfs({ bundle: expanded.bundle, includeCatalogTsv: true });
+    const state = createVfsToolExecutionState();
+    const readRes = runVfsTool('vfs_read', { path: '/catalog/generic_npcs.tsv' }, vfs, state);
+    expect(readRes.ok).toBe(true);
+    if (readRes.ok) {
+      const content = (readRes.result as { content: string }).content;
+      expect(content).not.toContain('avg_npc_1729_1');
+      expect(content).toContain('avg_npc_092');
+      expect(content).toContain('平静,担忧(拄拐杖)');
+    }
+    vfs.dispose();
+
+    // 4. 阶段一→阶段二通告单同样为多差分路人透出可用表情
+    const sheet = parseAndValidateAssetSheet(
+      JSON.stringify({
+        scenes: [],
+        characters: [],
+        genericNpcs: [{ role: '乌萨斯老汉', packId: 'avg_npc_092', note: '村口引路' }],
+        backgrounds: [],
+        bgms: [],
+        sfx: [],
+      }),
+      expanded.bundle,
+    );
+    const md = formatValidatedAssetSheetMarkdown(sheet);
+    expect(md).toContain('avg_npc_092 | 表情: 平静,担忧(拄拐杖) (村口引路)');
   });
 });
