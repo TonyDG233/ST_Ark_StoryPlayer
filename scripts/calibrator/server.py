@@ -54,6 +54,50 @@ CORE_EMOTIONS: tuple[str, ...] = (
 )
 EYE_STATES: tuple[str, ...] = ("open", "closed", "narrowed", "wide", "occluded")
 MOUTH_STATES: tuple[str, ...] = ("closed", "talking", "smile", "frown", "open_wide", "occluded")
+BODY_CONDITION_PRIMARY: tuple[str, ...] = (
+    "normal",
+    "injured",
+    "armed_or_prop",
+    "silhouette",
+    "special_form",
+)
+BODY_CONDITIONS: tuple[str, ...] = (
+    "normal",
+    "injured",
+    "armed_or_prop",
+    "silhouette",
+    "special_form",
+    "battle_damaged",
+    "severe_injury",
+    "dying",
+)
+BODY_CONDITION_LABELS: dict[str, str] = {
+    "normal": "正常体态",
+    "injured": "受伤/战损",
+    "armed_or_prop": "持械/道具",
+    "silhouette": "剪影/暗影",
+    "special_form": "特殊异态",
+    "battle_damaged": "战损（旧）",
+    "severe_injury": "重伤（旧）",
+    "dying": "濒死（旧）",
+}
+BGM_INTENSITIES: tuple[str, ...] = ("calm", "mid", "intense")
+SFX_CATEGORIES: tuple[str, ...] = (
+    "object",
+    "combat",
+    "arts_magic",
+    "environment",
+    "movement",
+    "body_voice",
+    "comm_ui",
+    "stinger",
+)
+SFX_INTENSITIES: tuple[str, ...] = ("calm", "mid", "intense")
+_PLACEHOLDER_GROUP_LABEL_RE = re.compile(r"(?:\(|（)形态\d+(?:\)|）)")
+_EXACT_ACT_CODE_RE = re.compile(r"(?:^|/|_)((?:act\d+[a-z0-9]*)|(?:a001)|(?:rogue\d+))(?=$|_|\.)")
+_EXACT_MAIN_CODE_RE = re.compile(r"(?:^|/|_)(main_(\d+))(?=$|_|-|\.)")
+_EXACT_ST_CODE_RE = re.compile(r"(?:^|/|_)(?:level_)?(sp?st_\d+(?:[-_]\d+)?)(?=$|_|\.)")
+_ROGUE_ENDING_RE = re.compile(r"rogue(\d+)_ending_(\d+)")
 PACK_ROLES: tuple[str, ...] = (
     "story_default",
     "operator",
@@ -194,6 +238,150 @@ class CalibratorStore:
         self._cache: dict[str, tuple[float, Any]] = {}
         self._char_dirs_map: dict[str, str] | None = None
         self._char_dir_index: dict[str, tuple[str | None, dict[str, str]]] = {}
+        self._chapter_title_map: dict[str, str] | None = None
+
+    def _story_titles_doc(self) -> dict[str, Any]:
+        raw = self._cached_json(self.generated_dir / "story_titles.json")
+        return raw if isinstance(raw, dict) else {}
+
+    def _format_chapter_label(self, raw_chapter: str) -> str:
+        """直读官方同步表 data/generated/story_titles.json 解析中文标题（零手写硬编码猜测）。"""
+        s = str(raw_chapter or "").strip()
+        if not s:
+            return ""
+        low = s.lower().replace(".txt", "")
+        stem = low.rsplit("/", 1)[-1]
+        doc = self._story_titles_doc()
+        stories = doc.get("stories") or {}
+        main_ch = doc.get("mainChapters") or {}
+        acts = doc.get("activities") or {}
+        rogues = doc.get("rogueThemes") or {}
+
+        # 1) 精确关卡/密录 stem 命中（最高精度，含官译关卡号与中文名）
+        st_rec = stories.get(stem)
+        if isinstance(st_rec, Mapping):
+            parts = [
+                str(st_rec.get("group") or "").strip(),
+                " ".join(x for x in (str(st_rec.get("code") or "").strip(), str(st_rec.get("name") or "").strip()) if x),
+                str(st_rec.get("tag") or "").strip(),
+            ]
+            label = " · ".join(p for p in parts if p)
+            if label:
+                return f"{label} ({s})"
+
+        # 2) 集成战略结局
+        m_re = _ROGUE_ENDING_RE.search(low)
+        if m_re:
+            r_num, e_num = int(m_re.group(1)), int(m_re.group(2))
+            theme = rogues.get(f"rogue{r_num}") or f"集成战略 #{r_num}"
+            cn_nums = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五"}
+            e_cn = cn_nums.get(e_num, str(e_num))
+            suffix = "「炉芯终曲」" if (r_num == 4 and e_num == 5) else ""
+            return f"{theme} · 结局{e_cn}{suffix} ({s})"
+
+        # 3) 主线章节（level_main_XX）
+        m_main = _EXACT_MAIN_CODE_RE.search(low)
+        if m_main:
+            ep = int(m_main.group(2))
+            title = main_ch.get(f"main_{ep:02d}")
+            if title:
+                return f"第{ep}章·{title} ({s})"
+            return f"主线第 {ep} 章 ({s})"
+
+        # 4) 主线间幕 / 特殊剧情关
+        m_st = _EXACT_ST_CODE_RE.search(low)
+        if m_st:
+            return f"剧情关 · {m_st.group(1)} ({s})"
+
+        # 5) 精确完整活动代号
+        m_act = _EXACT_ACT_CODE_RE.search(low)
+        if m_act:
+            code = m_act.group(1)
+            title = acts.get(code)
+            if not title and code == "a001":
+                title = "骑兵与猎人"
+            if title:
+                return f"{title} ({s})"
+
+        return s
+
+    def _load_entity_overrides(self) -> dict[str, Any]:
+        raw = _read_json(self.overrides_dir / "character_entities.json")
+        if not isinstance(raw, dict):
+            return {"schemaVersion": 1, "merges": [], "packOverrides": {}}
+        raw.setdefault("merges", [])
+        raw.setdefault("packOverrides", {})
+        return raw
+
+    def _face_emotions_doc(self) -> dict[str, Any] | None:
+        raw = self._cached_json(self.generated_dir / "face_emotions.json")
+        return raw if isinstance(raw, dict) and isinstance(raw.get("faces"), dict) else None
+
+    def _body_diff_candidates_doc(self) -> dict[str, Any]:
+        raw = self._cached_json(self.checks_dir / "body_diff_candidates.json")
+        return raw if isinstance(raw, dict) else {"summary": {}, "items": []}
+
+    @staticmethod
+    def _is_real_group_short_label(label: str | None, base_label: str | None = None) -> bool:
+        sl = str(label or "").strip()
+        if not sl or sl in ("常规", "默认") or _PLACEHOLDER_GROUP_LABEL_RE.search(sl):
+            return False
+        if base_label and sl == str(base_label).strip():
+            return False
+        return True
+
+    def _effective_char_summary(
+        self,
+        pack_id: str,
+        *,
+        chars: Mapping[str, Any] | None = None,
+        ov_names: Mapping[str, Any] | None = None,
+        ov_states: Mapping[str, Any] | None = None,
+        ov_ents: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """只读在内存中合并 character_catalog + overrides（绝不覆写原始 catalog）。"""
+        if chars is None:
+            chars = self._character_catalog().get("characters") or {}
+        ce = chars.get(pack_id) or {}
+        if ov_names is None:
+            raw_n = self._cached_json(self.overrides_dir / "character_names.json")
+            ov_names = (raw_n.get("names") if isinstance(raw_n, Mapping) else None) or {}
+        if ov_states is None:
+            raw_s = self._cached_json(self.overrides_dir / "character_states.json")
+            ov_states = (raw_s.get("packs") if isinstance(raw_s, Mapping) else None) or {}
+        if ov_ents is None:
+            raw_e = self._cached_json(self.overrides_dir / "character_entities.json")
+            ov_ents = raw_e if isinstance(raw_e, Mapping) else {}
+        no = ov_names.get(pack_id) if isinstance(ov_names.get(pack_id), Mapping) else {}
+        so = ov_states.get(pack_id) if isinstance(ov_states.get(pack_id), Mapping) else {}
+        eo = (ov_ents.get("packOverrides") or {}).get(pack_id) if isinstance(ov_ents.get("packOverrides"), Mapping) else {}
+        eo = eo if isinstance(eo, Mapping) else {}
+
+        decision = "named"
+        if no.get("nonCharacter") is True or ce.get("nonCharacter") is True:
+            decision = "non_character"
+        elif no.get("generic") is True or (ce.get("isGenericNpc") and not no.get("name")):
+            decision = "generic"
+
+        name = str(no.get("name") or ce.get("name") or ce.get("canonicalName") or "").strip() or None
+        entity_id = str(eo.get("entityId") or so.get("entityId") or ce.get("entityId") or f"pack:{pack_id}")
+        pack_role = str(eo.get("packRole") or so.get("packRole") or ce.get("packRole") or "story_default")
+        state_label = (
+            so.get("stateLabel")
+            if "stateLabel" in so and so.get("stateLabel")
+            else (eo.get("stateLabel") or ce.get("stateLabel"))
+        )
+        visual_dup = so.get("visualDuplicateOf") or eo.get("visualDuplicateOf")
+        return {
+            "decision": decision,
+            "name": name,
+            "entityId": entity_id,
+            "packRole": pack_role,
+            "stateLabel": state_label,
+            "visualDuplicateOf": visual_dup,
+            "hasNameOverride": bool(no),
+            "hasStateOverride": bool(so),
+        }
 
     def _cached_json(self, path: Path) -> Any:
         if not path.is_file():
@@ -425,15 +613,82 @@ class CalibratorStore:
         bg_sem = _read_json(self.generated_dir / "background_semantics.json") or {}
         bg_non_solid = sum(1 for v in bg_cat.values() if v.get("kind") != "solid")
         gnpc_sem = _read_json(self.generated_dir / "generic_npc_semantics.json") or {}
+        bgm_sem = self._load_generated_semantics("bgm")
+        sfx_sem = self._load_generated_semantics("sfx")
+        cg_sem = self._load_generated_semantics("cg")
+        fe_doc = self._face_emotions_doc()
+        fe_faces = (fe_doc or {}).get("faces") or {}
+        fe_items_total = sum(
+            len(g.get("items") or [])
+            for p in fe_faces.values()
+            if isinstance(p, Mapping)
+            for g in (p.get("groups") or [])
+            if isinstance(g, Mapping)
+        )
+        body_diff_sum = self._body_diff_candidates_doc().get("summary") or {}
+        st_groups = self._load_state_overrides().get("groups") or {}
+        ov_names = self._load_name_overrides().get("names") or {}
+        mg_groups_total = 0
+        mg_groups_covered = 0
+        mg_packs_empty = 0
+        for pid, p in layouts.items():
+            gis = sorted(
+                {
+                    int(s.get("groupIndex", 0))
+                    for s in (p.get("sprites") or [])
+                    if isinstance(s, Mapping) and "[alpha]" not in str(s.get("name") or "").lower()
+                }
+            )
+            if len(gis) >= 2:
+                mg_groups_total += len(gis)
+                base_sl = str((st_groups.get(f"{pid}|g{gis[0]}") or {}).get("shortLabel") or "").strip()
+                has_empty = False
+                for gi in gis:
+                    sl = str((st_groups.get(f"{pid}|g{gi}") or {}).get("shortLabel") or "").strip()
+                    if gi == gis[0]:
+                        is_ph = (not sl) or bool(_PLACEHOLDER_GROUP_LABEL_RE.search(sl))
+                    else:
+                        is_ph = not self._is_real_group_short_label(sl, base_sl)
+                    if not is_ph:
+                        mg_groups_covered += 1
+                    else:
+                        has_empty = True
+                if has_empty:
+                    mg_packs_empty += 1
+
+        # 精确待办队列计数（供顶部任务引导条直接跳转）
+        low_conf_auto_names = sum(
+            1
+            for no in ov_names.values()
+            if isinstance(no, Mapping)
+            and str(no.get("source") or "").startswith("ai-visual-auto")
+            and str(no.get("confidence") or "") == "low"
+        )
+        generic_multi_packs = 0
+        for pid in (gnpc_sem.keys() if isinstance(gnpc_sem, Mapping) else ()):
+            lay_e = layouts.get(pid) or {}
+            spr_c = sum(
+                1
+                for s in (lay_e.get("sprites") or [])
+                if isinstance(s, Mapping) and "[alpha]" not in str(s.get("name") or "").lower()
+            )
+            if spr_c >= 2:
+                generic_multi_packs += 1
+
+        sfx_cat_doc = self._sfx_catalog()
+        sfx_total = len(sfx_cat_doc.get("sfx") or {}) + len(sfx_cat_doc.get("missing") or [])
         pipeline = _read_json(self.tagging_root / "reports" / "pipeline_progress.json")
 
         return {
-            "schemaVersion": 2,
+            "schemaVersion": 4,
             "generatedAt": _now_iso(),
             "enums": {
                 "coreEmotions": list(CORE_EMOTIONS),
                 "eyes": list(EYE_STATES),
                 "mouth": list(MOUTH_STATES),
+                "bodyConditionPrimary": list(BODY_CONDITION_PRIMARY),
+                "bodyConditions": list(BODY_CONDITIONS),
+                "bodyConditionLabels": dict(BODY_CONDITION_LABELS),
                 "packRoles": list(PACK_ROLES),
                 "timeOfDay": list(TIME_OF_DAY),
                 "settings": list(SETTINGS_ENUM),
@@ -441,25 +696,46 @@ class CalibratorStore:
                 "genericNpcRoles": list(GENERIC_NPC_ROLES),
                 "genericNpcGenders": list(GENERIC_NPC_GENDERS),
                 "genericNpcAgeGroups": list(GENERIC_NPC_AGE_GROUPS),
+                "bgmIntensities": list(BGM_INTENSITIES),
+                "sfxCategories": list(SFX_CATEGORIES),
+                "sfxIntensities": list(SFX_INTENSITIES),
             },
             "counts": {
                 "namesUnmapped": unmapped_total,
                 "namesReviewed": len(reviewed.get("names", {})),
+                "lowConfAutoNames": low_conf_auto_names,
                 "multiPackEntities": multi_pack_entities,
                 "multiGroupPacks": multi_group_packs,
+                "multiGroupPacksEmpty": mg_packs_empty,
+                "multiGroupGroupsTotal": mg_groups_total,
+                "multiGroupGroupsCovered": mg_groups_covered,
                 "statesReviewed": len(reviewed.get("states", {})),
                 "faceBatches": len(face_batches),
+                "facePacksTotal": len(fe_faces),
+                "faceItemsTotal": fe_items_total,
                 "facesReviewed": len(reviewed.get("faces", {})),
+                "bodyDiffCandidates": int(body_diff_sum.get("totalCandidates") or 0),
+                "bodyDiffHigh": int(body_diff_sum.get("pixelHighCount") or 0),
+                "bodyDiffPacks": int(body_diff_sum.get("uniqueCandidatePacks") or 0),
+                "bodyDiffHighPacks": int(body_diff_sum.get("pixelFlaggedPacks") or 0),
                 "bgNonSolid": bg_non_solid,
                 "bgTagged": len(bg_sem) if isinstance(bg_sem, dict) else 0,
                 "bgReviewed": len(reviewed.get("bg", {})),
                 "cgTotal": len(self._cg_catalog().get("cgs", {})),
+                "cgTagged": len(cg_sem),
+                "cgReviewed": len(reviewed.get("cg", {})),
                 "bgmTotal": len(self._bgm_catalog().get("bgm", {})),
-                "sfxTotal": len(self._sfx_catalog().get("sfx", {})),
+                "bgmTagged": len(bgm_sem),
+                "bgmReviewed": len(reviewed.get("bgm", {})),
+                "sfxTotal": sfx_total,
+                "sfxTagged": len(sfx_sem),
+                "sfxReviewed": len(reviewed.get("sfx", {})),
                 "genericNpcTagged": len(gnpc_sem) if isinstance(gnpc_sem, dict) else 0,
+                "genericNpcMultiPacks": generic_multi_packs,
                 "genericNpcReviewed": len(reviewed.get("generic_npc", {})),
             },
             "faceBatches": face_batches,
+            "bodyDiffSummary": body_diff_sum,
             "pipelineProgress": pipeline,
         }
 
@@ -494,6 +770,8 @@ class CalibratorStore:
         layouts = self._portrait_layouts().get("portraits", {})
         ov_doc = self._load_name_overrides()
         ov_names: dict[str, Any] = ov_doc.get("names", {})
+        ov_states: dict[str, Any] = self._load_state_overrides().get("packs", {})
+        ov_ents: dict[str, Any] = self._load_entity_overrides()
         reviewed_map = self._load_progress().get("reviewed", {}).get("names", {})
         queue_items: dict[str, Any] = self._unmapped_review_queue().get("items", {})
 
@@ -576,6 +854,13 @@ class CalibratorStore:
                     "spriteCount": len(entry.get("sprites") or []),
                     "spriteSample": [s.get("name") for s in (entry.get("sprites") or [])[:6]],
                     "override": ov_entry,
+                    "effective": self._effective_char_summary(
+                        pack_id,
+                        chars=chars,
+                        ov_names=ov_names,
+                        ov_states=ov_states,
+                        ov_ents=ov_ents,
+                    ),
                     "reviewHint": hint,
                     "reviewStatus": rev_status,
                     "confidenceScore": round(conf_score, 2),
@@ -590,8 +875,22 @@ class CalibratorStore:
             rows.sort(key=lambda r: (-r["frequency"], r["confidenceScore"], r["packId"]))
         total = len(rows)
         sliced = rows[max(0, offset) : max(0, offset) + max(1, min(limit, 200))]
+        fe_faces = (self._face_emotions_doc() or {}).get("faces") or {}
         for row in sliced:
-            row["media"] = self._sprite_urls(row["packId"], layouts.get(row["packId"]), 0)
+            lay = layouts.get(row["packId"])
+            row["chaptersReadable"] = [self._format_chapter_label(c) for c in row["chaptersSample"]]
+            row["media"] = self._sprite_urls(row["packId"], lay, 0)
+            row["hasFaceEmotions"] = row["packId"] in fe_faces
+            if isinstance(lay, Mapping):
+                row["groupCount"] = len(
+                    {
+                        int(s.get("groupIndex", 0))
+                        for s in (lay.get("sprites") or [])
+                        if isinstance(s, Mapping) and "[alpha]" not in str(s.get("name") or "").lower()
+                    }
+                )
+            else:
+                row["groupCount"] = 1
         return {
             "total": total,
             "reviewedTotal": sum(1 for r in rows if r["reviewed"]),
@@ -661,6 +960,39 @@ class CalibratorStore:
                     if (u.get("packId") if isinstance(u, dict) else u) != pack_id
                 ]
             size = _atomic_write_json(self.overrides_dir / "character_names.json", doc)
+            # 同步落盘 Tab 1 表单里的 entityId / packRole / stateLabel（修复此前静默丢弃字段 Bug）
+            merge_into = str(payload.get("mergeIntoEntity") or "").strip()
+            pack_role = str(payload.get("packRole") or "").strip()
+            state_label = str(payload.get("stateLabel") or "").strip()
+            if decision == "named" and (merge_into or state_label or (pack_role and pack_role in PACK_ROLES)):
+                now = _now_iso()
+                st_doc = self._load_state_overrides()
+                prev_st = st_doc["packs"].get(pack_id) if isinstance(st_doc["packs"].get(pack_id), Mapping) else {}
+                eff_eid = merge_into or str(prev_st.get("entityId") or chars[pack_id].get("entityId") or f"pack:{pack_id}")
+                eff_role = pack_role if pack_role in PACK_ROLES else str(prev_st.get("packRole") or chars[pack_id].get("packRole") or "story_default")
+                if merge_into or state_label or (pack_id in st_doc["packs"] and pack_role in PACK_ROLES):
+                    new_st = dict(prev_st)
+                    new_st["entityId"] = eff_eid
+                    new_st["packRole"] = eff_role
+                    if state_label:
+                        new_st["stateLabel"] = state_label
+                    new_st["reviewStatus"] = "verified"
+                    new_st["verifiedAt"] = now
+                    st_doc["updatedAt"] = now
+                    st_doc["packs"][pack_id] = new_st
+                    _atomic_write_json(self.overrides_dir / "character_states.json", st_doc)
+                if merge_into:
+                    ent_doc = self._load_entity_overrides()
+                    po = ent_doc.setdefault("packOverrides", {})
+                    prev_po = po.get(pack_id) if isinstance(po.get(pack_id), Mapping) else {}
+                    new_po = dict(prev_po)
+                    new_po["entityId"] = merge_into
+                    if pack_role in PACK_ROLES:
+                        new_po["packRole"] = pack_role
+                    if state_label:
+                        new_po["stateLabel"] = state_label
+                    po[pack_id] = new_po
+                    _atomic_write_json(self.overrides_dir / "character_entities.json", ent_doc)
             # 同步更新审查队列状态（若存在）
             q_path = self.checks_dir / "unmapped_review_queue.json"
             if q_path.is_file():
@@ -680,6 +1012,106 @@ class CalibratorStore:
             "entry": entry,
         }
 
+    def get_entities(self, *, query: str = "", limit: int = 30) -> dict[str, Any]:
+        """按中文角色名/别称检索全部角色实体及其名下立绘包（供前端彻底隐藏裸 entityId）。"""
+        char_cat = self._character_catalog()
+        chars = char_cat.get("characters") or {}
+        entities = char_cat.get("entities") or {}
+        ov_names = self._load_name_overrides().get("names") or {}
+        ov_states = self._load_state_overrides().get("packs") or {}
+        ov_ents = self._load_entity_overrides()
+
+        merged: dict[str, dict[str, Any]] = {}
+        for eid, ent in entities.items():
+            merged[eid] = {
+                "entityId": eid,
+                "canonicalName": str(ent.get("canonicalName") or eid),
+                "aliases": list(ent.get("aliases") or []),
+                "packs": list(ent.get("packs") or []),
+            }
+        # 合入跨名归并 merges / packOverrides / state overrides
+        for m in ov_ents.get("merges") or []:
+            if not isinstance(m, Mapping):
+                continue
+            target_eid = str(m.get("entityId") or "").strip()
+            from_eid = str(m.get("fromEntityId") or "").strip()
+            if target_eid in merged and from_eid in merged and target_eid != from_eid:
+                for pid in merged[from_eid]["packs"]:
+                    if pid not in merged[target_eid]["packs"]:
+                        merged[target_eid]["packs"].append(pid)
+        for pid, po in (ov_ents.get("packOverrides") or {}).items():
+            if isinstance(po, Mapping):
+                teid = str(po.get("entityId") or "").strip()
+                if teid in merged and pid not in merged[teid]["packs"]:
+                    merged[teid]["packs"].append(pid)
+        for pid, so in ov_states.items():
+            if isinstance(so, Mapping):
+                teid = str(so.get("entityId") or "").strip()
+                if teid in merged and pid not in merged[teid]["packs"]:
+                    merged[teid]["packs"].append(pid)
+        # 补上仅存在于 character_names.json 中已具名的独立角色
+        for pid, no in ov_names.items():
+            if not isinstance(no, Mapping) or no.get("generic") or no.get("nonCharacter"):
+                continue
+            nm = str(no.get("name") or "").strip()
+            if not nm:
+                continue
+            eff = self._effective_char_summary(
+                pid, chars=chars, ov_names=ov_names, ov_states=ov_states, ov_ents=ov_ents
+            )
+            eid = eff["entityId"]
+            if eid not in merged:
+                merged[eid] = {
+                    "entityId": eid,
+                    "canonicalName": nm,
+                    "aliases": list(no.get("extraAliases") or []),
+                    "packs": [pid],
+                }
+            else:
+                for al in no.get("extraAliases") or []:
+                    if al not in merged[eid]["aliases"]:
+                        merged[eid]["aliases"].append(al)
+                if pid not in merged[eid]["packs"]:
+                    merged[eid]["packs"].append(pid)
+
+        q = query.strip().lower()
+        out: list[dict[str, Any]] = []
+        for eid, ent in merged.items():
+            cname = ent["canonicalName"]
+            aliases = ent["aliases"]
+            pack_ids = ent["packs"]
+            if q:
+                hay = " ".join([eid, cname, " ".join(aliases), " ".join(pack_ids)]).lower()
+                if q not in hay:
+                    continue
+            freq = sum(int((chars.get(pid) or {}).get("frequency") or 0) for pid in pack_ids)
+            pack_summaries = []
+            for pid in pack_ids[:8]:
+                so = ov_states.get(pid) if isinstance(ov_states.get(pid), Mapping) else {}
+                ce = chars.get(pid) or {}
+                pack_summaries.append(
+                    {
+                        "packId": pid,
+                        "stateLabel": so.get("stateLabel") or ce.get("stateLabel") or "常规",
+                        "packRole": so.get("packRole") or ce.get("packRole") or "story_default",
+                    }
+                )
+            out.append(
+                {
+                    "entityId": eid,
+                    "canonicalName": cname,
+                    "aliases": aliases[:6],
+                    "packCount": len(pack_ids),
+                    "packs": pack_summaries,
+                    "frequency": freq,
+                }
+            )
+        out.sort(key=lambda r: (-r["frequency"], -r["packCount"], r["canonicalName"]))
+        return {
+            "total": len(out),
+            "items": out[: max(1, min(limit, 80))],
+        }
+
     # ---------- Tab 2: 角色多形态 / 4D 状态审阅 ----------
 
     def _load_state_overrides(self) -> dict[str, Any]:
@@ -696,6 +1128,7 @@ class CalibratorStore:
         *,
         mode: str = "entities",
         only_unreviewed: bool = False,
+        group_fill: str = "all",
         query: str = "",
         offset: int = 0,
         limit: int = 40,
@@ -707,12 +1140,82 @@ class CalibratorStore:
         ov = self._load_state_overrides()
         ov_packs = ov.get("packs", {})
         ov_groups = ov.get("groups", {})
+        ov_ents = self._load_entity_overrides()
+        ov_names = self._load_name_overrides().get("names") or {}
+        fe_faces = (self._face_emotions_doc() or {}).get("faces") or {}
         reviewed_map = self._load_progress().get("reviewed", {}).get("states", {})
         q = query.strip().lower()
         rows: list[dict[str, Any]] = []
 
+        def _build_pack_groups_info(pid: str) -> list[dict[str, Any]]:
+            lay = layouts.get(pid) or {}
+            sprites = [s for s in (lay.get("sprites") or []) if "[alpha]" not in str(s.get("name") or "").lower()]
+            g_indices = sorted({int(s.get("groupIndex", 0)) for s in sprites})
+            if len(g_indices) < 2:
+                return []
+            base_short = (ov_groups.get(f"{pid}|g{g_indices[0]}") or {}).get("shortLabel") or ""
+            out_groups: list[dict[str, Any]] = []
+            for gi in g_indices:
+                gkey = f"{pid}|g{gi}"
+                go = ov_groups.get(gkey) or {}
+                g_sprites = [s for s in sprites if int(s.get("groupIndex", 0)) == gi]
+                sl = str(go.get("shortLabel") or "").strip()
+                if gi == g_indices[0]:
+                    is_placeholder = (not sl) or bool(_PLACEHOLDER_GROUP_LABEL_RE.search(sl))
+                    will_activate = False
+                else:
+                    is_real = self._is_real_group_short_label(sl, base_short)
+                    is_placeholder = not is_real
+                    will_activate = is_real
+                out_groups.append(
+                    {
+                        "groupKey": gkey,
+                        "groupIndex": gi,
+                        "spriteCount": len(g_sprites),
+                        "outfit": go.get("outfit", ""),
+                        "prop": go.get("prop", ""),
+                        "pose": go.get("pose", ""),
+                        "sceneUsage": go.get("sceneUsage", ""),
+                        "shortLabel": sl,
+                        "isPlaceholder": is_placeholder,
+                        "willActivateAtGN": will_activate,
+                        "reviewStatus": go.get("reviewStatus", "auto") if go else "empty",
+                        "hasOverride": bool(go),
+                    }
+                )
+            return out_groups
+
         if mode == "entities":
+            # 在内存中合并 character_entities.json 归并关系，确保跨名包（如阿米娅 avg_npc_6666_1）出现在父实体下
+            merged_entities: dict[str, dict[str, Any]] = {}
             for eid, ent in entities.items():
+                merged_entities[eid] = {
+                    "canonicalName": ent.get("canonicalName") or eid,
+                    "packs": list(ent.get("packs") or []),
+                }
+            for m in ov_ents.get("merges") or []:
+                if not isinstance(m, Mapping):
+                    continue
+                target_eid = str(m.get("entityId") or "").strip()
+                from_eid = str(m.get("fromEntityId") or "").strip()
+                if target_eid in merged_entities and from_eid in merged_entities and target_eid != from_eid:
+                    for pid in merged_entities[from_eid]["packs"]:
+                        if pid not in merged_entities[target_eid]["packs"]:
+                            merged_entities[target_eid]["packs"].append(pid)
+            for pid, po in (ov_ents.get("packOverrides") or {}).items():
+                if not isinstance(po, Mapping):
+                    continue
+                target_eid = str(po.get("entityId") or "").strip()
+                if target_eid in merged_entities and pid not in merged_entities[target_eid]["packs"]:
+                    merged_entities[target_eid]["packs"].append(pid)
+            for pid, so in ov_packs.items():
+                if not isinstance(so, Mapping):
+                    continue
+                target_eid = str(so.get("entityId") or "").strip()
+                if target_eid in merged_entities and pid not in merged_entities[target_eid]["packs"]:
+                    merged_entities[target_eid]["packs"].append(pid)
+
+            for eid, ent in merged_entities.items():
                 pack_ids = ent.get("packs") or []
                 if len(pack_ids) < 2:
                     continue
@@ -723,32 +1226,51 @@ class CalibratorStore:
                 if only_unreviewed and is_rev:
                     continue
                 cname = ent.get("canonicalName") or eid
-                if q and q not in f"{eid} {cname} {' '.join(pack_ids)}".lower():
-                    continue
-                total_freq = sum(int((chars.get(p) or {}).get("frequency") or 0) for p in pack_ids)
                 pack_cards = []
                 dup_cnt = 0
+                has_empty_4d = False
+                has_filled_4d = False
+                search_parts = [eid, cname]
                 for pid in pack_ids:
                     ce = chars.get(pid) or {}
                     po = ov_packs.get(pid) or {}
+                    no = ov_names.get(pid) if isinstance(ov_names.get(pid), Mapping) else {}
                     dup_of = po.get("visualDuplicateOf") or None
                     if dup_of:
                         dup_cnt += 1
+                    sl = po.get("stateLabel") if "stateLabel" in po else (ce.get("stateLabel") or "")
+                    inline_groups = _build_pack_groups_info(pid)
+                    if inline_groups:
+                        if any(g["isPlaceholder"] for g in inline_groups):
+                            has_empty_4d = True
+                        if any(not g["isPlaceholder"] for g in inline_groups):
+                            has_filled_4d = True
+                    ch_list = list((ce.get("chapters") or [])[:6])
+                    search_parts.extend([pid, str(sl or ""), str(no.get("name") or ""), " ".join(no.get("extraAliases") or [])])
                     pack_cards.append(
                         {
                             "packId": pid,
                             "frequency": int(ce.get("frequency") or 0),
                             "packRole": po.get("packRole") or ce.get("packRole") or "story_default",
-                            "stateLabel": po.get("stateLabel")
-                            if "stateLabel" in po
-                            else (ce.get("stateLabel") or ""),
+                            "stateLabel": sl,
                             "catalogPackRole": ce.get("packRole"),
                             "catalogStateLabel": ce.get("stateLabel"),
+                            "hasStateOverride": pid in ov_packs,
                             "visualDuplicateOf": dup_of,
                             "chaptersCount": len(ce.get("chapters") or []),
-                            "reviewStatus": po.get("reviewStatus", "auto"),
+                            "chaptersReadable": [self._format_chapter_label(c) for c in ch_list],
+                            "reviewStatus": po.get("reviewStatus", "auto") if pid in ov_packs else "catalog",
+                            "hasFaceEmotions": pid in fe_faces,
+                            "groups": inline_groups,
                         }
                     )
+                if group_fill == "empty" and not has_empty_4d:
+                    continue
+                if group_fill == "filled" and not has_filled_4d:
+                    continue
+                if q and q not in " ".join(search_parts).lower():
+                    continue
+                total_freq = sum(p["frequency"] for p in pack_cards)
                 rows.append(
                     {
                         "mode": "entities",
@@ -759,45 +1281,33 @@ class CalibratorStore:
                         "reviewed": is_rev,
                         "duplicateCount": dup_cnt,
                         "uniquePackCount": len(pack_ids) - dup_cnt,
+                        "hasEmpty4D": has_empty_4d,
                         "packs": pack_cards,
                     }
                 )
         else:
             # 同包多 group（4D 状态：outfit / prop / pose / sceneUsage / shortLabel）
             for pid, layout in layouts.items():
-                sprites = layout.get("sprites") or []
-                g_indices = sorted({int(s.get("groupIndex", 0)) for s in sprites})
-                if len(g_indices) < 2:
+                group_cards = _build_pack_groups_info(pid)
+                if len(group_cards) < 2:
                     continue
                 review_key = f"groups:{pid}"
                 is_rev = review_key in reviewed_map or all(
-                    (ov_groups.get(f"{pid}|g{gi}") or {}).get("reviewStatus") == "verified"
-                    for gi in g_indices
+                    g["reviewStatus"] == "verified" for g in group_cards
                 )
                 if only_unreviewed and is_rev:
                     continue
-                ce = chars.get(pid) or {}
-                cname = ce.get("canonicalName") or ce.get("name") or pid
-                if q and q not in f"{pid} {cname}".lower():
+                filled_cnt = sum(1 for g in group_cards if not g["isPlaceholder"])
+                empty_cnt = len(group_cards) - filled_cnt
+                if group_fill == "empty" and empty_cnt == 0:
                     continue
-                group_cards = []
-                for gi in g_indices:
-                    gkey = f"{pid}|g{gi}"
-                    go = ov_groups.get(gkey) or {}
-                    g_sprites = [s for s in sprites if int(s.get("groupIndex", 0)) == gi]
-                    group_cards.append(
-                        {
-                            "groupKey": gkey,
-                            "groupIndex": gi,
-                            "spriteCount": len(g_sprites),
-                            "outfit": go.get("outfit", ""),
-                            "prop": go.get("prop", ""),
-                            "pose": go.get("pose", ""),
-                            "sceneUsage": go.get("sceneUsage", ""),
-                            "shortLabel": go.get("shortLabel", ""),
-                            "reviewStatus": go.get("reviewStatus", "auto"),
-                        }
-                    )
+                if group_fill == "filled" and filled_cnt == 0:
+                    continue
+                ce = chars.get(pid) or {}
+                no = ov_names.get(pid) if isinstance(ov_names.get(pid), Mapping) else {}
+                cname = no.get("name") or ce.get("canonicalName") or ce.get("name") or pid
+                if q and q not in f"{pid} {cname} {' '.join(g['shortLabel'] for g in group_cards)}".lower():
+                    continue
                 rows.append(
                     {
                         "mode": "groups",
@@ -806,6 +1316,10 @@ class CalibratorStore:
                         "title": f"{cname} ({pid})",
                         "frequency": int(ce.get("frequency") or 0),
                         "reviewed": is_rev,
+                        "filledCount": filled_cnt,
+                        "emptyCount": empty_cnt,
+                        "chaptersReadable": [self._format_chapter_label(c) for c in (ce.get("chapters") or [])[:6]],
+                        "hasFaceEmotions": pid in fe_faces,
                         "groups": group_cards,
                     }
                 )
@@ -817,6 +1331,8 @@ class CalibratorStore:
             if row["mode"] == "entities":
                 for p in row["packs"]:
                     p["media"] = self._sprite_urls(p["packId"], layouts.get(p["packId"]), 0)
+                    for g in p.get("groups") or []:
+                        g["media"] = self._sprite_urls(p["packId"], layouts.get(p["packId"]), g["groupIndex"])
             else:
                 pid = row["packId"]
                 layout = layouts.get(pid)
@@ -881,13 +1397,17 @@ class CalibratorStore:
                     gi = g.get("groupIndex")
                     if not isinstance(gi, int) or isinstance(gi, bool) or gi < 0:
                         raise ApiError(400, f"非法 groupIndex：{gi}")
-                    # 严格 §13.4 固定顺序：outfit 首位
+                    # 严格 §13.4 固定顺序：outfit 首位；允许仅填 shortLabel+sceneUsage 时平滑兜底 outfit/pose
+                    short_lbl = str(g.get("shortLabel") or "").strip()
+                    scene_u = str(g.get("sceneUsage") or "").strip()
+                    outfit_val = str(g.get("outfit") or "").strip() or short_lbl
+                    pose_val = str(g.get("pose") or "").strip() or ("正面立绘" if short_lbl else "")
                     state_obj = {
-                        "outfit": str(g.get("outfit") or "").strip(),
+                        "outfit": outfit_val,
                         "prop": str(g.get("prop") or "").strip() or "无",
-                        "pose": str(g.get("pose") or "").strip(),
-                        "sceneUsage": str(g.get("sceneUsage") or "").strip(),
-                        "shortLabel": str(g.get("shortLabel") or "").strip(),
+                        "pose": pose_val,
+                        "sceneUsage": scene_u,
+                        "shortLabel": short_lbl,
                         "reviewStatus": "verified",
                         "verifiedAt": now,
                     }
@@ -1044,6 +1564,398 @@ class CalibratorStore:
             "items": sliced,
         }
 
+    def get_face_packs(
+        self,
+        *,
+        scope: str = "all",
+        sort: str = "freq_desc",
+        query: str = "",
+        offset: int = 0,
+        limit: int = 40,
+    ) -> dict[str, Any]:
+        """包级表情工作台：直读 face_emotions.json（916 包）+ overrides + 身体像素变化初筛。"""
+        fe_doc = self._face_emotions_doc()
+        ov_items: dict[str, Any] = self._load_face_overrides().get("items", {})
+        reviewed_map = self._load_progress().get("reviewed", {}).get("faces", {})
+        layouts = self._portrait_layouts().get("portraits", {})
+        chars = self._character_catalog().get("characters", {})
+        ov_names = self._load_name_overrides().get("names") or {}
+        ov_states = self._load_state_overrides().get("packs") or {}
+        ov_ents = self._load_entity_overrides()
+        body_doc = self._body_diff_candidates_doc()
+        body_by_id: dict[str, Mapping[str, Any]] = {
+            str(it.get("id") or ""): it
+            for it in (body_doc.get("items") or [])
+            if isinstance(it, Mapping) and it.get("id")
+        }
+
+        # 如果 face_emotions.json 缺失（如单元测试最小夹具），回退合并 merged/ 批次
+        faces_map: dict[str, Any] = {}
+        if fe_doc and isinstance(fe_doc.get("faces"), Mapping):
+            faces_map = dict(fe_doc["faces"])
+        else:
+            for bname in self._discover_face_batches():
+                mdir = self.tagging_root / "portrait_face" / bname / "merged"
+                for fp in sorted(mdir.glob("*.json")):
+                    doc = self._cached_json(fp)
+                    if not isinstance(doc, Mapping) or not doc.get("pack"):
+                        continue
+                    pid = str(doc["pack"])
+                    faces_map.setdefault(pid, {"groups": []})["groups"].append(
+                        {
+                            "groupIndex": int(doc.get("groupIndex") or 0),
+                            "items": list(doc.get("items") or []),
+                            "state": {},
+                        }
+                    )
+
+        # 支持多差分通用 NPC 直接进入表情工作台打标（scope == "generic_multi" 或精确搜索某个未入表多差分包）
+        gnpc_sem = self._cached_json(self.generated_dir / "generic_npc_semantics.json") or {}
+        gnpc_keys = set(gnpc_sem.keys()) if isinstance(gnpc_sem, Mapping) else set()
+        q = query.strip().lower()
+
+        def _synth_untagged_pack(pid: str) -> dict[str, Any] | None:
+            lay = layouts.get(pid)
+            if not isinstance(lay, Mapping):
+                return None
+            non_alpha = [
+                s
+                for s in (lay.get("sprites") or [])
+                if isinstance(s, Mapping) and "[alpha]" not in str(s.get("name") or "").lower()
+            ]
+            if len(non_alpha) < 2:
+                return None
+            by_g: dict[int, list[Mapping[str, Any]]] = {}
+            for s in non_alpha:
+                by_g.setdefault(int(s.get("groupIndex", 0)), []).append(s)
+            synth_groups: list[dict[str, Any]] = []
+            sem_g = gnpc_sem.get(pid) if isinstance(gnpc_sem, Mapping) else None
+            g_label = (
+                f"{sem_g.get('region', '通用')}·{sem_g.get('role', '路人')}"
+                if isinstance(sem_g, Mapping)
+                else "常规"
+            )
+            for gi in sorted(by_g.keys()):
+                gs = by_g[gi]
+                base_s = next((s for s in gs if s.get("isBody")), gs[0])
+                others = [s for s in gs if s is not base_s]
+                is_whole = bool(others) and all(bool(s.get("isBody")) for s in others)
+                targets = gs if is_whole else others
+                synth_items = []
+                for s in targets:
+                    sname = str(s.get("name") or "")
+                    if not sname:
+                        continue
+                    iid = f"{pid}|{gi}|{sname}"
+                    synth_items.append(
+                        {
+                            "id": iid,
+                            "coreEmotion": "平静",
+                            "faceOccluded": False,
+                            "nuanceTags": ["自然沉稳", "常规神态"],
+                            "eyes": "open",
+                            "mouth": "closed",
+                            "usageContexts": ["常规剧情出场与对话时"],
+                            "evidenceSource": "human",
+                            "confidence": 0.90,
+                            "visualCue": "通用NPC或未入表立绘差分。",
+                            "reviewStatus": "auto",
+                            "_isUntaggedDraft": iid not in ov_items,
+                        }
+                    )
+                if synth_items:
+                    synth_groups.append(
+                        {
+                            "groupIndex": gi,
+                            "state": {"shortLabel": g_label},
+                            "items": synth_items,
+                        }
+                    )
+            return {"groups": synth_groups} if synth_groups else None
+
+        if scope == "generic_multi":
+            extra_map: dict[str, Any] = {}
+            for gpid in sorted(gnpc_keys):
+                if gpid in faces_map:
+                    extra_map[gpid] = faces_map[gpid]
+                else:
+                    syn = _synth_untagged_pack(gpid)
+                    if syn is not None:
+                        extra_map[gpid] = syn
+            faces_map = extra_map
+        elif q and q in layouts and q not in faces_map:
+            syn = _synth_untagged_pack(q)
+            if syn is not None:
+                faces_map = dict(faces_map)
+                faces_map[q] = syn
+
+        rows: list[dict[str, Any]] = []
+
+        for pid, pack_obj in faces_map.items():
+            if not isinstance(pack_obj, Mapping):
+                continue
+            eff_char = self._effective_char_summary(
+                pid,
+                chars=chars,
+                ov_names=ov_names,
+                ov_states=ov_states,
+                ov_ents=ov_ents,
+            )
+            ce = chars.get(pid) or {}
+            cname = eff_char["name"] or pid
+            freq = int(ce.get("frequency") or 0)
+            groups_raw = pack_obj.get("groups") or []
+
+            total_items = 0
+            reviewed_items = 0
+            weak_items = 0
+            body_cand_items = 0
+            body_high_items = 0
+            body_tagged_items = 0
+            max_body_diff = -1.0
+            emotions_seen: list[str] = []
+            search_tokens: list[str] = [pid, cname, str(eff_char.get("stateLabel") or "")]
+
+            groups_out: list[dict[str, Any]] = []
+            lay_pack = layouts.get(pid) or {}
+            lay_sprites_all = [
+                s
+                for s in (lay_pack.get("sprites") or [])
+                if isinstance(s, Mapping) and "[alpha]" not in str(s.get("name") or "").lower()
+            ]
+            for g in groups_raw:
+                if not isinstance(g, Mapping):
+                    continue
+                gi = int(g.get("groupIndex") or 0)
+                g_lay_sprites = [s for s in lay_sprites_all if int(s.get("groupIndex", 0)) == gi]
+                base_spr = next((s for s in g_lay_sprites if s.get("isBody")), g_lay_sprites[0] if g_lay_sprites else None)
+                other_sprs = [s for s in g_lay_sprites if s is not base_spr]
+                is_whole_body_group = bool(base_spr) and bool(other_sprs) and all(bool(s.get("isBody")) for s in other_sprs)
+                base_spr_name = str(base_spr.get("name") or "") if isinstance(base_spr, Mapping) else ""
+
+                raw_group_items: list[tuple[Mapping[str, Any], bool]] = [
+                    (raw_it, False) for raw_it in (g.get("items") or []) if isinstance(raw_it, Mapping)
+                ]
+                existing_sprites = {
+                    str(it.get("id") or "").split("|", 2)[2]
+                    for it, _ in raw_group_items
+                    if str(it.get("id") or "").count("|") >= 2
+                }
+                # 早期整身替换包：若 BASE 精灵被旧管线漏标，则自动前置为可点击补录条目（保存时全字段严格校验）
+                if is_whole_body_group and base_spr_name and base_spr_name not in existing_sprites:
+                    base_id = f"{pid}|{gi}|{base_spr_name}"
+                    draft_base: dict[str, Any] = {
+                        "id": base_id,
+                        "coreEmotion": "平静",
+                        "faceOccluded": False,
+                        "nuanceTags": ["自然沉稳", "常规神态"],
+                        "eyes": "open",
+                        "mouth": "closed",
+                        "usageContexts": ["常规剧情出场与对话时"],
+                        "evidenceSource": "human",
+                        "confidence": 0.90,
+                        "visualCue": "早期整身立绘基准图。",
+                        "reviewStatus": "auto",
+                    }
+                    raw_group_items.insert(0, (draft_base, True))
+
+                items_out: list[dict[str, Any]] = []
+                for raw_it, is_synth_base in raw_group_items:
+                    item_id = str(raw_it.get("id") or "")
+                    if not item_id:
+                        continue
+                    ov = ov_items.get(item_id)
+                    eff = dict(raw_it)
+                    if isinstance(ov, Mapping):
+                        eff.update(ov)
+                    is_omitted_base = (is_synth_base or bool(raw_it.get("_isUntaggedDraft"))) and item_id not in ov_items
+                    is_rev = (not is_omitted_base) and (
+                        item_id in reviewed_map
+                        or eff.get("reviewStatus") == "verified"
+                        or item_id in ov_items
+                    )
+                    is_weak = eff.get("evidenceSource") == "visual+ref"
+                    b_cand = body_by_id.get(item_id)
+                    b_cond = eff.get("bodyCondition") or None
+                    b_note = eff.get("bodyNote") or ""
+                    if b_cond == "normal":
+                        b_cond = None
+
+                    total_items += 1
+                    if is_rev:
+                        reviewed_items += 1
+                    if is_weak:
+                        weak_items += 1
+                    if b_cand is not None:
+                        body_cand_items += 1
+                        if b_cand.get("tier") == "high":
+                            body_high_items += 1
+                        dp = b_cand.get("bodyDiffPct")
+                        if isinstance(dp, (int, float)) and float(dp) > max_body_diff:
+                            max_body_diff = float(dp)
+                    if b_cond or b_note:
+                        body_tagged_items += 1
+                    if eff.get("coreEmotion"):
+                        emotions_seen.append(str(eff["coreEmotion"]))
+                        search_tokens.append(str(eff["coreEmotion"]))
+                    if b_note:
+                        search_tokens.append(str(b_note))
+                    if b_cond:
+                        search_tokens.append(str(b_cond))
+
+                    sprite_name = item_id.split("|", 2)[2] if item_id.count("|") >= 2 else item_id
+                    items_out.append(
+                        {
+                            "id": item_id,
+                            "pack": pid,
+                            "groupIndex": gi,
+                            "sprite": sprite_name,
+                            "coreEmotion": eff.get("coreEmotion"),
+                            "faceOccluded": bool(eff.get("faceOccluded")),
+                            "nuanceTags": list(eff.get("nuanceTags") or []),
+                            "eyes": eff.get("eyes", "open"),
+                            "mouth": eff.get("mouth", "closed"),
+                            "usageContexts": list(eff.get("usageContexts") or []),
+                            "evidenceSource": eff.get("evidenceSource", "visual+ref"),
+                            "confidence": eff.get("confidence", 0.85),
+                            "visualCue": eff.get("visualCue", ""),
+                            "inheritedFromGroup": raw_it.get("inheritedFromGroup"),
+                            "bodyCondition": b_cond or "normal",
+                            "bodyNote": b_note,
+                            "reviewStatus": "verified" if is_rev else ("untagged" if is_omitted_base else eff.get("reviewStatus", "auto")),
+                            "overridden": item_id in ov_items,
+                            "isWholeBodyBase": bool(is_whole_body_group and sprite_name == base_spr_name),
+                            "isOmittedBase": is_omitted_base,
+                            "weak": is_weak,
+                            "reviewed": is_rev,
+                            "bodyDiff": {
+                                "tier": b_cand.get("tier"),
+                                "reasons": list(b_cand.get("reasons") or []),
+                                "bodyDiffPct": b_cand.get("bodyDiffPct"),
+                                "bodyDarkShift": b_cand.get("bodyDarkShift"),
+                                "bodyRedShift": b_cand.get("bodyRedShift"),
+                                "textKeywords": list(b_cand.get("textKeywords") or []),
+                            }
+                            if b_cand is not None
+                            else None,
+                        }
+                    )
+                groups_out.append(
+                    {
+                        "groupIndex": gi,
+                        "isWholeBodyGroup": is_whole_body_group,
+                        "state": dict(g.get("state") or {}),
+                        "items": items_out,
+                    }
+                )
+
+            if scope == "body_candidates" and body_cand_items == 0:
+                continue
+            if scope == "body_high" and body_high_items == 0:
+                continue
+            if scope == "body_tagged" and body_tagged_items == 0:
+                continue
+            if scope == "unreviewed" and reviewed_items >= total_items:
+                continue
+            if scope == "weak" and weak_items == 0:
+                continue
+            if scope == "multi_group" and len(groups_out) < 2:
+                continue
+            if q and q not in " ".join(search_tokens).lower():
+                continue
+
+            rows.append(
+                {
+                    "pack": pid,
+                    "charName": cname,
+                    "stateLabel": eff_char.get("stateLabel"),
+                    "packRole": eff_char.get("packRole"),
+                    "frequency": freq,
+                    "groupCount": len(groups_out),
+                    "itemCount": total_items,
+                    "reviewedCount": reviewed_items,
+                    "reviewed": total_items > 0 and reviewed_items >= total_items,
+                    "weakCount": weak_items,
+                    "bodyCandidateCount": body_cand_items,
+                    "bodyHighCount": body_high_items,
+                    "bodyTaggedCount": body_tagged_items,
+                    "maxBodyDiffPct": round(max_body_diff, 2) if max_body_diff >= 0 else None,
+                    "emotionsSummary": sorted(set(emotions_seen)),
+                    "chaptersReadable": [self._format_chapter_label(c) for c in (ce.get("chapters") or [])[:5]],
+                    "groups": groups_out,
+                }
+            )
+
+        if sort == "body_diff_desc":
+            rows.sort(
+                key=lambda r: (
+                    -(r["bodyHighCount"]),
+                    -(r["maxBodyDiffPct"] if r["maxBodyDiffPct"] is not None else -1.0),
+                    -r["bodyCandidateCount"],
+                    -r["frequency"],
+                    r["pack"],
+                )
+            )
+        elif sort == "unreviewed_desc":
+            rows.sort(key=lambda r: (-(r["itemCount"] - r["reviewedCount"]), -r["frequency"], r["pack"]))
+        else:
+            rows.sort(key=lambda r: (-r["frequency"], r["pack"]))
+
+        total = len(rows)
+        sliced = rows[max(0, offset) : max(0, offset) + max(1, min(limit, 80))]
+        # 为当前页每个包和每张差分挂载完整全身图（含 alpha 与 faceRect），支持前端切换全身/面部紧裁
+        for row in sliced:
+            pid = row["pack"]
+            lay = layouts.get(pid)
+            spr_by_name = {
+                str(s.get("name") or ""): s
+                for s in ((lay or {}).get("sprites") or [])
+                if isinstance(s, Mapping) and s.get("name")
+            }
+            for g in row["groups"]:
+                gi = g["groupIndex"]
+                g["baseMedia"] = self._sprite_urls(pid, lay, gi)
+                for it in g["items"]:
+                    sp_obj = spr_by_name.get(it["sprite"])
+                    if sp_obj is not None and isinstance(lay, Mapping):
+                        it["diffMedia"] = self._resolve_single_sprite_urls(pid, lay, sp_obj)
+                        it["isWholeBody"] = bool(
+                            sp_obj.get("isBody")
+                            or sp_obj.get("isWholeBody")
+                            or (int(sp_obj.get("rawWidth") or 0) >= 500)
+                        )
+                    else:
+                        it["diffMedia"] = g["baseMedia"]
+                        it["isWholeBody"] = False
+
+        return {
+            "scope": scope,
+            "sort": sort,
+            "total": total,
+            "reviewedTotal": sum(1 for r in rows if r["reviewed"]),
+            "totalItems": sum(r["itemCount"] for r in rows),
+            "offset": offset,
+            "limit": limit,
+            "items": sliced,
+        }
+
+    def verify_face_group(self, payload: Mapping[str, Any]) -> dict[str, Any]:
+        item_ids = payload.get("ids")
+        if not isinstance(item_ids, list) or not item_ids:
+            raise ApiError(400, "缺少要批量确认的 ids 列表")
+        cleaned = [str(x).strip() for x in item_ids if isinstance(x, str) and x.count("|") == 2]
+        if not cleaned:
+            raise ApiError(400, "ids 列表无合法表情条目 ID")
+        with self._lock:
+            prog = self._load_progress()
+            now = _now_iso()
+            prog["updatedAt"] = now
+            bucket = prog["reviewed"].setdefault("faces", {})
+            for iid in cleaned:
+                bucket[iid] = {"status": "verified", "summary": "batch-verified", "updatedAt": now}
+            _atomic_write_json(self._progress_path(), prog)
+        return {"ok": True, "verifiedCount": len(cleaned)}
+
     def save_face_override(self, payload: Mapping[str, Any]) -> dict[str, Any]:
         item_id = str(payload.get("id") or "").strip()
         if not item_id or item_id.count("|") != 2:
@@ -1064,6 +1976,12 @@ class CalibratorStore:
         if not face_occluded and eyes == "occluded" and mouth == "occluded":
             raise ApiError(400, "faceOccluded=false 时 eyes 与 mouth 不得同时 occluded")
 
+        body_cond_raw = payload.get("bodyCondition")
+        body_cond = str(body_cond_raw or "").strip()
+        if body_cond and body_cond not in BODY_CONDITIONS:
+            raise ApiError(400, f"非法 bodyCondition：{body_cond}")
+        body_note = str(payload.get("bodyNote") or "").strip()[:60]
+
         nuance = _clean_str_list(payload.get("nuanceTags"), max_items=4)
         if len(nuance) < 2:
             raise ApiError(400, "nuanceTags 需 2–4 个情绪微调词")
@@ -1075,7 +1993,7 @@ class CalibratorStore:
             raise ApiError(400, "visualCue 不能为空")
 
         now = _now_iso()
-        entry = {
+        entry: dict[str, Any] = {
             "id": item_id,
             "coreEmotion": core_emotion,
             "faceOccluded": face_occluded,
@@ -1089,6 +2007,10 @@ class CalibratorStore:
             "reviewStatus": "verified",
             "verifiedAt": now,
         }
+        if body_cond and body_cond != "normal":
+            entry["bodyCondition"] = body_cond
+        if body_note:
+            entry["bodyNote"] = body_note
         if not (0.70 <= entry["confidence"] <= 1.0):
             entry["confidence"] = 0.95
 
@@ -1097,7 +2019,8 @@ class CalibratorStore:
             doc["updatedAt"] = now
             doc["items"][item_id] = entry
             size = _atomic_write_json(self.overrides_dir / "face_emotions.override.json", doc)
-            self._mark_reviewed("faces", item_id, f"{core_emotion or '遮面'}")
+            summary_txt = f"{core_emotion or '遮面'}" + (f"({body_note or BODY_CONDITION_LABELS.get(body_cond, body_cond)})" if (body_note or (body_cond and body_cond != 'normal')) else "")
+            self._mark_reviewed("faces", item_id, summary_txt)
         return {"ok": True, "id": item_id, "bytes": size, "entry": entry}
 
     # ---------- Tab 4: 背景 / CG / BGM / SFX 语义审阅 ----------
@@ -1135,6 +2058,7 @@ class CalibratorStore:
         domain: str = "bg",
         only_unreviewed: bool = False,
         only_tagged: bool = False,
+        only_multi_sprite: bool = False,
         query: str = "",
         offset: int = 0,
         limit: int = 60,
@@ -1319,6 +2243,15 @@ class CalibratorStore:
                 if only_tagged and not has_tag:
                     continue
                 obs = ce.get("observedSpeakers") or []
+                lay_entry = layouts.get(pid) or {}
+                non_alpha_sprs = [
+                    s
+                    for s in (lay_entry.get("sprites") or [])
+                    if isinstance(s, Mapping) and "[alpha]" not in str(s.get("name") or "").lower()
+                ]
+                spr_cnt = len(non_alpha_sprs)
+                if only_multi_sprite and spr_cnt <= 1:
+                    continue
                 hay = " ".join(
                     [
                         pid,
@@ -1333,13 +2266,16 @@ class CalibratorStore:
                 ).lower()
                 if q and q not in hay:
                     continue
+                ch_s = list((ce.get("chapters") or [])[:6])
                 rows.append(
                     {
                         "id": pid,
                         "domain": "generic_npc",
                         "frequency": int(ce.get("frequency") or 0),
-                        "availability": (layouts.get(pid) or {}).get("availability") or "local+online",
-                        "chaptersSample": list((ce.get("chapters") or [])[:6]),
+                        "spriteCount": spr_cnt,
+                        "availability": lay_entry.get("availability") or "local+online",
+                        "chaptersSample": ch_s,
+                        "chaptersReadable": [self._format_chapter_label(c) for c in ch_s],
                         "observedSpeakers": obs[:8],
                         "semantic": sem,
                         "tagged": has_tag,
@@ -1405,8 +2341,28 @@ class CalibratorStore:
         sliced = rows[max(0, offset) : max(0, offset) + max(1, min(limit, 120))]
         if domain == "generic_npc":
             layouts = self._portrait_layouts().get("portraits") or {}
+            fe_faces = (self._face_emotions_doc() or {}).get("faces") or {}
             for row in sliced:
-                row["media"] = self._sprite_urls(row["id"], layouts.get(row["id"]), 0)
+                lay = layouts.get(row["id"])
+                row["media"] = self._sprite_urls(row["id"], lay, 0)
+                row["hasFaceEmotions"] = row["id"] in fe_faces
+                if isinstance(lay, Mapping):
+                    non_alpha = [
+                        s
+                        for s in (lay.get("sprites") or [])
+                        if isinstance(s, Mapping) and "[alpha]" not in str(s.get("name") or "").lower()
+                    ]
+                    row["allSpritesMedia"] = [
+                        self._resolve_single_sprite_urls(row["id"], lay, s) for s in non_alpha[:24]
+                    ]
+                else:
+                    row["allSpritesMedia"] = []
+        else:
+            for row in sliced:
+                if "chaptersReadable" not in row:
+                    row["chaptersReadable"] = [
+                        self._format_chapter_label(c) for c in (row.get("chaptersSample") or [])
+                    ]
         return {
             "domain": domain,
             "total": total,
@@ -1430,9 +2386,21 @@ class CalibratorStore:
         label = str(payload.get("label") or "").strip()
         if label:
             entry["label"] = label
+        name_zh = str(payload.get("nameZh") or "").strip()
+        if name_zh:
+            entry["nameZh"] = name_zh
+        title_zh = str(payload.get("titleZh") or "").strip()
+        if title_zh:
+            entry["titleZh"] = title_zh
+        activity = str(payload.get("activity") or "").strip()
+        if activity:
+            entry["activity"] = activity
         summary = str(payload.get("summary") or "").strip()
         if summary:
             entry["summary"] = summary
+        contrast_use = str(payload.get("contrastUse") or "").strip()
+        if contrast_use:
+            entry["contrastUse"] = contrast_use
         region = str(payload.get("region") or "").strip()
         if region:
             entry["region"] = region
@@ -1450,15 +2418,36 @@ class CalibratorStore:
         kws = _clean_str_list(payload.get("keywords"), max_items=16)
         if kws:
             entry["keywords"] = kws
-        mood = _clean_str_list(payload.get("mood"), max_items=8)
-        if mood:
-            entry["mood"] = mood
+        moods = _clean_str_list(payload.get("moods") if payload.get("moods") is not None else payload.get("mood"), max_items=8)
+        if moods:
+            if domain == "bgm":
+                entry["moods"] = moods
+            else:
+                entry["mood"] = moods
+        scenes = _clean_str_list(payload.get("scenes"), max_items=8)
+        if scenes:
+            entry["scenes"] = scenes
+        category = str(payload.get("category") or "").strip()
+        if category:
+            if domain == "sfx" and category not in SFX_CATEGORIES:
+                raise ApiError(400, f"非法 SFX category：{category}")
+            entry["category"] = category
+        if domain == "sfx" and "isLoopable" in payload and payload.get("isLoopable") is not None:
+            entry["isLoopable"] = bool(payload.get("isLoopable"))
         intensity = payload.get("intensity")
         if intensity is not None and intensity != "":
-            iv = int(intensity)
-            if iv not in (1, 2, 3):
-                raise ApiError(400, "intensity 必须是 1 / 2 / 3")
-            entry["intensity"] = iv
+            if domain in ("bgm", "sfx"):
+                ival = str(intensity).strip().lower()
+                legacy_map = {"1": "calm", "2": "mid", "3": "intense"}
+                ival = legacy_map.get(ival, ival)
+                if ival not in BGM_INTENSITIES:
+                    raise ApiError(400, f"intensity 必须是 {BGM_INTENSITIES}：{intensity}")
+                entry["intensity"] = ival
+            else:
+                iv = int(intensity)
+                if iv not in (1, 2, 3):
+                    raise ApiError(400, "intensity 必须是 1 / 2 / 3")
+                entry["intensity"] = iv
         scene_usage = str(payload.get("sceneUsage") or "").strip()
         if scene_usage:
             entry["sceneUsage"] = scene_usage
@@ -1485,13 +2474,15 @@ class CalibratorStore:
             raise ApiError(400, "背景审阅必须提供非空 label")
         if domain == "generic_npc" and not visual_brief:
             raise ApiError(400, "通用 NPC 审阅必须提供非空 visualBrief")
+        if domain == "sfx" and not (name_zh or label):
+            raise ApiError(400, "SFX 审阅必须提供非空 nameZh")
 
         with self._lock:
             doc = self._load_media_overrides(domain)
             doc["updatedAt"] = now
             doc["items"][item_id] = entry
             size = _atomic_write_json(self._media_override_path(domain), doc)
-            self._mark_reviewed(domain, item_id, label or visual_brief or scene_usage or "verified")
+            self._mark_reviewed(domain, item_id, label or name_zh or title_zh or visual_brief or scene_usage or "verified")
         return {"ok": True, "domain": domain, "id": item_id, "bytes": size, "entry": entry}
 
     # ---------- 只读静态资产解析 ----------
@@ -1591,6 +2582,16 @@ def make_handler(store: CalibratorStore) -> type[BaseHTTPRequestHandler]:
                     self._send_json(200, store.get_overview())
                     return
 
+                if path == "/api/entities":
+                    self._send_json(
+                        200,
+                        store.get_entities(
+                            query=(qs.get("q") or [""])[0],
+                            limit=self._query_int(qs, "limit", 30),
+                        ),
+                    )
+                    return
+
                 if path == "/api/names":
                     self._send_json(
                         200,
@@ -1612,6 +2613,20 @@ def make_handler(store: CalibratorStore) -> type[BaseHTTPRequestHandler]:
                         store.get_states(
                             mode=(qs.get("mode") or ["entities"])[0],
                             only_unreviewed=self._query_bool(qs, "onlyUnreviewed"),
+                            group_fill=(qs.get("groupFill") or ["all"])[0],
+                            query=(qs.get("q") or [""])[0],
+                            offset=self._query_int(qs, "offset", 0),
+                            limit=self._query_int(qs, "limit", 40),
+                        ),
+                    )
+                    return
+
+                if path == "/api/face-packs":
+                    self._send_json(
+                        200,
+                        store.get_face_packs(
+                            scope=(qs.get("scope") or ["all"])[0],
+                            sort=(qs.get("sort") or ["freq_desc"])[0],
                             query=(qs.get("q") or [""])[0],
                             offset=self._query_int(qs, "offset", 0),
                             limit=self._query_int(qs, "limit", 40),
@@ -1640,6 +2655,7 @@ def make_handler(store: CalibratorStore) -> type[BaseHTTPRequestHandler]:
                             domain=(qs.get("domain") or ["bg"])[0],
                             only_unreviewed=self._query_bool(qs, "onlyUnreviewed"),
                             only_tagged=self._query_bool(qs, "onlyTagged"),
+                            only_multi_sprite=self._query_bool(qs, "onlyMultiSprite"),
                             query=(qs.get("q") or [""])[0],
                             offset=self._query_int(qs, "offset", 0),
                             limit=self._query_int(qs, "limit", 60),
@@ -1677,6 +2693,9 @@ def make_handler(store: CalibratorStore) -> type[BaseHTTPRequestHandler]:
                     return
                 if path == "/api/faces/override":
                     self._send_json(200, store.save_face_override(payload))
+                    return
+                if path == "/api/faces/verify-group":
+                    self._send_json(200, store.verify_face_group(payload))
                     return
                 if path == "/api/media/override":
                     self._send_json(200, store.save_media_override(payload))

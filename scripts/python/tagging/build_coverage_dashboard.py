@@ -21,6 +21,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import re
 from typing import Any, Mapping
 
 
@@ -136,14 +137,28 @@ def _compute_portrait_entities(
     }
 
 
+_PLACEHOLDER_GROUP_LABEL_RE = re.compile(r"(?:\(|（)形态\d+(?:\)|）)")
+
+
+def _is_real_group_label(entry: Mapping[str, Any] | None) -> bool:
+    if not isinstance(entry, Mapping):
+        return False
+    sl = str(entry.get("shortLabel") or "").strip()
+    if not sl or sl in ("常规", "默认") or _PLACEHOLDER_GROUP_LABEL_RE.search(sl):
+        return False
+    return True
+
+
 def _compute_multiform_states(
     char_catalog: Mapping[str, Any],
     states_override: Mapping[str, Any] | None,
+    portrait_layouts: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     chars = char_catalog.get("characters") or {}
     entities = char_catalog.get("entities") or {}
     state_packs = (states_override or {}).get("packs") or {}
     state_groups = (states_override or {}).get("groups") or {}
+    layouts = (portrait_layouts or {}).get("portraits") or {}
 
     multi_entities = {eid: e for eid, e in entities.items() if len(e.get("packs") or []) > 1}
     total_multi_packs = sum(len(e.get("packs") or []) for e in multi_entities.values())
@@ -173,6 +188,30 @@ def _compute_multiform_states(
                     base_regular_only += 1
 
     uncovered_in_multi = max(0, total_multi_packs - covered_in_multi)
+
+    # 真实统计全库同包多组 4D 状态（不再隐藏未打标的 161 包 / 393 组空白）
+    total_mg_packs = 0
+    covered_mg_packs = 0
+    total_mg_groups = 0
+    covered_mg_groups = 0
+    for pid, lay in layouts.items():
+        gis = sorted({int(s.get("groupIndex", 0)) for s in (lay.get("sprites") or []) if isinstance(s, Mapping)})
+        if len(gis) < 2:
+            continue
+        total_mg_packs += 1
+        total_mg_groups += len(gis)
+        hit_cnt = sum(1 for gi in gis if _is_real_group_label(state_groups.get(f"{pid}|g{gi}")))
+        covered_mg_groups += hit_cnt
+        if hit_cnt == len(gis):
+            covered_mg_packs += 1
+
+    uncovered_mg_packs = max(0, total_mg_packs - covered_mg_packs)
+    uncovered_mg_groups = max(0, total_mg_groups - covered_mg_groups)
+
+    combined_total = total_multi_packs + total_mg_groups
+    combined_covered = covered_in_multi + covered_mg_groups
+    combined_uncovered = uncovered_in_multi + uncovered_mg_groups
+
     low_conf = sum(
         1
         for v in state_packs.values()
@@ -181,26 +220,36 @@ def _compute_multiform_states(
 
     return {
         "domain": "多形态状态",
-        "totalAssets": total_multi_packs,
-        "totalUnit": f"多包立绘（{len(multi_entities)} 实体）",
-        "covered": covered_in_multi,
+        "totalAssets": combined_total,
+        "totalUnit": f"跨包 {total_multi_packs} + 同包4D组 {total_mg_groups}（{total_mg_packs}多组包）",
+        "covered": combined_covered,
         "coveredBreakdown": {
+            "crossPackTotal": total_multi_packs,
+            "crossPackCovered": covered_in_multi,
+            "crossPackCoveragePct": _pct(covered_in_multi, total_multi_packs),
             "packsInStatesOverride": len(state_packs),
             "visualDuplicatesFilteredInMainline": visual_dups,
             "uniqueVariantPacksAudited": unique_state_overridden,
+            "multiGroupPacksTotal": total_mg_packs,
+            "multiGroupPacksCovered": covered_mg_packs,
+            "multiGroupGroupsTotal": total_mg_groups,
+            "multiGroupGroupsCovered": covered_mg_groups,
+            "multiGroup4DCoveragePct": _pct(covered_mg_groups, total_mg_groups) if total_mg_groups else 100.0,
             "groups4DCovered": len(state_groups),
             "basePacksRegularOnly": base_regular_only,
         },
-        "uncoveredOrFiltered": uncovered_in_multi,
+        "uncoveredOrFiltered": combined_uncovered,
         "uncoveredReason": (
-            f"多包实体主包未覆写（沿用目录默认）{uncovered_in_multi} 个；"
-            f"已视觉去重并在主线生效 {visual_dups} 个；"
-            f"常规主包仅标 [常规] 待补外观锚点 {base_regular_only} 个"
+            f"跨包多形态未覆写 {uncovered_in_multi}/{total_multi_packs}（已视觉去重 {visual_dups}）；"
+            f"同包多组 4D 真实缺口 {uncovered_mg_packs}/{total_mg_packs} 包（{uncovered_mg_groups}/{total_mg_groups} 组未补真实 shortLabel）"
         ),
-        "lowConfidenceReview": 0,
-        "reviewNote": f"158 差异包已全量并排目视审阅（0 硬防呆错）；审查台 Tab 2 待确认非冗余项 {low_conf} 条",
-        "schemaStatus": "已冻结 (character_states v1 + 4D state §13.4，主线已生效)",
-        "coveragePct": _pct(covered_in_multi, total_multi_packs),
+        "lowConfidenceReview": low_conf,
+        "reviewNote": (
+            f"跨包 {covered_in_multi}/{total_multi_packs}（待人工确认非冗余 {low_conf} 条）；"
+            f"同包 4D 已标 {covered_mg_packs}/{total_mg_packs} 包（{covered_mg_groups}/{total_mg_groups} 组）"
+        ),
+        "schemaStatus": "已冻结 (character_states v1 + 4D state §13.4 + @gN 自动派生)",
+        "coveragePct": _pct(combined_covered, combined_total),
     }
 
 
@@ -526,7 +575,7 @@ def build_coverage_dashboard(
 
     domains = [
         _compute_portrait_entities(char_catalog, names_override, entities_override, unmapped_queue),
-        _compute_multiform_states(char_catalog, states_override),
+        _compute_multiform_states(char_catalog, states_override, portrait_layouts),
         _compute_face_emotions(portrait_layouts, face_emotions, checks_dir),
         _compute_generic_npcs(char_catalog, names_override, generic_sem, unmapped_queue),
         _compute_backgrounds(bg_catalog, bg_semantics),

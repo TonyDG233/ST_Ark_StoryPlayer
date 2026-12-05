@@ -151,8 +151,30 @@ class CalibratorServerTest(unittest.TestCase):
             },
         )
         _write_json(self.root / "data" / "generated" / "cg_catalog.json", {"schemaVersion": 1, "cgs": {}})
-        _write_json(self.root / "data" / "generated" / "bgm_catalog.json", {"schemaVersion": 1, "bgm": {}})
-        _write_json(self.root / "data" / "generated" / "sfx_catalog.json", {"schemaVersion": 1, "sfx": {}})
+        _write_json(
+            self.root / "data" / "generated" / "bgm_catalog.json",
+            {
+                "schemaVersion": 1,
+                "bgm": {
+                    "m_bat_test": {
+                        "frequency": 42,
+                        "chapters": ["obt/main_01.txt"],
+                    }
+                },
+            },
+        )
+        _write_json(
+            self.root / "data" / "generated" / "sfx_catalog.json",
+            {
+                "schemaVersion": 1,
+                "sfx": {
+                    "d_gen_test_boom": {
+                        "frequency": 30,
+                        "chapters": ["obt/main_01.txt"],
+                    }
+                },
+            },
+        )
         _write_json(
             self.root / "data" / "generated" / "generic_npc_semantics.json",
             {
@@ -186,6 +208,64 @@ class CalibratorServerTest(unittest.TestCase):
                         "confidence": 0.86,
                         "visualCue": "双眉平缓，唇线闭合。",
                         "reviewStatus": "auto",
+                    }
+                ],
+            },
+        )
+        # 合成一份 face_emotions.json（schemaVersion 3）+ body_diff_candidates.json 供 v2 整包表情台测试
+        _write_json(
+            self.root / "data" / "generated" / "face_emotions.json",
+            {
+                "schemaVersion": 3,
+                "faces": {
+                    "avg_hero_1": {
+                        "groups": [
+                            {
+                                "groupIndex": 0,
+                                "state": {
+                                    "outfit": "常规制服",
+                                    "prop": "无",
+                                    "pose": "正面站立",
+                                    "sceneUsage": "日常对话",
+                                    "shortLabel": "常规",
+                                },
+                                "items": [
+                                    {
+                                        "id": "avg_hero_1|0|1$1",
+                                        "coreEmotion": "平静",
+                                        "faceOccluded": False,
+                                        "nuanceTags": ["沉静自持", "从容淡然"],
+                                        "eyes": "open",
+                                        "mouth": "closed",
+                                        "usageContexts": ["平静回应日常提问时"],
+                                        "evidenceSource": "visual+ref",
+                                        "confidence": 0.86,
+                                        "visualCue": "双眉平缓，唇线闭合。",
+                                        "reviewStatus": "auto",
+                                    }
+                                ],
+                            }
+                        ]
+                    }
+                },
+            },
+        )
+        _write_json(
+            self.root / "data" / "checks" / "body_diff_candidates.json",
+            {
+                "schemaVersion": 1,
+                "summary": {"totalCandidates": 1, "totalPacks": 1},
+                "items": [
+                    {
+                        "id": "avg_hero_1|0|1$1",
+                        "packId": "avg_hero_1",
+                        "groupIndex": 0,
+                        "diffToken": "1$1",
+                        "tier": "high",
+                        "reasons": ["pixel_high"],
+                        "bodyDiffPct": 58.2,
+                        "bodyDarkShift": -32.4,
+                        "bodyRedShift": 4.1,
                     }
                 ],
             },
@@ -507,9 +587,209 @@ class CalibratorServerTest(unittest.TestCase):
             with urlopen(f"http://127.0.0.1:{real_port}{sample_local['audioUrl']}", timeout=5) as resp:
                 self.assertEqual(resp.status, 200)
                 self.assertTrue(resp.read().startswith(b"RIFF"))
+            # 实库核验：阿丽娜 avg_npc_079_6 体态备注 + 像素候选 + 阿米娅炉芯终曲跨名合并
+            alina_res = real_store.get_face_packs(scope="body_candidates", query="avg_npc_079", limit=5)
+            self.assertEqual(alina_res["total"], 1)
+            alina_pack = alina_res["items"][0]
+            self.assertEqual(alina_pack["pack"], "avg_npc_079")
+            alina_items = alina_pack["groups"][0]["items"]
+            alina_6 = next((x for x in alina_items if x["id"] == "avg_npc_079|0|avg_npc_079_6"), None)
+            self.assertIsNotNone(alina_6)
+            assert alina_6 is not None
+            self.assertEqual(alina_6["bodyCondition"], "injured")
+            self.assertEqual(alina_6["bodyNote"], "焦黑血衣濒死")
+            self.assertIsNotNone(alina_6["bodyDiff"])
+            self.assertEqual(alina_6["bodyDiff"]["tier"], "high")
+
+            # 实库核验：官方同步 story_titles.json 零硬编码错位（17章=相变临界、act20mini=十字路口、act15d0=孤岛风云）
+            self.assertIn("孤岛风云", real_store._format_chapter_label("activities/level_act15d0_02_end"))
+            self.assertNotIn("洪炉示岁", real_store._format_chapter_label("activities/level_act15d0_02_end"))
+            self.assertIn("相变临界", real_store._format_chapter_label("obt/level_main_17-02_beg"))
+            self.assertNotIn("残垣", real_store._format_chapter_label("obt/level_main_17-02_beg"))
+            self.assertIn("十字路口", real_store._format_chapter_label("activities/level_act20mini_st05"))
+            self.assertIn("干员密录", real_store._format_chapter_label("obt/story_tanya_1_1"))
+            self.assertIn("洪炉示岁", real_store._format_chapter_label("activities/level_act6d5_st01"))
+            self.assertIn("人们，我们", real_store._format_chapter_label("activities/level_act51side_01_beg"))
+
+            # 实库核验：通用 NPC 多差分（如 avg_npc_092 5张差分）可直接进入 3. 表情逐格打标
+            gnpc_faces = real_store.get_face_packs(scope="generic_multi", query="avg_npc_092", limit=5)
+            self.assertEqual(gnpc_faces["total"], 1)
+            self.assertEqual(len(gnpc_faces["items"][0]["groups"][0]["items"]), 5)
+
+            # 实库核验：顶栏 SFX 分母等于本地+仅在线全集 1586，不再出现 1586/1338
+            real_ov = real_store.get_overview()
+            self.assertEqual(real_ov["counts"]["sfxTotal"], 1586)
+            self.assertEqual(real_ov["counts"]["sfxTagged"], 1586)
+
+            # 实库核验：/api/entities 按中文名检索阿米娅返回其名下包（含炉芯终曲）
+            ents = real_store.get_entities(query="阿米娅", limit=10)
+            amiya_ent = next((e for e in ents["items"] if e["entityId"] == "char_002_amiya"), None)
+            self.assertIsNotNone(amiya_ent)
+            assert amiya_ent is not None
+            self.assertTrue(any(p["packId"] == "avg_npc_6666_1" for p in amiya_ent["packs"]))
+
+            # 实库核验：早期整身包（煌 char_017_homura_3）BASE 自动前置为可点击补录项；现代拼脸包（凯尔希）不误注入底图
+            blaze_res = real_store.get_face_packs(scope="all", query="char_017_homura_3", limit=5)
+            self.assertEqual(blaze_res["total"], 1)
+            blaze_g0 = blaze_res["items"][0]["groups"][0]
+            self.assertTrue(blaze_g0["isWholeBodyGroup"])
+            self.assertEqual(blaze_g0["items"][0]["id"], "char_017_homura_3|0|char_017_homura_3")
+            self.assertTrue(blaze_g0["items"][0]["isWholeBodyBase"])
+            self.assertTrue(blaze_g0["items"][0]["isOmittedBase"])
+            self.assertTrue(str(blaze_g0["items"][0]["diffMedia"]["imageUrl"]).startswith("/api/asset/char/"))
+
+            kalts_res = real_store.get_face_packs(scope="all", query="avg_003_kalts_1", limit=5)
+            self.assertEqual(kalts_res["total"], 1)
+            kalts_g0 = kalts_res["items"][0]["groups"][0]
+            self.assertFalse(kalts_g0["isWholeBodyGroup"])
+            self.assertFalse(any(it.get("isOmittedBase") for it in kalts_g0["items"]))
+
+            amiya_states = real_store.get_states(mode="entities", query="char_002_amiya", limit=5)
+            self.assertEqual(amiya_states["total"], 1)
+            amiya_packs = {p["packId"]: p for p in amiya_states["items"][0]["packs"]}
+            self.assertIn("avg_npc_6666_1", amiya_packs)
+            self.assertIn("炉芯终曲", amiya_packs["avg_npc_6666_1"]["stateLabel"])
         finally:
             real_server.shutdown()
             real_server.server_close()
+
+    def test_v2_face_packs_body_condition_and_media_v2_roundtrip(self) -> None:
+        # 1) GET /api/face-packs 支持 body_candidates 筛选与整包结构
+        code, fp = _http_json(f"{self.base}/api/face-packs?scope=body_candidates")
+        self.assertEqual(code, 200)
+        self.assertEqual(fp["total"], 1)
+        self.assertEqual(fp["items"][0]["pack"], "avg_hero_1")
+        it0 = fp["items"][0]["groups"][0]["items"][0]
+        self.assertEqual(it0["bodyDiff"]["tier"], "high")
+
+        # 2) POST /api/faces/override 仅写 bodyNote（省略 bodyCondition）也能独立生效（对齐主线 fad2f51）
+        code, res_note_only = _http_json(
+            f"{self.base}/api/faces/override",
+            method="POST",
+            body={
+                "id": "avg_hero_1|0|1$1",
+                "coreEmotion": "平静",
+                "faceOccluded": False,
+                "eyes": "open",
+                "mouth": "closed",
+                "nuanceTags": ["沉静持械", "戒备从容"],
+                "usageContexts": ["背负武器箱备战时"],
+                "visualCue": "双目平视，肩背大型武器箱。",
+                "bodyCondition": "normal",
+                "bodyNote": "背武器箱",
+            },
+        )
+        self.assertEqual(code, 200)
+        self.assertNotIn("bodyCondition", res_note_only["entry"])
+        self.assertEqual(res_note_only["entry"]["bodyNote"], "背武器箱")
+
+        # 再测试带精简分类 injured + bodyNote
+        code, res = _http_json(
+            f"{self.base}/api/faces/override",
+            method="POST",
+            body={
+                "id": "avg_hero_1|0|1$1",
+                "coreEmotion": "悲伤",
+                "faceOccluded": False,
+                "eyes": "closed",
+                "mouth": "frown",
+                "nuanceTags": ["濒死闭目", "焦黑血衣"],
+                "usageContexts": ["重伤倒地濒死时"],
+                "visualCue": "双目紧闭，全身焦黑血衣。",
+                "bodyCondition": "injured",
+                "bodyNote": "焦黑血衣濒死",
+            },
+        )
+        self.assertEqual(code, 200)
+        self.assertEqual(res["entry"]["bodyCondition"], "injured")
+        self.assertEqual(res["entry"]["bodyNote"], "焦黑血衣濒死")
+
+        code, fp_tagged = _http_json(f"{self.base}/api/face-packs?scope=body_tagged")
+        self.assertEqual(code, 200)
+        self.assertEqual(fp_tagged["total"], 1)
+        self.assertEqual(fp_tagged["items"][0]["groups"][0]["items"][0]["bodyNote"], "焦黑血衣濒死")
+
+        # 非法 bodyCondition 必须 400
+        code, _ = _http_json(
+            f"{self.base}/api/faces/override",
+            method="POST",
+            body={
+                "id": "avg_hero_1|0|1$1",
+                "coreEmotion": "平静",
+                "bodyCondition": "invalid_cond",
+            },
+        )
+        self.assertEqual(code, 400)
+
+        # 3) POST /api/faces/verify-group 整组确认
+        code, vg = _http_json(
+            f"{self.base}/api/faces/verify-group",
+            method="POST",
+            body={"ids": ["avg_hero_1|0|1$1"]},
+        )
+        self.assertEqual(code, 200)
+        self.assertEqual(vg["verifiedCount"], 1)
+
+        # 4) Tab 1 保存 mergeIntoEntity / packRole / stateLabel 不静默丢弃
+        code, nres = _http_json(
+            f"{self.base}/api/names/override",
+            method="POST",
+            body={
+                "packId": "avg_npc_test_1",
+                "decision": "named",
+                "name": "英雄",
+                "mergeIntoEntity": "char_hero",
+                "packRole": "outfit_or_state",
+                "stateLabel": "终曲形态",
+            },
+        )
+        self.assertEqual(code, 200)
+        ent_doc = json.loads((self.root / "data" / "overrides" / "character_entities.json").read_text("utf-8"))
+        self.assertEqual(ent_doc["packOverrides"]["avg_npc_test_1"]["entityId"], "char_hero")
+        st_doc = json.loads((self.root / "data" / "overrides" / "character_states.json").read_text("utf-8"))
+        self.assertEqual(st_doc["packs"]["avg_npc_test_1"]["stateLabel"], "终曲形态")
+
+        # 内存读取 char_hero 实体自动包含跨名归并来的 avg_npc_test_1
+        code, states = _http_json(f"{self.base}/api/states?mode=entities&q=char_hero")
+        self.assertEqual(code, 200)
+        pack_ids = [p["packId"] for p in states["items"][0]["packs"]]
+        self.assertIn("avg_npc_test_1", pack_ids)
+
+        # 5) BGM / SFX 精确 schema 写回测试
+        code, bres = _http_json(
+            f"{self.base}/api/media/override",
+            method="POST",
+            body={
+                "domain": "bgm",
+                "id": "m_bat_test",
+                "titleZh": "测试曲目",
+                "activity": "主线第一章",
+                "intensity": "mid",
+                "moods": "紧张, 史诗",
+                "scenes": "战前动员",
+                "contrastUse": "反差回忆",
+            },
+        )
+        self.assertEqual(code, 200)
+        self.assertEqual(bres["entry"]["titleZh"], "测试曲目")
+        self.assertEqual(bres["entry"]["intensity"], "mid")
+
+        code, sres = _http_json(
+            f"{self.base}/api/media/override",
+            method="POST",
+            body={
+                "domain": "sfx",
+                "id": "d_gen_test_boom",
+                "nameZh": "低沉闷雷",
+                "category": "environment",
+                "intensity": "intense",
+                "isLoopable": True,
+                "scenes": "暴雨前夕",
+            },
+        )
+        self.assertEqual(code, 200)
+        self.assertEqual(sres["entry"]["nameZh"], "低沉闷雷")
+        self.assertEqual(sres["entry"]["isLoopable"], True)
 
 
 if __name__ == "__main__":

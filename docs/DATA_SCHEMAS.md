@@ -970,6 +970,8 @@ uv run --project scripts/python python scripts/python/sync_prts_updates.py
 | --- | --- | --- |
 | `inheritedFromGroup` | int | 仅由 `scripts/python/tagging/apply_group_inheritance.py` 生成；标记该条目复制自 `group 0`（≥0），普通视觉结果不得携带 |
 | `reviewStatus` | string | `auto` / `verified`，默认 `auto`；`verified` 条目不得被批跑或组继承覆盖，`data/overrides/` 补丁可最后覆盖并默认置为 `verified` |
+| `bodyNote` | string | 可选；**体态主生效字段**（主线 `fad2f51` 冻结）。自由编辑的简短客观中文全身视觉体态描述（如 `焦黑血衣濒死`、`背武器箱`、`暗影遮面`）；新标数据允许**只填 `bodyNote`、完全省略 `bodyCondition`**。非空时视为非正常体态：同组同情绪优先选用常规图，若某情绪仅有异态图则绝不封杀，向导演透出 `情绪(bodyNote)` 且编译器自动剥括号命中 |
+| `bodyCondition` | enum | 可选辅助/兜底分类（仅在未填 `bodyNote` 时提供默认中文兜底，主线 `fad2f51` 冻结）。推荐精简 5 分类：`normal` / `injured` / `armed_or_prop` / `silhouette` / `special_form`；旧值 `battle_damaged` / `severe_injury` / `dying` 仅作历史兼容别名保留 |
 
 组继承不再依赖 manifest 的 `inheritFaceFromGroup` 标记，而是按差分序号结构自动判定；四维状态仍按从组独立标注。
 

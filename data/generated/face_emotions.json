@@ -104951,9 +104951,12 @@
                 "身负重伤濒临离别",
                 "苍白虚弱中流露深沉悲凉"
               ],
-              "evidenceSource": "visual+script",
-              "confidence": 0.92,
-              "visualCue": "面色苍白失色且周身阴影笼罩，眼神低垂空洞，神态凄凉哀婉。"
+              "evidenceSource": "human",
+              "confidence": 0.95,
+              "visualCue": "面色苍白失色且全身衣裙焦黑破损带血迹，眼神低垂哀婉含泪。",
+              "reviewStatus": "verified",
+              "bodyCondition": "injured",
+              "bodyNote": "焦黑血衣濒死"
             }
           ],
           "state": {
@@ -199724,11 +199727,11 @@
             }
           ],
           "state": {
-            "outfit": "白纱长裙异象态",
+            "outfit": "炉芯终曲·白纱黑冠态",
             "prop": "无",
             "pose": "正面立绘",
             "sceneUsage": "特定装束或限定情境剧情场合",
-            "shortLabel": "白纱长裙异象态"
+            "shortLabel": "炉芯终曲·白纱黑冠态"
           }
         },
         {
@@ -199816,11 +199819,11 @@
             }
           ],
           "state": {
-            "outfit": "白纱长裙异象态",
+            "outfit": "炉芯终曲·白纱黑冠态",
             "prop": "无",
             "pose": "正面立绘",
             "sceneUsage": "特定装束或限定情境剧情场合",
-            "shortLabel": "白纱长裙异象态(形态1)"
+            "shortLabel": "炉芯终曲·白纱黑冠态(形态1)"
           }
         }
       ]

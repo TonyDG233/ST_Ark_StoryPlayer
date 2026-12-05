@@ -3,43 +3,62 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ARK 全资产本地人工审查台</title>
+    <title>ARK 全资产本地人工审查台 v2.1</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="brand-tag">ARK</span>
-        <strong>全资产人工审查台</strong>
-        <span class="muted">只读目录 · 原子写 data/overrides/</span>
+        <span class="brand-tag">ARK v2.1</span>
+        <strong>全资产审查台</strong>
+        <span class="muted">读时合流 · 原子写 overrides</span>
       </div>
 
       <nav class="tabs" role="tablist" aria-label="审查模块">
         <button class="tab-btn active" type="button" data-tab="names" role="tab">
-          <span>1. 人名与初始立绘</span>
+          <span>1. 人名</span>
           <span class="badge" id="badge-names">-</span>
         </button>
         <button class="tab-btn" type="button" data-tab="states" role="tab">
-          <span>2. 多形态 / 4D 状态</span>
+          <span>2. 形态/4D</span>
           <span class="badge" id="badge-states">-</span>
         </button>
         <button class="tab-btn" type="button" data-tab="faces" role="tab">
-          <span>3. 表情差分抽检</span>
+          <span>3. 表情</span>
           <span class="badge" id="badge-faces">-</span>
         </button>
-        <button class="tab-btn" type="button" data-tab="media" role="tab">
-          <span>4. BG / CG / BGM / SFX</span>
-          <span class="badge" id="badge-media">-</span>
+        <button class="tab-btn" type="button" data-tab="generic_npc" role="tab">
+          <span>4. 通用NPC</span>
+          <span class="badge" id="badge-generic_npc">-</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="bg" role="tab">
+          <span>5. 背景BG</span>
+          <span class="badge" id="badge-bg">-</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="cg" role="tab">
+          <span>6. 插图CG</span>
+          <span class="badge" id="badge-cg">-</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="bgm" role="tab">
+          <span>7. 音乐BGM</span>
+          <span class="badge" id="badge-bgm">-</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="sfx" role="tab">
+          <span>8. 音效SFX</span>
+          <span class="badge" id="badge-sfx">-</span>
         </button>
       </nav>
 
       <div class="topbar-right">
+        <button id="btn-toggle-todo" class="btn btn-sm" type="button" title="展开/折叠待办指引">待办指引</button>
         <span id="status" class="status">初始化中…</span>
       </div>
     </header>
 
-    <main class="workspace">
-      <aside class="sidebar">
+    <section id="todo-bar" class="todo-bar" aria-label="待办校对指引"></section>
+
+    <main class="workspace" id="workspace">
+      <aside class="sidebar" id="sidebar">
         <div id="filter-bar" class="filter-bar"></div>
         <div id="queue-summary" class="queue-summary"></div>
         <div id="item-list" class="item-list" role="listbox" aria-label="待审队列"></div>
@@ -50,13 +69,18 @@
         </div>
       </aside>
 
+      <div id="sidebar-resizer" class="sidebar-resizer" title="左右拖动调整左侧列表宽度"></div>
+
       <section class="stage-pane">
         <div id="stage-header" class="stage-header">
-          <strong id="stage-title">请从左侧选择待审条目</strong>
-          <span id="stage-meta" class="muted"></span>
+          <div class="stage-header-main">
+            <strong id="stage-title">请从左侧选择条目</strong>
+            <span id="stage-meta" class="muted"></span>
+          </div>
+          <div id="stage-actions" class="stage-actions"></div>
         </div>
         <div id="stage-body" class="stage-body">
-          <p class="empty">选择条目后将在此展示高清去背图 / 对比图 / 媒体预览。</p>
+          <p class="empty">选择条目后将在此展示当前生效标签、高清全身/面部去背图或媒体预览（点击任意图片可高清放大）。</p>
         </div>
       </section>
 
@@ -65,13 +89,28 @@
           <p class="empty">选中条目后可在此人工终审并保存至 data/overrides/。</p>
         </div>
         <div class="hotkey-bar">
-          <span><kbd>Alt+1~4</kbd> 切 Tab</span>
-          <span><kbd>J</kbd>/<kbd>K</kbd> 下一条/上一条</span>
+          <span><kbd>Alt+1~8</kbd> 切域</span>
+          <span><kbd>J</kbd>/<kbd>K</kbd> 切条</span>
+          <span><kbd>←</kbd>/<kbd>→</kbd> 表情格</span>
           <span><kbd>Ctrl+S</kbd> 保存</span>
-          <span><kbd>V</kbd> 表情快捷确认</span>
+          <span><kbd>Esc</kbd> 关灯箱</span>
         </div>
       </aside>
     </main>
+
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="高清图片检视">
+      <div class="lightbox-bar">
+        <strong id="lightbox-title">图片预览</strong>
+        <div class="lightbox-tools">
+          <button type="button" class="btn btn-sm" data-zoom="fit">适应窗口</button>
+          <button type="button" class="btn btn-sm" data-zoom="1">100%</button>
+          <button type="button" class="btn btn-sm" data-zoom="1.5">150%</button>
+          <button type="button" class="btn btn-sm" data-zoom="2.2">220%</button>
+          <button type="button" class="btn btn-sm btn-primary" id="lightbox-close">关闭 (Esc)</button>
+        </div>
+      </div>
+      <div id="lightbox-viewport" class="lightbox-viewport"></div>
+    </div>
 
     <script src="/app.js" defer></script>
   </body>

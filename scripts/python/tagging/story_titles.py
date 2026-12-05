@@ -6,11 +6,15 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 from typing import Mapping
 
-# (完整中文剧情标题, 所属泰拉地域/核心舞台；跨国合集或无固定地域写 None)
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+_STORY_TITLES_JSON = _REPO_ROOT / "data" / "generated" / "story_titles.json"
+
+# 地域先验表（官方表不含泰拉地域，仅保留地域映射；标题一律以 data/generated/story_titles.json 同步真源为准）
 ACTIVITY_META: dict[str, tuple[str, str | None]] = {
     # 主线章节（按 level_main_XX 归一化）
     "main_00": ("序章·黑暗时代·上", "乌萨斯"),
@@ -108,11 +112,57 @@ ACTIVITY_META: dict[str, tuple[str, str | None]] = {
     "act48side": ("雅赛努斯复仇记", "米诺斯"),
     "act49side": ("辞岁行", "炎国"),
     "act50side": ("SideStory·50", None),
-    "act51side": ("SideStory·51", None),
+    "act51side": ("人们，我们", "乌萨斯"),
     "act52side": ("SideStory·52", None),
     "act53side": ("直到大地变成一颗酸橙", "雷姆必拓"),
     "act54side": ("SideStory·54", None),
+    # 愚人节与衍生模式活动
+    "act3fun": ("愚人节特别活动·2022", None),
+    "act4fun": ("愚人节特别活动·2023", None),
+    "act5fun": ("愚人节特别活动·2024", None),
+    "act6fun": ("愚人节特别活动·2025", None),
+    "act7fun": ("愚人节特别活动·2026", None),
+    "act1vautochess": ("卫戍协议", None),
+    "act1lock": ("全息作战矩阵", None),
+    # 集成战略主题
+    "rogue1": ("傀影与猩红孤钻", "维多利亚"),
+    "rogue2": ("水月与深蓝之树", "伊比利亚"),
+    "rogue3": ("探索者的银凇止境", "萨米"),
+    "rogue4": ("萨卡兹的无终奇语", "卡兹戴尔"),
+    "rogue5": ("界园", "炎国"),
 }
+
+
+def _overlay_official_synced_titles() -> None:
+    """加载 scripts/python/sync_story_titles.py 同步的官方中文标题真源，消除一切历史硬编码错位。"""
+    if not _STORY_TITLES_JSON.is_file():
+        return
+    try:
+        doc = json.loads(_STORY_TITLES_JSON.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    for code, title in (doc.get("mainChapters") or {}).items():
+        if not title:
+            continue
+        ep_m = re.match(r"^main_(\d+)$", str(code))
+        prefix = f"第{int(ep_m.group(1))}章·" if ep_m and int(ep_m.group(1)) > 0 else ("序章·" if ep_m else "")
+        region = ACTIVITY_META.get(code, (None, None))[1]
+        ACTIVITY_META[code] = (f"{prefix}{title}", region)
+    for code, title in (doc.get("activities") or {}).items():
+        if not title:
+            continue
+        low = str(code).lower()
+        region = ACTIVITY_META.get(low, (None, None))[1]
+        ACTIVITY_META[low] = (str(title), region)
+    for code, title in (doc.get("rogueThemes") or {}).items():
+        if not title:
+            continue
+        low = str(code).lower()
+        region = ACTIVITY_META.get(low, (None, None))[1]
+        ACTIVITY_META[low] = (str(title), region)
+
+
+_overlay_official_synced_titles()
 
 _PHASE_CN = {
     "beg": "行动前",

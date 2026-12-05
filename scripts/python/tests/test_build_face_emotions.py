@@ -196,6 +196,164 @@ class BuildFaceEmotionsTest(unittest.TestCase):
             self.assertEqual(doc["faces"]["avg_exp_1"]["groups"][0]["state"]["shortLabel"], "主线常服")
             self.assertEqual(bfe.validate_face_emotions_doc(doc), [])
 
+    def test_body_condition_and_note_passthrough_and_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_json(
+                root / "data" / "generated" / "portrait_layouts.json",
+                {
+                    "schemaVersion": 2,
+                    "sourceVersion": {"hubsSha256": "abc"},
+                    "portraits": {"avg_npc_079": {"sprites": [{"name": "avg_npc_079_1"}, {"name": "avg_npc_079_6"}]}},
+                },
+            )
+            _write_json(
+                root / "data" / "generated" / "character_catalog.json",
+                {"sourceVersion": {}, "characters": {"avg_npc_079": {"packRole": "story_default", "stateLabel": "常规"}}},
+            )
+            _write_json(
+                root / "reference" / "tagging_tasks" / "portrait_face" / "b1" / "merged" / "avg_npc_079__g0.json",
+                {
+                    "pack": "avg_npc_079",
+                    "groupIndex": 0,
+                    "items": [
+                        {
+                            "id": "avg_npc_079|0|avg_npc_079_6",
+                            "coreEmotion": "悲伤",
+                            "faceOccluded": False,
+                            "nuanceTags": ["虚弱绝望", "重伤垂危"],
+                            "eyes": "closed",
+                            "mouth": "frown",
+                            "usageContexts": ["濒死重伤时"],
+                            "evidenceSource": "visual",
+                            "confidence": 0.9,
+                            "visualCue": "双目紧闭，面容苍白。",
+                        }
+                    ],
+                },
+            )
+            _write_json(
+                root / "data" / "overrides" / "face_emotions.override.json",
+                {
+                    "schemaVersion": 1,
+                    "items": {
+                        "avg_npc_079|0|avg_npc_079_6": {
+                            "id": "avg_npc_079|0|avg_npc_079_6",
+                            "coreEmotion": "悲伤",
+                            "bodyCondition": "dying",
+                            "bodyNote": "焦黑血衣濒死",
+                            "reviewStatus": "verified",
+                        }
+                    },
+                },
+            )
+            doc, stats = bfe.build_face_emotions_document(repo_root=root, batches=("b1",))
+            self.assertEqual(stats["overriddenItems"], 1)
+            it = doc["faces"]["avg_npc_079"]["groups"][0]["items"][0]
+            self.assertEqual(it["bodyCondition"], "dying")
+            self.assertEqual(it["bodyNote"], "焦黑血衣濒死")
+            self.assertEqual(bfe.validate_face_emotions_doc(doc), [])
+
+            # 仅填 bodyNote、省略 bodyCondition（主线 fad2f51 推荐用法）及新 5 分类均须通过
+            it.pop("bodyCondition", None)
+            self.assertEqual(bfe.validate_face_emotions_doc(doc), [])
+            for valid_cond in ("injured", "armed_or_prop", "silhouette", "special_form"):
+                it["bodyCondition"] = valid_cond
+                self.assertEqual(bfe.validate_face_emotions_doc(doc), [])
+
+            # 非法 bodyCondition 应被校验拦截
+            it["bodyCondition"] = "bad_value"
+            errs = bfe.validate_face_emotions_doc(doc)
+            self.assertTrue(any("bodyCondition" in e for e in errs))
+
+    def test_override_can_add_complete_omitted_base_and_rejects_partial(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_json(
+                root / "data" / "generated" / "portrait_layouts.json",
+                {
+                    "schemaVersion": 2,
+                    "sourceVersion": {"hubsSha256": "abc"},
+                    "portraits": {
+                        "char_017_homura_3": {
+                            "sprites": [
+                                {"name": "char_017_homura_3", "groupIndex": 0, "isBody": True},
+                                {"name": "char_017_homura_1", "groupIndex": 0, "isBody": True},
+                            ]
+                        }
+                    },
+                },
+            )
+            _write_json(
+                root / "data" / "generated" / "character_catalog.json",
+                {"sourceVersion": {}, "characters": {"char_017_homura_3": {"packRole": "outfit_or_state", "stateLabel": "早期常服"}}},
+            )
+            _write_json(
+                root / "reference" / "tagging_tasks" / "portrait_face" / "b1" / "merged" / "char_017_homura_3__g0.json",
+                {
+                    "pack": "char_017_homura_3",
+                    "groupIndex": 0,
+                    "items": [
+                        {
+                            "id": "char_017_homura_3|0|char_017_homura_1",
+                            "coreEmotion": "平静",
+                            "faceOccluded": False,
+                            "nuanceTags": ["自然从容", "爽朗稳重"],
+                            "eyes": "open",
+                            "mouth": "closed",
+                            "usageContexts": ["日常坦率交流时"],
+                            "evidenceSource": "visual",
+                            "confidence": 0.9,
+                            "visualCue": "双眉自然平展，唇线闭合。",
+                        }
+                    ],
+                },
+            )
+            # 1) 完整补录漏掉的整身 BASE 条目（仅填 bodyNote 省略 bodyCondition）应成功并入并过严格校验
+            _write_json(
+                root / "data" / "overrides" / "face_emotions.override.json",
+                {
+                    "schemaVersion": 1,
+                    "items": {
+                        "char_017_homura_3|0|char_017_homura_3": {
+                            "id": "char_017_homura_3|0|char_017_homura_3",
+                            "coreEmotion": "严肃",
+                            "faceOccluded": False,
+                            "nuanceTags": ["战意高昂", "干练锐利"],
+                            "eyes": "open",
+                            "mouth": "closed",
+                            "usageContexts": ["持电锯出击迎敌时"],
+                            "evidenceSource": "human",
+                            "confidence": 0.95,
+                            "visualCue": "目光坚毅，手持电锯背负武器箱。",
+                            "bodyNote": "持电锯与武器箱",
+                            "reviewStatus": "verified",
+                        }
+                    },
+                },
+            )
+            doc, stats = bfe.build_face_emotions_document(repo_root=root, batches=("b1",))
+            self.assertEqual(stats["items"], 2)
+            ids = [it["id"] for it in doc["faces"]["char_017_homura_3"]["groups"][0]["items"]]
+            self.assertIn("char_017_homura_3|0|char_017_homura_3", ids)
+            self.assertEqual(bfe.validate_face_emotions_doc(doc), [])
+
+            # 2) 若强行塞入残缺新条目（缺 nuanceTags/visualCue 等），必须报错拦截绝不生成坏表
+            _write_json(
+                root / "data" / "overrides" / "face_emotions.override.json",
+                {
+                    "schemaVersion": 1,
+                    "items": {
+                        "char_017_homura_3|0|char_017_homura_3": {
+                            "id": "char_017_homura_3|0|char_017_homura_3",
+                            "bodyNote": "持电锯与武器箱",
+                        }
+                    },
+                },
+            )
+            with self.assertRaises(ValueError):
+                bfe.build_face_emotions_document(repo_root=root, batches=("b1",))
+
 
 if __name__ == "__main__":
     unittest.main()

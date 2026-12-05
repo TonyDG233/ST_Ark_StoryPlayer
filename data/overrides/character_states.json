@@ -2472,7 +2472,9 @@
     "avg_npc_6666_1": {
       "entityId": "char_002_amiya",
       "packRole": "outfit_or_state",
-      "stateLabel": "白纱长裙异象态"
+      "stateLabel": "炉芯终曲·白纱黑冠态",
+      "reviewStatus": "verified",
+      "source": "manual-calibrator"
     },
     "avg_npc_683_1": {
       "entityId": "char_140_whitew",

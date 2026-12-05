@@ -1,0 +1,5841 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-05T16:16:48Z",
+  "summary": {
+    "scannedWholeBodyPacks": 207,
+    "scannedWholeBodySprites": 810,
+    "pixelHighCount": 128,
+    "pixelMediumCount": 80,
+    "textOnlyCount": 58,
+    "totalCandidates": 266,
+    "uniqueCandidatePacks": 115,
+    "pixelFlaggedPacks": 76,
+    "alreadyTaggedCount": 1
+  },
+  "items": [
+    {
+      "id": "avg_npc_1482_1|0|7$1",
+      "pack": "avg_npc_1482_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "米奥",
+      "frequency": 172,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 93.14,
+      "bodyMeanDelta": 204.78,
+      "bodyDarkShift": 0.31,
+      "bodyRedShift": 16.24,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_5",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_5",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.94,
+      "bodyMeanDelta": 182.24,
+      "bodyDarkShift": 86.78,
+      "bodyRedShift": 6.15,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_6",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_6",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.94,
+      "bodyMeanDelta": 182.24,
+      "bodyDarkShift": 86.78,
+      "bodyRedShift": 6.15,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1482_1|0|8$1",
+      "pack": "avg_npc_1482_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "米奥",
+      "frequency": 172,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.71,
+      "bodyMeanDelta": 203.06,
+      "bodyDarkShift": 33.07,
+      "bodyRedShift": 12.6,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_1",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_1",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.69,
+      "bodyMeanDelta": 179.19,
+      "bodyDarkShift": 80.84,
+      "bodyRedShift": 6.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_10",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_10",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.69,
+      "bodyMeanDelta": 179.19,
+      "bodyDarkShift": 80.84,
+      "bodyRedShift": 6.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_7",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_7",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.69,
+      "bodyMeanDelta": 179.19,
+      "bodyDarkShift": 80.84,
+      "bodyRedShift": 6.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_8",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_8",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.69,
+      "bodyMeanDelta": 179.19,
+      "bodyDarkShift": 80.84,
+      "bodyRedShift": 6.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_9",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_9",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.6,
+      "bodyMeanDelta": 179.49,
+      "bodyDarkShift": 79.66,
+      "bodyRedShift": 6,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_11",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_11",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 90.58,
+      "bodyMeanDelta": 179.04,
+      "bodyDarkShift": 80.94,
+      "bodyRedShift": 6.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_4",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_4",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 89.73,
+      "bodyMeanDelta": 178.4,
+      "bodyDarkShift": 61.11,
+      "bodyRedShift": 4.62,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4198_christ_1|0|2$1",
+      "pack": "avg_4198_christ_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "Miss.Christine",
+      "frequency": 56,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 88.67,
+      "bodyMeanDelta": 198.8,
+      "bodyDarkShift": 4.39,
+      "bodyRedShift": 6.71,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_192_1|0|8",
+      "pack": "avg_npc_192_1",
+      "groupIndex": 0,
+      "sprite": "8",
+      "charName": "潘乔",
+      "frequency": 152,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 88.62,
+      "bodyMeanDelta": 179.1,
+      "bodyDarkShift": -42.12,
+      "bodyRedShift": 3.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_046|0|avg_npc_046_2",
+      "pack": "avg_npc_046",
+      "groupIndex": 0,
+      "sprite": "avg_npc_046_2",
+      "charName": "W",
+      "frequency": 674,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 84.01,
+      "bodyMeanDelta": 136.51,
+      "bodyDarkShift": 30.17,
+      "bodyRedShift": 12.77,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_046|0|avg_npc_046_3",
+      "pack": "avg_npc_046",
+      "groupIndex": 0,
+      "sprite": "avg_npc_046_3",
+      "charName": "W",
+      "frequency": 674,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 83.99,
+      "bodyMeanDelta": 136.51,
+      "bodyDarkShift": 29.83,
+      "bodyRedShift": 12.79,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_046|0|avg_npc_046_4",
+      "pack": "avg_npc_046",
+      "groupIndex": 0,
+      "sprite": "avg_npc_046_4",
+      "charName": "W",
+      "frequency": 674,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 83.98,
+      "bodyMeanDelta": 136.51,
+      "bodyDarkShift": 29.83,
+      "bodyRedShift": 12.79,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_046|0|avg_npc_046_5",
+      "pack": "avg_npc_046",
+      "groupIndex": 0,
+      "sprite": "avg_npc_046_5",
+      "charName": "W",
+      "frequency": 674,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 83.98,
+      "bodyMeanDelta": 136.51,
+      "bodyDarkShift": 29.83,
+      "bodyRedShift": 12.79,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1482_1|0|6$1",
+      "pack": "avg_npc_1482_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "米奥",
+      "frequency": 172,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 82.63,
+      "bodyMeanDelta": 180.75,
+      "bodyDarkShift": 7.67,
+      "bodyRedShift": 14.69,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_263_skadi|0|char_263_skadi_3",
+      "pack": "char_263_skadi",
+      "groupIndex": 0,
+      "sprite": "char_263_skadi_3",
+      "charName": "斯卡蒂",
+      "frequency": 709,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 76.29,
+      "bodyMeanDelta": 117.99,
+      "bodyDarkShift": -15.2,
+      "bodyRedShift": 2.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_263_skadi|0|char_263_skadi_4",
+      "pack": "char_263_skadi",
+      "groupIndex": 0,
+      "sprite": "char_263_skadi_4",
+      "charName": "斯卡蒂",
+      "frequency": 709,
+      "coreEmotion": "害羞",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 76.29,
+      "bodyMeanDelta": 117.99,
+      "bodyDarkShift": -15.2,
+      "bodyRedShift": 2.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_263_skadi|0|char_263_skadi_5",
+      "pack": "char_263_skadi",
+      "groupIndex": 0,
+      "sprite": "char_263_skadi_5",
+      "charName": "斯卡蒂",
+      "frequency": 709,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 76.29,
+      "bodyMeanDelta": 117.99,
+      "bodyDarkShift": -15.2,
+      "bodyRedShift": 2.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_263_skadi|0|char_263_skadi_6",
+      "pack": "char_263_skadi",
+      "groupIndex": 0,
+      "sprite": "char_263_skadi_6",
+      "charName": "斯卡蒂",
+      "frequency": 709,
+      "coreEmotion": "疑惑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 76.29,
+      "bodyMeanDelta": 117.99,
+      "bodyDarkShift": -15.2,
+      "bodyRedShift": 2.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_263_skadi|0|char_263_skadi_7",
+      "pack": "char_263_skadi",
+      "groupIndex": 0,
+      "sprite": "char_263_skadi_7",
+      "charName": "斯卡蒂",
+      "frequency": 709,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 76.29,
+      "bodyMeanDelta": 117.99,
+      "bodyDarkShift": -15.2,
+      "bodyRedShift": 2.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_263_skadi|0|char_263_skadi_8",
+      "pack": "char_263_skadi",
+      "groupIndex": 0,
+      "sprite": "char_263_skadi_8",
+      "charName": "斯卡蒂",
+      "frequency": 709,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 76.29,
+      "bodyMeanDelta": 117.99,
+      "bodyDarkShift": -15.2,
+      "bodyRedShift": 2.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_263_skadi|0|char_263_skadi_9",
+      "pack": "char_263_skadi",
+      "groupIndex": 0,
+      "sprite": "char_263_skadi_9",
+      "charName": "斯卡蒂",
+      "frequency": 709,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 76.29,
+      "bodyMeanDelta": 117.99,
+      "bodyDarkShift": -15.2,
+      "bodyRedShift": 2.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_115_headbr_1|0|9$1",
+      "pack": "avg_115_headbr_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "凛冬",
+      "frequency": 340,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 75.79,
+      "bodyMeanDelta": 133.79,
+      "bodyDarkShift": 3.24,
+      "bodyRedShift": 9.43,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_115_headbr_1|0|8$1",
+      "pack": "avg_115_headbr_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "凛冬",
+      "frequency": 340,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 75.77,
+      "bodyMeanDelta": 133.79,
+      "bodyDarkShift": 3.27,
+      "bodyRedShift": 9.45,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_143_ghost|0|char_143_ghost_2",
+      "pack": "char_143_ghost",
+      "groupIndex": 0,
+      "sprite": "char_143_ghost_2",
+      "charName": "幽灵鲨",
+      "frequency": 185,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 73.8,
+      "bodyMeanDelta": 145.62,
+      "bodyDarkShift": 12.39,
+      "bodyRedShift": 2.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_143_ghost|0|char_143_ghost_3",
+      "pack": "char_143_ghost",
+      "groupIndex": 0,
+      "sprite": "char_143_ghost_3",
+      "charName": "幽灵鲨",
+      "frequency": 185,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 73.8,
+      "bodyMeanDelta": 145.62,
+      "bodyDarkShift": 12.38,
+      "bodyRedShift": 2.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_143_ghost|0|char_143_ghost_4",
+      "pack": "char_143_ghost",
+      "groupIndex": 0,
+      "sprite": "char_143_ghost_4",
+      "charName": "幽灵鲨",
+      "frequency": 185,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 73.8,
+      "bodyMeanDelta": 145.62,
+      "bodyDarkShift": 12.39,
+      "bodyRedShift": 2.01,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_012_misa_1|0|char_012_misa_5",
+      "pack": "char_012_misa_1",
+      "groupIndex": 0,
+      "sprite": "char_012_misa_5",
+      "charName": "米莎",
+      "frequency": 173,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 71.21,
+      "bodyMeanDelta": 139.45,
+      "bodyDarkShift": -70.96,
+      "bodyRedShift": 2.77,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1720_1|0|4$1",
+      "pack": "avg_npc_1720_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "幽灵",
+      "frequency": 24,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 65.27,
+      "bodyMeanDelta": 119.4,
+      "bodyDarkShift": -2.74,
+      "bodyRedShift": 7.26,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_459_tachak_1|0|char_459_tachak_1_2",
+      "pack": "char_459_tachak_1",
+      "groupIndex": 0,
+      "sprite": "char_459_tachak_1_2",
+      "charName": "战车",
+      "frequency": 368,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 65.19,
+      "bodyMeanDelta": 59.73,
+      "bodyDarkShift": -12.65,
+      "bodyRedShift": 9.82,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_361_1|0|8$1",
+      "pack": "avg_npc_361_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "薇尔丽芙",
+      "frequency": 268,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 65.07,
+      "bodyMeanDelta": 118.74,
+      "bodyDarkShift": -61.68,
+      "bodyRedShift": 5.56,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_144_red_7|0|char_144_red_8",
+      "pack": "char_144_red_7",
+      "groupIndex": 0,
+      "sprite": "char_144_red_8",
+      "charName": "红",
+      "frequency": 214,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 64.5,
+      "bodyMeanDelta": 76.05,
+      "bodyDarkShift": -16.92,
+      "bodyRedShift": 3.67,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_137|0|avg_npc_137#8",
+      "pack": "avg_npc_137",
+      "groupIndex": 0,
+      "sprite": "avg_npc_137#8",
+      "charName": "杰斯顿",
+      "frequency": 146,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 63.29,
+      "bodyMeanDelta": 96.68,
+      "bodyDarkShift": -4.64,
+      "bodyRedShift": 2.72,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_137|0|avg_npc_137#5",
+      "pack": "avg_npc_137",
+      "groupIndex": 0,
+      "sprite": "avg_npc_137#5",
+      "charName": "杰斯顿",
+      "frequency": 146,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 63.27,
+      "bodyMeanDelta": 96.67,
+      "bodyDarkShift": -4.45,
+      "bodyRedShift": 2.73,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_137|0|avg_npc_137#6",
+      "pack": "avg_npc_137",
+      "groupIndex": 0,
+      "sprite": "avg_npc_137#6",
+      "charName": "杰斯顿",
+      "frequency": 146,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 63.27,
+      "bodyMeanDelta": 96.67,
+      "bodyDarkShift": -4.45,
+      "bodyRedShift": 2.73,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_137|0|avg_npc_137#7",
+      "pack": "avg_npc_137",
+      "groupIndex": 0,
+      "sprite": "avg_npc_137#7",
+      "charName": "杰斯顿",
+      "frequency": 146,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 63.27,
+      "bodyMeanDelta": 96.67,
+      "bodyDarkShift": -4.45,
+      "bodyRedShift": 2.73,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_137|0|avg_npc_137#9",
+      "pack": "avg_npc_137",
+      "groupIndex": 0,
+      "sprite": "avg_npc_137#9",
+      "charName": "杰斯顿",
+      "frequency": 146,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 63.27,
+      "bodyMeanDelta": 96.67,
+      "bodyDarkShift": -4.45,
+      "bodyRedShift": 2.73,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_457_blitz_1|0|char_457_blitz_1_4",
+      "pack": "char_457_blitz_1",
+      "groupIndex": 0,
+      "sprite": "char_457_blitz_1_4",
+      "charName": "闪击",
+      "frequency": 263,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 60.97,
+      "bodyMeanDelta": 129.39,
+      "bodyDarkShift": -48.85,
+      "bodyRedShift": 3.07,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_457_blitz_1|0|char_457_blitz_1_6",
+      "pack": "char_457_blitz_1",
+      "groupIndex": 0,
+      "sprite": "char_457_blitz_1_6",
+      "charName": "闪击",
+      "frequency": 263,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 60.97,
+      "bodyMeanDelta": 129.39,
+      "bodyDarkShift": -48.86,
+      "bodyRedShift": 3.07,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_213_mostma_1|0|char_213_mostma_6",
+      "pack": "char_213_mostma_1",
+      "groupIndex": 0,
+      "sprite": "char_213_mostma_6",
+      "charName": "莫斯提马",
+      "frequency": 612,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 59.8,
+      "bodyMeanDelta": 42.6,
+      "bodyDarkShift": -37.64,
+      "bodyRedShift": 2.38,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_457_blitz_1|0|char_457_blitz_1_5",
+      "pack": "char_457_blitz_1",
+      "groupIndex": 0,
+      "sprite": "char_457_blitz_1_5",
+      "charName": "闪击",
+      "frequency": 263,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 59.33,
+      "bodyMeanDelta": 127.89,
+      "bodyDarkShift": -48.81,
+      "bodyRedShift": 3.12,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4198_christ_1|0|8$1",
+      "pack": "avg_4198_christ_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "Miss.Christine",
+      "frequency": 56,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 59.01,
+      "bodyMeanDelta": 134.63,
+      "bodyDarkShift": -5.19,
+      "bodyRedShift": 7.62,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_196_sunbr_1|0|char_196_sunbr_9",
+      "pack": "char_196_sunbr_1",
+      "groupIndex": 0,
+      "sprite": "char_196_sunbr_9",
+      "charName": "古米",
+      "frequency": 640,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 57.86,
+      "bodyMeanDelta": 43.93,
+      "bodyDarkShift": -12.7,
+      "bodyRedShift": 0.3,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1505_frstar_1|0|char_1505_frstar_4",
+      "pack": "char_1505_frstar_1",
+      "groupIndex": 0,
+      "sprite": "char_1505_frstar_4",
+      "charName": "霜星",
+      "frequency": 332,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 57.81,
+      "bodyMeanDelta": 92.04,
+      "bodyDarkShift": 11.67,
+      "bodyRedShift": 8.31,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1505_frstar_1|0|char_1505_frstar_3",
+      "pack": "char_1505_frstar_1",
+      "groupIndex": 0,
+      "sprite": "char_1505_frstar_3",
+      "charName": "霜星",
+      "frequency": 332,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 57.8,
+      "bodyMeanDelta": 91.87,
+      "bodyDarkShift": 11.02,
+      "bodyRedShift": 8.32,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1505_frstar_1|0|char_1505_frstar_5",
+      "pack": "char_1505_frstar_1",
+      "groupIndex": 0,
+      "sprite": "char_1505_frstar_5",
+      "charName": "霜星",
+      "frequency": 332,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 57.8,
+      "bodyMeanDelta": 91.87,
+      "bodyDarkShift": 11.02,
+      "bodyRedShift": 8.32,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1505_frstar_1|0|char_1505_frstar_6",
+      "pack": "char_1505_frstar_1",
+      "groupIndex": 0,
+      "sprite": "char_1505_frstar_6",
+      "charName": "霜星",
+      "frequency": 332,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 57.8,
+      "bodyMeanDelta": 91.86,
+      "bodyDarkShift": 11.01,
+      "bodyRedShift": 8.32,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_079|0|avg_npc_079_6",
+      "pack": "avg_npc_079",
+      "groupIndex": 0,
+      "sprite": "avg_npc_079_6",
+      "charName": "阿丽娜",
+      "frequency": 272,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword",
+        "tagged"
+      ],
+      "bodyDiffPct": 57.27,
+      "bodyMeanDelta": 65.69,
+      "bodyDarkShift": -35.67,
+      "bodyRedShift": 3.76,
+      "textKeywords": [
+        "血迹",
+        "重伤"
+      ],
+      "bodyCondition": "dying",
+      "bodyNote": "焦黑血衣濒死"
+    },
+    {
+      "id": "char_1505_frstar_1|0|char_1505_frstar_2",
+      "pack": "char_1505_frstar_1",
+      "groupIndex": 0,
+      "sprite": "char_1505_frstar_2",
+      "charName": "霜星",
+      "frequency": 332,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 55.5,
+      "bodyMeanDelta": 51.52,
+      "bodyDarkShift": -42.77,
+      "bodyRedShift": 2.6,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1726_1|0|2$1",
+      "pack": "avg_npc_1726_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "“小嘟嘟”",
+      "frequency": 20,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 55.32,
+      "bodyMeanDelta": 59.16,
+      "bodyDarkShift": -37.82,
+      "bodyRedShift": 1.72,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_017_3|0|avg_npc_017_1",
+      "pack": "avg_npc_017_3",
+      "groupIndex": 0,
+      "sprite": "avg_npc_017_1",
+      "charName": "D.D.D.",
+      "frequency": 103,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 54.64,
+      "bodyMeanDelta": 83.97,
+      "bodyDarkShift": -9.38,
+      "bodyRedShift": 9.44,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_017_3|0|avg_npc_017_2",
+      "pack": "avg_npc_017_3",
+      "groupIndex": 0,
+      "sprite": "avg_npc_017_2",
+      "charName": "D.D.D.",
+      "frequency": 103,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 54.64,
+      "bodyMeanDelta": 83.97,
+      "bodyDarkShift": -9.38,
+      "bodyRedShift": 9.44,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_017_3|0|avg_npc_017_5",
+      "pack": "avg_npc_017_3",
+      "groupIndex": 0,
+      "sprite": "avg_npc_017_5",
+      "charName": "D.D.D.",
+      "frequency": 103,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 54.61,
+      "bodyMeanDelta": 83.95,
+      "bodyDarkShift": -9.37,
+      "bodyRedShift": 9.44,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_121_lava_1|0|char_121_lava_4",
+      "pack": "char_121_lava_1",
+      "groupIndex": 0,
+      "sprite": "char_121_lava_4",
+      "charName": "炎熔",
+      "frequency": 344,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 54.29,
+      "bodyMeanDelta": 40.75,
+      "bodyDarkShift": -32.11,
+      "bodyRedShift": 0.23,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_249_muesys_1|0|char_249_muesys_8",
+      "pack": "char_249_muesys_1",
+      "groupIndex": 0,
+      "sprite": "char_249_muesys_8",
+      "charName": "缪尔赛思",
+      "frequency": 585,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 53.49,
+      "bodyMeanDelta": 53.04,
+      "bodyDarkShift": -49.66,
+      "bodyRedShift": 1.7,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_007_closre_1|0|char_007_closre_3",
+      "pack": "char_007_closre_1",
+      "groupIndex": 0,
+      "sprite": "char_007_closre_3",
+      "charName": "可露希尔",
+      "frequency": 883,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 53.15,
+      "bodyMeanDelta": 51.19,
+      "bodyDarkShift": -40.71,
+      "bodyRedShift": 4.61,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_208_melan_1|0|char_208_melan_7",
+      "pack": "char_208_melan_1",
+      "groupIndex": 0,
+      "sprite": "char_208_melan_7",
+      "charName": "玫兰莎",
+      "frequency": 154,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 51.67,
+      "bodyMeanDelta": 35.9,
+      "bodyDarkShift": -28.37,
+      "bodyRedShift": 1.1,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_171_1|0|avg_npc_171_9",
+      "pack": "avg_npc_171_1",
+      "groupIndex": 0,
+      "sprite": "avg_npc_171_9",
+      "charName": "艾利奥特",
+      "frequency": 301,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 51.35,
+      "bodyMeanDelta": 92.31,
+      "bodyDarkShift": -7.16,
+      "bodyRedShift": 2.66,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4198_christ_1|0|6$1",
+      "pack": "avg_4198_christ_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "Miss.Christine",
+      "frequency": 56,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 49.95,
+      "bodyMeanDelta": 114.94,
+      "bodyDarkShift": 0.23,
+      "bodyRedShift": 14.35,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_043_1|0|avg_npc_043_2",
+      "pack": "avg_npc_043_1",
+      "groupIndex": 0,
+      "sprite": "avg_npc_043_2",
+      "charName": "九",
+      "frequency": 396,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 46,
+      "bodyMeanDelta": 40.29,
+      "bodyDarkShift": -37.39,
+      "bodyRedShift": 1.58,
+      "textKeywords": [
+        "黑影",
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_333_sidero_1|0|char_333_sidero_2",
+      "pack": "char_333_sidero_1",
+      "groupIndex": 0,
+      "sprite": "char_333_sidero_2",
+      "charName": "铸铁",
+      "frequency": 267,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.4,
+      "bodyMeanDelta": 109.99,
+      "bodyDarkShift": 56.24,
+      "bodyRedShift": 4.96,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_333_sidero_1|0|char_333_sidero_3",
+      "pack": "char_333_sidero_1",
+      "groupIndex": 0,
+      "sprite": "char_333_sidero_3",
+      "charName": "铸铁",
+      "frequency": 267,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.4,
+      "bodyMeanDelta": 109.99,
+      "bodyDarkShift": 56.24,
+      "bodyRedShift": 4.96,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_333_sidero_1|0|char_333_sidero_4",
+      "pack": "char_333_sidero_1",
+      "groupIndex": 0,
+      "sprite": "char_333_sidero_4",
+      "charName": "铸铁",
+      "frequency": 267,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.4,
+      "bodyMeanDelta": 109.99,
+      "bodyDarkShift": 56.24,
+      "bodyRedShift": 4.96,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_333_sidero_1|0|char_333_sidero_5",
+      "pack": "char_333_sidero_1",
+      "groupIndex": 0,
+      "sprite": "char_333_sidero_5",
+      "charName": "铸铁",
+      "frequency": 267,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.4,
+      "bodyMeanDelta": 109.99,
+      "bodyDarkShift": 56.24,
+      "bodyRedShift": 4.96,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_333_sidero_1|0|char_333_sidero_6",
+      "pack": "char_333_sidero_1",
+      "groupIndex": 0,
+      "sprite": "char_333_sidero_6",
+      "charName": "铸铁",
+      "frequency": 267,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.4,
+      "bodyMeanDelta": 109.99,
+      "bodyDarkShift": 56.24,
+      "bodyRedShift": 4.96,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_333_sidero_1|0|char_333_sidero_7",
+      "pack": "char_333_sidero_1",
+      "groupIndex": 0,
+      "sprite": "char_333_sidero_7",
+      "charName": "铸铁",
+      "frequency": 267,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.4,
+      "bodyMeanDelta": 109.99,
+      "bodyDarkShift": 56.24,
+      "bodyRedShift": 4.96,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_333_sidero_1|0|char_333_sidero_8",
+      "pack": "char_333_sidero_1",
+      "groupIndex": 0,
+      "sprite": "char_333_sidero_8",
+      "charName": "铸铁",
+      "frequency": 267,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.4,
+      "bodyMeanDelta": 109.99,
+      "bodyDarkShift": 56.24,
+      "bodyRedShift": 4.96,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_263_skadi|0|char_263_skadi_1",
+      "pack": "char_263_skadi",
+      "groupIndex": 0,
+      "sprite": "char_263_skadi_1",
+      "charName": "斯卡蒂",
+      "frequency": 709,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.28,
+      "bodyMeanDelta": 31.18,
+      "bodyDarkShift": 29.22,
+      "bodyRedShift": 1.73,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_171_1|0|avg_npc_171_12",
+      "pack": "avg_npc_171_1",
+      "groupIndex": 0,
+      "sprite": "avg_npc_171_12",
+      "charName": "艾利奥特",
+      "frequency": 301,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.13,
+      "bodyMeanDelta": 108.03,
+      "bodyDarkShift": 11.33,
+      "bodyRedShift": 2.05,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_171_1|0|avg_npc_171_13",
+      "pack": "avg_npc_171_1",
+      "groupIndex": 0,
+      "sprite": "avg_npc_171_13",
+      "charName": "艾利奥特",
+      "frequency": 301,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 45.13,
+      "bodyMeanDelta": 108.03,
+      "bodyDarkShift": 11.33,
+      "bodyRedShift": 2.05,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1720_1|0|3$1",
+      "pack": "avg_npc_1720_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "幽灵",
+      "frequency": 24,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 42.83,
+      "bodyMeanDelta": 55.58,
+      "bodyDarkShift": 4.3,
+      "bodyRedShift": 8.95,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_210_stward_1|0|char_210_stward_7",
+      "pack": "char_210_stward_1",
+      "groupIndex": 0,
+      "sprite": "char_210_stward_7",
+      "charName": "史都华德",
+      "frequency": 159,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 42.18,
+      "bodyMeanDelta": 36.1,
+      "bodyDarkShift": -27.07,
+      "bodyRedShift": 6.77,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1720_1|0|2$1",
+      "pack": "avg_npc_1720_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "幽灵",
+      "frequency": 24,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 41.61,
+      "bodyMeanDelta": 58.64,
+      "bodyDarkShift": -1.28,
+      "bodyRedShift": 7.09,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_278_orchid_1|0|char_278_orchid_7",
+      "pack": "char_278_orchid_1",
+      "groupIndex": 0,
+      "sprite": "char_278_orchid_7",
+      "charName": "梓兰",
+      "frequency": 909,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 37.22,
+      "bodyMeanDelta": 34.23,
+      "bodyDarkShift": -30.58,
+      "bodyRedShift": 4.58,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1505_frstar_1|0|char_1505_frstar_10",
+      "pack": "char_1505_frstar_1",
+      "groupIndex": 0,
+      "sprite": "char_1505_frstar_10",
+      "charName": "霜星",
+      "frequency": 332,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 36.06,
+      "bodyMeanDelta": 45.47,
+      "bodyDarkShift": -4.77,
+      "bodyRedShift": 2.12,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_300_phenxi_1|0|char_300_phenxi_4",
+      "pack": "char_300_phenxi_1",
+      "groupIndex": 0,
+      "sprite": "char_300_phenxi_4",
+      "charName": "菲亚梅塔",
+      "frequency": 148,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 35.44,
+      "bodyMeanDelta": 24.64,
+      "bodyDarkShift": -21.04,
+      "bodyRedShift": 0.43,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_283_midn_1|0|char_283_midn_5",
+      "pack": "char_283_midn_1",
+      "groupIndex": 0,
+      "sprite": "char_283_midn_5",
+      "charName": "月见夜",
+      "frequency": 388,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 35.27,
+      "bodyMeanDelta": 27.76,
+      "bodyDarkShift": -23.89,
+      "bodyRedShift": 2.2,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_279_excu_4|0|char_279_excu_6",
+      "pack": "char_279_excu_4",
+      "groupIndex": 0,
+      "sprite": "char_279_excu_6",
+      "charName": "送葬人",
+      "frequency": 294,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 33.91,
+      "bodyMeanDelta": 29.83,
+      "bodyDarkShift": -25.41,
+      "bodyRedShift": 2.79,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1507_mephisto_1|0|char_1507_Mephisto_6",
+      "pack": "char_1507_mephisto_1",
+      "groupIndex": 0,
+      "sprite": "char_1507_Mephisto_6",
+      "charName": "梅菲斯特",
+      "frequency": 287,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 33.46,
+      "bodyMeanDelta": 21.25,
+      "bodyDarkShift": -20.34,
+      "bodyRedShift": 0.5,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1798_1|0|3$1",
+      "pack": "avg_npc_1798_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "蕾缪乐",
+      "frequency": 5,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 32.95,
+      "bodyMeanDelta": 46.56,
+      "bodyDarkShift": 0.22,
+      "bodyRedShift": 3.27,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1504_cqbw|0|char_1504_cqbw_2",
+      "pack": "char_1504_cqbw",
+      "groupIndex": 0,
+      "sprite": "char_1504_cqbw_2",
+      "charName": "W",
+      "frequency": 142,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 32.66,
+      "bodyMeanDelta": 22.2,
+      "bodyDarkShift": -16.69,
+      "bodyRedShift": 0.4,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_017_3|0|avg_npc_017_6",
+      "pack": "avg_npc_017_3",
+      "groupIndex": 0,
+      "sprite": "avg_npc_017_6",
+      "charName": "D.D.D.",
+      "frequency": 103,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 32.04,
+      "bodyMeanDelta": 43.76,
+      "bodyDarkShift": -41.56,
+      "bodyRedShift": 0.05,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_148_nearl_1|0|char_148_nearl_9",
+      "pack": "char_148_nearl_1",
+      "groupIndex": 0,
+      "sprite": "char_148_nearl_9",
+      "charName": "临光",
+      "frequency": 324,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 31.69,
+      "bodyMeanDelta": 27.88,
+      "bodyDarkShift": -26.14,
+      "bodyRedShift": 0.42,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_011_talula_1|0|char_011_talula_4",
+      "pack": "char_011_talula_1",
+      "groupIndex": 0,
+      "sprite": "char_011_talula_4",
+      "charName": "塔露拉",
+      "frequency": 478,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 29.61,
+      "bodyMeanDelta": 60.11,
+      "bodyDarkShift": 24.09,
+      "bodyRedShift": 2.83,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_011_talula_1|0|char_011_talula_3",
+      "pack": "char_011_talula_1",
+      "groupIndex": 0,
+      "sprite": "char_011_talula_3",
+      "charName": "塔露拉",
+      "frequency": 478,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 29.59,
+      "bodyMeanDelta": 60.12,
+      "bodyDarkShift": 24.05,
+      "bodyRedShift": 2.77,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_1038_whitw2_1|0|10$1",
+      "pack": "avg_1038_whitw2_1",
+      "groupIndex": 0,
+      "sprite": "10$1",
+      "charName": "荒芜拉普兰德",
+      "frequency": 142,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 28.32,
+      "bodyMeanDelta": 49.68,
+      "bodyDarkShift": -4.62,
+      "bodyRedShift": 49.62,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_1038_whitw2_1|0|14$1",
+      "pack": "avg_1038_whitw2_1",
+      "groupIndex": 0,
+      "sprite": "14$1",
+      "charName": "荒芜拉普兰德",
+      "frequency": 142,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 28.32,
+      "bodyMeanDelta": 49.68,
+      "bodyDarkShift": -4.62,
+      "bodyRedShift": 49.62,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_1038_whitw2_1|0|9$1",
+      "pack": "avg_1038_whitw2_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "荒芜拉普兰德",
+      "frequency": 142,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 28.32,
+      "bodyMeanDelta": 49.68,
+      "bodyDarkShift": -4.62,
+      "bodyRedShift": 49.62,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1502_crowns|0|char_1502_crowns_1",
+      "pack": "char_1502_crowns",
+      "groupIndex": 0,
+      "sprite": "char_1502_crowns_1",
+      "charName": "弑君者",
+      "frequency": 159,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 28.04,
+      "bodyMeanDelta": 22.19,
+      "bodyDarkShift": -20.22,
+      "bodyRedShift": 0.84,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1482_1|0|5$1",
+      "pack": "avg_npc_1482_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "米奥",
+      "frequency": 172,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 27.84,
+      "bodyMeanDelta": 58.41,
+      "bodyDarkShift": 0.79,
+      "bodyRedShift": 13.03,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_240_vanilla_1|0|char_240_Vanilla_7",
+      "pack": "char_240_vanilla_1",
+      "groupIndex": 0,
+      "sprite": "char_240_Vanilla_7",
+      "charName": "香草",
+      "frequency": 389,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 27.51,
+      "bodyMeanDelta": 19.39,
+      "bodyDarkShift": -17.87,
+      "bodyRedShift": 2.37,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_011|0|avg_npc_011_2",
+      "pack": "avg_npc_011",
+      "groupIndex": 0,
+      "sprite": "avg_npc_011_2",
+      "charName": "泥岩",
+      "frequency": 340,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 27.32,
+      "bodyMeanDelta": 29.78,
+      "bodyDarkShift": 2.28,
+      "bodyRedShift": 4.69,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4198_christ_1|0|7$1",
+      "pack": "avg_4198_christ_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "Miss.Christine",
+      "frequency": 56,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 25.76,
+      "bodyMeanDelta": 55.44,
+      "bodyDarkShift": 1.81,
+      "bodyRedShift": 8.77,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1781_1|0|4$1",
+      "pack": "avg_npc_1781_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "潘格尼尼",
+      "frequency": 91,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 25.35,
+      "bodyMeanDelta": 21.56,
+      "bodyDarkShift": -2.2,
+      "bodyRedShift": 7.6,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1508_faust_1|0|char_1508_Faust_2",
+      "pack": "char_1508_faust_1",
+      "groupIndex": 0,
+      "sprite": "char_1508_Faust_2",
+      "charName": "浮士德",
+      "frequency": 196,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 24.7,
+      "bodyMeanDelta": 18.21,
+      "bodyDarkShift": -17.09,
+      "bodyRedShift": 3.6,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_023_2|0|avg_npc_023_1",
+      "pack": "avg_npc_023_2",
+      "groupIndex": 0,
+      "sprite": "avg_npc_023_1",
+      "charName": "克洛宁",
+      "frequency": 48,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 23.49,
+      "bodyMeanDelta": 45.05,
+      "bodyDarkShift": -18.47,
+      "bodyRedShift": 1.52,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_131_flameb_5|0|char_131_flameb_7",
+      "pack": "char_131_flameb_5",
+      "groupIndex": 0,
+      "sprite": "char_131_flameb_7",
+      "charName": "炎客",
+      "frequency": 107,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 22.89,
+      "bodyMeanDelta": 20.42,
+      "bodyDarkShift": -15.59,
+      "bodyRedShift": 1.28,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_025_1|0|avg_npc_025_2",
+      "pack": "avg_npc_025_1",
+      "groupIndex": 0,
+      "sprite": "avg_npc_025_2",
+      "charName": "爱国者",
+      "frequency": 365,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 22.77,
+      "bodyMeanDelta": 20.43,
+      "bodyDarkShift": -16.73,
+      "bodyRedShift": 1.46,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_017_homura_3|0|char_017_homura_2",
+      "pack": "char_017_homura_3",
+      "groupIndex": 0,
+      "sprite": "char_017_homura_2",
+      "charName": "煌",
+      "frequency": 774,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 22.54,
+      "bodyMeanDelta": 36.79,
+      "bodyDarkShift": 26.26,
+      "bodyRedShift": 2.49,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_025_1|0|avg_npc_025_3",
+      "pack": "avg_npc_025_1",
+      "groupIndex": 0,
+      "sprite": "avg_npc_025_3",
+      "charName": "爱国者",
+      "frequency": 365,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 22.54,
+      "bodyMeanDelta": 23.97,
+      "bodyDarkShift": -2.64,
+      "bodyRedShift": 5.26,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_4",
+      "pack": "char_003_kaltsn08_1",
+      "groupIndex": 0,
+      "sprite": "char_003_kaltsn08_4",
+      "charName": "凯尔希",
+      "frequency": 278,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 19.13,
+      "bodyMeanDelta": 32.22,
+      "bodyDarkShift": -0.15,
+      "bodyRedShift": 7.71,
+      "textKeywords": [
+        "血迹",
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_6",
+      "pack": "char_003_kaltsn08_1",
+      "groupIndex": 0,
+      "sprite": "char_003_kaltsn08_6",
+      "charName": "凯尔希",
+      "frequency": 278,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 19.13,
+      "bodyMeanDelta": 32.22,
+      "bodyDarkShift": -0.15,
+      "bodyRedShift": 7.71,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_5",
+      "pack": "char_003_kaltsn08_1",
+      "groupIndex": 0,
+      "sprite": "char_003_kaltsn08_5",
+      "charName": "凯尔希",
+      "frequency": 278,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 19.09,
+      "bodyMeanDelta": 32.2,
+      "bodyDarkShift": -0.14,
+      "bodyRedShift": 7.72,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1895_1|0|10$1",
+      "pack": "avg_npc_1895_1",
+      "groupIndex": 0,
+      "sprite": "10$1",
+      "charName": "铁斋",
+      "frequency": 131,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 18.99,
+      "bodyMeanDelta": 16.13,
+      "bodyDarkShift": -12.26,
+      "bodyRedShift": 2.8,
+      "textKeywords": [
+        "血迹",
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1895_1|0|11$1",
+      "pack": "avg_npc_1895_1",
+      "groupIndex": 0,
+      "sprite": "11$1",
+      "charName": "铁斋",
+      "frequency": 131,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 18.99,
+      "bodyMeanDelta": 16.13,
+      "bodyDarkShift": -12.26,
+      "bodyRedShift": 2.8,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1482_1|0|4$1",
+      "pack": "avg_npc_1482_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "米奥",
+      "frequency": 172,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 17.96,
+      "bodyMeanDelta": 33.09,
+      "bodyDarkShift": -0.8,
+      "bodyRedShift": 14.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_199_yak_1|0|char_199_yak_7",
+      "pack": "char_199_yak_1",
+      "groupIndex": 0,
+      "sprite": "char_199_yak_7",
+      "charName": "角峰",
+      "frequency": 156,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 17.52,
+      "bodyMeanDelta": 12.13,
+      "bodyDarkShift": -11.42,
+      "bodyRedShift": 0.03,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1482_1|0|3$1",
+      "pack": "avg_npc_1482_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "米奥",
+      "frequency": 172,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 17.13,
+      "bodyMeanDelta": 38.23,
+      "bodyDarkShift": 8.8,
+      "bodyRedShift": 9.28,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1937_1|0|4$1",
+      "pack": "avg_npc_1937_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "卡尔顿们",
+      "frequency": 19,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 13.58,
+      "bodyMeanDelta": 14.21,
+      "bodyDarkShift": -11.3,
+      "bodyRedShift": 2.23,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1730_1|0|6$1",
+      "pack": "avg_npc_1730_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "Raidian",
+      "frequency": 233,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 13.38,
+      "bodyMeanDelta": 30.14,
+      "bodyDarkShift": 7.02,
+      "bodyRedShift": 4.84,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_002_amiya_summer_2|0|char_002_amiya_summer_1",
+      "pack": "char_002_amiya_summer_2",
+      "groupIndex": 0,
+      "sprite": "char_002_amiya_summer_1",
+      "charName": "阿米娅",
+      "frequency": 9,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 12.34,
+      "bodyMeanDelta": 11.46,
+      "bodyDarkShift": -0.15,
+      "bodyRedShift": 8.28,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_103_angel_1|0|10$1",
+      "pack": "avg_103_angel_1",
+      "groupIndex": 0,
+      "sprite": "10$1",
+      "charName": "能天使",
+      "frequency": 359,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 11.08,
+      "bodyMeanDelta": 26.73,
+      "bodyDarkShift": 6.08,
+      "bodyRedShift": 18.27,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_458_rfrost_1|0|char_458_rfrost_1_3",
+      "pack": "char_458_rfrost_1",
+      "groupIndex": 0,
+      "sprite": "char_458_rfrost_1_3",
+      "charName": "霜华",
+      "frequency": 175,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 10.5,
+      "bodyMeanDelta": 27.41,
+      "bodyDarkShift": -13.52,
+      "bodyRedShift": 1.06,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_458_rfrost_1|0|char_458_rfrost_1_4",
+      "pack": "char_458_rfrost_1",
+      "groupIndex": 0,
+      "sprite": "char_458_rfrost_1_4",
+      "charName": "霜华",
+      "frequency": 175,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 10.5,
+      "bodyMeanDelta": 27.41,
+      "bodyDarkShift": -13.52,
+      "bodyRedShift": 1.06,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1505_frstar_1|0|char_1505_frstar_7",
+      "pack": "char_1505_frstar_1",
+      "groupIndex": 0,
+      "sprite": "char_1505_frstar_7",
+      "charName": "霜星",
+      "frequency": 332,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 10.18,
+      "bodyMeanDelta": 15.31,
+      "bodyDarkShift": 0.22,
+      "bodyRedShift": 0.51,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4143_sensi_1|0|3$1",
+      "pack": "avg_4143_sensi_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "森西",
+      "frequency": 261,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 9.7,
+      "bodyMeanDelta": 14.38,
+      "bodyDarkShift": 2.44,
+      "bodyRedShift": 10.12,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_007_closre_1|0|char_007_closre_5",
+      "pack": "char_007_closre_1",
+      "groupIndex": 0,
+      "sprite": "char_007_closre_5",
+      "charName": "可露希尔",
+      "frequency": 883,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 9.6,
+      "bodyMeanDelta": 9.15,
+      "bodyDarkShift": -0.85,
+      "bodyRedShift": 4.24,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_007_closre_1|0|char_007_closre_6",
+      "pack": "char_007_closre_1",
+      "groupIndex": 0,
+      "sprite": "char_007_closre_6",
+      "charName": "可露希尔",
+      "frequency": 883,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 9.6,
+      "bodyMeanDelta": 9.15,
+      "bodyDarkShift": -0.85,
+      "bodyRedShift": 4.24,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_007_closre_1|0|char_007_closre_4",
+      "pack": "char_007_closre_1",
+      "groupIndex": 0,
+      "sprite": "char_007_closre_4",
+      "charName": "可露希尔",
+      "frequency": 883,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 9.22,
+      "bodyMeanDelta": 8.72,
+      "bodyDarkShift": -0.87,
+      "bodyRedShift": 4.29,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_011_talula_1|0|char_011_talula_2",
+      "pack": "char_011_talula_1",
+      "groupIndex": 0,
+      "sprite": "char_011_talula_2",
+      "charName": "塔露拉",
+      "frequency": 478,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 9.07,
+      "bodyMeanDelta": 8.79,
+      "bodyDarkShift": -7.06,
+      "bodyRedShift": 0.8,
+      "textKeywords": [
+        "剪影",
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_503_rang|0|char_503_rang_2",
+      "pack": "char_503_rang",
+      "groupIndex": 0,
+      "sprite": "char_503_rang_2",
+      "charName": "巡林者",
+      "frequency": 275,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 8.99,
+      "bodyMeanDelta": 8.53,
+      "bodyDarkShift": 1.46,
+      "bodyRedShift": 2.37,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_424_1|0|4$1",
+      "pack": "avg_npc_424_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "洛克十七",
+      "frequency": 18,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 8.46,
+      "bodyMeanDelta": 15.99,
+      "bodyDarkShift": 1.37,
+      "bodyRedShift": 81.19,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1730_1|0|2$1",
+      "pack": "avg_npc_1730_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "Raidian",
+      "frequency": 233,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 8.36,
+      "bodyMeanDelta": 18.53,
+      "bodyDarkShift": 5.59,
+      "bodyRedShift": 4.67,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1730_1|0|4$1",
+      "pack": "avg_npc_1730_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "Raidian",
+      "frequency": 233,
+      "coreEmotion": "疑惑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 8.15,
+      "bodyMeanDelta": 18.26,
+      "bodyDarkShift": 5.73,
+      "bodyRedShift": 5.76,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_156_1|0|avg_npc_156_2",
+      "pack": "avg_npc_156_1",
+      "groupIndex": 0,
+      "sprite": "avg_npc_156_2",
+      "charName": "雷蛇",
+      "frequency": 147,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 8.08,
+      "bodyMeanDelta": 7.99,
+      "bodyDarkShift": 0.35,
+      "bodyRedShift": 4.61,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_196_sunbr_1|0|char_196_sunbr_6",
+      "pack": "char_196_sunbr_1",
+      "groupIndex": 0,
+      "sprite": "char_196_sunbr_6",
+      "charName": "古米",
+      "frequency": 640,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.53,
+      "bodyMeanDelta": 15.92,
+      "bodyDarkShift": 9.31,
+      "bodyRedShift": 0.94,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_196_sunbr_1|0|char_196_sunbr_5",
+      "pack": "char_196_sunbr_1",
+      "groupIndex": 0,
+      "sprite": "char_196_sunbr_5",
+      "charName": "古米",
+      "frequency": 640,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.49,
+      "bodyMeanDelta": 15.33,
+      "bodyDarkShift": 9.53,
+      "bodyRedShift": 1.35,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_196_sunbr_1|0|char_196_sunbr_3",
+      "pack": "char_196_sunbr_1",
+      "groupIndex": 0,
+      "sprite": "char_196_sunbr_3",
+      "charName": "古米",
+      "frequency": 640,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.47,
+      "bodyMeanDelta": 15.32,
+      "bodyDarkShift": 9.52,
+      "bodyRedShift": 1.28,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_196_sunbr_1|0|char_196_sunbr_8",
+      "pack": "char_196_sunbr_1",
+      "groupIndex": 0,
+      "sprite": "char_196_sunbr_8",
+      "charName": "古米",
+      "frequency": 640,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.45,
+      "bodyMeanDelta": 15.3,
+      "bodyDarkShift": 9.5,
+      "bodyRedShift": 1.19,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_196_sunbr_1|0|char_196_sunbr_7",
+      "pack": "char_196_sunbr_1",
+      "groupIndex": 0,
+      "sprite": "char_196_sunbr_7",
+      "charName": "古米",
+      "frequency": 640,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.44,
+      "bodyMeanDelta": 15.27,
+      "bodyDarkShift": 9.46,
+      "bodyRedShift": 1.1,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|10$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "10$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|11$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "11$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|12$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "12$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|13$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "13$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|14$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "14$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|15$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "15$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|16$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "16$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|3$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|8$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4144_chilc_1|0|9$1",
+      "pack": "avg_4144_chilc_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "齐尔查克",
+      "frequency": 285,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.37,
+      "bodyMeanDelta": 16.66,
+      "bodyDarkShift": 5.84,
+      "bodyRedShift": 0.5,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_196_sunbr_1|0|char_196_sunbr_2",
+      "pack": "char_196_sunbr_1",
+      "groupIndex": 0,
+      "sprite": "char_196_sunbr_2",
+      "charName": "古米",
+      "frequency": 640,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.31,
+      "bodyMeanDelta": 15.14,
+      "bodyDarkShift": 9.54,
+      "bodyRedShift": 0.74,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_196_sunbr_1|0|char_196_sunbr_4",
+      "pack": "char_196_sunbr_1",
+      "groupIndex": 0,
+      "sprite": "char_196_sunbr_4",
+      "charName": "古米",
+      "frequency": 640,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 7.3,
+      "bodyMeanDelta": 15.09,
+      "bodyDarkShift": 9.49,
+      "bodyRedShift": 0.61,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_141_nights_1|0|2$1",
+      "pack": "avg_141_nights_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "夜烟",
+      "frequency": 270,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 6.7,
+      "bodyMeanDelta": 6.29,
+      "bodyDarkShift": -0.26,
+      "bodyRedShift": 2.32,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1730_1|0|3$1",
+      "pack": "avg_npc_1730_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "Raidian",
+      "frequency": 233,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 6.63,
+      "bodyMeanDelta": 15.52,
+      "bodyDarkShift": 5.82,
+      "bodyRedShift": 2.98,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_201_moeshd_1|0|8$1",
+      "pack": "avg_201_moeshd_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "可颂",
+      "frequency": 283,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 6.36,
+      "bodyMeanDelta": 12.65,
+      "bodyDarkShift": -1.16,
+      "bodyRedShift": 9.98,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_424_1|0|5$1",
+      "pack": "avg_npc_424_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "洛克十七",
+      "frequency": 18,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 6.17,
+      "bodyMeanDelta": 7.73,
+      "bodyDarkShift": 1.39,
+      "bodyRedShift": 5.16,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_345_folnic_1|0|char_345_folnic_4",
+      "pack": "char_345_folnic_1",
+      "groupIndex": 0,
+      "sprite": "char_345_folnic_4",
+      "charName": "亚叶",
+      "frequency": 836,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 6.05,
+      "bodyMeanDelta": 6.15,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_345_folnic_1|0|char_345_folnic_5",
+      "pack": "char_345_folnic_1",
+      "groupIndex": 0,
+      "sprite": "char_345_folnic_5",
+      "charName": "亚叶",
+      "frequency": 836,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 6.05,
+      "bodyMeanDelta": 6.15,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_345_folnic_1|0|char_345_folnic_6",
+      "pack": "char_345_folnic_1",
+      "groupIndex": 0,
+      "sprite": "char_345_folnic_6",
+      "charName": "亚叶",
+      "frequency": 836,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 6.05,
+      "bodyMeanDelta": 6.15,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_124_kroos_1|0|char_124_kroos_1#3",
+      "pack": "char_124_kroos_1",
+      "groupIndex": 0,
+      "sprite": "char_124_kroos_1#3",
+      "charName": "克洛丝",
+      "frequency": 234,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 5.96,
+      "bodyMeanDelta": 5.69,
+      "bodyDarkShift": 0.29,
+      "bodyRedShift": 6.08,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_424_1|0|3$1",
+      "pack": "avg_npc_424_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "洛克十七",
+      "frequency": 18,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 5.83,
+      "bodyMeanDelta": 8.26,
+      "bodyDarkShift": -1.28,
+      "bodyRedShift": 3.88,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_424_1|0|2$1",
+      "pack": "avg_npc_424_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "洛克十七",
+      "frequency": 18,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 5.65,
+      "bodyMeanDelta": 6.78,
+      "bodyDarkShift": -1.28,
+      "bodyRedShift": 3.91,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1507_mephisto_1|0|char_1507_Mephisto_5",
+      "pack": "char_1507_mephisto_1",
+      "groupIndex": 0,
+      "sprite": "char_1507_Mephisto_5",
+      "charName": "梅菲斯特",
+      "frequency": 287,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 5.02,
+      "bodyMeanDelta": 3.69,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_897_1|0|9$1",
+      "pack": "avg_npc_897_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "杰克逊",
+      "frequency": 99,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.92,
+      "bodyMeanDelta": 8.21,
+      "bodyDarkShift": 0.44,
+      "bodyRedShift": 6.37,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_897_1|0|10$1",
+      "pack": "avg_npc_897_1",
+      "groupIndex": 0,
+      "sprite": "10$1",
+      "charName": "杰克逊",
+      "frequency": 99,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.79,
+      "bodyMeanDelta": 7.64,
+      "bodyDarkShift": 0.34,
+      "bodyRedShift": 5.44,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_144_red_7|0|char_144_red_1",
+      "pack": "char_144_red_7",
+      "groupIndex": 0,
+      "sprite": "char_144_red_1",
+      "charName": "红",
+      "frequency": 214,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.68,
+      "bodyMeanDelta": 4.7,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0.1,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_144_red_7|0|char_144_red_2",
+      "pack": "char_144_red_7",
+      "groupIndex": 0,
+      "sprite": "char_144_red_2",
+      "charName": "红",
+      "frequency": 214,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.66,
+      "bodyMeanDelta": 4.52,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_144_red_7|0|char_144_red_3",
+      "pack": "char_144_red_7",
+      "groupIndex": 0,
+      "sprite": "char_144_red_3",
+      "charName": "红",
+      "frequency": 214,
+      "coreEmotion": "疑惑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.61,
+      "bodyMeanDelta": 4.18,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_426_1|0|7$1",
+      "pack": "avg_npc_426_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "变形者集群",
+      "frequency": 196,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.57,
+      "bodyMeanDelta": 6.06,
+      "bodyDarkShift": -4.71,
+      "bodyRedShift": 2.64,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1507_mephisto_1|0|char_1507_Mephisto_2",
+      "pack": "char_1507_mephisto_1",
+      "groupIndex": 0,
+      "sprite": "char_1507_Mephisto_2",
+      "charName": "梅菲斯特",
+      "frequency": 287,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.52,
+      "bodyMeanDelta": 2.47,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1507_mephisto_1|0|char_1507_Mephisto_3",
+      "pack": "char_1507_mephisto_1",
+      "groupIndex": 0,
+      "sprite": "char_1507_Mephisto_3",
+      "charName": "梅菲斯特",
+      "frequency": 287,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.52,
+      "bodyMeanDelta": 2.47,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_1507_mephisto_1|0|char_1507_Mephisto_4",
+      "pack": "char_1507_mephisto_1",
+      "groupIndex": 0,
+      "sprite": "char_1507_Mephisto_4",
+      "charName": "梅菲斯特",
+      "frequency": 287,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.52,
+      "bodyMeanDelta": 2.47,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_144_red_7|0|char_144_red_4",
+      "pack": "char_144_red_7",
+      "groupIndex": 0,
+      "sprite": "char_144_red_4",
+      "charName": "红",
+      "frequency": 214,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.49,
+      "bodyMeanDelta": 3.73,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_897_1|0|8$1",
+      "pack": "avg_npc_897_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "杰克逊",
+      "frequency": 99,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.43,
+      "bodyMeanDelta": 7.14,
+      "bodyDarkShift": 0.36,
+      "bodyRedShift": 6.86,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_124_kroos_1|0|char_124_kroos_1#2",
+      "pack": "char_124_kroos_1",
+      "groupIndex": 0,
+      "sprite": "char_124_kroos_1#2",
+      "charName": "克洛丝",
+      "frequency": 234,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.42,
+      "bodyMeanDelta": 4.85,
+      "bodyDarkShift": 0.18,
+      "bodyRedShift": 5.82,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_144_red_7|0|char_144_red_5",
+      "pack": "char_144_red_7",
+      "groupIndex": 0,
+      "sprite": "char_144_red_5",
+      "charName": "红",
+      "frequency": 214,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.26,
+      "bodyMeanDelta": 3.09,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1730_1|0|7$1",
+      "pack": "avg_npc_1730_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "Raidian",
+      "frequency": 233,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.16,
+      "bodyMeanDelta": 6.9,
+      "bodyDarkShift": -0.35,
+      "bodyRedShift": 10.83,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4143_sensi_1|0|11$1",
+      "pack": "avg_4143_sensi_1",
+      "groupIndex": 0,
+      "sprite": "11$1",
+      "charName": "森西",
+      "frequency": 261,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.13,
+      "bodyMeanDelta": 3.39,
+      "bodyDarkShift": -2.57,
+      "bodyRedShift": 0.73,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4143_sensi_1|0|10$1",
+      "pack": "avg_4143_sensi_1",
+      "groupIndex": 0,
+      "sprite": "10$1",
+      "charName": "森西",
+      "frequency": 261,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 3.96,
+      "bodyMeanDelta": 3.28,
+      "bodyDarkShift": -2.55,
+      "bodyRedShift": 0.72,
+      "textKeywords": [
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_210_stward_1|0|char_210_stward_2",
+      "pack": "char_210_stward_1",
+      "groupIndex": 0,
+      "sprite": "char_210_stward_2",
+      "charName": "史都华德",
+      "frequency": 159,
+      "coreEmotion": "疑惑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.8,
+      "bodyMeanDelta": 2.26,
+      "bodyDarkShift": -1.8,
+      "bodyRedShift": 1.65,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_029|0|avg_npc_029_4",
+      "pack": "avg_npc_029",
+      "groupIndex": 0,
+      "sprite": "avg_npc_029_4",
+      "charName": "管家",
+      "frequency": 70,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "text_keyword"
+      ],
+      "bodyDiffPct": 3.77,
+      "bodyMeanDelta": 8.48,
+      "bodyDarkShift": -8.12,
+      "bodyRedShift": 0.29,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_656_1|0|4$1",
+      "pack": "avg_npc_656_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "高文",
+      "frequency": 13,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.73,
+      "bodyMeanDelta": 3.51,
+      "bodyDarkShift": -0.3,
+      "bodyRedShift": 4.78,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_144_red_7|0|char_144_red_6",
+      "pack": "char_144_red_7",
+      "groupIndex": 0,
+      "sprite": "char_144_red_6",
+      "charName": "红",
+      "frequency": 214,
+      "coreEmotion": "害羞",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.67,
+      "bodyMeanDelta": 2.09,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_210_stward_1|0|char_210_stward_3",
+      "pack": "char_210_stward_1",
+      "groupIndex": 0,
+      "sprite": "char_210_stward_3",
+      "charName": "史都华德",
+      "frequency": 159,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.62,
+      "bodyMeanDelta": 2.19,
+      "bodyDarkShift": -1.74,
+      "bodyRedShift": 1.67,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_010|0|avg_npc_010_2",
+      "pack": "avg_npc_010",
+      "groupIndex": 0,
+      "sprite": "avg_npc_010_2",
+      "charName": "大鲍勃",
+      "frequency": 208,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.61,
+      "bodyMeanDelta": 5.84,
+      "bodyDarkShift": 1.33,
+      "bodyRedShift": 5.06,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_012_misa_1|0|char_012_misa_2",
+      "pack": "char_012_misa_1",
+      "groupIndex": 0,
+      "sprite": "char_012_misa_2",
+      "charName": "米莎",
+      "frequency": 173,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.46,
+      "bodyMeanDelta": 1.86,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1730_1|0|9$1",
+      "pack": "avg_npc_1730_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "Raidian",
+      "frequency": 233,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.43,
+      "bodyMeanDelta": 6.06,
+      "bodyDarkShift": -0.6,
+      "bodyRedShift": 7.17,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_187_ccheal_1|0|char_187_ccheal_5",
+      "pack": "char_187_ccheal_1",
+      "groupIndex": 0,
+      "sprite": "char_187_ccheal_5",
+      "charName": "嘉维尔",
+      "frequency": 898,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.36,
+      "bodyMeanDelta": 1.8,
+      "bodyDarkShift": 0.09,
+      "bodyRedShift": 0.27,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1780_1|0|2$1",
+      "pack": "avg_npc_1780_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "薇尔丽芙",
+      "frequency": 48,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.34,
+      "bodyMeanDelta": 5.01,
+      "bodyDarkShift": 1.85,
+      "bodyRedShift": 3.25,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1780_1|0|4$1",
+      "pack": "avg_npc_1780_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "薇尔丽芙",
+      "frequency": 48,
+      "coreEmotion": "疑惑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.34,
+      "bodyMeanDelta": 5.01,
+      "bodyDarkShift": 1.85,
+      "bodyRedShift": 3.25,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1780_1|0|5$1",
+      "pack": "avg_npc_1780_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "薇尔丽芙",
+      "frequency": 48,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.34,
+      "bodyMeanDelta": 5.01,
+      "bodyDarkShift": 1.85,
+      "bodyRedShift": 3.25,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1780_1|0|6$1",
+      "pack": "avg_npc_1780_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "薇尔丽芙",
+      "frequency": 48,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.34,
+      "bodyMeanDelta": 5.01,
+      "bodyDarkShift": 1.85,
+      "bodyRedShift": 3.25,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1780_1|0|7$1",
+      "pack": "avg_npc_1780_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "薇尔丽芙",
+      "frequency": 48,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.34,
+      "bodyMeanDelta": 5.01,
+      "bodyDarkShift": 1.85,
+      "bodyRedShift": 3.25,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1780_1|0|9$1",
+      "pack": "avg_npc_1780_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "薇尔丽芙",
+      "frequency": 48,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.34,
+      "bodyMeanDelta": 5.01,
+      "bodyDarkShift": 1.85,
+      "bodyRedShift": 3.25,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_210_stward_1|0|char_210_stward_4",
+      "pack": "char_210_stward_1",
+      "groupIndex": 0,
+      "sprite": "char_210_stward_4",
+      "charName": "史都华德",
+      "frequency": 159,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.28,
+      "bodyMeanDelta": 2.08,
+      "bodyDarkShift": -1.63,
+      "bodyRedShift": 1.78,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1730_1|0|5$1",
+      "pack": "avg_npc_1730_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "Raidian",
+      "frequency": 233,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.24,
+      "bodyMeanDelta": 6.45,
+      "bodyDarkShift": 0.31,
+      "bodyRedShift": 15.36,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1429_1|0|3$1",
+      "pack": "avg_npc_1429_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "大祭司",
+      "frequency": 141,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.02,
+      "bodyMeanDelta": 3.12,
+      "bodyDarkShift": 0.86,
+      "bodyRedShift": 25.04,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_135|0|avg_npc_135_1#2",
+      "pack": "avg_npc_135",
+      "groupIndex": 0,
+      "sprite": "avg_npc_135_1#2",
+      "charName": "巴顿",
+      "frequency": 39,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.02,
+      "bodyMeanDelta": 3.91,
+      "bodyDarkShift": -0.24,
+      "bodyRedShift": 1.42,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_135|0|avg_npc_135_1#3",
+      "pack": "avg_npc_135",
+      "groupIndex": 0,
+      "sprite": "avg_npc_135_1#3",
+      "charName": "巴顿",
+      "frequency": 39,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.02,
+      "bodyMeanDelta": 3.91,
+      "bodyDarkShift": -0.24,
+      "bodyRedShift": 1.42,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_135|0|avg_npc_135_1#4",
+      "pack": "avg_npc_135",
+      "groupIndex": 0,
+      "sprite": "avg_npc_135_1#4",
+      "charName": "巴顿",
+      "frequency": 39,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 3.02,
+      "bodyMeanDelta": 3.91,
+      "bodyDarkShift": -0.24,
+      "bodyRedShift": 1.42,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_650_1|0|3$1",
+      "pack": "avg_npc_650_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "Logos",
+      "frequency": 85,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.99,
+      "bodyMeanDelta": 3.96,
+      "bodyDarkShift": 1.73,
+      "bodyRedShift": 2.52,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_650_1|0|4$1",
+      "pack": "avg_npc_650_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "Logos",
+      "frequency": 85,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.99,
+      "bodyMeanDelta": 3.96,
+      "bodyDarkShift": 1.73,
+      "bodyRedShift": 2.52,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_213_mostma_1|0|char_213_mostma_2",
+      "pack": "char_213_mostma_1",
+      "groupIndex": 0,
+      "sprite": "char_213_mostma_2",
+      "charName": "莫斯提马",
+      "frequency": 612,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.93,
+      "bodyMeanDelta": 1.82,
+      "bodyDarkShift": 0.03,
+      "bodyRedShift": 0.21,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_213_mostma_1|0|char_213_mostma_3",
+      "pack": "char_213_mostma_1",
+      "groupIndex": 0,
+      "sprite": "char_213_mostma_3",
+      "charName": "莫斯提马",
+      "frequency": 612,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.93,
+      "bodyMeanDelta": 1.82,
+      "bodyDarkShift": 0.03,
+      "bodyRedShift": 0.21,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_213_mostma_1|0|char_213_mostma_4",
+      "pack": "char_213_mostma_1",
+      "groupIndex": 0,
+      "sprite": "char_213_mostma_4",
+      "charName": "莫斯提马",
+      "frequency": 612,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.93,
+      "bodyMeanDelta": 1.82,
+      "bodyDarkShift": 0.03,
+      "bodyRedShift": 0.21,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_213_mostma_1|0|char_213_mostma_5",
+      "pack": "char_213_mostma_1",
+      "groupIndex": 0,
+      "sprite": "char_213_mostma_5",
+      "charName": "莫斯提马",
+      "frequency": 612,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.93,
+      "bodyMeanDelta": 1.82,
+      "bodyDarkShift": 0.03,
+      "bodyRedShift": 0.21,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_002_amiya_1|0|char_002_amiya_2",
+      "pack": "char_002_amiya_1",
+      "groupIndex": 0,
+      "sprite": "char_002_amiya_2",
+      "charName": "阿米娅",
+      "frequency": 2755,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.92,
+      "bodyMeanDelta": 2.98,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_210_stward_1|0|char_210_stward_5",
+      "pack": "char_210_stward_1",
+      "groupIndex": 0,
+      "sprite": "char_210_stward_5",
+      "charName": "史都华德",
+      "frequency": 159,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.92,
+      "bodyMeanDelta": 1.91,
+      "bodyDarkShift": -1.45,
+      "bodyRedShift": 1.76,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_002_amiya_1|0|char_002_amiya_4",
+      "pack": "char_002_amiya_1",
+      "groupIndex": 0,
+      "sprite": "char_002_amiya_4",
+      "charName": "阿米娅",
+      "frequency": 2755,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.89,
+      "bodyMeanDelta": 2.75,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_002_amiya_1|0|char_002_amiya_5",
+      "pack": "char_002_amiya_1",
+      "groupIndex": 0,
+      "sprite": "char_002_amiya_5",
+      "charName": "阿米娅",
+      "frequency": 2755,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.83,
+      "bodyMeanDelta": 2.46,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_002_amiya_1|0|char_002_amiya_6",
+      "pack": "char_002_amiya_1",
+      "groupIndex": 0,
+      "sprite": "char_002_amiya_6",
+      "charName": "阿米娅",
+      "frequency": 2755,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.75,
+      "bodyMeanDelta": 2.06,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_210_stward_1|0|char_210_stward_6",
+      "pack": "char_210_stward_1",
+      "groupIndex": 0,
+      "sprite": "char_210_stward_6",
+      "charName": "史都华德",
+      "frequency": 159,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.64,
+      "bodyMeanDelta": 1.81,
+      "bodyDarkShift": -1.09,
+      "bodyRedShift": 2.07,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_002_amiya_1|0|char_002_amiya_7",
+      "pack": "char_002_amiya_1",
+      "groupIndex": 0,
+      "sprite": "char_002_amiya_7",
+      "charName": "阿米娅",
+      "frequency": 2755,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.57,
+      "bodyMeanDelta": 1.43,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_928_1|0|2$1",
+      "pack": "avg_npc_928_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "艾伦戴尔",
+      "frequency": 68,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.57,
+      "bodyMeanDelta": 4.02,
+      "bodyDarkShift": 0.68,
+      "bodyRedShift": 4.1,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_928_1|0|3$1",
+      "pack": "avg_npc_928_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "艾伦戴尔",
+      "frequency": 68,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 2.56,
+      "bodyMeanDelta": 4.3,
+      "bodyDarkShift": 1,
+      "bodyRedShift": 3.81,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1800_1|1|avg_npc_1800_1$2",
+      "pack": "avg_npc_1800_1",
+      "groupIndex": 1,
+      "sprite": "avg_npc_1800_1$2",
+      "charName": "安多恩",
+      "frequency": 277,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": 1.35,
+      "bodyMeanDelta": 1.14,
+      "bodyDarkShift": -0.66,
+      "bodyRedShift": 3.69,
+      "textKeywords": [
+        "战损"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_415_flint_1|0|char_415_flint_2",
+      "pack": "char_415_flint_1",
+      "groupIndex": 0,
+      "sprite": "char_415_flint_2",
+      "charName": "燧石",
+      "frequency": 179,
+      "coreEmotion": "疑惑",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": 0.08,
+      "bodyMeanDelta": 0.16,
+      "bodyDarkShift": 0.01,
+      "bodyRedShift": 3.51,
+      "textKeywords": [
+        "昏迷"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_483_1|0|4$1",
+      "pack": "avg_npc_483_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "白垩",
+      "frequency": 60,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": 0,
+      "bodyMeanDelta": 0.5,
+      "bodyDarkShift": 0,
+      "bodyRedShift": 0,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_229_1|0|9",
+      "pack": "avg_npc_229_1",
+      "groupIndex": 0,
+      "sprite": "9",
+      "charName": "号角",
+      "frequency": 872,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1966_1|0|16$1",
+      "pack": "avg_npc_1966_1",
+      "groupIndex": 0,
+      "sprite": "16$1",
+      "charName": "阿洛伊泽",
+      "frequency": 585,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1966_1|0|18$1",
+      "pack": "avg_npc_1966_1",
+      "groupIndex": 0,
+      "sprite": "18$1",
+      "charName": "阿洛伊泽",
+      "frequency": 585,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_198_blackd_1|0|7$1",
+      "pack": "avg_198_blackd_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "讯使",
+      "frequency": 575,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_482_1|0|4$1",
+      "pack": "avg_npc_482_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "白垩",
+      "frequency": 544,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_482_1|1|4$2",
+      "pack": "avg_npc_482_1",
+      "groupIndex": 1,
+      "sprite": "4$2",
+      "charName": "白垩",
+      "frequency": 544,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4106_bryota_1|0|15$1",
+      "pack": "avg_4106_bryota_1",
+      "groupIndex": 0,
+      "sprite": "15$1",
+      "charName": "苍苔",
+      "frequency": 443,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "流血"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4106_bryota_1|0|4$1",
+      "pack": "avg_4106_bryota_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "苍苔",
+      "frequency": 443,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4106_bryota_1|0|9$1",
+      "pack": "avg_4106_bryota_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "苍苔",
+      "frequency": 443,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "流血"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_1047_halo2_1|0|16$1",
+      "pack": "avg_1047_halo2_1",
+      "groupIndex": 0,
+      "sprite": "16$1",
+      "charName": "溯光星源",
+      "frequency": 374,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "昏迷"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_451_1|0|3$1",
+      "pack": "avg_npc_451_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "蒂亚戈",
+      "frequency": 361,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹",
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_233_1|0|9",
+      "pack": "avg_npc_233_1",
+      "groupIndex": 0,
+      "sprite": "9",
+      "charName": "蔓德拉",
+      "frequency": 325,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_647_1|0|5$1",
+      "pack": "avg_npc_647_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "戈尔丁",
+      "frequency": 316,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "伤口"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_410_1|0|8$1",
+      "pack": "avg_npc_410_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "血魔大君",
+      "frequency": 305,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "鲜血"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4015_spuria_1|0|2$1",
+      "pack": "avg_4015_spuria_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "空构",
+      "frequency": 289,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1800_1|1|1$2",
+      "pack": "avg_npc_1800_1",
+      "groupIndex": 1,
+      "sprite": "1$2",
+      "charName": "安多恩",
+      "frequency": 277,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1800_1|1|10$2",
+      "pack": "avg_npc_1800_1",
+      "groupIndex": 1,
+      "sprite": "10$2",
+      "charName": "安多恩",
+      "frequency": 277,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1800_1|1|2$2",
+      "pack": "avg_npc_1800_1",
+      "groupIndex": 1,
+      "sprite": "2$2",
+      "charName": "安多恩",
+      "frequency": 277,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_141_nights_1|0|9$1",
+      "pack": "avg_141_nights_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "夜烟",
+      "frequency": 270,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1963_1|0|7$1",
+      "pack": "avg_npc_1963_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "雷尔金",
+      "frequency": 254,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1963_1|1|7$2",
+      "pack": "avg_npc_1963_1",
+      "groupIndex": 1,
+      "sprite": "7$2",
+      "charName": "雷尔金",
+      "frequency": 254,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_446_1|0|6$1",
+      "pack": "avg_npc_446_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "船长阿方索",
+      "frequency": 236,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_446_1|0|9$1",
+      "pack": "avg_npc_446_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "船长阿方索",
+      "frequency": 236,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1478_1|0|8$1",
+      "pack": "avg_npc_1478_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "梅捷缇克缇",
+      "frequency": 235,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "昏迷"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4232_hbound_1|0|5$1",
+      "pack": "avg_4232_hbound_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "旅骨",
+      "frequency": 221,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1692_1|0|5$1",
+      "pack": "avg_npc_1692_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "涅梅丝",
+      "frequency": 218,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_1044_hsgma2_1|3|4$4",
+      "pack": "avg_1044_hsgma2_1",
+      "groupIndex": 3,
+      "sprite": "4$4",
+      "charName": "斩业星熊",
+      "frequency": 212,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "垂死"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2267_1|0|6$1",
+      "pack": "avg_npc_2267_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "德鲁莎",
+      "frequency": 192,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "伤口"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1582_1|0|2$1",
+      "pack": "avg_npc_1582_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "安纳斯塔西奥",
+      "frequency": 178,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "垂死"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2235_1|0|10$1",
+      "pack": "avg_npc_2235_1",
+      "groupIndex": 0,
+      "sprite": "10$1",
+      "charName": "阿纳托利",
+      "frequency": 175,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2235_1|1|10$2",
+      "pack": "avg_npc_2235_1",
+      "groupIndex": 1,
+      "sprite": "10$2",
+      "charName": "阿纳托利",
+      "frequency": 175,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1066_1|0|9$1",
+      "pack": "avg_npc_1066_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "诺威尔",
+      "frequency": 167,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "伤口"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4023_rfalcn_1|0|4$1",
+      "pack": "avg_4023_rfalcn_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "红隼",
+      "frequency": 158,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "浑身是血"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1547_1|0|7$1",
+      "pack": "avg_npc_1547_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "索默尔",
+      "frequency": 137,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "昏迷"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4223_botany_1|0|10$1",
+      "pack": "avg_4223_botany_1",
+      "groupIndex": 0,
+      "sprite": "10$1",
+      "charName": "伯塔尼",
+      "frequency": 121,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_338_iris_1|0|6$1",
+      "pack": "avg_338_iris_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "爱丽丝",
+      "frequency": 95,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1299_1|0|6$1",
+      "pack": "avg_npc_1299_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "尤莉叶",
+      "frequency": 84,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "昏迷"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2201_1|0|11$1",
+      "pack": "avg_npc_2201_1",
+      "groupIndex": 0,
+      "sprite": "11$1",
+      "charName": "露彼娜",
+      "frequency": 83,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1294_1|0|2$1",
+      "pack": "avg_npc_1294_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "“疤眼”",
+      "frequency": 65,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "战损"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_969_1|0|4$1",
+      "pack": "avg_npc_969_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "艾尔启",
+      "frequency": 41,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_969_1|1|4$2",
+      "pack": "avg_npc_969_1",
+      "groupIndex": 1,
+      "sprite": "4$2",
+      "charName": "艾尔启",
+      "frequency": 41,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_969_1|2|4$3",
+      "pack": "avg_npc_969_1",
+      "groupIndex": 2,
+      "sprite": "4$3",
+      "charName": "艾尔启",
+      "frequency": 41,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_969_1|3|4$4",
+      "pack": "avg_npc_969_1",
+      "groupIndex": 3,
+      "sprite": "4$4",
+      "charName": "艾尔启",
+      "frequency": 41,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_1039_thorn2_1|0|1$1",
+      "pack": "avg_1039_thorn2_1",
+      "groupIndex": 0,
+      "sprite": "1$1",
+      "charName": "引星棘刺",
+      "frequency": 34,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_1039_thorn2_1|0|5$1",
+      "pack": "avg_1039_thorn2_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "引星棘刺",
+      "frequency": 34,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "侵蚀"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2036_1|0|1$1",
+      "pack": "avg_npc_2036_1",
+      "groupIndex": 0,
+      "sprite": "1$1",
+      "charName": "拂哀菈",
+      "frequency": 34,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2036_1|0|2$1",
+      "pack": "avg_npc_2036_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "拂哀菈",
+      "frequency": 34,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2036_1|0|3$1",
+      "pack": "avg_npc_2036_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "拂哀菈",
+      "frequency": 34,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1385_1|0|6$1",
+      "pack": "avg_npc_1385_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "图利娅",
+      "frequency": 26,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "黑影"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1120_1|0|8$1",
+      "pack": "avg_npc_1120_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "阿尔图罗",
+      "frequency": 22,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4066_highmo_1|0|4$1",
+      "pack": "avg_4066_highmo_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "海沫",
+      "frequency": 19,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_4066_highmo_1|0|7$1",
+      "pack": "avg_4066_highmo_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "海沫",
+      "frequency": 19,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "昏迷"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1833_1|0|2$1",
+      "pack": "avg_npc_1833_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "沉渊",
+      "frequency": 14,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1833_1|0|6$1",
+      "pack": "avg_npc_1833_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "沉渊",
+      "frequency": 14,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "血迹"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1980_1|0|2$1",
+      "pack": "avg_npc_1980_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "阿米娅",
+      "frequency": 0,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    }
+  ]
+}

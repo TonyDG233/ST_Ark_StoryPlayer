@@ -36,6 +36,20 @@ CORE_EMOTIONS: frozenset[str] = frozenset(
 )
 EYE_STATES: frozenset[str] = frozenset({"open", "closed", "narrowed", "wide", "occluded"})
 MOUTH_STATES: frozenset[str] = frozenset({"closed", "talking", "smile", "frown", "open_wide", "occluded"})
+# 精简 5 分类：normal | injured | armed_or_prop | silhouette | special_form；
+# battle_damaged | severe_injury | dying 仅作历史兼容别名保留（对齐主线 fad2f51）。
+BODY_CONDITIONS: frozenset[str] = frozenset(
+    {
+        "normal",
+        "injured",
+        "armed_or_prop",
+        "silhouette",
+        "special_form",
+        "battle_damaged",
+        "severe_injury",
+        "dying",
+    }
+)
 EVIDENCE_SOURCES: frozenset[str] = frozenset(
     {
         "visual",
@@ -160,6 +174,16 @@ def _clean_item(raw: Mapping[str, Any], override: Mapping[str, Any] | None = Non
     inh = merged.get("inheritedFromGroup")
     if isinstance(inh, int) and not isinstance(inh, bool) and inh >= 0:
         out["inheritedFromGroup"] = inh
+    body_cond = merged.get("bodyCondition")
+    if isinstance(body_cond, str):
+        body_cond = body_cond.strip()
+        if body_cond and body_cond != "normal":
+            out["bodyCondition"] = body_cond
+    body_note = merged.get("bodyNote")
+    if isinstance(body_note, str):
+        body_note = body_note.strip()
+        if body_note:
+            out["bodyNote"] = body_note
     return out
 
 
@@ -251,6 +275,8 @@ def validate_face_emotions_doc(doc: Mapping[str, Any]) -> list[str]:
                     "visualCue",
                     "reviewStatus",
                     "inheritedFromGroup",
+                    "bodyCondition",
+                    "bodyNote",
                 }
                 if extra_it:
                     errors.append(f"{it.get('id')}: 存在多余字段 {sorted(extra_it)}")
@@ -288,6 +314,12 @@ def validate_face_emotions_doc(doc: Mapping[str, Any]) -> list[str]:
                     inh = it["inheritedFromGroup"]
                     if not isinstance(inh, int) or isinstance(inh, bool) or inh < 0:
                         errors.append(f"{iid}: 非法 inheritedFromGroup={inh}")
+                if "bodyCondition" in it and it["bodyCondition"] not in BODY_CONDITIONS:
+                    errors.append(f"{iid}: 非法 bodyCondition={it['bodyCondition']}")
+                if "bodyNote" in it:
+                    bn = it["bodyNote"]
+                    if not isinstance(bn, str) or not bn.strip():
+                        errors.append(f"{iid}: bodyNote 必须为非空字符串")
 
     missing = doc.get("missing")
     if not isinstance(missing, list):
@@ -345,6 +377,28 @@ def build_face_emotions_document(
             packs_map.setdefault(pack_id, {})[gi] = cleaned_items
             if isinstance(raw_doc.get("state"), Mapping):
                 merged_states[(pack_id, gi)] = raw_doc["state"]
+
+    # 合并人工通过审查台在 face_emotions.override.json 中新补录的完整条目
+    # 支持：(1) 已有包内漏标的整身 BASE / 差分精灵；(2) 原本未入表的通用 NPC 多差分包（须存在于 portrait_layouts.json）
+    portraits_all = layouts_doc.get("portraits") or {}
+    for ov_id in sorted(face_ov_items.keys()):
+        ov_obj = face_ov_items.get(ov_id)
+        if not isinstance(ov_obj, Mapping) or ov_id.count("|") != 2:
+            continue
+        ov_pack, ov_gi_s, _ = ov_id.split("|", 2)
+        if not ov_gi_s.isdigit():
+            continue
+        ov_gi = int(ov_gi_s)
+        if ov_pack not in portraits_all:
+            continue
+        existing_groups = packs_map.setdefault(ov_pack, {})
+        group_items = existing_groups.setdefault(ov_gi, [])
+        if any(it["id"] == ov_id for it in group_items):
+            continue
+        # 严格按完整条目清洗，随后交由 validate_face_emotions_doc 全字段严格校验（残缺条目将被拦截，绝不改崩终表）
+        new_item = _clean_item({"id": ov_id}, ov_obj)
+        group_items.append(new_item)
+        group_items.sort(key=lambda x: x["id"])
 
     faces: dict[str, dict[str, Any]] = {}
     total_groups = 0

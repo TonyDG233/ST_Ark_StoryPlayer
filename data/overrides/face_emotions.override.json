@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-06T00:10:00Z",
+  "items": {
+    "avg_npc_079|0|avg_npc_079_6": {
+      "id": "avg_npc_079|0|avg_npc_079_6",
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "nuanceTags": [
+        "凄凉",
+        "虚弱",
+        "哀婉"
+      ],
+      "eyes": "open",
+      "mouth": "closed",
+      "usageContexts": [
+        "身负重伤濒临离别",
+        "苍白虚弱中流露深沉悲凉"
+      ],
+      "evidenceSource": "human",
+      "confidence": 0.95,
+      "visualCue": "面色苍白失色且全身衣裙焦黑破损带血迹，眼神低垂哀婉含泪。",
+      "bodyCondition": "injured",
+      "bodyNote": "焦黑血衣濒死",
+      "reviewStatus": "verified",
+      "verifiedAt": "2026-12-06T00:10:00Z"
+    }
+  }
+}

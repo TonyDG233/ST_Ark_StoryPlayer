@@ -6919,13 +6919,15 @@
     "avg_npc_6666_1": {
       "name": "阿米娅",
       "extraAliases": [
+        "炉芯终曲阿米娅",
+        "魔王阿米娅",
         "集成战略黑冠阿米娅",
         "白裙阿米娅"
       ],
       "archetypeTags": [],
-      "source": "ai-visual-auto",
+      "source": "manual-calibrator",
       "confidence": "high",
-      "note": "[auto 0.86] 集成战略特殊形态阿米娅（10差分），长兔耳破损黑王冠白破纱裙赤足"
+      "note": "萨卡兹的无终奇语结局五「炉芯终曲」剧情态阿米娅（10差分），破损黑王冠白破纱裙赤足"
     },
     "avg_npc_696_1": {
       "generic": true,
