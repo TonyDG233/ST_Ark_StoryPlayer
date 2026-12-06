@@ -15,8 +15,9 @@
 # ===== 内部审计记录：不入公开仓库 =====
 /docs/reviews/
 
-# ===== 本地 Agent 配置 =====
+# ===== 本地 Agent 配置与委派报告缓存 =====
 /.kilo/
+/.mcp-trash/
 
 # ===== Node =====
 node_modules/
