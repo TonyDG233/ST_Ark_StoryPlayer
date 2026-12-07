@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T11:55:25Z",
+  "generatedAt": "2026-12-07T13:15:17Z",
   "summary": {
-    "scannedWholeBodyPacks": 249,
-    "scannedWholeBodySprites": 986,
-    "pixelHighCount": 185,
-    "pixelMediumCount": 86,
+    "scannedWholeBodyPacks": 268,
+    "scannedWholeBodySprites": 1078,
+    "pixelHighCount": 215,
+    "pixelMediumCount": 89,
     "textOnlyCount": 58,
-    "totalCandidates": 329,
-    "uniqueCandidatePacks": 140,
-    "pixelFlaggedPacks": 101,
-    "alreadyTaggedCount": 146
+    "totalCandidates": 363,
+    "uniqueCandidatePacks": 149,
+    "pixelFlaggedPacks": 109,
+    "alreadyTaggedCount": 149
   },
   "items": [
     {
@@ -798,6 +798,48 @@
       "bodyNote": "上半身黑影剪影"
     },
     {
+      "id": "avg_npc_2250_1|0|6$1",
+      "pack": "avg_npc_2250_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "博士？",
+      "frequency": 22,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 74.9,
+      "bodyMeanDelta": 139.96,
+      "bodyDarkShift": 26.09,
+      "bodyRedShift": 4.46,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2250_1|0|9$1",
+      "pack": "avg_npc_2250_1",
+      "groupIndex": 0,
+      "sprite": "9$1",
+      "charName": "博士？",
+      "frequency": 22,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 73.95,
+      "bodyMeanDelta": 136.94,
+      "bodyDarkShift": 35.15,
+      "bodyRedShift": 5.47,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_143_ghost|0|char_143_ghost_2",
       "pack": "char_143_ghost",
       "groupIndex": 0,
@@ -974,6 +1016,31 @@
       "bodyNote": "换穿灰黑囚服"
     },
     {
+      "id": "char_226_hmau_1|0|char_226_hmau_2",
+      "pack": "char_226_hmau_1",
+      "groupIndex": 0,
+      "sprite": "char_226_hmau_2",
+      "charName": "吽",
+      "frequency": 13,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword",
+        "tagged"
+      ],
+      "bodyDiffPct": 71.48,
+      "bodyMeanDelta": 65.84,
+      "bodyDarkShift": -51.36,
+      "bodyRedShift": 0.06,
+      "textKeywords": [
+        "剪影"
+      ],
+      "bodyCondition": "silhouette",
+      "bodyNote": "头胸及上半身黑影剪影"
+    },
+    {
       "id": "char_012_misa_1|0|char_012_misa_5",
       "pack": "char_012_misa_1",
       "groupIndex": 0,
@@ -998,6 +1065,27 @@
       ],
       "bodyCondition": "silhouette",
       "bodyNote": "头部及上半身涂黑剪影"
+    },
+    {
+      "id": "avg_npc_2250_1|0|2$1",
+      "pack": "avg_npc_2250_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "博士？",
+      "frequency": 22,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 68.88,
+      "bodyMeanDelta": 122.14,
+      "bodyDarkShift": 26.57,
+      "bodyRedShift": 39.29,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
     },
     {
       "id": "char_115_headbr_9|0|char_115_headbr_10",
@@ -1066,6 +1154,27 @@
       ],
       "bodyCondition": "silhouette",
       "bodyNote": "头胸黑影剪影遮蔽"
+    },
+    {
+      "id": "avg_npc_2250_1|0|4$1",
+      "pack": "avg_npc_2250_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "博士？",
+      "frequency": 22,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 66.67,
+      "bodyMeanDelta": 123.49,
+      "bodyDarkShift": 19.31,
+      "bodyRedShift": 42.57,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
     },
     {
       "id": "avg_npc_1720_1|0|4$1",
@@ -1158,6 +1267,27 @@
       ],
       "bodyCondition": "silhouette",
       "bodyNote": "头部及上半身涂黑剪影"
+    },
+    {
+      "id": "avg_npc_2250_1|0|7$1",
+      "pack": "avg_npc_2250_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "博士？",
+      "frequency": 22,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 63.82,
+      "bodyMeanDelta": 104.07,
+      "bodyDarkShift": 4.29,
+      "bodyRedShift": 6.02,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
     },
     {
       "id": "avg_npc_137|0|avg_npc_137#8",
@@ -1420,6 +1550,31 @@
       "bodyNote": "上半身黑影剪影"
     },
     {
+      "id": "char_225_haak_1|0|char_225_haak_3",
+      "pack": "char_225_haak_1",
+      "groupIndex": 0,
+      "sprite": "char_225_haak_3",
+      "charName": "阿",
+      "frequency": 36,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword",
+        "tagged"
+      ],
+      "bodyDiffPct": 59.77,
+      "bodyMeanDelta": 56.89,
+      "bodyDarkShift": -47.57,
+      "bodyRedShift": 0.12,
+      "textKeywords": [
+        "黑影"
+      ],
+      "bodyCondition": "silhouette",
+      "bodyNote": "头脸与上半身黑影"
+    },
+    {
       "id": "char_201_moeshd|0|char_201_moeshd_5",
       "pack": "char_201_moeshd",
       "groupIndex": 0,
@@ -1653,6 +1808,27 @@
       "bodyNote": "上半身与头部涂黑剪影"
     },
     {
+      "id": "avg_npc_2250_1|0|8$1",
+      "pack": "avg_npc_2250_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "博士？",
+      "frequency": 22,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 55.42,
+      "bodyMeanDelta": 88.47,
+      "bodyDarkShift": 19.87,
+      "bodyRedShift": 6.08,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "avg_npc_1726_1|0|2$1",
       "pack": "avg_npc_1726_1",
       "groupIndex": 0,
@@ -1741,6 +1917,27 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_2250_1|0|3$1",
+      "pack": "avg_npc_2250_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "博士？",
+      "frequency": 22,
+      "coreEmotion": "沉思",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 54.44,
+      "bodyMeanDelta": 94.45,
+      "bodyDarkShift": 23.97,
+      "bodyRedShift": 6.07,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_121_lava_1|0|char_121_lava_4",
       "pack": "char_121_lava_1",
       "groupIndex": 0,
@@ -1767,6 +1964,90 @@
       "bodyNote": "上半身与头部涂黑剪影"
     },
     {
+      "id": "char_249_muesys_8|0|char_249_muesys_3",
+      "pack": "char_249_muesys_8",
+      "groupIndex": 0,
+      "sprite": "char_249_muesys_3",
+      "charName": "缪尔赛思",
+      "frequency": 3,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 53.51,
+      "bodyMeanDelta": 53.1,
+      "bodyDarkShift": 49.66,
+      "bodyRedShift": 8.86,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_249_muesys_8|0|char_249_muesys_2",
+      "pack": "char_249_muesys_8",
+      "groupIndex": 0,
+      "sprite": "char_249_muesys_2",
+      "charName": "缪尔赛思",
+      "frequency": 3,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 53.5,
+      "bodyMeanDelta": 53.05,
+      "bodyDarkShift": 49.67,
+      "bodyRedShift": 8.86,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_249_muesys_8|0|char_249_muesys_4",
+      "pack": "char_249_muesys_8",
+      "groupIndex": 0,
+      "sprite": "char_249_muesys_4",
+      "charName": "缪尔赛思",
+      "frequency": 3,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 53.5,
+      "bodyMeanDelta": 53.05,
+      "bodyDarkShift": 49.66,
+      "bodyRedShift": 8.86,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_249_muesys_8|0|char_249_muesys_7",
+      "pack": "char_249_muesys_8",
+      "groupIndex": 0,
+      "sprite": "char_249_muesys_7",
+      "charName": "缪尔赛思",
+      "frequency": 3,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 53.5,
+      "bodyMeanDelta": 53.05,
+      "bodyDarkShift": 49.67,
+      "bodyRedShift": 8.86,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_249_muesys_1|0|char_249_muesys_8",
       "pack": "char_249_muesys_1",
       "groupIndex": 0,
@@ -1791,6 +2072,69 @@
       ],
       "bodyCondition": "silhouette",
       "bodyNote": "上半身黑影剪影"
+    },
+    {
+      "id": "char_249_muesys_8|0|char_249_muesys_1",
+      "pack": "char_249_muesys_8",
+      "groupIndex": 0,
+      "sprite": "char_249_muesys_1",
+      "charName": "缪尔赛思",
+      "frequency": 3,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 53.49,
+      "bodyMeanDelta": 53.04,
+      "bodyDarkShift": 49.66,
+      "bodyRedShift": 8.86,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_249_muesys_8|0|char_249_muesys_5",
+      "pack": "char_249_muesys_8",
+      "groupIndex": 0,
+      "sprite": "char_249_muesys_5",
+      "charName": "缪尔赛思",
+      "frequency": 3,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 53.49,
+      "bodyMeanDelta": 53.04,
+      "bodyDarkShift": 49.66,
+      "bodyRedShift": 8.86,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "char_249_muesys_8|0|char_249_muesys_6",
+      "pack": "char_249_muesys_8",
+      "groupIndex": 0,
+      "sprite": "char_249_muesys_6",
+      "charName": "缪尔赛思",
+      "frequency": 3,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 53.49,
+      "bodyMeanDelta": 53.05,
+      "bodyDarkShift": 49.66,
+      "bodyRedShift": 8.86,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
     },
     {
       "id": "char_007_closre_1|0|char_007_closre_3",
@@ -1906,6 +2250,27 @@
       "bodyMeanDelta": 114.94,
       "bodyDarkShift": 0.23,
       "bodyRedShift": 14.35,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2250_1|0|5$1",
+      "pack": "avg_npc_2250_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "博士？",
+      "frequency": 22,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 48.66,
+      "bodyMeanDelta": 70.33,
+      "bodyDarkShift": 8.7,
+      "bodyRedShift": 6.81,
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
@@ -3345,6 +3710,27 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_2253_1|0|7$1",
+      "pack": "avg_npc_2253_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "维什戴尔？",
+      "frequency": 9,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 21.12,
+      "bodyMeanDelta": 34.35,
+      "bodyDarkShift": 3.25,
+      "bodyRedShift": 10.16,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_4",
       "pack": "char_003_kaltsn08_1",
       "groupIndex": 0,
@@ -3556,6 +3942,69 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_2253_1|0|5$1",
+      "pack": "avg_npc_2253_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "维什戴尔？",
+      "frequency": 9,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 16.4,
+      "bodyMeanDelta": 26.01,
+      "bodyDarkShift": 0.65,
+      "bodyRedShift": 19.12,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2253_1|0|4$1",
+      "pack": "avg_npc_2253_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "维什戴尔？",
+      "frequency": 9,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 15.98,
+      "bodyMeanDelta": 21.32,
+      "bodyDarkShift": -3.09,
+      "bodyRedShift": 7.08,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2253_1|0|6$1",
+      "pack": "avg_npc_2253_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "维什戴尔？",
+      "frequency": 9,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 15.97,
+      "bodyMeanDelta": 26.09,
+      "bodyDarkShift": 0.82,
+      "bodyRedShift": 11.55,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "avg_npc_028|0|avg_npc_028_5",
       "pack": "avg_npc_028",
       "groupIndex": 0,
@@ -3581,6 +4030,27 @@
       "bodyNote": "全身黑影剪影"
     },
     {
+      "id": "avg_npc_2253_1|0|2$1",
+      "pack": "avg_npc_2253_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "维什戴尔？",
+      "frequency": 9,
+      "coreEmotion": "担忧",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 15.34,
+      "bodyMeanDelta": 22.58,
+      "bodyDarkShift": 5.16,
+      "bodyRedShift": 11.7,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_220_grani|0|char_220_grani_1",
       "pack": "char_220_grani",
       "groupIndex": 0,
@@ -3597,6 +4067,27 @@
       "bodyMeanDelta": 14.77,
       "bodyDarkShift": 1.73,
       "bodyRedShift": 3.59,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2253_1|0|3$1",
+      "pack": "avg_npc_2253_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "维什戴尔？",
+      "frequency": 9,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 14.82,
+      "bodyMeanDelta": 25.77,
+      "bodyDarkShift": 4.78,
+      "bodyRedShift": 7.52,
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
@@ -3639,6 +4130,90 @@
       "bodyMeanDelta": 15.03,
       "bodyDarkShift": 0.48,
       "bodyRedShift": 3.56,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2251_1|0|4$1",
+      "pack": "avg_npc_2251_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "阿米娅？",
+      "frequency": 13,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 14.41,
+      "bodyMeanDelta": 21.08,
+      "bodyDarkShift": -3.94,
+      "bodyRedShift": 29.23,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2251_1|0|2$1",
+      "pack": "avg_npc_2251_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "阿米娅？",
+      "frequency": 13,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 13.83,
+      "bodyMeanDelta": 20.67,
+      "bodyDarkShift": 6.76,
+      "bodyRedShift": 31.41,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2251_1|0|3$1",
+      "pack": "avg_npc_2251_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "阿米娅？",
+      "frequency": 13,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 13.81,
+      "bodyMeanDelta": 19.88,
+      "bodyDarkShift": 6.89,
+      "bodyRedShift": 39.05,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2253_1|0|8$1",
+      "pack": "avg_npc_2253_1",
+      "groupIndex": 0,
+      "sprite": "8$1",
+      "charName": "维什戴尔？",
+      "frequency": 9,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 13.6,
+      "bodyMeanDelta": 22.02,
+      "bodyDarkShift": 4.46,
+      "bodyRedShift": 12.57,
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
@@ -3772,6 +4347,27 @@
       "bodyMeanDelta": 11.46,
       "bodyDarkShift": -0.15,
       "bodyRedShift": 8.28,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2252_1|0|2$1",
+      "pack": "avg_npc_2252_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "凯尔希",
+      "frequency": 13,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 12.16,
+      "bodyMeanDelta": 16.98,
+      "bodyDarkShift": 6.94,
+      "bodyRedShift": 5.88,
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
@@ -3926,6 +4522,27 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_2251_1|0|6$1",
+      "pack": "avg_npc_2251_1",
+      "groupIndex": 0,
+      "sprite": "6$1",
+      "charName": "阿米娅？",
+      "frequency": 13,
+      "coreEmotion": "生气",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 9.36,
+      "bodyMeanDelta": 16.14,
+      "bodyDarkShift": 7.69,
+      "bodyRedShift": 13.98,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_007_closre_1|0|char_007_closre_4",
       "pack": "char_007_closre_1",
       "groupIndex": 0,
@@ -4047,6 +4664,27 @@
       "bodyMeanDelta": 10.85,
       "bodyDarkShift": 0.35,
       "bodyRedShift": 8.38,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2251_1|0|7$1",
+      "pack": "avg_npc_2251_1",
+      "groupIndex": 0,
+      "sprite": "7$1",
+      "charName": "阿米娅？",
+      "frequency": 13,
+      "coreEmotion": "害羞",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 9.17,
+      "bodyMeanDelta": 12.69,
+      "bodyDarkShift": 2.53,
+      "bodyRedShift": 27.51,
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
@@ -4585,6 +5223,27 @@
       "bodyMeanDelta": 6.42,
       "bodyDarkShift": 0,
       "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2251_1|0|5$1",
+      "pack": "avg_npc_2251_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "阿米娅？",
+      "frequency": 13,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 6.75,
+      "bodyMeanDelta": 9.88,
+      "bodyDarkShift": -0.3,
+      "bodyRedShift": 17.99,
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
@@ -5137,6 +5796,27 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_9999_1|0|2$1",
+      "pack": "avg_npc_9999_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "海猫络合物",
+      "frequency": 18,
+      "coreEmotion": "惊讶",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.31,
+      "bodyMeanDelta": 10.34,
+      "bodyDarkShift": -0.93,
+      "bodyRedShift": 64.49,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_144_red_7|0|char_144_red_5",
       "pack": "char_144_red_7",
       "groupIndex": 0,
@@ -5153,6 +5833,27 @@
       "bodyMeanDelta": 3.09,
       "bodyDarkShift": 0,
       "bodyRedShift": 0,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2252_1|0|3$1",
+      "pack": "avg_npc_2252_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "凯尔希",
+      "frequency": 13,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.21,
+      "bodyMeanDelta": 5.36,
+      "bodyDarkShift": 0.81,
+      "bodyRedShift": 6.25,
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
@@ -7286,6 +7987,27 @@
       ],
       "bodyCondition": null,
       "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2260_1|0|2$1",
+      "pack": "avg_npc_2260_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "巴尔斯",
+      "frequency": 15,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "额前浮现发光菱形印记"
     },
     {
       "id": "avg_npc_1833_1|0|2$1",
