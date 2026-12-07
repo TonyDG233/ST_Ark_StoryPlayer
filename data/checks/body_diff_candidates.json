@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T16:16:48Z",
+  "generatedAt": "2026-12-07T07:21:08Z",
   "summary": {
     "scannedWholeBodyPacks": 207,
     "scannedWholeBodySprites": 810,
@@ -10,7 +10,7 @@
     "totalCandidates": 266,
     "uniqueCandidatePacks": 115,
     "pixelFlaggedPacks": 76,
-    "alreadyTaggedCount": 1
+    "alreadyTaggedCount": 118
   },
   "items": [
     {
@@ -24,15 +24,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 93.14,
       "bodyMeanDelta": 204.78,
       "bodyDarkShift": 0.31,
       "bodyRedShift": 16.24,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "转为侧身跃起奔跑姿态"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_5",
@@ -45,15 +46,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.94,
       "bodyMeanDelta": 182.24,
       "bodyDarkShift": 86.78,
       "bodyRedShift": 6.15,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯与武器箱"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_6",
@@ -66,15 +68,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.94,
       "bodyMeanDelta": 182.24,
       "bodyDarkShift": 86.78,
       "bodyRedShift": 6.15,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯与武器箱"
     },
     {
       "id": "avg_npc_1482_1|0|8$1",
@@ -87,15 +90,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.71,
       "bodyMeanDelta": 203.06,
       "bodyDarkShift": 33.07,
       "bodyRedShift": 12.6,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "蜷缩闭眼睡眠姿态"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_1",
@@ -108,15 +112,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.69,
       "bodyMeanDelta": 179.19,
       "bodyDarkShift": 80.84,
       "bodyRedShift": 6.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯与武器箱"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_10",
@@ -129,15 +134,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.69,
       "bodyMeanDelta": 179.19,
       "bodyDarkShift": 80.84,
       "bodyRedShift": 6.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯与武器箱"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_7",
@@ -150,15 +156,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.69,
       "bodyMeanDelta": 179.19,
       "bodyDarkShift": 80.84,
       "bodyRedShift": 6.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯与武器箱"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_8",
@@ -171,15 +178,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.69,
       "bodyMeanDelta": 179.19,
       "bodyDarkShift": 80.84,
       "bodyRedShift": 6.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯与武器箱"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_9",
@@ -192,15 +200,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.6,
       "bodyMeanDelta": 179.49,
       "bodyDarkShift": 79.66,
       "bodyRedShift": 6,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯与武器箱"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_11",
@@ -213,15 +222,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 90.58,
       "bodyMeanDelta": 179.04,
       "bodyDarkShift": 80.94,
       "bodyRedShift": 6.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯与武器箱"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_4",
@@ -235,7 +245,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 89.73,
       "bodyMeanDelta": 178.4,
@@ -244,8 +255,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影且卸武器"
     },
     {
       "id": "avg_4198_christ_1|0|2$1",
@@ -279,15 +290,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 88.62,
       "bodyMeanDelta": 179.1,
       "bodyDarkShift": -42.12,
       "bodyRedShift": 3.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "破衣生源石并持船锚重炮"
     },
     {
       "id": "avg_npc_046|0|avg_npc_046_2",
@@ -300,15 +312,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 84.01,
       "bodyMeanDelta": 136.51,
       "bodyDarkShift": 30.17,
       "bodyRedShift": 12.77,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换装红黑短裙且持枪"
     },
     {
       "id": "avg_npc_046|0|avg_npc_046_3",
@@ -321,15 +334,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 83.99,
       "bodyMeanDelta": 136.51,
       "bodyDarkShift": 29.83,
       "bodyRedShift": 12.79,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换装红黑短裙且持枪"
     },
     {
       "id": "avg_npc_046|0|avg_npc_046_4",
@@ -342,15 +356,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 83.98,
       "bodyMeanDelta": 136.51,
       "bodyDarkShift": 29.83,
       "bodyRedShift": 12.79,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换装红黑短裙且持枪"
     },
     {
       "id": "avg_npc_046|0|avg_npc_046_5",
@@ -363,15 +378,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 83.98,
       "bodyMeanDelta": 136.51,
       "bodyDarkShift": 29.83,
       "bodyRedShift": 12.79,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换装红黑短裙且持枪"
     },
     {
       "id": "avg_npc_1482_1|0|6$1",
@@ -384,15 +400,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 82.63,
       "bodyMeanDelta": 180.75,
       "bodyDarkShift": 7.67,
       "bodyRedShift": 14.69,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "转为侧身站立行走姿态"
     },
     {
       "id": "char_263_skadi|0|char_263_skadi_3",
@@ -594,15 +611,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 73.8,
       "bodyMeanDelta": 145.62,
       "bodyDarkShift": 12.39,
       "bodyRedShift": 2.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "脱去修女头纱并卸下圆锯"
     },
     {
       "id": "char_143_ghost|0|char_143_ghost_3",
@@ -615,15 +633,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 73.8,
       "bodyMeanDelta": 145.62,
       "bodyDarkShift": 12.38,
       "bodyRedShift": 2.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "脱去修女头纱并卸下圆锯"
     },
     {
       "id": "char_143_ghost|0|char_143_ghost_4",
@@ -636,15 +655,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 73.8,
       "bodyMeanDelta": 145.62,
       "bodyDarkShift": 12.39,
       "bodyRedShift": 2.01,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "脱去修女头纱并卸下圆锯"
     },
     {
       "id": "char_012_misa_1|0|char_012_misa_5",
@@ -658,7 +678,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 71.21,
       "bodyMeanDelta": 139.45,
@@ -668,8 +689,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部及上半身涂黑剪影"
     },
     {
       "id": "avg_npc_1720_1|0|4$1",
@@ -682,15 +703,16 @@
       "faceOccluded": true,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 65.27,
       "bodyMeanDelta": 119.4,
       "bodyDarkShift": -2.74,
       "bodyRedShift": 7.26,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "双臂高举且蓝发能量丝炸开"
     },
     {
       "id": "char_459_tachak_1|0|char_459_tachak_1_2",
@@ -703,15 +725,16 @@
       "faceOccluded": true,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 65.19,
       "bodyMeanDelta": 59.73,
       "bodyDarkShift": -12.65,
       "bodyRedShift": 9.82,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换装白色尖顶头盔与军装"
     },
     {
       "id": "avg_npc_361_1|0|8$1",
@@ -724,15 +747,16 @@
       "faceOccluded": true,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 65.07,
       "bodyMeanDelta": 118.74,
       "bodyDarkShift": -61.68,
       "bodyRedShift": 5.56,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "穿戴兜帽面罩黑金长袍"
     },
     {
       "id": "char_144_red_7|0|char_144_red_8",
@@ -746,7 +770,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 64.5,
       "bodyMeanDelta": 76.05,
@@ -756,8 +781,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部及上半身涂黑剪影"
     },
     {
       "id": "avg_npc_137|0|avg_npc_137#8",
@@ -771,7 +796,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 63.29,
       "bodyMeanDelta": 96.68,
@@ -780,8 +806,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "狱警装上半身及头部涂黑剪影"
     },
     {
       "id": "avg_npc_137|0|avg_npc_137#5",
@@ -794,15 +820,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 63.27,
       "bodyMeanDelta": 96.67,
       "bodyDarkShift": -4.45,
       "bodyRedShift": 2.73,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换穿狱警制服戴帽敬礼"
     },
     {
       "id": "avg_npc_137|0|avg_npc_137#6",
@@ -815,15 +842,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 63.27,
       "bodyMeanDelta": 96.67,
       "bodyDarkShift": -4.45,
       "bodyRedShift": 2.73,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换穿狱警制服戴帽敬礼"
     },
     {
       "id": "avg_npc_137|0|avg_npc_137#7",
@@ -836,15 +864,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 63.27,
       "bodyMeanDelta": 96.67,
       "bodyDarkShift": -4.45,
       "bodyRedShift": 2.73,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换穿狱警制服戴帽敬礼"
     },
     {
       "id": "avg_npc_137|0|avg_npc_137#9",
@@ -857,15 +886,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 63.27,
       "bodyMeanDelta": 96.67,
       "bodyDarkShift": -4.45,
       "bodyRedShift": 2.73,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "换穿狱警制服戴帽敬礼"
     },
     {
       "id": "char_457_blitz_1|0|char_457_blitz_1_4",
@@ -878,15 +908,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 60.97,
       "bodyMeanDelta": 129.39,
       "bodyDarkShift": -48.85,
       "bodyRedShift": 3.07,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "右手扶握黑色战术防爆盾"
     },
     {
       "id": "char_457_blitz_1|0|char_457_blitz_1_6",
@@ -899,15 +930,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 60.97,
       "bodyMeanDelta": 129.39,
       "bodyDarkShift": -48.86,
       "bodyRedShift": 3.07,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "右手扶握黑色战术防爆盾"
     },
     {
       "id": "char_213_mostma_1|0|char_213_mostma_6",
@@ -921,7 +953,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 59.8,
       "bodyMeanDelta": 42.6,
@@ -930,8 +963,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影"
     },
     {
       "id": "char_457_blitz_1|0|char_457_blitz_1_5",
@@ -944,15 +977,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 59.33,
       "bodyMeanDelta": 127.89,
       "bodyDarkShift": -48.81,
       "bodyRedShift": 3.12,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "右手扶握黑色战术防爆盾"
     },
     {
       "id": "avg_4198_christ_1|0|8$1",
@@ -987,7 +1021,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 57.86,
       "bodyMeanDelta": 43.93,
@@ -996,8 +1031,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影且无平底锅"
     },
     {
       "id": "char_1505_frstar_1|0|char_1505_frstar_4",
@@ -1010,15 +1045,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 57.81,
       "bodyMeanDelta": 92.04,
       "bodyDarkShift": 11.67,
       "bodyRedShift": 8.31,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "周身浮现冰晶源石刃特效"
     },
     {
       "id": "char_1505_frstar_1|0|char_1505_frstar_3",
@@ -1031,15 +1067,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 57.8,
       "bodyMeanDelta": 91.87,
       "bodyDarkShift": 11.02,
       "bodyRedShift": 8.32,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "周身浮现冰晶源石刃特效"
     },
     {
       "id": "char_1505_frstar_1|0|char_1505_frstar_5",
@@ -1052,15 +1089,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 57.8,
       "bodyMeanDelta": 91.87,
       "bodyDarkShift": 11.02,
       "bodyRedShift": 8.32,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "周身浮现冰晶源石刃特效"
     },
     {
       "id": "char_1505_frstar_1|0|char_1505_frstar_6",
@@ -1073,15 +1111,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 57.8,
       "bodyMeanDelta": 91.86,
       "bodyDarkShift": 11.01,
       "bodyRedShift": 8.32,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "周身浮现冰晶源石刃特效"
     },
     {
       "id": "avg_npc_079|0|avg_npc_079_6",
@@ -1106,7 +1145,7 @@
         "血迹",
         "重伤"
       ],
-      "bodyCondition": "dying",
+      "bodyCondition": "injured",
       "bodyNote": "焦黑血衣濒死"
     },
     {
@@ -1121,7 +1160,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 55.5,
       "bodyMeanDelta": 51.52,
@@ -1130,8 +1170,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身与头部涂黑剪影"
     },
     {
       "id": "avg_npc_1726_1|0|2$1",
@@ -1145,7 +1185,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 55.32,
       "bodyMeanDelta": 59.16,
@@ -1154,8 +1195,8 @@
       "textKeywords": [
         "侵蚀"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "机体焦黑破损并长出黑晶刺"
     },
     {
       "id": "avg_npc_017_3|0|avg_npc_017_1",
@@ -1232,7 +1273,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 54.29,
       "bodyMeanDelta": 40.75,
@@ -1242,8 +1284,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身与头部涂黑剪影"
     },
     {
       "id": "char_249_muesys_1|0|char_249_muesys_8",
@@ -1257,7 +1299,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 53.49,
       "bodyMeanDelta": 53.04,
@@ -1267,8 +1310,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影"
     },
     {
       "id": "char_007_closre_1|0|char_007_closre_3",
@@ -1282,7 +1325,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 53.15,
       "bodyMeanDelta": 51.19,
@@ -1291,8 +1335,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身及浮游器黑影剪影"
     },
     {
       "id": "char_208_melan_1|0|char_208_melan_7",
@@ -1306,7 +1350,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 51.67,
       "bodyMeanDelta": 35.9,
@@ -1316,8 +1361,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部及上半身涂黑剪影"
     },
     {
       "id": "avg_npc_171_1|0|avg_npc_171_9",
@@ -1373,7 +1418,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 46,
       "bodyMeanDelta": 40.29,
@@ -1383,8 +1429,8 @@
         "黑影",
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影"
     },
     {
       "id": "char_333_sidero_1|0|char_333_sidero_2",
@@ -1397,15 +1443,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.4,
       "bodyMeanDelta": 109.99,
       "bodyDarkShift": 56.24,
       "bodyRedShift": 4.96,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下肩扛黑色巨剑"
     },
     {
       "id": "char_333_sidero_1|0|char_333_sidero_3",
@@ -1418,15 +1465,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.4,
       "bodyMeanDelta": 109.99,
       "bodyDarkShift": 56.24,
       "bodyRedShift": 4.96,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下肩扛黑色巨剑"
     },
     {
       "id": "char_333_sidero_1|0|char_333_sidero_4",
@@ -1439,15 +1487,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.4,
       "bodyMeanDelta": 109.99,
       "bodyDarkShift": 56.24,
       "bodyRedShift": 4.96,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下肩扛黑色巨剑"
     },
     {
       "id": "char_333_sidero_1|0|char_333_sidero_5",
@@ -1460,15 +1509,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.4,
       "bodyMeanDelta": 109.99,
       "bodyDarkShift": 56.24,
       "bodyRedShift": 4.96,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下肩扛黑色巨剑"
     },
     {
       "id": "char_333_sidero_1|0|char_333_sidero_6",
@@ -1481,15 +1531,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.4,
       "bodyMeanDelta": 109.99,
       "bodyDarkShift": 56.24,
       "bodyRedShift": 4.96,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下肩扛黑色巨剑"
     },
     {
       "id": "char_333_sidero_1|0|char_333_sidero_7",
@@ -1502,15 +1553,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.4,
       "bodyMeanDelta": 109.99,
       "bodyDarkShift": 56.24,
       "bodyRedShift": 4.96,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下肩扛黑色巨剑"
     },
     {
       "id": "char_333_sidero_1|0|char_333_sidero_8",
@@ -1523,15 +1575,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.4,
       "bodyMeanDelta": 109.99,
       "bodyDarkShift": 56.24,
       "bodyRedShift": 4.96,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下肩扛黑色巨剑"
     },
     {
       "id": "char_263_skadi|0|char_263_skadi_1",
@@ -1565,15 +1618,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.13,
       "bodyMeanDelta": 108.03,
       "bodyDarkShift": 11.33,
       "bodyRedShift": 2.05,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "脱去外披白色斗篷"
     },
     {
       "id": "avg_npc_171_1|0|avg_npc_171_13",
@@ -1586,15 +1640,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 45.13,
       "bodyMeanDelta": 108.03,
       "bodyDarkShift": 11.33,
       "bodyRedShift": 2.05,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "脱去外披白色斗篷"
     },
     {
       "id": "avg_npc_1720_1|0|3$1",
@@ -1629,7 +1684,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 42.18,
       "bodyMeanDelta": 36.1,
@@ -1639,8 +1695,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部及上半身涂黑剪影"
     },
     {
       "id": "avg_npc_1720_1|0|2$1",
@@ -1675,7 +1731,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 37.22,
       "bodyMeanDelta": 34.23,
@@ -1685,8 +1742,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影"
     },
     {
       "id": "char_1505_frstar_1|0|char_1505_frstar_10",
@@ -1699,15 +1756,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 36.06,
       "bodyMeanDelta": 45.47,
       "bodyDarkShift": -4.77,
       "bodyRedShift": 2.12,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "背后浮现黑刃且橙光熄灭"
     },
     {
       "id": "char_300_phenxi_1|0|char_300_phenxi_4",
@@ -1721,7 +1779,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 35.44,
       "bodyMeanDelta": 24.64,
@@ -1731,8 +1790,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部及上半身涂黑剪影"
     },
     {
       "id": "char_283_midn_1|0|char_283_midn_5",
@@ -1746,7 +1805,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 35.27,
       "bodyMeanDelta": 27.76,
@@ -1755,8 +1815,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影"
     },
     {
       "id": "char_279_excu_4|0|char_279_excu_6",
@@ -1770,7 +1830,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 33.91,
       "bodyMeanDelta": 29.83,
@@ -1779,8 +1840,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身与头部涂黑剪影"
     },
     {
       "id": "char_1507_mephisto_1|0|char_1507_Mephisto_6",
@@ -1794,7 +1855,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 33.46,
       "bodyMeanDelta": 21.25,
@@ -1803,8 +1865,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身与头部涂黑剪影"
     },
     {
       "id": "avg_npc_1798_1|0|3$1",
@@ -1839,7 +1901,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 32.66,
       "bodyMeanDelta": 22.2,
@@ -1848,8 +1911,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身及头部涂黑剪影"
     },
     {
       "id": "avg_npc_017_3|0|avg_npc_017_6",
@@ -1863,7 +1926,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 32.04,
       "bodyMeanDelta": 43.76,
@@ -1872,8 +1936,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身及头部涂黑剪影"
     },
     {
       "id": "char_148_nearl_1|0|char_148_nearl_9",
@@ -1887,7 +1951,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 31.69,
       "bodyMeanDelta": 27.88,
@@ -1896,8 +1961,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身与头部涂黑剪影"
     },
     {
       "id": "char_011_talula_1|0|char_011_talula_4",
@@ -1910,15 +1975,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 29.61,
       "bodyMeanDelta": 60.11,
       "bodyDarkShift": 24.09,
       "bodyRedShift": 2.83,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下长剑与橙色臂带"
     },
     {
       "id": "char_011_talula_1|0|char_011_talula_3",
@@ -1931,15 +1997,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 29.59,
       "bodyMeanDelta": 60.12,
       "bodyDarkShift": 24.05,
       "bodyRedShift": 2.77,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下长剑与橙色臂带"
     },
     {
       "id": "avg_1038_whitw2_1|0|10$1",
@@ -1952,15 +2019,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 28.32,
       "bodyMeanDelta": 49.68,
       "bodyDarkShift": -4.62,
       "bodyRedShift": 49.62,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "抬手掀开斗篷露大面积红里"
     },
     {
       "id": "avg_1038_whitw2_1|0|14$1",
@@ -1973,15 +2041,16 @@
       "faceOccluded": true,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 28.32,
       "bodyMeanDelta": 49.68,
       "bodyDarkShift": -4.62,
       "bodyRedShift": 49.62,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "掀开红里斗篷并戴狼头面具"
     },
     {
       "id": "avg_1038_whitw2_1|0|9$1",
@@ -1994,15 +2063,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 28.32,
       "bodyMeanDelta": 49.68,
       "bodyDarkShift": -4.62,
       "bodyRedShift": 49.62,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "抬手掀开斗篷露大面积红里"
     },
     {
       "id": "char_1502_crowns|0|char_1502_crowns_1",
@@ -2016,7 +2086,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 28.04,
       "bodyMeanDelta": 22.19,
@@ -2026,8 +2097,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部及上身暗影剪影"
     },
     {
       "id": "avg_npc_1482_1|0|5$1",
@@ -2062,7 +2133,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 27.51,
       "bodyMeanDelta": 19.39,
@@ -2071,8 +2143,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影"
     },
     {
       "id": "avg_npc_011|0|avg_npc_011_2",
@@ -2127,15 +2199,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 25.35,
       "bodyMeanDelta": 21.56,
       "bodyDarkShift": -2.2,
       "bodyRedShift": 7.6,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "右肩臂重伤染血并戴墨镜"
     },
     {
       "id": "char_1508_faust_1|0|char_1508_Faust_2",
@@ -2149,7 +2222,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 24.7,
       "bodyMeanDelta": 18.21,
@@ -2158,8 +2232,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部及上身涂黑剪影"
     },
     {
       "id": "avg_npc_023_2|0|avg_npc_023_1",
@@ -2172,15 +2246,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 23.49,
       "bodyMeanDelta": 45.05,
       "bodyDarkShift": -18.47,
       "bodyRedShift": 1.52,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "右手夹持黑色文件夹"
     },
     {
       "id": "char_131_flameb_5|0|char_131_flameb_7",
@@ -2194,7 +2269,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 22.89,
       "bodyMeanDelta": 20.42,
@@ -2203,8 +2279,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身及头部涂黑剪影"
     },
     {
       "id": "avg_npc_025_1|0|avg_npc_025_2",
@@ -2218,7 +2294,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 22.77,
       "bodyMeanDelta": 20.43,
@@ -2227,8 +2304,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影"
     },
     {
       "id": "char_017_homura_3|0|char_017_homura_2",
@@ -2241,15 +2318,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 22.54,
       "bodyMeanDelta": 36.79,
       "bodyDarkShift": 26.26,
       "bodyRedShift": 2.49,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "卸下电锯仅背武器箱"
     },
     {
       "id": "avg_npc_025_1|0|avg_npc_025_3",
@@ -2262,15 +2340,16 @@
       "faceOccluded": true,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 22.54,
       "bodyMeanDelta": 23.97,
       "bodyDarkShift": -2.64,
       "bodyRedShift": 5.26,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "盾牌换双头鹰徽与红飘带"
     },
     {
       "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_4",
@@ -2284,7 +2363,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 19.13,
       "bodyMeanDelta": 32.22,
@@ -2294,8 +2374,8 @@
         "血迹",
         "重伤"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "胸口手腕血迹且裤腿破损"
     },
     {
       "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_6",
@@ -2309,7 +2389,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 19.13,
       "bodyMeanDelta": 32.22,
@@ -2318,8 +2399,8 @@
       "textKeywords": [
         "重伤"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "胸口手腕血迹且裤腿破损"
     },
     {
       "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_5",
@@ -2332,15 +2413,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 19.09,
       "bodyMeanDelta": 32.2,
       "bodyDarkShift": -0.14,
       "bodyRedShift": 7.72,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "胸口手腕血迹且裤腿破损"
     },
     {
       "id": "avg_npc_1895_1|0|10$1",
@@ -2354,7 +2436,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 18.99,
       "bodyMeanDelta": 16.13,
@@ -2364,8 +2447,8 @@
         "血迹",
         "重伤"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "左胸衣物染血且收起折扇"
     },
     {
       "id": "avg_npc_1895_1|0|11$1",
@@ -2378,15 +2461,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 18.99,
       "bodyMeanDelta": 16.13,
       "bodyDarkShift": -12.26,
       "bodyRedShift": 2.8,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "左胸衣物染血且收起折扇"
     },
     {
       "id": "avg_npc_1482_1|0|4$1",
@@ -2421,7 +2505,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 17.52,
       "bodyMeanDelta": 12.13,
@@ -2431,8 +2516,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部及上半身涂黑剪影"
     },
     {
       "id": "avg_npc_1482_1|0|3$1",
@@ -2466,15 +2551,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 13.58,
       "bodyMeanDelta": 14.21,
       "bodyDarkShift": -11.3,
       "bodyRedShift": 2.23,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "黑烟逸出且显露獠牙凶相"
     },
     {
       "id": "avg_npc_1730_1|0|6$1",
@@ -2487,15 +2573,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 13.38,
       "bodyMeanDelta": 30.14,
       "bodyDarkShift": 7.02,
       "bodyRedShift": 4.84,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "机械右手冒紫光电弧特效"
     },
     {
       "id": "char_002_amiya_summer_2|0|char_002_amiya_summer_1",
@@ -2550,15 +2637,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 10.5,
       "bodyMeanDelta": 27.41,
       "bodyDarkShift": -13.52,
       "bodyRedShift": 1.06,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "右腿外侧加挂黑色霰弹枪"
     },
     {
       "id": "char_458_rfrost_1|0|char_458_rfrost_1_4",
@@ -2571,15 +2659,16 @@
       "faceOccluded": false,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 10.5,
       "bodyMeanDelta": 27.41,
       "bodyDarkShift": -13.52,
       "bodyRedShift": 1.06,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "右腿外侧加挂黑色霰弹枪"
     },
     {
       "id": "char_1505_frstar_1|0|char_1505_frstar_7",
@@ -2698,7 +2787,8 @@
       "tier": "high",
       "reasons": [
         "pixel_high",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 9.07,
       "bodyMeanDelta": 8.79,
@@ -2708,8 +2798,8 @@
         "剪影",
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "上半身黑影剪影"
     },
     {
       "id": "char_503_rang|0|char_503_rang_2",
@@ -2743,15 +2833,16 @@
       "faceOccluded": true,
       "tier": "high",
       "reasons": [
-        "pixel_high"
+        "pixel_high",
+        "tagged"
       ],
       "bodyDiffPct": 8.46,
       "bodyMeanDelta": 15.99,
       "bodyDarkShift": 1.37,
       "bodyRedShift": 81.19,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "机身发出水平橙红光效"
     },
     {
       "id": "avg_npc_1730_1|0|2$1",
@@ -2827,15 +2918,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 7.53,
       "bodyMeanDelta": 15.92,
       "bodyDarkShift": 9.31,
       "bodyRedShift": 0.94,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "收起手中平底锅"
     },
     {
       "id": "char_196_sunbr_1|0|char_196_sunbr_5",
@@ -2848,15 +2940,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 7.49,
       "bodyMeanDelta": 15.33,
       "bodyDarkShift": 9.53,
       "bodyRedShift": 1.35,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "收起手中平底锅"
     },
     {
       "id": "char_196_sunbr_1|0|char_196_sunbr_3",
@@ -2869,15 +2962,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 7.47,
       "bodyMeanDelta": 15.32,
       "bodyDarkShift": 9.52,
       "bodyRedShift": 1.28,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "收起手中平底锅"
     },
     {
       "id": "char_196_sunbr_1|0|char_196_sunbr_8",
@@ -2890,15 +2984,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 7.45,
       "bodyMeanDelta": 15.3,
       "bodyDarkShift": 9.5,
       "bodyRedShift": 1.19,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "收起手中平底锅"
     },
     {
       "id": "char_196_sunbr_1|0|char_196_sunbr_7",
@@ -2911,15 +3006,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 7.44,
       "bodyMeanDelta": 15.27,
       "bodyDarkShift": 9.46,
       "bodyRedShift": 1.1,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "收起手中平底锅"
     },
     {
       "id": "avg_4144_chilc_1|0|10$1",
@@ -3142,15 +3238,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 7.31,
       "bodyMeanDelta": 15.14,
       "bodyDarkShift": 9.54,
       "bodyRedShift": 0.74,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "收起手中平底锅"
     },
     {
       "id": "char_196_sunbr_1|0|char_196_sunbr_4",
@@ -3163,15 +3260,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 7.3,
       "bodyMeanDelta": 15.09,
       "bodyDarkShift": 9.49,
       "bodyRedShift": 0.61,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "收起手中平底锅"
     },
     {
       "id": "avg_141_nights_1|0|2$1",
@@ -3520,15 +3618,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 4.57,
       "bodyMeanDelta": 6.06,
       "bodyDarkShift": -4.71,
       "bodyRedShift": 2.64,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部暗影遮脸黑影态"
     },
     {
       "id": "char_1507_mephisto_1|0|char_1507_Mephisto_2",
@@ -3709,15 +3808,16 @@
       "faceOccluded": true,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 4.13,
       "bodyMeanDelta": 3.39,
       "bodyDarkShift": -2.57,
       "bodyRedShift": 0.73,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头脸黑影且单眼亮白光"
     },
     {
       "id": "avg_4143_sensi_1|0|10$1",
@@ -3731,7 +3831,8 @@
       "tier": "medium",
       "reasons": [
         "pixel_medium",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 3.96,
       "bodyMeanDelta": 3.28,
@@ -3740,8 +3841,8 @@
       "textKeywords": [
         "黑影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头盔与上半脸暗影遮黑"
     },
     {
       "id": "char_210_stward_1|0|char_210_stward_2",
@@ -3776,7 +3877,8 @@
       "tier": "medium",
       "reasons": [
         "pixel_medium",
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 3.77,
       "bodyMeanDelta": 8.48,
@@ -3785,8 +3887,8 @@
       "textKeywords": [
         "剪影"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "silhouette",
+      "bodyNote": "头部涂黑剪影暗影态"
     },
     {
       "id": "avg_npc_656_1|0|4$1",
@@ -3862,15 +3964,16 @@
       "faceOccluded": true,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 3.61,
       "bodyMeanDelta": 5.84,
       "bodyDarkShift": 1.33,
       "bodyRedShift": 5.06,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "右肩甲明显斩痕战损"
     },
     {
       "id": "char_012_misa_1|0|char_012_misa_2",
@@ -4198,15 +4301,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 2.99,
       "bodyMeanDelta": 3.96,
       "bodyDarkShift": 1.73,
       "bodyRedShift": 2.52,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "举起右手持骨笔"
     },
     {
       "id": "avg_npc_650_1|0|4$1",
@@ -4219,15 +4323,16 @@
       "faceOccluded": false,
       "tier": "medium",
       "reasons": [
-        "pixel_medium"
+        "pixel_medium",
+        "tagged"
       ],
       "bodyDiffPct": 2.99,
       "bodyMeanDelta": 3.96,
       "bodyDarkShift": 1.73,
       "bodyRedShift": 2.52,
       "textKeywords": [],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "举起右手持骨笔"
     },
     {
       "id": "char_213_mostma_1|0|char_213_mostma_2",
@@ -4513,7 +4618,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 1.35,
       "bodyMeanDelta": 1.14,
@@ -4522,8 +4628,8 @@
       "textKeywords": [
         "战损"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "白袍破损染血且光环碎裂"
     },
     {
       "id": "char_415_flint_1|0|char_415_flint_2",
@@ -4559,7 +4665,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": 0,
       "bodyMeanDelta": 0.5,
@@ -4568,8 +4675,8 @@
       "textKeywords": [
         "侵蚀"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "颈面蔓延黑红源石侵蚀"
     },
     {
       "id": "avg_npc_229_1|0|9",
@@ -4605,7 +4712,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4614,8 +4722,8 @@
       "textKeywords": [
         "血迹"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "脸颊下颌溅有明显血迹"
     },
     {
       "id": "avg_npc_1966_1|0|18$1",
@@ -4628,7 +4736,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4637,8 +4746,8 @@
       "textKeywords": [
         "血迹"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "脸颊下颌溅有明显血迹"
     },
     {
       "id": "avg_198_blackd_1|0|7$1",
@@ -4720,7 +4829,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4729,8 +4839,8 @@
       "textKeywords": [
         "流血"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "鼻唇流血且颈部带伤痕"
     },
     {
       "id": "avg_4106_bryota_1|0|4$1",
@@ -4743,7 +4853,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4752,8 +4863,8 @@
       "textKeywords": [
         "血迹"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "右脸颊及鼻翼沾染血迹"
     },
     {
       "id": "avg_4106_bryota_1|0|9$1",
@@ -4766,7 +4877,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4775,8 +4887,8 @@
       "textKeywords": [
         "流血"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "鼻唇流血且颈部带伤痕"
     },
     {
       "id": "avg_1047_halo2_1|0|16$1",
@@ -4812,7 +4924,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4822,8 +4935,8 @@
         "血迹",
         "重伤"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "闭眼嘴角流血染红白须"
     },
     {
       "id": "avg_npc_233_1|0|9",
@@ -4928,7 +5041,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4937,8 +5051,8 @@
       "textKeywords": [
         "血迹"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "面颊至颈部有明显血痕"
     },
     {
       "id": "avg_npc_1800_1|1|10$2",
@@ -4951,7 +5065,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4960,8 +5075,8 @@
       "textKeywords": [
         "重伤"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "面颊至颈部有明显血痕"
     },
     {
       "id": "avg_npc_1800_1|1|2$2",
@@ -4974,7 +5089,8 @@
       "faceOccluded": false,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -4983,8 +5099,8 @@
       "textKeywords": [
         "重伤"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "injured",
+      "bodyNote": "面颊至颈部有明显血痕"
     },
     {
       "id": "avg_141_nights_1|0|9$1",
@@ -5457,7 +5573,8 @@
       "faceOccluded": true,
       "tier": "text_only",
       "reasons": [
-        "text_keyword"
+        "text_keyword",
+        "tagged"
       ],
       "bodyDiffPct": null,
       "bodyMeanDelta": null,
@@ -5466,8 +5583,8 @@
       "textKeywords": [
         "战损"
       ],
-      "bodyCondition": null,
-      "bodyNote": null
+      "bodyCondition": "special_form",
+      "bodyNote": "面具额部新增菱形符印"
     },
     {
       "id": "avg_npc_969_1|0|4$1",

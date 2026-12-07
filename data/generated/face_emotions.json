@@ -10396,7 +10396,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "抬眼目光灼亮，咧嘴露齿绽放张狂肆意的畅快笑容"
+              "visualCue": "抬眼目光灼亮，咧嘴露齿绽放张狂肆意的畅快笑容",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "抬手掀开斗篷露大面积红里"
             },
             {
               "id": "avg_1038_whitw2_1|0|11$1",
@@ -10472,7 +10475,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "面部整体被黑红狼首面具完全遮蔽，仅露面具纹饰，五官不可见"
+              "visualCue": "面部整体被黑红狼首面具完全遮蔽，仅露面具纹饰，五官不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "掀开红里斗篷并戴狼头面具"
             },
             {
               "id": "avg_1038_whitw2_1|0|2$1",
@@ -10624,7 +10630,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "微微低头抬眼冷冽直视，嘴角勾起锋利而危险的戏谑冷笑"
+              "visualCue": "微微低头抬眼冷冽直视，嘴角勾起锋利而危险的戏谑冷笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "抬手掀开斗篷露大面积红里"
             }
           ],
           "state": {
@@ -63308,7 +63317,10 @@
               ],
               "evidenceSource": "visual+ref+script",
               "confidence": 0.93,
-              "visualCue": "鼻下流血且颈侧带伤，双眼弯合紧闭，张口扬起逞强宽慰同伴的温和笑容"
+              "visualCue": "鼻下流血且颈侧带伤，双眼弯合紧闭，张口扬起逞强宽慰同伴的温和笑容",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "鼻唇流血且颈部带伤痕"
             },
             {
               "id": "avg_4106_bryota_1|0|16$1",
@@ -63452,7 +63464,10 @@
               ],
               "evidenceSource": "visual+ref+script",
               "confidence": 0.94,
-              "visualCue": "鼻下与嘴角沾着明显血迹，但双眼依然弯成笑弧紧闭、嘴巴大张爽朗大笑，尽显乐天硬气"
+              "visualCue": "鼻下与嘴角沾着明显血迹，但双眼依然弯成笑弧紧闭、嘴巴大张爽朗大笑，尽显乐天硬气",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "右脸颊及鼻翼沾染血迹"
             },
             {
               "id": "avg_4106_bryota_1|0|5$1",
@@ -63542,7 +63557,10 @@
               ],
               "evidenceSource": "visual+ref+script",
               "confidence": 0.94,
-              "visualCue": "鼻下流血且锁骨处带伤痕，双眼吃惊睁大，嘴唇拉开咬紧牙关显露吃痛与狼狈"
+              "visualCue": "鼻下流血且锁骨处带伤痕，双眼吃惊睁大，嘴唇拉开咬紧牙关显露吃痛与狼狈",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "鼻唇流血且颈部带伤痕"
             }
           ],
           "state": {
@@ -70350,7 +70368,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "浓重黑影完整遮盖头盔与双目区域，下方浓密胡须遮口，五官均不可见。"
+              "visualCue": "浓重黑影完整遮盖头盔与双目区域，下方浓密胡须遮口，五官均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头盔与上半脸暗影遮黑"
             },
             {
               "id": "avg_4143_sensi_1|0|11$1",
@@ -70369,7 +70390,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "面部隐于浓黑阴影且中央绽放漫画式亮光特效，胡须遮口，五官不可直接辨认。"
+              "visualCue": "面部隐于浓黑阴影且中央绽放漫画式亮光特效，胡须遮口，五官不可直接辨认。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头脸黑影且单眼亮白光"
             },
             {
               "id": "avg_4143_sensi_1|0|12$1",
@@ -103689,7 +103713,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.95,
-              "visualCue": "厚重防爆头盔与深色反光面罩完全遮蔽双眼与口鼻，仅肩甲增绘整合运动标志"
+              "visualCue": "厚重防爆头盔与深色反光面罩完全遮蔽双眼与口鼻，仅肩甲增绘整合运动标志",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "右肩甲明显斩痕战损"
             }
           ],
           "state": {
@@ -103834,7 +103861,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "全身笼罩在厚重暗影中且电子面具灯效熄灭，面部表情符号与五官均完全不可见"
+              "visualCue": "全身笼罩在厚重暗影中且电子面具灯效熄灭，面部表情符号与五官均完全不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身及头部涂黑剪影"
             }
           ],
           "state": {
@@ -103869,7 +103899,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "镜后金色双目明亮平稳直视，双眉舒展，嘴角挂着从容得意的浅笑"
+              "visualCue": "镜后金色双目明亮平稳直视，双眉舒展，嘴角挂着从容得意的浅笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "右手夹持黑色文件夹"
             },
             {
               "id": "avg_npc_023_2|0|avg_npc_023_3",
@@ -103923,7 +103956,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.8,
-              "visualCue": "整张立绘处于纯黑暗影剪影状态，盔甲面具与五官细节全部没入阴影中，双眼与嘴部均不可见。"
+              "visualCue": "整张立绘处于纯黑暗影剪影状态，盔甲面具与五官细节全部没入阴影中，双眼与嘴部均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
             },
             {
               "id": "avg_npc_025_1|0|avg_npc_025_3",
@@ -103942,7 +103978,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.82,
-              "visualCue": "全脸被金属骨质面具与多层厚围巾严密遮蔽，仅面甲深处透出红光而无可见眼眉唇部表情，较基准仅肩甲盾面徽记配色变化。"
+              "visualCue": "全脸被金属骨质面具与多层厚围巾严密遮蔽，仅面甲深处透出红光而无可见眼眉唇部表情，较基准仅肩甲盾面徽记配色变化。",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "盾牌换双头鹰徽与红飘带"
             }
           ],
           "state": {
@@ -104015,7 +104054,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.93,
-              "visualCue": "整张面部与身躯均被纯黑暗影完全笼罩成剪影，五官与神情彻底不可辨识"
+              "visualCue": "整张面部与身躯均被纯黑暗影完全笼罩成剪影，五官与神情彻底不可辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部涂黑剪影暗影态"
             }
           ],
           "state": {
@@ -104161,7 +104203,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.93,
-              "visualCue": "整格为纯暗影背影构图，面部完全背对镜头且被黑影遮蔽，双眼与嘴部均不可见。"
+              "visualCue": "整格为纯暗影背影构图，面部完全背对镜头且被黑影遮蔽，双眼与嘴部均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
             }
           ],
           "state": {
@@ -104196,7 +104241,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "橙红双眼睁开透出狡黠神色，双眉舒展带微挑弧度，嘴角上扬闭唇勾出戏谑浅笑。"
+              "visualCue": "橙红双眼睁开透出狡黠神色，双眉舒展带微挑弧度，嘴角上扬闭唇勾出戏谑浅笑。",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换装红黑短裙且持枪"
             },
             {
               "id": "avg_npc_046|0|avg_npc_046_3",
@@ -104215,7 +104263,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "双眉轻扬，橙红双目亮锐睁大，嘴部大幅张开露出尖牙呈张狂大笑状。"
+              "visualCue": "双眉轻扬，橙红双目亮锐睁大，嘴部大幅张开露出尖牙呈张狂大笑状。",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换装红黑短裙且持枪"
             },
             {
               "id": "avg_npc_046|0|avg_npc_046_4",
@@ -104234,7 +104285,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "双眉明显压低向眉心靠拢，橙红双瞳锐利凝视，双唇平直紧闭收敛全部笑意。"
+              "visualCue": "双眉明显压低向眉心靠拢，橙红双瞳锐利凝视，双唇平直紧闭收敛全部笑意。",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换装红黑短裙且持枪"
             },
             {
               "id": "avg_npc_046|0|avg_npc_046_5",
@@ -104253,7 +104307,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "双眼弯闭成上扬弧线，双眉放松舒展，嘴角弯起呈惬意且带戏谑感的闭唇微笑。"
+              "visualCue": "双眼弯闭成上扬弧线，双眉放松舒展，嘴角弯起呈惬意且带戏谑感的闭唇微笑。",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换装红黑短裙且持枪"
             }
           ],
           "state": {
@@ -115597,7 +115654,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "黑色全覆面具上端额部出现破损缺口露出一角皮肤纹样，眼口仍被面具完全遮挡不可见"
+              "visualCue": "黑色全覆面具上端额部出现破损缺口露出一角皮肤纹样，眼口仍被面具完全遮挡不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "面具额部新增菱形符印"
             }
           ],
           "state": {
@@ -118351,7 +118411,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "换装狱警抬手扶帽檐，一侧眼睑轻闭呈眨眼状，嘴角上扬露出戏谑浅笑"
+              "visualCue": "换装狱警抬手扶帽檐，一侧眼睑轻闭呈眨眼状，嘴角上扬露出戏谑浅笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿狱警制服戴帽敬礼"
             },
             {
               "id": "avg_npc_137|0|avg_npc_137#6",
@@ -118370,7 +118433,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.89,
-              "visualCue": "狱警装束下双目睁开平视，神色镇定淡然，嘴唇保持闭合"
+              "visualCue": "狱警装束下双目睁开平视，神色镇定淡然，嘴唇保持闭合",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿狱警制服戴帽敬礼"
             },
             {
               "id": "avg_npc_137|0|avg_npc_137#7",
@@ -118389,7 +118455,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.89,
-              "visualCue": "狱警装束下双目闭合，嘴角微扬带冷淡笑意，显得老练从容"
+              "visualCue": "狱警装束下双目闭合，嘴角微扬带冷淡笑意，显得老练从容",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿狱警制服戴帽敬礼"
             },
             {
               "id": "avg_npc_137|0|avg_npc_137#8",
@@ -118408,7 +118477,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "头部与面部整体被纯黑阴影完全覆盖，五官及表情细节均不可见"
+              "visualCue": "头部与面部整体被纯黑阴影完全覆盖，五官及表情细节均不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "狱警装上半身及头部涂黑剪影"
             },
             {
               "id": "avg_npc_137|0|avg_npc_137#9",
@@ -118427,7 +118499,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "狱警装束下双眉向内压低，目光阴冷锐利，嘴唇平抿闭合"
+              "visualCue": "狱警装束下双眉向内压低，目光阴冷锐利，嘴唇平抿闭合",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿狱警制服戴帽敬礼"
             }
           ],
           "state": {
@@ -121426,7 +121501,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "起身伫立翘尾，圆目平视注视前方，口部平直闭合"
+              "visualCue": "起身伫立翘尾，圆目平视注视前方，口部平直闭合",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "转为侧身站立行走姿态"
             },
             {
               "id": "avg_npc_1482_1|0|7$1",
@@ -121444,7 +121522,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "侧身腾空跃起，双耳高竖、目光圆睁显露受惊警觉"
+              "visualCue": "侧身腾空跃起，双耳高竖、目光圆睁显露受惊警觉",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "转为侧身跃起奔跑姿态"
             },
             {
               "id": "avg_npc_1482_1|0|8$1",
@@ -121462,7 +121543,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "蜷身伏卧、双目舒缓闭合，口部松弛闭合呈惬意小憩状"
+              "visualCue": "蜷身伏卧、双目舒缓闭合，口部松弛闭合呈惬意小憩状",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "蜷缩闭眼睡眠姿态"
             }
           ],
           "state": {
@@ -134403,7 +134487,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.92,
-              "visualCue": "未披斗篷的回忆装束下双目清澈平静，神情青涩安分，双唇轻闭"
+              "visualCue": "未披斗篷的回忆装束下双目清澈平静，神情青涩安分，双唇轻闭",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "脱去外披白色斗篷"
             },
             {
               "id": "avg_npc_171_1|0|avg_npc_171_13",
@@ -134422,7 +134509,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.93,
-              "visualCue": "回忆装束下目光清朗柔和，嘴角自然向上扬起轻快微笑"
+              "visualCue": "回忆装束下目光清朗柔和，嘴角自然向上扬起轻快微笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "脱去外披白色斗篷"
             },
             {
               "id": "avg_npc_171_1|0|avg_npc_171_2",
@@ -134666,7 +134756,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.82,
-              "visualCue": "白球头盔旁高举单指并伴随蓝色能量飞溅，面部全为无五官结构无法辨识"
+              "visualCue": "白球头盔旁高举单指并伴随蓝色能量飞溅，面部全为无五官结构无法辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "双臂高举且蓝发能量丝炸开"
             }
           ],
           "state": {
@@ -134945,7 +135038,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "黄色机械车体右下方长出黑色尖锐晶刺，无眼口五官无法辨识面部表情"
+              "visualCue": "黄色机械车体右下方长出黑色尖锐晶刺，无眼口五官无法辨识面部表情",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "机体焦黑破损并长出黑晶刺"
             }
           ],
           "state": {
@@ -135186,7 +135282,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "双眉内聚微蹙且双目闭合，小口紧抿显得神情紧绷"
+              "visualCue": "双眉内聚微蹙且双目闭合，小口紧抿显得神情紧绷",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "机械右手冒紫光电弧特效"
             },
             {
               "id": "avg_npc_1730_1|0|7$1",
@@ -136639,7 +136738,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.89,
-              "visualCue": "眼部被深色墨镜遮挡，喙部闭合，肩胸西装大片溅满暗褐污渍显狼狈。"
+              "visualCue": "眼部被深色墨镜遮挡，喙部闭合，肩胸西装大片溅满暗褐污渍显狼狈。",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "右肩臂重伤染血并戴墨镜"
             }
           ],
           "state": {
@@ -138131,7 +138233,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "脸颊沾染血迹仍目光平稳直视，双唇平闭，神色冷静克制。"
+              "visualCue": "脸颊沾染血迹仍目光平稳直视，双唇平闭，神色冷静克制。",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "面颊至颈部有明显血痕"
             },
             {
               "id": "avg_npc_1800_1|1|10$2",
@@ -138150,7 +138255,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "双眉微压目光冷峻专注，双唇紧抿显出凝重肃然。"
+              "visualCue": "双眉微压目光冷峻专注，双唇紧抿显出凝重肃然。",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "面颊至颈部有明显血痕"
             },
             {
               "id": "avg_npc_1800_1|1|11$2",
@@ -138264,7 +138372,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "内眉微蹙带忧色，负伤神情略显柔和疲惫，双唇平闭。"
+              "visualCue": "内眉微蹙带忧色，负伤神情略显柔和疲惫，双唇平闭。",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "面颊至颈部有明显血痕"
             },
             {
               "id": "avg_npc_1800_1|1|3$2",
@@ -138416,7 +138527,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "与战损基准立绘一致，眼神平直克制，双唇自然闭合。"
+              "visualCue": "与战损基准立绘一致，眼神平直克制，双唇自然闭合。",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "白袍破损染血且光环碎裂"
             }
           ],
           "state": {
@@ -146268,7 +146382,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.93,
-              "visualCue": "嘴角与衣领染有明显血迹，眼睑沉重半垂，神态极其虚弱吃痛"
+              "visualCue": "嘴角与衣领染有明显血迹，眼睑沉重半垂，神态极其虚弱吃痛",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "左胸衣物染血且收起折扇"
             },
             {
               "id": "avg_npc_1895_1|0|11$1",
@@ -146287,7 +146404,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.93,
-              "visualCue": "嘴角与领口带血渍，双眼虚弱闭合，神情萎顿痛苦"
+              "visualCue": "嘴角与领口带血渍，双眼虚弱闭合，神情萎顿痛苦",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "左胸衣物染血且收起折扇"
             },
             {
               "id": "avg_npc_1895_1|0|2$1",
@@ -149514,7 +149634,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.89,
-              "visualCue": "整体低头下沉使半张脸没入帽檐深影，目光微眯沉郁，嘴部紧闭流露战败后的沉重无奈"
+              "visualCue": "整体低头下沉使半张脸没入帽檐深影，目光微眯沉郁，嘴部紧闭流露战败后的沉重无奈",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "破衣生源石并持船锚重炮"
             }
           ],
           "state": {
@@ -149606,7 +149729,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "右侧狼偶双瞳骤亮发黄圆睁，大口裂开狰狞嘶吼极具威慑"
+              "visualCue": "右侧狼偶双瞳骤亮发黄圆睁，大口裂开狰狞嘶吼极具威慑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "黑烟逸出且显露獠牙凶相"
             },
             {
               "id": "avg_npc_1937_1|0|5$1",
@@ -151257,7 +151383,10 @@
               ],
               "evidenceSource": "visual+ref",
               "confidence": 0.93,
-              "visualCue": "右颊溅有明显血迹，双眉平缓舒展，灰蓝双眼冷静睁开直视，双唇平直轻闭。"
+              "visualCue": "右颊溅有明显血迹，双眉平缓舒展，灰蓝双眼冷静睁开直视，双唇平直轻闭。",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "脸颊下颌溅有明显血迹"
             },
             {
               "id": "avg_npc_1966_1|0|17$1",
@@ -151295,7 +151424,10 @@
               ],
               "evidenceSource": "visual+ref",
               "confidence": 0.93,
-              "visualCue": "右颊溅有明显血迹，双眉向眉心压低微蹙，双目冷峻凝视，双唇平直紧闭。"
+              "visualCue": "右颊溅有明显血迹，双眉向眉心压低微蹙，双目冷峻凝视，双唇平直紧闭。",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "脸颊下颌溅有明显血迹"
             },
             {
               "id": "avg_npc_1966_1|0|19$1",
@@ -185240,7 +185372,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "深色兜帽与金色徽记面罩完整遮蔽整张面部，五官完全不可见。"
+              "visualCue": "深色兜帽与金色徽记面罩完整遮蔽整张面部，五官完全不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "穿戴兜帽面罩黑金长袍"
             }
           ],
           "state": {
@@ -189471,7 +189606,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "无人机机身亮起横向橙红光束特效，无面部五官结构"
+              "visualCue": "无人机机身亮起横向橙红光束特效，无面部五官结构",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "机身发出水平橙红光效"
             },
             {
               "id": "avg_npc_424_1|0|5$1",
@@ -189650,7 +189788,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.83,
-              "visualCue": "上半张脸笼罩浓重阴影，翠眸泛起幽光瞳仁微缩，压迫感极强"
+              "visualCue": "上半张脸笼罩浓重阴影，翠眸泛起幽光瞳仁微缩，压迫感极强",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部暗影遮脸黑影态"
             },
             {
               "id": "avg_npc_426_1|0|8$1",
@@ -190867,7 +191008,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "双眼吃痛紧闭，双眉紧锁拧起，嘴唇紧抿下撇且右侧唇角明显渗出血迹，痛苦垂危神态显著。"
+              "visualCue": "双眼吃痛紧闭，双眉紧锁拧起，嘴唇紧抿下撇且右侧唇角明显渗出血迹，痛苦垂危神态显著。",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "闭眼嘴角流血染红白须"
             },
             {
               "id": "avg_npc_451_1|0|4$1",
@@ -191569,7 +191713,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.94,
-              "visualCue": "双眉剧烈扭曲紧锁，下颌与双颊绽开焦黑源石裂纹，咬紧牙关双唇痛楚张裂"
+              "visualCue": "双眉剧烈扭曲紧锁，下颌与双颊绽开焦黑源石裂纹，咬紧牙关双唇痛楚张裂",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "颈面蔓延黑红源石侵蚀"
             }
           ],
           "state": {
@@ -198202,7 +198349,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "面部神情与基准一致平静冷清，画面左下现骨笔尖端显执笔待发态。"
+              "visualCue": "面部神情与基准一致平静冷清，画面左下现骨笔尖端显执笔待发态。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "举起右手持骨笔"
             },
             {
               "id": "avg_npc_650_1|0|4$1",
@@ -198221,7 +198371,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "执笔状态下目光凝定清冽，嘴唇微启沉声宣誓，气场庄严坚定。"
+              "visualCue": "执笔状态下目光凝定清冽，嘴唇微启沉声宣誓，气场庄严坚定。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "举起右手持骨笔"
             }
           ],
           "state": {
@@ -217883,7 +218036,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.94,
-              "visualCue": "礼服胸襟沾染大片血迹，眉峰紧压冷峻，目光锐利不屈，唇线紧闭"
+              "visualCue": "礼服胸襟沾染大片血迹，眉峰紧压冷峻，目光锐利不屈，唇线紧闭",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "胸口手腕血迹且裤腿破损"
             },
             {
               "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_5",
@@ -217902,7 +218058,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.94,
-              "visualCue": "礼服染血但面色沉静如常，眉宇平展无波澜，双唇自然合拢"
+              "visualCue": "礼服染血但面色沉静如常，眉宇平展无波澜，双唇自然合拢",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "胸口手腕血迹且裤腿破损"
             },
             {
               "id": "char_003_kaltsn08_1|0|char_003_kaltsn08_6",
@@ -217921,7 +218080,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.94,
-              "visualCue": "身着染血礼服却眉宇舒展，目光柔和，嘴角浮现一抹淡雅释然的微笑"
+              "visualCue": "身着染血礼服却眉宇舒展，目光柔和，嘴角浮现一抹淡雅释然的微笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "胸口手腕血迹且裤腿破损"
             }
           ],
           "state": {
@@ -218027,7 +218189,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.92,
-              "visualCue": "整个头部与面部完全呈纯黑剪影状态，双眼与嘴部轮廓均不可见。"
+              "visualCue": "整个头部与面部完全呈纯黑剪影状态，双眼与嘴部轮廓均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身及浮游器黑影剪影"
             },
             {
               "id": "char_007_closre_1|0|char_007_closre_4",
@@ -218230,7 +218395,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.93,
-              "visualCue": "整张面部与头部完全处于纯黑剪影覆盖下，双眼与嘴部轮廓均不可见。"
+              "visualCue": "整张面部与头部完全处于纯黑剪影覆盖下，双眼与嘴部轮廓均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
             },
             {
               "id": "char_011_talula_1|0|char_011_talula_3",
@@ -218249,7 +218417,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "双目睁开沉静斜视前方，眉线平直冷峻，嘴唇平直轻闭无明显波动。"
+              "visualCue": "双目睁开沉静斜视前方，眉线平直冷峻，嘴唇平直轻闭无明显波动。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下长剑与橙色臂带"
             },
             {
               "id": "char_011_talula_1|0|char_011_talula_4",
@@ -218268,7 +218439,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.88,
-              "visualCue": "双眼微凝直视远方，眉峰略微低敛显沉重感，双唇轻闭缄默不语。"
+              "visualCue": "双眼微凝直视远方，眉峰略微低敛显沉重感，双唇轻闭缄默不语。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下长剑与橙色臂带"
             }
           ],
           "state": {
@@ -218356,7 +218530,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.94,
-              "visualCue": "面部与全身笼罩在浓黑阴影剪影之中，五官细节完全不可见"
+              "visualCue": "面部与全身笼罩在浓黑阴影剪影之中，五官细节完全不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部及上半身涂黑剪影"
             }
           ],
           "state": {
@@ -218391,7 +218568,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.89,
-              "visualCue": "双眼明亮睁开直视前方，双眉自然平展，嘴唇轻闭线条平稳柔和。"
+              "visualCue": "双眼明亮睁开直视前方，双眉自然平展，嘴唇轻闭线条平稳柔和。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯与武器箱"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_10",
@@ -218410,7 +218590,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "双眉内侧明显上挑呈忧虑八字眉，双眼略带不安注视前方，嘴部微张呈迟疑怯声状。"
+              "visualCue": "双眉内侧明显上挑呈忧虑八字眉，双眼略带不安注视前方，嘴部微张呈迟疑怯声状。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯与武器箱"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_11",
@@ -218429,7 +218612,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.94,
-              "visualCue": "双眉高挑紧蹙，双眼含泪并有两道明显泪痕沿面颊滑落，鼻梁与双颊泛起明显红晕，嘴部微张下撇呈痛哭状。"
+              "visualCue": "双眉高挑紧蹙，双眼含泪并有两道明显泪痕沿面颊滑落，鼻梁与双颊泛起明显红晕，嘴部微张下撇呈痛哭状。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯与武器箱"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_2",
@@ -218448,7 +218634,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.81,
-              "visualCue": "与基准面部几乎一致，双眉自然舒展微斜，蓝瞳明亮睁开平视，嘴唇轻闭微带从容弧度。"
+              "visualCue": "与基准面部几乎一致，双眉自然舒展微斜，蓝瞳明亮睁开平视，嘴唇轻闭微带从容弧度。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯仅背武器箱"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_4",
@@ -218467,7 +218656,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "整张面部与头部轮廓完全呈纯黑剪影覆盖，五官细节均不可见。"
+              "visualCue": "整张面部与头部轮廓完全呈纯黑剪影覆盖，五官细节均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影且卸武器"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_5",
@@ -218486,7 +218678,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "双眉明显压低向眉心聚拢，蓝瞳凝神锐利直视，嘴唇紧闭微向下撇显凝重。"
+              "visualCue": "双眉明显压低向眉心聚拢，蓝瞳凝神锐利直视，嘴唇紧闭微向下撇显凝重。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯与武器箱"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_6",
@@ -218505,7 +218700,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "双眉凌厉倒竖下压，双目圆睁直视前方，嘴部大幅张开呈高声呼喝状。"
+              "visualCue": "双眉凌厉倒竖下压，双目圆睁直视前方，嘴部大幅张开呈高声呼喝状。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯与武器箱"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_7",
@@ -218524,7 +218722,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.93,
-              "visualCue": "右眼俏皮弯闭眨眼，左眼明亮睁开，双眉轻扬，嘴部张开上扬展露灿烂笑容。"
+              "visualCue": "右眼俏皮弯闭眨眼，左眼明亮睁开，双眉轻扬，嘴部张开上扬展露灿烂笑容。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯与武器箱"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_8",
@@ -218543,7 +218744,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.93,
-              "visualCue": "双眼睁开神采奕奕，双眉舒展上挑，嘴角大幅扬起露齿灿烂大笑。"
+              "visualCue": "双眼睁开神采奕奕，双眉舒展上挑，嘴角大幅扬起露齿灿烂大笑。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯与武器箱"
             },
             {
               "id": "char_017_homura_3|0|char_017_homura_9",
@@ -218562,7 +218766,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "双眉微抬，双眼略微睁大显诧异，嘴部微张呈短促错愕状。"
+              "visualCue": "双眉微抬，双眼略微睁大显诧异，嘴部微张呈短促错愕状。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下电锯与武器箱"
             }
           ],
           "state": {
@@ -219182,7 +219389,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "头部与面部完全处于纯黑剪影暗化状态，五官完全不可辨识"
+              "visualCue": "头部与面部完全处于纯黑剪影暗化状态，五官完全不可辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身与头部涂黑剪影"
             }
           ],
           "state": {
@@ -219439,7 +219649,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.93,
-              "visualCue": "整个人物呈全黑剪影遮蔽状态，五官与全部面部细节均不可见"
+              "visualCue": "整个人物呈全黑剪影遮蔽状态，五官与全部面部细节均不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身及头部涂黑剪影"
             }
           ],
           "state": {
@@ -219561,7 +219774,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "褪去修女兜帽，红眸柔和平视，唇角挂着淡淡安宁浅笑"
+              "visualCue": "褪去修女兜帽，红眸柔和平视，唇角挂着淡淡安宁浅笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "脱去修女头纱并卸下圆锯"
             },
             {
               "id": "char_143_ghost|0|char_143_ghost_3",
@@ -219579,7 +219795,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "披散白发下双眉压低紧锁、红眸锐利，双唇平直抿紧"
+              "visualCue": "披散白发下双眉压低紧锁、红眸锐利，双唇平直抿紧",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "脱去修女头纱并卸下圆锯"
             },
             {
               "id": "char_143_ghost|0|char_143_ghost_4",
@@ -219597,7 +219816,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "红眸明亮专注，唇角较前格明显大幅扬起呈神秘笑意"
+              "visualCue": "红眸明亮专注，唇角较前格明显大幅扬起呈神秘笑意",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "脱去修女头纱并卸下圆锯"
             }
           ],
           "state": {
@@ -219746,7 +219968,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.95,
-              "visualCue": "整张面部完全隐没于纯黑暗影剪影中，五官均不可见"
+              "visualCue": "整张面部完全隐没于纯黑暗影剪影中，五官均不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部及上半身涂黑剪影"
             }
           ],
           "state": {
@@ -219983,7 +220208,10 @@
               ],
               "evidenceSource": "visual+alias",
               "confidence": 0.88,
-              "visualCue": "整张人物立绘呈纯黑剪影状态，面部五官与表情完全不可辨识"
+              "visualCue": "整张人物立绘呈纯黑剪影状态，面部五官与表情完全不可辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身与头部涂黑剪影"
             }
           ],
           "state": {
@@ -220166,7 +220394,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.94,
-              "visualCue": "整张面部与身形被浓黑阴影完全笼罩呈暗影剪影，五官不可辨识"
+              "visualCue": "整张面部与身形被浓黑阴影完全笼罩呈暗影剪影，五官不可辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部及上身暗影剪影"
             }
           ],
           "state": {
@@ -220201,7 +220432,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "头部与面部整体被纯黑剪影完全遮蔽，五官表情均不可见"
+              "visualCue": "头部与面部整体被纯黑剪影完全遮蔽，五官表情均不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身及头部涂黑剪影"
             },
             {
               "id": "char_1504_cqbw|0|char_1504_cqbw_3",
@@ -220292,7 +220526,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.93,
-              "visualCue": "暗色斗篷旧装下可见右眼冷峻直视，小口紧闭显露审慎戒备神情"
+              "visualCue": "暗色斗篷旧装下可见右眼冷峻直视，小口紧闭显露审慎戒备神情",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "背后浮现黑刃且橙光熄灭"
             },
             {
               "id": "char_1505_frstar_1|0|char_1505_frstar_2",
@@ -220310,7 +220547,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.9,
-              "visualCue": "整张面部与身形处于纯黑剪影暗化状态，五官完全不可见"
+              "visualCue": "整张面部与身形处于纯黑剪影暗化状态，五官完全不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身与头部涂黑剪影"
             },
             {
               "id": "char_1505_frstar_1|0|char_1505_frstar_3",
@@ -220328,7 +220568,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "霜刃环绕状态下可见右眼平稳闭合，小口轻闭透出苍凉无奈"
+              "visualCue": "霜刃环绕状态下可见右眼平稳闭合，小口轻闭透出苍凉无奈",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "周身浮现冰晶源石刃特效"
             },
             {
               "id": "char_1505_frstar_1|0|char_1505_frstar_4",
@@ -220346,7 +220589,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.94,
-              "visualCue": "霜刃展开映衬下可见右眼冷冽直视，双唇平直轻闭神色凛然"
+              "visualCue": "霜刃展开映衬下可见右眼冷冽直视，双唇平直轻闭神色凛然",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "周身浮现冰晶源石刃特效"
             },
             {
               "id": "char_1505_frstar_1|0|char_1505_frstar_5",
@@ -220364,7 +220610,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "可见右眼锐利怒视且眉峰压低，嘴巴大幅张开呈激愤呼喊状"
+              "visualCue": "可见右眼锐利怒视且眉峰压低，嘴巴大幅张开呈激愤呼喊状",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "周身浮现冰晶源石刃特效"
             },
             {
               "id": "char_1505_frstar_1|0|char_1505_frstar_6",
@@ -220382,7 +220631,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "可见右眼柔和睁开，唇角清晰上扬勾出克制而释然的浅笑"
+              "visualCue": "可见右眼柔和睁开，唇角清晰上扬勾出克制而释然的浅笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "周身浮现冰晶源石刃特效"
             },
             {
               "id": "char_1505_frstar_1|0|char_1505_frstar_7",
@@ -220547,7 +220799,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.95,
-              "visualCue": "全身及面部完全隐没在漆黑阴影剪影之中，五官表情无法辨识"
+              "visualCue": "全身及面部完全隐没在漆黑阴影剪影之中，五官表情无法辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身与头部涂黑剪影"
             }
           ],
           "state": {
@@ -220581,7 +220836,10 @@
               ],
               "evidenceSource": "visual+script+alias",
               "confidence": 0.94,
-              "visualCue": "整张面部完全隐没于漆黑暗影剪影中，眼口特征全不可辨"
+              "visualCue": "整张面部完全隐没于漆黑暗影剪影中，眼口特征全不可辨",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部及上身涂黑剪影"
             }
           ],
           "state": {
@@ -220873,7 +221131,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "左眼俏皮弯闭眨眼，右眼橙瞳明亮睁开，嘴角上扬呈甜美闭唇微笑。"
+              "visualCue": "左眼俏皮弯闭眨眼，右眼橙瞳明亮睁开，嘴角上扬呈甜美闭唇微笑。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "收起手中平底锅"
             },
             {
               "id": "char_196_sunbr_1|0|char_196_sunbr_3",
@@ -220892,7 +221153,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "双眼圆睁显惊慌，双眉略微上抬，嘴部张成圆形呈急切惊呼状。"
+              "visualCue": "双眼圆睁显惊慌，双眉略微上抬，嘴部张成圆形呈急切惊呼状。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "收起手中平底锅"
             },
             {
               "id": "char_196_sunbr_1|0|char_196_sunbr_4",
@@ -220911,7 +221175,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "左眼弯闭眨眼，右眼明亮睁开，小口开心张开上扬展露活泼笑颜。"
+              "visualCue": "左眼弯闭眨眼，右眼明亮睁开，小口开心张开上扬展露活泼笑颜。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "收起手中平底锅"
             },
             {
               "id": "char_196_sunbr_1|0|char_196_sunbr_5",
@@ -220930,7 +221197,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.94,
-              "visualCue": "双眼愉悦弯闭成明亮弧线，双眉舒展上扬，嘴部张开露出爽朗大笑。"
+              "visualCue": "双眼愉悦弯闭成明亮弧线，双眉舒展上扬，嘴部张开露出爽朗大笑。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "收起手中平底锅"
             },
             {
               "id": "char_196_sunbr_1|0|char_196_sunbr_6",
@@ -220949,7 +221219,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.9,
-              "visualCue": "双眉内侧明显上扬呈愁苦八字，双眼睁开神采黯淡，双唇紧闭微缩显沉重。"
+              "visualCue": "双眉内侧明显上扬呈愁苦八字，双眼睁开神采黯淡，双唇紧闭微缩显沉重。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "收起手中平底锅"
             },
             {
               "id": "char_196_sunbr_1|0|char_196_sunbr_7",
@@ -220968,7 +221241,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.89,
-              "visualCue": "双眉略微压平内收，双眼睁开专注直视，嘴唇紧闭略向下抿显认真。"
+              "visualCue": "双眉略微压平内收，双眼睁开专注直视，嘴唇紧闭略向下抿显认真。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "收起手中平底锅"
             },
             {
               "id": "char_196_sunbr_1|0|char_196_sunbr_8",
@@ -220987,7 +221263,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "双眉内侧挑起呈忧虑八字眉，双眼略显怯意，嘴唇微张下撇呈愧疚不安状。"
+              "visualCue": "双眉内侧挑起呈忧虑八字眉，双眼略显怯意，嘴唇微张下撇呈愧疚不安状。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "收起手中平底锅"
             },
             {
               "id": "char_196_sunbr_1|0|char_196_sunbr_9",
@@ -221006,7 +221285,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "整个头部与面部完全被纯黑剪影覆盖，五官均不可见。"
+              "visualCue": "整个头部与面部完全被纯黑剪影覆盖，五官均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影且无平底锅"
             }
           ],
           "state": {
@@ -221130,7 +221412,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.83,
-              "visualCue": "全身与面部呈纯黑剪影状态，五官轮廓完全不可辨识"
+              "visualCue": "全身与面部呈纯黑剪影状态，五官轮廓完全不可辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部及上半身涂黑剪影"
             }
           ],
           "state": {
@@ -221655,7 +221940,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.83,
-              "visualCue": "全身与面部呈纯黑剪影状态，五官轮廓完全不可辨识"
+              "visualCue": "全身与面部呈纯黑剪影状态，五官轮廓完全不可辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部及上半身涂黑剪影"
             }
           ],
           "state": {
@@ -221779,7 +222067,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.83,
-              "visualCue": "全身与面部呈纯黑剪影状态，五官轮廓完全不可辨识"
+              "visualCue": "全身与面部呈纯黑剪影状态，五官轮廓完全不可辨识",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部及上半身涂黑剪影"
             }
           ],
           "state": {
@@ -222001,7 +222292,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "整个头部与面部完全呈纯黑剪影覆盖，双眼与嘴部均不可辨识。"
+              "visualCue": "整个头部与面部完全呈纯黑剪影覆盖，双眼与嘴部均不可辨识。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
             }
           ],
           "state": {
@@ -222261,7 +222555,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "整个头部与面部完全呈纯黑剪影覆盖，五官均不可辨识。"
+              "visualCue": "整个头部与面部完全呈纯黑剪影覆盖，五官均不可辨识。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
             }
           ],
           "state": {
@@ -222410,7 +222707,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "整个头部与面部完全被纯黑剪影覆盖，五官细节均不可见。"
+              "visualCue": "整个头部与面部完全被纯黑剪影覆盖，五官细节均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
             }
           ],
           "state": {
@@ -223030,7 +223330,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "整个头部与面部完全被纯黑剪影覆盖，五官细节均不可辨识。"
+              "visualCue": "整个头部与面部完全被纯黑剪影覆盖，五官细节均不可辨识。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
             }
           ],
           "state": {
@@ -223141,7 +223444,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.95,
-              "visualCue": "全身及面部均笼罩在纯黑阴影剪影中，五官细节完全不可见"
+              "visualCue": "全身及面部均笼罩在纯黑阴影剪影中，五官细节完全不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身与头部涂黑剪影"
             }
           ],
           "state": {
@@ -223233,7 +223539,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "整个头部与面部完全呈纯黑剪影覆盖，双眼与嘴部均不可见。"
+              "visualCue": "整个头部与面部完全呈纯黑剪影覆盖，双眼与嘴部均不可见。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
             }
           ],
           "state": {
@@ -223306,7 +223615,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.84,
-              "visualCue": "头部与面部整体被纯黑剪影完全遮蔽，五官表情均不可见"
+              "visualCue": "头部与面部整体被纯黑剪影完全遮蔽，五官表情均不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头部及上半身涂黑剪影"
             }
           ],
           "state": {
@@ -223811,7 +224123,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "金色双眸平静直视，嘴唇自然闭合，神态稳重温和。"
+              "visualCue": "金色双眸平静直视，嘴唇自然闭合，神态稳重温和。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下肩扛黑色巨剑"
             },
             {
               "id": "char_333_sidero_1|0|char_333_sidero_3",
@@ -223830,7 +224145,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.82,
-              "visualCue": "右眼紧闭微挤，嘴角略微撇起咬唇，显露尴尬苦恼神色。"
+              "visualCue": "右眼紧闭微挤，嘴角略微撇起咬唇，显露尴尬苦恼神色。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下肩扛黑色巨剑"
             },
             {
               "id": "char_333_sidero_1|0|char_333_sidero_4",
@@ -223849,7 +224167,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.83,
-              "visualCue": "双眼平稳闭合，神色安静内敛，双唇平直合拢。"
+              "visualCue": "双眼平稳闭合，神色安静内敛，双唇平直合拢。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下肩扛黑色巨剑"
             },
             {
               "id": "char_333_sidero_1|0|char_333_sidero_5",
@@ -223868,7 +224189,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "金眸微睁显露意外，小口圆张似在诧异发问。"
+              "visualCue": "金眸微睁显露意外，小口圆张似在诧异发问。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下肩扛黑色巨剑"
             },
             {
               "id": "char_333_sidero_1|0|char_333_sidero_6",
@@ -223887,7 +224211,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "眉宇微垂面颊挂着细小冷汗，眼神透出关切与困扰，双唇轻抿。"
+              "visualCue": "眉宇微垂面颊挂着细小冷汗，眼神透出关切与困扰，双唇轻抿。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下肩扛黑色巨剑"
             },
             {
               "id": "char_333_sidero_1|0|char_333_sidero_7",
@@ -223906,7 +224233,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.91,
-              "visualCue": "双眉压低眼神锐利直视，张口坚决喝止，透出认真怒气。"
+              "visualCue": "双眉压低眼神锐利直视，张口坚决喝止，透出认真怒气。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下肩扛黑色巨剑"
             },
             {
               "id": "char_333_sidero_1|0|char_333_sidero_8",
@@ -223925,7 +224255,10 @@
               ],
               "evidenceSource": "visual+script",
               "confidence": 0.92,
-              "visualCue": "双眼笑成弯弯月牙闭合，嘴角舒展上扬洋溢明朗喜悦。"
+              "visualCue": "双眼笑成弯弯月牙闭合，嘴角舒展上扬洋溢明朗喜悦。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "卸下肩扛黑色巨剑"
             }
           ],
           "state": {
@@ -225463,7 +225796,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.83,
-              "visualCue": "双眉微压目光锐利专注，双唇平直闭合呈现战斗戒备姿态。"
+              "visualCue": "双眉微压目光锐利专注，双唇平直闭合呈现战斗戒备姿态。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "右手扶握黑色战术防爆盾"
             },
             {
               "id": "char_457_blitz_1|0|char_457_blitz_1_5",
@@ -225482,7 +225818,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.83,
-              "visualCue": "持盾姿态下左眼轻眨含笑，嘴角扬起自信风趣的灿烂笑容。"
+              "visualCue": "持盾姿态下左眼轻眨含笑，嘴角扬起自信风趣的灿烂笑容。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "右手扶握黑色战术防爆盾"
             },
             {
               "id": "char_457_blitz_1|0|char_457_blitz_1_6",
@@ -225501,7 +225840,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.83,
-              "visualCue": "持盾直视前方神态从容，嘴角向上弯出可靠镇定的微笑。"
+              "visualCue": "持盾直视前方神态从容，嘴角向上弯出可靠镇定的微笑。",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "右手扶握黑色战术防爆盾"
             }
           ],
           "state": {
@@ -225553,7 +225895,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.82,
-              "visualCue": "面部神态与基态几乎一致，目光锐利沉着、双唇平合紧抿"
+              "visualCue": "面部神态与基态几乎一致，目光锐利沉着、双唇平合紧抿",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "右腿外侧加挂黑色霰弹枪"
             },
             {
               "id": "char_458_rfrost_1|0|char_458_rfrost_1_4",
@@ -225571,7 +225916,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.82,
-              "visualCue": "双眸凝神紧盯前方，口部明显张开高声示警"
+              "visualCue": "双眸凝神紧盯前方，口部明显张开高声示警",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "右腿外侧加挂黑色霰弹枪"
             }
           ],
           "state": {
@@ -225606,7 +225954,10 @@
               ],
               "evidenceSource": "visual",
               "confidence": 0.8,
-              "visualCue": "相较基准绿色钢盔切换为饰纹金属盔与全包式锁子甲面罩，双眼与嘴部均被重盔面甲遮蔽，无法辨识面部表情。"
+              "visualCue": "相较基准绿色钢盔切换为饰纹金属盔与全包式锁子甲面罩，双眼与嘴部均被重盔面甲遮蔽，无法辨识面部表情。",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换装白色尖顶头盔与军装"
             }
           ],
           "state": {

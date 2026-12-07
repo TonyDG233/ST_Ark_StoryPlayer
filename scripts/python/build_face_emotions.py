@@ -351,6 +351,11 @@ def build_face_emotions_document(
     )
 
     t_root = tagging_root if tagging_root is not None else (repo_root / "reference" / "tagging_tasks" / "portrait_face")
+    # 机器视觉全身异态补充基线（优先级：原始批次 < 机器基线补充(reviewStatus=auto) < 人类 face_emotions.override.json）
+    body_supp_path = t_root / "_body_state_machine_supplement.json"
+    body_supp_items: dict[str, Any] = (
+        (_load_json(body_supp_path) or {}).get("items", {}) if body_supp_path.is_file() else {}
+    )
     resolved_batches = batches if batches is not None else discover_face_batches(t_root)
     group_states: dict[str, Any] = states_doc.get("groups") or {}
     states_packs: dict[str, Any] = states_doc.get("packs") or {}
@@ -369,10 +374,19 @@ def build_face_emotions_document(
             gi = int(raw_doc.get("groupIndex", 0))
             if not pack_id:
                 continue
-            cleaned_items = [
-                _clean_item(it, face_ov_items.get(str(it.get("id") or "")))
-                for it in (raw_doc.get("items") or [])
-            ]
+            cleaned_items = []
+            for it in (raw_doc.get("items") or []):
+                iid = str(it.get("id") or "")
+                base_it = dict(it)
+                supp = body_supp_items.get(iid)
+                if isinstance(supp, Mapping):
+                    if isinstance(supp.get("bodyCondition"), str) and supp["bodyCondition"].strip() not in ("", "normal"):
+                        base_it["bodyCondition"] = supp["bodyCondition"].strip()
+                    if isinstance(supp.get("bodyNote"), str) and supp["bodyNote"].strip():
+                        base_it["bodyNote"] = supp["bodyNote"].strip()
+                    if base_it.get("reviewStatus") != "verified":
+                        base_it["reviewStatus"] = "auto"
+                cleaned_items.append(_clean_item(base_it, face_ov_items.get(iid)))
             cleaned_items.sort(key=lambda x: x["id"])
             packs_map.setdefault(pack_id, {})[gi] = cleaned_items
             if isinstance(raw_doc.get("state"), Mapping):
