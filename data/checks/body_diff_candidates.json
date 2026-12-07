@@ -1,18 +1,39 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T13:15:17Z",
+  "generatedAt": "2026-12-07T13:56:11Z",
   "summary": {
-    "scannedWholeBodyPacks": 268,
-    "scannedWholeBodySprites": 1078,
-    "pixelHighCount": 215,
-    "pixelMediumCount": 89,
-    "textOnlyCount": 58,
-    "totalCandidates": 363,
-    "uniqueCandidatePacks": 149,
-    "pixelFlaggedPacks": 109,
-    "alreadyTaggedCount": 149
+    "scannedWholeBodyPacks": 292,
+    "scannedWholeBodySprites": 1138,
+    "pixelHighCount": 227,
+    "pixelMediumCount": 99,
+    "textOnlyCount": 61,
+    "totalCandidates": 396,
+    "uniqueCandidatePacks": 169,
+    "pixelFlaggedPacks": 119,
+    "alreadyTaggedCount": 174
   },
   "items": [
+    {
+      "id": "avg_npc_143|0|avg_npc_143#2",
+      "pack": "avg_npc_143",
+      "groupIndex": 0,
+      "sprite": "avg_npc_143#2",
+      "charName": "墨魉",
+      "frequency": 168,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 94.25,
+      "bodyMeanDelta": 182.9,
+      "bodyDarkShift": -0.01,
+      "bodyRedShift": 10.46,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
     {
       "id": "avg_npc_1482_1|0|7$1",
       "pack": "avg_npc_1482_1",
@@ -734,6 +755,27 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_1244_1|0|3$1",
+      "pack": "avg_npc_1244_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "avg_npc_1244_1",
+      "frequency": 66,
+      "coreEmotion": "无奈",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 76.27,
+      "bodyMeanDelta": 71.8,
+      "bodyDarkShift": -49.89,
+      "bodyRedShift": 21.41,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "avg_115_headbr_1|0|9$1",
       "pack": "avg_115_headbr_1",
       "groupIndex": 0,
@@ -1014,6 +1056,27 @@
       "textKeywords": [],
       "bodyCondition": "special_form",
       "bodyNote": "换穿灰黑囚服"
+    },
+    {
+      "id": "avg_npc_1244_1|0|4$1",
+      "pack": "avg_npc_1244_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "avg_npc_1244_1",
+      "frequency": 66,
+      "coreEmotion": "开心",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 72.56,
+      "bodyMeanDelta": 53.11,
+      "bodyDarkShift": -44.3,
+      "bodyRedShift": 23.07,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
     },
     {
       "id": "char_226_hmau_1|0|char_226_hmau_2",
@@ -2815,6 +2878,27 @@
       "bodyNote": "上半身黑影剪影"
     },
     {
+      "id": "avg_npc_037|0|avg_npc_037_2",
+      "pack": "avg_npc_037",
+      "groupIndex": 0,
+      "sprite": "avg_npc_037_2",
+      "charName": "avg_npc_037",
+      "frequency": 248,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 34.71,
+      "bodyMeanDelta": 44.39,
+      "bodyDarkShift": 1.22,
+      "bodyRedShift": 2.88,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_279_excu_4|0|char_279_excu_6",
       "pack": "char_279_excu_4",
       "groupIndex": 0,
@@ -3852,6 +3936,27 @@
       "bodyNote": "左胸衣物染血且收起折扇"
     },
     {
+      "id": "avg_npc_1244_1|0|2$1",
+      "pack": "avg_npc_1244_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_1244_1",
+      "frequency": 66,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 18.91,
+      "bodyMeanDelta": 28.79,
+      "bodyDarkShift": -7.76,
+      "bodyRedShift": 3.56,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "char_109_fmout_1|0|char_109_fmout_2",
       "pack": "char_109_fmout_1",
       "groupIndex": 0,
@@ -4198,6 +4303,52 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_092|0|avg_npc_092_4",
+      "pack": "avg_npc_092",
+      "groupIndex": 0,
+      "sprite": "avg_npc_092_4",
+      "charName": "avg_npc_092",
+      "frequency": 252,
+      "coreEmotion": "痛苦",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "text_keyword",
+        "tagged"
+      ],
+      "bodyDiffPct": 13.7,
+      "bodyMeanDelta": 20.87,
+      "bodyDarkShift": 3.95,
+      "bodyRedShift": 5.09,
+      "textKeywords": [
+        "流血"
+      ],
+      "bodyCondition": "injured",
+      "bodyNote": "额头流血伴血污战损"
+    },
+    {
+      "id": "avg_npc_092|0|avg_npc_092_3",
+      "pack": "avg_npc_092",
+      "groupIndex": 0,
+      "sprite": "avg_npc_092_3",
+      "charName": "avg_npc_092",
+      "frequency": 252,
+      "coreEmotion": "悲伤",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high"
+      ],
+      "bodyDiffPct": 13.65,
+      "bodyMeanDelta": 20.93,
+      "bodyDarkShift": 4.17,
+      "bodyRedShift": 4.17,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
       "id": "avg_npc_2253_1|0|8$1",
       "pack": "avg_npc_2253_1",
       "groupIndex": 0,
@@ -4373,6 +4524,28 @@
       "bodyNote": null
     },
     {
+      "id": "char_1011_wizard_1|0|char_1011_wizard_2",
+      "pack": "char_1011_wizard_1",
+      "groupIndex": 0,
+      "sprite": "char_1011_wizard_2",
+      "charName": "char_1011_wizard_1",
+      "frequency": 310,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "tagged"
+      ],
+      "bodyDiffPct": 11.68,
+      "bodyMeanDelta": 14.5,
+      "bodyDarkShift": 0.64,
+      "bodyRedShift": 114.73,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "周身缠绕红光法术"
+    },
+    {
       "id": "avg_103_angel_1|0|10$1",
       "pack": "avg_103_angel_1",
       "groupIndex": 0,
@@ -4392,6 +4565,94 @@
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1686_1|0|5$1",
+      "pack": "avg_npc_1686_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "阴沉的居民",
+      "frequency": 26,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "tagged"
+      ],
+      "bodyDiffPct": 10.74,
+      "bodyMeanDelta": 14.21,
+      "bodyDarkShift": 7.58,
+      "bodyRedShift": 2.78,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "腰灯燃起紫色火焰"
+    },
+    {
+      "id": "avg_npc_1687_1|0|5$1",
+      "pack": "avg_npc_1687_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "avg_npc_1687_1",
+      "frequency": 19,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "tagged"
+      ],
+      "bodyDiffPct": 10.74,
+      "bodyMeanDelta": 14.21,
+      "bodyDarkShift": 7.58,
+      "bodyRedShift": 2.78,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "腰灯燃起紫色火焰"
+    },
+    {
+      "id": "avg_npc_1752_1|0|5$1",
+      "pack": "avg_npc_1752_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "焦急的居民",
+      "frequency": 41,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "tagged"
+      ],
+      "bodyDiffPct": 10.63,
+      "bodyMeanDelta": 14.19,
+      "bodyDarkShift": 7.81,
+      "bodyRedShift": 2.76,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "腰灯燃起紫色火焰"
+    },
+    {
+      "id": "avg_npc_1753_1|0|5$1",
+      "pack": "avg_npc_1753_1",
+      "groupIndex": 0,
+      "sprite": "5$1",
+      "charName": "酒馆老板",
+      "frequency": 9,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "high",
+      "reasons": [
+        "pixel_high",
+        "tagged"
+      ],
+      "bodyDiffPct": 10.63,
+      "bodyMeanDelta": 14.19,
+      "bodyDarkShift": 7.81,
+      "bodyRedShift": 2.76,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "提灯与肩带燃起紫焰"
     },
     {
       "id": "char_458_rfrost_1|0|char_458_rfrost_1_3",
@@ -5249,6 +5510,50 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_1752_1|0|2$1",
+      "pack": "avg_npc_1752_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "焦急的居民",
+      "frequency": 41,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "tagged"
+      ],
+      "bodyDiffPct": 6.74,
+      "bodyMeanDelta": 5.74,
+      "bodyDarkShift": 3.21,
+      "bodyRedShift": 58.41,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "腰间提灯亮起橙光"
+    },
+    {
+      "id": "avg_npc_1753_1|0|2$1",
+      "pack": "avg_npc_1753_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "酒馆老板",
+      "frequency": 9,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "tagged"
+      ],
+      "bodyDiffPct": 6.74,
+      "bodyMeanDelta": 5.74,
+      "bodyDarkShift": 3.21,
+      "bodyRedShift": 58.41,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "腰间提灯亮起橙光"
+    },
+    {
       "id": "avg_141_nights_1|0|2$1",
       "pack": "avg_141_nights_1",
       "groupIndex": 0,
@@ -5268,6 +5573,50 @@
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1686_1|0|2$1",
+      "pack": "avg_npc_1686_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "阴沉的居民",
+      "frequency": 26,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "tagged"
+      ],
+      "bodyDiffPct": 6.7,
+      "bodyMeanDelta": 5.74,
+      "bodyDarkShift": 3.22,
+      "bodyRedShift": 58.62,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "腰间提灯亮起橙光"
+    },
+    {
+      "id": "avg_npc_1687_1|0|2$1",
+      "pack": "avg_npc_1687_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_1687_1",
+      "frequency": 19,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "tagged"
+      ],
+      "bodyDiffPct": 6.7,
+      "bodyMeanDelta": 5.74,
+      "bodyDarkShift": 3.22,
+      "bodyRedShift": 58.62,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "腰间提灯亮起橙光"
     },
     {
       "id": "avg_npc_1730_1|0|3$1",
@@ -5478,6 +5827,94 @@
       "textKeywords": [],
       "bodyCondition": null,
       "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1686_1|0|4$1",
+      "pack": "avg_npc_1686_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "阴沉的居民",
+      "frequency": 26,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "tagged"
+      ],
+      "bodyDiffPct": 5.77,
+      "bodyMeanDelta": 4.85,
+      "bodyDarkShift": 2.59,
+      "bodyRedShift": 4.7,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "腰间提灯泛起紫光"
+    },
+    {
+      "id": "avg_npc_1687_1|0|4$1",
+      "pack": "avg_npc_1687_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "avg_npc_1687_1",
+      "frequency": 19,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "tagged"
+      ],
+      "bodyDiffPct": 5.77,
+      "bodyMeanDelta": 4.85,
+      "bodyDarkShift": 2.59,
+      "bodyRedShift": 4.7,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "腰间提灯泛起紫光"
+    },
+    {
+      "id": "avg_npc_1752_1|0|4$1",
+      "pack": "avg_npc_1752_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "焦急的居民",
+      "frequency": 41,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "tagged"
+      ],
+      "bodyDiffPct": 5.73,
+      "bodyMeanDelta": 4.85,
+      "bodyDarkShift": 2.58,
+      "bodyRedShift": 4.75,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "腰间提灯泛起紫光"
+    },
+    {
+      "id": "avg_npc_1753_1|0|4$1",
+      "pack": "avg_npc_1753_1",
+      "groupIndex": 0,
+      "sprite": "4$1",
+      "charName": "酒馆老板",
+      "frequency": 9,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "tagged"
+      ],
+      "bodyDiffPct": 5.73,
+      "bodyMeanDelta": 4.85,
+      "bodyDarkShift": 2.58,
+      "bodyRedShift": 4.75,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "腰间提灯发出紫光"
     },
     {
       "id": "avg_npc_424_1|0|2$1",
@@ -5880,6 +6317,31 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_136|0|avg_npc_136_1#3",
+      "pack": "avg_npc_136",
+      "groupIndex": 0,
+      "sprite": "avg_npc_136_1#3",
+      "charName": "avg_npc_136",
+      "frequency": 39,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium",
+        "text_keyword",
+        "tagged"
+      ],
+      "bodyDiffPct": 4.14,
+      "bodyMeanDelta": 5.89,
+      "bodyDarkShift": 0.08,
+      "bodyRedShift": 0.94,
+      "textKeywords": [
+        "黑影"
+      ],
+      "bodyCondition": "silhouette",
+      "bodyNote": "头面部与扶帽右臂黑影"
+    },
+    {
       "id": "avg_4143_sensi_1|0|11$1",
       "pack": "avg_4143_sensi_1",
       "groupIndex": 0,
@@ -5900,6 +6362,27 @@
       "textKeywords": [],
       "bodyCondition": "silhouette",
       "bodyNote": "头脸黑影且单眼亮白光"
+    },
+    {
+      "id": "avg_npc_136|0|avg_npc_136_1#4",
+      "pack": "avg_npc_136",
+      "groupIndex": 0,
+      "sprite": "avg_npc_136_1#4",
+      "charName": "avg_npc_136",
+      "frequency": 39,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "medium",
+      "reasons": [
+        "pixel_medium"
+      ],
+      "bodyDiffPct": 4.12,
+      "bodyMeanDelta": 5.85,
+      "bodyDarkShift": 0.24,
+      "bodyRedShift": 1.04,
+      "textKeywords": [],
+      "bodyCondition": null,
+      "bodyNote": null
     },
     {
       "id": "avg_4143_sensi_1|0|10$1",
@@ -6756,6 +7239,30 @@
       ],
       "bodyCondition": null,
       "bodyNote": null
+    },
+    {
+      "id": "avg_npc_136|0|avg_npc_136_1#2",
+      "pack": "avg_npc_136",
+      "groupIndex": 0,
+      "sprite": "avg_npc_136_1#2",
+      "charName": "avg_npc_136",
+      "frequency": 39,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword",
+        "tagged"
+      ],
+      "bodyDiffPct": 0.03,
+      "bodyMeanDelta": 0.07,
+      "bodyDarkShift": -0.04,
+      "bodyRedShift": 2.42,
+      "textKeywords": [
+        "黑影"
+      ],
+      "bodyCondition": "silhouette",
+      "bodyNote": "头面部重度黑影遮蔽"
     },
     {
       "id": "avg_npc_483_1|0|4$1",
@@ -7690,6 +8197,27 @@
       "bodyNote": "面具额部新增菱形符印"
     },
     {
+      "id": "avg_npc_1696_1|0|2$1",
+      "pack": "avg_npc_1696_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_1696_1",
+      "frequency": 48,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "腰间玻璃灯亮起橙光"
+    },
+    {
       "id": "avg_npc_969_1|0|4$1",
       "pack": "avg_npc_969_1",
       "groupIndex": 0,
@@ -7897,6 +8425,50 @@
       "bodyNote": null
     },
     {
+      "id": "avg_npc_2226_1|0|1$1",
+      "pack": "avg_npc_2226_1",
+      "groupIndex": 0,
+      "sprite": "1$1",
+      "charName": "avg_npc_2226_1",
+      "frequency": 32,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "重伤"
+      ],
+      "bodyCondition": null,
+      "bodyNote": null
+    },
+    {
+      "id": "avg_npc_2358_1|0|2$1",
+      "pack": "avg_npc_2358_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_2358_1",
+      "frequency": 32,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "摘下黄色矿工安全帽"
+    },
+    {
       "id": "avg_npc_1385_1|0|6$1",
       "pack": "avg_npc_1385_1",
       "groupIndex": 0,
@@ -8010,6 +8582,69 @@
       "bodyNote": "额前浮现发光菱形印记"
     },
     {
+      "id": "avg_npc_2349_1|0|2$1",
+      "pack": "avg_npc_2349_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_2349_1",
+      "frequency": 15,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "头顶生出深色羽冠"
+    },
+    {
+      "id": "avg_npc_1689_1|0|2$1",
+      "pack": "avg_npc_1689_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_1689_1",
+      "frequency": 14,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "腰间瓶灯亮起橙光"
+    },
+    {
+      "id": "avg_npc_1695_1|0|3$1",
+      "pack": "avg_npc_1695_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "狂热的居民",
+      "frequency": 14,
+      "coreEmotion": "微笑",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "紫瞳与面颈微光特效"
+    },
+    {
       "id": "avg_npc_1833_1|0|2$1",
       "pack": "avg_npc_1833_1",
       "groupIndex": 0,
@@ -8054,6 +8689,93 @@
       ],
       "bodyCondition": null,
       "bodyNote": null
+    },
+    {
+      "id": "avg_npc_1578_1|0|3$1",
+      "pack": "avg_npc_1578_1",
+      "groupIndex": 0,
+      "sprite": "3$1",
+      "charName": "avg_npc_1578_1",
+      "frequency": 3,
+      "coreEmotion": null,
+      "faceOccluded": true,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "special_form",
+      "bodyNote": "诱光球转为粉红强光"
+    },
+    {
+      "id": "avg_npc_2259_1|0|2$1",
+      "pack": "avg_npc_2259_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_2259_1",
+      "frequency": 1,
+      "coreEmotion": "严肃",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "text_keyword",
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [
+        "异化"
+      ],
+      "bodyCondition": "special_form",
+      "bodyNote": "眼部浮现金色菱形光纹"
+    },
+    {
+      "id": "avg_npc_1756_1|0|2$1",
+      "pack": "avg_npc_1756_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_1756_1",
+      "frequency": 0,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "腰间瓶灯亮起橙光"
+    },
+    {
+      "id": "avg_npc_1757_1|0|2$1",
+      "pack": "avg_npc_1757_1",
+      "groupIndex": 0,
+      "sprite": "2$1",
+      "charName": "avg_npc_1757_1",
+      "frequency": 0,
+      "coreEmotion": "平静",
+      "faceOccluded": false,
+      "tier": "text_only",
+      "reasons": [
+        "tagged"
+      ],
+      "bodyDiffPct": null,
+      "bodyMeanDelta": null,
+      "bodyDarkShift": null,
+      "bodyRedShift": null,
+      "textKeywords": [],
+      "bodyCondition": "armed_or_prop",
+      "bodyNote": "腰间瓶灯亮起橙光"
     },
     {
       "id": "avg_npc_1980_1|0|2$1",

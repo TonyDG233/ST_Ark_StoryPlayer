@@ -105564,6 +105564,41 @@
         }
       ]
     },
+    "avg_npc_037": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_037|0|avg_npc_037_2",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "遮面",
+                "冷峻",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "兜帽遮脸常规出场待命"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "兜帽阴影完全遮脸衣袍洁净",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_043_1": {
       "groups": [
         {
@@ -105653,6 +105688,98 @@
             "pose": "正面立绘",
             "sceneUsage": "早期剧情或特定章节登场场合",
             "shortLabel": "炎狱炎熔（洪炉示岁早期立绘）"
+          }
+        }
+      ]
+    },
+    "avg_npc_045_nn_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_045_nn_1|0|avg_npc_045_nn_2",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "雀跃",
+                "纯真",
+                "喜悦"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "开心玩耍或收到善意回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯成月牙张口灿烂大笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_045_nn_1|0|avg_npc_045_nn_3",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊奇",
+                "怔住",
+                "天真"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "遇到新奇事物或突发状况"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目圆睁眉梢微扬张口成O型",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_045_nn_1|0|avg_npc_045_nn_4",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "不满",
+                "倔强",
+                "委屈"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "闹别扭或表达不满抗议"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉倒竖嘴角下撇眼神不满",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_045_nn_1|0|avg_npc_045_nn_5",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "失落",
+                "低落",
+                "楚楚"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "受委屈或情绪低落倾诉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉微蹙目光低垂嘴角下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -106628,6 +106755,265 @@
             "pose": "正面立绘",
             "sceneUsage": "特定装束或限定情境剧情场合",
             "shortLabel": "第八章近卫持影霄战姿"
+          }
+        }
+      ]
+    },
+    "avg_npc_092": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_092|0|avg_npc_092_2",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凝重",
+                "不满",
+                "警觉"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "面对威胁时神情紧绷"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧蹙下压眼神凝重抿嘴",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_092|0|avg_npc_092_3",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "哀伤",
+                "疲惫",
+                "无力"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "身心俱疲时低落叹息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉低垂双目无神神情哀伤",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_092|0|avg_npc_092_4",
+              "coreEmotion": "痛苦",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "伤痛",
+                "虚弱",
+                "隐忍"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "负伤流血时强忍痛楚"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "额头流血眉宇紧蹙眼神虚弱",
+              "reviewStatus": "auto",
+              "bodyCondition": "injured",
+              "bodyNote": "额头流血伴血污战损"
+            },
+            {
+              "id": "avg_npc_092|0|avg_npc_092_5",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊惶",
+                "焦急",
+                "错愕"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "目睹变故时惊慌失措"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头高挑双目睁大微张开口",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_093": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_093|0|avg_npc_093_2",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凝重",
+                "警惕",
+                "板脸"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "面对变故神情凝重回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微蹙下压嘴角紧抿下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_093|0|avg_npc_093_3",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "慈祥",
+                "欣慰",
+                "释然"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "宽慰他人或温和寒暄"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼微闭眉宇舒展嘴角含笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_093|0|avg_npc_093_4",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊慌",
+                "错愕",
+                "不安"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "突发意外时惊愕询问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢高挑双目圆睁嘴唇微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_093|0|avg_npc_093_5",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "哀伤",
+                "无助",
+                "落寞"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇不幸时低落倾诉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉低垂眼神黯淡嘴角下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1000_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1000_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "随性",
+                "淡定",
+                "自然"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常街头闲聊或平淡回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平稳目视前方嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1000_1|0|2$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊恐",
+                "慌张",
+                "冷汗"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "遭遇惊吓时面色发青大喊"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面色发青冒冷汗瞪眼张大嘴",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1000_1|0|3$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "紧张",
+                "尴尬",
+                "发怵"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "遇事心虚或担忧尴尬沉默"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面颊挂汗眉头微蹙抿嘴发怵",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -110945,6 +111331,79 @@
         }
       ]
     },
+    "avg_npc_109": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_109|0|avg_npc_109_2",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "慌张",
+                "局促",
+                "不安"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "突发状况时慌张解释应对"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧蹙眼神慌乱嘴唇微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_109|0|avg_npc_109_3",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "麻木",
+                "呆滞",
+                "疲惫"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "麻木听令或心神涣散发呆"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神空洞无神眉眼低垂嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_109|0|avg_npc_109_4",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "认真",
+                "凝重",
+                "警觉"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "正式商谈或神情严肃表态"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微压目光专注嘴唇紧闭",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_1113_1": {
       "groups": [
         {
@@ -113959,6 +114418,269 @@
         }
       ]
     },
+    "avg_npc_1160_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1160_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉稳",
+                "淡然",
+                "平和"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "老修士日常倾听或平淡回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "白眉平展红眸平视胡须下嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|10$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊愕",
+                "警觉",
+                "微怔"
+              ],
+              "eyes": "wide",
+              "mouth": "closed",
+              "usageContexts": [
+                "突遇变故时神情微怔警觉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "白眉微扬红眸睁大露白嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|11$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "慈祥",
+                "宽慰",
+                "安详"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "温和宽慰他人或欣慰闭目微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目柔和闭起白眉舒展胡下含笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|12$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "悲悯",
+                "关切"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "担忧他人安危或忧虑劝解"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字白眉高挑眼露忧色唇角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|13$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "慈和",
+                "友善",
+                "欣慰"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常温和交谈或友善回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "红眸温和睁开胡须下微露浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|2$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "闭目",
+                "静思",
+                "安详"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目祈祷或陷入沉思回忆"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目紧闭白眉平缓胡须下嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|3$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "倦怠",
+                "叹息",
+                "微眯"
+              ],
+              "eyes": "narrowed",
+              "mouth": "talking",
+              "usageContexts": [
+                "谈及往事时单眼微闭轻声开口"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "画面左眼闭合右眼睁开胡下微张口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|4$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诙谐",
+                "温和",
+                "眨眼"
+              ],
+              "eyes": "narrowed",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻松调侃或温和示意回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "画面右眼闭合左眼睁开胡下微露笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|5$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "审视",
+                "沉静",
+                "凝重"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "端详对方或沉静思索局势"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼微眯凝视白眉平直嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|6$1",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "探询",
+                "专注",
+                "发问"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "察觉异样时睁眼开口询问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁开注视前方胡须下微张口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|7$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "悲悯",
+                "哀痛",
+                "叹息"
+              ],
+              "eyes": "closed",
+              "mouth": "frown",
+              "usageContexts": [
+                "哀悼逝者或沉痛闭目叹息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字白眉紧蹙双目紧闭唇角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|8$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "严厉",
+                "隐忍",
+                "愠怒"
+              ],
+              "eyes": "closed",
+              "mouth": "frown",
+              "usageContexts": [
+                "强压怒火或严厉闭目斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "白眉深锁压低双目紧闭神情严峻",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1160_1|0|9$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "怒视",
+                "威严",
+                "斥责"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "面对冲突或亵渎时严辞怒斥"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "白眉倒竖紧锁红眸怒视唇角下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_1183_1": {
       "groups": [
         {
@@ -114249,6 +114971,220 @@
               "evidenceSource": "visual+script",
               "confidence": 0.91,
               "visualCue": "面颊浮现明显汗滴，双眉内蹙、小口微张透出紧张焦急"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1186_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1186_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平淡",
+                "沉默",
+                "克制"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常站立倾听或平淡回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "长刘海完全遮眼嘴唇自然闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1186_1|0|2$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "喜悦",
+                "开朗",
+                "露齿"
+              ],
+              "eyes": "occluded",
+              "mouth": "smile",
+              "usageContexts": [
+                "心情愉快时露出灿烂笑容"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "长刘海完全遮眼嘴角明显上扬露齿",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1188_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1188_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温顺",
+                "安分"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "沙地兽常态出场或静候"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "圆眼自然睁开双耳竖起嘴部闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1188_1|0|2$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惬意",
+                "乖巧"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "受抚摸放松或满足歇息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯闭神态安逸嘴角微敛",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1188_1|0|3$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "欢快",
+                "活泼"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "沙地兽兴奋鸣叫或亲近"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼明亮张口露齿嘴角上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1188_1|0|4$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "警惕",
+                "戒备"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "察觉异动进入警觉状态"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "上睑斜压眼神锐利嘴部紧闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1188_1|0|5$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愉悦",
+                "亲昵"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "心情愉悦回应或示好"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神灵动嘴角明显上扬露浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1188_1|0|6$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "低落"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "受挫委屈或可怜求安慰"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "左耳耷拉眼睑下垂神情委屈",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1188_1|0|7$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凶狠",
+                "不满"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "受激怒威慑或表达抗拒"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼紧压眼神凶戾嘴角微撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1188_1|0|8$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊奇",
+                "机警"
+              ],
+              "eyes": "wide",
+              "mouth": "closed",
+              "usageContexts": [
+                "突然受惊或好奇张望"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁圆上睑抬高神情惊奇",
+              "reviewStatus": "auto"
             }
           ],
           "state": {
@@ -117218,6 +118154,236 @@
               "evidenceSource": "visual",
               "confidence": 0.88,
               "visualCue": "眉眼舒和嘴角轻扬颊边现浅笑涡",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1243_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1243_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉默",
+                "冷峻"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "樵夫常态出场或平静沉默"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平直目光沉静嘴唇自然闭拢",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1243_1|0|2$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "内敛",
+                "沉吟"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目思索或默然回忆"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼闭合眉宇沉静嘴部紧闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1243_1|0|3$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷厉",
+                "压迫"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "眼神凌厉沉默对峙或警戒"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧蹙眼含红芒嘴唇紧抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1243_1|0|4$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平淡",
+                "低沉"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "低声平静开口或简短陈述"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展神色如常嘴唇微张说话",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1243_1|0|5$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "暴怒",
+                "厉声"
+              ],
+              "eyes": "narrowed",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "情绪爆发怒喝或激烈冲突"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉倒竖眼带红芒大口怒斥",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1243_1|0|6$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "淡然"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "神情缓和展露克制微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉宇舒缓眼神柔和嘴角轻微上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1243_1|0|7$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉重",
+                "警告"
+              ],
+              "eyes": "narrowed",
+              "mouth": "talking",
+              "usageContexts": [
+                "沉声质问或严肃出言告诫"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头压低眼神锐利微张嘴咬牙发言",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1244_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1244_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平和",
+                "从容"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "日常对话或温和回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "睁眼平视，嘴微张呈交谈状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1244_1|0|2$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "认真",
+                "警惕"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "正色交谈或面对警戒局面"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉峰微压眼神专注，嘴唇平抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1244_1|0|3$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "叹息",
+                "克制"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "暂作思索或无奈叹息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目闭合微蹙眉，闭唇显克制",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1244_1|0|4$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "欣喜",
+                "爽朗"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "心情愉悦或热情欢笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼弯起带笑意，张口露齿大笑",
               "reviewStatus": "auto"
             }
           ],
@@ -120394,6 +121560,80 @@
         }
       ]
     },
+    "avg_npc_136": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_136|0|avg_npc_136_1#2",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "阴沉",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "黑影笼罩神秘出场威慑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "警帽与头面部被重度黑影遮蔽",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头面部重度黑影遮蔽"
+            },
+            {
+              "id": "avg_npc_136|0|avg_npc_136_1#3",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "阴沉",
+                "蓄势"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "黑影中扶帽冷酷现身"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头面部与扶帽右臂均呈重度黑影",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头面部与扶帽右臂黑影"
+            },
+            {
+              "id": "avg_npc_136|0|avg_npc_136_1#4",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷静",
+                "干练"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "狱警扶帽致意或冷峻审视"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "抬手扶帽眼神锐利嘴部平直闭拢",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_137": {
       "groups": [
         {
@@ -121443,6 +122683,117 @@
         }
       ]
     },
+    "avg_npc_1383_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1383_1|0|1$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "诡谲",
+                "静默",
+                "微光"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "海嗣常态现身或静默对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "无五官光核呈蓝紫三点柔光脉动",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1383_1|0|2$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "异动",
+                "微颤",
+                "低鸣"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "海嗣感知外界时核心光斑微变"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "无五官光核内泛淡粉紫三点光晕",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1383_1|0|3$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "躁动",
+                "蓄势",
+                "闪耀"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "海嗣情绪波动或能量汇聚"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "无五官光核泛亮紫红涟漪强光",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1383_1|0|4$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "绽裂",
+                "异变",
+                "威慑"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "海嗣展开形态释放异样压迫"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "无五官光核裂开呈三瓣蓝光花纹",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1383_1|0|5$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "聚焦",
+                "凝视",
+                "锐利"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "海嗣锁定目标时核心收束发光"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "无五官光核收束为菱形星芒竖纹",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_1384_1": {
       "groups": [
         {
@@ -122416,6 +123767,168 @@
         }
       ]
     },
+    "avg_npc_140": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_140|0|1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "激愤",
+                "焦躁",
+                "喝斥"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "冲突对峙时愤怒质问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉倒竖瞪眼张口露齿怒斥",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_140|0|2",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "自然",
+                "沉稳",
+                "平和"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常站立倾听或平淡回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展平视嘴唇自然闭合",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_141": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_141|0|1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "自然",
+                "应答"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "日常交谈时轻声回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目清澈平视樱唇微张交谈",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_141|0|2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温柔",
+                "亲切",
+                "含笑"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "友好寒暄时面带微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼柔和嘴角微翘露出浅笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_142": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_142|0|1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "哭泣",
+                "无助"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "受惊委屈时含泪哭诉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼含泪珠滑落八字眉紧蹙撇嘴",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_142|0|2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "纯真",
+                "乖巧",
+                "明朗"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常乖巧微笑或破涕为笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "泪痕消退眉眼明亮嘴角微扬浅笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_1429_1": {
       "groups": [
         {
@@ -122561,6 +124074,41 @@
             "pose": "正面立绘",
             "sceneUsage": "主线或活动常规剧情对话场合",
             "shortLabel": "常服"
+          }
+        }
+      ]
+    },
+    "avg_npc_143": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_143|0|avg_npc_143#2",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "静默",
+                "诡谲",
+                "凝视"
+              ],
+              "eyes": "open",
+              "mouth": "occluded",
+              "usageContexts": [
+                "墨魉转向现身或静默对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "非人形墨魉水平翻转双目微亮",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -127894,6 +129442,79 @@
         }
       ]
     },
+    "avg_npc_1550_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1550_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "倦怠",
+                "沉稳",
+                "淡定"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常驾驶交谈或平淡应答"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼微垂平视神情松弛嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1550_1|0|2$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "顾虑",
+                "愁苦",
+                "不安"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "路况生变或遇麻烦时神情忧虑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "内眉微挑显露忧色目光沉郁抿嘴",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1550_1|0|3$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "警惕",
+                "冷峻",
+                "不满"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇盘查或冲突时严肃防备"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉峰压低紧锁目光微眯神情冷峻",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_1551_1": {
       "groups": [
         {
@@ -128071,6 +129692,76 @@
             "pose": "正面立绘",
             "sceneUsage": "特定装束或限定情境剧情场合",
             "shortLabel": "源石尘黑夹克战术装"
+          }
+        }
+      ]
+    },
+    "avg_npc_1561_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1561_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉稳",
+                "坦然"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "日常交谈或陈述回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "睁眼直视，胡须下嘴微张说话",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1561_1|0|2$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疲惫",
+                "叹息"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "感到劳累或无奈沉默"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目闭合眉微垂，闭唇显疲惫",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1561_1|0|3$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "不满",
+                "怒视"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "情绪激动或严厉斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧锁压低，嘴角紧抿下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -128418,6 +130109,60 @@
             "pose": "正面立绘",
             "sceneUsage": "特定装束或限定情境剧情场合",
             "shortLabel": "沧桑风衣伊西多便装"
+          }
+        }
+      ]
+    },
+    "avg_npc_1578_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1578_1|0|1$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "怪异",
+                "威慑"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "海嗣常态蓝光诱饵显现"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "非人海嗣头部贴片诱光球发蓝光",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1578_1|0|3$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "异变",
+                "狂躁"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "海嗣诱光球变色触发异象"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "诱光球由蓝转为粉红强光带星芒",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "诱光球转为粉红强光"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -134891,6 +136636,336 @@
         }
       ]
     },
+    "avg_npc_1686_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1686_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "阴沉",
+                "平淡"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "阴沉居民常态出场或沉默"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼外露神色冷淡嘴唇平直闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1686_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平淡",
+                "警觉"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "腰间提灯亮橙光时常态出场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼平视嘴部闭合腰间提灯亮橙光",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "腰间提灯亮起橙光"
+            },
+            {
+              "id": "avg_npc_1686_1|0|3$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "轻笑"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "居民展露善意或轻声微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼柔和注视嘴角上扬露出微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1686_1|0|4$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愉悦",
+                "神秘"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "提灯泛紫光时展露微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼注视嘴角上扬腰间提灯泛紫光",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "腰间提灯泛起紫光"
+            },
+            {
+              "id": "avg_npc_1686_1|0|5$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诡异",
+                "从容"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "紫焰燃起时展露异样微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼注视嘴角微扬身侧燃起紫焰",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "腰灯燃起紫色火焰"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1687_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1687_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平淡",
+                "沉默"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "青年居民常态出场或倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴部平直闭合神情平静",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1687_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平淡",
+                "警觉"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "腰间提灯亮橙光时常态出场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴部闭合腰间提灯亮橙光",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "腰间提灯亮起橙光"
+            },
+            {
+              "id": "avg_npc_1687_1|0|3$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "友善"
+              ],
+              "eyes": "occluded",
+              "mouth": "smile",
+              "usageContexts": [
+                "青年居民展露善意或轻松交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴角明显上扬露出微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1687_1|0|4$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愉悦",
+                "神秘"
+              ],
+              "eyes": "occluded",
+              "mouth": "smile",
+              "usageContexts": [
+                "提灯泛紫光时微笑应对"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴角上扬腰间提灯泛紫光",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "腰间提灯泛起紫光"
+            },
+            {
+              "id": "avg_npc_1687_1|0|5$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诡异",
+                "从容"
+              ],
+              "eyes": "occluded",
+              "mouth": "smile",
+              "usageContexts": [
+                "紫焰燃起时展露异样微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴角微扬身侧燃起紫焰",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "腰灯燃起紫色火焰"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1688_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1688_1|0|1$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "亲切",
+                "随和"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "友善交谈或热情招呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼柔和，嘴角微扬开口说话",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1688_1|0|2$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "关切",
+                "不安"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "听闻坏消息或表示关切"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉微蹙，闭唇眼神显忧虑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1689_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1689_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平和",
+                "日常"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常交谈腰间瓶灯未亮"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "贴片仅含腰间熄灭玻璃瓶脸部同基准",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1689_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "警觉",
+                "异动"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "腰间瓶灯发亮触发异象"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "贴片显示腰间玻璃瓶发出橙黄强光",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "腰间瓶灯亮起橙光"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_168_1": {
       "groups": [
         {
@@ -136100,6 +138175,114 @@
             "pose": "正面立绘",
             "sceneUsage": "特定装束或限定情境剧情场合",
             "shortLabel": "白礼裙毛披肩焰尾"
+          }
+        }
+      ]
+    },
+    "avg_npc_1695_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1695_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷静",
+                "沉静"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "常态对话或平静陈述"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "蓝眸睁开平视嘴唇平闭神态平稳",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1695_1|0|3$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "狂热",
+                "诡异"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "陷入狂热状态露出异笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "瞳色变紫嘴角上扬且面颈带微光",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "紫瞳与面颈微光特效"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1696_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1696_1|0|1$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "无脸",
+                "常态"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "腰间提灯未亮常态贴片"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "贴片仅展示腰间未点亮的玻璃灯",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1696_1|0|2$1",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "无脸",
+                "亮灯"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "腰间提灯点亮发光贴片"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "贴片仅展示腰间亮起橙光的玻璃灯",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "腰间玻璃灯亮起橙光"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -137734,6 +139917,238 @@
         }
       ]
     },
+    "avg_npc_1729_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1729_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "恬静",
+                "平淡"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "少女常态出场或平静对话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展双目清澈嘴唇自然轻闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|10$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "无助",
+                "勉强"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对困境流露无助神情"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微挑神情无助嘴唇平直轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|11$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温柔",
+                "欣慰"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "展露温柔浅笑安慰他人"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼柔和眼神温暖嘴角轻轻上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|12$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "喜悦",
+                "灿烂"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "由衷开心露出灿烂笑容"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "笑眼弯弯双颊泛红张口露出灿笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|2$1",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "好奇",
+                "微怔"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "听闻意外言语略显疑惑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微抬眼神略怔小口轻轻微抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|3$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疲惫",
+                "沉静"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目休息或静默思索"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻闭眉宇平稳嘴部自然闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|4$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "倦怠",
+                "无力"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "病痛倦怠或无奈接受现实"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑半垂神色倦怠嘴唇平直微抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|5$1",
+              "coreEmotion": "痛苦",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "隐忍",
+                "悲痛"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "强忍病痛或悲伤落泪"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼紧闭眉头内蹙脸颊滑落泪滴",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|6$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "哭泣"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "情绪崩溃含泪倾诉伤痛"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼眶含泪鼻梁泛红嘴角下撇落泪",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|7$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "坚定",
+                "认真"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "态度坚决表明内心立场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉平直压低眼神坚定嘴部闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|8$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "倔强",
+                "斥责"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "情绪激动据理力争反驳"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉倒竖神情倔强微张嘴出声",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1729_1|0|9$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "不安",
+                "忧虑"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "担忧同伴或处境心生焦虑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头内挑眼神忧郁嘴角明显下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_172_1": {
       "groups": [
         {
@@ -138023,6 +140438,338 @@
               "evidenceSource": "visual+script",
               "confidence": 0.91,
               "visualCue": "双目依然闭合而眉梢扬起，小口张成圆弧显露惊觉"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1752_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1752_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平淡",
+                "沉默"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "居民常态出场或平静交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴部平直闭合神情平静",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1752_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平淡",
+                "警觉"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "腰间提灯亮起时常态出场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴部闭合腰间提灯亮橙光",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "腰间提灯亮起橙光"
+            },
+            {
+              "id": "avg_npc_1752_1|0|3$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "友善"
+              ],
+              "eyes": "occluded",
+              "mouth": "smile",
+              "usageContexts": [
+                "居民展露善意或轻松交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴角明显上扬露出微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1752_1|0|4$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愉悦",
+                "神秘"
+              ],
+              "eyes": "occluded",
+              "mouth": "smile",
+              "usageContexts": [
+                "提灯泛紫光时微笑应对"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴角上扬腰间提灯泛紫光",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "腰间提灯泛起紫光"
+            },
+            {
+              "id": "avg_npc_1752_1|0|5$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诡异",
+                "从容"
+              ],
+              "eyes": "occluded",
+              "mouth": "smile",
+              "usageContexts": [
+                "紫焰燃起时展露异样微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴角微扬身侧燃起紫焰",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "腰灯燃起紫色火焰"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1753_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1753_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "淡然",
+                "沉稳"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常营业或平静交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "绿眸平视嘴唇平闭神态自然",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1753_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平静",
+                "从容"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "提灯照明或夜晚交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "神色平稳腰间提灯亮起暖橙光",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "腰间提灯亮起橙光"
+            },
+            {
+              "id": "avg_npc_1753_1|0|3$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "友善",
+                "温和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "热情招呼客人或轻松回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼放松嘴角自然上扬露出微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1753_1|0|4$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "神秘",
+                "从容"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "紫灯亮起时保持神秘微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "嘴角上扬微笑且腰间提灯发紫光",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "腰间提灯发出紫光"
+            },
+            {
+              "id": "avg_npc_1753_1|0|5$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诡异",
+                "神秘"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "紫焰缠身展现异常力量"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面带微笑且肩带与提灯燃起紫焰",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "提灯与肩带燃起紫焰"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1756_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1756_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平和",
+                "日常"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常交谈腰间瓶灯未亮"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "贴片仅含腰间熄灭玻璃瓶脸部同基准",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1756_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "警觉",
+                "异动"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "腰间瓶灯发亮触发异象"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "贴片显示腰间玻璃瓶发出橙黄强光",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "腰间瓶灯亮起橙光"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1757_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1757_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平和",
+                "日常"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常交谈腰间瓶灯未亮"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "贴片仅含腰间熄灭玻璃瓶脸部同基准",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1757_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "警觉",
+                "异动"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "腰间瓶灯发亮触发异象"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "贴片显示腰间玻璃瓶发出橙黄强光",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "腰间瓶灯亮起橙光"
             }
           ],
           "state": {
@@ -140204,6 +142951,60 @@
         }
       ]
     },
+    "avg_npc_179": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_179|0|avg_npc_179_2",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷漠",
+                "警觉",
+                "沧桑"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对外人询问时神情凝重戒备"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微压目光深沉嘴唇紧闭不语",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_179|0|avg_npc_179_3",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "哀戚",
+                "无助",
+                "惶恐"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇变故时神情哀戚苦苦哀求"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉高挑眼神哀伤嘴角下撇微张",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_1793_1": {
       "groups": [
         {
@@ -142159,6 +144960,110 @@
         }
       ]
     },
+    "avg_npc_1801_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1801_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "淡定",
+                "天真"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常对话或静静聆听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼平视嘴唇平闭神态自然",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1801_1|0|2$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "失落"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "受挫难过或委屈倾诉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉心微蹙嘴角下撇神情低落",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "黄针织背心白衬衫配短裤",
+            "prop": "斜挎小包",
+            "pose": "正面自然站立",
+            "sceneUsage": "日常行动与常规对话",
+            "shortLabel": "黄背心常服"
+          }
+        }
+      ]
+    },
+    "avg_npc_1802_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1802_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "乖巧",
+                "平和"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "小男孩常态出场或安静倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目圆润清澈神情乖巧嘴唇轻闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1802_1|0|2$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "哽咽"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "小男孩受委屈含泪哭泣"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼眶蓄满泪水双眉微蹙张口哽咽",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "明黄毛衣短裤褐挎包金环翼",
+            "prop": "金色光环与金色翼",
+            "pose": "正面微张手平静站立",
+            "sceneUsage": "拉特兰日常常规对话",
+            "shortLabel": "黄毛衣金翼常态"
+          }
+        }
+      ]
+    },
     "avg_npc_1803_1": {
       "groups": [
         {
@@ -142613,6 +145518,58 @@
               "evidenceSource": "visual+script",
               "confidence": 0.89,
               "visualCue": "眉宇明显抬平略带紧绷，双目焦急注视前方，嘴唇抿平神色不安"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1806_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1806_1|0|1$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "警惕"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "严肃对峙或冷淡回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉下压目光锐利嘴唇抿紧",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1806_1|0|2$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "低落"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "流露不安或忧心倾诉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微扬神色缓和目光透出忧色",
+              "reviewStatus": "auto"
             }
           ],
           "state": {
@@ -147425,6 +150382,260 @@
               "evidenceSource": "visual+script",
               "confidence": 0.89,
               "visualCue": "眼眉维持常态沉稳神态，胡须间双唇自然微张正在开口说话"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1844_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1844_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "专业",
+                "沉稳",
+                "淡定"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "片场日常待命或平淡应答"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平展目视前方嘴唇自然闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1844_1|0|2$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "焦虑",
+                "为难",
+                "愁苦"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "拍摄遇阻或担忧进度时发愁"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧蹙内抬眼神忧虑嘴角微撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1844_1|0|3$1",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愕然",
+                "意外",
+                "询问"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "察觉片场异常时错愕询问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢微抬双目微睁嘴唇微张露齿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1844_1|0|4$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "怒斥",
+                "焦躁",
+                "喝止"
+              ],
+              "eyes": "open",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "片场秩序受扰时高声喝止"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉倒竖紧锁目光怒视张口大喊",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1844_1|0|5$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "和善",
+                "欣慰",
+                "轻松"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "拍摄顺利时闭目露出轻松微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯成笑弧眉宇舒展嘴角微扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1844_1|0|6$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "苦恼",
+                "疲惫",
+                "无力"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "面对突发麻烦时无奈叹气"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微蹙下垂眼神倦怠嘴角下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_1846_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1846_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "专注",
+                "平和"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "工作汇报或日常交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "睁眼平视，嘴微张呈说话状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1846_1|0|2$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "亲切"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "礼貌回应或工作满意"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展，嘴角上扬露出微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1846_1|0|3$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疲惫",
+                "忍耐"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "工作劳累或无奈叹气"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目闭合微蹙眉，闭唇显无奈",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1846_1|0|4$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "错愕",
+                "意外"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "遇到突发状况或意外消息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "挑眉睁大双眼，张口呈惊讶状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1846_1|0|5$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "紧张",
+                "不安"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "面对困境或感到焦虑时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉扬起，闭唇嘴角微下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1846_1|0|6$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "急切",
+                "焦虑"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "焦急解释或担忧诉说"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉紧蹙，嘴微张呈诉说状",
+              "reviewStatus": "auto"
             }
           ],
           "state": {
@@ -157525,6 +160736,202 @@
               "evidenceSource": "visual+script",
               "confidence": 0.9,
               "visualCue": "双眉内挑呈惋惜遗憾状，眼神透出不甘与无奈，嘴角下撇紧抿"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2013_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2013_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "从容",
+                "端庄"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常对话或冷静倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉目舒展直视前方嘴唇平闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|10$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "关切"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "担忧劝说或急切询问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉内扬呈忧色嘴唇微张似在劝慰",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉稳",
+                "理性"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "平静陈述或下达指令"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "神色平稳双目睁开嘴唇微张发言",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|3$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "优雅"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "礼貌致意或轻松交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼柔和嘴角轻扬露出浅淡笑意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|4$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "若有所思",
+                "内敛"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "侧目思索或暗自权衡"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "视线向右偏转嘴唇平闭若有所思",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|5$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "错愕",
+                "意外"
+              ],
+              "eyes": "open",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "突发状况或闻言微惊"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁开直视嘴巴张圆显露惊讶",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|6$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惬意",
+                "欣慰"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "闭目微笑表示赞许放松"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目轻闭睫毛下垂嘴角明显上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|7$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "静谧",
+                "克制"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目养神或沉静思考"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目紧闭神态收敛嘴唇平闭无笑意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|8$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "威严"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "严肃警告或凝重对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁下压目光凌厉嘴唇抿紧",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2013_1|0|9$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愠怒",
+                "不满"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "表达不满或严厉斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧皱下压嘴角明显下撇带怒意",
+              "reviewStatus": "auto"
             }
           ],
           "state": {
@@ -169660,6 +173067,136 @@
         }
       ]
     },
+    "avg_npc_2176_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2176_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "礼貌",
+                "淡然",
+                "克制"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常校园交谈或平淡应答"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平稳目视前方嘴唇自然闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2176_1|0|2$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "得体",
+                "友善"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "礼节性问候或轻松交谈微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼柔和自然嘴角微微上扬浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2176_1|0|3$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愧疚",
+                "不安",
+                "躲闪"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "心虚回避或担忧事态恶化"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉紧蹙眼神侧移躲闪嘴角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2176_1|0|4$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "错愕",
+                "意外",
+                "微怔"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听到意外消息时吃惊发愣"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉高挑双目睁大嘴唇微张惊愕",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2176_1|0|5$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愤慨",
+                "激动",
+                "斥责"
+              ],
+              "eyes": "open",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "争执冲突时情绪激动高声反驳"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉倒竖紧锁目光怒视张大嘴喊叫",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2176_1|0|6$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "尴尬",
+                "紧张",
+                "冷汗"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "场面尴尬或被戳穿时流汗圆场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面颊挂冷汗双眉微蹙尴尬微张口",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "白灰西装红领带披毛领白大衣",
+            "prop": "无",
+            "pose": "单手插兜正面直立",
+            "sceneUsage": "乌萨斯高层常规对话",
+            "shortLabel": "白大衣西装露面"
+          }
+        }
+      ]
+    },
     "avg_npc_2177_1": {
       "groups": [
         {
@@ -169786,6 +173323,234 @@
             "pose": "单手插兜正面直立",
             "sceneUsage": "乌萨斯阵营常规对话",
             "shortLabel": "军装披风露面"
+          }
+        }
+      ]
+    },
+    "avg_npc_2178_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2178_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平和",
+                "专注"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "日常交谈或陈述情况"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "睁眼平视，嘴微张呈说话状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2178_1|0|2$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忐忑",
+                "不安"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对冲突或感到担心时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉微蹙，闭唇神情显不安",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2178_1|0|3$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "叹息",
+                "妥协"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "感到疲惫或无奈妥协"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目闭合，眉微挑嘴唇平抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2178_1|0|4$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "难过"
+              ],
+              "eyes": "closed",
+              "mouth": "frown",
+              "usageContexts": [
+                "情绪低落或忍痛难过"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "紧闭双眼蹙眉，嘴角明显下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2178_1|0|5$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃惊",
+                "错愕"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "听到意外消息或突发状况"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目圆睁挑眉，嘴巴张开显吃惊",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2178_1|0|6$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "友善"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "礼貌问候或表达善意"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展平视，嘴角上扬露微笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2180_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2180_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "安静",
+                "收敛"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目倾听或短暂收敛神色"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "低清眼部贴片呈双目闭合状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2180_1|0|2$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "内敛",
+                "凝神"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "低头思索或略显拘谨"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "低清眼部贴片眼缝微眯带色差",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2181_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2181_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷静",
+                "克制"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目思索或安静倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "低清眼部贴片呈双目闭合状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2181_1|0|2$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "内敛",
+                "紧绷"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "凝神思索或微露迟疑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "低清眼部贴片眼缝微斜略带张力",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -171373,6 +175138,414 @@
               "evidenceSource": "visual+script",
               "confidence": 0.91,
               "visualCue": "双眉压低目光沉着坚定，嘴唇紧闭显出认真严肃"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2226_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2226_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "虚弱",
+                "平淡"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "重伤病人常态出场或低语"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼微睁神色虚弱嘴唇平直闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2226_1|0|2$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊恐",
+                "错愕"
+              ],
+              "eyes": "wide",
+              "mouth": "closed",
+              "usageContexts": [
+                "受惊瞪眼或骤闻噩耗"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼睁大瞳孔微缩嘴部紧绷",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2226_1|0|3$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "怨愤",
+                "阴沉"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "情绪激愤冷眼敌视"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头下压眼神阴狠嘴角紧抿下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2226_1|0|4$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "苦笑",
+                "释然"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "强忍伤痛挤出微弱苦笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神微缓嘴角轻轻上扬露出苦笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2226_1|0|5$1",
+              "coreEmotion": "痛苦",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "煎熬",
+                "虚弱"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "伤痛发作咬牙忍耐"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑紧眯神色痛苦嘴角下垂",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2226_1|0|6$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惶恐",
+                "不安"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "担忧处境流露紧张神色"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微抬眼神不安嘴角略向下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2227_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2227_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平和",
+                "稳重"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "工人常态对话或平静倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平直目光温和嘴部自然闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2227_1|0|2$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "友善",
+                "亲和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常友善寒暄或热情致意"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展嘴角上扬露出温和微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2227_1|0|3$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愁苦",
+                "低落"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "诉说苦衷或遭遇挫折低落"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头内挑外垂眼神忧郁嘴角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2227_1|0|4$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "错愕",
+                "吃惊"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听闻意外消息一时愣神"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉毛抬高双目睁圆微张小口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2227_1|0|5$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愤怒",
+                "激动"
+              ],
+              "eyes": "narrowed",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "情绪爆发高声争执斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉倒竖怒目圆瞪大口喝斥",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2227_1|0|6$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉静",
+                "思索"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "默默思索或略显疲惫沉默"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑微垂神色沉静嘴部平直闭拢",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2227_1|0|7$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "紧张",
+                "忐忑"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "心虚慌张或担忧事态发展"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "脸颊渗出冷汗眉头微紧嘴角下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2228_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2228_1|0|1$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "友善",
+                "明朗"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "女工人常态微笑搭话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展双目明亮嘴角上扬微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2228_1|0|2$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "亲切",
+                "温和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常温和寒暄或友善回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "神情自然柔和双目有神嘴角微扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2228_1|0|3$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "愁苦"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇困难或诉说心酸往事"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头内挑眼含忧色嘴角明显下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2228_1|0|4$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃惊",
+                "意外"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听闻突发消息面露诧异"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉抬高眼眸睁圆微张小口吃惊",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2228_1|0|5$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愤怒",
+                "激昂"
+              ],
+              "eyes": "narrowed",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "据理力争或愤怒高声斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉倒竖眼神凌厉大口张开怒喊",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2228_1|0|6$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉稳",
+                "认真"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "冷静倾听或严肃思考状态"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平直神色收敛嘴部平直闭拢",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2228_1|0|7$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊慌",
+                "不安"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "面对突发危机心生惶恐"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目圆睁神情紧绷微张嘴显惶恐",
+              "reviewStatus": "auto"
             }
           ],
           "state": {
@@ -173579,6 +177752,238 @@
         }
       ]
     },
+    "avg_npc_2245_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2245_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "安静"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常对话或静静倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展平视前方嘴唇轻闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|10$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "微惊",
+                "专注"
+              ],
+              "eyes": "wide",
+              "mouth": "closed",
+              "usageContexts": [
+                "初闻异动或略感意外"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁大直视神情微怔嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|11$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平静",
+                "安宁"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目养神或静心沉思"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目平闭眉宇舒展嘴唇轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|12$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "不安"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "担忧局势或隐隐不安"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉内扬呈忧色双目凝视闭唇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|2$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "轻柔",
+                "友善"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻声回应或表达善意"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目温和嘴角微微上扬露浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|3$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "落泪"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "含泪哭诉或伤心低语"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼角垂泪双眉内蹙嘴唇微张含悲",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|4$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "轻柔",
+                "淡然"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "平静陈述或轻声交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁开平视神色平和嘴唇微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|5$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "认真",
+                "坚定"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "严肃陈述或认真回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉压平目光专注嘴唇张开发言",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|6$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "警惕"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "严肃对峙或沉默警觉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉压平神情凝重嘴唇紧闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|7$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "喜悦",
+                "羞涩"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "开心雀跃或欣喜笑迎"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目弯闭双颊泛红嘴角张开灿笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|8$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "哀伤",
+                "隐忍"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目落泪或无声悲泣"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目紧闭眼角垂泪双眉哀蹙",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2245_1|0|9$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "低落",
+                "沉静"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "垂眸思索或情绪低沉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑半垂视线偏低嘴唇平闭",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_2246_1": {
       "groups": [
         {
@@ -175438,6 +179843,60 @@
               "confidence": 0.88,
               "visualCue": "双眼轻闭睫毛垂落，嘴角平直闭合",
               "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2259_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2259_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "麻木",
+                "沉默"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "沉默低头或平淡回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "长刘海完全遮眼嘴唇平闭神色沉静",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2259_1|0|2$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "威慑",
+                "异化"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "源石异象显现或特殊状态"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "遮眼刘海处浮现金色菱形发光纹样",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "眼部浮现金色菱形光纹"
             }
           ],
           "state": {
@@ -179020,6 +183479,164 @@
         }
       ]
     },
+    "avg_npc_2323_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2323_1|0|1$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "戒备",
+                "冷峻",
+                "迷彩"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "丛林作战或带油彩巡逻待命"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "颊侧涂绿红迷彩油彩嘴唇紧闭微抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2323_1|0|2$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉静",
+                "警惕",
+                "素颜"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "卸除油彩休整或常规严肃交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "颊侧无迷彩油彩嘴唇微抿神情严肃",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2324_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2324_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平淡",
+                "木然"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "种植园工人常态出场或倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平直神色木然呈常态",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2324_1|0|2$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "紧绷",
+                "戒备"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对质疑或紧张对峙场景"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉下压紧锁眼神略显锐利",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "红短袖、灰背带工装裤与棕靴",
+            "prop": "长柄铁铲",
+            "pose": "右臂倚铲柄，左手扶肩站立",
+            "sceneUsage": "农耕劳作与日常多表情对话",
+            "shortLabel": "持铲农工常态"
+          }
+        }
+      ]
+    },
+    "avg_npc_2325_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2325_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "淡漠",
+                "麻木"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "病态呆滞或平淡回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "灰眼半睁无神嘴唇平闭无波澜",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2325_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疲惫",
+                "呆滞"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "虚弱麻木或低沉应答"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑微沉目光空洞与基准差异极微",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "红格子外套配灰背带工装裤",
+            "prop": "铁铲",
+            "pose": "叉腰扶铲神情平淡",
+            "sceneUsage": "病区日常与平淡对话",
+            "shortLabel": "平淡持铲工装"
+          }
+        }
+      ]
+    },
     "avg_npc_233_1": {
       "groups": [
         {
@@ -180246,6 +184863,202 @@
         }
       ]
     },
+    "avg_npc_2349_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2349_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "乖巧",
+                "自然"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常陪伴或安静待机"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "贴片仅含头顶原版毛发脸部同基准",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2349_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "奇特",
+                "灵动"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "头顶长出羽冠展现异态"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "贴片显示头顶新增深色羽冠",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "头顶生出深色羽冠"
+            }
+          ],
+          "state": {
+            "outfit": "灰白蜜袋鼯顺毛胸挂花袋",
+            "prop": "胡萝卜与花袋",
+            "pose": "朝右直立怀抱萝卜",
+            "sceneUsage": "日常卖萌与常规出场",
+            "shortLabel": "朝右抱萝卜常姿"
+          }
+        }
+      ]
+    },
+    "avg_npc_2354_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2354_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉稳",
+                "淡定"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "矿工常态出场或平静陈述"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目闭合神色平淡嘴部自然闭拢",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2354_1|0|2$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "阴沉",
+                "愠怒"
+              ],
+              "eyes": "closed",
+              "mouth": "frown",
+              "usageContexts": [
+                "心情阴郁压抑或不满发怒"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "额头布满阴影线紧皱眉头嘴角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2354_1|0|3$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "友善"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "矿工豪爽搭话或轻松回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "闭眼咧嘴露齿笑神情爽朗",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2354_1|0|4$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "得意",
+                "灿烂"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "自豪炫耀或爽朗大笑场景"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "闭眼露齿大笑脸侧带有闪光特效",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2358_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2358_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉静",
+                "日常"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "女矿工戴帽常态出场值守"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴部微闭头戴矿工帽",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2358_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "轻松",
+                "日常"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "摘下安全帽休息或交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "刘海遮眼嘴部微闭已摘下矿工帽",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "摘下黄色矿工安全帽"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_2359_1": {
       "groups": [
         {
@@ -180437,6 +185250,76 @@
               "evidenceSource": "visual+script",
               "confidence": 0.9,
               "visualCue": "双眉压低紧锁、眼神焦躁严厉，嘴巴张开露齿高声催促，颇具威慑生气感"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_2361_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_2361_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "乖巧",
+                "天真"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常对话或安静倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "圆眼睁开平视嘴唇平闭神态自然",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2361_1|0|2$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "欢快",
+                "纯真"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "开心雀跃或热情打招呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼明亮张口露出灿烂笑容",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_2361_1|0|3$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "困倦",
+                "失落"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "兴致低落或略显无奈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑半垂双目微眯嘴唇平闭神色低沉",
+              "reviewStatus": "auto"
             }
           ],
           "state": {
@@ -186934,6 +191817,193 @@
         }
       ]
     },
+    "avg_npc_294_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_294_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉静",
+                "倦怠",
+                "淡然"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常沉默倾听或冷淡应对"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼微垂平视嘴唇闭合淡然",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_294_1|0|2$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "闭目",
+                "内敛",
+                "疲惫"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭眼思索或短暂歇息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼紧闭神情收敛嘴唇轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_294_1|0|3$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "恼怒",
+                "戒备",
+                "咬牙"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇挑衅时咬牙怒视"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧锁眼神锐利咬牙切齿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_294_1|0|4$1",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "警觉",
+                "探询",
+                "微讶"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "察觉异常时开口询问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢微抬双目睁大嘴唇微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_294_1|0|5$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疲惫",
+                "妥协",
+                "唏嘘"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对困境时无奈沉默"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "视线微垂眉眼倦怠嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_294_1|0|6$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "审视",
+                "防备"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "审视来者时神情戒备"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉峰压低目光微眯嘴唇紧闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_294_1|0|7$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "顾虑",
+                "犹豫",
+                "低语"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "心怀不安时迟疑开口"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神侧移眉宇微沉微张开口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_294_1|0|8$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "释然",
+                "浅笑"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻松交谈时露出淡笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼放松嘴角微扬闭口轻笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_294_1|0|9$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "欣慰",
+                "轻笑"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "心情舒畅时露齿而笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼含笑嘴角上扬微露牙齿",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_295_1": {
       "groups": [
         {
@@ -192887,6 +197957,98 @@
         }
       ]
     },
+    "avg_npc_406_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_406_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "克制",
+                "沉默"
+              ],
+              "eyes": "occluded",
+              "mouth": "closed",
+              "usageContexts": [
+                "士兵待命或平静执行指令"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面罩遮眼嘴唇自然闭合神情克制",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_406_1|0|2$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷硬",
+                "喝令",
+                "低沉"
+              ],
+              "eyes": "occluded",
+              "mouth": "talking",
+              "usageContexts": [
+                "战场传令或严肃开口质问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面罩遮眼嘴唇微张作开口说话状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_406_1|0|3$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "咬牙",
+                "愤慨",
+                "凶狠"
+              ],
+              "eyes": "occluded",
+              "mouth": "frown",
+              "usageContexts": [
+                "激战对峙或咬牙强硬回击"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面罩遮眼咬紧牙关露齿紧绷",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_406_1|0|4$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "怒吼",
+                "激昂",
+                "威慑"
+              ],
+              "eyes": "occluded",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "冲锋呐喊或激动高声怒斥"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面罩遮眼大张嘴巴作怒吼喊叫状",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_407_1": {
       "groups": [
         {
@@ -195809,6 +200971,79 @@
         }
       ]
     },
+    "avg_npc_457_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_457_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凝视",
+                "空洞",
+                "冷漠"
+              ],
+              "eyes": "open",
+              "mouth": "occluded",
+              "usageContexts": [
+                "恐鱼常态注视或静默现身"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "非人形单眼圆睁凝视无口部结构",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_457_1|0|2$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "阴沉",
+                "蓄势",
+                "警觉"
+              ],
+              "eyes": "narrowed",
+              "mouth": "occluded",
+              "usageContexts": [
+                "恐鱼低伏警觉或准备袭击"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼微眯收窄瞳光暗沉无口部",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_457_1|0|3$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "流泪",
+                "哀戚",
+                "悸动"
+              ],
+              "eyes": "open",
+              "mouth": "occluded",
+              "usageContexts": [
+                "恐鱼流泪或显露悲鸣异态"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼眶泛白滴落泪滴神态哀凄",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_482_1": {
       "groups": [
         {
@@ -197697,6 +202932,136 @@
             "pose": "正面立绘",
             "sceneUsage": "早期剧情或特定章节登场场合",
             "shortLabel": "早期黑裙持大提琴（尘影余音版）"
+          }
+        }
+      ]
+    },
+    "avg_npc_494_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_494_1|0|1$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "热情",
+                "亲切"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "热情招呼顾客或日常微笑寒暄"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼温和含笑胡须微翘嘴角上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_494_1|0|2$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧愁",
+                "为难",
+                "焦急"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "生意受阻或遇到麻烦时发愁"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉微蹙眼神忧虑嘴角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_494_1|0|3$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃惊",
+                "惊呼",
+                "错愕"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "听到意外消息时吃惊张口"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢高挑双目圆睁嘴巴大张惊呼",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_494_1|0|4$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "倦怠",
+                "怀疑",
+                "无语"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "遇到难缠客人时无奈沉默"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神半眯斜视眉宇微沉嘴唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_494_1|0|5$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "恼火",
+                "严厉",
+                "不满"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "摊位被扰时怒目而视斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁下压目光凶狠抿嘴下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_494_1|0|6$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "喜悦",
+                "酣笑"
+              ],
+              "eyes": "narrowed",
+              "mouth": "smile",
+              "usageContexts": [
+                "聊得投机或生意兴隆开怀大笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目笑成细缝胡须上扬笑容灿烂",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -211008,6 +216373,202 @@
             "pose": "左手举卡微笑微异态",
             "sceneUsage": "联络员另一组表情对话",
             "shortLabel": "墨镜风衣常态B"
+          }
+        }
+      ]
+    },
+    "avg_npc_804_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_804_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "威严",
+                "淡定"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "王酋常态出场或平静对话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展目光平稳神色威严",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|10$1",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疑虑",
+                "探究"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "心生疑惑审视对方言行"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢微动目光探究略带疑色",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|2$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "审视"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "严肃议事或冷峻施压"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉宇微压眼睑略收目光锐利",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|3$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "沉重"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "面临危局忧心忡忡"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉心紧蹙眼角微垂神色凝重",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|4$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诧异",
+                "警觉"
+              ],
+              "eyes": "wide",
+              "mouth": "closed",
+              "usageContexts": [
+                "听闻意外变故面露诧异"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉上扬眼眸睁大显露吃惊",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|5$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疲惫",
+                "苦恼"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "无可奈何闭目叹息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼紧闭眉头微皱流露倦意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|6$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愠怒",
+                "威压"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "动怒斥责或冷眼震慑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉斜压眼神凌厉透出怒意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|7$1",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "黯然",
+                "失落"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "追忆旧事或神情黯然"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑略垂眼神微黯神色落寞",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|8$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "从容"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "展露善意或满意含笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼柔和笑意隐现神态从容",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_804_1|0|9$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉稳",
+                "思索"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目沉吟权衡利弊"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻闭眉宇舒缓似在思索",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
           }
         }
       ]
@@ -226859,6 +232420,43 @@
         }
       ]
     },
+    "char_1011_wizard_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_1011_wizard_1|0|char_1011_wizard_2",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "遮面",
+                "施法",
+                "压迫"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "敌方术师蓄力施法威慑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "面具完全遮脸周身缠绕红光",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "周身缠绕红光法术"
+            }
+          ],
+          "state": {
+            "outfit": "常规服饰",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_101_sora_1": {
       "groups": [
         {
@@ -238906,10 +244504,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_037",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_038",
       "reason": "single_sprite_no_face_diff"
     },
@@ -238932,10 +244526,6 @@
     {
       "id": "avg_npc_045",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_045_nn_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_047",
@@ -239094,14 +244684,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_092",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_093",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_094",
       "reason": "single_sprite_no_face_diff"
     },
@@ -239112,10 +244694,6 @@
     {
       "id": "avg_npc_096",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_1000_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1001_1",
@@ -239210,10 +244788,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_109",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1119_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -239274,10 +244848,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1160_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1161_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -239294,16 +244864,8 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1186_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1187_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_1188_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1189_1",
@@ -239324,14 +244886,6 @@
     {
       "id": "avg_npc_1237_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_1243_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1244_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1245_1",
@@ -239498,10 +245052,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_136",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1360_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -239512,10 +245062,6 @@
     {
       "id": "avg_npc_1362_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_1383_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1388_1",
@@ -239566,24 +245112,12 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_140",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1400_1",
       "reason": "single_sprite_no_face_diff"
     },
     {
       "id": "avg_npc_1401_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_141",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_142",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1420_1",
@@ -239620,10 +245154,6 @@
     {
       "id": "avg_npc_1428_1",
       "reason": "non_character"
-    },
-    {
-      "id": "avg_npc_143",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1430_1",
@@ -239722,10 +245252,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1550_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1553_1",
       "reason": "pending_long_tail_batch"
     },
@@ -239758,20 +245284,12 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1561_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1562_1",
       "reason": "single_sprite_no_face_diff"
     },
     {
       "id": "avg_npc_1563_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_1578_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1584_1",
@@ -239922,32 +245440,8 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1686_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1687_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1688_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1689_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1693_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_1695_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1696_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1721_1",
@@ -239974,10 +245468,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1729_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_173",
       "reason": "single_sprite_no_face_diff"
     },
@@ -240000,22 +245490,6 @@
     {
       "id": "avg_npc_175",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_1752_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1753_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1756_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1757_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_176",
@@ -240058,10 +245532,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_179",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1790_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -240094,18 +245564,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1801_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1802_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_1806_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1808_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -240126,16 +245584,8 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1844_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1845_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_1846_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_1847_1",
@@ -240344,10 +245794,6 @@
     {
       "id": "avg_npc_201",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_2013_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_2014_1",
@@ -240590,28 +246036,12 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_2176_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_2178_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_2179_1",
       "reason": "single_sprite_no_face_diff"
     },
     {
       "id": "avg_npc_218",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_2180_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_2181_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_2182_1",
@@ -240644,18 +246074,6 @@
     {
       "id": "avg_npc_2223_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_2226_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_2227_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_2228_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_223",
@@ -240698,20 +246116,12 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_2245_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_225",
       "reason": "single_sprite_no_face_diff"
     },
     {
       "id": "avg_npc_2258_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_2259_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_2270_1",
@@ -240758,18 +246168,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_2323_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_2324_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_2325_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_2326_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -240783,10 +246181,6 @@
     },
     {
       "id": "avg_npc_2348_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_2349_1",
       "reason": "pending_long_tail_batch"
     },
     {
@@ -240810,10 +246204,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_2354_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_2355_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -240826,16 +246216,8 @@
       "reason": "non_character"
     },
     {
-      "id": "avg_npc_2358_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_236",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_2361_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_237",
@@ -241170,10 +246552,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_294_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_303_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -241274,10 +246652,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_406_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_408_1",
       "reason": "pending_long_tail_batch"
     },
@@ -241362,10 +246736,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_457_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_458_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -241404,10 +246774,6 @@
     {
       "id": "avg_npc_493_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_494_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_496_1",
@@ -241674,10 +247040,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_804_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_842_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -241836,10 +247198,6 @@
     {
       "id": "char_1002_nsabr_2",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_1011_wizard_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_101_sora_summer",
