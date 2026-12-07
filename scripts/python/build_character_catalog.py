@@ -606,6 +606,8 @@ def _load_name_overrides(
         "source",
         "confidence",
         "url",
+        "reviewStatus",
+        "verifiedAt",
     }
     for pack, override in raw_names.items():
         if not isinstance(pack, str) or not pack:
@@ -834,6 +836,10 @@ def _apply_entity_overrides(
                     for pack, default in default_assignments.items()
                     if default[0] == from_entity_id
                 )
+                if not source_packs and from_entity_id.startswith("pack:"):
+                    direct_pack = from_entity_id[5:]
+                    if direct_pack in default_assignments:
+                        source_packs = [direct_pack]
                 if not source_packs:
                     raise ValueError(
                         f"实体 overrides 的 fromEntityId 未命中任何包：{from_entity_id}"

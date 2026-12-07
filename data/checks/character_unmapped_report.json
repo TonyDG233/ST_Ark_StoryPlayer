@@ -3,11 +3,11 @@
   "counts": {
     "characters": 1808,
     "mapped": 537,
-    "nameNull": 499,
-    "nonCharacter": 1,
-    "scriptNamesMatchingPrts": 105,
+    "nameNull": 414,
+    "nonCharacter": 11,
+    "scriptNamesMatchingPrts": 120,
     "suspectedWrongNames": 0,
-    "unmapped": 1270,
+    "unmapped": 1260,
     "unmappedNonNpc": 26
   },
   "nameNull": [
@@ -24,14 +24,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_002",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_003",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -183,14 +175,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_051",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_053",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -263,14 +247,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_076",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_080",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -288,14 +264,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_082",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_084",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -351,14 +319,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_096",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1000_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -399,14 +359,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_103nc_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1042_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -432,22 +384,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1045_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1071_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1119_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -559,22 +495,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1238_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1242_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1244_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -608,14 +528,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1250_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1251_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -703,30 +615,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_130",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1300_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1304_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1307_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -759,14 +647,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1334_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1337_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -783,14 +663,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1340_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1341_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -800,14 +672,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_136",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1360_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -879,22 +743,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1420_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1421_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1423_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -911,23 +759,7 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1426_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1427_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1428_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -959,14 +791,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1452_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1455_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -984,30 +808,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1457_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1480_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1481_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1484_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -1047,14 +847,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1493_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1494_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -1064,14 +856,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1497_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_150",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -1351,30 +1135,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1663_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1684_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1685_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1687_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -1392,22 +1152,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1696_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1698_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1720_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -1535,31 +1279,7 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1794_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1795_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1798_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1799_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -1583,22 +1303,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1803_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1804_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1806_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -1608,38 +1312,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_1808_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_183",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1837_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1840_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1841_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -1695,22 +1367,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1866_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1869_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_187",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -1736,14 +1392,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_189",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_1905_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -1847,14 +1495,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1941_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_195",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -1951,14 +1591,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_1980_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_1981_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2007,14 +1639,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_2006_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_2007_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2055,14 +1679,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_2035_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_204",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2096,14 +1712,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_205",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_2052_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2175,14 +1783,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_210_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_2110_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2192,14 +1792,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_2112_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_2129_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2240,14 +1832,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_216",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_2162_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2335,14 +1919,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_2177_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_2178_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2415,14 +1991,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_2225_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_2226_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2479,30 +2047,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_2248_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_2252_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_2257_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_2258_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2512,14 +2056,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_2259_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_2260_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2568,14 +2104,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_2278_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_2321_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2671,14 +2199,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_2357_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_2358_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2687,23 +2207,7 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_236",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_2361_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_237",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2792,14 +2296,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_248",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_249_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -2951,14 +2447,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_298_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_303_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3015,14 +2503,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_356_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_358_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3040,22 +2520,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_362_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_363_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_364_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3159,14 +2623,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_413_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_414_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3207,14 +2663,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_420_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_421_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3232,14 +2680,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_423_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_424_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3296,14 +2736,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_462_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_485_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3415,31 +2847,7 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_533_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_534_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_568_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_570_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3551,14 +2959,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_6666_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_696_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3647,22 +3047,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_785_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_786_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_794_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3711,30 +3095,6 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_801_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_802_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_803_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_804_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3743,23 +3103,7 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
-      "id": "avg_npc_805_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
       "id": "avg_npc_842_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_898_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3776,14 +3120,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_902_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_930_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3942,14 +3278,6 @@
     {
       "charId": null,
       "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_9999_1",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
       "form": "base",
       "id": "char_013_riop",
       "mappingReason": "no-unique-match",
@@ -3994,14 +3322,6 @@
       "id": "char_1011_wizard_1",
       "mappingReason": "no-unique-match",
       "reason": "unmapped-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "char_empty",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
     }
   ],
   "namePolicy": {
@@ -4010,18 +3330,18 @@
     "unmapped": "script_solo_focus"
   },
   "nameSourceCounts": {
-    "manual_override": 20,
-    "none": 486,
-    "prts-wiki": 537,
+    "manual_override": 541,
+    "none": 0,
+    "prts-wiki": 515,
     "prts_story_index": 0,
-    "script_solo_focus": 765,
+    "script_solo_focus": 752,
     "story-cooccurrence": 0
   },
   "nameStatusCounts": {
-    "generic": 106,
-    "mapped": 1215,
-    "non_character": 1,
-    "unmapped": 486
+    "generic": 506,
+    "mapped": 1291,
+    "non_character": 11,
+    "unmapped": 0
   },
   "schemaVersion": 2,
   "scope": "source-catalog-audit",
@@ -4091,6 +3411,16 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "阿米娅",
+      "id": "avg_npc_051",
+      "matchedCharIds": [
+        "char_002_amiya",
+        "char_1001_amiya2",
+        "char_1037_amiya3"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "伊内丝",
       "id": "avg_npc_052",
       "matchedCharIds": [
@@ -4132,6 +3462,14 @@
         "char_612_accast"
       ],
       "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "杰西卡",
+      "id": "avg_npc_096",
+      "matchedCharIds": [
+        "char_235_jesica"
+      ],
+      "nameSource": "manual_override"
     },
     {
       "currentName": "锡兰",
@@ -4216,6 +3554,14 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "Miss.Christine",
+      "id": "avg_npc_130",
+      "matchedCharIds": [
+        "char_4198_christ"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "阿斯卡纶",
       "id": "avg_npc_1301_1",
       "matchedCharIds": [
@@ -4231,6 +3577,14 @@
         "char_612_accast"
       ],
       "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "PhonoR-0",
+      "id": "avg_npc_1334_1",
+      "matchedCharIds": [
+        "char_4136_phonor"
+      ],
+      "nameSource": "manual_override"
     },
     {
       "currentName": "W",
@@ -4354,6 +3708,14 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "苇草",
+      "id": "avg_npc_1684_1",
+      "matchedCharIds": [
+        "char_261_sddrag"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "海蒂",
       "id": "avg_npc_169_1",
       "matchedCharIds": [
@@ -4394,6 +3756,14 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "傀影",
+      "id": "avg_npc_1841_1",
+      "matchedCharIds": [
+        "char_250_phatom"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "吉星",
       "id": "avg_npc_1897_1",
       "matchedCharIds": [
@@ -4426,6 +3796,16 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "阿米娅",
+      "id": "avg_npc_1980_1",
+      "matchedCharIds": [
+        "char_002_amiya",
+        "char_1001_amiya2",
+        "char_1037_amiya3"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "苏苏洛",
       "id": "avg_npc_199_1",
       "matchedCharIds": [
@@ -4456,6 +3836,14 @@
         "char_121_lava"
       ],
       "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "娜斯提",
+      "id": "avg_npc_2052_1",
+      "matchedCharIds": [
+        "char_4212_nasti"
+      ],
+      "nameSource": "manual_override"
     },
     {
       "currentName": "铸铁",
@@ -4522,6 +3910,14 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "凯尔希",
+      "id": "avg_npc_2252_1",
+      "matchedCharIds": [
+        "char_003_kalts"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "号角",
       "id": "avg_npc_229_1",
       "matchedCharIds": [
@@ -4538,12 +3934,37 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "米格鲁",
+      "id": "avg_npc_2321_1",
+      "matchedCharIds": [
+        "char_122_beagle"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "Misery",
       "id": "avg_npc_235",
       "matchedCharIds": [
         "char_615_acspec"
       ],
       "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "杰西卡",
+      "id": "avg_npc_237",
+      "matchedCharIds": [
+        "char_235_jesica"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
+      "currentName": "Touch",
+      "id": "avg_npc_249_1",
+      "matchedCharIds": [
+        "char_510_amedic",
+        "char_613_acmedc"
+      ],
+      "nameSource": "manual_override"
     },
     {
       "currentName": "耶拉",
@@ -4757,6 +4178,16 @@
       "nameSource": "script_solo_focus"
     },
     {
+      "currentName": "阿米娅",
+      "id": "avg_npc_6666_1",
+      "matchedCharIds": [
+        "char_002_amiya",
+        "char_1001_amiya2",
+        "char_1037_amiya3"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
       "currentName": "拉普兰德",
       "id": "avg_npc_683_1",
       "matchedCharIds": [
@@ -4795,6 +4226,22 @@
         "char_4196_reckpr"
       ],
       "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "异客",
+      "id": "avg_npc_801_1",
+      "matchedCharIds": [
+        "char_472_pasngr"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
+      "currentName": "狮蝎",
+      "id": "avg_npc_802_1",
+      "matchedCharIds": [
+        "char_215_mantic"
+      ],
+      "nameSource": "manual_override"
     },
     {
       "currentName": "戴菲恩",

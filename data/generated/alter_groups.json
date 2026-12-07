@@ -744,7 +744,7 @@
       "patchGroups": 1,
       "spCharGroups": 37,
       "totalGroups": 38,
-      "unmatchedPacks": 1270
+      "unmatchedPacks": 1260
     },
     "prts": {
       "clientVersion": "2.7.91",
@@ -972,7 +972,6 @@
     "avg_npc_1248_1",
     "avg_npc_1249_1",
     "avg_npc_1250_1",
-    "avg_npc_1251_1",
     "avg_npc_1252_1",
     "avg_npc_1253_1",
     "avg_npc_1254_1",
@@ -1017,7 +1016,6 @@
     "avg_npc_1338_1",
     "avg_npc_1339_1",
     "avg_npc_134",
-    "avg_npc_1340_1",
     "avg_npc_1341_1",
     "avg_npc_1342_1",
     "avg_npc_1343_1",
@@ -1055,15 +1053,11 @@
     "avg_npc_1401_1",
     "avg_npc_141",
     "avg_npc_142",
-    "avg_npc_1420_1",
-    "avg_npc_1421_1",
     "avg_npc_1422_1",
     "avg_npc_1423_1",
     "avg_npc_1424_1",
     "avg_npc_1425_1",
-    "avg_npc_1426_1",
     "avg_npc_1427_1",
-    "avg_npc_1428_1",
     "avg_npc_1429_1",
     "avg_npc_143",
     "avg_npc_1430_1",
@@ -1258,7 +1252,6 @@
     "avg_npc_1791_1",
     "avg_npc_1792_1",
     "avg_npc_1793_1",
-    "avg_npc_1794_1",
     "avg_npc_1795_1",
     "avg_npc_1796_1",
     "avg_npc_1797_1",
@@ -1610,7 +1603,6 @@
     "avg_npc_2354_1",
     "avg_npc_2355_1",
     "avg_npc_2356_1",
-    "avg_npc_2357_1",
     "avg_npc_2358_1",
     "avg_npc_2359_1",
     "avg_npc_236",
@@ -1811,7 +1803,6 @@
     "avg_npc_530_1",
     "avg_npc_531_1",
     "avg_npc_532_1",
-    "avg_npc_533_1",
     "avg_npc_534_1",
     "avg_npc_535_1",
     "avg_npc_536_1",
@@ -2012,7 +2003,6 @@
     "char_249_muesys_8",
     "char_341_amona_2",
     "char_441_lotus_1",
-    "char_empty",
     "npc_10002",
     "npc_10003_1",
     "npc_2001_aya_1",
@@ -2024,5 +2014,5 @@
     "npc_2004_alty",
     "npc_2004_alty_rock"
   ],
-  "unmatchedPacks": 1270
+  "unmatchedPacks": 1260
 }

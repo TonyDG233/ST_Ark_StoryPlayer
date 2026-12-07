@@ -867,19 +867,14 @@
       "note": "[auto 0.92] 银白短发熊耳面部结晶深灰破旧衣着感染者，13章复用"
     },
     "avg_npc_096": {
-      "generic": true,
-      "archetypeTags": [
-        "黑黄防化干员",
-        "防毒面具持铲士兵",
-        "外勤人员"
-      ],
+      "name": "杰西卡",
       "extraAliases": [
-        "防化干员",
-        "防毒面具士兵"
+        "杰西卡（铁块）"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 防毒面具黑黄战术服手持工兵铲的通用外勤人员（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 干员杰西卡开拓者时装「铁块」持铲防化装立绘（PRTS核实）",
+      "reviewStatus": "auto"
     },
     "avg_npc_1000_1": {
       "generic": true,
@@ -1310,20 +1305,11 @@
       "url": "https://prts.wiki/w/%E8%80%81%E5%A4%A9%E5%B8%88"
     },
     "avg_npc_1242_1": {
-      "generic": true,
-      "archetypeTags": [
-        "炎国农女",
-        "蓝白发农人",
-        "怀黍离村民"
-      ],
-      "extraAliases": [
-        "质朴的农人",
-        "懵懂的少女",
-        "老农"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.78] 蓝白挑染发挎菜篮深色布裙炎国女性（怀黍离13差分多角复用）"
+      "name": "神农",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 怀黍离/黍密录千年前核心角色“神农”（13差分，频次109）",
+      "reviewStatus": "auto"
     },
     "avg_npc_1244_1": {
       "generic": true,
@@ -1557,6 +1543,7 @@
     "avg_npc_1274_1": {
       "generic": true,
       "archetypeTags": [
+        "街头朋克青年男性",
         "街头朋克男",
         "紫黑挑染持匕首",
         "雇佣兵"
@@ -1565,9 +1552,10 @@
         "萨里凡",
         "指挥人员"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 紫挑染黑发鼻钉黑马甲紫衫持匕首男性（水晶箭饰萨里凡并复用）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.94] 紫挑染黑马甲男；水晶箭饰指挥人员，特克诺密录复用饰萨里凡",
+      "reviewStatus": "auto"
     },
     "avg_npc_130": {
       "name": "Miss.Christine",
@@ -1772,6 +1760,7 @@
     "avg_npc_1393_1": {
       "generic": true,
       "archetypeTags": [
+        "阿戈尔研究员",
         "阿戈尔蓝发学者",
         "眼镜白长袍科研人员",
         "技术员"
@@ -1780,9 +1769,10 @@
         "阿戈尔科研人员",
         "学者"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.82] 深蓝卷发眼镜尖耳白黑长袍阿戈尔男性学者（生路，无直接说话人）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.95] 生路剧本饰阿戈尔研究员A与疲惫的阿戈尔人，单差分通用",
+      "reviewStatus": "auto"
     },
     "avg_npc_1396_1": {
       "generic": true,
@@ -2059,33 +2049,24 @@
       "note": "[auto 0.88] 灰双辫小角工装背带裤萨卡兹小女孩，6章复用"
     },
     "avg_npc_1480_1": {
-      "generic": true,
-      "archetypeTags": [
-        "萨尔贡剪影贵族青年",
-        "白金蓝绸无面男",
-        "青年"
-      ],
+      "name": "祖拜尔",
       "extraAliases": [
-        "安静的青年"
+        "祖拜尔（青年）"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.76] 猫耳黑影遮面金饰白蓝长袍手持白花青年（太阳甩在身后）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 太阳甩在身后回忆态青年祖拜尔",
+      "reviewStatus": "auto"
     },
     "avg_npc_1481_1": {
-      "generic": true,
-      "archetypeTags": [
-        "萨尔贡剪影少年",
-        "金巾蓝短裤黑影猫耳",
-        "少年"
-      ],
+      "name": "祖拜尔",
       "extraAliases": [
-        "安静的少年",
-        "受伤的少年"
+        "祖拜尔（少年）"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 猫耳黑影遮面金披肩捧书少年剪影（太阳甩在身后）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 太阳甩在身后回忆态少年祖拜尔",
+      "reviewStatus": "auto"
     },
     "avg_npc_1484_1": {
       "name": "阿雅吉",
@@ -2167,10 +2148,14 @@
         "间谍",
         "前王后"
       ],
-      "archetypeTags": [],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.84] 太阳甩在身后重要角色齐提特-努库尔提，白发蓝金白长袍年长菲林女性"
+      "archetypeTags": [
+        "萨尔贡年长菲林女性"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 白发蓝金袍猫耳妇人；3章分饰贝克特夫人/前王后/齐提特",
+      "generic": true,
+      "reviewStatus": "auto"
     },
     "avg_npc_1494_1": {
       "generic": true,
@@ -2205,19 +2190,11 @@
       "note": "[auto 0.92] 棕短发猫耳白金斜带短裙凉鞋萨尔贡小女孩，5章复用"
     },
     "avg_npc_150": {
-      "generic": true,
-      "archetypeTags": [
-        "卡特斯少年",
-        "银发兔耳挎包男孩",
-        "村民"
-      ],
-      "extraAliases": [
-        "卡特斯男孩",
-        "此地之外少年"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.72] 银短发长兔耳灰绿马甲挎书包持红书少年（此地之外，无直接说话人记录）"
+      "name": "童话守望卡特斯少年",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[satellite-unnamed] [gemlatch-vision] 此地之外爱丽丝同伴，持牌棋盘（5差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_1550_1": {
       "generic": true,
@@ -2318,6 +2295,7 @@
     "avg_npc_1558_1": {
       "generic": true,
       "archetypeTags": [
+        "黑衣战术安保人员",
         "黑衣特警士兵",
         "全盔护目镜持枪兵",
         "安保"
@@ -2326,9 +2304,10 @@
         "特警士兵",
         "战术安保"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.82] 全黑战术头盔护目镜持长枪的通用特警士兵（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.9] 揭幕者们相邻号，PRTS标空名未启用，单差分全盔持械兵",
+      "reviewStatus": "auto"
     },
     "avg_npc_1560_1": {
       "generic": true,
@@ -2489,6 +2468,7 @@
     "avg_npc_1623_1": {
       "generic": true,
       "archetypeTags": [
+        "炎国鹿角男学生",
         "炎国鹿角男青年",
         "白青中式长衫学生",
         "文生"
@@ -2497,9 +2477,10 @@
         "炎国青年",
         "鹿角书生"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.74] 棕短发小鹿角白青长袍炎国男青年（辞岁行，无说话人记录）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 白青长衫鹿角男青年1差分，辞岁行背景通用路人",
+      "reviewStatus": "auto"
     },
     "avg_npc_1624_1": {
       "generic": true,
@@ -2512,9 +2493,10 @@
         "炎国女学生",
         "鹿角少女"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.74] 黑短发小鹿角白中式衫青裙拎皮包少女（频次0，与1629同系列）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 白衫青裙拎包鹿角少女1差分，与1623成对炎国学生",
+      "reviewStatus": "auto"
     },
     "avg_npc_1625_1": {
       "generic": true,
@@ -2710,6 +2692,7 @@
     "avg_npc_1641_1": {
       "generic": true,
       "archetypeTags": [
+        "炎国老年菲林女性",
         "炎国老年女性",
         "白发棕马甲老奶奶",
         "镇长"
@@ -2718,9 +2701,10 @@
         "老镇长",
         "文姨"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.84] 白短发猫耳棕马甲黑长裤炎国老年女性，2部干员密录复用"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.96] 白卷发猫耳棕马甲老妇；矩密录饰老镇长，骋风密录饰文姨",
+      "reviewStatus": "auto"
     },
     "avg_npc_1642_1": {
       "generic": true,
@@ -2850,18 +2834,20 @@
       "note": "[auto 0.85] 挽歌燃烧殆尽专属角色作家（8差分），礼帽眼镜叼烟斗捧书带尾侦探风"
     },
     "avg_npc_1720_1": {
-      "name": "幽灵",
+      "name": "神秘的精灵",
       "extraAliases": [
-        "神秘的精灵"
+        "幽灵",
+        "神秘的精灵（幽灵）"
       ],
-      "archetypeTags": [],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 第十五章/众生行记神秘幽灵（5差分），白圆独眼蓝透明拟人精灵体"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[satellite-unnamed] [gemlatch-vision] 第十五章/众生行记噬星遗民，5差分无正式名",
+      "reviewStatus": "auto"
     },
     "avg_npc_1721_1": {
       "generic": true,
       "archetypeTags": [
+        "急性源石结晶感染者",
         "急性感染赤膊青年",
         "面部菱形结晶感染者",
         "感染者"
@@ -2870,9 +2856,10 @@
         "重症感染者",
         "矿石病患者"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.76] 额面爆发发光菱形源石结晶赤膊灰裤重症感染者（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.85] act42感染者相邻号，无剧本调用与PRTS具名，单差分",
+      "reviewStatus": "auto"
     },
     "avg_npc_1727_1": {
       "generic": true,
@@ -2920,6 +2907,7 @@
     "avg_npc_1748_1": {
       "generic": true,
       "archetypeTags": [
+        "深池面具密探",
         "黑金面具密探",
         "暗绿披风特务",
         "谍报人员"
@@ -2928,9 +2916,10 @@
         "面具密探",
         "特务"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 黑金假面深绿金边长披风密探立绘变体（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.86] 挽歌拷问者相邻号，深池暗绿假面风格，无调用单差分",
+      "reviewStatus": "auto"
     },
     "avg_npc_175": {
       "generic": true,
@@ -2951,6 +2940,7 @@
     "avg_npc_1756_1": {
       "generic": true,
       "archetypeTags": [
+        "塔拉菲林女居民（变体A）",
         "塔拉女居民",
         "墨绿围裙浅褐发菲林",
         "居民"
@@ -2959,13 +2949,15 @@
         "塔拉女居民",
         "围裙女性"
       ],
-      "source": "ai-visual-auto",
+      "source": "gemlatch-vision",
       "confidence": "medium",
-      "note": "[auto 0.78] 浅褐发猫耳白衫墨绿围裙女性居民变体（6差分，频次0）"
+      "note": "[gemlatch-vision 0.78] 浅褐发猫耳绿围裙挂瓶；与#09同模异发，剧情频次0",
+      "reviewStatus": "auto"
     },
     "avg_npc_1757_1": {
       "generic": true,
       "archetypeTags": [
+        "塔拉菲林女居民（变体B）",
         "塔拉女居民",
         "墨绿围裙浅褐发菲林",
         "居民"
@@ -2974,9 +2966,10 @@
         "塔拉女居民",
         "围裙女性"
       ],
-      "source": "ai-visual-auto",
+      "source": "gemlatch-vision",
       "confidence": "medium",
-      "note": "[auto 0.78] 浅褐发猫耳白衫墨绿围裙女性居民变体（6差分，频次0）"
+      "note": "[gemlatch-vision 0.78] 浅褐发猫耳绿围裙挂瓶；与#08同模齐刘海版，频次0",
+      "reviewStatus": "auto"
     },
     "avg_npc_176": {
       "generic": true,
@@ -3269,6 +3262,7 @@
     "avg_npc_1844_1": {
       "generic": true,
       "archetypeTags": [
+        "蓝卡坞丰蹄摄影人员",
         "剧组摄影助理",
         "摄影师",
         "丰蹄工作人员"
@@ -3278,9 +3272,10 @@
         "摄影师",
         "马修"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.84] 双牛角挂工作牌扛话筒反光板丰蹄剧组人员（红丝绒及密录）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.95] 牛角扛挑杆反光板丰蹄；act43/蒂比密录多剧组复用",
+      "reviewStatus": "auto"
     },
     "avg_npc_1845_1": {
       "generic": true,
@@ -3388,6 +3383,7 @@
     "avg_npc_1875_1": {
       "generic": true,
       "archetypeTags": [
+        "炎国水墨小精怪",
         "黑红水墨奇兽",
         "炎国小精怪",
         "生物"
@@ -3396,9 +3392,10 @@
         "水墨生物",
         "炎国异兽"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.72] 黑红祥云纹圆头流涎小精怪生物（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.85] 黑红云纹流涎小精怪1差分，邻近act19mini炎国奇兽",
+      "reviewStatus": "auto"
     },
     "avg_npc_188": {
       "generic": true,
@@ -3446,6 +3443,7 @@
     "avg_npc_1906_1": {
       "generic": true,
       "archetypeTags": [
+        "东国黑道男性",
         "东国黑道",
         "黄墨镜豹纹大衣",
         "帮派老大"
@@ -3454,9 +3452,10 @@
         "浅井",
         "黑道老大"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 黄墨镜叼烟紫黑豹纹长外套菲林黑道（墟饰浅井并复用）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.95] 黄墨镜豹纹衣菲林；墟复用饰多黑道/次郎，森内密录饰浅井",
+      "reviewStatus": "auto"
     },
     "avg_npc_1907_1": {
       "generic": true,
@@ -3632,14 +3631,14 @@
       "note": "[auto 0.89] 鸭舌帽遮眼青白条纹马甲持棍多索雷斯打手，9章复用"
     },
     "avg_npc_1941_1": {
-      "name": "母亲",
+      "name": "丰川祥子的母亲",
       "extraAliases": [
-        "无忧梦呓母亲"
+        "祥子之母"
       ],
-      "archetypeTags": [],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.82] 无忧梦呓剧情核心角色母亲（8差分），深蓝长发白长裙温和女性"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 无忧梦呓联动剧情专属角色丰川祥子之母（8差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_195": {
       "generic": true,
@@ -3893,6 +3892,7 @@
     "avg_npc_2001_1": {
       "generic": true,
       "archetypeTags": [
+        "谢拉格研究员B",
         "谢拉格毛领女研究员",
         "灰长外套抱文件猫耳",
         "职员"
@@ -3901,9 +3901,10 @@
         "谢拉格女职员",
         "研究员"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.72] 黑发猫耳毛领灰长科研外套抱文件夹女性（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 猫耳毛领灰外套抱文件，act46side剧本名谢拉格研究员B",
+      "reviewStatus": "auto"
     },
     "avg_npc_2002_1": {
       "generic": true,
@@ -3932,9 +3933,10 @@
         "谢拉格男童",
         "男孩"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 棕发小角遮眼深蓝厚夹克毛边靴谢拉格小男孩（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.9] act46谢拉格女孩相邻号，冬装小角男童，无调用单差分",
+      "reviewStatus": "auto"
     },
     "avg_npc_2006_1": {
       "name": "阿尔贝塔",
@@ -4217,6 +4219,7 @@
     "avg_npc_2105_1": {
       "generic": true,
       "archetypeTags": [
+        "东国黑雾独眼妖狼",
         "东国幽影狼兽",
         "蓝眼黑雾妖狼",
         "异兽"
@@ -4225,9 +4228,10 @@
         "幽影狼",
         "东国异兽"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.82] 周身冒蓝黑雾气单蓝光眼的妖化黑狼异兽（SideStory·50）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 蓝眼黑雾妖狼；act50多次成对出场无台词姓名，属通用妖兽",
+      "reviewStatus": "auto"
     },
     "avg_npc_2106_1": {
       "generic": true,
@@ -4360,6 +4364,7 @@
     "avg_npc_2135_1": {
       "generic": true,
       "archetypeTags": [
+        "炎国黑雾幽影甲士",
         "炎国黑甲幽影禁军",
         "持戟黑雾士兵",
         "禁军"
@@ -4367,9 +4372,10 @@
       "extraAliases": [
         "禁军小教头"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 浑身缠绕黑雾泛绿光的重甲持戟炎国禁军战士（辞岁行）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 黑雾绿光重甲持戟；辞岁行成群出场，剧本称无名影卫甲士",
+      "reviewStatus": "auto"
     },
     "avg_npc_2136_1": {
       "generic": true,
@@ -4558,6 +4564,7 @@
     "avg_npc_2176_1": {
       "generic": true,
       "archetypeTags": [
+        "乌萨斯贵族男学生",
         "乌萨斯贵族学生",
         "白礼服大衣熊耳少年",
         "青年贵族"
@@ -4567,9 +4574,10 @@
         "谢尔戈",
         "受伤的学生"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.84] 小白帽白西装毛领长外套熊耳乌萨斯学生，8章复用"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.94] 小白帽白礼服熊耳少年；act51/凛冬密录多学生共用",
+      "reviewStatus": "auto"
     },
     "avg_npc_2177_1": {
       "name": "法杰伊",
@@ -4622,9 +4630,10 @@
         "瓦尔瓦拉",
         "焦虑的学生"
       ],
-      "source": "ai-visual-auto",
+      "source": "gemlatch-vision",
       "confidence": "medium",
-      "note": "[auto 0.83] 棕长发熊耳小军帽红领结灰黑校服少女（SideStory·51饰瓦尔瓦拉等）"
+      "note": "[gemlatch-vision 0.82] 棕发熊耳小军帽黑大衣；act51饰瓦尔瓦拉及无名学生",
+      "reviewStatus": "auto"
     },
     "avg_npc_2182_1": {
       "generic": true,
@@ -4850,14 +4859,14 @@
       "note": "[auto 0.85] 通体荧光青绿、背生金属烟囱状结构的奇异四足生物（第十七章）"
     },
     "avg_npc_2248_1": {
-      "name": "温和的议员",
+      "name": "温和的“议员”",
       "extraAliases": [
-        "温和的青年"
+        "十七章熊耳议员"
       ],
-      "archetypeTags": [],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 第十七章·残垣出场角色（11差分），黑长发熊耳白围巾黑红边长外套青年男性"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[satellite-unnamed] [gemlatch-vision] 第十七章黑发熊耳青年，11差分未具名重要角色",
+      "reviewStatus": "auto"
     },
     "avg_npc_2252_1": {
       "name": "凯尔希",
@@ -4871,19 +4880,11 @@
       "note": "[auto 0.86] 愚人节活动act7fun专用二头身Q版简笔凯尔希立绘"
     },
     "avg_npc_2257_1": {
-      "generic": true,
-      "archetypeTags": [
-        "白发鹿角精灵少女",
-        "雪白轻纱幻影女性",
-        "神秘存在"
-      ],
-      "extraAliases": [
-        "白鹿少女",
-        "神秘身影"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.70] 纯白长发白鹿角蓝蝴蝶结白纱裙虚幻少女（第十七章，无直接说话人）"
+      "name": "萨米白发鹿角萨满",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[satellite-unnamed] [gemlatch-vision] 第十七章说萨米语与叶莉莎交易的精细立绘未具名卫星角色（3差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_2258_1": {
       "generic": true,
@@ -4916,19 +4917,11 @@
       "note": "[auto 0.88] 棕发遮眼兽耳颈部泛橙源石结晶的灰衣流民青年（第十七章）"
     },
     "avg_npc_2260_1": {
-      "generic": true,
-      "archetypeTags": [
-        "乌萨斯青年流民",
-        "青黄外套破衣青年",
-        "巴尔斯"
-      ],
-      "extraAliases": [
-        "巴尔斯",
-        "友善的流民"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 黑短发蓝灰旧夹克内搭白衫带尾青年（第十七章饰巴尔斯/流民）"
+      "name": "巴尔斯",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 第十七章主饰巴尔斯（3差分，17-02兼饰流民）",
+      "reviewStatus": "auto"
     },
     "avg_npc_2272_1": {
       "generic": true,
@@ -5161,6 +5154,7 @@
     "avg_npc_2351_1": {
       "generic": true,
       "archetypeTags": [
+        "雷姆必拓老年矿工",
         "矿业勘探老人",
         "矿灯宽帽叼烟斗看图",
         "矿工"
@@ -5169,9 +5163,10 @@
         "老矿工",
         "勘探员"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.84] 宽檐帽挂矿灯叼烟斗手拿图纸扛矿镐老年男性（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] act53雷姆必拓档，PRTS标空名，矿灯烟斗老矿工单差分",
+      "reviewStatus": "auto"
     },
     "avg_npc_2354_1": {
       "generic": true,
@@ -5282,6 +5277,7 @@
     "avg_npc_2383_1": {
       "generic": true,
       "archetypeTags": [
+        "拉特兰萨科塔男学生",
         "拉特兰眼镜男青年",
         "白围巾绿黑衣萨科塔",
         "学生"
@@ -5290,13 +5286,15 @@
         "拉特兰男青年",
         "眼镜萨科塔"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.78] 光环羽翼黑发眼镜白围巾绿衫挎包萨科塔男青年（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] act54拉特兰校园档，PRTS标空名，光环眼镜男单差分",
+      "reviewStatus": "auto"
     },
     "avg_npc_2384_1": {
       "generic": true,
       "archetypeTags": [
+        "拉特兰黎博利女学生",
         "拉特兰女青年",
         "绿裙棕外套挎包少女",
         "学生"
@@ -5305,13 +5303,15 @@
         "拉特兰女青年",
         "女学生"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.76] 棕双辫绿领巾绿裙褐风衣挎书包年轻女性（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] act54拉特兰校园档，PRTS标空名，羽尾棕发绿裙女单差分",
+      "reviewStatus": "auto"
     },
     "avg_npc_2385_1": {
       "generic": true,
       "archetypeTags": [
+        "拉特兰黎博利男青年",
         "拉特兰金发青年",
         "蓝领巾黑外套提公文包",
         "职员"
@@ -5320,13 +5320,15 @@
         "拉特兰金发青年",
         "职员"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.76] 浅金卷发蓝领巾黑长外套提公文包黎博利男青年（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] act54拉特兰校园档，PRTS标空名，羽尾金发黑外套单差分",
+      "reviewStatus": "auto"
     },
     "avg_npc_2386_1": {
       "generic": true,
       "archetypeTags": [
+        "拉特兰萨科塔女学生",
         "拉特兰短发女青年",
         "金发白裙黑外套萨科塔",
         "市民"
@@ -5335,9 +5337,10 @@
         "拉特兰女青年",
         "萨科塔女性"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.78] 光环羽翼金齐耳短发蓝领巾黑外套白裙萨科塔女性（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] act54拉特兰校园档，PRTS标空名，光环金短发女单差分",
+      "reviewStatus": "auto"
     },
     "avg_npc_240": {
       "generic": true,
@@ -5931,31 +5934,20 @@
     },
     "avg_npc_363_1": {
       "name": "罗塞菈",
-      "extraAliases": [
-        "萨卡兹",
-        "萨卡兹女性",
-        "助产士"
-      ],
-      "archetypeTags": [],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.78] 吾导先路塞茜莉亚生母罗塞菈（粉褐发黑披风萨卡兹女性，后少量复用于密录）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 吾导先路塞茜莉亚生母罗塞菈（6差分，后少量路人复用）",
+      "reviewStatus": "auto"
     },
     "avg_npc_364_1": {
-      "generic": true,
-      "archetypeTags": [
-        "兜帽萨卡兹女性",
-        "黑披风蒙头女子",
-        "小贩"
-      ],
+      "name": "罗塞菈",
       "extraAliases": [
-        "戴兜帽的人",
-        "小贩",
-        "罗塞菈"
+        "罗塞菈（兜帽）"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.78] 黑兜帽长斗篷粉褐发萨卡兹女性（吾导先路/众生行记多角复用）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 吾导先路塞茜莉亚生母罗塞菈戴兜帽态（3差分，后少量复用）",
+      "reviewStatus": "auto"
     },
     "avg_npc_365_1": {
       "generic": true,
@@ -6158,13 +6150,10 @@
     },
     "avg_npc_413_1": {
       "name": "罗本",
-      "extraAliases": [
-        "伦蒂尼姆市民？"
-      ],
-      "archetypeTags": [],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.76] 仅出场于第十章·破碎日冕，黑帽披风带伤疤的维多利亚男角色罗本"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 第十章出场士兵，由号角呼名确认罗本，无复用（频次180）",
+      "reviewStatus": "auto"
     },
     "avg_npc_414_1": {
       "generic": true,
@@ -6438,20 +6427,11 @@
       "note": "[auto 0.91] 蓝头巾白围裙温和笑容伊比利亚女性平民，6章复用"
     },
     "avg_npc_485_1": {
-      "generic": true,
-      "archetypeTags": [
-        "莱塔尼亚咖啡店主",
-        "黑围裙白衬衫胡须男",
-        "摊主"
-      ],
-      "extraAliases": [
-        "别格勒",
-        "咖啡店主",
-        "小吃摊主"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.82] 棕发猫耳小胡子白衬衫黑围裙店主（尘影余音饰别格勒并复用）"
+      "name": "别格勒",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 尘影余音/崔金围裙店主别格勒，未路人复用（11差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_491_1": {
       "generic": true,
@@ -6684,34 +6664,24 @@
       "note": "[auto 0.94] 宽檐帽PIONEER铭牌卡其衬衫哥伦比亚拓荒者，22章复用"
     },
     "avg_npc_568_1": {
-      "generic": true,
-      "archetypeTags": [
-        "理想城杜林青年",
-        "银发黄披肩泳装杜林",
-        "杜林人"
-      ],
+      "name": "卡奇·叙光",
       "extraAliases": [
-        "杜林男青年",
-        "理想城杜林"
+        "卡奇"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.68] 银短发尖耳黄肩布黑短裤夏装杜林男性（6差分，频次0，待人工复核是否具名）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 理想城卡奇泳装差分（6差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_570_1": {
-      "generic": true,
-      "archetypeTags": [
-        "理想城杜林少女",
-        "金发黑泳装挎包杜林",
-        "杜林人"
-      ],
+      "name": "黛柯绮·银币",
       "extraAliases": [
-        "杜林女青年",
-        "理想城杜林"
+        "黛柯绮"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.68] 金长发尖耳黑比基尼挎工具包杜林少女（11差分，频次0，待人工复核是否具名）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 理想城黛柯绮泳装差分（11差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_573_1": {
       "generic": true,
@@ -7224,49 +7194,32 @@
       "note": "[auto 0.88] 头巾留须黑白长袍佩短刀炎国中年男性，15章复用"
     },
     "avg_npc_801_1": {
-      "generic": true,
-      "archetypeTags": [
-        "萨尔贡粉发贵族",
-        "蓝金华袍持权杖贵族",
-        "王酋"
-      ],
+      "name": "异客",
       "extraAliases": [
-        "萨尔贡贵族",
-        "粉发王酋"
+        "艾利奥特",
+        "沙卒"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.66] 粉长发蓝金华丽礼服手持权杖的萨尔贡重要人物（11差分，频次0，低分待核名）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 生息演算《沙中之火》异客/沙卒形态（11差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_802_1": {
-      "generic": true,
-      "archetypeTags": [
-        "萨尔贡紫发蝎尾少女",
-        "黑紫纱裙曼提柯族",
-        "神秘少女"
-      ],
+      "name": "狮蝎",
       "extraAliases": [
-        "紫发蝎尾少女",
-        "萨尔贡少女"
+        "狮蝎（沙中之火）"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.66] 紫长发双角巨蝎尾黑紫华裙少女（24差分，频次0，低分待核名）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 沙中之火形态：紫长发巨蝎尾黑紫礼服曼提柯杀手（24差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_803_1": {
-      "generic": true,
-      "archetypeTags": [
-        "金发墨镜男角色",
-        "棕长风衣持锤青年",
-        "探险家"
-      ],
-      "extraAliases": [
-        "金发墨镜男",
-        "棕风衣青年"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.66] 金卷发圆墨镜黑西装棕风衣手持带电重锤青年（23差分，频次0，低分待核名）"
+      "name": "太阳谷联络员",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 生息演算《沙中之火》太阳谷联络员（23差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_804_1": {
       "generic": true,
@@ -7285,23 +7238,16 @@
       "note": "[auto 0.91] 白金冠饰青蓝长发大胡须绿金华丽长袍萨尔贡王酋/富豪，5章复用"
     },
     "avg_npc_805_1": {
-      "generic": true,
-      "archetypeTags": [
-        "褐帽女探险家",
-        "棕风衣持地图旅人",
-        "探险家"
-      ],
-      "extraAliases": [
-        "女探险家",
-        "女旅人"
-      ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.66] 宽檐冒险帽棕卷发遮眼长风衣持地图女性（13差分，频次0，低分待核名）"
+      "name": "寻宝人",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 生息演算《沙中之火》哥伦比亚寻宝人（13差分）",
+      "reviewStatus": "auto"
     },
     "avg_npc_842_1": {
       "generic": true,
       "archetypeTags": [
+        "星月睡帽黑毛小兽",
         "黑毛小兽",
         "戴星月睡帽背包萌兽",
         "动物"
@@ -7310,24 +7256,22 @@
         "星月帽小兽",
         "睡眠小兽"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 戴深灰星月睡帽背行囊闭眼打盹的黑色小兽（频次0）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.85] 春分至12章间孤立编号，无剧本与PRTS记录，单差分睡兽",
+      "reviewStatus": "auto"
     },
     "avg_npc_898_1": {
-      "generic": true,
-      "archetypeTags": [
-        "西装徽章鸽子",
-        "哥伦比亚禽鸟角色",
-        "动物"
-      ],
+      "name": "马克·麦克斯",
       "extraAliases": [
-        "鸽子大帝",
-        "西装鸽子"
+        "总统",
+        "总统（马克·麦克斯）",
+        "哥伦比亚总统"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "low",
-      "note": "[auto 0.72] 身着带金色勋章黑西装的蓝灰鸽子角色（40差分，频次0，低分待核名）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 孤星哥伦比亚机械鸽总统（40差分，机械鸽形态）",
+      "reviewStatus": "auto"
     },
     "avg_npc_901_1": {
       "generic": true,
@@ -7362,12 +7306,12 @@
     "avg_npc_930_1": {
       "name": "赫曼",
       "extraAliases": [
-        "扭曲的怪物"
+        "异化赫曼"
       ],
-      "archetypeTags": [],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.80] 空想花庭异化海嗣化怪物赫曼，白珊瑚增生与深蓝触手人身鱼尾形态"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 空想花庭专属白珊瑚触手鱼尾异化赫曼，无复用",
+      "reviewStatus": "auto"
     },
     "avg_npc_932_1": {
       "generic": true,
@@ -7436,6 +7380,7 @@
     "avg_npc_938_1": {
       "generic": true,
       "archetypeTags": [
+        "修道院萨科塔女居民",
         "修道院萨科塔女性",
         "灰旧连衣裙黑短发女",
         "居民"
@@ -7444,13 +7389,15 @@
         "修道院女居民",
         "萨科塔女性"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.84] 光环羽翼黑短发遮单眼灰旧长裙萨科塔女性（空想花庭）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 空想花庭礼拜堂无台词过场群众，单差分光环灰裙萨科塔女",
+      "reviewStatus": "auto"
     },
     "avg_npc_939_1": {
       "generic": true,
       "archetypeTags": [
+        "萨科塔男性居民",
         "修道院萨科塔男性",
         "灰旧西装憔悴男",
         "约里"
@@ -7460,9 +7407,10 @@
         "瘦削的修道院居民",
         "萨科塔"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.84] 光环灰短发疲惫神情破旧灰西装萨科塔男性，4章复用"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.85] 光环灰西装憔悴男；空想花庭主饰约里，act42复用饰路人",
+      "reviewStatus": "auto"
     },
     "avg_npc_940_1": {
       "generic": true,
@@ -7635,6 +7583,7 @@
     "avg_npc_976_1": {
       "generic": true,
       "archetypeTags": [
+        "罗德岛病号男童",
         "小男孩",
         "白短袖短裤病号男童",
         "孩童"
@@ -7644,9 +7593,10 @@
         "男孩",
         "穿病号服的男孩"
       ],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.84] 棕短发圆耳带尾白衬衫黑短裤挂名牌小男孩，3章复用"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.96] 名牌白衫短裤带尾男童；3部密录复用饰艾文/调皮孩子/男孩",
+      "reviewStatus": "auto"
     },
     "avg_npc_992_1": {
       "generic": true,
@@ -7680,15 +7630,15 @@
       "note": "[auto 0.93] 黄矿灯帽搭毛巾紫蓝连体工装汐斯塔黑曜石矿工，5章复用"
     },
     "avg_npc_9999_1": {
-      "name": "纸箱人",
+      "name": "海猫络合物",
       "extraAliases": [
-        "act4fun彩蛋角色",
-        "愚人节海猫"
+        "海猫",
+        "LOWL"
       ],
-      "archetypeTags": [],
-      "source": "ai-visual-auto",
-      "confidence": "medium",
-      "note": "[auto 0.78] 愚人节活动act4fun专属彩蛋角色（墨镜数位板纸箱头花衬衫）"
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision] 愚人节 LOWL 纸箱墨镜数位板海猫本人彩蛋（5差分）",
+      "reviewStatus": "auto"
     },
     "char_013_riop": {
       "extraAliases": [],
