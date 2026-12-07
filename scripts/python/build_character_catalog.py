@@ -67,6 +67,9 @@ DEFAULT_ENTITY_OVERRIDES = (
 DEFAULT_NAME_OVERRIDES = (
     Path("data") / "overrides" / "character_names.json"
 )
+DEFAULT_PORTRAIT_LAYOUTS = (
+    Path("data") / "generated" / "portrait_layouts.json"
+)
 DEFAULT_ENTITY_WORK_DIR = (
     Path("reference") / "tagging_tasks" / "portrait_face" / "entities"
 )
@@ -1465,6 +1468,78 @@ def _ordered_characters(
     return {pack: entry for pack, entry in sorted(characters.items(), key=key)}
 
 
+def _load_online_only_layouts(
+    path: str | Path | None,
+) -> dict[str, Mapping[str, object]]:
+    """读取 portrait_layouts.json 中 availability == 'online-only' 的线上独占包。"""
+    if path is None:
+        return {}
+    layouts_path = Path(path)
+    if not layouts_path.is_file():
+        return {}
+    raw = json.loads(layouts_path.read_bytes().decode("utf-8"))
+    portraits = raw.get("portraits") if isinstance(raw, Mapping) else None
+    if not isinstance(portraits, Mapping):
+        return {}
+    result: dict[str, Mapping[str, object]] = {}
+    for pack, entry in portraits.items():
+        if (
+            isinstance(pack, str)
+            and pack
+            and isinstance(entry, Mapping)
+            and entry.get("availability") == "online-only"
+            and isinstance(entry.get("onlineBase"), str)
+            and entry.get("onlineBase")
+        ):
+            result[pack] = entry
+    return result
+
+
+def _layout_sprites(entry: Mapping[str, object]) -> list[dict[str, object]]:
+    """从 portrait_layouts 条目构造符合 CharacterCatalogSpriteSchema 的 sprite 列表。"""
+    whole_names: set[str] = set()
+    groups = entry.get("groups")
+    if isinstance(groups, list):
+        for group in groups:
+            if not isinstance(group, Mapping):
+                continue
+            if group.get("mode") == "face_overlay":
+                continue
+            g_sprites = group.get("sprites")
+            if isinstance(g_sprites, list):
+                for item in g_sprites:
+                    if isinstance(item, Mapping):
+                        name = item.get("name")
+                        if isinstance(name, str) and name:
+                            whole_names.add(name)
+    sprites: list[dict[str, object]] = []
+    seen: set[str] = set()
+    raw_sprites = entry.get("sprites")
+    if isinstance(raw_sprites, list):
+        for item in raw_sprites:
+            if not isinstance(item, Mapping):
+                continue
+            name = item.get("name")
+            if not isinstance(name, str) or not name or name in seen:
+                continue
+            seen.add(name)
+            alias = item.get("alias")
+            alias_str = alias if isinstance(alias, str) else ""
+            sprites.append(
+                {
+                    "name": name,
+                    "alias": alias_str,
+                    "isWholeBody": bool(
+                        item.get("isWholeBody")
+                        or item.get("isBody")
+                        or name in whole_names
+                    ),
+                    "alpha": None,
+                }
+            )
+    return sprites
+
+
 def build_catalog(
     assets_root: str | Path,
     prts_index: Mapping[str, object] | None = None,
@@ -1472,6 +1547,7 @@ def build_catalog(
     *,
     stories: tuple[CatalogAccumulator, Mapping[str, object]] | None = None,
     name_overrides: Mapping[str, Mapping[str, object]] | None = None,
+    online_layouts: Mapping[str, Mapping[str, object]] | None = None,
 ) -> dict[str, object]:
     root = Path(assets_root)
     if stories is None:
@@ -1511,6 +1587,34 @@ def build_catalog(
             "chapters": sorted(accumulator.chapters.get(pack, ())),
             "sprites": _hub_sprites(hubs[pack]),
         }
+        group = group_root(pack)
+        current = group_winner.get(group)
+        if current is None or (-count, pack) < (-frequency[current], current):
+            group_winner[group] = pack
+
+    online_added = 0
+    for pack in sorted(online_layouts or {}):
+        if pack in characters:
+            continue
+        relative = _pack_path(pack)
+        count = int(frequency.get(pack, 0))
+        observed = accumulator.observed_speakers(pack)
+        characters[pack] = {
+            "name": observed[0]["name"] if observed else None,
+            "nameSource": NAME_SOURCE_NONE,
+            "aliases": [],
+            "extraAliases": [],
+            "archetypeTags": [],
+            "observedSpeakers": observed,
+            "sortIndex": None,
+            "form": form_of(pack),
+            "defaultPack": pack,
+            "packPath": relative,
+            "frequency": count,
+            "chapters": sorted(accumulator.chapters.get(pack, ())),
+            "sprites": _layout_sprites(online_layouts[pack]),
+        }
+        online_added += 1
         group = group_root(pack)
         current = group_winner.get(group)
         if current is None or (-count, pack) < (-frequency[current], current):
@@ -1557,7 +1661,7 @@ def build_catalog(
             "hubs": sha256_digest(hubs_bytes),
             "prts": prts_version,
             "counts": {
-                "packs": len(hubs),
+                "packs": len(hubs) + online_added,
                 "characters": len(characters),
                 "missing": len(missing),
                 "named": named,
@@ -1600,6 +1704,8 @@ def validate_catalog(
     catalog: Mapping[str, object],
     assets_root: str | Path,
     entity_overrides: Mapping[str, object] | None = None,
+    *,
+    online_packs: set[str] | frozenset[str] | None = None,
 ) -> None:
     """契约与死链校验：每个 ``packPath`` 必须存在，缺失包不得进入 characters。"""
     root = Path(assets_root)
@@ -1624,7 +1730,7 @@ def validate_catalog(
         relative = entry.get("packPath")
         if not isinstance(relative, str) or not relative:
             raise ValueError(f"{pack} 缺少 packPath")
-        if not (root / relative).is_dir():
+        if not (root / relative).is_dir() and pack not in (online_packs or ()):
             raise ValueError(f"{pack} 死链：{relative}")
         form = entry.get("form")
         if form not in forms:
@@ -2008,6 +2114,7 @@ def write_catalog(
     entity_overrides: Mapping[str, object] | None = None,
     stories: tuple[CatalogAccumulator, Mapping[str, object]] | None = None,
     name_overrides: Mapping[str, Mapping[str, object]] | None = None,
+    online_layouts: Mapping[str, Mapping[str, object]] | None = None,
 ) -> tuple[dict[str, object], int]:
     catalog = build_catalog(
         assets_root,
@@ -2015,8 +2122,14 @@ def write_catalog(
         entity_overrides=entity_overrides,
         stories=stories,
         name_overrides=name_overrides,
+        online_layouts=online_layouts,
     )
-    validate_catalog(catalog, assets_root, entity_overrides=entity_overrides)
+    validate_catalog(
+        catalog,
+        assets_root,
+        entity_overrides=entity_overrides,
+        online_packs=set(online_layouts or {}),
+    )
     data = serialize_catalog(catalog)
     out_path = Path(out)
     ensure_dir(out_path.parent)
@@ -2742,6 +2855,10 @@ def _default_name_overrides() -> Path:
     return repo_root() / DEFAULT_NAME_OVERRIDES
 
 
+def _default_portrait_layouts() -> Path:
+    return repo_root() / DEFAULT_PORTRAIT_LAYOUTS
+
+
 def _default_amiya_compare() -> Path:
     return repo_root() / DEFAULT_AMIYA_COMPARE
 
@@ -2757,6 +2874,9 @@ def main(argv: Iterable[str] | None = None) -> int:
     )
     parser.add_argument(
         "--name-overrides", default=str(_default_name_overrides())
+    )
+    parser.add_argument(
+        "--portrait-layouts", default=str(_default_portrait_layouts())
     )
     parser.add_argument(
         "--amiya-compare", default=str(_default_amiya_compare())
@@ -2829,6 +2949,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     ensure_entity_overrides_template(args.entity_overrides)
     assets_root = Path(args.assets_root)
     name_overrides = _load_name_overrides(args.name_overrides)
+    online_layouts = _load_online_only_layouts(args.portrait_layouts)
     accumulator, stories_source = scan_stories(assets_root / STORIES_REL)
     catalog, size = write_catalog(
         assets_root=assets_root,
@@ -2837,6 +2958,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         entity_overrides=_load_entity_overrides(args.entity_overrides),
         stories=(accumulator, stories_source),
         name_overrides=name_overrides,
+        online_layouts=online_layouts,
     )
     payload, alter_size = write_alter_groups(
         catalog=catalog,

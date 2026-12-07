@@ -1,13 +1,13 @@
 {
   "catalogSchemaVersion": 8,
   "counts": {
-    "characters": 1808,
-    "mapped": 537,
-    "nameNull": 414,
+    "characters": 1866,
+    "mapped": 543,
+    "nameNull": 442,
     "nonCharacter": 11,
-    "scriptNamesMatchingPrts": 120,
+    "scriptNamesMatchingPrts": 123,
     "suspectedWrongNames": 0,
-    "unmapped": 1260,
+    "unmapped": 1312,
     "unmappedNonNpc": 26
   },
   "nameNull": [
@@ -2271,6 +2271,14 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
+      "id": "avg_npc_2429_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
       "id": "avg_npc_243",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -2279,7 +2287,207 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
+      "id": "avg_npc_2437_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2438_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2439_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2440_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2441_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2442_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2443_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2445_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2446_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2447_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2448_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2449_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2450_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2451_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2452_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2453_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2454_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2455_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2456_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2457_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2458_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2459_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
       "id": "avg_npc_246",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2460_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2461_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_2463_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3047,6 +3255,22 @@
       "charId": null,
       "currentName": null,
       "form": "npc",
+      "id": "avg_npc_764_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
+      "id": "avg_npc_765_1",
+      "mappingReason": "npc-pack",
+      "reason": "npc-without-solo-focus-name"
+    },
+    {
+      "charId": null,
+      "currentName": null,
+      "form": "npc",
       "id": "avg_npc_794_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
@@ -3330,16 +3554,16 @@
     "unmapped": "script_solo_focus"
   },
   "nameSourceCounts": {
-    "manual_override": 541,
+    "manual_override": 593,
     "none": 0,
-    "prts-wiki": 515,
+    "prts-wiki": 521,
     "prts_story_index": 0,
     "script_solo_focus": 752,
     "story-cooccurrence": 0
   },
   "nameStatusCounts": {
-    "generic": 506,
-    "mapped": 1291,
+    "generic": 534,
+    "mapped": 1321,
     "non_character": 11,
     "unmapped": 0
   },
@@ -3954,6 +4178,30 @@
       "id": "avg_npc_237",
       "matchedCharIds": [
         "char_235_jesica"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
+      "currentName": "塔露拉",
+      "id": "avg_npc_2420_1",
+      "matchedCharIds": [
+        "char_4247_oxi"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
+      "currentName": "凯尔希",
+      "id": "avg_npc_2424_1",
+      "matchedCharIds": [
+        "char_003_kalts"
+      ],
+      "nameSource": "manual_override"
+    },
+    {
+      "currentName": "赫拉格",
+      "id": "avg_npc_2426_1",
+      "matchedCharIds": [
+        "char_188_helage"
       ],
       "nameSource": "manual_override"
     },

@@ -518,11 +518,46 @@ class CalibratorStore:
                     return hit
         return None
 
+    @staticmethod
+    def _face_rect_to_box(rect: Any) -> list[int] | None:
+        if not isinstance(rect, Mapping):
+            return None
+        try:
+            x = int(rect["x"])
+            y = int(rect["y"])
+            w = int(rect["w"])
+            h = int(rect["h"])
+        except (KeyError, TypeError, ValueError):
+            return None
+        if w <= 0 or h <= 0:
+            return None
+        return [x, y, x + w, y + h]
+
     def _sprite_urls(
         self, pack_id: str, layout: Mapping[str, Any] | None, group_index: int = 0
     ) -> dict[str, Any]:
         if not isinstance(layout, Mapping):
             return {"imageUrl": None, "alphaUrl": None, "face": None, "bbox": None, "sprite": None}
+        # online-only 包的全身底图记录在 groups[gi].base，而非 sprites（sprites 里多为小脸部贴片）
+        groups = layout.get("groups")
+        if (
+            layout.get("availability") == "online-only"
+            and isinstance(groups, list)
+            and 0 <= group_index < len(groups)
+            and isinstance(groups[group_index], Mapping)
+        ):
+            grp = groups[group_index]
+            base_ref = grp.get("base")
+            if isinstance(base_ref, str) and base_ref.strip():
+                base_name = base_ref.strip().rsplit("/", 1)[-1]
+                face_box = self._face_rect_to_box(grp.get("faceRect"))
+                synth_base: dict[str, Any] = {
+                    "name": base_name,
+                    "groupIndex": group_index,
+                    "isBody": True,
+                    "face": face_box,
+                }
+                return self._resolve_single_sprite_urls(pack_id, layout, synth_base)
         sprites = layout.get("sprites") or []
         group_sprites = [s for s in sprites if s.get("groupIndex", 0) == group_index]
         if not group_sprites:
@@ -553,6 +588,7 @@ class CalibratorStore:
             stem = Path(img_file).stem
             alpha_file = self._find_png_in_index(idx, f"{stem}[alpha]")
 
+        is_online_only = layout.get("availability") == "online-only"
         if img_file and actual_dir:
             dir_seg = quote(actual_dir, safe="")
             image_url: str | None = f"/api/asset/char/{dir_seg}/{quote(img_file, safe='')}"
@@ -561,9 +597,13 @@ class CalibratorStore:
             )
         else:
             online_base = str(layout.get("onlineBase") or "").rstrip("/")
-            online_name = str(sprite_obj.get("onlineName") or name).strip().lower()
-            if online_base and online_name:
-                if online_name.endswith(".png"):
+            raw_online = str(sprite_obj.get("onlineName") or name).strip()
+            if online_base and raw_online:
+                # 先反编码再统一 quote，避免 portrait_layouts 里已编码的 "1%241" 被二次编码为 "1%25241"
+                online_name = unquote(raw_online)
+                if not is_online_only:
+                    online_name = online_name.lower()
+                if online_name.lower().endswith(".png"):
                     online_name = online_name[:-4]
                 image_url = f"{online_base}/{quote(online_name, safe='')}.png"
             else:
@@ -571,11 +611,32 @@ class CalibratorStore:
             alpha_url = None
         # 优先拿本组任意带 faceRect 的 sprite 坐标给前端紧裁脸部
         face = sprite_obj.get("face")
+        raw_width = sprite_obj.get("rawWidth")
+        raw_height = sprite_obj.get("rawHeight")
         if not face:
             gi = sprite_obj.get("groupIndex", 0)
             for s in layout.get("sprites") or []:
                 if s.get("groupIndex", 0) == gi and s.get("face"):
                     face = s["face"]
+                    break
+        if (not face or (raw_width is None and not sprite_obj.get("isBody"))) and is_online_only:
+            for grp in layout.get("groups") or []:
+                if not isinstance(grp, Mapping):
+                    continue
+                g_sprites = grp.get("sprites") or []
+                if any(isinstance(gs, Mapping) and gs.get("name") == name for gs in g_sprites):
+                    rect = grp.get("faceRect")
+                    if not face:
+                        face = self._face_rect_to_box(rect)
+                    if (
+                        grp.get("mode") == "face_overlay"
+                        and not sprite_obj.get("isBody")
+                        and isinstance(rect, Mapping)
+                    ):
+                        if raw_width is None and isinstance(rect.get("w"), int):
+                            raw_width = rect["w"]
+                        if raw_height is None and isinstance(rect.get("h"), int):
+                            raw_height = rect["h"]
                     break
         return {
             "sprite": name,
@@ -583,8 +644,8 @@ class CalibratorStore:
             "alphaUrl": alpha_url,
             "face": face,
             "bbox": sprite_obj.get("bbox") or layout.get("bbox"),
-            "rawWidth": sprite_obj.get("rawWidth"),
-            "rawHeight": sprite_obj.get("rawHeight"),
+            "rawWidth": raw_width,
+            "rawHeight": raw_height,
         }
 
     # ---------- 顶部总览 ----------

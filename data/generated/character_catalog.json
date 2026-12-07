@@ -3879,6 +3879,127 @@
       ],
       "stateLabel": "常规"
     },
+    "avg_4245_alga_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": "char_4245_alga",
+      "canonicalName": "奥尔佳",
+      "chapters": [],
+      "charId": "char_4245_alga",
+      "defaultPack": "avg_4245_alga_1",
+      "entityId": "char_4245_alga",
+      "extraAliases": [],
+      "form": "base",
+      "forms": [
+        {
+          "charId": "char_4245_alga",
+          "kind": "base",
+          "name": "奥尔佳",
+          "profession": "WARRIOR",
+          "source": "prts-wiki"
+        }
+      ],
+      "frequency": 0,
+      "isAlter": false,
+      "isGenericNpc": false,
+      "mappingReason": "prts:exact",
+      "name": "奥尔佳",
+      "nameSource": "prts-wiki",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_4245_alga_1",
+      "packRole": "story_default",
+      "sortIndex": 26,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$1"
+        }
+      ],
+      "stateLabel": "常规"
+    },
     "avg_346_aosta_1": {
       "aliases": [],
       "alterGroup": [],
@@ -13409,6 +13530,271 @@
       ],
       "stateLabel": "常规"
     },
+    "avg_4244_tocka_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": "char_4244_tocka",
+      "canonicalName": "冻河",
+      "chapters": [],
+      "charId": "char_4244_tocka",
+      "defaultPack": "avg_4244_tocka_1",
+      "entityId": "char_4244_tocka",
+      "extraAliases": [],
+      "form": "base",
+      "forms": [
+        {
+          "charId": "char_4244_tocka",
+          "kind": "base",
+          "name": "冻河",
+          "profession": "SUPPORT",
+          "source": "prts-wiki"
+        }
+      ],
+      "frequency": 0,
+      "isAlter": false,
+      "isGenericNpc": false,
+      "mappingReason": "prts:exact",
+      "name": "冻河",
+      "nameSource": "prts-wiki",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_4244_tocka_1",
+      "packRole": "story_default",
+      "sortIndex": 229,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "15$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "16$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "17$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "18$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "19$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "15$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "16$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "17$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "18$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "19$2"
+        }
+      ],
+      "stateLabel": "常规"
+    },
     "avg_4208_wintim_1": {
       "aliases": [],
       "alterGroup": [],
@@ -18753,6 +19139,97 @@
         }
       ],
       "stateLabel": "夏装"
+    },
+    "avg_4246_dminon_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": "char_4246_dminon",
+      "canonicalName": "国度",
+      "chapters": [],
+      "charId": "char_4246_dminon",
+      "defaultPack": "avg_4246_dminon_1",
+      "entityId": "char_4246_dminon",
+      "extraAliases": [],
+      "form": "base",
+      "forms": [
+        {
+          "charId": "char_4246_dminon",
+          "kind": "base",
+          "name": "国度",
+          "profession": "SPECIAL",
+          "source": "prts-wiki"
+        }
+      ],
+      "frequency": 0,
+      "isAlter": false,
+      "isGenericNpc": false,
+      "mappingReason": "prts:exact",
+      "name": "国度",
+      "nameSource": "prts-wiki",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_4246_dminon_1",
+      "packRole": "story_default",
+      "sortIndex": 370,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$3"
+        }
+      ],
+      "stateLabel": "常规"
     },
     "avg_394_hadiya_1": {
       "aliases": [],
@@ -24502,6 +24979,109 @@
         }
       ],
       "stateLabel": "常规"
+    },
+    "avg_1030_noirc2_1": {
+      "aliases": [
+        "黑角"
+      ],
+      "alterGroup": [
+        "char_500_noirc",
+        "char_1030_noirc2"
+      ],
+      "alterGroupId": "char_500_noirc",
+      "archetypeTags": [],
+      "baseCharId": "char_500_noirc",
+      "canonicalName": "黑角",
+      "chapters": [],
+      "charId": "char_1030_noirc2",
+      "defaultPack": "avg_1030_noirc2_1",
+      "entityId": "char_500_noirc",
+      "extraAliases": [],
+      "form": "alter",
+      "forms": [
+        {
+          "charId": "char_500_noirc",
+          "kind": "base",
+          "name": "黑角",
+          "profession": "TANK",
+          "source": "prts-wiki"
+        },
+        {
+          "charId": "char_1030_noirc2",
+          "kind": "alter",
+          "name": "火龙S黑角",
+          "profession": "WARRIOR",
+          "source": "prts-wiki"
+        }
+      ],
+      "frequency": 0,
+      "isAlter": true,
+      "isGenericNpc": false,
+      "mappingReason": "prts:exact",
+      "name": "火龙S黑角",
+      "nameSource": "prts-wiki",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_1030_noirc2_1",
+      "packRole": "alter",
+      "sortIndex": 438,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        }
+      ],
+      "stateLabel": null
     },
     "avg_493_firwhl_1": {
       "aliases": [],
@@ -48788,6 +49368,127 @@
       ],
       "stateLabel": "常规"
     },
+    "avg_1029_Yato2_1": {
+      "aliases": [
+        "夜刀"
+      ],
+      "alterGroup": [
+        "char_502_nblade",
+        "char_1029_yato2"
+      ],
+      "alterGroupId": "char_502_nblade",
+      "archetypeTags": [],
+      "baseCharId": "char_502_nblade",
+      "canonicalName": "夜刀",
+      "chapters": [],
+      "charId": "char_1029_yato2",
+      "defaultPack": "avg_1029_Yato2_1",
+      "entityId": "char_502_nblade",
+      "extraAliases": [],
+      "form": "alter",
+      "forms": [
+        {
+          "charId": "char_502_nblade",
+          "kind": "base",
+          "name": "夜刀",
+          "profession": "PIONEER",
+          "source": "prts-wiki"
+        },
+        {
+          "charId": "char_1029_yato2",
+          "kind": "alter",
+          "name": "麒麟R夜刀",
+          "profession": "SPECIAL",
+          "source": "prts-wiki"
+        }
+      ],
+      "frequency": 0,
+      "isAlter": true,
+      "isGenericNpc": false,
+      "mappingReason": "prts:exact",
+      "name": "麒麟R夜刀",
+      "nameSource": "prts-wiki",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_1029_Yato2_1",
+      "packRole": "alter",
+      "sortIndex": 816,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$1"
+        }
+      ],
+      "stateLabel": null
+    },
     "avg_149_scave_1": {
       "aliases": [],
       "alterGroup": [],
@@ -58574,6 +59275,451 @@
           "alpha": "avg_245_cello_1$1[alpha]",
           "isWholeBody": false,
           "name": "avg_245_cello_1$1"
+        }
+      ],
+      "stateLabel": "常规"
+    },
+    "avg_4247_oxi_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": "char_4247_oxi",
+      "canonicalName": "塔露拉",
+      "chapters": [],
+      "charId": "char_4247_oxi",
+      "defaultPack": "avg_4247_oxi_1",
+      "entityId": "char_4247_oxi",
+      "extraAliases": [],
+      "form": "base",
+      "forms": [
+        {
+          "charId": "char_4247_oxi",
+          "kind": "base",
+          "name": "塔露拉",
+          "profession": "WARRIOR",
+          "source": "prts-wiki"
+        }
+      ],
+      "frequency": 0,
+      "isAlter": false,
+      "isGenericNpc": false,
+      "mappingReason": "prts:exact",
+      "name": "塔露拉",
+      "nameSource": "prts-wiki",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_4247_oxi_1",
+      "packRole": "story_default",
+      "sortIndex": 997,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "15$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "16$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "17$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "15$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "16$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "17$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "15$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "16$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "17$3"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "15$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "16$4"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "17$4"
         }
       ],
       "stateLabel": "常规"
@@ -91719,6 +92865,101 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2424_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "凯尔希",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2424_1",
+      "entityId": "char_003_kalts",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "凯尔希",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2424_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_648_1": {
       "aliases": [],
       "alterGroup": [],
@@ -93849,6 +95090,119 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2430_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "卡德尔",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2430_1",
+      "entityId": "npc:卡德尔",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "卡德尔",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2430_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$2"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_996_1": {
       "aliases": [],
       "alterGroup": [],
@@ -94143,6 +95497,107 @@
           "alpha": null,
           "isWholeBody": false,
           "name": "avg_npc_2245_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2421_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "卡特琳娜",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2421_1",
+      "entityId": "npc:卡特琳娜",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "卡特琳娜",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2421_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -97648,6 +99103,71 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_756_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "和也",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_756_1",
+      "entityId": "npc:和也",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "和也",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_756_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_2350_1": {
       "aliases": [],
       "alterGroup": [],
@@ -100166,6 +101686,79 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2432_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "塔拉斯",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2432_1",
+      "entityId": "npc:塔拉斯",
+      "extraAliases": [
+        "整合运动战士"
+      ],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "塔拉斯",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2432_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2432_1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$2"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_2268_1": {
       "aliases": [],
       "alterGroup": [],
@@ -100643,6 +102236,119 @@
           "alpha": null,
           "isWholeBody": false,
           "name": "avg_npc_2247_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2420_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "塔露拉",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2420_1",
+      "entityId": "char_4247_oxi",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "塔露拉",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2420_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -103755,6 +105461,79 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2431_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "奥妮拉",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2431_1",
+      "entityId": "npc:奥妮拉",
+      "extraAliases": [
+        "整合运动术师"
+      ],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "奥妮拉",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2431_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2431_1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$2"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_2159_1": {
       "aliases": [],
       "alterGroup": [],
@@ -105018,6 +106797,95 @@
           "alpha": "avg_npc_789_1$1[alpha]",
           "isWholeBody": false,
           "name": "avg_npc_789_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_752_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "学者猫",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_752_1",
+      "entityId": "npc:学者猫",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "学者猫",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_752_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_752_1$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -109075,6 +110943,103 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2462_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "尼克托",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2462_1",
+      "entityId": "npc:尼克托",
+      "extraAliases": [
+        "雷尔金"
+      ],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "尼克托",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2462_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_2183_1": {
       "aliases": [],
       "alterGroup": [],
@@ -109823,6 +111788,101 @@
           "alpha": null,
           "isWholeBody": false,
           "name": "avg_npc_2087_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_751_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "工匠猫",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_751_1",
+      "entityId": "npc:工匠猫",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "工匠猫",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_751_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_751_1$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -115804,6 +117864,95 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2427_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "拉夫连",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2427_1",
+      "entityId": "npc:拉夫连",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "拉夫连",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2427_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_1564_1": {
       "aliases": [],
       "alterGroup": [],
@@ -121761,6 +123910,184 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_755_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "柏生义冈",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_755_1",
+      "entityId": "npc:柏生义冈",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "柏生义冈",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_755_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_760_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "柏生明",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_760_1",
+      "entityId": "npc:柏生明",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "柏生明",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_760_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_1124_1": {
       "aliases": [],
       "alterGroup": [],
@@ -125789,6 +128116,136 @@
           "alpha": "avg_npc_942_1$1[alpha]",
           "isWholeBody": false,
           "name": "avg_npc_942_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_753_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "泷居应",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_753_1",
+      "entityId": "npc:泷居应",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "泷居应",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_753_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_761_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "泷居未来",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_761_1",
+      "entityId": "npc:泷居未来",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "泷居未来",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_761_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -132458,6 +134915,101 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2422_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "瓦莲汀",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2422_1",
+      "entityId": "npc:瓦莲汀",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "瓦莲汀",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2422_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_2162_1": {
       "aliases": [],
       "alterGroup": [],
@@ -138368,6 +140920,143 @@
           "alpha": "avg_npc_364_1$1[alpha]",
           "isWholeBody": false,
           "name": "avg_npc_364_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2428_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "罗季昂",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2428_1",
+      "entityId": "npc:罗季昂",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "罗季昂",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2428_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$2"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -145235,6 +147924,41 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2444_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "菲奥莉特",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2444_1",
+      "entityId": "npc:菲奥莉特",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "菲奥莉特",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2444_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2444_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_1486_1": {
       "aliases": [],
       "alterGroup": [],
@@ -151961,6 +154685,155 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2426_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "赫拉格",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2426_1",
+      "entityId": "char_188_helage",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "赫拉格",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2426_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$2"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$2"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_930_1": {
       "aliases": [],
       "alterGroup": [],
@@ -154402,6 +157275,101 @@
           "alpha": null,
           "isWholeBody": false,
           "name": "avg_npc_1895_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2327_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "银发羽衣旅人",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2327_1",
+      "entityId": "npc:银发羽衣旅人",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "银发羽衣旅人",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2327_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -157809,6 +160777,143 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2425_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "阿洛伊泽",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2425_1",
+      "entityId": "npc:阿洛伊泽",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "阿洛伊泽",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2425_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "15$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "16$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "17$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "18$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_449_1": {
       "aliases": [],
       "alterGroup": [],
@@ -160322,6 +163427,83 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_750_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "随从艾露猫",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_750_1",
+      "entityId": "npc:随从艾露猫",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "随从艾露猫",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_750_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "8$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_1917_1": {
       "aliases": [],
       "alterGroup": [],
@@ -160674,6 +163856,55 @@
           "alpha": null,
           "isWholeBody": false,
           "name": "avg_npc_1522_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_9998_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "雄火龙",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_9998_1",
+      "entityId": "npc:雄火龙",
+      "extraAliases": [
+        "火龙"
+      ],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "雄火龙",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_9998_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "3$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -161137,6 +164368,149 @@
           "alpha": null,
           "isWholeBody": false,
           "name": "avg_npc_2041_1$2"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2423_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "雅罗米尔",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2423_1",
+      "entityId": "npc:雅罗米尔",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "雅罗米尔",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2423_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "10$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "11$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "12$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "13$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "14$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "15$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "16$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "17$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "18$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "19$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -188505,6 +191879,92 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2429_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯女仆",
+        "年长的女仆"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2429_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2429_1",
+      "entityId": "pack:avg_npc_2429_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2429_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "3$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "4$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "5$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "6$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "7$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "8$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "9$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_243": {
       "aliases": [],
       "alterGroup": [],
@@ -188618,6 +192078,847 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_2437_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯特辖局",
+        "特辖局特工头领"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2437_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2437_1",
+      "entityId": "pack:avg_npc_2437_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2437_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2437_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2438_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯特辖局",
+        "特辖局特工"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2438_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2438_1",
+      "entityId": "pack:avg_npc_2438_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2438_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2438_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2439_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯男仆",
+        "乌萨斯管家"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2439_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2439_1",
+      "entityId": "pack:avg_npc_2439_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2439_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2439_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2440_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯女仆"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2440_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2440_1",
+      "entityId": "pack:avg_npc_2440_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2440_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2440_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2441_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第一集团军精锐步兵"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2441_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2441_1",
+      "entityId": "pack:avg_npc_2441_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2441_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2441_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2442_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "集团军步兵"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2442_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2442_1",
+      "entityId": "pack:avg_npc_2442_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2442_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2442_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2443_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯工人",
+        "感染者工人"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2443_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2443_1",
+      "entityId": "pack:avg_npc_2443_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2443_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2443_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2445_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯男性自由民",
+        "乌萨斯自由民"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2445_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2445_1",
+      "entityId": "pack:avg_npc_2445_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2445_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2445_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2446_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯女性自由民",
+        "乌萨斯自由民"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2446_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2446_1",
+      "entityId": "pack:avg_npc_2446_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2446_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2446_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2447_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "整合运动成员",
+        "整合运动战士"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2447_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2447_1",
+      "entityId": "pack:avg_npc_2447_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2447_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "1$1"
+        },
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": false,
+          "name": "2$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2448_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "集团军士兵"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2448_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2448_1",
+      "entityId": "pack:avg_npc_2448_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2448_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2448_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2449_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第四集团军精锐"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2449_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2449_1",
+      "entityId": "pack:avg_npc_2449_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2449_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2449_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2450_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第二集团军使者"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2450_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2450_1",
+      "entityId": "pack:avg_npc_2450_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2450_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2450_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2451_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第四集团军军官"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2451_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2451_1",
+      "entityId": "pack:avg_npc_2451_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2451_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2451_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2452_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第五集团军军官"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2452_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2452_1",
+      "entityId": "pack:avg_npc_2452_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2452_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2452_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2453_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "乌萨斯集团军弩兵"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2453_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2453_1",
+      "entityId": "pack:avg_npc_2453_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2453_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2453_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2454_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第一集团军士兵"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2454_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2454_1",
+      "entityId": "pack:avg_npc_2454_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2454_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2454_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2455_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "集团军通讯兵"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2455_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2455_1",
+      "entityId": "pack:avg_npc_2455_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2455_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2455_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2456_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第一集团军军官"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2456_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2456_1",
+      "entityId": "pack:avg_npc_2456_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2456_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2456_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2457_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "白装集团军士兵"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2457_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2457_1",
+      "entityId": "pack:avg_npc_2457_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2457_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2457_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2458_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "中央集团军士兵",
+        "乌萨斯集团军"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2458_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2458_1",
+      "entityId": "pack:avg_npc_2458_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2458_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2458_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2459_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "中央集团军军官",
+        "乌萨斯集团军"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2459_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2459_1",
+      "entityId": "pack:avg_npc_2459_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2459_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2459_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_246": {
       "aliases": [],
       "alterGroup": [],
@@ -188681,6 +192982,119 @@
           "alpha": "avg_npc_246[alpha]",
           "isWholeBody": false,
           "name": "avg_npc_246"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2460_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "罗德岛女性干员",
+        "罗德岛干员"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2460_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2460_1",
+      "entityId": "pack:avg_npc_2460_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2460_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2460_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2461_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "罗德岛干员"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2461_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2461_1",
+      "entityId": "pack:avg_npc_2461_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2461_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2461_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_2463_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "乌萨斯军官",
+        "乌萨斯年轻军官"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_2463_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_2463_1",
+      "entityId": "pack:avg_npc_2463_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_2463_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_2463_1$1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -196903,6 +201317,82 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_764_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "岩背白毛角兽",
+        "野生动物"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_764_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_764_1",
+      "entityId": "pack:avg_npc_764_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_764_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_764_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_765_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [
+        "草背白毛角兽",
+        "野生动物"
+      ],
+      "baseCharId": null,
+      "canonicalName": "avg_npc_765_1",
+      "chapters": [],
+      "charId": null,
+      "defaultPack": "avg_npc_765_1",
+      "entityId": "pack:avg_npc_765_1",
+      "extraAliases": [],
+      "form": "npc",
+      "forms": [],
+      "frequency": 0,
+      "isAlter": null,
+      "isGenericNpc": true,
+      "mappingReason": "npc-pack",
+      "name": null,
+      "nameSource": "manual_override",
+      "nameStatus": "generic",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_npc_765_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": null,
+          "isWholeBody": true,
+          "name": "avg_npc_765_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_794_1": {
       "aliases": [],
       "alterGroup": [],
@@ -200029,6 +204519,7 @@
         "avg_npc_049": "early_npc",
         "avg_npc_2224_1": "early_npc",
         "avg_npc_2252_1": "early_npc",
+        "avg_npc_2424_1": "early_npc",
         "char_003_kalts_1": "operator",
         "char_003_kaltsn07_1": "outfit_or_state",
         "char_003_kaltsn08_1": "outfit_or_state",
@@ -200040,6 +204531,7 @@
         "avg_npc_049",
         "avg_npc_2224_1",
         "avg_npc_2252_1",
+        "avg_npc_2424_1",
         "char_003_kalts_1",
         "char_003_kaltsn07_1",
         "char_003_kaltsn08_1",
@@ -200756,10 +205248,12 @@
       "canonicalName": "赫拉格",
       "packRoles": {
         "avg_188_helage_1": "story_default",
+        "avg_npc_2426_1": "early_npc",
         "char_188_helage_1": "operator"
       },
       "packs": [
         "avg_188_helage_1",
+        "avg_npc_2426_1",
         "char_188_helage_1"
       ]
     },
@@ -203460,33 +207954,50 @@
     "char_4244_tocka": {
       "canonicalName": "冻河",
       "packRoles": {
+        "avg_4244_tocka_1": "story_default",
         "avg_npc_2155_1": "early_npc"
       },
       "packs": [
+        "avg_4244_tocka_1",
         "avg_npc_2155_1"
       ]
     },
     "char_4245_alga": {
       "canonicalName": "奥尔佳",
       "packRoles": {
+        "avg_4245_alga_1": "story_default",
         "avg_npc_2159_1": "early_npc"
       },
       "packs": [
+        "avg_4245_alga_1",
         "avg_npc_2159_1"
+      ]
+    },
+    "char_4246_dminon": {
+      "canonicalName": "国度",
+      "packRoles": {
+        "avg_4246_dminon_1": "story_default"
+      },
+      "packs": [
+        "avg_4246_dminon_1"
       ]
     },
     "char_4247_oxi": {
       "canonicalName": "塔露拉",
       "packRoles": {
+        "avg_4247_oxi_1": "story_default",
         "avg_npc_078": "early_npc",
         "avg_npc_1968_1": "early_npc",
         "avg_npc_2247_1": "early_npc",
+        "avg_npc_2420_1": "early_npc",
         "char_011_talula_1": "operator"
       },
       "packs": [
+        "avg_4247_oxi_1",
         "avg_npc_078",
         "avg_npc_1968_1",
         "avg_npc_2247_1",
+        "avg_npc_2420_1",
         "char_011_talula_1"
       ]
     },
@@ -203867,9 +208378,11 @@
     "char_500_noirc": {
       "canonicalName": "黑角",
       "packRoles": {
+        "avg_1030_noirc2_1": "alter",
         "char_500_noirc_1": "operator"
       },
       "packs": [
+        "avg_1030_noirc2_1",
         "char_500_noirc_1"
       ]
     },
@@ -203885,10 +208398,12 @@
     "char_502_nblade": {
       "canonicalName": "夜刀",
       "packRoles": {
+        "avg_1029_Yato2_1": "alter",
         "avg_502_nblade_1": "story_default",
         "avg_502_yato_1": "story_default"
       },
       "packs": [
+        "avg_1029_Yato2_1",
         "avg_502_nblade_1",
         "avg_502_yato_1"
       ]
@@ -204953,6 +209468,15 @@
         "avg_npc_541_1"
       ]
     },
+    "npc:卡德尔": {
+      "canonicalName": "卡德尔",
+      "packRoles": {
+        "avg_npc_2430_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2430_1"
+      ]
+    },
     "npc:卡恩": {
       "canonicalName": "卡恩",
       "packRoles": {
@@ -204969,6 +209493,15 @@
       },
       "packs": [
         "avg_npc_2382_1"
+      ]
+    },
+    "npc:卡特琳娜": {
+      "canonicalName": "卡特琳娜",
+      "packRoles": {
+        "avg_npc_2421_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2421_1"
       ]
     },
     "npc:卡珊卓拉": {
@@ -205169,6 +209702,15 @@
         "avg_npc_2069_1"
       ]
     },
+    "npc:和也": {
+      "canonicalName": "和也",
+      "packRoles": {
+        "avg_npc_756_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_756_1"
+      ]
+    },
     "npc:咖啡色的生物": {
       "canonicalName": "咖啡色的生物",
       "packRoles": {
@@ -205367,6 +209909,15 @@
         "avg_npc_1159_1"
       ]
     },
+    "npc:塔拉斯": {
+      "canonicalName": "塔拉斯",
+      "packRoles": {
+        "avg_npc_2432_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2432_1"
+      ]
+    },
     "npc:塔西塔": {
       "canonicalName": "塔西塔",
       "packRoles": {
@@ -205544,6 +210095,15 @@
         "avg_npc_941_1"
       ]
     },
+    "npc:奥妮拉": {
+      "canonicalName": "奥妮拉",
+      "packRoles": {
+        "avg_npc_2431_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2431_1"
+      ]
+    },
     "npc:奥罗拉": {
       "canonicalName": "奥罗拉",
       "packRoles": {
@@ -205596,6 +210156,15 @@
       },
       "packs": [
         "avg_npc_789_1"
+      ]
+    },
+    "npc:学者猫": {
+      "canonicalName": "学者猫",
+      "packRoles": {
+        "avg_npc_752_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_752_1"
       ]
     },
     "npc:孽茨雷": {
@@ -205835,11 +210404,13 @@
       "canonicalName": "尼克托",
       "packRoles": {
         "avg_npc_1967_1": "early_npc",
-        "avg_npc_2185_1": "early_npc"
+        "avg_npc_2185_1": "early_npc",
+        "avg_npc_2462_1": "early_npc"
       },
       "packs": [
         "avg_npc_1967_1",
-        "avg_npc_2185_1"
+        "avg_npc_2185_1",
+        "avg_npc_2462_1"
       ]
     },
     "npc:尼卡": {
@@ -205894,6 +210465,15 @@
       },
       "packs": [
         "avg_npc_2129_1"
+      ]
+    },
+    "npc:工匠猫": {
+      "canonicalName": "工匠猫",
+      "packRoles": {
+        "avg_npc_751_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_751_1"
       ]
     },
     "npc:左宣辽": {
@@ -206212,6 +210792,15 @@
         "avg_npc_2048_1"
       ]
     },
+    "npc:拉夫连": {
+      "canonicalName": "拉夫连",
+      "packRoles": {
+        "avg_npc_2427_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2427_1"
+      ]
+    },
     "npc:挑山人": {
       "canonicalName": "挑山人",
       "packRoles": {
@@ -206470,6 +211059,24 @@
       },
       "packs": [
         "avg_npc_1184_1"
+      ]
+    },
+    "npc:柏生义冈": {
+      "canonicalName": "柏生义冈",
+      "packRoles": {
+        "avg_npc_755_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_755_1"
+      ]
+    },
+    "npc:柏生明": {
+      "canonicalName": "柏生明",
+      "packRoles": {
+        "avg_npc_760_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_760_1"
       ]
     },
     "npc:格哈德": {
@@ -206746,6 +211353,24 @@
       "packs": [
         "avg_npc_011",
         "avg_npc_942_1"
+      ]
+    },
+    "npc:泷居应": {
+      "canonicalName": "泷居应",
+      "packRoles": {
+        "avg_npc_753_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_753_1"
+      ]
+    },
+    "npc:泷居未来": {
+      "canonicalName": "泷居未来",
+      "packRoles": {
+        "avg_npc_761_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_761_1"
       ]
     },
     "npc:洗车工": {
@@ -207143,6 +211768,15 @@
       },
       "packs": [
         "avg_npc_261_1"
+      ]
+    },
+    "npc:瓦莲汀": {
+      "canonicalName": "瓦莲汀",
+      "packRoles": {
+        "avg_npc_2422_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2422_1"
       ]
     },
     "npc:瓦西里": {
@@ -207553,6 +212187,15 @@
       "packs": [
         "avg_npc_363_1",
         "avg_npc_364_1"
+      ]
+    },
+    "npc:罗季昂": {
+      "canonicalName": "罗季昂",
+      "packRoles": {
+        "avg_npc_2428_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2428_1"
       ]
     },
     "npc:罗德岛近卫干员?": {
@@ -207969,6 +212612,15 @@
       },
       "packs": [
         "avg_npc_2381_1"
+      ]
+    },
+    "npc:菲奥莉特": {
+      "canonicalName": "菲奥莉特",
+      "packRoles": {
+        "avg_npc_2444_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2444_1"
       ]
     },
     "npc:菲莱": {
@@ -208473,6 +213125,15 @@
         "avg_npc_1895_1"
       ]
     },
+    "npc:银发羽衣旅人": {
+      "canonicalName": "银发羽衣旅人",
+      "packRoles": {
+        "avg_npc_2327_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2327_1"
+      ]
+    },
     "npc:银灰?": {
       "canonicalName": "银灰?",
       "packRoles": {
@@ -208622,10 +213283,12 @@
     "npc:阿洛伊泽": {
       "canonicalName": "阿洛伊泽",
       "packRoles": {
-        "avg_npc_1966_1": "early_npc"
+        "avg_npc_1966_1": "early_npc",
+        "avg_npc_2425_1": "early_npc"
       },
       "packs": [
-        "avg_npc_1966_1"
+        "avg_npc_1966_1",
+        "avg_npc_2425_1"
       ]
     },
     "npc:阿玛雅": {
@@ -208709,6 +213372,15 @@
         "avg_npc_2128_1"
       ]
     },
+    "npc:随从艾露猫": {
+      "canonicalName": "随从艾露猫",
+      "packRoles": {
+        "avg_npc_750_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_750_1"
+      ]
+    },
     "npc:隐匿的忍者": {
       "canonicalName": "隐匿的忍者",
       "packRoles": {
@@ -208727,6 +213399,15 @@
       "packs": [
         "avg_npc_1521_1",
         "avg_npc_1522_1"
+      ]
+    },
+    "npc:雄火龙": {
+      "canonicalName": "雄火龙",
+      "packRoles": {
+        "avg_npc_9998_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_9998_1"
       ]
     },
     "npc:雅儿": {
@@ -208756,6 +213437,15 @@
       },
       "packs": [
         "avg_npc_2041_1"
+      ]
+    },
+    "npc:雅罗米尔": {
+      "canonicalName": "雅罗米尔",
+      "packRoles": {
+        "avg_npc_2423_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2423_1"
       ]
     },
     "npc:雷内尔": {
@@ -212598,6 +217288,16 @@
         "avg_npc_242"
       ]
     },
+    "pack:avg_npc_2429_1": {
+      "canonicalName": "avg_npc_2429_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2429_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2429_1"
+      ]
+    },
     "pack:avg_npc_243": {
       "canonicalName": "avg_npc_243",
       "isGenericNpc": true,
@@ -212606,6 +217306,36 @@
       },
       "packs": [
         "avg_npc_243"
+      ]
+    },
+    "pack:avg_npc_2437_1": {
+      "canonicalName": "avg_npc_2437_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2437_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2437_1"
+      ]
+    },
+    "pack:avg_npc_2438_1": {
+      "canonicalName": "avg_npc_2438_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2438_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2438_1"
+      ]
+    },
+    "pack:avg_npc_2439_1": {
+      "canonicalName": "avg_npc_2439_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2439_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2439_1"
       ]
     },
     "pack:avg_npc_244": {
@@ -212618,6 +217348,196 @@
         "avg_npc_244"
       ]
     },
+    "pack:avg_npc_2440_1": {
+      "canonicalName": "avg_npc_2440_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2440_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2440_1"
+      ]
+    },
+    "pack:avg_npc_2441_1": {
+      "canonicalName": "avg_npc_2441_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2441_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2441_1"
+      ]
+    },
+    "pack:avg_npc_2442_1": {
+      "canonicalName": "avg_npc_2442_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2442_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2442_1"
+      ]
+    },
+    "pack:avg_npc_2443_1": {
+      "canonicalName": "avg_npc_2443_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2443_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2443_1"
+      ]
+    },
+    "pack:avg_npc_2445_1": {
+      "canonicalName": "avg_npc_2445_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2445_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2445_1"
+      ]
+    },
+    "pack:avg_npc_2446_1": {
+      "canonicalName": "avg_npc_2446_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2446_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2446_1"
+      ]
+    },
+    "pack:avg_npc_2447_1": {
+      "canonicalName": "avg_npc_2447_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2447_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2447_1"
+      ]
+    },
+    "pack:avg_npc_2448_1": {
+      "canonicalName": "avg_npc_2448_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2448_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2448_1"
+      ]
+    },
+    "pack:avg_npc_2449_1": {
+      "canonicalName": "avg_npc_2449_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2449_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2449_1"
+      ]
+    },
+    "pack:avg_npc_2450_1": {
+      "canonicalName": "avg_npc_2450_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2450_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2450_1"
+      ]
+    },
+    "pack:avg_npc_2451_1": {
+      "canonicalName": "avg_npc_2451_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2451_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2451_1"
+      ]
+    },
+    "pack:avg_npc_2452_1": {
+      "canonicalName": "avg_npc_2452_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2452_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2452_1"
+      ]
+    },
+    "pack:avg_npc_2453_1": {
+      "canonicalName": "avg_npc_2453_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2453_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2453_1"
+      ]
+    },
+    "pack:avg_npc_2454_1": {
+      "canonicalName": "avg_npc_2454_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2454_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2454_1"
+      ]
+    },
+    "pack:avg_npc_2455_1": {
+      "canonicalName": "avg_npc_2455_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2455_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2455_1"
+      ]
+    },
+    "pack:avg_npc_2456_1": {
+      "canonicalName": "avg_npc_2456_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2456_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2456_1"
+      ]
+    },
+    "pack:avg_npc_2457_1": {
+      "canonicalName": "avg_npc_2457_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2457_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2457_1"
+      ]
+    },
+    "pack:avg_npc_2458_1": {
+      "canonicalName": "avg_npc_2458_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2458_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2458_1"
+      ]
+    },
+    "pack:avg_npc_2459_1": {
+      "canonicalName": "avg_npc_2459_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2459_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2459_1"
+      ]
+    },
     "pack:avg_npc_246": {
       "canonicalName": "avg_npc_246",
       "isGenericNpc": true,
@@ -212626,6 +217546,36 @@
       },
       "packs": [
         "avg_npc_246"
+      ]
+    },
+    "pack:avg_npc_2460_1": {
+      "canonicalName": "avg_npc_2460_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2460_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2460_1"
+      ]
+    },
+    "pack:avg_npc_2461_1": {
+      "canonicalName": "avg_npc_2461_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2461_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2461_1"
+      ]
+    },
+    "pack:avg_npc_2463_1": {
+      "canonicalName": "avg_npc_2463_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_2463_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2463_1"
       ]
     },
     "pack:avg_npc_247": {
@@ -213698,6 +218648,26 @@
         "avg_npc_762_1"
       ]
     },
+    "pack:avg_npc_764_1": {
+      "canonicalName": "avg_npc_764_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_764_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_764_1"
+      ]
+    },
+    "pack:avg_npc_765_1": {
+      "canonicalName": "avg_npc_765_1",
+      "isGenericNpc": true,
+      "packRoles": {
+        "avg_npc_765_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_765_1"
+      ]
+    },
     "pack:avg_npc_794_1": {
       "canonicalName": "avg_npc_794_1",
       "isGenericNpc": true,
@@ -214114,48 +219084,48 @@
   "schemaVersion": 8,
   "sourceVersion": {
     "counts": {
-      "alters": 37,
+      "alters": 39,
       "ambiguous": 0,
-      "characters": 1808,
+      "characters": 1866,
       "entityStats": {
-        "crossFamily": 182,
-        "generic": 506,
-        "maxEntityId": "char_002_amiya",
-        "maxPacks": 9,
-        "total": 1426
+        "crossFamily": 185,
+        "generic": 534,
+        "maxEntityId": "char_003_kalts",
+        "maxPacks": 10,
+        "total": 1474
       },
-      "idOnly": 425,
-      "mapped": 537,
+      "idOnly": 453,
+      "mapped": 543,
       "missing": 6,
-      "nameOverrides": 541,
+      "nameOverrides": 593,
       "nameSources": {
-        "manual_override": 541,
+        "manual_override": 593,
         "none": 0,
-        "prts-wiki": 515,
+        "prts-wiki": 521,
         "script_solo_focus": 752
       },
       "nameStatus": {
-        "generic": 506,
-        "mapped": 1291,
+        "generic": 534,
+        "mapped": 1321,
         "non_character": 11,
         "unmapped": 0
       },
-      "named": 1383,
+      "named": 1413,
       "nonCharacter": 11,
-      "npc": 1244,
+      "npc": 1296,
       "packRoles": {
-        "alter": 38,
+        "alter": 40,
         "battle_damaged": 1,
         "disguise": 1,
-        "early_npc": 1267,
+        "early_npc": 1319,
         "operator": 151,
         "outfit_or_state": 34,
-        "story_default": 315,
+        "story_default": 319,
         "young_or_past": 1
       },
-      "packs": 1814,
-      "sortIndexed": 537,
-      "unmapped": 1260
+      "packs": 1872,
+      "sortIndexed": 543,
+      "unmapped": 1312
     },
     "hubs": "sha256:ab102f8d6618ea8fb074ef5c6d73f9c9d29e55e908996d2ba18d6eeb8868de16",
     "prts": {

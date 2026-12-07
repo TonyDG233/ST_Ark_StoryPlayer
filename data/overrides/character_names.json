@@ -5104,6 +5104,13 @@
       "confidence": "high",
       "note": "[auto 0.92] 戴战术护目镜背负通讯天线的棕黑军用猎犬（故事集·21）"
     },
+    "avg_npc_2327_1": {
+      "name": "银发羽衣旅人",
+      "source": "gemlatch-vision",
+      "confidence": "medium",
+      "note": "[gemlatch-vision 0.65] [satellite-unnamed]232x段未收录；银发羽衣背包短裤持本",
+      "reviewStatus": "auto"
+    },
     "avg_npc_234": {
       "generic": true,
       "archetypeTags": [
@@ -5384,6 +5391,80 @@
       "source": "script-observed-archetype",
       "confidence": "medium"
     },
+    "avg_npc_2420_1": {
+      "name": "塔露拉",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《时间啊，向前！》剧情形态(PRTS)；短白发龙角黑风衣无剑",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2421_1": {
+      "name": "卡特琳娜",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》剧情角色(PRTS)；金发黑红长礼服红手套女性",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2422_1": {
+      "name": "瓦莲汀",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》剧情角色(PRTS)；蓝灰发熊耳白红高帽大衣",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2423_1": {
+      "name": "雅罗米尔",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》剧情角色(PRTS)；金发骏鹰黑红军礼服持短剑",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2424_1": {
+      "name": "凯尔希",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《时间啊，向前！》剧情形态(PRTS)；白发菲林白绿礼服伴微粒",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2425_1": {
+      "name": "阿洛伊泽",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》剧情角色(PRTS)；金发熊耳深灰红里风衣佩剑",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2426_1": {
+      "name": "赫拉格",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《时间啊，向前！》剧情新装(PRTS)；白发骏鹰破损黑披风持刀",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2427_1": {
+      "name": "拉夫连",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》剧情角色(PRTS)；黑发熊耳白红披风军官",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2428_1": {
+      "name": "罗季昂",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》剧情角色(PRTS)；黑发红领暗灰大衣青年男性",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2429_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女仆",
+        "年长的女仆"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.95] 《时间啊，向前！》通用角色(PRTS)；熊耳黑白围裙年长女仆",
+      "reviewStatus": "auto"
+    },
     "avg_npc_243": {
       "generic": true,
       "archetypeTags": [
@@ -5400,6 +5481,281 @@
       "confidence": "high",
       "note": "[auto 0.91] 小礼帽褐披肩白长裙无面维多利亚女性市民，36章复用"
     },
+    "avg_npc_2430_1": {
+      "name": "卡德尔",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》剧情角色(PRTS)；灰发眼镜围巾狼尾灰黑外套",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2431_1": {
+      "name": "奥妮拉",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标奥妮拉/整合运动术师；黑发熊耳黑袍",
+      "reviewStatus": "auto",
+      "extraAliases": [
+        "整合运动术师"
+      ]
+    },
+    "avg_npc_2432_1": {
+      "name": "塔拉斯",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标塔拉斯/整合运动战士；灰发熊耳战术甲",
+      "reviewStatus": "auto",
+      "extraAliases": [
+        "整合运动战士"
+      ]
+    },
+    "avg_npc_2437_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯特辖局",
+        "特辖局特工头领"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.96] 《时间啊，向前！》PRTS标特工头领；黑风衣红徽面罩持红细剑",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2438_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯特辖局",
+        "特辖局特工"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标特辖局特工；黑风衣面罩提箱持红杖",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2439_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯男仆",
+        "乌萨斯管家"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.95] 《时间啊，向前！》无五官熊耳燕尾服男仆(PRTS兼用于米科拉)",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2440_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女仆"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.95] 《时间啊，向前！》无五官猫耳女仆模板(PRTS兼用于巴兰卡)",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2441_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第一集团军精锐步兵"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标第一集团军步兵；面罩黑红大衣重臂械",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2442_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "集团军步兵"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.97] 《时间啊，向前！》PRTS标严肃的步兵；面罩黑红大衣重臂械变体",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2443_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯工人",
+        "感染者工人"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标感染者工人；鸭舌帽围巾破衣矿石病斑",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2444_1": {
+      "name": "菲奥莉特",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 《时间啊，向前！》PRTS专标“菲奥莉特”；白发熊耳破披肩感染者",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2445_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯男性自由民",
+        "乌萨斯自由民"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.96] 《时间啊，向前！》PRTS标开朗的自由民；白高毛帽蓝绣衫兽尾男",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2446_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯女性自由民",
+        "乌萨斯自由民"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.96] 《时间啊，向前！》PRTS标奔放的自由民；鹿角白毛帽民族长裙女",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2447_1": {
+      "generic": true,
+      "archetypeTags": [
+        "整合运动成员",
+        "整合运动战士"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS通用整合运动战士；白兜帽面罩持刀",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2448_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "集团军士兵"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标第二/四集团军士兵；防毒面具红帽持斧",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2449_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第四集团军精锐"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标第四集团军精锐/通讯兵；面具红帽持弩",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2450_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第二集团军使者"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.96] 《时间啊，向前！》PRTS标第二集团军使者；面具红披风大衣佩剑",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2451_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第四集团军军官"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标第四集团军军官；红帽面具白披风佩剑",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2452_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第五集团军军官"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.97] 《时间啊，向前！》PRTS标第五集团军军官；露面黑帽黑大衣持斧",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2453_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "乌萨斯集团军弩兵"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.94] 《时间啊，向前！》2452同系露面黑大衣持弩士兵(PRTS未收录)",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2454_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第一集团军士兵"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标第一集团军士兵/副官；黑帽面具持斧",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2455_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "集团军通讯兵"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.97] 《时间啊，向前！》PRTS标集团军通讯兵/士兵；黑帽面具持弩",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2456_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "第一集团军军官"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标第一集团军军官/参谋长；黑帽白披风",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2457_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯集团军",
+        "白装集团军士兵"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.97] 《时间啊，向前！》PRTS标中级军官/慌乱士兵；白帽白大衣持斧",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2458_1": {
+      "generic": true,
+      "archetypeTags": [
+        "中央集团军士兵",
+        "乌萨斯集团军"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标中央集团军士兵；白帽面具白大衣持弩",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2459_1": {
+      "generic": true,
+      "archetypeTags": [
+        "中央集团军军官",
+        "乌萨斯集团军"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.98] 《时间啊，向前！》PRTS标中央集团军军官；白帽白披风白大衣佩剑",
+      "reviewStatus": "auto"
+    },
     "avg_npc_246": {
       "generic": true,
       "archetypeTags": [
@@ -5415,6 +5771,48 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.88] 黑金假面深绿金线披风神秘谍报人员，6章复用"
+    },
+    "avg_npc_2460_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛女性干员",
+        "罗德岛干员"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 《时间啊，向前！》PRTS未收录；无五官黑蓝制服耳麦持板女干员",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2461_1": {
+      "generic": true,
+      "archetypeTags": [
+        "罗德岛干员"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 《时间啊，向前！》PRTS未收录；无五官猫耳黑蓝制服背包持板干员",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_2462_1": {
+      "name": "尼克托",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.95] 《时间啊，向前！》PRTS标尼克托/“雷尔金”；黑兜帽熊耳长斗篷",
+      "reviewStatus": "auto",
+      "extraAliases": [
+        "雷尔金"
+      ]
+    },
+    "avg_npc_2463_1": {
+      "generic": true,
+      "archetypeTags": [
+        "乌萨斯军官",
+        "乌萨斯年轻军官"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.85] 《时间啊，向前！》PRTS未收录单图；黑发熊耳毛领深灰军礼服男",
+      "reviewStatus": "auto"
     },
     "avg_npc_247": {
       "generic": true,
@@ -7028,6 +7426,48 @@
       "confidence": "high",
       "note": "[auto 0.91] 左臂缠绷带无面金发猫耳马甲受伤男性平民，12章复用"
     },
+    "avg_npc_750_1": {
+      "name": "随从艾露猫",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《落叶逐火》怪猎联动(PRTS)；戴摇曳鳗头套持珊瑚杖艾露猫",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_751_1": {
+      "name": "工匠猫",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《落叶逐火》怪猎联动(PRTS)；橘纹艾露猫穿围裙持铁锤",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_752_1": {
+      "name": "学者猫",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《落叶逐火》怪猎联动(PRTS)；异瞳白艾露猫戴绿帽单片镜",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_753_1": {
+      "name": "泷居应",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《落叶逐火》怪猎联动(PRTS)；灰发眼镜围巾毛领大衣长者",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_755_1": {
+      "name": "柏生义冈",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《落叶逐火》怪猎联动(PRTS)；白发鬼族双角蓑衣负长枪",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_756_1": {
+      "name": "和也",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《落叶逐火》怪猎联动(PRTS)；棕发兽耳大尾披风背弓少年",
+      "reviewStatus": "auto"
+    },
     "avg_npc_758_1": {
       "generic": true,
       "archetypeTags": [
@@ -7060,6 +7500,20 @@
       "confidence": "high",
       "note": "[auto 0.88] 黑灰发狐耳白上衣黑裤裙和风服饰东国女性，3章复用"
     },
+    "avg_npc_760_1": {
+      "name": "柏生明",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《落叶逐火》怪猎联动(PRTS)；棕发鬼族双角棕披风负长枪",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_761_1": {
+      "name": "泷居未来",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.99] 《落叶逐火》怪猎联动(PRTS)；棕发鹿角眼镜白大褂持夹板",
+      "reviewStatus": "auto"
+    },
     "avg_npc_762_1": {
       "generic": true,
       "archetypeTags": [
@@ -7073,6 +7527,28 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.92] 黑短发大狐耳米色和风短褂深色短裤东国小男孩（墟）"
+    },
+    "avg_npc_764_1": {
+      "generic": true,
+      "archetypeTags": [
+        "岩背白毛角兽",
+        "野生动物"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 《落叶逐火》怪猎联动无名野生动物；白毛黄角背覆岩甲犬形兽",
+      "reviewStatus": "auto"
+    },
+    "avg_npc_765_1": {
+      "generic": true,
+      "archetypeTags": [
+        "草背白毛角兽",
+        "野生动物"
+      ],
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.92] 《落叶逐火》怪猎联动无名野生动物；白毛双角背生绿草黄花巨兽",
+      "reviewStatus": "auto"
     },
     "avg_npc_785_1": {
       "name": "槐天裴",
@@ -7628,6 +8104,16 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.93] 黄矿灯帽搭毛巾紫蓝连体工装汐斯塔黑曜石矿工，5章复用"
+    },
+    "avg_npc_9998_1": {
+      "name": "雄火龙",
+      "source": "gemlatch-vision",
+      "confidence": "high",
+      "note": "[gemlatch-vision 0.95] 《落叶逐火》怪猎联动BOSS(火龙)；红鳞双翼展翅飞龙立绘",
+      "reviewStatus": "auto",
+      "extraAliases": [
+        "火龙"
+      ]
     },
     "avg_npc_9999_1": {
       "name": "海猫络合物",

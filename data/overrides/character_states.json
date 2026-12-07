@@ -4105,6 +4105,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_1029_Yato2_1|g0": {
+      "outfit": "白粉发麒麟角白甲持双刀",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《落叶逐火》剧情对话与演出",
+      "shortLabel": "麒麟R夜刀常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1030_noirc2_1|g0": {
+      "outfit": "红白火龙铠甲持大太刀",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《落叶逐火》剧情对话与演出",
+      "shortLabel": "火龙S黑角常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_1031_slent2_1|g0": {
       "outfit": "白黑飘带外套配深色短裙短靴",
       "prop": "无",
@@ -6319,6 +6337,96 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4244_tocka_1|g0": {
+      "shortLabel": "白绿披风常服",
+      "outfit": "金发熊耳深褐礼服披白绿刺绣长披风",
+      "prop": "无",
+      "pose": "正面沉稳站立",
+      "sceneUsage": "《时间啊，向前！》常规剧情对话",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4244_tocka_1|g1": {
+      "shortLabel": "披风差分形态",
+      "outfit": "金发熊耳白绿刺绣长披风微调态",
+      "prop": "无",
+      "pose": "姿态微调正面站立",
+      "sceneUsage": "《时间啊，向前！》特定场景对话",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4245_alga_1|g0": {
+      "outfit": "金发白帽白红毛领大衣少女",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "奥尔佳常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4246_dminon_1|g0": {
+      "shortLabel": "黑甲内卫常态",
+      "outfit": "全覆黑甲配乌萨斯内卫防毒面具",
+      "prop": "重型战术武器",
+      "pose": "全甲肃穆正面站立",
+      "sceneUsage": "《时间啊，向前！》内卫登场对峙",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4246_dminon_1|g1": {
+      "shortLabel": "内卫黑甲变体",
+      "outfit": "全覆黑甲内卫面具配饰微调态",
+      "prop": "重型战术武器",
+      "pose": "全甲戒备正面站立",
+      "sceneUsage": "《时间啊，向前！》内卫作战剧情",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4246_dminon_1|g2": {
+      "shortLabel": "内卫红光态",
+      "outfit": "全覆黑甲内卫面具目镜泛红光",
+      "prop": "重型战术武器",
+      "pose": "红光压迫警戒站立",
+      "sceneUsage": "《时间啊，向前！》内卫威慑战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4247_oxi_1|g0": {
+      "shortLabel": "黑红战裙持剑",
+      "outfit": "白发龙角黑红破损战裙配红丝带",
+      "prop": "暗红长剑",
+      "pose": "右手垂剑正面肃立",
+      "sceneUsage": "《时间啊，向前！》常服剧情与对峙",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4247_oxi_1|g1": {
+      "shortLabel": "血溅战损持剑",
+      "outfit": "白发龙角黑红战裙沾染明显血渍",
+      "prop": "暗红长剑",
+      "pose": "战损带血正面肃立",
+      "sceneUsage": "《时间啊，向前！》激战负伤剧情",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4247_oxi_1|g2": {
+      "shortLabel": "换手持剑态",
+      "outfit": "白发龙角黑红破损战裙配红丝带",
+      "prop": "换手持暗红长剑",
+      "pose": "切换持剑手势备战",
+      "sceneUsage": "《时间啊，向前！》拔剑交锋剧情",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4247_oxi_1|g3": {
+      "shortLabel": "换手持剑战损",
+      "outfit": "白发龙角黑红战裙沾染明显血渍",
+      "prop": "换手持暗红长剑",
+      "pose": "带血换手持剑迎战",
+      "sceneUsage": "《时间啊，向前！》高潮血战剧情",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_427_vigil_1|g0": {
       "outfit": "叙拉古黑蓝毛领奢华家族大衣配修身西装裤与黑靴",
       "prop": "右手举起复古长管手铳",
@@ -7867,6 +7975,15 @@
       "reviewStatus": "auto",
       "source": "gemlatch-vision"
     },
+    "avg_npc_2327_1|g0": {
+      "outfit": "银发羽衣背包短裤持本",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "在线新版本剧情对话与演出",
+      "shortLabel": "银发羽衣旅人常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_2345_1|g0": {
       "outfit": "白外套酒红内搭棕长裙斜挎包",
       "prop": "收拢黑长伞与挎包",
@@ -8083,6 +8200,159 @@
       "reviewStatus": "auto",
       "source": "gemlatch-vision"
     },
+    "avg_npc_2420_1|g0": {
+      "outfit": "短白发龙角黑风衣无剑",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "塔露拉常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2421_1|g0": {
+      "outfit": "金发黑红长礼服红手套女性",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "卡特琳娜常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2422_1|g0": {
+      "outfit": "蓝灰发熊耳白红高帽大衣",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "瓦莲汀常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2423_1|g0": {
+      "outfit": "金发骏鹰黑红军礼服持短剑",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "雅罗米尔常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2424_1|g0": {
+      "outfit": "白发菲林白绿礼服伴微粒",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "凯尔希常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2425_1|g0": {
+      "outfit": "金发熊耳深灰红里风衣佩剑",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "阿洛伊泽常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2426_1|g0": {
+      "shortLabel": "血渍破披风持刀",
+      "outfit": "白发骏鹰破损黑披风面颊带血渍",
+      "prop": "长柄武士刀",
+      "pose": "负伤扶刀冷峻站立",
+      "sceneUsage": "《时间啊，向前！》赫拉格战损剧情",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2426_1|g1": {
+      "shortLabel": "洁净黑披风持刀",
+      "outfit": "白发骏鹰暗色披风无血渍常服",
+      "prop": "长柄武士刀",
+      "pose": "单手扶刀沉稳站立",
+      "sceneUsage": "《时间啊，向前！》赫拉格常规对话",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2427_1|g0": {
+      "outfit": "黑发熊耳白红披风军官",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "拉夫连常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2428_1|g0": {
+      "shortLabel": "露面暗灰大衣",
+      "outfit": "黑发红领暗灰长风衣青年装束",
+      "prop": "无",
+      "pose": "正面冷峻站立",
+      "sceneUsage": "《时间啊，向前！》罗季昂日常对话",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2428_1|g1": {
+      "shortLabel": "黑红鸟嘴面具",
+      "outfit": "黑红鸟嘴全覆面具配暗灰长风衣",
+      "prop": "鸟嘴面具",
+      "pose": "戴面具隐匿肃立",
+      "sceneUsage": "《时间啊，向前！》罗季昂隐秘行动",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2429_1|g0": {
+      "outfit": "熊耳黑白围裙年长女仆",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "年长的女仆常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2430_1|g0": {
+      "shortLabel": "戴眼镜灰外套",
+      "outfit": "灰发狼尾戴眼镜配围巾灰黑外套",
+      "prop": "眼镜",
+      "pose": "温和冷静正面站立",
+      "sceneUsage": "《时间啊，向前！》卡德尔常规对话",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2430_1|g1": {
+      "shortLabel": "摘眼镜灰外套",
+      "outfit": "灰发狼尾摘去眼镜配围巾灰黑外套",
+      "prop": "无",
+      "pose": "摘镜直视正面站立",
+      "sceneUsage": "《时间啊，向前！》卡德尔坦诚交谈",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2431_1|g0": {
+      "outfit": "黑发熊耳黑袍",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "奥妮拉常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2432_1|g0": {
+      "outfit": "灰发熊耳战术甲",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "塔拉斯常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2447_1|g0": {
+      "outfit": "白兜帽面罩持刀",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "整合运动成员常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_245_1|g0": {
       "outfit": "黑蓝牛仔宽檐帽、罗德岛深蓝精锐战术披风作战服（白光环光翼）",
       "prop": "腰间左轮手铳",
@@ -8091,6 +8361,15 @@
       "shortLabel": "黑牛仔帽战术装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_npc_2462_1|g0": {
+      "outfit": "黑兜帽熊耳长斗篷",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《时间啊，向前！》剧情对话与演出",
+      "shortLabel": "尼克托常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_npc_250_1|g0": {
       "outfit": "谢拉格白黑花纹民族连衣裙与白羽披肩",
@@ -8575,6 +8854,60 @@
       "pose": "黑环暗翼散烟肃立",
       "sceneUsage": "堕天异变或真相揭露",
       "shortLabel": "摘眼罩黑环黑翼",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_750_1|g0": {
+      "outfit": "戴摇曳鳗头套持珊瑚杖艾露猫",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《落叶逐火》剧情对话与演出",
+      "shortLabel": "随从艾露猫常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_753_1|g0": {
+      "outfit": "灰发眼镜围巾毛领大衣长者",
+      "prop": "无",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《落叶逐火》剧情对话与演出",
+      "shortLabel": "泷居应常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_755_1|g0": {
+      "outfit": "白发鬼族双角蓑衣负长枪",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《落叶逐火》剧情对话与演出",
+      "shortLabel": "柏生义冈常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_756_1|g0": {
+      "outfit": "棕发兽耳大尾披风背弓少年",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《落叶逐火》剧情对话与演出",
+      "shortLabel": "和也常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_760_1|g0": {
+      "outfit": "棕发鬼族双角棕披风负长枪",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《落叶逐火》剧情对话与演出",
+      "shortLabel": "柏生明常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_761_1|g0": {
+      "outfit": "棕发鹿角眼镜白大褂持夹板",
+      "prop": "随身武器或道具",
+      "pose": "正面标准剧情站立",
+      "sceneUsage": "《落叶逐火》剧情对话与演出",
+      "shortLabel": "泷居未来常服",
       "reviewStatus": "auto",
       "source": "gemlatch-vision"
     },
