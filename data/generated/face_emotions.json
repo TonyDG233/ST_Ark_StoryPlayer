@@ -24610,6 +24610,98 @@
         }
       ]
     },
+    "avg_173_slchan_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_173_slchan_1|0|avg_173_slchan_2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊奇",
+                "意外",
+                "慌张"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "遇到意外情况时惊呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目圆睁眉毛上挑，嘴巴张开呈惊讶状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_173_slchan_1|0|avg_173_slchan_3",
+              "coreEmotion": "害羞",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "腼腆",
+                "局促",
+                "闪躲"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "被夸奖或尴尬时移开视线"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "视线向侧方回避，眉梢微垂唇瓣轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_173_slchan_1|0|avg_173_slchan_4",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "坚定",
+                "凝重",
+                "专注"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对危机或认真决断时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微蹙眼神凝重，双唇紧抿不苟言笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_173_slchan_1|0|avg_173_slchan_5",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "纯真",
+                "欢快",
+                "明朗"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "由衷高兴或热情打招呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目弯闭成弧线，张口露出灿烂笑容",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "avg_174_slbell_1": {
       "groups": [
         {
@@ -95451,6 +95543,155 @@
         }
       ]
     },
+    "avg_426_billro_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_426_billro_1|0|1$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "欣喜",
+                "愉悦"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "开怀大笑或欣喜回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目弯闭成月牙，张口露齿开怀笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_426_billro_1|0|2$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惬意",
+                "柔和",
+                "从容"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻松愉悦地轻笑致意"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻闭眉梢舒展，闭唇嘴角上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_426_billro_1|0|3$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "认真",
+                "冷峻",
+                "审视"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "严肃陈述或质询局面"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微蹙眼神锐利，双唇微启似在开口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_426_billro_1|0|4$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "不满",
+                "威严",
+                "怒意"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "表达不满或严厉斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉峰紧锁压低，唇线紧抿微向下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_426_billro_1|0|5$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "慵懒",
+                "玩味",
+                "自信"
+              ],
+              "eyes": "narrowed",
+              "mouth": "smile",
+              "usageContexts": [
+                "游刃有余地调侃或回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑微垂半眯，嘴角轻勾露出自信笑意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_426_billro_1|0|6$1",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "错愕",
+                "意外",
+                "惊奇"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "遭遇突发状况感到意外"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁大眉毛挑起，嘴巴张开呈惊讶状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_426_billro_1|0|7$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疲惫",
+                "叹息",
+                "妥协"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目轻叹或无奈妥协"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目平缓闭合，眉微蹙唇线平直微抿",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "avg_426_carnli_1": {
       "groups": [
         {
@@ -100792,6 +101033,274 @@
         }
       ]
     },
+    "avg_482_pallas_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_482_pallas_1|0|1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "淡然",
+                "从容"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "日常平静叙述或常规对话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神平缓自然微张嘴呈说话状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|10",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "微醺",
+                "迷糊"
+              ],
+              "eyes": "narrowed",
+              "mouth": "talking",
+              "usageContexts": [
+                "饮酒微醺或神志迷糊发言"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双颊通红眼神迷离半眯微张嘴",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|11",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "撒娇"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "假装委屈抱怨或轻声诉苦"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双颊微红眼神微垂嘴角轻撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|12",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "失落"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "真心感到委屈或受挫低落"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神低落含委屈嘴角明显下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|13",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "庄重",
+                "凝重"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "郑重宣告或面对严峻局势"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "目光沉稳锐利嘴唇平直紧抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|14",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "和煦",
+                "舒展"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常轻松交谈或颔首致意"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "目光温和嘴角上扬露出轻笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|2",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "闭目",
+                "安宁"
+              ],
+              "eyes": "closed",
+              "mouth": "talking",
+              "usageContexts": [
+                "闭眼聆听祈祷或暂作休憩"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻闭神色平和嘴唇微启",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|3",
+              "coreEmotion": "害羞",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "腼腆",
+                "局促"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "被夸赞或提及窘事时脸红"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双颊泛起明显红晕双唇轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|4",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "微惊",
+                "意外"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听闻意外消息或突发变故"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目微睁眼神错愕嘴唇微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|5",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "困惑",
+                "不解"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对反常情况产生疑问时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神略带困惑嘴唇闭合微偏",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|6",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "豪迈",
+                "自信"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "意气风发或畅谈英雄壮举"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神自信飞扬咧嘴露齿大笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|7",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愠怒",
+                "严厉"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "斥责恶行或表达强烈不满"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神凌厉带怒意嘴角向下紧抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|8",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "思索",
+                "凝神"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "权衡对策或陷入短暂思考"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "目光沉静内敛嘴唇平直闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_482_pallas_1|0|9",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温柔",
+                "欣慰"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "温和回应或表达赞许善意"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神柔和嘴角清晰上扬轻笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "avg_484_robrta_1": {
       "groups": [
         {
@@ -103994,6 +104503,189 @@
         }
       ]
     },
+    "avg_npc_027": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_027|0|avg_npc_027_2",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷淡",
+                "沉声"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "冷峻交涉或沉声发话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "墨镜后双目平视微张嘴开口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_027|0|avg_npc_027_3",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "戏谑",
+                "从容"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "胜券在握或冷笑调侃"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "墨镜后双眼笑眯嘴角上扬冷笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_027|0|avg_npc_027_4",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凶狠",
+                "恼怒"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "被激怒或苦战时咬牙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁咬牙露齿面露凶色",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_027|0|avg_npc_027_5",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "隐匿",
+                "剪影"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "暗中现身或身份未明登场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头部与上半身完全黑影遮蔽",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "avg_npc_028": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_028|0|avg_npc_028_2",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "紧张",
+                "忌惮",
+                "心虚"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇威胁或局面失控时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "颊侧冒冷汗且嘴角紧绷微撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_028|0|avg_npc_028_3",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凶狠",
+                "暴怒",
+                "威慑"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "正面冲突怒斥或威吓对手"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼凶狠下压并龇牙露齿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_028|0|avg_npc_028_4",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "得意",
+                "轻蔑",
+                "狡黠"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "胜券在握或嘲弄挑衅时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神斜睨嘴角上扬露出尖牙",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_028|0|avg_npc_028_5",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "神秘",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "暗处现身或身份未明出场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头部与全身均呈纯黑剪影不可辨",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "全身黑影剪影"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "avg_npc_029": {
       "groups": [
         {
@@ -104215,6 +104907,61 @@
             "pose": "正面立绘",
             "sceneUsage": "剧情常规对话场合",
             "shortLabel": "第六章背影黑影立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_044_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_044_1|0|avg_npc_044_2",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉静",
+                "冷淡",
+                "陈述"
+              ],
+              "eyes": "occluded",
+              "mouth": "talking",
+              "usageContexts": [
+                "遮面状态下平静开口对话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼部被黑带遮蔽下唇微启开口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_044_1|0|avg_npc_044_3",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "神秘",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "暗影出场或未知人物过场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "兜帽头脸与上身全黑影剪影",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            }
+          ],
+          "state": {
+            "outfit": "炎狱炎熔（洪炉示岁早期立绘）",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "炎狱炎熔（洪炉示岁早期立绘）"
           }
         }
       ]
@@ -115615,6 +116362,184 @@
         }
       ]
     },
+    "avg_npc_1242_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_1242_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "淡然",
+                "从容"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常静立倾听或常态出场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展平视双唇轻抿神态安宁",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1242_1|0|10$1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "欣慰",
+                "愉悦"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "由衷欣慰展颜或欢喜称赞"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯成月牙笑眼嘴角上扬含笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1242_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "平缓"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "日常平稳陈述或耐心解说"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平缓自然双唇微张作说话状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1242_1|0|3$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "安详",
+                "慈和"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "闭目含笑颔首或温和应承"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻闭嘴角微扬右颊带浅笑涡",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1242_1|0|4$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "淡雅"
+              ],
+              "eyes": "closed",
+              "mouth": "talking",
+              "usageContexts": [
+                "闭目轻声细语或娓娓道来"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻合唇瓣微启颊边微露笑意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1242_1|0|5$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凝重",
+                "审视"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对严峻局势或沉声警示"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉心微蹙双眸半眯薄唇紧抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1242_1|0|6$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "关切",
+                "忧虑"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "察觉隐忧或关切他人安危"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微抬眼睑略睁唇线微紧显忧色",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1242_1|0|7$1",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧心",
+                "劝慰"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "忧虑开口询问或关切劝说"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微挑眼神凝注双唇微张作言状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_1242_1|0|9$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "慈祥"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常亲切微笑或温和回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒和嘴角轻扬颊边现浅笑涡",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "早期NPC立绘",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
     "avg_npc_1294_1": {
       "groups": [
         {
@@ -120503,6 +121428,112 @@
         }
       ]
     },
+    "avg_npc_144": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_144|0|1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "轻松"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "熟人寒暄或愉快打趣"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "弯眉闭眼笑意盈盈张口展露灿笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_144|0|2",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "认真",
+                "告诫"
+              ],
+              "eyes": "closed",
+              "mouth": "talking",
+              "usageContexts": [
+                "正色提醒或严肃交涉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头内压闭眼开口神情略显严正",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_144|0|3",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "意外",
+                "好奇"
+              ],
+              "eyes": "closed",
+              "mouth": "talking",
+              "usageContexts": [
+                "轻声惊叹或有所察觉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢高挑闭眼张口呈圆弧略带诧异",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_144|0|4",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "尴尬",
+                "紧绷"
+              ],
+              "eyes": "closed",
+              "mouth": "frown",
+              "usageContexts": [
+                "苦笑应付或勉强克制"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微皱闭眼咬牙唇线紧绷显露局促",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_144|0|5",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "随和",
+                "淡定"
+              ],
+              "eyes": "closed",
+              "mouth": "talking",
+              "usageContexts": [
+                "日常叙事或轻声接话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展微闭轻启小口神态从容",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "avg_npc_1452_1": {
       "groups": [
         {
@@ -122919,6 +123950,94 @@
             "pose": "正面立绘",
             "sceneUsage": "早期剧情或特定章节登场场合",
             "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_151": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_151|0|avg_npc_151_2",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "欢快",
+                "俏皮"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "得意大笑或兴致高昂"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯眯成弧嘴角大张展露欢笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_151|0|avg_npc_151_3",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诧异",
+                "好奇"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "意外发现或突发状况"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼圆睁眉梢微抬小口微张惊愕",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_151|0|avg_npc_151_4",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "赌气",
+                "不满"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "受到冒犯或鼓嘴抱怨"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头下压眼神微瞪嘴角紧抿下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_151|0|avg_npc_151_5",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "恼火",
+                "嚣张"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "怒声呵斥或情绪激动"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢倒竖双目圆瞪张口厉声呼喊",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -165937,6 +167056,130 @@
         }
       ]
     },
+    "avg_npc_215_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_215_1|0|1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "优雅",
+                "温和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常从容寒暄交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展嘴角轻扬微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_215_1|0|2",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "安静",
+                "思索"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目思索或静心倾听"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目轻闭双唇平合微抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_215_1|0|3",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "意外",
+                "诧异"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听闻变故略感意外"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁大微怔小口轻张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_215_1|0|4",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "困惑",
+                "审视"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "心生疑虑暗自揣测"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑微垂平视双唇轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_215_1|0|5",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愠怒",
+                "凛然"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "面对挑衅严厉斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微压眼神凌厉抿唇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_215_1|0|6",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "淡然",
+                "克制"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "平静陈述或无波澜回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目平睁无波唇线平直",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "avg_npc_2160_1": {
       "groups": [
         {
@@ -180051,6 +181294,184 @@
             "pose": "正面立绘",
             "sceneUsage": "早期剧情或特定章节登场场合",
             "shortLabel": "早期NPC立绘"
+          }
+        }
+      ]
+    },
+    "avg_npc_257_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "avg_npc_257_1|0|1$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷静",
+                "克制"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常淡定倾听或陈述"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平缓目光沉静嘴唇轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_257_1|0|2$1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "平稳",
+                "淡然"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "冷静说明情况或对话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "神色沉稳眼神平静嘴唇微张说话",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_257_1|0|3$1",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "微倦",
+                "淡然"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对琐事微露无奈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑略垂目光柔和眉梢微松",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_257_1|0|4$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "戒备"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "对峙威慑或严肃表态"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉下压眼神锐利紧抿嘴唇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_257_1|0|5$1",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "严厉",
+                "斥责"
+              ],
+              "eyes": "open",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "激战怒喝或严词质问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧锁眼神凌厉张口怒喝",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_257_1|0|6$1",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "内敛",
+                "静思"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目思索或平复心绪"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼紧闭眉宇舒缓嘴角微收",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_257_1|0|7$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "从容",
+                "锐利"
+              ],
+              "eyes": "narrowed",
+              "mouth": "smile",
+              "usageContexts": [
+                "胸有成竹的冷峻回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢微压目光锋利嘴角轻扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_257_1|0|8$1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "放松"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "难得放松的轻笑致意"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展神情柔和嘴角明显上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "avg_npc_257_1|0|9$1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷厉",
+                "审慎"
+              ],
+              "eyes": "narrowed",
+              "mouth": "talking",
+              "usageContexts": [
+                "严肃警告或沉声质询"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉下压目光犀利嘴唇微张开口",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "早期剧情或特定章节登场场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -219240,6 +220661,258 @@
         }
       ]
     },
+    "char_109_fmout_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_109_fmout_1|0|char_109_fmout_2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "神秘",
+                "从容"
+              ],
+              "eyes": "occluded",
+              "mouth": "smile",
+              "usageContexts": [
+                "隐匿身份或神秘占卜现身"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "兜帽阴影遮住双眼仅露嘴角浅笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "戴上深色兜帽"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_115_headbr_9": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_1",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷静",
+                "沉稳"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常对话或冷静旁观"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "目光直视神色冷淡双唇紧闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_10",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "阴沉",
+                "压迫"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "氛围骤冷或强硬对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "额前覆阴眼神冷冽唇角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_11",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷笑",
+                "挑衅"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "战前挑衅或冷峻施压"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "面覆阴影目光锐利嘴角冷笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_12",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "神秘",
+                "未知"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "未露面剪影或回忆阴影"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头肩与面部完全黑影遮蔽",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_2",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "克制",
+                "内敛"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目沉思或压抑情绪"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼闭合眉宇微沉双唇抿合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_3",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "不安",
+                "低落"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "隐忧困扰或察觉异常"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢微蹙眼神略偏唇线轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_4",
+              "coreEmotion": "痛苦",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忍痛",
+                "煎熬"
+              ],
+              "eyes": "closed",
+              "mouth": "frown",
+              "usageContexts": [
+                "负伤忍痛或回忆创伤"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "紧闭双眼咬牙切齿眉宇紧锁",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_5",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "震惊",
+                "警觉"
+              ],
+              "eyes": "wide",
+              "mouth": "closed",
+              "usageContexts": [
+                "突发变故或听闻噩耗"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目圆睁瞳孔微缩神情震动",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_6",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "暴躁",
+                "怒斥"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "激烈争执或震怒呵斥"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "怒目微眯双眉倒竖张口怒斥",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_7",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "惬意"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻松寒暄或认可对方"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展嘴角上扬露出轻笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_115_headbr_9|0|char_115_headbr_8",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "畅快",
+                "豪爽"
+              ],
+              "eyes": "open",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "开怀大笑或胜利欢呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "神采飞扬张口大笑情绪高昂",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_118_yuki": {
       "groups": [
         {
@@ -219665,6 +221338,241 @@
         }
       ]
     },
+    "char_134_ifrit_5": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "俏皮",
+                "得意"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "得意炫耀或顽皮挑衅"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眸明亮嘴角上扬俏皮吐舌",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_10",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊喜",
+                "期待"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "见到新奇事物时惊叹"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼眸泛星光亮晶晶张小口惊叹",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_11",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "隐匿",
+                "剪影"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "未正式露面或回忆登场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头部与上半身完全黑影遮蔽",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_2",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "张扬",
+                "自信"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "兴奋迎战或自信放话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢微压眼神锐利张口露齿大笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_3",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "赌气",
+                "别扭"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "被说教后闷闷不乐赌气"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微压眼神斜睨抿嘴赌气",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_4",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "慌张",
+                "错愕"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "突发状况或被戳穿惊慌"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "额侧带惊线双眼睁大张口错愕",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_6",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "畅快",
+                "欢喜"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "开怀大笑或极度兴奋回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼笑眯成弧张口露齿大笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_7",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "嫌弃",
+                "别扭"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇麻烦或勉强妥协撇嘴"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼紧闭斜睨一侧嘴角下拉",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_8",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愤懑",
+                "不服"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "正面争执或发脾气怒视"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧蹙怒目直视嘴角紧抿下拉",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_134_ifrit_5|0|char_134_ifrit_9",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "尴尬",
+                "讪笑"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "闯祸心虚或勉强打圆场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉微蹙眼神闪躲露讪笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_136_hsguma": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_136_hsguma|0|char_136_hsguma_3",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "激昂",
+                "凌厉",
+                "威严"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "正面迎敌举盾冲锋呐喊"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "剑眉倒竖双目圆睁，张口怒喝气势凌厉",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "举盾前冲战斗姿态"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_136_hsguma_ns_1": {
       "groups": [
         {
@@ -220068,6 +221976,40 @@
             "pose": "右手举弩左手叉腰、飒爽开朗站立",
             "sceneUsage": "火蓝之心与天灾信使野外调查日常",
             "shortLabel": "紫紧身装持重弩"
+          }
+        }
+      ]
+    },
+    "char_147_shining_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_147_shining_1|0|char_147_shining_2",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凝重",
+                "沉静"
+              ],
+              "eyes": "narrowed",
+              "mouth": "occluded",
+              "usageContexts": [
+                "面临严峻局势冷静应对"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼微压凝视围巾遮口",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -220852,6 +222794,190 @@
         }
       ]
     },
+    "char_166_skfire_3": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_166_skfire_3|0|char_166_skfire_1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "自信",
+                "从容",
+                "愉悦"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "自信微笑回应或日常交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目平视睁开，嘴角明显上扬呈微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_166_skfire_3|0|char_166_skfire_2",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "严厉",
+                "傲然",
+                "不满"
+              ],
+              "eyes": "narrowed",
+              "mouth": "talking",
+              "usageContexts": [
+                "严肃斥责或战斗中发号施令"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁眼睑下压，双唇微张似在开口",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_181_flower_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_181_flower_1|0|1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温柔",
+                "优雅",
+                "亲切"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "温和问候或日常从容交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁开含笑望向镜头，嘴角柔和上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_181_flower_1|0|2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "微讶",
+                "意外",
+                "轻唤"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "察觉异动或开口回应意外"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目圆睁眉梢微扬，嘴唇轻张似发声",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_181_flower_1|0|3",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "端庄",
+                "专注",
+                "静听"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "专注倾听或平静注视对话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神清亮平视前方，唇线平直自然闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_181_flower_1|0|4",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "倦怠",
+                "无奈",
+                "轻叹"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "面对琐事无奈或略感疲惫"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼半眯眉梢微垂，嘴唇轻抿显倦意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_181_flower_1|0|5",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "低落",
+                "沉吟",
+                "若有所思"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "低眉思索或心事重重时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑微垂目光偏侧，唇角收紧神情沉静",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_181_flower_1|0|6",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "轻愁",
+                "闭目叹息"
+              ],
+              "eyes": "closed",
+              "mouth": "frown",
+              "usageContexts": [
+                "担忧状况或暗自愁闷时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼紧闭内眉微挑，唇角轻撇显忧色",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_187_ccheal_1": {
       "groups": [
         {
@@ -220994,6 +223120,222 @@
             "pose": "正面立绘",
             "sceneUsage": "干员标准作战或常规对话场合",
             "shortLabel": "常规（无长刀）"
+          }
+        }
+      ]
+    },
+    "char_193_frostl_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_193_frostl_1|0|char_193_frostl_2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "淡然"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "难得放松时的轻声浅笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼柔和嘴角微扬露出淡笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_193_frostl_1|0|char_193_frostl_3",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "警惕"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "察觉危机或战前凝神戒备"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉峰微压双目微眯抿唇凝视",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_193_frostl_1|0|char_193_frostl_4",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "静谧",
+                "思索"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目听歌或静心回想往事"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目轻闭神色安宁嘴唇紧抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_193_frostl_1|0|char_193_frostl_5",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "微惊",
+                "怔住"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "听到意外话语时微怔回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢轻抬眼神微凝小口微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_193_frostl_1|0|char_193_frostl_6",
+              "coreEmotion": "害羞",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "腼腆",
+                "局促"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "被夸奖或提及私事时脸红"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双颊泛红眼神略显局促抿唇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_193_frostl_1|0|char_193_frostl_7",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "剪影",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "暗处现身或神秘剪影登场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头脸及上半身全黑剪影遮蔽",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身全黑剪影"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_194_rosali_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_194_rosali_1|0|char_194_rosali_2",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "淡定",
+                "沉稳"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常平静倾听或沉稳回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "红眸平视双唇闭合无笑意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_194_rosali_1|0|char_194_rosali_3",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "咬牙",
+                "凶狠"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "冲突对峙或咬牙发怒"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "独眼紧闭蹙眉咬牙露齿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_194_rosali_1|0|char_194_rosali_4",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "大笑"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "开怀大笑或得意调侃"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼笑眯紧闭张口大笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_194_rosali_1|0|char_194_rosali_5",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "隐匿",
+                "神秘"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "阴影遮面或未露脸出场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头脸与上半身全黑剪影",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -221301,6 +223643,96 @@
         }
       ]
     },
+    "char_197_poca_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_197_poca_1|0|char_197_poca_2",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忐忑",
+                "关切"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "担忧询问或试探劝说"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉心微蹙眼神略偏小口微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_197_poca_1|0|char_197_poca_3",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愧疚",
+                "忧郁"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "自责懊悔或沉重倾诉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢下垂神情哀伤抬手抚胸",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_197_poca_1|0|char_197_poca_4",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温柔",
+                "释怀"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "抚胸致意或温和安抚"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒缓嘴角微扬抬手抚胸",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_197_poca_1|0|char_197_poca_5",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "神秘",
+                "未知"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "未露面剪影或回忆阴影"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头肩与面部完全黑影遮蔽",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_199_yak_1": {
       "groups": [
         {
@@ -221497,6 +223929,441 @@
             "pose": "左手背腰、右手举烟斗气定神闲站立",
             "sceneUsage": "龙门政务会谈、炎国高层博弈与威严登场",
             "shortLabel": "总督红金长衫"
+          }
+        }
+      ]
+    },
+    "char_2013_cerber_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_2013_cerber_1|0|1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "明朗",
+                "率真"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常开心交谈或见到美食"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目明亮嘴角上扬微张露虎牙",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2013_cerber_1|0|2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃惊",
+                "呆愣"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "突发状况或听闻意外消息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼睁大双眉挑起嘴巴张开",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2013_cerber_1|0|3",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "欢脱",
+                "灿烂"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "吃到美食或极度兴奋大笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼笑眯成弯弧张大嘴露虎牙",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2013_cerber_1|0|4",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "低落"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "挨饿受挫或被训斥后沮丧"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "八字眉低垂眼神黯淡嘴角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2013_cerber_1|0|5",
+              "coreEmotion": "痛苦",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃痛",
+                "难受"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "战斗负伤或头晕难受忍痛"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼紧闭皱眉撇嘴张口忍痛",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_2014_nian_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_2014_nian_1|0|char_2014_nian_2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "慵懒",
+                "玩味",
+                "从容"
+              ],
+              "eyes": "narrowed",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻松调侃或胸有成竹回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目半眯神态慵懒，闭唇嘴角微扬露笑意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2014_nian_1|0|char_2014_nian_3",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "畅快",
+                "得意",
+                "豪爽"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "大笑打趣或兴致勃勃炫耀"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼笑眯紧闭，张口展露开怀大笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2014_nian_1|0|char_2014_nian_4",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "俏皮",
+                "戏谑",
+                "得意"
+              ],
+              "eyes": "narrowed",
+              "mouth": "smile",
+              "usageContexts": [
+                "调皮捉弄或得意打趣对话"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目半眯带笑意，张口吐舌神情俏皮",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2014_nian_1|0|char_2014_nian_5",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "神秘",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "角色未正式露面或暗影过渡"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头脸及肩胸全被黑影遮蔽五官不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头肩及上半身黑影剪影"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_2015_dusk_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_2015_dusk_1|0|char_2015_dusk_1#2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诧异",
+                "微惊",
+                "意外"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "对突发话语略感意外"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢微挑红瞳微睁，双唇微张呈小口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2015_dusk_1|0|char_2015_dusk_1#3",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "浅笑",
+                "淡然",
+                "柔和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "难得心情不错时的淡然浅笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展平视，嘴角轻抿微微上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2015_dusk_1|0|char_2015_dusk_1#4",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "疲惫",
+                "敷衍",
+                "无语"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目不语或略感无奈叹息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "露出的右眼闭合，眉微蹙唇线平直微抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_2015_dusk_1|0|char_2015_dusk_1#5",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "不悦",
+                "凝重"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "冷脸质问或表达不满时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉下压微蹙，唇线紧抿微向下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_201_moeshd": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_201_moeshd|0|char_201_moeshd_1",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "开朗",
+                "热情"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "热情招呼或爽朗交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目明亮嘴角上扬露齿欢笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_201_moeshd|0|char_201_moeshd_2",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "活泼",
+                "自信"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "兴致勃勃或得意夸耀"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼含笑张口灿笑神采奕奕",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_201_moeshd|0|char_201_moeshd_3",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "喜悦",
+                "俏皮"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "开怀大笑或得意卖萌"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯成月牙张口欢笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_201_moeshd|0|char_201_moeshd_4",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "认真",
+                "警惕"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "正色交涉或察觉状况"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微压目光专注唇线紧抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_201_moeshd|0|char_201_moeshd_5",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "神秘",
+                "未知"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "未露面剪影或暗处现身"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头肩与面部完全黑影遮蔽",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            },
+            {
+              "id": "char_201_moeshd|0|char_201_moeshd_6",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "俏皮",
+                "得意"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "眨眼打招呼或得意邀功"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼眨眼灿笑抬手闪光致意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_201_moeshd|0|char_201_moeshd_7",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃惊",
+                "意外"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "听闻意外消息或发现商机"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉上扬睁大双眼张口惊呼",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -222308,6 +225175,314 @@
         }
       ]
     },
+    "char_214_kafka_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_214_kafka_1|0|char_214_kafka_1#2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊奇",
+                "俏皮"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "发现意外情况时惊呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉上挑睁大双眼张口呈O形",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿橙色囚服"
+            },
+            {
+              "id": "char_214_kafka_1|0|char_214_kafka_1#3",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "得意"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "恶作剧得逞或大笑回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯成月牙张口灿烂大笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿橙色囚服"
+            },
+            {
+              "id": "char_214_kafka_1|0|char_214_kafka_1#4",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "活泼",
+                "轻快"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常俏皮搭话或打趣"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼明亮微弯张口露齿轻笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿橙色囚服"
+            },
+            {
+              "id": "char_214_kafka_1|0|char_214_kafka_1#5",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "尴尬",
+                "心虚"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "计划露馅或打圆场干笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "脸颊挂汗滴眉梢微垮露尴尬笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿橙色囚服"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_219_meteo_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_219_meteo_1|0|char_219_meteo_2",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧伤",
+                "关切"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "担忧局势或心疼同伴"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微蹙眼含忧色双唇轻抿略显低落",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_219_meteo_1|0|char_219_meteo_3",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "严厉",
+                "隐怒"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "压抑怒火或冷面斥责"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧压眼神凌厉嘴唇紧闭神情严峻",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_219_meteo_1|0|char_219_meteo_4",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诧异",
+                "警觉"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "突发变故或意外怔住"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢略抬眼神微睁小口微张略显吃惊",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_219_meteo_1|0|char_219_meteo_4",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诧异",
+                "警觉"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "突发变故或意外怔住"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢略抬眼神微睁小口微张略显吃惊",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_219_meteo_1|0|char_219_meteo_5",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "斥责",
+                "激昂"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "厉声喝止或战时指挥"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧蹙目光锐利张口严厉发声",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_219_meteo_1|0|char_219_meteo_5",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "斥责",
+                "激昂"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "厉声喝止或战时指挥"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧蹙目光锐利张口严厉发声",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_220_grani": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_220_grani|0|char_220_grani_1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "俏皮",
+                "友善"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻松打趣或热情打招呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼眨眼闭起嘴角上扬轻笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_220_grani|0|char_220_grani_2",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "欢快"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "达成目标或听闻喜讯大笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯闭成弧张口爽朗大笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_220_grani|0|char_220_grani_4",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "不安",
+                "关切"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "察觉异样或担心同伴安危"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微蹙眼神关切嘴唇微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_220_grani|0|char_220_grani_5",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "坚定",
+                "警惕"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "对峙强敌或进入戒备状态"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁目光锐利双唇紧抿",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_236_rope": {
       "groups": [
         {
@@ -222556,6 +225731,169 @@
               "evidenceSource": "visual",
               "confidence": 0.84,
               "visualCue": "整个头部与面部完全呈纯黑剪影覆盖，五官均不可辨识。",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_242_mayer": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_242_mayer|0|char_242_mayer#3",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "自信",
+                "愉悦"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "顺利完成制作或轻松交流"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展平视，嘴角明显上扬呈微笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_242_mayer|0|char_242_mayer#4",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诧异",
+                "愣神"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听闻意外消息或突发状况"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉轻抬眼神微睁，唇呈小圆口微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_242_mayer|0|char_242_mayer#5",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "欢快"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "兴高采烈分享成果或大笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼弯成月牙紧闭，张口展露灿烂笑容",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_243_waaifu_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_243_waaifu_1|0|char_243_waaifu_2",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "严厉",
+                "戒备",
+                "不悦"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "面对恶徒或严肃对峙场面"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉尖锐下压眼神凛冽抿嘴",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_243_waaifu_1|0|char_243_waaifu_3",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "愉悦",
+                "自信"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻松互动或获胜后展颜"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展明亮嘴角上扬露笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_243_waaifu_1|0|char_243_waaifu_4",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "不安",
+                "关切"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "担忧同伴安危或局势不妙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头内扬显忧色嘴角微撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_243_waaifu_1|0|char_243_waaifu_5",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "神秘",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "剪影过场或暗处窥视登场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头部与上半身完全黑影遮蔽",
               "reviewStatus": "auto",
               "bodyCondition": "silhouette",
               "bodyNote": "上半身黑影剪影"
@@ -223213,6 +226551,225 @@
         }
       ]
     },
+    "char_271_arene_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_271_arene_1|0|char_271_arene_2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愉悦",
+                "轻松",
+                "狡黠"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "心情大好或俏皮打趣时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼笑成弯弧嘴角自然上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_271_arene_1|0|char_271_arene_3",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "审视",
+                "不悦"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "察觉异常或冷静施压对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神收窄眉峰微沉嘴唇紧闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_271_arene_1|0|char_271_arene_4",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "阴郁",
+                "顾虑",
+                "心事"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "暗自思量或流露不安情绪"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑低垂神色略沉嘴角微抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_271_arene_1|0|char_271_arene_5",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "从容",
+                "戏谑",
+                "温和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "闲谈回应或带笑调侃时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神柔和直视嘴角轻扬浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_271_arene_1|0|char_271_arene_6",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "诧异",
+                "意外"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "闻听意外展开微微一愣"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼明显睁大嘴唇微张呈小口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_271_arene_1|0|char_271_arene_7",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "倦怠",
+                "叹息",
+                "冷淡"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "无可奈何或敷衍应付时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神半垂略显倦怠嘴唇平抿",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_272_strong_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_272_strong_1|0|char_272_strong_2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "和善",
+                "亲切"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "友善招呼或轻松寒暄"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼笑眯成弧嘴角自然上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_272_strong_1|0|char_272_strong_3",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "警惕"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "正色审视或暗中戒备"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微压眼神锐利嘴唇紧闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_272_strong_1|0|char_272_strong_4",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "震惊",
+                "错愕"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "目睹意外变故时的惊愕"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼睁大瞳孔收缩张口错愕",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_272_strong_1|0|char_272_strong_5",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "黑影",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "身份未明或暗处现身演出"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头脸及上半身全黑剪影五官不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头胸黑影剪影遮蔽"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_278_orchid_1": {
       "groups": [
         {
@@ -223460,6 +227017,150 @@
         }
       ]
     },
+    "char_281_popka_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_281_popka_1|0|char_281_popka_2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "乖巧",
+                "温和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常轻松交谈回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼睁开唇线微弯浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_281_popka_1|0|char_281_popka_3",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "不安",
+                "怯生"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "紧张询问或担惊受怕"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉心微蹙小口微张发声",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_281_popka_1|0|char_281_popka_4",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "欢快",
+                "天真"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "受到夸奖或开心欢呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "弯眼闭目张口露出灿笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_281_popka_1|0|char_281_popka_5",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊愕",
+                "发懵"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "突发状况受惊呆住"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼瞳收缩圆睁小口微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_281_popka_1|0|char_281_popka_6",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愉悦",
+                "活泼"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "元气招呼或兴高采烈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "单眼明亮张口咧嘴欢笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_281_popka_1|0|char_281_popka_7",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "低落"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "受挫失落或内疚沉默"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼微垂抿嘴唇角下撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_281_popka_1|0|char_281_popka_8",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "隐匿",
+                "神秘"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "回忆阴影或未露面出场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头脸与上半身全黑遮蔽",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "上半身黑影剪影"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_283_midn_1": {
       "groups": [
         {
@@ -223551,6 +227252,203 @@
             "pose": "正面立绘",
             "sceneUsage": "干员标准作战或常规对话场合",
             "shortLabel": "常规·紫衬衫黑皮大衣持杖剑"
+          }
+        }
+      ]
+    },
+    "char_291_aglina_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_291_aglina_1|0|char_291_aglina_2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃惊",
+                "措手不及"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "突遇变故或被话语惊到"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "睁大双眼双眉微抬小嘴张开",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_291_aglina_1|0|char_291_aglina_3",
+              "coreEmotion": "害羞",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "腼腆",
+                "窘迫",
+                "不好意思"
+              ],
+              "eyes": "narrowed",
+              "mouth": "smile",
+              "usageContexts": [
+                "被夸奖或尴尬害羞回应时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "脸颊泛红半眯双眼露腼腆笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_291_aglina_1|0|char_291_aglina_4",
+              "coreEmotion": "悲伤",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "委屈",
+                "失落",
+                "难过"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇挫折或情绪低落倾诉"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢低垂半闭眼眸抿嘴委屈",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_291_aglina_1|0|char_291_aglina_5",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "明朗",
+                "亲切",
+                "温暖"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常友好问候或鼓励他人"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼明亮带笑脸颊微红扬唇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_293_thorns_n_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_293_thorns_n_1|0|char_293_thorns_n_2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "意外",
+                "微怔"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "突发状况下短暂错愕"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉梢微抬双目圆睁嘴唇微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_293_thorns_n_1|0|char_293_thorns_n_3",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "自信",
+                "得意"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "展现自信或淡然自得"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻闭眉宇舒展嘴角扬起笑意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_293_thorns_n_1|0|char_293_thorns_n_4",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "回避",
+                "略显尴尬"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "移开视线回避尴尬话题"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神斜移回避直视嘴唇轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_293_thorns_n_1|0|char_293_thorns_n_5",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "愠怒"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "严肃警告或不满对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁眼神凌厉嘴角下压",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_293_thorns_n_1|0|char_293_thorns_n_6",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "从容"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常轻松交谈与友善回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神柔和眉宇放松嘴角上扬微笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -224271,6 +228169,112 @@
         }
       ]
     },
+    "char_337_utage_story_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_337_utage_story_1|0|char_337_utage_story_2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊奇",
+                "微怔"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "突发状况感到意外"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼睁大微怔小口轻张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_337_utage_story_1|0|char_337_utage_story_3",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "不满",
+                "愠怒"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇冒犯出言反驳"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "皱眉瞪眼唇角下撇不满",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_337_utage_story_1|0|char_337_utage_story_4",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "思忖",
+                "琢磨"
+              ],
+              "eyes": "narrowed",
+              "mouth": "closed",
+              "usageContexts": [
+                "低头琢磨或权衡利弊"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼睑微垂视线游移抿唇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_337_utage_story_1|0|char_337_utage_story_5",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "愉悦"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "轻松玩笑或开心附和"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目弯成月牙嘴角上扬",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_337_utage_story_1|0|char_337_utage_story_6",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "尴尬",
+                "苦笑"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "场面尴尬或无奈打圆场"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "脸颊挂汗珠微蹙眉抿唇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_337_utage_summer_1": {
       "groups": [
         {
@@ -224340,6 +228344,221 @@
             "pose": "正面立绘",
             "sceneUsage": "特定装束或限定情境剧情场合",
             "shortLabel": "草帽比基尼棕泳袍"
+          }
+        }
+      ]
+    },
+    "char_338_iris": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_338_iris|0|char_338_iris_2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温婉",
+                "柔和",
+                "欣慰"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "礼貌致意或轻松温和交谈"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼柔和睁开，唇角轻扬露出浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_338_iris|0|char_338_iris_3",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "严厉",
+                "认真",
+                "微愠"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "严肃教导或表达不满态度"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉斜压紧蹙眼神冷峻，双唇紧抿微沉",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_338_iris|0|char_338_iris_4",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "微怔",
+                "好奇",
+                "探询"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "初听异闻或心生疑问注视"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉略抬目光专注，嘴唇轻闭略显好奇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_338_iris|0|char_338_iris_5",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧心",
+                "不安",
+                "关切"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "担心他人安危或遇难题时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉内挑呈八字显忧色，嘴角微垂轻抿",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_340_shwaz_2": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_340_shwaz_2|0|char_340_shwaz_1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "警惕",
+                "冷峻"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "戒备审视或正式对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉心微蹙眼神锐利紧抿双唇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_340_shwaz_2|0|char_340_shwaz_3",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷静",
+                "内敛"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目思索或克制回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目轻闭神情沉静双唇闭合",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_340_shwaz_2|0|char_340_shwaz_4",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "淡然"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "放松交谈或略显认可"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉势舒缓嘴角微扬露出一丝浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_340_shwaz_2|0|char_340_shwaz_5",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "自责"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "牵挂他人或心生不安"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头内聚微蹙眼神柔和略显忧色",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_341_amona_2": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_341_amona_2|0|char_341_amona_1",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "恬静",
+                "含蓄"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常温和交谈或轻声回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展平视前方，嘴角微微上扬浅笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -224455,6 +228674,324 @@
         }
       ]
     },
+    "char_346_aosta": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_346_aosta|0|char_346_aosta_2",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "专注",
+                "凝神"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "静心推演或整理思绪"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼紧闭眉心微锁唇线平直沉静",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_346_aosta|0|char_346_aosta_3",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "意外",
+                "错愕"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听闻异讯或措手不及"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼微睁神色一滞唇瓣轻启错愕",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_346_aosta|0|char_346_aosta_4",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "从容",
+                "柔和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "温和致意或放松交流"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "目光缓和嘴角轻勾露出克制浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_346_aosta|0|char_346_aosta_5",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "为难",
+                "迟疑"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "委婉转折或颇感棘手"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉心微蹙眼神略偏嘴唇紧抿显露为难",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_348_ceylon_4": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_348_ceylon_4|0|char_348_ceylon_1",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "认真",
+                "微愠"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "严肃质询或面对棘手局面"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉微蹙目光坚定嘴唇紧抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_348_ceylon_4|0|char_348_ceylon_2",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "优雅",
+                "亲和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "礼貌寒暄或温和安抚同伴"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展唇角轻扬笑意柔和",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_348_ceylon_4|0|char_348_ceylon_3",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "愉悦",
+                "明朗"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "由衷欣喜或分享愉快消息"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼笑成弯弧双颊微红浅笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_348_ceylon_4|0|char_348_ceylon_5",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "错愕",
+                "慌张"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "突发意外时惊慌失措回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头上扬眼神微慌嘴唇微张",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_348_ceylon_4|0|char_348_ceylon_6",
+              "coreEmotion": "无奈",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "无语",
+                "头疼"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "面对离谱举动时无语叹气"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "脸颊挂汗珠双目微眯抿嘴蹙眉",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_348_ceylon_4|0|char_348_ceylon_7",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "恼怒",
+                "斥责"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "不满对方言行时出言训斥"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁眼神带怒张口斥责",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_348_ceylon_4|0|char_348_ceylon_8",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "端庄",
+                "沉静"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常冷静倾听或平稳陈述"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平缓神态从容双唇轻闭",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_348_ceylon_4|0|char_348_ceylon_9",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "忧虑",
+                "关切"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "担心局势恶化或牵挂同伴"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "内眉微蹙目光忧郁唇角微垂",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_349_chiave": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_349_chiave|0|char_349_chiave_2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃惊",
+                "愕然"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "突遇意外状况脱口惊呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼瞪大眉毛上挑张口惊呼",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_349_chiave|0|char_349_chiave_3",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "恼火",
+                "不忿"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "受挑衅或遇不平时的怒斥"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "浓眉紧锁眼神凌厉咬牙怒视",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_349_chiave|0|char_349_chiave_4",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "爽朗",
+                "大笑"
+              ],
+              "eyes": "closed",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "得意大笑或兴致高涨欢呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼笑成弯月张口畅快大笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_350_surtr_1": {
       "groups": [
         {
@@ -224566,6 +229103,78 @@
         }
       ]
     },
+    "char_356_broca": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_356_broca|0|char_356_broca_2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "意外",
+                "愕然"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听闻突发消息或意外状况"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼微睁双唇轻启显错愕",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_356_broca|0|char_356_broca_3",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "温和",
+                "安心",
+                "松弛"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "危机解除后缓和交谈回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展嘴角带极浅淡笑意",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_356_broca|0|char_356_broca_4",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "严厉",
+                "恼火",
+                "警觉"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "对峙发难或不满斥责时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头紧锁眼神凌厉嘴角下撇",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_358_lisa_1": {
       "groups": [
         {
@@ -224654,6 +229263,301 @@
             "pose": "乖巧端正正面执杖站立",
             "sceneUsage": "沃伦姆德的薄暮、玛莉娅·临光与日常互动",
             "shortLabel": "紫白斗篷九尾"
+          }
+        }
+      ]
+    },
+    "char_362_saga": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_362_saga|0|char_362_Saga#2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊愕",
+                "愣住"
+              ],
+              "eyes": "wide",
+              "mouth": "talking",
+              "usageContexts": [
+                "听闻意外消息或突发变故"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼圆睁眉毛上挑微张小口",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_362_saga|0|char_362_Saga#3",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "雀跃",
+                "欣喜"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "见到美食或满心欢喜赞叹"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼眸发亮周身闪星灿烂大笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_362_saga|0|char_362_Saga#4",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "淡定",
+                "禅意"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目静思或诵经平和应答"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻闭眉宇舒展唇线平直",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_362_saga|0|char_362_Saga#5",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "凛然",
+                "备战"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "拔刀迎敌或严阵以待对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉斜压目光凌厉抿唇迎战",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "双手横握出鞘长薙刀"
+            },
+            {
+              "id": "char_362_saga|0|char_362_Saga#6",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "激昂",
+                "怒喝"
+              ],
+              "eyes": "open",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "交战挥刀呐喊或厉声喝止"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "怒目圆睁眉峰下压张口厉喝",
+              "reviewStatus": "auto",
+              "bodyCondition": "armed_or_prop",
+              "bodyNote": "双手横握出鞘长薙刀"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_365_aprl": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_365_aprl|0|char_365_aprl_2",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "吃惊",
+                "呆萌",
+                "意外"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "突然听到意外消息时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目睁大眉头上挑，小嘴微张呈惊愕状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_365_aprl|0|char_365_aprl_3",
+              "coreEmotion": "开心",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "欢脱",
+                "爽朗",
+                "元气"
+              ],
+              "eyes": "closed",
+              "mouth": "smile",
+              "usageContexts": [
+                "开怀大笑或分享喜悦时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目弯闭成月牙，张大嘴巴露齿欢笑",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_365_aprl|0|char_365_aprl_4",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "气鼓鼓",
+                "不满",
+                "抗议"
+              ],
+              "eyes": "open",
+              "mouth": "talking",
+              "usageContexts": [
+                "生气抱怨或大声抗议时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉斜竖紧蹙，张口呈不满抗议状",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_365_aprl|0|char_365_aprl_5",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "思索",
+                "琢磨",
+                "若有所思"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "歪头思考或权衡主意时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眼神斜视一旁，双眉微异唇瓣轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_365_aprl|0|char_365_aprl_6",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "甜美",
+                "明朗",
+                "亲切"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "日常开心交谈或打招呼"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目明澈平视，嘴角上扬张口微笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_367_swllow_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_367_swllow_1|0|char_367_swllow_2",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "神秘",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "角色未露面或暗处现身"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头脸及上半身全被黑影遮蔽五官不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头肩及上半身黑影剪影"
+            },
+            {
+              "id": "char_367_swllow_1|0|char_367_swllow_3",
+              "coreEmotion": "沉思",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "内敛",
+                "静默",
+                "克制"
+              ],
+              "eyes": "closed",
+              "mouth": "closed",
+              "usageContexts": [
+                "闭目思索或压抑情绪时"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眼轻闭眉宇沉静，双唇紧抿神情克制",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_367_swllow_1|0|char_367_swllow_4",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "警惕",
+                "不满"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "严肃质问或面对冲突戒备"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁下压目光锐利，抿唇微撇显严厉",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -224765,6 +229669,148 @@
             "pose": "正面立绘",
             "sceneUsage": "干员标准作战或常规对话场合",
             "shortLabel": "常规·蓝黄短夹克短裤持法杖"
+          }
+        }
+      ]
+    },
+    "char_379_sesa_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_379_sesa_1|0|char_379_sesa_2",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "沉静",
+                "寡言"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "沉默倾听或冷静观察局势"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "神色平缓红眸沉静嘴唇轻抿",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_379_sesa_1|0|char_379_sesa_3",
+              "coreEmotion": "惊讶",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "惊愕",
+                "意外"
+              ],
+              "eyes": "wide",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "听闻意外情报时表露惊讶"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双目微睁眉梢上扬张口惊诧",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_379_sesa_1|0|char_379_sesa_4",
+              "coreEmotion": "疑惑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "困惑",
+                "不解"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "对异常线索或言辞产生疑问"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉头微蹙眼神疑虑嘴角微撇",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_379_sesa_1|0|char_379_sesa_5",
+              "coreEmotion": "生气",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "激昂",
+                "怒斥"
+              ],
+              "eyes": "narrowed",
+              "mouth": "open_wide",
+              "usageContexts": [
+                "情绪激动斥责或战斗宣泄"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁眼神锐利张口怒喝",
+              "reviewStatus": "auto"
+            },
+            {
+              "id": "char_379_sesa_1|0|char_379_sesa_6",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "自信",
+                "愉悦"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "兴致勃勃交谈或得意轻笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展神情自若嘴角上扬微笑",
+              "reviewStatus": "auto"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
+    "char_383_snsant_1": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_383_snsant_1|0|char_383_snsant_2",
+              "coreEmotion": null,
+              "faceOccluded": true,
+              "nuanceTags": [
+                "黑影",
+                "隐匿"
+              ],
+              "eyes": "occluded",
+              "mouth": "occluded",
+              "usageContexts": [
+                "未正式露面或暗影过渡演出"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.92,
+              "visualCue": "头脸及上半身全黑剪影五官不可见",
+              "reviewStatus": "auto",
+              "bodyCondition": "silhouette",
+              "bodyNote": "头胸黑影剪影遮蔽"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
           }
         }
       ]
@@ -225487,6 +230533,122 @@
         }
       ]
     },
+    "char_451_robin": {
+      "groups": [
+        {
+          "groupIndex": 0,
+          "items": [
+            {
+              "id": "char_451_robin|0|char_451_robin#2",
+              "coreEmotion": "平静",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "克制",
+                "戒备"
+              ],
+              "eyes": "open",
+              "mouth": "closed",
+              "usageContexts": [
+                "日常冷静对话或审视"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼平稳微垂嘴唇紧闭无波澜",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿灰黑囚服"
+            },
+            {
+              "id": "char_451_robin|0|char_451_robin#3",
+              "coreEmotion": "担忧",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "焦虑",
+                "不安"
+              ],
+              "eyes": "open",
+              "mouth": "frown",
+              "usageContexts": [
+                "察觉风险或犹豫迟疑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉心微蹙呈八字眼神透出忧色",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿灰黑囚服"
+            },
+            {
+              "id": "char_451_robin|0|char_451_robin#4",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "浅淡",
+                "温和"
+              ],
+              "eyes": "open",
+              "mouth": "smile",
+              "usageContexts": [
+                "放松警惕后轻声回应"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼舒展嘴角微翘露出浅笑",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿灰黑囚服"
+            },
+            {
+              "id": "char_451_robin|0|char_451_robin#5",
+              "coreEmotion": "微笑",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "柔和",
+                "欣慰"
+              ],
+              "eyes": "narrowed",
+              "mouth": "smile",
+              "usageContexts": [
+                "听闻好消息时暖心微笑"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "眉眼微弯带笑意嘴角明显上扬",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿灰黑囚服"
+            },
+            {
+              "id": "char_451_robin|0|char_451_robin#6",
+              "coreEmotion": "严肃",
+              "faceOccluded": false,
+              "nuanceTags": [
+                "冷峻",
+                "紧绷"
+              ],
+              "eyes": "narrowed",
+              "mouth": "frown",
+              "usageContexts": [
+                "遭遇挑衅或警觉对峙"
+              ],
+              "evidenceSource": "visual",
+              "confidence": 0.88,
+              "visualCue": "双眉紧锁眼神压低嘴角微沉",
+              "reviewStatus": "auto",
+              "bodyCondition": "special_form",
+              "bodyNote": "换穿灰黑囚服"
+            }
+          ],
+          "state": {
+            "outfit": "常规",
+            "prop": "无",
+            "pose": "正面立绘",
+            "sceneUsage": "干员标准作战或常规对话场合",
+            "shortLabel": "常规"
+          }
+        }
+      ]
+    },
     "char_452_bstalk": {
       "groups": [
         {
@@ -226094,10 +231256,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_173_slchan_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_202_demkni_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -226146,20 +231304,12 @@
       "reason": "online_only_not_downloaded"
     },
     {
-      "id": "avg_426_billro_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_469_indigo_1",
       "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_475_akafyu_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_482_pallas_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_502_nblade_1",
@@ -226254,14 +231404,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_027",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_028",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_030",
       "reason": "single_sprite_no_face_diff"
     },
@@ -226308,10 +231450,6 @@
     {
       "id": "avg_npc_042",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_044_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_045",
@@ -226710,10 +231848,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_1242_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_1243_1",
       "reason": "pending_long_tail_batch"
     },
@@ -227034,10 +232168,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_144",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_145",
       "reason": "single_sprite_no_face_diff"
     },
@@ -227111,10 +232241,6 @@
     },
     {
       "id": "avg_npc_150",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "avg_npc_151",
       "reason": "pending_long_tail_batch"
     },
     {
@@ -227962,10 +233088,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "avg_npc_215_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "avg_npc_216",
       "reason": "single_sprite_no_face_diff"
     },
@@ -228552,10 +233674,6 @@
     {
       "id": "avg_npc_252",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "avg_npc_257_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "avg_npc_264",
@@ -229382,16 +234500,8 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_109_fmout_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_112_seige_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_115_headbr_9",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_117_myrrh",
@@ -229418,16 +234528,8 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_134_ifrit_5",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_134_ifrit_summer_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_136_hsguma",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_137_brownb_1",
@@ -229440,10 +234542,6 @@
     {
       "id": "char_141_nights_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_147_shining_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_1500_skulsr",
@@ -229474,10 +234572,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_166_skfire_3",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_171_bldsk_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -229498,10 +234592,6 @@
       "reason": "pending_long_tail_batch"
     },
     {
-      "id": "char_181_flower_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_183_skgoat_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -229518,20 +234608,8 @@
       "reason": "pending_long_tail_batch"
     },
     {
-      "id": "char_193_frostl_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_194_rosali_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_196_sunbr_summer",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_197_poca_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_198_blackd_1",
@@ -229540,22 +234618,6 @@
     {
       "id": "char_2006_weiywfmzuki_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_2013_cerber_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_2014_nian_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_2015_dusk_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_201_moeshd",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_201_moeshd_summer",
@@ -229568,18 +234630,6 @@
     {
       "id": "char_212_ansel_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_214_kafka_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_219_meteo_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_220_grani",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_222_bpipe",
@@ -229600,14 +234650,6 @@
     {
       "id": "char_237_gravel",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_242_mayer",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_243_waaifu_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_248_mgllan",
@@ -229638,18 +234680,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_271_arene_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_272_strong_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_281_popka_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_282_catap_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -229666,16 +234696,8 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_291_aglina_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_293_thorns_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_293_thorns_n_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_294_ayer",
@@ -229698,22 +234720,6 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_337_utage_story_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_338_iris",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_340_shwaz_2",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_341_amona_2",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_343_tsukinogi_1",
       "reason": "single_sprite_no_face_diff"
     },
@@ -229722,44 +234728,16 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_346_aosta",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_347_jaksel_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_348_ceylon_4",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_349_chiave",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_355_ethan_1",
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_356_broca",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_362_saga",
-      "reason": "pending_long_tail_batch"
-    },
-    {
-      "id": "char_365_aprl",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_366_acdrop",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_367_swllow_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_373_leonhardt_1",
@@ -229770,16 +234748,8 @@
       "reason": "single_sprite_no_face_diff"
     },
     {
-      "id": "char_379_sesa_1",
-      "reason": "pending_long_tail_batch"
-    },
-    {
       "id": "char_381_bubble_1",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_383_snsant_1",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_385_finlpp",
@@ -229808,10 +234778,6 @@
     {
       "id": "char_440_pinecone",
       "reason": "single_sprite_no_face_diff"
-    },
-    {
-      "id": "char_451_robin",
-      "reason": "pending_long_tail_batch"
     },
     {
       "id": "char_500_noirc_1",
