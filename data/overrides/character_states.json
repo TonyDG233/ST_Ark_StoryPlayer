@@ -1197,10 +1197,10 @@
     "avg_npc_044_1": {
       "entityId": "char_121_lava",
       "packRole": "early_npc",
-      "stateLabel": "常规",
+      "stateLabel": "炎狱炎熔（洪炉示岁早期立绘）",
       "visualDuplicateOf": "char_1011_purgatory_1",
       "reviewStatus": "auto",
-      "source": "auto-visual-dedup"
+      "source": "gemlatch-vision"
     },
     "avg_npc_046": {
       "entityId": "char_113_cqbw",
@@ -1944,9 +1944,9 @@
     "avg_npc_2050_1": {
       "entityId": "char_121_lava",
       "packRole": "outfit_or_state",
-      "stateLabel": "炎国黑红祥云战衣",
+      "stateLabel": "炎狱炎熔·界园炎国祥云战衣",
       "reviewStatus": "auto",
-      "source": "mvp3-side-by-side"
+      "source": "gemlatch-vision"
     },
     "avg_npc_2052_1": {
       "entityId": "char_4212_nasti",
@@ -2761,9 +2761,9 @@
     "char_1011_purgatory_1": {
       "entityId": "char_121_lava",
       "packRole": "alter",
-      "stateLabel": "炎狱炎熔",
+      "stateLabel": "炎狱炎熔·黑兜帽眼罩战斗服",
       "reviewStatus": "auto",
-      "source": "alter_groups"
+      "source": "gemlatch-vision"
     },
     "char_101_sora_1": {
       "entityId": "char_101_sora",
@@ -2857,7 +2857,9 @@
     "char_121_lava_1": {
       "entityId": "char_121_lava",
       "packRole": "operator",
-      "stateLabel": "常规·黑紫不对称短裙持法杖"
+      "stateLabel": "常规·黑紫短裙持魔典匕首",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "char_122_beagle_1": {
       "entityId": "char_122_beagle",
@@ -3878,6 +3880,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_017_huang_1|g0": {
+      "outfit": "白短夹克黑战术背心及短裤",
+      "prop": "无",
+      "pose": "双手垂放从容站立",
+      "sceneUsage": "煌主线休整或常规对话",
+      "shortLabel": "战术常服空手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_017_huang_1|g1": {
+      "outfit": "白短夹克黑战术背心配重装",
+      "prop": "大型电锯与黑武器箱",
+      "pose": "右手提锯左携武器箱",
+      "sceneUsage": "主线出击或战前武装对峙",
+      "shortLabel": "持电锯提武器箱",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_1012_skadisp_1|g0": {
       "outfit": "鲜红花边哥特连衣裙配深青礼帽与红丝带绑腿",
       "prop": "无",
@@ -3932,6 +3952,51 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_1016_agoat2_1|g0": {
+      "outfit": "红饰白大衣与深色袜",
+      "prop": "枯枝花朵法杖",
+      "pose": "双手斜持法杖站立",
+      "sceneUsage": "火山旅梦施法或探索",
+      "shortLabel": "持花枝法杖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1016_agoat2_1|g1": {
+      "outfit": "红饰白大衣与深色袜",
+      "prop": "无",
+      "pose": "双手轻交身前站立",
+      "sceneUsage": "日常交流或疗养对话",
+      "shortLabel": "空手常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1019_siege2_1|g0": {
+      "outfit": "黑金轻甲配蓝里黑披风与长靴",
+      "prop": "无",
+      "pose": "正面威严空手站立",
+      "sceneUsage": "王室议事与日常对话",
+      "shortLabel": "空手王室披风",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1019_siege2_1|g1": {
+      "outfit": "黑金轻甲配蓝里黑披风与长靴",
+      "prop": "金柄长剑",
+      "pose": "右手斜持长剑戒备",
+      "sceneUsage": "战前备战与正面交锋",
+      "shortLabel": "单手执剑战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1019_siege2_1|g2": {
+      "outfit": "黑金轻甲配蓝里黑披风与长靴",
+      "prop": "金柄长剑与蓝金宝球",
+      "pose": "右手执剑左手托球",
+      "sceneUsage": "王权宣示与仪式剧情",
+      "shortLabel": "剑球双持王权",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_1020_reed2_1|g0": {
       "outfit": "纯白蕾丝长裙外披棕褐金纹长斗篷与暗丝袜",
       "prop": "尾端燃起的炽烈橙红生命火焰",
@@ -3949,6 +4014,24 @@
       "shortLabel": "黑马甲热裤持弩",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_1022_flwr2_1|g0": {
+      "outfit": "狐耳绿发带浅绿白长裙礼袍",
+      "prop": "白色花枝金黑长法杖",
+      "pose": "双手横持法杖端庄站立",
+      "sceneUsage": "调香施术或正式出场",
+      "shortLabel": "持花枝长法杖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1022_flwr2_1|g1": {
+      "outfit": "同狐耳浅绿白长裙与香氛挂袋",
+      "prop": "无",
+      "pose": "双手轻拢胸前柔和站立",
+      "sceneUsage": "日常温室调香与对话",
+      "shortLabel": "空手拢手礼袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_1023_ghost2_1|g0": {
       "outfit": "蓝黑哥特长礼服配白边修女宽檐帽与黑丝",
@@ -3986,6 +4069,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_1027_greyy2_1|g0": {
+      "outfit": "棕黑黄线工装外套工具腰带",
+      "prop": "无",
+      "pose": "右手微抬自然站立",
+      "sceneUsage": "莱茵日常与基地对话",
+      "shortLabel": "轻装工装常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1027_greyy2_1|g1": {
+      "outfit": "棕黑工装背大型白黄电力舱",
+      "prop": "电力背舱、机械臂",
+      "pose": "持电球架臂战备立",
+      "sceneUsage": "充能作战与危机迎敌",
+      "shortLabel": "电力重装战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_1028_texas2_1|g0": {
       "outfit": "叙拉古黑蓝修身短裙战衣外披黑色大衣（左袖空披）",
       "prop": "双插地华丽银纹长剑",
@@ -4003,6 +4104,24 @@
       "shortLabel": "持剑扶耳",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_1031_slent2_1|g0": {
+      "outfit": "白黑飘带外套配深色短裙短靴",
+      "prop": "无",
+      "pose": "双臂微展温和站立",
+      "sceneUsage": "莱茵科研与日常交谈",
+      "shortLabel": "空手科研常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1031_slent2_1|g1": {
+      "outfit": "白黑飘带外套配深色短裙短靴",
+      "prop": "长柄法杖与浮空机",
+      "pose": "右手执杖戒备站立",
+      "sceneUsage": "战前备战与冲突对峙",
+      "shortLabel": "持杖伴无人机",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_1032_excu2_1|g0": {
       "outfit": "拉特兰圣约黑红白长袍披风配金属光环与黑羽翼",
@@ -4085,6 +4204,33 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_1038_whitw2_1|g0": {
+      "outfit": "黑修身礼装大衣、绯红残摆披风",
+      "prop": "无",
+      "pose": "右手轻抬正面傲然站立",
+      "sceneUsage": "日常对话或非战出场",
+      "shortLabel": "黑红常服空手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1038_whitw2_1|g1": {
+      "outfit": "黑修身礼装大衣、绯红残摆披风",
+      "prop": "银黑弯月长刃与紫电",
+      "pose": "持械斜跨身侧蓄势戒备",
+      "sceneUsage": "战前拔械对峙或冲突",
+      "shortLabel": "持弯刃武器战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1038_whitw2_1|g2": {
+      "outfit": "黑修身礼装大衣、绯红残摆披风",
+      "prop": "弯月长刃与双黑巨狼头",
+      "pose": "持械立于双狼间威压立",
+      "sceneUsage": "全力爆发或高潮决战",
+      "shortLabel": "双狼头环绕全开",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_1040_blaze2_1|g0": {
       "outfit": "黑白红炎国风轻装短裤与红里长尾外套",
       "prop": "无",
@@ -4111,6 +4257,123 @@
       "shortLabel": "燃焰施术",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_1041_angel2_1|g0": {
+      "outfit": "黑白短款战斗服红飘带，亮白光环翼",
+      "prop": "无",
+      "pose": "双手微张活力正面站",
+      "sceneUsage": "日常轻松互动对话",
+      "shortLabel": "白光环无枪",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1041_angel2_1|g1": {
+      "outfit": "黑白短款战斗服红飘带，亮白光环翼",
+      "prop": "巨型黑灰重型枪械",
+      "pose": "背枪正面戒备站立",
+      "sceneUsage": "常规出勤与战斗准备",
+      "shortLabel": "白光环背枪",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1041_angel2_1|g2": {
+      "outfit": "黑白战斗服，光环光翼黯淡泛灰影",
+      "prop": "无",
+      "pose": "双手微张异样正面站",
+      "sceneUsage": "光环异变或动摇对话",
+      "shortLabel": "暗光环无枪",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1041_angel2_1|g3": {
+      "outfit": "黑白战斗服，光环光翼黯淡泛灰影",
+      "prop": "巨型黑灰重型枪械",
+      "pose": "背枪正面戒备站立",
+      "sceneUsage": "光环异变下战斗对峙",
+      "shortLabel": "暗光环背枪",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1041_angel2_1|g4": {
+      "outfit": "黑白修女长裙黑头巾，亮白光环翼",
+      "prop": "右手轻捏红色系饰",
+      "pose": "屈右臂优雅正面站立",
+      "sceneUsage": "教堂伪装或仪式剧情",
+      "shortLabel": "黑白修女服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1044_hsgma2_1|g0": {
+      "outfit": "黑白开衩长裙短打，红甲护手，无巨盾",
+      "prop": "腰侧长太刀",
+      "pose": "单手按刀举拳戒备",
+      "sceneUsage": "常规巡查与对话场景",
+      "shortLabel": "持刀无盾常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1044_hsgma2_1|g1": {
+      "outfit": "黑白开衩长裙短打，携黑银般若巨盾",
+      "prop": "长太刀与般若巨盾",
+      "pose": "背盾按刀举拳备战",
+      "sceneUsage": "战前戒备与正面防卫",
+      "shortLabel": "持刀携巨盾",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1044_hsgma2_1|g2": {
+      "outfit": "黑白开衩长裙短打，无盾，周身燃蓝焰",
+      "prop": "长太刀与周身蓝鬼火",
+      "pose": "灵焰环绕按刀威慑",
+      "sceneUsage": "解放力量与对峙冲突",
+      "shortLabel": "持刀燃蓝焰",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1044_hsgma2_1|g3": {
+      "outfit": "黑白开衩长裙短打，携盾且周身燃蓝焰",
+      "prop": "长太刀、巨盾、蓝鬼火",
+      "pose": "全武装燃焰迎战姿态",
+      "sceneUsage": "高潮激战与全力决斗",
+      "shortLabel": "携盾燃蓝焰",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1048_orchd2_1|g0": {
+      "outfit": "白紫淡蓝狐耳狩猎礼袍配长飘带",
+      "prop": "无",
+      "pose": "双臂轻展优雅站立",
+      "sceneUsage": "联动剧情常规对话与休整",
+      "shortLabel": "空手狐龙礼装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1048_orchd2_1|g1": {
+      "outfit": "白紫淡蓝狐耳狩猎礼袍配长飘带",
+      "prop": "蓝紫长弓与青蓝灵焰",
+      "pose": "横持长弓蓄势待发",
+      "sceneUsage": "狩猎交战前夕与施法对峙",
+      "shortLabel": "持弓蓝焰特效",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1049_catap2_1|g0": {
+      "outfit": "青蓝金雷狼龙铠甲配龙角头饰",
+      "prop": "青金巨型雷狼龙充能斧",
+      "pose": "双手低握巨斧斜指战备",
+      "sceneUsage": "联动重击爆发与激战对峙",
+      "shortLabel": "双手持巨斧形态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1049_catap2_1|g1": {
+      "outfit": "青蓝金雷狼龙铠甲配龙角头饰",
+      "prop": "青金长剑与大型护盾",
+      "pose": "左手扛剑右手持盾站立",
+      "sceneUsage": "联动常规备战与防御对谈",
+      "shortLabel": "剑盾形态扛剑",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_1050_chen3_1|g0": {
       "outfit": "无外袍的灰黑无袖高叉修身炎国旗袍战衣与长靴",
@@ -4166,6 +4429,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_1052_kalts2_1|g0": {
+      "outfit": "白黑裙装背后展开黑绿巨晶翼",
+      "prop": "背后巨型黑绿晶翼体",
+      "pose": "浮空曲腿手引微光",
+      "sceneUsage": "凯尔希解放力量或高能对峙",
+      "shortLabel": "背后现巨翼晶体",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_1052_kalts2_1|g1": {
+      "outfit": "白黑裙装仅留细碎黑绿晶刃",
+      "prop": "零星悬浮晶刃",
+      "pose": "浮空曲腿单手轻抬",
+      "sceneUsage": "凯尔希常规浮空对话剧情",
+      "shortLabel": "浮空无背后巨翼",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_106_franka_1|g0": {
       "outfit": "黑钢国际灰黑修身制服短裙与过膝黑丝",
       "prop": "双手横持铝热长剑",
@@ -4183,6 +4464,42 @@
       "shortLabel": "白羽披风医疗装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_122_beagle_1|g0": {
+      "outfit": "黄高领毛衣深色外套蓝手套",
+      "prop": "单手长剑、防暴大盾",
+      "pose": "持剑举盾正面警戒立",
+      "sceneUsage": "演练出勤与战斗场景",
+      "shortLabel": "持剑盾全副武装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_122_beagle_1|g1": {
+      "outfit": "黄高领毛衣深色外套蓝手套",
+      "prop": "无",
+      "pose": "卸械双手微张正面立",
+      "sceneUsage": "基地日常与轻松对话",
+      "shortLabel": "卸械日常站立",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_127_estell_1|g0": {
+      "outfit": "白短装战术裤，角与鳄尾，头顶停小鸟",
+      "prop": "头顶黄白小鸟",
+      "pose": "前倾微笑轻快站立",
+      "sceneUsage": "日常互动与轻松剧情",
+      "shortLabel": "常服头顶小鸟",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_127_estell_1|g1": {
+      "outfit": "白短装战术裤，角与鳄尾，头顶无小鸟",
+      "prop": "无",
+      "pose": "前倾微笑轻快站立",
+      "sceneUsage": "常规对话与干员密录",
+      "shortLabel": "常服无小鸟",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_135_halo_1|g0": {
       "outfit": "蓝白短裙科研制服配黑羽披风、护目镜与高筒靴",
@@ -4265,6 +4582,51 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_196_sunbr_1|g0": {
+      "outfit": "黑宽松夹克水手裙配亮橙红丝袜",
+      "prop": "胸前黑战术包",
+      "pose": "双眼睁开自然微笑站立",
+      "sceneUsage": "乌萨斯日常主力对话",
+      "shortLabel": "学院夹克常规",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_196_sunbr_1|g1": {
+      "outfit": "同黑夹克水手裙与橙红丝袜",
+      "prop": "胸前黑战术包",
+      "pose": "左眼眨眼微笑站立",
+      "sceneUsage": "轻松俏皮打趣瞬间",
+      "shortLabel": "眨眼微笑单张",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_196_sunbr_1|g2": {
+      "outfit": "同黑夹克水手裙与橙红丝袜",
+      "prop": "胸前黑战术包",
+      "pose": "左眼眨眼吐舌调皮站立",
+      "sceneUsage": "顽皮卖萌或玩笑反应",
+      "shortLabel": "眨眼吐舌单张",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_197_poca_1|g0": {
+      "outfit": "贝雷帽白裙配毛边红蓝条纹披风",
+      "prop": "无",
+      "pose": "右手轻提领口端庄站立",
+      "sceneUsage": "乌萨斯日常交谈剧情",
+      "shortLabel": "披风常服空手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_197_poca_1|g1": {
+      "outfit": "同披风常服与白绑带短靴",
+      "prop": "巨型齿轮捕鲸炮",
+      "pose": "双手横持重炮战备站立",
+      "sceneUsage": "战前武装对峙与作战",
+      "shortLabel": "持重型捕鲸炮",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_198_blackd_1|g0": {
       "outfit": "白色厚绒短外套、鲜红长围巾与深棕灯笼裤长靴",
       "prop": "腰间佩带弯刀与头顶护目镜",
@@ -4291,6 +4653,51 @@
       "shortLabel": "黑金长袍宗师装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_2026_yu_1|g0": {
+      "outfit": "深蓝无袖中式上衣配红腰带白裤",
+      "prop": "身侧冒烟灶台与火尾",
+      "pose": "双手叉腰轻快站立",
+      "sceneUsage": "下厨备菜与日常闲聊",
+      "shortLabel": "无袍背心灶台",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_2026_yu_1|g1": {
+      "outfit": "青黑红边中式长袍配白裤运动鞋",
+      "prop": "青光菜刀与冒烟灶台",
+      "pose": "右手持刀左手扶灶",
+      "sceneUsage": "正式现身与戒备对峙",
+      "shortLabel": "披袍持刀灶台",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_2026_yu_1|g2": {
+      "outfit": "青黑红边中式长袍配白裤运动鞋",
+      "prop": "菜刀灶台与绕肩炎龙",
+      "pose": "持刀扶灶显露灵力",
+      "sceneUsage": "显露岁片力量高潮战",
+      "shortLabel": "披袍持刀炎龙",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_2027_wang_1|g0": {
+      "outfit": "黑白水墨中式长袍配金饰与龙尾",
+      "prop": "黑金棋盒与墨烟龙尾",
+      "pose": "左手抬胸托器沉立",
+      "sceneUsage": "落子对弈与谋划交谈",
+      "shortLabel": "胸前托器墨袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_2027_wang_1|g1": {
+      "outfit": "黑白水墨中式长袍配金饰与龙尾",
+      "prop": "身侧墨烟与龙尾",
+      "pose": "双臂垂放从容站立",
+      "sceneUsage": "常态现身与常规对话",
+      "shortLabel": "垂手空持墨袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_206_gnosis_1|g0": {
       "outfit": "谢拉格白色厚毛领长风衣配黑羽肩饰与修身黑长裤",
@@ -4364,6 +4771,60 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_281_popka_1|g0": {
+      "outfit": "黑红连帽衫白袜针织帽",
+      "prop": "红粉色兔子玩偶",
+      "pose": "双手紧抱玩偶站立",
+      "sceneUsage": "基地日常或安抚对话",
+      "shortLabel": "怀抱兔玩偶",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_281_popka_1|g1": {
+      "outfit": "黑红连帽衫白袜针织帽",
+      "prop": "大型黑色电锯",
+      "pose": "双手斜握电锯备战",
+      "sceneUsage": "战斗出击或破障剧情",
+      "shortLabel": "双手持大电锯",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_289_gyuki_1|g0": {
+      "outfit": "白羽织黑紧身衣配双角长发",
+      "prop": "黑色锯齿长刀",
+      "pose": "交叉步正面持刀站立",
+      "sceneUsage": "缠丸常规个人故事对话",
+      "shortLabel": "白羽织持刀立绘",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_289_gyuki_1|g1": {
+      "outfit": "白羽织黑紧身衣构图略微缩小",
+      "prop": "黑色锯齿长刀",
+      "pose": "交叉步正面持刀站立",
+      "sceneUsage": "缠丸个人故事变体切换",
+      "shortLabel": "持刀立绘变体",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_293_thorns_1|g0": {
+      "outfit": "白黑伊比利亚外套配白裤",
+      "prop": "肩挎深色行囊",
+      "pose": "右手提袋冷静站立",
+      "sceneUsage": "航海日常与营地对话",
+      "shortLabel": "徒手常服态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_293_thorns_1|g1": {
+      "outfit": "白黑伊比利亚外套配白裤",
+      "prop": "黑金环柄长剑、行囊",
+      "pose": "左手持剑低垂戒备",
+      "sceneUsage": "海上冲突与正面迎战",
+      "shortLabel": "持剑战备态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_300_phenxi_1|g0": {
       "outfit": "拉特兰公证所红黑战斗夹克短裤与羽翼尾饰",
       "prop": "右手大口径榴弹铳、左手短铳与身侧弹药箱掩体",
@@ -4391,6 +4852,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_362_saga_1|g0": {
+      "outfit": "黑紫僧袍、白袜木屐、双耳低垂",
+      "prop": "布裹薙刀与陶碗",
+      "pose": "双耳耷拉捧碗静立",
+      "sceneUsage": "疲惫饥饿或低落日常",
+      "shortLabel": "垂耳捧碗僧袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_362_saga_1|g1": {
+      "outfit": "黑紫僧袍、白袜木屐、双耳竖起",
+      "prop": "布裹薙刀与陶碗",
+      "pose": "双耳竖起捧碗元气站立",
+      "sceneUsage": "活跃元气或警觉对话",
+      "shortLabel": "立耳捧碗僧袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_377_gdglow_1|g0": {
       "outfit": "粉蓝毛绒短外套配蓝紫短裙、白丝与运动鞋",
       "prop": "右手高持球形发光浮游法杖与悬浮电刃",
@@ -4400,6 +4879,60 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_388_mint_1|g0": {
+      "outfit": "黑绿宽大外套配白裙黑袜",
+      "prop": "腰侧书包",
+      "pose": "右手前指轻松站立",
+      "sceneUsage": "基地日常与轻松对话",
+      "shortLabel": "徒手常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_388_mint_1|g1": {
+      "outfit": "黑绿宽大外套配白裙黑袜",
+      "prop": "蓝金法杖与书包",
+      "pose": "右手持杖前指施法",
+      "sceneUsage": "战斗准备与法术演示",
+      "shortLabel": "持杖常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_391_rosmon_1|g0": {
+      "outfit": "罗德岛蓝里黑外披风、白裙背囊",
+      "prop": "背后大型终端提灯",
+      "pose": "双脚微合正面乖巧站立",
+      "sceneUsage": "日常基地对话或休整",
+      "shortLabel": "常服无盾常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_391_rosmon_1|g1": {
+      "outfit": "罗德岛蓝里黑外披风、白裙背囊",
+      "prop": "四面编号悬浮巨型铁盾",
+      "pose": "巨盾环绕正面迎敌站立",
+      "sceneUsage": "战前威慑或正式作战",
+      "shortLabel": "展开四巨盾战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_394_hadiya_1|g0": {
+      "outfit": "长角白发，黑短裙黄里外套白长袜",
+      "prop": "无",
+      "pose": "双手微张正面轻立",
+      "sceneUsage": "干员密录与日常对话",
+      "shortLabel": "徒手常服站立",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_394_hadiya_1|g1": {
+      "outfit": "长角白发，黑短裙黄里外套白长袜",
+      "prop": "右持机械斧，左持大剑",
+      "pose": "双持重械迎战站立",
+      "sceneUsage": "战前备战与战斗剧情",
+      "shortLabel": "持双械战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4009_irene_1|g0": {
       "outfit": "伊比利亚审判庭黑白披肩制服短裙与白过膝袜",
       "prop": "右手提发光审判提灯、腰佩细剑与手铳",
@@ -4408,6 +4941,42 @@
       "shortLabel": "审判庭提灯装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_4014_lunacu_1|g0": {
+      "outfit": "白裙棕外套毛领披风",
+      "prop": "右手三支羽箭",
+      "pose": "正面持箭站立",
+      "sceneUsage": "日常对话或警戒待命",
+      "shortLabel": "持箭无弓",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4014_lunacu_1|g1": {
+      "outfit": "白裙棕外套毛领披风",
+      "prop": "长弓与三支羽箭",
+      "pose": "双手持弓箭戒备",
+      "sceneUsage": "战前狩猎或战斗对峙",
+      "shortLabel": "持弓搭箭战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4032_provs_1|g0": {
+      "outfit": "白橙外套黑裙，工牌法杖印罗德岛徽",
+      "prop": "罗德岛徽法杖与文件夹",
+      "pose": "执杖抬夹自信站立",
+      "sceneUsage": "罗德岛干员密录对话",
+      "shortLabel": "罗德岛徽章版",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4032_provs_1|g1": {
+      "outfit": "白橙外套黑裙，工牌法杖印KGCC徽",
+      "prop": "商联会徽法杖与文件夹",
+      "pose": "执杖抬夹自信站立",
+      "sceneUsage": "卡西米尔商联法务剧情",
+      "shortLabel": "商联会徽章版",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_4036_forcer_1|g0": {
       "outfit": "拉特兰深蓝公证所西装外套配白围巾与明亮天使光环光翼",
@@ -4508,6 +5077,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4056_titi_1|g0": {
+      "outfit": "黑紧身衣披白羽绒服配绷带黑丝",
+      "prop": "蓝金圣甲虫权杖与猫",
+      "pose": "右手持杖正面站立",
+      "sceneUsage": "施法仪式与战备对峙",
+      "shortLabel": "持圣甲虫权杖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4056_titi_1|g1": {
+      "outfit": "黑紧身衣披白羽绒服配绷带黑丝",
+      "prop": "脚边无毛猫",
+      "pose": "双手垂放悠闲站立",
+      "sceneUsage": "日常闲逛与常规对话",
+      "shortLabel": "空手无杖常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4058_pepe_1|g0": {
       "outfit": "黑金猫耳白花兜帽短外套、露腰内搭与高底凉靴",
       "prop": "腰间蓝金小包",
@@ -4534,6 +5121,60 @@
       "shortLabel": "扛巨型印章锤",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_405_absin_1|g0": {
+      "outfit": "黑战术外套深色百褶裙配红黑球鞋",
+      "prop": "源石手枪与右侧战术包",
+      "pose": "左手持枪警戒站立",
+      "sceneUsage": "乌萨斯外勤调查与戒备状态",
+      "shortLabel": "持枪背战术包",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_405_absin_1|g1": {
+      "outfit": "黑战术外套深色百褶裙配红黑球鞋",
+      "prop": "无",
+      "pose": "双手握拳放松站立",
+      "sceneUsage": "室内安全区日常交谈休整",
+      "shortLabel": "空手卸包常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4063_quartz_1|g0": {
+      "outfit": "墨绿残破披风眼罩配背剑带",
+      "prop": "背后大剑、手中细绳",
+      "pose": "单手提绳随时迎战立",
+      "sceneUsage": "佣兵外勤与战前对峙",
+      "shortLabel": "背负大剑战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4063_quartz_1|g1": {
+      "outfit": "墨绿残破披风眼罩未背武器",
+      "prop": "手中细绳",
+      "pose": "卸剑单手提绳放松立",
+      "sceneUsage": "休整日常与非战斗对话",
+      "shortLabel": "卸剑日常常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4064_mlynar_1|g0": {
+      "outfit": "黑棕长风衣配右臂金甲与黑裤",
+      "prop": "无",
+      "pose": "垂手冷峻正面站立",
+      "sceneUsage": "日常交涉与平静对话",
+      "shortLabel": "无剑风衣常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4064_mlynar_1|g1": {
+      "outfit": "黑棕长风衣配右臂金甲与黑裤",
+      "prop": "腰间金柄长剑",
+      "pose": "佩剑挺立冷峻戒备",
+      "sceneUsage": "临战对峙与冲突剧情",
+      "shortLabel": "佩剑战备风衣",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_4065_judge_1|g0": {
       "outfit": "黑色金边法官大衣配白领巾与深色过膝袜",
@@ -4562,6 +5203,42 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4078_bdhkgt_1|g0": {
+      "outfit": "黑露脐装白金短披肩配开叉长裤",
+      "prop": "青铜月轮刃",
+      "pose": "右手提刃左手叉腰",
+      "sceneUsage": "登临意常规同行对话剧情",
+      "shortLabel": "无云环持月轮",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4078_bdhkgt_1|g1": {
+      "outfit": "黑露脐装白金短披肩配开叉长裤",
+      "prop": "青铜月轮与脑后灰云环",
+      "pose": "提刃叉腰异象伴生",
+      "sceneUsage": "岁兽异象显现或特殊状态",
+      "shortLabel": "脑后灰云环立绘",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4078_bdhkgt_1|g2": {
+      "outfit": "黑露脐装白金短披肩配开叉长裤",
+      "prop": "青铜月轮刃",
+      "pose": "右手提刃左手叉腰",
+      "sceneUsage": "登临意常态剧情复刻分组",
+      "shortLabel": "无云环备用同构",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4078_bdhkgt_1|g3": {
+      "outfit": "黑露脐装白金短披肩配开叉长裤",
+      "prop": "青铜月轮与脑后灰云环",
+      "pose": "提刃叉腰异象伴生",
+      "sceneUsage": "异象伴生剧情复刻分组",
+      "shortLabel": "灰云环备用同构",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4081_warmy_1|g0": {
       "outfit": "破旧灰绿荒野连帽短斗篷与橙白连衣裙",
       "prop": "背后大号白色储物箱与手持黑色平底煎锅",
@@ -4589,6 +5266,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4093_frston_1|g0": {
+      "outfit": "灰橙履带机箱配玻璃红核",
+      "prop": "无",
+      "pose": "履带静止机身朝左",
+      "sceneUsage": "常规设施内日常交互对话",
+      "shortLabel": "履带机身无报纸",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4093_frston_1|g1": {
+      "outfit": "灰橙履带机箱前保险杠放报纸",
+      "prop": "折叠白报纸",
+      "pose": "载报静止机身朝左",
+      "sceneUsage": "递送报纸或读报日常桥段",
+      "shortLabel": "机身前架置报纸",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4098_vvana_1|g0": {
       "outfit": "白黑红华美莱塔尼亚骑士礼服长裙配白色头纱与鹿角",
       "prop": "右手斜垂细长骑士佩剑",
@@ -4598,6 +5293,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4104_coldst_1|g0": {
+      "outfit": "橙黄短衬衫配黑热裤黑丝高靴",
+      "prop": "左手酒杯",
+      "pose": "左手举杯惬意站立",
+      "sceneUsage": "酒馆闲谈与日常对话",
+      "shortLabel": "持杯无枪常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4104_coldst_1|g1": {
+      "outfit": "橙黄短衬衫配黑热裤黑丝高靴",
+      "prop": "重型长枪与酒杯",
+      "pose": "右手扶枪左手举杯",
+      "sceneUsage": "武装巡逻与战前对峙",
+      "shortLabel": "持枪持杯战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4106_bryota_1|g0": {
       "outfit": "汐斯塔红绿拼色冲浪短袖开衫、白热裤与红头巾",
       "prop": "腰间装满火山观测与工具挂包、右手握三明治",
@@ -4606,6 +5319,24 @@
       "shortLabel": "红绿度假短裤装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_4109_baslin_1|g0": {
+      "outfit": "黑衬衣红领结白短裤披风",
+      "prop": "无",
+      "pose": "双手垂放正面站立",
+      "sceneUsage": "莱塔尼亚日常交谈",
+      "shortLabel": "徒手礼服常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4109_baslin_1|g1": {
+      "outfit": "黑衬衣红领结白短裤披风",
+      "prop": "挂旗银圆号、短棒",
+      "pose": "左挎号角右持棒立",
+      "sceneUsage": "演奏施术与战前备战",
+      "shortLabel": "携号角武装态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_4110_delphn_1|g0": {
       "outfit": "维多利亚明黄衬衫、黑热裤、军帽与双肩披挂深蓝大衣",
@@ -4670,6 +5401,42 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4131_odda_1|g0": {
+      "outfit": "深色无袖战术背心系红臂带",
+      "prop": "无",
+      "pose": "右手抬拳戒备站立",
+      "sceneUsage": "营地日常与徒手对峙",
+      "shortLabel": "徒手握拳戒备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4131_odda_1|g1": {
+      "outfit": "深色无袖战术背心系红臂带",
+      "prop": "缠白布炽热巨锤",
+      "pose": "右手扶锤杵地蓄势立",
+      "sceneUsage": "战斗前线与危机冲突",
+      "shortLabel": "持巨锤战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4137_udflow_1|g0": {
+      "outfit": "深蓝护甲披风配半透后摆",
+      "prop": "手持小型仪具",
+      "pose": "双手握具微侧站立",
+      "sceneUsage": "阿戈尔常规对话休整",
+      "shortLabel": "脱帽常服态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4137_udflow_1|g1": {
+      "outfit": "深蓝护甲披风戴背鳍头盔",
+      "prop": "手持小型仪具",
+      "pose": "戴盔握具警戒站立",
+      "sceneUsage": "深海巡逻与战斗部署",
+      "shortLabel": "戴盔战备态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4138_narant_1|g0": {
       "outfit": "萨尔贡红黑异域露腰舞娘风短衣、白纱长裙与绑带凉鞋",
       "prop": "腰间双大型弯月回旋刃",
@@ -4678,6 +5445,24 @@
       "shortLabel": "红黑沙盗露腰装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_4139_papyrs_1|g0": {
+      "outfit": "白青连帽长袍露猫耳",
+      "prop": "棕色书本",
+      "pose": "双手抱书正面立",
+      "sceneUsage": "萨尔贡日常对话记录",
+      "shortLabel": "徒手抱书常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4139_papyrs_1|g1": {
+      "outfit": "白青连帽长袍露猫耳",
+      "prop": "金青长杖、棕书",
+      "pose": "右手持杖左抱书",
+      "sceneUsage": "沙地探索与战前备战",
+      "shortLabel": "持杖抱书戒备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_4141_marcil_1|g0": {
       "outfit": "宝蓝法袍长裙配绿领短斗篷与凉鞋（精灵法师装）",
@@ -4697,6 +5482,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4144_chilc_1|g0": {
+      "outfit": "棕格皮马甲白衫绿围巾",
+      "prop": "无",
+      "pose": "叉腰闭眼微笑站立",
+      "sceneUsage": "泰拉饭日常轻松对话",
+      "shortLabel": "全身闭眼常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4144_chilc_1|g1": {
+      "outfit": "绿围巾半身脸部大特写",
+      "prop": "无",
+      "pose": "正面睁眼淡定微笑",
+      "sceneUsage": "吐槽特写与近景反应",
+      "shortLabel": "睁眼脸部特写",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4146_nymph_1|g0": {
       "outfit": "红白黑花边短裙外披黑红长斗篷与白丝红跟鞋",
       "prop": "法杖与左手小灯笼/手提盒",
@@ -4706,6 +5509,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4155_talr_1|g0": {
+      "outfit": "红褐不对称外套配贝雷帽白裤",
+      "prop": "腰挂工具",
+      "pose": "双手垂落从容站立",
+      "sceneUsage": "日常交谈与工作间隙",
+      "shortLabel": "徒手常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4155_talr_1|g1": {
+      "outfit": "红褐不对称外套配贝雷帽白裤",
+      "prop": "大裁缝剪与红线",
+      "pose": "双手举剪牵线操控",
+      "sceneUsage": "裁缝作业与施术对峙",
+      "shortLabel": "持剪牵红线",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4163_rosesa_1|g0": {
       "outfit": "伊比利亚白泡泡袖水手风短衣、红短裤与多层海盗皮带",
       "prop": "右手高提圆形海洋罗盘灯笼",
@@ -4714,6 +5535,87 @@
       "shortLabel": "白衫海盗提灯",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_4165_ctrail_1|g0": {
+      "outfit": "白飞行夹克头盔配喷气推进器",
+      "prop": "机械臂、手持控制器",
+      "pose": "全装持器微侧站立",
+      "sceneUsage": "飞行作业与外勤任务",
+      "shortLabel": "全装喷气背包",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4165_ctrail_1|g1": {
+      "outfit": "白飞行夹克头盔无推进装备",
+      "prop": "手持小型控制器",
+      "pose": "左臂自然垂放轻松立",
+      "sceneUsage": "基地日常与轻装对话",
+      "shortLabel": "卸装轻便常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4166_varkis_1|g0": {
+      "outfit": "牛角面具青蓝破损披风配战术背心",
+      "prop": "巨型长柄链锯与黄提灯",
+      "pose": "双手斜持重武器戒备",
+      "sceneUsage": "巡航警戒与正面武装冲突",
+      "shortLabel": "持巨型链锯提灯",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4166_varkis_1|g1": {
+      "outfit": "牛角面具青蓝破损披风配战术背心",
+      "prop": "无",
+      "pose": "双臂下垂披风扬起站立",
+      "sceneUsage": "非战斗状态交谈与同行",
+      "shortLabel": "空手破损披风",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4173_nowell_1|g0": {
+      "outfit": "蓝里灰黑长风衣胸挂眼镜",
+      "prop": "腰后银白手杖",
+      "pose": "双手插兜从容站立",
+      "sceneUsage": "外出调查与常规交谈",
+      "shortLabel": "佩杖常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4173_nowell_1|g1": {
+      "outfit": "蓝里灰黑长风衣胸挂眼镜",
+      "prop": "无",
+      "pose": "双手插兜放松站立",
+      "sceneUsage": "室内休整与轻装对话",
+      "shortLabel": "卸杖常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4179_monstr_1|g0": {
+      "outfit": "黑绿宽袖外套配绿短裙与黑靴",
+      "prop": "单枚悬浮绿晶",
+      "pose": "正面微笑轻盈站立",
+      "sceneUsage": "罗德岛常规日常对话",
+      "shortLabel": "常态悬浮绿晶",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4179_monstr_1|g1": {
+      "outfit": "黑绿宽袖外套配绿短裙与黑靴",
+      "prop": "双侧中等晶刃与晶簇",
+      "pose": "晶刃半展戒备站立",
+      "sceneUsage": "临战对峙与警戒剧情",
+      "shortLabel": "半展晶刃戒备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4179_monstr_1|g2": {
+      "outfit": "黑绿宽袖外套配绿短裙与黑靴",
+      "prop": "双侧巨型锋锐晶刃",
+      "pose": "晶刃全开高能战备",
+      "sceneUsage": "高烈度战斗爆发剧情",
+      "shortLabel": "全展巨型晶刃",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_4182_oblvns_1|g0": {
       "outfit": "米白西装校服外套、绿领带与绿格子百褶裙（日常现实校服）",
@@ -4742,6 +5644,564 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_4183_mortis_1|g0": {
+      "outfit": "蓝白水手服校服配百褶裙",
+      "prop": "无",
+      "pose": "轻握前臂安静站立",
+      "sceneUsage": "校园日常与平静对话",
+      "shortLabel": "校服徒手站立",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4183_mortis_1|g1": {
+      "outfit": "蓝白水手服校服配琴肩带",
+      "prop": "玫红色电吉他",
+      "pose": "双手抱琴准备弹奏",
+      "sceneUsage": "乐队排练与演出剧情",
+      "shortLabel": "校服怀抱电吉他",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4183_mortis_1|g2": {
+      "outfit": "白衬衫蓝背带裙配白围裙",
+      "prop": "棕色斜挎包",
+      "pose": "双手交叠身前站立",
+      "sceneUsage": "外出日常与私人谈话",
+      "shortLabel": "围裙便服挎包",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4184_dolris_1|g0": {
+      "outfit": "卡其西装校服红领结黑丝袜",
+      "prop": "无",
+      "pose": "轻抬右手微笑站立",
+      "sceneUsage": "三角初华日常校园交流",
+      "shortLabel": "校服日常便装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4184_dolris_1|g1": {
+      "outfit": "金色兽耳大尾配黑白花边女仆装",
+      "prop": "无",
+      "pose": "抬手轻抚领口站立",
+      "sceneUsage": "异界换装或女仆装扮剧情",
+      "shortLabel": "兽耳黑白女仆装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4185_amoris_1|g0": {
+      "outfit": "紫短发灰荷叶一字肩配黑包臀裙",
+      "prop": "粉手机自拍杆、蓝挎包",
+      "pose": "右手举脸侧招手微笑",
+      "sceneUsage": "现代便服直播与寒暄",
+      "shortLabel": "便服举手自拍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4185_amoris_1|g1": {
+      "outfit": "同紫短发一字肩黑裙装束",
+      "prop": "粉手机自拍杆、蓝挎包",
+      "pose": "右手垂落闭眼微笑站立",
+      "sceneUsage": "现代便服放松交谈",
+      "shortLabel": "便服垂手闭眼",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4185_amoris_1|g2": {
+      "outfit": "紫猫耳长尾黑露腰哥特皮裙长靴",
+      "prop": "黑色链条小方包",
+      "pose": "右手抬耳侧比爪睁眼",
+      "sceneUsage": "联动异界变装互动",
+      "shortLabel": "猫耳哥特举手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4185_amoris_1|g3": {
+      "outfit": "同紫猫耳长尾黑哥特皮裙长靴",
+      "prop": "黑色链条小方包",
+      "pose": "右手垂落闭眼微笑站立",
+      "sceneUsage": "联动异界轻松对话",
+      "shortLabel": "猫耳哥特垂手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4186_tmoris_1|g0": {
+      "outfit": "卡其西装校服红领结百褶裙",
+      "prop": "无",
+      "pose": "单手轻触颈侧站立",
+      "sceneUsage": "八幡海铃日常校园对话",
+      "shortLabel": "校服空手常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4186_tmoris_1|g1": {
+      "outfit": "卡其西装校服配紫色电贝斯",
+      "prop": "紫色电贝斯",
+      "pose": "双手横抱贝斯演奏姿",
+      "sceneUsage": "乐队排练或舞台演出剧情",
+      "shortLabel": "校服抱持电贝斯",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4186_tmoris_1|g2": {
+      "outfit": "狼耳狼尾黑披肩外套配短裤",
+      "prop": "细长武士刀",
+      "pose": "右手斜垂握刀肃立",
+      "sceneUsage": "异界战斗或武装对峙剧情",
+      "shortLabel": "狼耳披外套持刀",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4193_lemuen_1|g0": {
+      "outfit": "黑绑带装坐白轮椅配洁白光翼",
+      "prop": "白色轮椅与狙击步枪",
+      "pose": "端坐轮椅双手交叠",
+      "sceneUsage": "蕾缪安常规对话或狙击待命",
+      "shortLabel": "洁白光环坐轮椅",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4193_lemuen_1|g1": {
+      "outfit": "黑绑带装坐轮椅光环残翼发黑",
+      "prop": "白色轮椅与黑雾光翼",
+      "pose": "端坐轮椅异态受侵",
+      "sceneUsage": "光环失常或暗影侵蚀剧情",
+      "shortLabel": "暗影侵蚀光环翼",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4194_rmixer_1|g0": {
+      "outfit": "白银重甲红袍，头顶亮白光环与光翼",
+      "prop": "双持白色重型转管炮",
+      "pose": "双炮垂持威严伫立",
+      "sceneUsage": "拉特兰常规出场与宣战",
+      "shortLabel": "亮白光环重甲",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4194_rmixer_1|g1": {
+      "outfit": "白银重甲红袍，光环与光翼变黑黯淡",
+      "prop": "双持白色重型转管炮",
+      "pose": "双炮垂持沉重伫立",
+      "sceneUsage": "堕天异变或信念动摇",
+      "shortLabel": "黯淡黑环重甲",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4207_branch_1|g0": {
+      "outfit": "浅卡其外套配牛仔背带短裤工具包",
+      "prop": "腰挂玻璃瓶工具",
+      "pose": "左手轻扶腰侧站立",
+      "sceneUsage": "主线日常同行与对话",
+      "shortLabel": "无盾常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4207_branch_1|g1": {
+      "outfit": "浅卡其外套牛仔背带短裤配重装备",
+      "prop": "巨型防暴重盾与铁锤",
+      "pose": "左手扶盾戒备站姿",
+      "sceneUsage": "主线迎敌与防御掩护",
+      "shortLabel": "持重盾战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4208_wintim_1|g0": {
+      "outfit": "毛领厚冬装罩白袍，背行囊卷轴包",
+      "prop": "行囊背包与卷轴图纸",
+      "pose": "双臂交叠温和站立",
+      "sceneUsage": "野外雪原行进与外勤",
+      "shortLabel": "毛领冬装背包",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4208_wintim_1|g1": {
+      "outfit": "脱冬装背包，仅穿破损白色实验袍",
+      "prop": "无",
+      "pose": "双臂交叠温和站立",
+      "sceneUsage": "室内研究与据点交谈",
+      "shortLabel": "脱外套白大褂",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4211_snhunt_1|g0": {
+      "outfit": "白毛领冬装外套配短裙与雪靴",
+      "prop": "肩扛冰镐与横持长械",
+      "pose": "扛镐横械戒备站立",
+      "sceneUsage": "雪原巡猎与临战对峙",
+      "shortLabel": "双械冬装猎手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4211_snhunt_1|g1": {
+      "outfit": "白毛领冬装外套配短裙与雪靴",
+      "prop": "肩扛冰镐与青色挂饰",
+      "pose": "单手扛镐轻便站立",
+      "sceneUsage": "雪地行进与日常交谈",
+      "shortLabel": "单镐轻装冬服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyc_1|g0": {
+      "outfit": "蓝猫耳忍服黑披风",
+      "prop": "背负红穗太刀",
+      "pose": "举爪迈步张口微笑",
+      "sceneUsage": "日常招呼或轻松对话",
+      "shortLabel": "艾露猫明朗笑",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyc_1|g1": {
+      "outfit": "蓝猫耳忍服黑披风",
+      "prop": "背负红穗太刀",
+      "pose": "举爪迈步微张口发言",
+      "sceneUsage": "常规交谈或说明情况",
+      "shortLabel": "艾露猫开口态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyc_1|g2": {
+      "outfit": "蓝猫耳忍服黑披风",
+      "prop": "背负红穗太刀",
+      "pose": "举爪迈步抿嘴凝视",
+      "sceneUsage": "认真倾听或警戒观察",
+      "shortLabel": "艾露猫闭口严肃",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyc_1|g3": {
+      "outfit": "蓝猫耳忍服黑披风",
+      "prop": "背负红穗太刀",
+      "pose": "举爪迈步大口呼应",
+      "sceneUsage": "高声回应或热血鼓舞",
+      "shortLabel": "艾露猫高声呼喊",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyc_1|g4": {
+      "outfit": "蓝猫耳忍服黑披风",
+      "prop": "背负红穗太刀",
+      "pose": "举爪迈步撇嘴担忧",
+      "sceneUsage": "受挫烦恼或关切同伴",
+      "shortLabel": "艾露猫委屈担忧",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyc_1|g5": {
+      "outfit": "蓝猫耳忍服黑披风",
+      "prop": "背负红穗太刀",
+      "pose": "举爪张口露尖牙怒吼",
+      "sceneUsage": "战斗威吓或激昂爆发",
+      "shortLabel": "艾露猫露牙威吓",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyc_1|g6": {
+      "outfit": "蓝猫耳忍服黑披风",
+      "prop": "背负红穗太刀",
+      "pose": "举爪闭眼开怀大笑",
+      "sceneUsage": "庆功欢呼或开心互动",
+      "shortLabel": "艾露猫眯眼大笑",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyd_1|g0": {
+      "outfit": "蓝紫狼犬，蓝金甲鞍配红结绳",
+      "prop": "无",
+      "pose": "四足立姿抬前爪，平尾微张口",
+      "sceneUsage": "友善亲近与常规陪伴剧情",
+      "shortLabel": "平尾张口微笑",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyd_1|g1": {
+      "outfit": "蓝紫狼犬，蓝金甲鞍配红结绳",
+      "prop": "无",
+      "pose": "四足立姿抬前爪，平尾闭口",
+      "sceneUsage": "平静待命与常规出场对话",
+      "shortLabel": "平尾闭口常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyd_1|g2": {
+      "outfit": "蓝紫狼犬，蓝金甲鞍配红结绳",
+      "prop": "无",
+      "pose": "皱眉露齿低吼，平尾警戒站立",
+      "sceneUsage": "敌意威慑与战前对峙剧情",
+      "shortLabel": "平尾皱眉低吼",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyd_1|g3": {
+      "outfit": "蓝紫狼犬，蓝金甲鞍配红结绳",
+      "prop": "无",
+      "pose": "眼神锐利闭口，平尾戒备站立",
+      "sceneUsage": "冷静观察与紧张侦察剧情",
+      "shortLabel": "平尾闭口警惕",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyd_1|g4": {
+      "outfit": "蓝紫狼犬，蓝金甲鞍配红结绳",
+      "prop": "无",
+      "pose": "尾巴高翘摇摆，张口欢快注视",
+      "sceneUsage": "兴奋互动与重逢喜悦剧情",
+      "shortLabel": "翘尾张口欢愉",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyd_1|g5": {
+      "outfit": "蓝紫狼犬，蓝金甲鞍配红结绳",
+      "prop": "无",
+      "pose": "卷尾高举，眯眼吐舌撒娇姿态",
+      "sceneUsage": "亲昵撒娇与轻松日常桥段",
+      "shortLabel": "翘尾眯眼吐舌",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4215_buddyd_1|g6": {
+      "outfit": "蓝紫狼犬，蓝金甲鞍配红结绳",
+      "prop": "无",
+      "pose": "垂尾耷耳站立，神态委屈低落",
+      "sceneUsage": "受挫委屈或谨慎退缩剧情",
+      "shortLabel": "垂尾耷耳低落",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4217_makoto_1|g0": {
+      "outfit": "黑敞怀校服白衬衫西裤，挂MP3",
+      "prop": "颈挂MP3与耳机线",
+      "pose": "右插兜左抚耳站立",
+      "sceneUsage": "日常校园与闲谈对话",
+      "shortLabel": "校服常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4217_makoto_1|g1": {
+      "outfit": "同款黑校服白衬衫，左耳戴深色耳机",
+      "prop": "颈挂MP3与耳挂耳机",
+      "pose": "右插兜左抚耳站立",
+      "sceneUsage": "听音乐或微差表情对话",
+      "shortLabel": "校服戴耳机",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4217_makoto_1|g2": {
+      "outfit": "黑校服配红SEES袖章白腰带黑手套",
+      "prop": "单手细长直剑",
+      "pose": "持剑斜垂左手叉腰",
+      "sceneUsage": "影时间作战与强敌对峙",
+      "shortLabel": "战斗装持剑",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4217_makoto_1|g3": {
+      "outfit": "黑校服配红SEES袖章白腰带黑手套",
+      "prop": "无",
+      "pose": "右垂手左叉腰站立",
+      "sceneUsage": "战前整备与休整对话",
+      "shortLabel": "战斗装空手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4217_makoto_1|g4": {
+      "outfit": "敞怀黑长风衣叠穿蓝领带西装",
+      "prop": "咖啡杯与黑公文包",
+      "pose": "端杯拎包正面站立",
+      "sceneUsage": "都市通勤与日常闲逛",
+      "shortLabel": "长风衣通勤",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4217_makoto_1|g5": {
+      "outfit": "黑燕尾服执事装白手套搭蓝餐巾",
+      "prop": "三层下午茶点心架",
+      "pose": "单手托茶点架侍立",
+      "sceneUsage": "执事咖啡厅接待剧情",
+      "shortLabel": "执事托点心",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4217_makoto_1|g6": {
+      "outfit": "黑燕尾服执事装白手套搭蓝餐巾",
+      "prop": "蓝色特饮高脚托盘",
+      "pose": "单手托饮品盘侍立",
+      "sceneUsage": "执事咖啡厅上饮品互动",
+      "shortLabel": "执事托饮品",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4218_aigis_1|g0": {
+      "outfit": "黑长袖校服红领结白袜手套",
+      "prop": "棕色手提书包",
+      "pose": "侧身提包自然站立",
+      "sceneUsage": "埃癸斯日常校园往来剧情",
+      "shortLabel": "黑色校服提书包",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4218_aigis_1|g1": {
+      "outfit": "白金涂装人形装甲配红领结",
+      "prop": "无",
+      "pose": "双臂微张战备站立",
+      "sceneUsage": "战斗部署或揭露机甲形态",
+      "shortLabel": "白金机械战斗体",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4218_aigis_1|g2": {
+      "outfit": "黑色长斗篷外套内搭白裙蓝结",
+      "prop": "棕色手提书包",
+      "pose": "披袍提包正面站立",
+      "sceneUsage": "外出潜行或天冷着装剧情",
+      "shortLabel": "黑斗篷校服提包",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4219_yukari_1|g0": {
+      "outfit": "粉开衫红领结黑短裙",
+      "prop": "棕色学生书包",
+      "pose": "双手背后轻盈站立",
+      "sceneUsage": "校园日常或初遇对话",
+      "shortLabel": "粉色毛衣校服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4219_yukari_1|g1": {
+      "outfit": "黑夹克红臂章战术裙",
+      "prop": "手持长弓与背负箭袋",
+      "pose": "右手持弓叉腰备战",
+      "sceneUsage": "异界作战或战前对峙",
+      "shortLabel": "战斗服持弓态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4219_yukari_1|g2": {
+      "outfit": "黑夹克红臂章战术裙",
+      "prop": "背负箭袋与腰包",
+      "pose": "空手叉腰常规站立",
+      "sceneUsage": "探索休整或战后对话",
+      "shortLabel": "战斗服收弓态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4219_yukari_1|g3": {
+      "outfit": "深色宽袖长袍配白裙",
+      "prop": "右手棕色手提包",
+      "pose": "单手提包叉腰站立",
+      "sceneUsage": "换装剧情或学院交流",
+      "shortLabel": "深色长袍校服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_421_crow_1|g0": {
+      "outfit": "黑无袖连体衣披白毛领外套",
+      "prop": "无",
+      "pose": "左手轻抬轻松站立",
+      "sceneUsage": "基地休整与日常对话",
+      "shortLabel": "徒手便服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_421_crow_1|g1": {
+      "outfit": "黑无袖连体衣披白毛领外套",
+      "prop": "巨型黑机械镰刀",
+      "pose": "左臂横扶巨镰戒备",
+      "sceneUsage": "战前待命与战斗剧情",
+      "shortLabel": "持巨镰战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4220_kormr_1|g0": {
+      "outfit": "黑红战术护具背心与小型白翼",
+      "prop": "无",
+      "pose": "正面乖巧端坐，红瞳注视",
+      "sceneUsage": "日常陪伴与行动待命剧情",
+      "shortLabel": "战甲常服坐姿",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4220_kormr_1|g1": {
+      "outfit": "黑红战术护具背心与小型白翼",
+      "prop": "口衔银色短刀",
+      "pose": "正面端坐衔刀，眼神锐利戒备",
+      "sceneUsage": "战前戒备或护卫对峙剧情",
+      "shortLabel": "衔刃战备坐姿",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4220_kormr_1|g2": {
+      "outfit": "白米斗篷配眼镜、光环与金翼",
+      "prop": "无",
+      "pose": "正面端坐微笑，仪态庄重",
+      "sceneUsage": "特殊变装伪装或喜剧桥段",
+      "shortLabel": "圣徒披风眼镜",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4224_turdus_1|g0": {
+      "outfit": "灰紫旅行大衣贝雷帽裙装",
+      "prop": "蓝焰书笼、卷轴、剪刃",
+      "pose": "举蓝焰书笼正面立",
+      "sceneUsage": "边陲探索与常规对话",
+      "shortLabel": "无鸟蓝焰常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4224_turdus_1|g1": {
+      "outfit": "灰紫旅行大衣左肩停黑羽鸟",
+      "prop": "黑羽小鸟、蓝焰书笼",
+      "pose": "伴鸟举书笼正面立",
+      "sceneUsage": "携鸟侦察与互动剧情",
+      "shortLabel": "肩停黑鸟常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4225_tanya_1|g0": {
+      "outfit": "黑无袖背心配白工装裤蓝围裙",
+      "prop": "大型白灰战术巨盾",
+      "pose": "右手扶盾左手抬额",
+      "sceneUsage": "主线十七章常规作战对话",
+      "shortLabel": "露面背心持盾",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4225_tanya_1|g1": {
+      "outfit": "白色连帽防护服配蓝镜面罩",
+      "prop": "大型白灰战术巨盾",
+      "pose": "全副防护扶盾抬手",
+      "sceneUsage": "高危污染区执勤突进剧情",
+      "shortLabel": "全套防化面罩",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4226_veen_1|g0": {
+      "outfit": "棕毛领长风衣深马甲粉长尾",
+      "prop": "红纹长剑、弯钩杖",
+      "pose": "双手持械冷静站立",
+      "sceneUsage": "主线战备与势力对峙",
+      "shortLabel": "棕大衣持双械",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4226_veen_1|g1": {
+      "outfit": "红里白色军装大衣配黑裤",
+      "prop": "红纹长剑、弯钩杖",
+      "pose": "披白大衣持械肃立",
+      "sceneUsage": "正式场合与高阶对峙",
+      "shortLabel": "红里白衣持械",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4226_veen_1|g2": {
+      "outfit": "棕毛领长风衣深马甲粉长尾",
+      "prop": "无",
+      "pose": "双手空置自然站立",
+      "sceneUsage": "日常交涉与非战对话",
+      "shortLabel": "棕大衣徒手态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_4228_closur_1|g0": {
       "outfit": "红黑红里宽大工程长外套配白短裙与工具腰带",
       "prop": "右手黄色手持检测终端与腰间工具包",
@@ -4759,6 +6219,42 @@
       "shortLabel": "工程服伴无人机",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_4229_aphris_1|g0": {
+      "outfit": "白绿缎带裙装与长辫",
+      "prop": "左掌上方悬浮无人机",
+      "pose": "左掌平托展示装置",
+      "sceneUsage": "设备演示或侦察作战",
+      "shortLabel": "带悬浮无人机",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4229_aphris_1|g1": {
+      "outfit": "白绿缎带裙装与长辫",
+      "prop": "无",
+      "pose": "左掌平抬常规站立",
+      "sceneUsage": "日常对话或非战斗剧情",
+      "shortLabel": "无无人机常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4234_pedro_1|g0": {
+      "outfit": "额戴护目镜米白衫与褐裤",
+      "prop": "无",
+      "pose": "右手抚胸略侧站立",
+      "sceneUsage": "日常对话与休整剧情",
+      "shortLabel": "裸臂常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_4234_pedro_1|g1": {
+      "outfit": "同常服右前臂增黑银护臂",
+      "prop": "右臂机械护臂",
+      "pose": "右手抚胸戒备站立",
+      "sceneUsage": "行动执勤与临战对峙",
+      "shortLabel": "护臂战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_4235_thumpy_1|g0": {
       "outfit": "白色宽袖飘带短披风、黑格短裙与白丝运动鞋（无帽）",
@@ -4841,6 +6337,51 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_445_wscoot_1|g0": {
+      "outfit": "黑白运动夹克橙工装裤含岛标",
+      "prop": "岛标平板、腰间双刀",
+      "pose": "单手叉腰举平板站立",
+      "sceneUsage": "罗德岛执勤与日常",
+      "shortLabel": "罗德岛标双刀",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_445_wscoot_1|g1": {
+      "outfit": "黑白夹克橙工装裤无罗德岛标",
+      "prop": "无标平板、腰间双刀",
+      "pose": "单手叉腰举平板站立",
+      "sceneUsage": "入职前日常与外勤",
+      "shortLabel": "无标常服双刀",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_445_wscoot_1|g2": {
+      "outfit": "黑白夹克橙工装裤无罗德岛标",
+      "prop": "无标平板、腰间单刀",
+      "pose": "单手叉腰举平板站立",
+      "sceneUsage": "入职前卸刀轻装对话",
+      "shortLabel": "无标常服单刀",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_450_necras_1|g0": {
+      "outfit": "银白长裙飘带黑丝，双角绕紫冥火",
+      "prop": "暗黑银尖长枪与冥火",
+      "pose": "左持枪右微抬凌空立",
+      "sceneUsage": "战斗对峙与威压施法",
+      "shortLabel": "持长枪冥火",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_450_necras_1|g1": {
+      "outfit": "银白长裙飘带黑丝，双角绕紫冥火",
+      "prop": "左手悬浮紫色冥火",
+      "pose": "左手托焰轻盈浮空立",
+      "sceneUsage": "非持械交谈与威慑剧情",
+      "shortLabel": "空手托紫焰",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_474_gladiia_1|g0": {
       "outfit": "深海猎人修身深蓝黑尖帽长尾猎装与漆黑高筒靴",
       "prop": "无",
@@ -4849,6 +6390,24 @@
       "shortLabel": "深海黑猎装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_476_blkngt_1|g0": {
+      "outfit": "黑露肩无袖战术短裙配蓝边短靴",
+      "prop": "黑重弩、眠兽与双箱",
+      "pose": "单手叉腰扶弩斜倚",
+      "sceneUsage": "营地休整与带眠兽对话",
+      "shortLabel": "带眠兽双箱",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_476_blkngt_1|g1": {
+      "outfit": "黑露肩无袖战术短裙配蓝边短靴",
+      "prop": "黑色重弩",
+      "pose": "单手叉腰扶弩轻盈站",
+      "sceneUsage": "移动探索与战斗对话",
+      "shortLabel": "单人持弩",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_479_sleach_1|g0": {
       "outfit": "维多利亚蓝白长礼服军装配白色过膝袜",
@@ -4886,6 +6445,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_493_firwhl_1|g0": {
+      "outfit": "墨绿敞开夹克黑背心热裤护膝",
+      "prop": "防空炮、HAWK盾",
+      "pose": "右肩扛炮左手提盾战备",
+      "sceneUsage": "作战部署与战斗出击",
+      "shortLabel": "扛重炮提盾武装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_493_firwhl_1|g1": {
+      "outfit": "同墨绿夹克黑背心热裤运动鞋",
+      "prop": "无",
+      "pose": "右手比剪刀手轻松站立",
+      "sceneUsage": "战后休整或日常闲聊",
+      "shortLabel": "卸装空手比耶",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_496_wdmane_1|g0": {
       "outfit": "卡西米尔红白菱格纹重骑兵半身板甲与羽毛头饰",
       "prop": "腰间短铳与护甲",
@@ -4894,6 +6471,24 @@
       "shortLabel": "红白骑士板甲",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_502_yato_1|g0": {
+      "outfit": "蓝黑短夹克灰衫黑裙戴目镜",
+      "prop": "腰后双刀",
+      "pose": "侧身抱臂冷静站立",
+      "sceneUsage": "常规任务与执勤对话",
+      "shortLabel": "戴目镜常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_502_yato_1|g1": {
+      "outfit": "蓝黑短夹克灰衫黑裙无目镜",
+      "prop": "腰后双刀",
+      "pose": "侧身露眼直视站立",
+      "sceneUsage": "卸防交心与特殊剧情",
+      "shortLabel": "摘目镜露眼",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_npc_034|g0": {
       "outfit": "纯白厚毛领长风衣内搭紫蓝炎国长衫",
@@ -4940,6 +6535,78 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_1036_1|g0": {
+      "outfit": "黑风衣西装，戴黑礼帽，白环银翼",
+      "prop": "腰侧佩刀与背后银翼",
+      "pose": "插兜挺立冷峻凝视",
+      "sceneUsage": "户外谈判与黑钢指挥",
+      "shortLabel": "戴黑礼帽风衣",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1036_1|g1": {
+      "outfit": "黑风衣西装，摘帽露灰发，白环银翼",
+      "prop": "腰侧佩刀与背后银翼",
+      "pose": "插兜挺立严肃凝视",
+      "sceneUsage": "室内密谈与卸防对峙",
+      "shortLabel": "摘帽露发风衣",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1114_1|g0": {
+      "outfit": "老年白须面容配紫衬黑燕尾服",
+      "prop": "腰间佩柄与紫手套",
+      "pose": "右手叉腰左手抚胸",
+      "sceneUsage": "现世巫妖长老威严对谈",
+      "shortLabel": "老年白须燕尾服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1114_1|g1": {
+      "outfit": "年轻无须面容配紫衬黑燕尾服",
+      "prop": "腰间佩柄与紫手套",
+      "pose": "右手叉腰左手抚胸",
+      "sceneUsage": "回忆往昔或年轻时期剧情",
+      "shortLabel": "青年无须燕尾服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1116_1|g0": {
+      "outfit": "黑红华丽长袍配银角面具",
+      "prop": "红光短杖与红芒",
+      "pose": "右持杖左托芒威立",
+      "sceneUsage": "终章威压与法术对峙",
+      "shortLabel": "巫王常服A",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1116_1|g1": {
+      "outfit": "黑红华丽长袍配银角面具",
+      "prop": "红光短杖与红芒",
+      "pose": "右持杖左托芒正立",
+      "sceneUsage": "终章对话(同模微差)",
+      "shortLabel": "巫王常服B",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1163_1|g0": {
+      "outfit": "灰棕色长毛独角野猪状驮兽",
+      "prop": "无",
+      "pose": "四足伏地朝左静立",
+      "sceneUsage": "野生驮兽出没或卸货状态",
+      "shortLabel": "裸背长毛驮兽",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1163_1|g1": {
+      "outfit": "长毛驮兽背负靠背椅与绑带包",
+      "prop": "靠背座椅与行囊货架",
+      "pose": "负重整装朝左待发",
+      "sceneUsage": "谢拉格旅途载人运货剧情",
+      "shortLabel": "满载座椅驮兽",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_1183_1|g0": {
       "outfit": "露腰工装背心、黑卡其机修长裤与头戴红护目镜",
       "prop": "右肩扛重型机械扳手锤、身旁小型履带维修机车",
@@ -4985,6 +6652,204 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_1332_1|g0": {
+      "outfit": "残破黑甲犄角破损披风",
+      "prop": "右手钩形短刃",
+      "pose": "正面垂刃冷峻站立",
+      "sceneUsage": "主线十四章常规对峙",
+      "shortLabel": "黑甲素面持刃",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1332_1|g1": {
+      "outfit": "金色面具残破黑甲披风",
+      "prop": "右手钩形短刃",
+      "pose": "正面戴金面具戒备",
+      "sceneUsage": "主线十四章隐身对峙",
+      "shortLabel": "金面具黑甲持刃",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1338_1|g0": {
+      "outfit": "黑兜帽外套、红纹内搭与灰长裤",
+      "prop": "无",
+      "pose": "正面平静站立，双手自然垂落",
+      "sceneUsage": "主线日常现身与常规对话",
+      "shortLabel": "黑兜帽常态装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1338_1|g1": {
+      "outfit": "破损黑兜帽衣裤，嘴角染血",
+      "prop": "周身暗红血丝触须",
+      "pose": "正面站立，受创异化气场爆发",
+      "sceneUsage": "主线激战重伤或力量异化",
+      "shortLabel": "战损染血触须",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1342_1|g0": {
+      "outfit": "暗紫战甲披破损黑羽披风",
+      "prop": "腰侧收刃",
+      "pose": "双手垂落冷峻站立",
+      "sceneUsage": "暗处现身与战前交涉",
+      "shortLabel": "披风收刃",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1342_1|g1": {
+      "outfit": "暗紫战甲配飞扬黑羽披风",
+      "prop": "紫光大剑与黑蝠",
+      "pose": "右手持剑左抬战备",
+      "sceneUsage": "临战威慑与战斗对峙",
+      "shortLabel": "拔剑伴黑蝠",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1426_1|g0": {
+      "outfit": "敞口黑贝壳箱涌出海嗣骨刺",
+      "prop": "触手与骨刺",
+      "pose": "箱盖大开触手张扬",
+      "sceneUsage": "开箱异变或海嗣现形",
+      "shortLabel": "开箱触手异态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1426_1|g1": {
+      "outfit": "闭合黑金属贝壳箱缝露白羽",
+      "prop": "无",
+      "pose": "箱盖紧闭静止平放",
+      "sceneUsage": "未启封道具或潜伏铺垫",
+      "shortLabel": "闭箱潜伏形态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1484_1|g0": {
+      "outfit": "深色露脐短装肩甲配长筒袜",
+      "prop": "腰后佩弯刀",
+      "pose": "左手叉腰收刀放松立",
+      "sceneUsage": "萨尔贡日常与普通交谈",
+      "shortLabel": "收刀叉腰站立",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1484_1|g1": {
+      "outfit": "深色露脐短装肩甲配长筒袜",
+      "prop": "右手出鞘弯刀",
+      "pose": "横持弯刀抬臂警戒立",
+      "sceneUsage": "冲突对峙与战前威慑",
+      "shortLabel": "拔弯刀戒备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1485_1|g0": {
+      "outfit": "灰兜帽黑棕无袖战术装短裤",
+      "prop": "无",
+      "pose": "双臂自然垂放站立",
+      "sceneUsage": "阿雅妮日常同行交谈剧情",
+      "shortLabel": "兜帽短装空手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1485_1|g1": {
+      "outfit": "灰兜帽黑棕无袖战术装短裤",
+      "prop": "黑色细长软鞭",
+      "pose": "双手平举拉扯长鞭",
+      "sceneUsage": "备战威慑或使用软鞭行动",
+      "shortLabel": "兜帽短装持长鞭",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1521_1|g0": {
+      "outfit": "黑红哥特长摆礼服配红手套",
+      "prop": "无",
+      "pose": "左手轻抵领口侧身立",
+      "sceneUsage": "常规交谈与从容旁观",
+      "shortLabel": "红里礼服收手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1521_1|g1": {
+      "outfit": "黑红哥特长摆礼服配红手套",
+      "prop": "无",
+      "pose": "右手外展摊掌优雅示意",
+      "sceneUsage": "交涉施压与宣示表态",
+      "shortLabel": "抬手致意姿态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1544_1|g0": {
+      "outfit": "戴眼镜狼耳，毛领青黑大衣白裤白手套",
+      "prop": "右手举面具，腰佩剑",
+      "pose": "举面具摊手优雅迈步",
+      "sceneUsage": "宴会斡旋与常态出场",
+      "shortLabel": "完好礼服持面具",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1544_1|g1": {
+      "outfit": "毛领大衣白裤，胸口手套裤腿染血",
+      "prop": "右手举染血面具佩剑",
+      "pose": "满身血污举面具前行",
+      "sceneUsage": "血战重伤与终局对决",
+      "shortLabel": "战损血衣持面具",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1553_1|g0": {
+      "outfit": "黑墨镜、深色战术防弹衣与灰裤",
+      "prop": "白色餐盘与对讲机",
+      "pose": "正面站立，双手端盘持物",
+      "sceneUsage": "送餐休整或日常轻喜剧互动",
+      "shortLabel": "端餐盘执勤装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1553_1|g1": {
+      "outfit": "黑墨镜、深色战术防弹衣与灰裤",
+      "prop": "腰间手持对讲机",
+      "pose": "正面挺拔站立，单手持机戒备",
+      "sceneUsage": "常规安保执勤与警戒对话",
+      "shortLabel": "空手执勤战术",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1579_1|g0": {
+      "outfit": "头巾敞怀白衬衫配皮带围裙长靴",
+      "prop": "无",
+      "pose": "右手微抬左手叉腰",
+      "sceneUsage": "市井交谈与日常对话",
+      "shortLabel": "空手敞怀厨装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1579_1|g1": {
+      "outfit": "头巾敞怀白衬衫配皮带围裙长靴",
+      "prop": "宽刃金属长刀",
+      "pose": "右手举刀左手叉腰",
+      "sceneUsage": "冲突威胁与备战对峙",
+      "shortLabel": "持宽刃刀戒备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1580_1|g0": {
+      "outfit": "海盗帽、黑破损船长装、右眼眼罩",
+      "prop": "锯齿弯刀",
+      "pose": "左手叉腰右手垂刀阔步",
+      "sceneUsage": "常规海盗船长出场",
+      "shortLabel": "戴眼罩海盗持刀",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1580_1|g1": {
+      "outfit": "海盗帽、黑破损船长装、无眼罩",
+      "prop": "锯齿弯刀",
+      "pose": "左手叉腰右手垂刀阔步",
+      "sceneUsage": "摘罩示人或回忆剧情",
+      "shortLabel": "摘眼罩海盗持刀",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_1581_1|g0": {
       "outfit": "羽饰海盗三角帽、深黑高叉礼服长裙与褐绿拼色长风衣",
       "prop": "无",
@@ -5002,6 +6867,366 @@
       "shortLabel": "海盗服扶船舵",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_npc_1613_1|g0": {
+      "outfit": "暗红长兜帽斗篷罩黑内衬",
+      "prop": "右手小吊坠",
+      "pose": "兜帽遮身端庄直立",
+      "sceneUsage": "隐匿行踪与初见登场",
+      "shortLabel": "红兜帽斗篷装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1613_1|g1": {
+      "outfit": "黑金炎国长袍戴宽檐黑斗笠",
+      "prop": "左手线香（指尖蓝光）",
+      "pose": "抬手拈香从容站立",
+      "sceneUsage": "现身摊牌与仪式对峙",
+      "shortLabel": "斗笠黑袍持香",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1617_1|g0": {
+      "outfit": "蓄须兽尾穿素白粗布交领长袍",
+      "prop": "无",
+      "pose": "右手抚须左手背身沉思",
+      "sceneUsage": "居家闲谈或文士商议",
+      "shortLabel": "素白布袍常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1617_1|g1": {
+      "outfit": "换穿暗红流苏长袍系黑皮带",
+      "prop": "腰佩短刀与水囊",
+      "pose": "抚须背手着行装站立",
+      "sceneUsage": "外出行旅或边疆对峙",
+      "shortLabel": "暗红佩刀行装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1663_1|g0": {
+      "outfit": "墨绿毛领防寒大衣，戴圆框眼镜",
+      "prop": "青光科技长杖",
+      "pose": "正面站立，右手垂落左手扶杖",
+      "sceneUsage": "常态佩戴眼镜交谈与日常剧情",
+      "shortLabel": "戴镜垂手长杖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1663_1|g1": {
+      "outfit": "墨绿毛领防寒大衣，摘下眼镜",
+      "prop": "青光长杖、手持眼镜",
+      "pose": "右手抬起摘镜，左手扶杖站立",
+      "sceneUsage": "认真审视转折或近景互动",
+      "shortLabel": "抬手摘镜持杖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1690_1|g0": {
+      "outfit": "破损紫红流光长袍配白衫",
+      "prop": "尾部微光",
+      "pose": "侧身昂首威严站立",
+      "sceneUsage": "王座对峙与常态谈判",
+      "shortLabel": "常规华袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1690_1|g1": {
+      "outfit": "破损紫红长袍胸肩燃紫焰",
+      "prop": "胸肩紫蓝灵焰",
+      "pose": "侧身蓄势能量外溢",
+      "sceneUsage": "施术威慑与高能爆发",
+      "shortLabel": "紫焰缠身",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1779_1|g0": {
+      "outfit": "毛领棕紫滑落外套配黑吊带短裤",
+      "prop": "暗影黑雾、墨镜短铳",
+      "pose": "手持墨镜暗雾缠绕站立",
+      "sceneUsage": "拉特兰异变失控剧情",
+      "shortLabel": "暗雾光环短铳",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1779_1|g1": {
+      "outfit": "同毛领外套黑吊带与绑带袜",
+      "prop": "净白光环、墨镜短铳",
+      "pose": "手持墨镜光环纯净站立",
+      "sceneUsage": "拉特兰日常或恢复清醒",
+      "shortLabel": "净白光环短铳",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1779_1|g2": {
+      "outfit": "同毛领外套黑吊带与绑带袜",
+      "prop": "暗影黑雾、木托左轮",
+      "pose": "暗雾缠绕腰佩重铳站立",
+      "sceneUsage": "异变状态持械冲突",
+      "shortLabel": "暗雾佩木托左轮",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1779_1|g3": {
+      "outfit": "同毛领外套黑吊带与绑带袜",
+      "prop": "净白光环、木托左轮",
+      "pose": "光环纯净腰佩重铳站立",
+      "sceneUsage": "清醒状态武装交锋",
+      "shortLabel": "净白佩木托左轮",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1795_1|g0": {
+      "outfit": "米色风衣棕格裙暗黑雾环翼",
+      "prop": "暗灰烟雾光环与翼",
+      "pose": "正面插兜平静站立",
+      "sceneUsage": "堕天异变与冲突剧情",
+      "shortLabel": "暗雾光环风衣",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1795_1|g1": {
+      "outfit": "米色风衣棕格裙洁白光环翼",
+      "prop": "白色实体光环与翼",
+      "pose": "正面插兜平静站立",
+      "sceneUsage": "常规拉特兰日常对话",
+      "shortLabel": "白光环风衣态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1800_1|g0": {
+      "outfit": "洁白残破斗篷黑内衬白光翼",
+      "prop": "金色光弧圣物",
+      "pose": "双手托圣物肃立",
+      "sceneUsage": "拉特兰布道与理念交锋",
+      "shortLabel": "洁净白袍圣徒",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1800_1|g1": {
+      "outfit": "血污残破白斗篷黑内衬光翼",
+      "prop": "金色光弧圣物",
+      "pose": "染血托圣物肃立",
+      "sceneUsage": "苦战负伤与悲壮对峙",
+      "shortLabel": "染血白袍战损",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1800_1|g2": {
+      "outfit": "黑蓝长袍银链饰白光环光翼",
+      "prop": "银黑手枪",
+      "pose": "双手横持手枪肃立",
+      "sceneUsage": "寻路者武装对峙场景",
+      "shortLabel": "黑蓝教士持枪A",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1800_1|g3": {
+      "outfit": "黑蓝长袍银链饰白光环光翼",
+      "prop": "银黑手枪",
+      "pose": "双手横持手枪肃立",
+      "sceneUsage": "寻路者武装对峙场景",
+      "shortLabel": "黑蓝教士持枪B",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1800_1|g4": {
+      "outfit": "黑蓝长袍银链饰白光环光翼",
+      "prop": "银黑手枪",
+      "pose": "双手横持手枪肃立",
+      "sceneUsage": "寻路者武装对峙场景",
+      "shortLabel": "黑蓝教士持枪C",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1801_1|g0": {
+      "outfit": "黄针织背心白衬衫配短裤",
+      "prop": "斜挎小包",
+      "pose": "正面自然站立",
+      "sceneUsage": "日常行动与常规对话",
+      "shortLabel": "黄背心常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1801_1|g1": {
+      "outfit": "白兜帽斗篷配白色宽松套服",
+      "prop": "无",
+      "pose": "戴帽正面站立",
+      "sceneUsage": "休养隐蔽或仪式剧情",
+      "shortLabel": "白兜帽斗篷",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1802_1|g0": {
+      "outfit": "明黄毛衣短裤褐挎包金环翼",
+      "prop": "金色光环与金色翼",
+      "pose": "正面微张手平静站立",
+      "sceneUsage": "拉特兰日常常规对话",
+      "shortLabel": "黄毛衣金翼常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1802_1|g1": {
+      "outfit": "纯白连帽斗篷白长袍布鞋",
+      "prop": "金色光环与金色翼",
+      "pose": "正面垂手乖巧站立",
+      "sceneUsage": "宗教仪式或休养剧情",
+      "shortLabel": "白兜帽斗篷装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1802_1|g2": {
+      "outfit": "明黄毛衣短裤褐挎包黑雾翼",
+      "prop": "暗黑烟雾光环与翼",
+      "pose": "正面微张手异变站立",
+      "sceneUsage": "堕天异变与危机剧情",
+      "shortLabel": "黄毛衣暗雾翼",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1811_1|g0": {
+      "outfit": "粉发黑短裙配绑带过膝长靴",
+      "prop": "背负狙击枪吊坠棕色箱",
+      "pose": "右手捏吊坠轻松站立",
+      "sceneUsage": "拉特兰便装出行与日常对话",
+      "shortLabel": "短裙长靴携皮箱",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1811_1|g1": {
+      "outfit": "粉发黑金长款收腰风衣配黑靴",
+      "prop": "背负狙击枪",
+      "pose": "双臂自然垂放端庄站立",
+      "sceneUsage": "正式公务执勤与严肃会谈",
+      "shortLabel": "黑色长风衣礼装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1831_1|g0": {
+      "outfit": "黑夹克粉裙配胸前蓝带工牌",
+      "prop": "矿泉水瓶与黑提袋",
+      "pose": "右手举瓶正面站立",
+      "sceneUsage": "执勤间歇与日常交谈",
+      "shortLabel": "持水瓶工牌",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1831_1|g1": {
+      "outfit": "透明连帽雨衣罩黑夹克工牌",
+      "prop": "黑提袋",
+      "pose": "双手垂落雨中站立",
+      "sceneUsage": "雨天外出与现场调查",
+      "shortLabel": "透明雨衣",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1831_1|g2": {
+      "outfit": "黑夹克粉裙无胸牌便装",
+      "prop": "黑提袋",
+      "pose": "双手自然垂落站立",
+      "sceneUsage": "休班便装与私下会面",
+      "shortLabel": "无工牌便服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1866_1|g0": {
+      "outfit": "黑金高开叉国风武服、粉发飘带",
+      "prop": "无",
+      "pose": "微侧身垂手淡然站立",
+      "sceneUsage": "日常交谈或非战出场",
+      "shortLabel": "黑金常服无剑",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1866_1|g1": {
+      "outfit": "黑金高开叉国风武服、粉发飘带",
+      "prop": "佩剑与青粉流光特效",
+      "pose": "佩剑起势周身流光萦绕",
+      "sceneUsage": "显露实力或战前施法",
+      "shortLabel": "佩剑青粉流光效",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1899_1|g0": {
+      "outfit": "黑短袖战术衣配灰白渐变长袴",
+      "prop": "腰佩太刀与腰饰",
+      "pose": "素颜右手扶刀柄冷静站立",
+      "sceneUsage": "东国常规调查与对话",
+      "shortLabel": "素颜佩刀常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1899_1|g1": {
+      "outfit": "同黑衣长袴与金白腰饰",
+      "prop": "绿纹双角半面具、太刀",
+      "pose": "戴面具扶刀隐匿站立",
+      "sceneUsage": "潜行伪装或敌对交锋",
+      "shortLabel": "戴鬼面眼罩",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1901_1|g0": {
+      "outfit": "黑白振袖和服、粉白花饰、厚底靴",
+      "prop": "无",
+      "pose": "双手交叠腹前端庄静立",
+      "sceneUsage": "日常会面或礼节对话",
+      "shortLabel": "和服垂手无械",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1901_1|g1": {
+      "outfit": "黑白振袖和服、腰背缠挂长刀佩饰",
+      "prop": "多柄华丽太刀与锁链",
+      "pose": "一手抚领一手抬指戒备",
+      "sceneUsage": "拔刀对峙或战斗剧情",
+      "shortLabel": "和服佩多刀戒备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1904_1|g0": {
+      "outfit": "黑色金属单轮车且无骑手",
+      "prop": "亮灯车头灯",
+      "pose": "空车静止朝右停放",
+      "sceneUsage": "载具空置或现身前铺垫",
+      "shortLabel": "空置单轮车",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1904_1|g1": {
+      "outfit": "棕毛鼬兽戴护目镜背绿包",
+      "prop": "黑色单轮车与头盔",
+      "pose": "伏身握把骑行朝右",
+      "sceneUsage": "好事的神明现身互动剧情",
+      "shortLabel": "鼬兽骑手驾车",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1904_1|g2": {
+      "outfit": "空单轮车配空中悬浮头盔",
+      "prop": "浮空护目镜与单轮车",
+      "pose": "骑手隐身悬空停驻",
+      "sceneUsage": "隐身戏弄或灵异现形剧情",
+      "shortLabel": "隐身悬空护目镜",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1963_1|g0": {
+      "outfit": "破旧黑兜帽斗篷战术腰带",
+      "prop": "背负长枪与冰镐",
+      "pose": "全副武装正面肃立",
+      "sceneUsage": "主线行军与战前警戒",
+      "shortLabel": "背负枪镐武装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1963_1|g1": {
+      "outfit": "破旧黑兜帽斗篷战术腰带",
+      "prop": "无",
+      "pose": "卸除背械沉稳站立",
+      "sceneUsage": "营地休整与非战交谈",
+      "shortLabel": "卸械徒手常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_npc_1966_1|g0": {
       "outfit": "乌萨斯红黑帝国军礼服配红里披风、军帽与黑色重胫甲",
@@ -5021,6 +7246,267 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_1971_1|g0": {
+      "outfit": "矿灯头盔、防毒面具与工装",
+      "prop": "背负矿镐、手提金属罐",
+      "pose": "正面站立，双臂垂落全副武装",
+      "sceneUsage": "矿区作业外出探索与警戒",
+      "shortLabel": "背镐矿工全装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_1971_1|g1": {
+      "outfit": "矿灯头盔、防毒面具与工装",
+      "prop": "右手提金属罐",
+      "pose": "正面站立，卸下矿镐略显松弛",
+      "sceneUsage": "非作业时段交谈休整与叙事",
+      "shortLabel": "卸镐矿工常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2039_1|g0": {
+      "outfit": "敞怀白大褂内搭明黄背心橘领带",
+      "prop": "折叠图纸文件",
+      "pose": "右臂夹图纸正面站立",
+      "sceneUsage": "日常科研与常规对话",
+      "shortLabel": "黄背心大褂",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2039_1|g1": {
+      "outfit": "敞怀白大褂内搭灰褐背心橘领带",
+      "prop": "折叠图纸文件",
+      "pose": "右臂夹图纸正面站立",
+      "sceneUsage": "换装或严肃科研对话",
+      "shortLabel": "灰背心大褂",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2040_1|g0": {
+      "outfit": "礼帽鱼缸体红格领带机械臂",
+      "prop": "四只手套机械臂",
+      "pose": "下臂外展双掌摊开",
+      "sceneUsage": "热情寒暄与常规解说",
+      "shortLabel": "双臂摊手解说",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2040_1|g1": {
+      "outfit": "礼帽鱼缸体红格领带机械臂",
+      "prop": "四只手套机械臂",
+      "pose": "双掌胸前指点交叠",
+      "sceneUsage": "商谈条件与细致说明",
+      "shortLabel": "胸前指点交涉",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2040_1|g2": {
+      "outfit": "礼帽鱼缸体红格领带机械臂",
+      "prop": "四只手套机械臂",
+      "pose": "一手平指一手竖指",
+      "sceneUsage": "提出要点与讲理强调",
+      "shortLabel": "单指竖起强调",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2040_1|g3": {
+      "outfit": "礼帽鱼缸体红格领带机械臂",
+      "prop": "四只手套机械臂",
+      "pose": "下臂无力垂直低垂",
+      "sceneUsage": "受挫失落与泄气对话",
+      "shortLabel": "双臂垂落沮丧",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2040_1|g4": {
+      "outfit": "礼帽鱼缸体红格领带机械臂",
+      "prop": "四机械臂与惊汗泡",
+      "pose": "双臂高举张掌投降",
+      "sceneUsage": "受惊慌乱与求饶剧情",
+      "shortLabel": "举手惊慌冒汗",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2040_1|g5": {
+      "outfit": "礼帽鱼缸体红格领带机械臂",
+      "prop": "四只手套机械臂",
+      "pose": "下臂收拳蓄势戒备",
+      "sceneUsage": "愤怒争执与准备动武",
+      "shortLabel": "双拳紧握备战",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2040_1|g6": {
+      "outfit": "礼帽鱼缸体红格领带机械臂",
+      "prop": "四只手套机械臂",
+      "pose": "双臂胸前交叉抱拢",
+      "sceneUsage": "得意拒绝与冷淡对峙",
+      "shortLabel": "双臂抱胸傲态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2040_1|g7": {
+      "outfit": "礼帽鱼缸体红格领带机械臂",
+      "prop": "四只手套机械臂",
+      "pose": "右臂高举握拳挥舞",
+      "sceneUsage": "激动叫喊与鼓舞威吓",
+      "shortLabel": "单拳高举振臂",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2041_1|g0": {
+      "outfit": "黑眼罩亮橙西装棕裤配红手套",
+      "prop": "浮空红气球、银手杖",
+      "pose": "左手摊掌托举气球站立",
+      "sceneUsage": "神秘登场与游说交谈",
+      "shortLabel": "橙西装摊掌气球",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2041_1|g1": {
+      "outfit": "同黑眼罩亮橙西装与红手套",
+      "prop": "浮空红气球、银手杖",
+      "pose": "左手攥拳微举示意站立",
+      "sceneUsage": "情绪收紧或强调表态",
+      "shortLabel": "橙西装握拳气球",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2067_1|g0": {
+      "outfit": "棕灰风衣蓝马甲配长尾黑裤",
+      "prop": "无",
+      "pose": "左手叉腰冷静站立",
+      "sceneUsage": "常规会面与情报交涉",
+      "shortLabel": "风衣常服A",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2067_1|g1": {
+      "outfit": "棕灰风衣蓝马甲配长尾黑裤",
+      "prop": "无",
+      "pose": "左手叉腰正面站立",
+      "sceneUsage": "常规对话(同模微差)",
+      "shortLabel": "风衣常服B",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2068_1|g0": {
+      "outfit": "双角白帽、金白长礼袍、黑长靴",
+      "prop": "烈焰长杖与右手金球",
+      "pose": "一手举火杖一手托金光",
+      "sceneUsage": "常规仪式出场或对话",
+      "shortLabel": "金白圣袍持火杖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2068_1|g1": {
+      "outfit": "双角白帽、金白长礼袍、黑长靴",
+      "prop": "烈焰长杖与涌现金芒",
+      "pose": "举杖托光右掌金屑升腾",
+      "sceneUsage": "施展法术或神迹显现",
+      "shortLabel": "圣袍右手金芒效",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2071_1|g0": {
+      "outfit": "白短袖上衣配黑裤与头环",
+      "prop": "无",
+      "pose": "右手叉腰正面站立",
+      "sceneUsage": "米诺斯日常对话剧情",
+      "shortLabel": "无武装常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2071_1|g1": {
+      "outfit": "白上衣加斜挎带与右臂绷带",
+      "prop": "腰后佩刀武器",
+      "pose": "右手叉腰持装戒备",
+      "sceneUsage": "游击队行动与战备剧情",
+      "shortLabel": "佩刀挎带武装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2072_1|g0": {
+      "outfit": "白宽T恤配腰包绿裙黑丝",
+      "prop": "腰间工具包",
+      "pose": "单手抬胸闭眼微笑",
+      "sceneUsage": "轻松闲聊与欢快互动",
+      "shortLabel": "闭眼笑空手常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2072_1|g1": {
+      "outfit": "同款白T恤腰包配黑丝常服",
+      "prop": "棕色玻璃瓶",
+      "pose": "双手捧瓶闭眼轻笑",
+      "sceneUsage": "递酒饮品或聚会对话",
+      "shortLabel": "双手捧瓶常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2072_1|g2": {
+      "outfit": "同款白T恤腰包配黑丝常服",
+      "prop": "腰间工具包",
+      "pose": "单手抬胸睁眼正立",
+      "sceneUsage": "常规交谈与平静倾听",
+      "shortLabel": "睁眼空手常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2073_1|g0": {
+      "outfit": "灰上衣蓝裙配战术护臂腰包",
+      "prop": "右手垂持长枪",
+      "pose": "持枪正面冷静站立",
+      "sceneUsage": "米诺斯冲突持械对峙",
+      "shortLabel": "持枪武装村民",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2073_1|g1": {
+      "outfit": "灰上衣蓝裙配战术护臂腰包",
+      "prop": "无",
+      "pose": "双手垂放正面站立",
+      "sceneUsage": "米诺斯日常非战斗对话",
+      "shortLabel": "空手常服村民",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2080_1|g0": {
+      "outfit": "护目镜短装冒险服挎包",
+      "prop": "毛球爪形短杖",
+      "pose": "侧身迈步挥杖笑立",
+      "sceneUsage": "单人探索与轻松对话",
+      "shortLabel": "单人持杖冒险装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2080_1|g1": {
+      "outfit": "护目镜短装冒险服挎包",
+      "prop": "毛球杖与铠面毛犬",
+      "pose": "携伴生兽并肩前行",
+      "sceneUsage": "旅途同行与野外剧情",
+      "shortLabel": "携伴生兽同行装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2090_1|g0": {
+      "outfit": "灰皮驮兽头戴流苏白布头巾",
+      "prop": "白布头巾",
+      "pose": "四足伏立朝左",
+      "sceneUsage": "商队启程或蒙眼安抚",
+      "shortLabel": "蒙白头巾驮兽",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2090_1|g1": {
+      "outfit": "灰皮驮兽无头饰露眼原貌",
+      "prop": "无",
+      "pose": "四足伏立朝左",
+      "sceneUsage": "卸装休整或野外同行",
+      "shortLabel": "无头巾原貌驮兽",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_2100_1|g0": {
       "outfit": "华丽紫色东国传统宽袖仪礼长袍配金色高冠花饰与右眼眼罩",
       "prop": "胸前金色结绳礼饰",
@@ -5039,6 +7525,51 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_2102_1|g0": {
+      "outfit": "青鳞金甲白鬃巨兽亮蓝光",
+      "prop": "周身青白雷电特效",
+      "pose": "四足伏地蓄雷咆哮",
+      "sceneUsage": "雷电蓄能与高潮激战",
+      "shortLabel": "超带电雷光态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2102_1|g1": {
+      "outfit": "青鳞金甲白鬃巨兽常态",
+      "prop": "无",
+      "pose": "四足伏地低首威慑",
+      "sceneUsage": "常态现身与战前对峙",
+      "shortLabel": "常态无雷巨兽",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2104_1|g0": {
+      "outfit": "紫黑晶岩壳巨型蜗牛状兽",
+      "prop": "蓝白黑洞核与黑烟",
+      "pose": "侧身匍匐壳顶冒烟",
+      "sceneUsage": "异变能量积聚与压迫",
+      "shortLabel": "黑洞核冒烟矿兽",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2104_1|g1": {
+      "outfit": "赤红熔岩裂壳巨型蜗牛状兽",
+      "prop": "炽白岩浆火核特效",
+      "pose": "侧身匍匐炽热爆发",
+      "sceneUsage": "高温熔岩状态与激战",
+      "shortLabel": "熔岩炽焰矿兽",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2104_1|g2": {
+      "outfit": "紫黑晶岩壳巨型蜗牛状兽",
+      "prop": "蓝白黑洞光核紫电",
+      "pose": "侧身匍匐无烟蓄能",
+      "sceneUsage": "稳定虚空态与对峙",
+      "shortLabel": "黑洞核无烟矿兽",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_211_1|g0": {
       "outfit": "卡西米尔浅灰双排扣双肩披风长风衣与蓝领带",
       "prop": "无",
@@ -5048,6 +7579,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_2127_1|g0": {
+      "outfit": "深青高冠配紫蓝宽袖袍橘红外衫",
+      "prop": "翡翠玉简雕花法杖",
+      "pose": "执杖交手端庄正面站",
+      "sceneUsage": "官府议事与正式仪典",
+      "shortLabel": "高冠礼袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2127_1|g1": {
+      "outfit": "黑金斗笠配黑金纹劲装长裙披风",
+      "prop": "翡翠法杖与腰间佩剑",
+      "pose": "持杖按剑戒备站立",
+      "sceneUsage": "江湖出行与野外对峙",
+      "shortLabel": "斗笠佩剑装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_212_1|g0": {
       "outfit": "卡西米尔深棕修身西装、蓝领带、眼镜与单肩披挂浅灰风衣",
       "prop": "无",
@@ -5056,6 +7605,204 @@
       "shortLabel": "棕西装披风衣",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_npc_214_1|g0": {
+      "outfit": "暗红全套重甲配破损黑披风",
+      "prop": "银灰长柄金属战斧",
+      "pose": "双手横持战斧威严站",
+      "sceneUsage": "竞技场常规出战对峙",
+      "shortLabel": "持金属战斧",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_214_1|g1": {
+      "outfit": "暗红全套重甲配破损黑披风",
+      "prop": "发光猩红血刃大刀",
+      "pose": "双手横握血刃蓄势站",
+      "sceneUsage": "施展源石技艺高潮激战",
+      "shortLabel": "持血刃红光",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_214_1|g2": {
+      "outfit": "暗红全套重甲配破损黑披风",
+      "prop": "无",
+      "pose": "双臂垂立沉稳正面站",
+      "sceneUsage": "赛后交谈与非战斗对话",
+      "shortLabel": "空手重甲",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2155_1|g0": {
+      "outfit": "深棕长风衣配黑西裤飘逸黑围巾",
+      "prop": "无",
+      "pose": "单手按胸从容站立",
+      "sceneUsage": "乌萨斯日常微服交涉对话",
+      "shortLabel": "棕大衣常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2155_1|g1": {
+      "outfit": "白金纹礼袍披深毛领金绿斗篷",
+      "prop": "银白雕花长权杖",
+      "pose": "双手横持权杖威严立姿",
+      "sceneUsage": "正式礼仪场合或权威宣示",
+      "shortLabel": "毛领华袍持杖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2157_1|g0": {
+      "outfit": "棕毛领短外套灰马甲紫红裤，衣着整洁",
+      "prop": "无",
+      "pose": "双手垂侧挺拔站立",
+      "sceneUsage": "日常交谈与常规出场",
+      "shortLabel": "完好毛领常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2157_1|g1": {
+      "outfit": "棕毛领外套紫红裤，右臂胸襟裤腿溅血",
+      "prop": "无",
+      "pose": "带伤染血强撑站立",
+      "sceneUsage": "激战负伤与惨烈剧情",
+      "shortLabel": "战损染血常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2158_1|g0": {
+      "outfit": "银发眼镜深蓝军礼服配兽皮披风",
+      "prop": "腰佩银鞘长剑",
+      "pose": "双手背身挺拔威严站立",
+      "sceneUsage": "乌萨斯军政高层会谈",
+      "shortLabel": "军礼服毛领披风",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2158_1|g1": {
+      "outfit": "军礼服披风外穿黑战术防弹背心",
+      "prop": "防弹背心、腰佩长剑",
+      "pose": "披甲背手戒备站立",
+      "sceneUsage": "前线督战或危机防御",
+      "shortLabel": "穿黑色防弹背心",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2159_1|g0": {
+      "outfit": "白底红边长礼服、白帽披风洁净",
+      "prop": "无",
+      "pose": "左手叉腰迈步从容站立",
+      "sceneUsage": "常规出场或日常交谈",
+      "shortLabel": "洁净白礼服常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2159_1|g1": {
+      "outfit": "白裙焦黑破损染血、腰缠污绷带",
+      "prop": "腰间急救绷带",
+      "pose": "带伤叉腰强撑迈步站立",
+      "sceneUsage": "遇袭战损或险境逃生",
+      "shortLabel": "战损污损绷带装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2176_1|g0": {
+      "outfit": "白灰西装红领带披毛领白大衣",
+      "prop": "无",
+      "pose": "单手插兜正面直立",
+      "sceneUsage": "乌萨斯高层常规对话",
+      "shortLabel": "白大衣西装露面",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2176_1|g1": {
+      "outfit": "白灰西装白大衣刘海覆眼",
+      "prop": "无",
+      "pose": "垂首遮目沉默静立",
+      "sceneUsage": "失意隐忍或压抑剧情",
+      "shortLabel": "刘海遮眼低沉",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2177_1|g0": {
+      "outfit": "深灰军礼服外披毛领黑披风",
+      "prop": "无",
+      "pose": "单手插兜正面直立",
+      "sceneUsage": "乌萨斯阵营常规对话",
+      "shortLabel": "军装披风露面",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2177_1|g1": {
+      "outfit": "深灰军礼服披风刘海覆眼",
+      "prop": "无",
+      "pose": "垂首遮目低沉静立",
+      "sceneUsage": "低落隐忍或回忆镜头",
+      "shortLabel": "刘海遮眼阴郁",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2230_1|g0": {
+      "outfit": "残破染血白礼服黑披肩",
+      "prop": "红绳饰带",
+      "pose": "正面垂手优雅站立",
+      "sceneUsage": "主线十七章常规剧情",
+      "shortLabel": "残破白礼服常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2230_1|g1": {
+      "outfit": "残破染血白礼服黑披肩",
+      "prop": "红绳饰带",
+      "pose": "正面垂手微差站立",
+      "sceneUsage": "主线十七章差分剧情",
+      "shortLabel": "残破白礼服变体",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2235_1|g0": {
+      "outfit": "高筒帽红里黑披风礼服",
+      "prop": "双手横持细长剑",
+      "pose": "正面持剑挺拔站立",
+      "sceneUsage": "十七章常规出场与谈判",
+      "shortLabel": "军帽披风持剑",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2235_1|g1": {
+      "outfit": "高筒帽红里黑披风礼服",
+      "prop": "双手横持细长剑",
+      "pose": "正面持剑挺拔站立",
+      "sceneUsage": "十七章差分对话与对峙",
+      "shortLabel": "持剑微差态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2266_1|g0": {
+      "outfit": "黑灰破损连帽斗篷遮身、暗色战靴",
+      "prop": "无",
+      "pose": "兜帽遮面垂手静立",
+      "sceneUsage": "隐匿行踪或初遇对峙",
+      "shortLabel": "黑袍兜帽隐匿",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2266_1|g1": {
+      "outfit": "脱袍赤裸上身、腰系残摆长飘带",
+      "prop": "细长银剑与胸口冰蓝光",
+      "pose": "赤膊横持长剑蓝光涌出",
+      "sceneUsage": "能力爆发或激战高潮",
+      "shortLabel": "赤膊持剑蓝光效",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2266_1|g2": {
+      "outfit": "脱袍赤裸上身、腰系残摆长飘带",
+      "prop": "细长银白长剑",
+      "pose": "赤膊横持长剑正面肃立",
+      "sceneUsage": "褪袍交锋或坦诚对话",
+      "shortLabel": "赤膊持剑常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_npc_229_1|g0": {
       "outfit": "维多利亚风暴突击队墨绿野战军装短裙与过膝袜",
@@ -5083,6 +7830,258 @@
       "shortLabel": "无盾轻装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_npc_2324_1|g0": {
+      "outfit": "红短袖、灰背带工装裤与棕靴",
+      "prop": "长柄铁铲",
+      "pose": "右臂倚铲柄，左手扶肩站立",
+      "sceneUsage": "农耕劳作与日常多表情对话",
+      "shortLabel": "持铲农工常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2324_1|g1": {
+      "outfit": "红短袖、灰背带工装裤与棕靴",
+      "prop": "长柄铁铲",
+      "pose": "右臂倚铲柄，左手扶肩微异",
+      "sceneUsage": "劳作场景单帧定格或过渡",
+      "shortLabel": "持铲农工单帧",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2325_1|g0": {
+      "outfit": "红格子外套配灰背带工装裤",
+      "prop": "铁铲",
+      "pose": "叉腰扶铲神情平淡",
+      "sceneUsage": "病区日常与平淡对话",
+      "shortLabel": "平淡持铲工装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2325_1|g1": {
+      "outfit": "同款红格子外套配背带工装",
+      "prop": "铁铲",
+      "pose": "扶铲站立蹙眉忍痛",
+      "sceneUsage": "发病不适或情绪波动",
+      "shortLabel": "痛楚持铲工装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2345_1|g0": {
+      "outfit": "白外套酒红内搭棕长裙斜挎包",
+      "prop": "收拢黑长伞与挎包",
+      "pose": "单手拄伞正面站立",
+      "sceneUsage": "玛蒂娜室内或晴日常规对话",
+      "shortLabel": "白外套收伞常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2345_1|g1": {
+      "outfit": "原常服外披米色连帽长斗篷",
+      "prop": "收拢黑长伞与挎包",
+      "pose": "戴帽拄伞微侧站立",
+      "sceneUsage": "玛蒂娜雨雪外出或隐蔽出行",
+      "shortLabel": "披米色兜帽斗篷",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2348_1|g0": {
+      "outfit": "金顺冠毛小角披棕布挂蓝花",
+      "prop": "胸前蓝花布饰",
+      "pose": "举爪闭嘴白翼收拢",
+      "sceneUsage": "平静登场与常规对话",
+      "shortLabel": "顺毛收翼白鼯",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2348_1|g1": {
+      "outfit": "金冠毛蓬起披棕布挂蓝花",
+      "prop": "胸前蓝花布饰",
+      "pose": "张嘴欢笑白羽翼舒展",
+      "sceneUsage": "激动欢呼或振翅互动",
+      "shortLabel": "炸毛展翼欢笑",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2348_1|g2": {
+      "outfit": "金冠毛蓬起披棕布挂蓝花",
+      "prop": "胸前蓝花布饰",
+      "pose": "举爪闭嘴白翼收拢",
+      "sceneUsage": "警觉过渡或情绪平复",
+      "shortLabel": "炸毛收翼平静",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2349_1|g0": {
+      "outfit": "灰白蜜袋鼯顺毛胸挂花袋",
+      "prop": "胡萝卜与花袋",
+      "pose": "朝右直立怀抱萝卜",
+      "sceneUsage": "日常卖萌与常规出场",
+      "shortLabel": "朝右抱萝卜常姿",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2349_1|g1": {
+      "outfit": "灰白蜜袋鼯头顶竖起黑冠毛",
+      "prop": "胡萝卜与花袋",
+      "pose": "朝右直立怀抱萝卜",
+      "sceneUsage": "警觉好奇或情绪变化",
+      "shortLabel": "竖冠毛抱萝卜",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2349_1|g2": {
+      "outfit": "灰白蜜袋鼯后掠冠毛胸挂花袋",
+      "prop": "胡萝卜与花袋",
+      "pose": "朝右直立张嘴欢笑",
+      "sceneUsage": "开心互动或雀跃回应",
+      "shortLabel": "张嘴欢喜抱萝卜",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2349_1|g3": {
+      "outfit": "灰白蜜袋鼯胸挂花袋紧闭双眼",
+      "prop": "长枪与冲击特效",
+      "pose": "朝右抱萝卜缩头受惊",
+      "sceneUsage": "遇险受惊或搞笑挨敲",
+      "shortLabel": "闭眼受击长枪",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2349_1|g4": {
+      "outfit": "灰白蜜袋鼯竖冠毛胸系花袋",
+      "prop": "胡萝卜与花袋",
+      "pose": "展翼滑翔尾向右卷",
+      "sceneUsage": "空中穿梭或向左飞扑",
+      "shortLabel": "朝左展膜滑翔",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2349_1|g5": {
+      "outfit": "灰白蜜袋鼯竖冠毛胸系花袋",
+      "prop": "胡萝卜与花袋",
+      "pose": "展翼滑翔尾向左卷",
+      "sceneUsage": "空中穿梭或向右飞扑",
+      "shortLabel": "朝右展膜滑翔",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2349_1|g6": {
+      "outfit": "灰白蜜袋鼯顺毛胸挂花袋",
+      "prop": "胡萝卜与花袋",
+      "pose": "朝左直立怀抱萝卜",
+      "sceneUsage": "镜像站位与常规对话",
+      "shortLabel": "朝左抱萝卜常姿",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2357_1|g0": {
+      "outfit": "粉红球体配四翼机械蜻蜓",
+      "prop": "无",
+      "pose": "展翼悬停朝右下方",
+      "sceneUsage": "右侧侦察或对话朝向",
+      "shortLabel": "朝右蜻蜓无人机",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2357_1|g1": {
+      "outfit": "同款粉红球体四翼机械蜻蜓",
+      "prop": "无",
+      "pose": "展翼悬停朝左下方",
+      "sceneUsage": "左侧侦察或镜像朝向",
+      "shortLabel": "朝左蜻蜓无人机",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2363_1|g0": {
+      "outfit": "黑紧身制服披褐风衣，无眼罩",
+      "prop": "手持通讯器、脚旁仪器",
+      "pose": "单手举机贴耳，正面修长站立",
+      "sceneUsage": "联络员常态出场与通讯剧情",
+      "shortLabel": "无眼罩常态风衣",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2363_1|g1": {
+      "outfit": "黑制服褐风衣，左眼戴黑眼罩",
+      "prop": "手持通讯器、脚旁仪器",
+      "pose": "单手举机贴耳，神态冷峻站立",
+      "sceneUsage": "戴眼罩身份状态与多表情对话",
+      "shortLabel": "独眼眼罩风衣",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2363_1|g2": {
+      "outfit": "黑制服褐风衣，左眼戴黑眼罩",
+      "prop": "手持通讯器、脚旁仪器",
+      "pose": "单手举机贴耳，微带笑意站立",
+      "sceneUsage": "戴眼罩状态单帧特殊神情",
+      "shortLabel": "眼罩单帧笑意",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2387_1|g0": {
+      "outfit": "青领黑校服上衣、黑百褶裙白袜",
+      "prop": "浅褐色手提书包",
+      "pose": "右手轻按胸口微侧站立",
+      "sceneUsage": "校园日常或放学对话",
+      "shortLabel": "黑裙校服提书包",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2387_1|g1": {
+      "outfit": "黑战术短斗篷、通讯耳机、黑手套",
+      "prop": "头戴通讯耳机与腰具",
+      "pose": "双手交握身前专注站立",
+      "sceneUsage": "影时间后勤导航支援",
+      "shortLabel": "耳机斗篷作战服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2387_1|g2": {
+      "outfit": "蓝金徽章黑长袍、白内裙与白袜",
+      "prop": "无",
+      "pose": "右手轻扶领口温婉静立",
+      "sceneUsage": "特别活动或异界礼装",
+      "shortLabel": "白裙黑长袍礼装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2388_1|g0": {
+      "outfit": "黑外橙里连帽外套、黑短裤白袜",
+      "prop": "无",
+      "pose": "右手轻提拉链正面站立",
+      "sceneUsage": "校园日常或休整对话",
+      "shortLabel": "黑橙连帽常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2388_1|g1": {
+      "outfit": "黑长风衣配橙内搭、左臂红袖章",
+      "prop": "银色金属长矛",
+      "pose": "右手斜持长矛正面戒备",
+      "sceneUsage": "影时间战斗或临战对峙",
+      "shortLabel": "作战服持长枪",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2388_1|g2": {
+      "outfit": "黑长风衣配橙内搭、左臂红袖章",
+      "prop": "无",
+      "pose": "双手自然垂放正面肃立",
+      "sceneUsage": "探索整备或战前沟通",
+      "shortLabel": "作战服空手",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_2388_1|g3": {
+      "outfit": "黑外橙里短披肩、灰短裤黑袜鞋",
+      "prop": "无",
+      "pose": "双手垂侧乖巧正面站立",
+      "sceneUsage": "校内正式场合或日常",
+      "shortLabel": "橙里披肩校服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_npc_245_1|g0": {
       "outfit": "黑蓝牛仔宽檐帽、罗德岛深蓝精锐战术披风作战服（白光环光翼）",
@@ -5147,6 +8146,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_296_1|g1": {
+      "outfit": "橙白旗袍短裙配棕毛袖与黑长靴",
+      "prop": "无",
+      "pose": "右手叉腰正面站立微调",
+      "sceneUsage": "炎国日常剧情对话",
+      "shortLabel": "短裙常服变体一",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_296_1|g2": {
+      "outfit": "橙白旗袍短裙配棕毛袖与黑长靴",
+      "prop": "无",
+      "pose": "右手叉腰正面站立略异",
+      "sceneUsage": "炎国常规交涉剧情",
+      "shortLabel": "短裙常服变体二",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_297_1|g0": {
       "outfit": "炎国藏青红里长袍劲装与护肩甲（早期司岁台立绘）",
       "prop": "腰间仪盒与佩剑",
@@ -5164,6 +8181,78 @@
       "shortLabel": "红黑中式旗袍",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_npc_353_1|g0": {
+      "outfit": "条纹衫深色外套盖米色毯",
+      "prop": "狙击枪、红苹果、白花",
+      "pose": "坐轮椅倚枪持果微笑",
+      "sceneUsage": "备战警戒与战斗交涉",
+      "shortLabel": "轮椅配狙击枪",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_353_1|g1": {
+      "outfit": "条纹衫外套披毯肩插白花",
+      "prop": "红苹果、白花",
+      "pose": "坐轮椅卸枪持果端坐",
+      "sceneUsage": "日常休养与温和谈话",
+      "shortLabel": "轮椅卸枪休养",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_362_1|g0": {
+      "outfit": "黑兜帽白衬衣青绶带大衣",
+      "prop": "无",
+      "pose": "正面自然垂手站立",
+      "sceneUsage": "室内交涉与日常对话",
+      "shortLabel": "兜帽礼装无披风",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_362_1|g1": {
+      "outfit": "黑兜帽覆身长黑斗篷",
+      "prop": "无",
+      "pose": "正面披风遮体站立",
+      "sceneUsage": "隐秘行动与室外潜行",
+      "shortLabel": "黑斗篷遮身装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_363_1|g0": {
+      "outfit": "长款黑斗篷罩白衫黑裙长靴",
+      "prop": "无",
+      "pose": "双手微垂冷静站立",
+      "sceneUsage": "潜行隐蔽与初登场",
+      "shortLabel": "黑斗篷装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_363_1|g1": {
+      "outfit": "脱斗篷露黑白制服配青绶带",
+      "prop": "无",
+      "pose": "挺胸正面干练站立",
+      "sceneUsage": "正式会面与室内对话",
+      "shortLabel": "青绶带制服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_366_1|g0": {
+      "outfit": "白衬衫蓝马甲红长裤配光环",
+      "prop": "背挂长枪",
+      "pose": "双手垂落端正站立",
+      "sceneUsage": "常规护卫与站岗对话",
+      "shortLabel": "垂手执勤",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_366_1|g1": {
+      "outfit": "白衬衫蓝马甲红长裤配光环",
+      "prop": "背挂长枪",
+      "pose": "右手抬起竖指讲解",
+      "sceneUsage": "现场说明与指引交涉",
+      "shortLabel": "竖指示意",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_npc_394_1|g0": {
       "outfit": "黑蓝修身中长领带战术风衣与深蓝斗篷（维多利亚主线装）",
@@ -5246,6 +8335,42 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_408_1|g0": {
+      "outfit": "军绿双排扣军装大盖帽配黑靴",
+      "prop": "无",
+      "pose": "右手背腰肃立站姿",
+      "sceneUsage": "军营汇报与日常交谈",
+      "shortLabel": "无械绿军常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_408_1|g1": {
+      "outfit": "军绿双排扣军装大盖帽配黑靴",
+      "prop": "左侧腰间佩剑",
+      "pose": "佩剑肃立戒备站姿",
+      "sceneUsage": "武装戒严与战前对峙",
+      "shortLabel": "佩剑绿军战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_409_1|g0": {
+      "outfit": "橄榄绿军装大檐帽长靴",
+      "prop": "无",
+      "pose": "正面叉腰立正站立",
+      "sceneUsage": "常规军务与营地对话",
+      "shortLabel": "无枪军服常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_409_1|g1": {
+      "outfit": "橄榄绿军装大檐帽长靴",
+      "prop": "腰后斜挎步枪",
+      "pose": "正面叉腰带械站立",
+      "sceneUsage": "战区巡逻与警戒剧情",
+      "shortLabel": "背枪军服戒备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_411_1|g0": {
       "outfit": "二进制图案白T恤外穿红里墨绿宽大飞行员夹克与短裙",
       "prop": "头顶伴飞黑色迷你无人机与终端盒",
@@ -5263,6 +8388,42 @@
       "shortLabel": "伦蒂尼姆红里装",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_npc_426_1|g0": {
+      "outfit": "黑兜帽阴影遮眼，黑黄飘带长袖紧身装",
+      "prop": "无",
+      "pose": "摊手微倾诡异伫立",
+      "sceneUsage": "潜伏现身与诡谲对话",
+      "shortLabel": "兜帽黑衣常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_426_1|g1": {
+      "outfit": "黑兜帽装，身后生甲壳流淌蓝绿液",
+      "prop": "蓝绿流体与双白球体",
+      "pose": "施术异化流体垂落",
+      "sceneUsage": "发动变形术与BOSS战",
+      "shortLabel": "流体球体异化",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_427_1|g0": {
+      "outfit": "黑兜帽长袍配金色骷髅面具",
+      "prop": "枯枝长杖",
+      "pose": "持杖正面肃立",
+      "sceneUsage": "隐匿身份登场对峙",
+      "shortLabel": "戴金面具黑袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_427_1|g1": {
+      "outfit": "黑兜帽长袍露白发真容",
+      "prop": "枯枝长杖",
+      "pose": "摘面持杖正面站立",
+      "sceneUsage": "显露真容深度交谈",
+      "shortLabel": "摘面具黑袍",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_npc_447_1|g0": {
       "outfit": "伊比利亚大审判官漆黑长风衣、高礼帽与紫红内衬",
@@ -5336,6 +8497,60 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_627_1|g0": {
+      "outfit": "银白全覆板甲黑披风，摘盔露棕发兽耳",
+      "prop": "单手斜持黑色长骑枪",
+      "pose": "垂枪侧身沉稳站立",
+      "sceneUsage": "休整交谈与身份展露",
+      "shortLabel": "摘盔银甲骑士",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_627_1|g1": {
+      "outfit": "银白全覆板甲黑披风，戴黑翎白银全盔",
+      "prop": "单手斜持黑色长骑枪",
+      "pose": "覆面持枪戒备肃立",
+      "sceneUsage": "公开执勤与骑士对峙",
+      "shortLabel": "戴盔银甲骑士",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_653_1|g0": {
+      "outfit": "蓝发黑角露脸，黑哥特长袍白领结",
+      "prop": "左手拄暗色雕花长杖",
+      "pose": "拄杖侧身优雅伫立",
+      "sceneUsage": "私下会面与揭面交谈",
+      "shortLabel": "摘面具黑长裙",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_653_1|g1": {
+      "outfit": "蓝发黑角戴华丽金饰面具，黑哥特长袍",
+      "prop": "左手拄暗色雕花长杖",
+      "pose": "蒙面拄杖神秘伫立",
+      "sceneUsage": "王庭现身与隐秘操控",
+      "shortLabel": "戴金面具长裙",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_6666_1|g0": {
+      "outfit": "破损白裙外覆黑纱与荆棘冠",
+      "prop": "胸前微光黑纱暗影",
+      "pose": "赤足悬浮面容隐晦",
+      "sceneUsage": "肉鸽结局黑影压迫演出",
+      "shortLabel": "黑纱蔽面魔王",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_6666_1|g1": {
+      "outfit": "赤足破损白裙配暗影裙摆",
+      "prop": "暗影流光特效",
+      "pose": "赤足悬浮闭目静立",
+      "sceneUsage": "肉鸽结局现身对话剧情",
+      "shortLabel": "掀纱露面魔王",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_683_1|g0": {
       "outfit": "叙拉古黑红白破边长外套配黑色连衣短裙（拉普兰德叙拉古装）",
       "prop": "无",
@@ -5344,6 +8559,42 @@
       "shortLabel": "叙拉古黑红大衣",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_npc_692_1|g0": {
+      "outfit": "黑神父袍与护目眼罩",
+      "prop": "圣典念珠与腰间双铳",
+      "pose": "白光环白翼肃立",
+      "sceneUsage": "常规神职出场或交涉",
+      "shortLabel": "戴眼罩白翼光环",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_692_1|g1": {
+      "outfit": "黑神父袍摘眼罩露面",
+      "prop": "圣典念珠与腰间双铳",
+      "pose": "黑环暗翼散烟肃立",
+      "sceneUsage": "堕天异变或真相揭露",
+      "shortLabel": "摘眼罩黑环黑翼",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_786_1|g0": {
+      "outfit": "黑红露肩礼袍配金肩甲赤足",
+      "prop": "无",
+      "pose": "正面垂手冷峻站立",
+      "sceneUsage": "登临意常规现身交涉对话",
+      "shortLabel": "空手黑红华服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_786_1|g1": {
+      "outfit": "黑红露肩礼袍配金肩甲赤足",
+      "prop": "长刀与金色龙纹灵焰",
+      "pose": "右手拔刀威压对峙",
+      "sceneUsage": "亮兵决战与展露岁兽威势",
+      "shortLabel": "持刀金焰战备",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avg_npc_787_1|g0": {
       "outfit": "炎国玄黑红里武侠劲装短裙与黑色长靴",
@@ -5354,6 +8605,60 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avg_npc_802_1|g0": {
+      "outfit": "紫黑蕾丝礼服裙与紫蝎尾",
+      "prop": "无",
+      "pose": "双手拢胸轻盈站立",
+      "sceneUsage": "常规放松或熟人对话",
+      "shortLabel": "无面罩紫黑礼服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_802_1|g1": {
+      "outfit": "紫黑蕾丝礼服配黑色面罩",
+      "prop": "黑色口鼻面罩",
+      "pose": "双手拢胸隐蔽戒备",
+      "sceneUsage": "潜行隐蔽或警戒剧情",
+      "shortLabel": "黑面罩紫黑礼服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_803_1|g0": {
+      "outfit": "黑制服披卡其风衣戴圆墨镜",
+      "prop": "黑手提箱与左手卡片",
+      "pose": "左手举卡微笑斜立",
+      "sceneUsage": "联络员常规交涉对话",
+      "shortLabel": "墨镜风衣常态A",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_803_1|g1": {
+      "outfit": "黑制服披卡其风衣戴圆墨镜",
+      "prop": "黑手提箱与左手卡片",
+      "pose": "左手举卡微笑微异态",
+      "sceneUsage": "联络员另一组表情对话",
+      "shortLabel": "墨镜风衣常态B",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_863_1|g0": {
+      "outfit": "黑皮衣紫卫衣短裤猫耳贝雷",
+      "prop": "无",
+      "pose": "双手垂放正面站立",
+      "sceneUsage": "伦蒂尼姆日常交谈",
+      "shortLabel": "徒手街头常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_863_1|g1": {
+      "outfit": "黑皮衣紫卫衣短裤猫耳贝雷",
+      "prop": "折叠短刀",
+      "pose": "右手亮刀侧伸戒备",
+      "sceneUsage": "街头冲突与暗巷对峙",
+      "shortLabel": "持刀戒备态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avg_npc_896_1|g0": {
       "outfit": "哥伦比亚灰绿露肩无袖长战裙与军绿挂袋（孤星常服）",
       "prop": "身侧赤红晶光轨迹",
@@ -5362,6 +8667,150 @@
       "shortLabel": "孤星灰绿战裙",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avg_npc_898_1|g0": {
+      "outfit": "黑西装红领带配金徽章鸽身",
+      "prop": "胸前金徽章与金拉链",
+      "pose": "正常颈长圆眼直立",
+      "sceneUsage": "常规幽默对话或登场",
+      "shortLabel": "常规圆眼鸽装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_898_1|g1": {
+      "outfit": "黑西装金徽章与字幕显示眼",
+      "prop": "眼部字符显示特效",
+      "pose": "正常颈长侧首直立",
+      "sceneUsage": "异常播报或机械演出",
+      "shortLabel": "字幕机械眼态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_898_1|g2": {
+      "outfit": "黑西装金徽章配星芒高光眼",
+      "prop": "胸前金徽章",
+      "pose": "脖子大幅伸长昂首",
+      "sceneUsage": "夸张惊讶或激动演出",
+      "shortLabel": "伸颈星芒眼态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_898_1|g3": {
+      "outfit": "黑西装金徽章配星芒高光眼",
+      "prop": "胸前金徽章",
+      "pose": "缩脖团身埋头入领",
+      "sceneUsage": "受惊萎缩或搞笑躲避",
+      "shortLabel": "缩颈星芒眼态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_926_1|g0": {
+      "outfit": "破旧褐披风配右肩护甲黑皮衣，露双角",
+      "prop": "无",
+      "pose": "双手垂立正面沉稳站",
+      "sceneUsage": "显露身份后的正面对话",
+      "shortLabel": "无兜帽披风",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_926_1|g1": {
+      "outfit": "拉起褐披风兜帽遮角，黑皮衣肩甲",
+      "prop": "无",
+      "pose": "双手垂立低眉隐蔽站",
+      "sceneUsage": "隐匿行踪与初登场剧情",
+      "shortLabel": "戴兜帽披风",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_927_1|g0": {
+      "outfit": "白披肩黑裙配明亮光环光翼",
+      "prop": "无",
+      "pose": "双手交叠温和站立",
+      "sceneUsage": "花庭日常对话与祈祷",
+      "shortLabel": "亮翼光环常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_927_1|g1": {
+      "outfit": "白披肩黑裙配暗淡灰环灰翼",
+      "prop": "无",
+      "pose": "双手交叠低沉站立",
+      "sceneUsage": "信仰动摇与异变剧情",
+      "shortLabel": "暗翼失光异态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_931_1|g0": {
+      "outfit": "黑夹克灰裤，摘兜帽露凌乱金发",
+      "prop": "右手反握短匕首",
+      "pose": "持匕低垂正面站立",
+      "sceneUsage": "熟人交谈与日常露面",
+      "shortLabel": "摘兜帽露金发",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_931_1|g1": {
+      "outfit": "黑夹克灰裤，戴黑兜帽阴影遮面",
+      "prop": "右手反握短匕首",
+      "pose": "低头遮面持匕潜行",
+      "sceneUsage": "隐蔽行动与敌对警戒",
+      "shortLabel": "戴黑兜帽遮面",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_969_1|g0": {
+      "outfit": "黑白花边长袍披肩，摘下眼罩",
+      "prop": "蓝晶花饰长法杖",
+      "pose": "正面平静站立，双手斜持法杖",
+      "sceneUsage": "摘罩常规对话与叙事",
+      "shortLabel": "常态睁眼持杖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_969_1|g1": {
+      "outfit": "黑白花边长袍，戴黑金镂空眼罩",
+      "prop": "蓝晶花饰长法杖",
+      "pose": "正面端庄站立，双手斜持法杖",
+      "sceneUsage": "蒙眼常态出场与交谈",
+      "shortLabel": "黑金眼罩常态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_969_1|g2": {
+      "outfit": "黑白花边长袍，双瞳额纹泛蓝光",
+      "prop": "蓝晶花饰长法杖",
+      "pose": "正面凝视站立，预视能力发动",
+      "sceneUsage": "摘罩发动预视或异象剧情",
+      "shortLabel": "睁眼蓝瞳预视",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_969_1|g3": {
+      "outfit": "黑白花边长袍，眼罩配额心蓝光",
+      "prop": "蓝晶花饰长法杖",
+      "pose": "正面肃穆站立，蒙眼额纹发光",
+      "sceneUsage": "蒙眼感知未来或施法剧情",
+      "shortLabel": "蒙眼额纹预视",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_989_1|g0": {
+      "outfit": "粉格比基尼配轻纱荷叶泳裙",
+      "prop": "粉色花枝长杖",
+      "pose": "抬足轻跃一手扶发",
+      "sceneUsage": "海滨游览或施术互动",
+      "shortLabel": "持花枝泳装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avg_npc_989_1|g1": {
+      "outfit": "同款粉格比基尼配轻纱泳裙",
+      "prop": "无",
+      "pose": "空手抬足轻跃微笑",
+      "sceneUsage": "海滩休闲与日常对话",
+      "shortLabel": "空手轻纱泳装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "avgnew_112_siege_1|g0": {
       "outfit": "黑色白毛领皮夹克、条纹白T与牛仔热裤",
@@ -5381,6 +8830,24 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avgnew_147_shining_1|g0": {
+      "outfit": "黑兜帽羽披风与暗甲",
+      "prop": "背负剑杖与左拎包",
+      "pose": "正面持杖沉静站立",
+      "sceneUsage": "十四章常规交流与回忆",
+      "shortLabel": "黑袍露面态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avgnew_147_shining_1|g1": {
+      "outfit": "黑兜帽暗甲配金角面具",
+      "prop": "背负剑杖与左拎包",
+      "pose": "戴面具持杖威严肃立",
+      "sceneUsage": "赦罪师身份或压迫对峙",
+      "shortLabel": "戴金色面具态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avgnew_173_slchan_1|g0": {
       "outfit": "黑白登山短外套、露腰背心、热裤与格子鸭舌帽",
       "prop": "双手垂握攀岩金属冰镐与绳索",
@@ -5399,6 +8866,60 @@
       "reviewStatus": "auto",
       "source": "mvp3-visual"
     },
+    "avgnew_326_glacus_1|g0": {
+      "outfit": "蓝黑兜帽战术夹克配机械护腿",
+      "prop": "雷神电磁脉冲炮、平板",
+      "pose": "右肩扛炮冷静站立",
+      "sceneUsage": "常规出勤与战术交谈",
+      "shortLabel": "扛电磁炮常规",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avgnew_326_glacus_1|g1": {
+      "outfit": "同蓝黑兜帽战术夹克与护腿",
+      "prop": "棒棒糖、电磁炮、平板",
+      "pose": "嘴叼棒棒糖扛炮站立",
+      "sceneUsage": "休闲放松或私下闲聊",
+      "shortLabel": "扛炮叼棒棒糖",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avgnew_400_weedy_1|g0": {
+      "outfit": "黑黄机能外套配白裙",
+      "prop": "腰侧便携式水炮",
+      "pose": "正面扶炮常规站立",
+      "sceneUsage": "常规对话或工程检修",
+      "shortLabel": "单持水炮常服",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avgnew_400_weedy_1|g1": {
+      "outfit": "黑黄机能外套配白裙",
+      "prop": "球形蓄水炮与浮游海龙",
+      "pose": "携全套机械装备戒备",
+      "sceneUsage": "战备部署或高能作战",
+      "shortLabel": "全装炮台海龙",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avgnew_4017_puzzle_1|g0": {
+      "outfit": "深色双排扣西装配斜挎公文包",
+      "prop": "右手短刃、公文包",
+      "pose": "左手自然垂落冷静立",
+      "sceneUsage": "常规情报交流与执勤",
+      "shortLabel": "西装垂手站立",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avgnew_4017_puzzle_1|g1": {
+      "outfit": "深色双排扣西装配斜挎公文包",
+      "prop": "右手短刃、公文包",
+      "pose": "左手抬至脸侧若有所思",
+      "sceneUsage": "推理分析与暗中试探",
+      "shortLabel": "抬手托思姿态",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
     "avgnew_455_nothing_1|g0": {
       "outfit": "炎国蓝白宽袖长衫、礼帽眼镜与中式长裤短靴",
       "prop": "手持白折扇、腰挎行囊与长剑",
@@ -5407,6 +8928,24 @@
       "shortLabel": "蓝白宽袖执扇",
       "reviewStatus": "auto",
       "source": "mvp3-visual"
+    },
+    "avgnew_474_gladiia_1|g0": {
+      "outfit": "深蓝猎人帽披风与白黑紧身衣",
+      "prop": "长柄金属猎人长矛",
+      "pose": "斜持长矛正面肃立",
+      "sceneUsage": "战斗前夕或持械对峙",
+      "shortLabel": "持长矛深海猎装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
+    },
+    "avgnew_474_gladiia_1|g1": {
+      "outfit": "深蓝猎人帽披风与白黑紧身衣",
+      "prop": "无",
+      "pose": "空手双臂垂放静立",
+      "sceneUsage": "非战斗日常或基地对话",
+      "shortLabel": "无武器深海猎装",
+      "reviewStatus": "auto",
+      "source": "gemlatch-vision"
     },
     "char_002_amiya_1|g0": {
       "outfit": "深蓝罗德岛经典宽大夹克、白毛衣、百褶短裙与深棕丝袜",
