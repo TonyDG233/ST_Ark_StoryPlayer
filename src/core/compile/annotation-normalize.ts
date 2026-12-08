@@ -66,6 +66,29 @@ export function isUserNoPortraitPlaceholder(raw: unknown): boolean {
   return normalized.length > 0 && USER_NO_PORTRAIT_PLACEHOLDER_ALIASES.has(normalized);
 }
 
+/**
+ * 已导入玩家专属立绘时的稳定短别名：
+ * - 向 AI 导演注入该短别名而非原始长 URL / base64，彻底避免 token 膨胀或拼写截断；
+ * - 编译器在绑定 `userCustomPortraitId` 时确定性将其映射为真实立绘 URL / packId。
+ */
+export const USER_CUSTOM_PORTRAIT_TOKEN = '__USER_CUSTOM_PORTRAIT__';
+
+const USER_CUSTOM_PORTRAIT_TOKEN_ALIASES: ReadonlySet<string> = new Set([
+  '__user_custom_portrait__',
+  'user_custom_portrait',
+  '{{user_custom_portrait}}',
+  '[user_custom_portrait]',
+]);
+
+/** 判断传入值是否为玩家专属立绘稳定短别名。 */
+export function isUserCustomPortraitToken(raw: unknown): boolean {
+  if (typeof raw !== 'string') {
+    return false;
+  }
+  const normalized = raw.trim().toLowerCase();
+  return normalized.length > 0 && USER_CUSTOM_PORTRAIT_TOKEN_ALIASES.has(normalized);
+}
+
 /** 官方默认「博士」立绘白名单（保留导出以兼容既有配置与测试）。 */
 export const OFFICIAL_DOCTOR_PORTRAIT_IDS: ReadonlySet<string> = new Set([
   'avg_npc_048',
@@ -192,7 +215,15 @@ export function parseOptionalFadeMs(
 }
 
 export function isCustomPortraitUrl(raw: string): boolean {
-  return /^(?:https?:\/\/|data:image\/|\/)/iu.test(raw.trim());
+  return /^(?:https?:\/\/|data:image\/|blob:|\/user\/files\/|user\/files\/|\/)/iu.test(raw.trim());
+}
+
+export function normalizeCustomPortraitUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^user\/files\//iu.test(trimmed)) {
+    return `/${trimmed}`;
+  }
+  return trimmed;
 }
 
 export function normalizeLockToken(raw: string): string {
@@ -208,7 +239,7 @@ export function buildNormalizedCharacterLocks(
 } {
   const customAllowedPortraitUrls = new Set<string>();
   if (customPortraitTrimmed !== null && isCustomPortraitUrl(customPortraitTrimmed)) {
-    customAllowedPortraitUrls.add(customPortraitTrimmed);
+    customAllowedPortraitUrls.add(normalizeCustomPortraitUrl(customPortraitTrimmed));
   }
   const locks: NormalizedCharacterLock[] = [];
   if (characterLocks !== undefined) {
@@ -217,7 +248,9 @@ export function buildNormalizedCharacterLocks(
       const keyLower = normalizeLockToken(cleanKey);
       if (cleanKey.length === 0 || keyLower.length === 0) continue;
       if (rule.mode === 'bind') {
-        const cleanPack = rule.packId.trim();
+        const cleanPack = isCustomPortraitUrl(rule.packId)
+          ? normalizeCustomPortraitUrl(rule.packId)
+          : rule.packId.trim();
         if (cleanPack.length === 0) continue;
         if (isCustomPortraitUrl(cleanPack)) {
           customAllowedPortraitUrls.add(cleanPack);
@@ -328,8 +361,11 @@ export function resolvePortraitAgainstWhitelist(
   resolvePortrait?: (rawRef: string) => string | null,
 ): string | null {
   const trimmed = rawId.trim();
-  if (customAllowedPortraitUrls.has(trimmed)) {
-    return trimmed;
+  const normalizedUrl = isCustomPortraitUrl(trimmed)
+    ? normalizeCustomPortraitUrl(trimmed)
+    : trimmed;
+  if (customAllowedPortraitUrls.has(normalizedUrl)) {
+    return normalizedUrl;
   }
   if (portraits.has(rawId)) {
     return rawId;

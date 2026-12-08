@@ -65,6 +65,10 @@ import {
   type TavernHelperButtonRegistration,
   writeStExtensionSettings,
 } from '../adapters/st-host';
+import {
+  isCustomPortraitUrl,
+  normalizeCustomPortraitUrl,
+} from '../core/compile/annotation-normalize';
 import { resolveWorldbookPortraitContext } from '../core/director/worldbook-matcher';
 import { ARK_PLAYER_ROOT_ID } from '../types/domain';
 import { AssetLoader, type AssetResolver } from '../ui/asset-loader';
@@ -388,8 +392,8 @@ export function createStExtensionRuntime(
   const dynamicResolver: AssetResolver = {
     resolve(logicalId, kind) {
       const trimmed = logicalId.trim();
-      if (/^(?:data:image\/|\/user\/files\/|blob:)/iu.test(trimmed)) {
-        return trimmed;
+      if (isCustomPortraitUrl(trimmed)) {
+        return normalizeCustomPortraitUrl(trimmed);
       }
       if (options.localAssetOverride !== undefined) {
         const localHit = options.localAssetOverride.resolve(logicalId, kind);
@@ -1308,6 +1312,53 @@ export function createStExtensionRuntime(
         hasUserCustom: Boolean(nextOverrides.userCustomPortraitId),
         lockCount: Object.keys(nextOverrides.characterLocks).length,
       });
+    },
+    onReplay: async () => {
+      if (activeMesId === null) {
+        return false;
+      }
+      const floor = readStFloorMessage(activeMesId, { win, doc });
+      const chatId = floor?.chatIdentity ?? activeChatIdentity ?? readStChatIdentity(win);
+      await ensureChatHydrated(chatId);
+      const cached =
+        floor !== null
+          ? (await findCachedFloorEntry(floor)).entry
+          : activeCacheKey !== null
+            ? await cache.get(activeCacheKey)
+            : null;
+      if (cached === null) {
+        return false;
+      }
+      const catalogs = await ensureCatalogs();
+      const portraitOverrides = sidecarStorage.getPortraitOverrides(chatId);
+      const hostNames = readStHostNames(win);
+      const playerNames = [
+        '{{user}}',
+        ...(hostNames.userName ? [hostNames.userName] : []),
+        ...(!settings.bindUserMacro ? ['博士'] : []),
+      ];
+      const compiled = compileCachedFloorJsonl({
+        jsonl: cached.jsonl,
+        catalogs,
+        previousStage: cached.startSnapshot ?? null,
+        playerNames,
+        ...(portraitOverrides.userCustomPortraitId
+          ? { userCustomPortraitId: portraitOverrides.userCustomPortraitId }
+          : {}),
+        characterLocks: portraitOverrides.characterLocks,
+      });
+      sidecarStorage.updateFloorBeatIndex(
+        chatId,
+        activeMesId,
+        0,
+        cache,
+        activeCacheKey ?? undefined,
+      );
+      lastSyncedBeatProgressKey = null;
+      seenRenderWarnings.clear();
+      hideStatus();
+      await controller.load(compiled.playableScript, { startImmediately: true });
+      return true;
     },
     onLoadPortraitCatalog: async () => {
       const catalogs = await ensureCatalogs();

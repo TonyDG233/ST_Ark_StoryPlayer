@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   compileFromAnnotations,
+  isCustomPortraitUrl,
+  normalizeCustomPortraitUrl,
+  USER_CUSTOM_PORTRAIT_TOKEN,
   USER_NO_PORTRAIT_PLACEHOLDER,
 } from '../../src/core/compile/from-annotations';
+import {
+  formatValidatedAssetSheetMarkdown,
+  parseAndValidateAssetSheet,
+} from '../../src/core/director/director-engine';
+import { expandRuntimeCatalogPackage } from '../../src/core/director/runtime-catalog';
 import { parseStageScript, serializeStageScript } from '../../src/core/ir/schema';
 import {
   ALL_THIRTEEN_EMOTIONS,
@@ -988,5 +996,140 @@ describe('compileFromAnnotations', () => {
       speaker: '{{user}}',
       text: '切场后旧槽位仍应正常清退。',
     });
+  });
+
+  it('自定义立绘 URL 规范化：兼容 /user/files、无前导斜杠 user/files、https 与 data:image', () => {
+    expect(isCustomPortraitUrl('/user/files/ark_user_portrait_abc.webp')).toBe(true);
+    expect(isCustomPortraitUrl('user/files/ark_user_portrait_abc.webp')).toBe(true);
+    expect(isCustomPortraitUrl('https://cdn.example.test/hero.png')).toBe(true);
+    expect(isCustomPortraitUrl('data:image/png;base64,iVBORw0KGgo=')).toBe(true);
+    expect(isCustomPortraitUrl('avg_npc_048')).toBe(false);
+
+    expect(normalizeCustomPortraitUrl('  user/files/ark_user_portrait_abc.webp  ')).toBe(
+      '/user/files/ark_user_portrait_abc.webp',
+    );
+    expect(normalizeCustomPortraitUrl(' /user/files/ark_user_portrait_abc.webp ')).toBe(
+      '/user/files/ark_user_portrait_abc.webp',
+    );
+    expect(normalizeCustomPortraitUrl(' https://cdn.example.test/hero.png ')).toBe(
+      'https://cdn.example.test/hero.png',
+    );
+  });
+
+  it('已绑定 {{user}} 专属立绘时：替换 __USER_CUSTOM_PORTRAIT__ 与 __USER_NO_PORTRAIT__，且旧缓存仅含 speaker 无 actors 时自动入场并聚焦', () => {
+    const customUrl = '/user/files/ark_user_portrait_hero.webp';
+    const jsonl = [
+      // Slice 1: 旧缓存楼层 —— 无任何主角 actor.enter，仅 p-01 在场且 {{user}} 开口
+      toJsonlLine({
+        slice: 1,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-01',
+          actors: [{ action: 'enter', slot: 2, portraitId: 'p-01' }],
+          speaker: '{{user}}',
+          text: '初次见面，我来接手指挥。',
+        },
+      }),
+      // Slice 2: 玩家使用真实用户名发言且主角已在场，自动聚焦到主角所在槽位（不压暗）
+      toJsonlLine({
+        slice: 2,
+        op: 'stage.patch',
+        payload: {
+          speaker: '艾瑟恩',
+          text: '请汇报当前战线状态。',
+        },
+      }),
+      // Slice 3: 切场后导演显式使用 __USER_CUSTOM_PORTRAIT__ 与 __USER_NO_PORTRAIT__ 均映射为真实 URL
+      toJsonlLine({
+        slice: 3,
+        op: 'stage.set',
+        payload: {
+          background: 'bg-02',
+          actors: [{ action: 'enter', slot: 1, portraitId: USER_CUSTOM_PORTRAIT_TOKEN }],
+          speaker: '{{user}}',
+          text: '换个会议室继续。',
+        },
+      }),
+      toJsonlLine({
+        slice: 4,
+        op: 'stage.patch',
+        payload: {
+          actors: [{ action: 'pose', slot: 1, portraitId: USER_NO_PORTRAIT_PLACEHOLDER }],
+          speaker: '{{user}}',
+          text: '哪怕旧脚本写了占位符也应正确显示。',
+        },
+      }),
+    ].join('\n');
+
+    const res = compileFromAnnotations({
+      jsonl,
+      allowedAssets: COMPILE_ALLOWED_ASSETS,
+      emotionMap: COMPILE_EMOTION_MAP,
+      playerNames: ['{{user}}', '艾瑟恩'],
+      userCustomPortraitId: 'user/files/ark_user_portrait_hero.webp',
+      matchSpeakerToPortrait: () => false,
+    });
+
+    expect(res.stats.degraded).toBe(0);
+    expect(res.warnings).toEqual([]);
+
+    const sliceOps = (n: number) => {
+      const r = res.sliceToOpRange[n];
+      return res.script.ops.slice(r?.start, r?.end);
+    };
+
+    // Slice 1: slot 2 已有 p-01，自动在空槽 slot 0 注入主角入场，并自动聚焦 slot 0
+    expect(sliceOps(1)).toContainEqual(
+      expect.objectContaining({ op: 'actor.enter', slot: 0, portraitId: customUrl }),
+    );
+    expect(sliceOps(1)).toContainEqual({ op: 'actor.focus', slots: [0], dimOthers: true });
+
+    // Slice 2: 不会重复入场，且仍保持聚焦在主角槽位（绝不发射 slots: [] 全员压暗）
+    expect(sliceOps(2).some((o) => o.op === 'actor.enter')).toBe(false);
+    expect(sliceOps(2).some((o) => o.op === 'actor.focus' && o.slots.length === 0)).toBe(false);
+
+    // Slice 3 & 4: 短别名与旧占位符均映射为规范化后的 /user/files/... URL
+    expect(sliceOps(3)).toContainEqual(
+      expect.objectContaining({ op: 'actor.enter', slot: 1, portraitId: customUrl }),
+    );
+    expect(sliceOps(4)).toContainEqual(
+      expect.objectContaining({ op: 'actor.pose', slot: 1, portraitId: customUrl }),
+    );
+  });
+
+  it('阶段一素材通告单校验不丢弃 /user/files/... 且使用 __USER_CUSTOM_PORTRAIT__ 短别名', () => {
+    const expanded = expandRuntimeCatalogPackage({
+      schemaVersion: 1,
+      version: '0.1.0-test',
+      layoutScaleK: 0.5625,
+      onlineRules: {
+        portraitTemplate: 'https://example.test/p/{path}',
+        backgroundTemplate: 'https://example.test/bg/{path}',
+        bgmTemplate: 'https://example.test/bgm/{path}',
+        sfxTemplate: 'https://example.test/sfx/{path}',
+      },
+      characters: [],
+      portraits: {},
+      backgrounds: [{ id: 'bg_rhodesroom', freq: 10 }],
+      bgms: [{ k: 'm_sys_tech', freq: 10 }],
+    });
+    const sheet = parseAndValidateAssetSheet(
+      JSON.stringify({
+        scenes: [{ lines: 'L001-L005', background: 'bg_rhodesroom', bgm: 'm_sys_tech' }],
+        characters: [{ name: '{{user}}', portraitId: USER_CUSTOM_PORTRAIT_TOKEN, form: '主角' }],
+      }),
+      expanded.bundle,
+      { userCustomPortraitId: '/user/files/ark_user_portrait_local.webp' },
+    );
+    expect(sheet.rejectedIds).toEqual([]);
+    expect(sheet.characters).toContainEqual(
+      expect.objectContaining({ portraitId: USER_CUSTOM_PORTRAIT_TOKEN, name: '{{user}}' }),
+    );
+    const md = formatValidatedAssetSheetMarkdown(sheet, {
+      userCustomPortraitId: '/user/files/ark_user_portrait_local.webp',
+    });
+    expect(md).toContain(`玩家专属立绘=${USER_CUSTOM_PORTRAIT_TOKEN}`);
+    expect(md).toContain('[玩家专属立绘规则]');
+    expect(md).not.toContain('/user/files/ark_user_portrait_local.webp');
   });
 });

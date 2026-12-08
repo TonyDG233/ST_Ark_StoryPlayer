@@ -695,6 +695,24 @@ describe('SpriteLayer', () => {
     expect(layer.getSlots().map((s) => s.portraitId)).toEqual(['texas', null, 'texas', null]);
   });
 
+  it('自定义 URL 立绘（本地上传 / 外链）采用 720px 舞台内框安全排版，不被压出舞台底边', async () => {
+    const customUrl = '/user/files/ark_user_portrait_demo.webp';
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: createLoader({ [customUrl]: customUrl }),
+    });
+
+    await layer.apply([{ op: 'actor.enter', slot: 1, portraitId: customUrl }]);
+    const el = slotElement(layer, 1) as HTMLElement | null;
+    expect(el).not.toBeNull();
+    const top = Number.parseFloat(el?.style.top ?? 'NaN');
+    const height = Number.parseFloat(el?.style.height ?? 'NaN');
+    expect(top).toBe(80);
+    expect(height).toBe(640);
+    expect(top + height).toBe(720);
+    expect(el?.querySelector('img')).not.toBeNull();
+  });
+
   it('源码扫描：UI 层不包含画布像素读回 API', () => {
     const currentDir = path.dirname(fileURLToPath(import.meta.url));
     const root = path.resolve(currentDir, '..', '..');

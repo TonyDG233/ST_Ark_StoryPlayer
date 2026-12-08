@@ -22,10 +22,13 @@ import {
   type EmotionMap,
   findMatchingCharacterLock,
   type InitialStageActor,
+  isCustomPortraitUrl,
   isRecord,
+  isUserCustomPortraitToken,
   isUserNoPortraitPlaceholder,
   type NormalizedCharacterLock,
   type NormalizeReporter,
+  normalizeCustomPortraitUrl,
   normalizeRgbChannelToUnit,
   parseActorPos,
   parseOptionalFadeMs,
@@ -66,10 +69,14 @@ export type {
 export {
   EMOTION_FALLBACK_CHAINS,
   EMOTION_NAMES,
+  isCustomPortraitUrl,
   isDoctorPlayerIdentity,
+  isUserCustomPortraitToken,
   isUserNoPortraitPlaceholder,
+  normalizeCustomPortraitUrl,
   OFFICIAL_DOCTOR_PORTRAIT_IDS,
   stripMatchingOuterQuotes,
+  USER_CUSTOM_PORTRAIT_TOKEN,
   USER_NO_PORTRAIT_PLACEHOLDER,
 } from './annotation-normalize';
 export type { StagingPresetEntry, StagingPresetExpansion } from './staging-presets';
@@ -217,6 +224,8 @@ interface CompileContext {
   matchSpeakerToPortrait: ((speaker: string, portraitId: string) => boolean) | undefined;
   characterLocks: readonly NormalizedCharacterLock[];
   customAllowedPortraitUrls: ReadonlySet<string>;
+  userCustomPortraitId: string | null;
+  playerNameSet: ReadonlySet<string>;
   silentMissingEmotionMap: boolean;
   maxBeatChars: number;
   scratchpadNote: string | null;
@@ -922,6 +931,38 @@ function recordActorScaleZoomState(
   }
 }
 
+function isPlayerSpeaker(context: CompileContext, speaker: string | undefined): boolean {
+  if (speaker === undefined) {
+    return false;
+  }
+  const normalized = speaker.trim().toLowerCase();
+  return normalized.length > 0 && context.playerNameSet.has(normalized);
+}
+
+function resolveBoundUserPortrait(context: CompileContext, raw: unknown): string | null {
+  if (
+    context.userCustomPortraitId !== null &&
+    (isUserCustomPortraitToken(raw) || isUserNoPortraitPlaceholder(raw))
+  ) {
+    return context.userCustomPortraitId;
+  }
+  return null;
+}
+
+function pickAutoEnterSlotForUser(
+  activeActors: ReadonlyMap<0 | 1 | 2 | 3, string>,
+): 0 | 1 | 2 | null {
+  if (activeActors.size === 0) {
+    return 1;
+  }
+  for (const candidate of [0, 2, 1] as const) {
+    if (!activeActors.has(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 function processEnterActor(
   context: CompileContext,
   slice: number,
@@ -940,7 +981,8 @@ function processEnterActor(
     degrade(context, `slice ${slice}：enter 缺少合法 portraitId，已丢弃该元素`);
     return;
   }
-  if (isUserNoPortraitPlaceholder(rawPortraitId)) {
+  const boundUserPortrait = resolveBoundUserPortrait(context, rawPortraitId);
+  if (boundUserPortrait === null && isUserNoPortraitPlaceholder(rawPortraitId)) {
     blockedLockedSlots.add(slot);
     if (!context.activeActors.has(slot)) {
       context.placeholderSlots.add(slot);
@@ -950,10 +992,11 @@ function processEnterActor(
     );
     return;
   }
+  const effectiveRawPortraitId = boundUserPortrait ?? rawPortraitId;
   let portraitId = resolvePortraitAgainstWhitelist(
     context.reporter,
     slice,
-    rawPortraitId,
+    effectiveRawPortraitId,
     context.portraits,
     context.customAllowedPortraitUrls,
     context.resolvePortrait,
@@ -961,7 +1004,7 @@ function processEnterActor(
   const matchedLock = findMatchingCharacterLock(
     context.characterLocks,
     context.matchSpeakerToPortrait,
-    rawPortraitId,
+    effectiveRawPortraitId,
     portraitId,
     currentSpeaker,
   );
@@ -1070,11 +1113,13 @@ function processPoseActor(
   resetZoomInBeat: Set<0 | 1 | 2 | 3>,
   currentSpeaker?: string,
 ): void {
+  const boundUserPortrait = resolveBoundUserPortrait(context, item.portraitId);
   if (
-    isUserNoPortraitPlaceholder(item.portraitId) ||
-    (item.portraitId === undefined &&
-      context.placeholderSlots.has(slot) &&
-      !context.activeActors.has(slot))
+    boundUserPortrait === null &&
+    (isUserNoPortraitPlaceholder(item.portraitId) ||
+      (item.portraitId === undefined &&
+        context.placeholderSlots.has(slot) &&
+        !context.activeActors.has(slot)))
   ) {
     blockedLockedSlots.add(slot);
     if (!context.activeActors.has(slot)) {
@@ -1085,7 +1130,7 @@ function processPoseActor(
   let portraitId: string | undefined;
   let portraitDropped = false;
   if (item.portraitId !== undefined) {
-    const parsed = asNonEmptyString(item.portraitId);
+    const parsed = boundUserPortrait ?? asNonEmptyString(item.portraitId);
     if (parsed === undefined) {
       degrade(context, `slice ${slice}：pose 的 portraitId 非法，已丢弃该值`);
       portraitDropped = true;
@@ -1346,7 +1391,7 @@ function processActors(
   const explicitlyExitedSlots = new Set<0 | 1 | 2 | 3>();
   for (const item of raw) {
     if (!isRecord(item) || item.action !== 'exit') continue;
-    if (isUserNoPortraitPlaceholder(item.portraitId)) {
+    if (context.userCustomPortraitId === null && isUserNoPortraitPlaceholder(item.portraitId)) {
       continue;
     }
     const slot = toSlot(asFiniteNumber(item.slot));
@@ -2523,7 +2568,10 @@ function hasResettableStageSetPayload(
   return false;
 }
 
-function collectDeclaredActorSlots(payload: Record<string, unknown>): Set<0 | 1 | 2 | 3> {
+function collectDeclaredActorSlots(
+  context: CompileContext,
+  payload: Record<string, unknown>,
+): Set<0 | 1 | 2 | 3> {
   const slots = new Set<0 | 1 | 2 | 3>();
   if (!Array.isArray(payload.actors)) {
     return slots;
@@ -2541,7 +2589,7 @@ function collectDeclaredActorSlots(payload: Record<string, unknown>): Set<0 | 1 
     ) {
       continue;
     }
-    if (isUserNoPortraitPlaceholder(item.portraitId)) {
+    if (context.userCustomPortraitId === null && isUserNoPortraitPlaceholder(item.portraitId)) {
       continue;
     }
     const slot = toSlot(asFiniteNumber(item.slot));
@@ -2556,6 +2604,13 @@ function findMatchingActiveSlot(
   context: CompileContext,
   speaker: string,
 ): 0 | 1 | 2 | 3 | undefined {
+  if (context.userCustomPortraitId !== null && isPlayerSpeaker(context, speaker)) {
+    for (const [slot, portraitId] of context.activeActors.entries()) {
+      if (portraitId === context.userCustomPortraitId) {
+        return slot;
+      }
+    }
+  }
   for (const [slot, portraitId] of context.activeActors.entries()) {
     if (context.matchSpeakerToPortrait?.(speaker, portraitId)) {
       return slot;
@@ -2721,16 +2776,18 @@ function processStagePayload(
       let effectiveParams: Readonly<Record<string, unknown>> = resolvedPreset.params;
       if (typeof resolvedPreset.params.portraitId === 'string') {
         const rawPid = resolvedPreset.params.portraitId.trim();
-        if (isUserNoPortraitPlaceholder(rawPid)) {
+        const boundUserPortrait = resolveBoundUserPortrait(context, rawPid);
+        if (boundUserPortrait === null && isUserNoPortraitPlaceholder(rawPid)) {
           context.infos.push(
             `slice ${slice}：预设 "${resolvedPreset.id}" 命中玩家无立绘占位符 "${rawPid}"，已静默忽略`,
           );
           continue;
         }
+        const effectivePresetPid = boundUserPortrait ?? rawPid;
         const checkedPid = resolvePortraitAgainstWhitelist(
           context.reporter,
           slice,
-          rawPid,
+          effectivePresetPid,
           context.portraits,
           context.customAllowedPortraitUrls,
           context.resolvePortrait,
@@ -2991,7 +3048,7 @@ function processStagePayload(
       {
         keepActors: payload.keepActors === true,
         keepBgEffect: payload.keepBgEffect === true,
-        declaredActorSlots: collectDeclaredActorSlots(payload),
+        declaredActorSlots: collectDeclaredActorSlots(context, payload),
         hasExplicitCurtain: payload.curtain !== undefined,
         hasExplicitBgEffect: payload.bgeffect !== undefined,
         hasExplicitLocation: payload.location !== undefined,
@@ -3107,6 +3164,37 @@ function processStagePayload(
       presetExpansion?.enterModifiers,
       presetExpansion?.exitModifiers,
     );
+  }
+  // 已绑定玩家专属立绘时：若本拍主角开口发言但尚未在场（如旧缓存楼层重播），自动选空槽注入入场（不挤占已有角色）。
+  if (
+    context.userCustomPortraitId !== null &&
+    payload.text !== undefined &&
+    asNonEmptyString(payload.text) !== undefined &&
+    isPlayerSpeaker(context, rawSpeaker)
+  ) {
+    let userAlreadyActive = false;
+    for (const activePid of context.activeActors.values()) {
+      if (activePid === context.userCustomPortraitId) {
+        userAlreadyActive = true;
+        break;
+      }
+    }
+    if (!userAlreadyActive) {
+      const autoSlot = pickAutoEnterSlotForUser(context.activeActors);
+      if (autoSlot !== null) {
+        pushOp(context, slice, {
+          op: 'actor.enter',
+          slot: autoSlot,
+          portraitId: context.userCustomPortraitId,
+          fadeMs: STAGING_DEFAULT_TIMINGS.actorEnterFadeMs,
+        });
+        context.activeActors.set(autoSlot, context.userCustomPortraitId);
+        context.placeholderSlots.delete(autoSlot);
+        context.infos.push(
+          `slice ${slice}：已绑定玩家专属立绘，自动为主角发言在槽位 ${autoSlot} 注入入场`,
+        );
+      }
+    }
   }
   syncThreeActorHorizontalSpread(
     context,
@@ -3695,12 +3783,29 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
   const customPortraitRaw = input.userCustomPortraitId ?? input.boundPlayerPortrait;
   const customPortraitTrimmed =
     typeof customPortraitRaw === 'string' && customPortraitRaw.trim().length > 0
-      ? customPortraitRaw.trim()
+      ? isCustomPortraitUrl(customPortraitRaw)
+        ? normalizeCustomPortraitUrl(customPortraitRaw)
+        : customPortraitRaw.trim()
       : null;
   const { locks: characterLocks, customAllowedPortraitUrls } = buildNormalizedCharacterLocks(
     input.characterLocks,
     customPortraitTrimmed,
   );
+  const resolvedUserCustomPortraitId =
+    customPortraitTrimmed === null
+      ? null
+      : isCustomPortraitUrl(customPortraitTrimmed)
+        ? customPortraitTrimmed
+        : (input.resolvePortrait?.(customPortraitTrimmed) ?? customPortraitTrimmed);
+  const playerNameSet = new Set<string>(['{{user}}', 'user']);
+  if (input.playerNames !== undefined) {
+    for (const rawName of input.playerNames) {
+      const clean = rawName.trim().toLowerCase();
+      if (clean.length > 0) {
+        playerNameSet.add(clean);
+      }
+    }
+  }
 
   const context: CompileContext = {
     ops: [],
@@ -3725,6 +3830,8 @@ export function compileFromAnnotations(input: CompileAnnotationsInput): CompileA
     matchSpeakerToPortrait: input.matchSpeakerToPortrait,
     characterLocks,
     customAllowedPortraitUrls,
+    userCustomPortraitId: resolvedUserCustomPortraitId,
+    playerNameSet,
     silentMissingEmotionMap: input.silentMissingEmotionMap ?? false,
     maxBeatChars: input.maxBeatChars ?? 0,
     scratchpadNote: null,

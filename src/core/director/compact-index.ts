@@ -6,7 +6,7 @@
  * - User Prompt 极薄无状态：仅含「上一楼压缩舞台快照（<=150 tokens）」+「当前楼层正文」，绝不拼接历史聊天。
  */
 
-import type { CharacterLockRule } from '../compile/from-annotations';
+import { type CharacterLockRule, USER_CUSTOM_PORTRAIT_TOKEN } from '../compile/from-annotations';
 import { CORE_EMOTION_NAMES } from '../data/catalogs';
 import type { StageState } from '../stage/stage-at';
 import { type PretaggedFloorResult, pretagFloorMessage } from './block-pretagger';
@@ -707,7 +707,7 @@ export function buildDirectorFloorPrompt(options: {
     const customUser = options.portraitOverrides.userCustomPortraitId?.trim();
     if (customUser && customUser.length > 0) {
       hasCustomUserPortrait = true;
-      lockParts.push(`玩家专属立绘=${customUser}`);
+      lockParts.push(`玩家专属立绘=${USER_CUSTOM_PORTRAIT_TOKEN}`);
     }
     const locks = options.portraitOverrides.characterLocks;
     if (locks !== undefined) {
@@ -723,7 +723,9 @@ export function buildDirectorFloorPrompt(options: {
       userLines.push(`[本聊立绘锁定] ${lockParts.join(' | ')}`);
     }
   }
-  if (!hasCustomUserPortrait) {
+  if (hasCustomUserPortrait) {
+    userLines.push(up.userCustomPortraitRule);
+  } else {
     userLines.push(up.userNoPortraitRule);
   }
 

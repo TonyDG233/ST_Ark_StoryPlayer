@@ -13,6 +13,10 @@ import {
   type CharacterLockRule,
   type CompileAnnotationsResult,
   compileFromAnnotations,
+  isCustomPortraitUrl,
+  isUserCustomPortraitToken,
+  normalizeCustomPortraitUrl,
+  USER_CUSTOM_PORTRAIT_TOKEN,
 } from '../compile/from-annotations';
 import type { StageOp, StageScript } from '../ir/schema';
 import { stageAt } from '../stage/stage-at';
@@ -800,10 +804,14 @@ export function parseAndValidateAssetSheet(
   const portraitSet = new Set(bundle.allowedAssets.portraits);
   const customUrls = new Set<string>();
   const addCustomIfUrl = (raw?: string | null): void => {
-    if (typeof raw === 'string' && /^(?:https?:\/\/|data:image\/)/iu.test(raw.trim())) {
-      customUrls.add(raw.trim());
+    if (typeof raw === 'string' && isCustomPortraitUrl(raw)) {
+      customUrls.add(normalizeCustomPortraitUrl(raw));
     }
   };
+  const hasUserCustomPortrait = Boolean(options?.userCustomPortraitId?.trim());
+  if (hasUserCustomPortrait) {
+    customUrls.add(USER_CUSTOM_PORTRAIT_TOKEN);
+  }
   addCustomIfUrl(options?.userCustomPortraitId);
   if (options?.characterLocks) {
     for (const rule of Object.values(options.characterLocks)) {
@@ -855,7 +863,13 @@ export function parseAndValidateAssetSheet(
 
   const resolvePortrait = (raw?: string): string | undefined => {
     if (!raw || NO_ASSET_PLACEHOLDER_RE.test(raw)) return undefined;
-    if (customUrls.has(raw) || portraitSet.has(raw)) return raw;
+    if (hasUserCustomPortrait && isUserCustomPortraitToken(raw)) {
+      return USER_CUSTOM_PORTRAIT_TOKEN;
+    }
+    const normalizedCustom = isCustomPortraitUrl(raw) ? normalizeCustomPortraitUrl(raw) : raw;
+    if (customUrls.has(normalizedCustom) || portraitSet.has(normalizedCustom)) {
+      return normalizedCustom;
+    }
     const resolved = bundle.resolvePortraitRef(raw);
     if (resolved !== null && portraitSet.has(resolved)) {
       return resolved;
@@ -974,10 +988,12 @@ export function parseAndValidateAssetSheet(
   }
 
   // 2. 预注入用户手动立绘锁定与玩家专属立绘
-  if (options?.userCustomPortraitId) {
-    const pid = options.userCustomPortraitId.trim();
+  if (options?.userCustomPortraitId?.trim()) {
+    const pid = isCustomPortraitUrl(options.userCustomPortraitId)
+      ? normalizeCustomPortraitUrl(options.userCustomPortraitId)
+      : options.userCustomPortraitId.trim();
     if (portraitSet.has(pid) || customUrls.has(pid)) {
-      upsertChar(pid, '{{user}}', '玩家专属立绘');
+      upsertChar(USER_CUSTOM_PORTRAIT_TOKEN, '{{user}}', '玩家专属立绘');
     }
   }
   if (options?.characterLocks) {
@@ -1245,8 +1261,9 @@ export function formatValidatedAssetSheetMarkdown(
   }
 
   const lockParts: string[] = [];
-  if (options?.userCustomPortraitId?.trim()) {
-    lockParts.push(`玩家专属立绘=${options.userCustomPortraitId.trim()}`);
+  const hasUserCustom = Boolean(options?.userCustomPortraitId?.trim());
+  if (hasUserCustom) {
+    lockParts.push(`玩家专属立绘=${USER_CUSTOM_PORTRAIT_TOKEN}`);
   }
   if (options?.characterLocks) {
     for (const [k, rule] of Object.entries(options.characterLocks)) {
@@ -1255,6 +1272,9 @@ export function formatValidatedAssetSheetMarkdown(
   }
   if (lockParts.length > 0) {
     lines.push(`### 本聊立绘锁定\n${lockParts.join(' | ')}`);
+  }
+  if (hasUserCustom) {
+    lines.push(DEFAULT_DIRECTOR_PROMPTS.userPrompt.userCustomPortraitRule);
   }
 
   if (
@@ -1725,7 +1745,7 @@ export async function runDirectorEngine(
     if (customPortrait || options.characterLocks) {
       const lockParts: string[] = [];
       if (customPortrait?.trim()) {
-        lockParts.push(`玩家专属立绘=${customPortrait.trim()}`);
+        lockParts.push(`玩家专属立绘=${USER_CUSTOM_PORTRAIT_TOKEN}`);
       }
       if (options.characterLocks) {
         for (const [k, rule] of Object.entries(options.characterLocks)) {
@@ -1737,6 +1757,9 @@ export async function runDirectorEngine(
       if (lockParts.length > 0) {
         lines.push(`[本聊立绘锁定] ${lockParts.join(' | ')}`);
       }
+    }
+    if (customPortrait?.trim()) {
+      lines.push(up.userCustomPortraitRule);
     }
     if (
       worldbookContext !== null &&

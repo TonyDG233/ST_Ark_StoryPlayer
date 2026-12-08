@@ -307,4 +307,56 @@ describe('StoryPlayerController', () => {
     expect(controller.getSnapshot().text).toBe('快进后立刻出现的句子。');
     controller.dispose();
   });
+
+  it('replay() 优先调用 onReplay 回调重编译最新立绘覆盖后再开播', async () => {
+    const fake = createFakeClock();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const customUrl = '/user/files/ark_user_portrait_new.webp';
+    const assetLoader = new AssetLoader({
+      doc: document,
+      resolver: { resolve: (id) => (id.startsWith('/') ? id : `https://cdn.test/${id}.png`) },
+    });
+    let recompiled = false;
+    const controller = createStoryPlayerController({
+      doc: document,
+      container,
+      assetLoader,
+      clock: fake.clock,
+      instant: true,
+      reducedMotion: false,
+      storage: null,
+      onReplay: async () => {
+        recompiled = true;
+        await controller.load(
+          {
+            irVersion: 1,
+            source: 'annotations',
+            ops: [
+              { op: 'actor.enter', slot: 1, portraitId: customUrl },
+              { op: 'text.say', speaker: '{{user}}', text: '重播后已显示专属立绘。' },
+            ],
+          },
+          { startImmediately: true },
+        );
+        return true;
+      },
+    });
+
+    await controller.load(
+      {
+        irVersion: 1,
+        source: 'annotations',
+        ops: [{ op: 'text.say', speaker: '{{user}}', text: '旧缓存无立绘。' }],
+      },
+      { startImmediately: true },
+    );
+    expect(controller.getSnapshot().text).toBe('旧缓存无立绘。');
+
+    await controller.replay();
+    expect(recompiled).toBe(true);
+    expect(controller.getSnapshot().text).toBe('重播后已显示专属立绘。');
+    expect(container.querySelector('.ark-sp-sprite-img')).not.toBeNull();
+    controller.dispose();
+  });
 });

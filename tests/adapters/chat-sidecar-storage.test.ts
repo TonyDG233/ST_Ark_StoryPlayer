@@ -326,7 +326,8 @@ describe('Wave 6C-1A: 独立聊天旁挂持久化 (COW)、断点续播与立绘�
       },
     });
     expect(prompt.user).toContain('[本聊立绘锁定]');
-    expect(prompt.user).toContain('玩家专属立绘=https://example.test/custom-doc.png');
+    expect(prompt.user).toContain('玩家专属立绘=__USER_CUSTOM_PORTRAIT__');
+    expect(prompt.user).toContain('[玩家专属立绘规则]');
     expect(prompt.user).not.toContain('[玩家立绘占位规则]');
     expect(prompt.user).toContain('凯尔希=avg_003_kalts_alt');
     expect(prompt.user).toContain('阿米娅=无立绘');

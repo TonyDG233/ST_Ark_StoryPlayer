@@ -5,6 +5,10 @@
  * - 未注册条目按 PRTS 官方标准静态路由兜底，确保新章素材开箱可播。
  */
 
+import {
+  isCustomPortraitUrl,
+  normalizeCustomPortraitUrl,
+} from '../core/compile/annotation-normalize';
 import type {
   BackgroundCatalogFile,
   BgmCatalogFile,
@@ -109,8 +113,8 @@ export function createCatalogAssetResolver(sources: CatalogAssetResolverSources)
     if (trimmed.length === 0) {
       return null;
     }
-    if (/^(?:https?:\/\/|data:image\/|\/)/iu.test(trimmed)) {
-      return trimmed;
+    if (isCustomPortraitUrl(trimmed)) {
+      return normalizeCustomPortraitUrl(trimmed);
     }
 
     if (kind === 'background') {

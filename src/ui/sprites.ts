@@ -6,6 +6,7 @@
  * - 两者复用同一套盒模型与缩放定位样式，切换表情时画面尺寸零跳动。
  */
 
+import { isCustomPortraitUrl } from '../core/compile/annotation-normalize';
 import type { PortraitLayoutPack, PortraitLayoutTable } from '../core/data/catalogs';
 import type { StageOp } from '../core/ir/schema';
 import type { AssetLoader } from './asset-loader';
@@ -109,6 +110,13 @@ const SLOT_INDICES: readonly SlotIndex[] = [0, 1, 2, 3];
 const FALLBACK_GEOMETRY: ActorBoxGeometry = {
   size: { x: 1024, y: 1024 },
   pos: { x: 0, y: 0 },
+};
+/** 非官方图集的自定义整身立绘（本地上传 / data URL / 外链）使用舞台内框贴底安全盒，避免被压出 720px 底边。 */
+const CUSTOM_PORTRAIT_GEOMETRY: ActorBoxGeometry = {
+  width: 640,
+  height: 640,
+  left: -320,
+  top: 80,
 };
 const LEVEL_RANK: Readonly<Record<SpriteLevel, number>> = {
   full: 4,
@@ -263,7 +271,11 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
 
   function applyLayout(state: SlotState): void {
     const pack = state.portraitId === null ? undefined : layoutPackFor(state.portraitId);
-    const source: ActorBoxGeometry = pack ?? FALLBACK_GEOMETRY;
+    const source: ActorBoxGeometry =
+      pack ??
+      (state.portraitId !== null && isCustomPortraitUrl(state.portraitId)
+        ? CUSTOM_PORTRAIT_GEOMETRY
+        : FALLBACK_GEOMETRY);
     const box = computeActorBox(source, SLOT_POS[state.slot], {
       scale: state.scale,
       dx: state.x,

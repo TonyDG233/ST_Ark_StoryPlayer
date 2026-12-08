@@ -52,6 +52,7 @@ export interface StoryPlayerControllerOptions {
   readonly onRefreshFloorButton?: () => number | null;
   readonly onJumpToRenderedFloor?: (mesId: number) => void;
   readonly onRedirectActiveFloor?: () => void;
+  readonly onReplay?: () => Promise<boolean> | boolean;
   readonly portraitOverrides?: SkinPortraitOverrides;
   readonly onPortraitOverridesChange?: (next: SkinPortraitOverrides) => void | Promise<void>;
   readonly portraitCatalog?: readonly SkinPortraitCharacterOption[];
@@ -1699,6 +1700,12 @@ export function createStoryPlayerController(
       await stepUntilStop(token, true);
     },
     async replay() {
+      if (options.onReplay !== undefined) {
+        const handled = await Promise.resolve(options.onReplay());
+        if (handled) {
+          return;
+        }
+      }
       await controller.load(script, { startImmediately: true });
     },
     setAuto(on) {
