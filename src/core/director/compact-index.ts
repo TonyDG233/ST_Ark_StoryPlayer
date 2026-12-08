@@ -800,6 +800,10 @@ export const SEARCH_GENERIC_NPCS_TOOL: OpenAiToolDefinition = {
           type: 'string',
           description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.params.gender,
         },
+        race: {
+          type: 'string',
+          description: DEFAULT_DIRECTOR_PROMPTS.tools.search_generic_npcs.params.race,
+        },
         keywords: {
           type: 'array',
           items: { type: 'string' },

@@ -5,7 +5,7 @@
  */
 
 import { type ZodType, z } from 'zod';
-import { GENERIC_NPC_ROLES } from '../data/catalogs';
+import { GENERIC_NPC_RACE_FALLBACKS, GENERIC_NPC_RACES, GENERIC_NPC_ROLES } from '../data/catalogs';
 import type {
   BackgroundEntry,
   BgmEntry,
@@ -51,6 +51,7 @@ export interface GenericNpcHit {
   role: string;
   gender: string;
   ageGroup: string;
+  race?: string;
   visualBrief: string;
   emotions?: string[];
   score: number;
@@ -258,13 +259,14 @@ export function formatBgmHitCompact(hit: Omit<BgmHit, 'score'>): string {
   ].join(' | ');
 }
 
-/** 紧凑单行格式化：`packId | region | role | gender | visualBrief[ | 表情:...]` */
+/** 紧凑单行格式化：`packId | region | role | gender | race | visualBrief[ | 表情:...]` */
 export function formatGenericNpcHitCompact(hit: Omit<GenericNpcHit, 'score'>): string {
   const parts = [
     sanitizePipeField(hit.packId),
     sanitizePipeField(hit.region),
     sanitizePipeField(hit.role),
     sanitizePipeField(hit.gender),
+    sanitizePipeField(hit.race),
     sanitizePipeField(hit.visualBrief),
   ];
   if (hit.emotions !== undefined && hit.emotions.length > 0) {
@@ -650,6 +652,138 @@ function normalizeGenderFilter(raw?: string): string {
   return clean;
 }
 
+const GENERIC_NPC_RACE_SYNONYM_GROUPS: ReadonlyArray<readonly [string, readonly string[]]> = [
+  ['菲林', ['feline', '猫', '猫耳', '猫科', '豹', '虎', '猞猁']],
+  ['黎博利', ['liberi', '鸟', '鸟人', '羽人', '飞禽', '鹰', '鸮', '鹤', '鸦', '企鹅', '鸟翼']],
+  ['萨卡兹', ['sarkaz', '恶魔', '魔族', '血魔', '吸血鬼', '温迪戈', '独眼巨人', '恶魔角']],
+  ['佩洛', ['perro', '狗', '犬', '狗耳', '犬耳', '小狗']],
+  ['沃尔珀', ['vulpo', '狐', '狐狸', '狐耳']],
+  ['阿戈尔', ['aegir', 'ægir', '海族', '海洋', '海洋生物', '鱼', '鲨', '鲸', '章鱼', '水母']],
+  ['库兰塔', ['kuranta', '马', '马耳', '斑马', '骑士马']],
+  ['鲁珀', ['lupo', '狼', '狼耳']],
+  ['乌萨斯', ['ursus', '熊', '熊耳', '棕熊', '北极熊']],
+  ['卡特斯', ['cautus', '兔', '兔子', '兔耳', '长兔耳']],
+  ['卡普里尼', ['caprinae', '羊', '羊角', '山羊', '绵羊', '羚羊']],
+  ['札拉克', ['zalak', '扎拉克', '鼠', '鼠耳', '松鼠', '啮齿', '仓鼠', '豪猪']],
+  ['萨科塔', ['sankta', '天使', '光环', '光翼']],
+  ['斐迪亚', ['pythia', '蛇', '蛇尾', '鳞尾']],
+  ['丰蹄', ['forte', '牛', '牛角', '水牛', '牦牛', '骆驼']],
+  ['埃拉菲亚', ['elafia', '鹿', '鹿角', '驯鹿', '麋鹿']],
+  ['瓦伊凡', ['vouivre', '双足飞龙', '翼龙', '飞龙']],
+  ['萨弗拉', ['savra', '蜥蜴', '壁虎', '变色龙', '蝾螈']],
+  ['鬼', ['oni', '鬼族', '鬼角']],
+  ['阿纳缇', ['anaty', '阿纳提', '鼬', '水獭', '浣熊', '白鼬']],
+  ['杜林', ['durin', '矮人', '侏儒']],
+  ['龙', ['lung', '东方龙', '中国龙', '炎龙']],
+  ['阿达克利斯', ['archosauria', '鳄鱼', '鳄', '鳄尾', '恐龙']],
+  ['德拉克', ['draco', '西方龙', '火龙']],
+  ['瑞柏巴', ['reproba', '鬣狗', '斑鬣狗']],
+  ['麒麟', ['kirin', '麒麟角']],
+  ['阿斯兰', ['aslan', '狮', '狮子', '狮耳']],
+  ['精灵', ['elf', '精灵耳']],
+  ['阿纳萨', ['anasa']],
+  ['塞拉托', ['cerato', '犀牛', '犀牛角']],
+  ['曼提柯', ['manticore', '蝎狮', '蝎尾']],
+  ['皮洛萨', ['pilosa', '树懒']],
+  ['安努拉', ['anura', '蛙', '青蛙', '蟾蜍']],
+  ['匹特拉姆', ['petram', '龟', '乌龟', '陆龟']],
+  ['依特拉', ['itela', 'itra', '麝鹿', '獐']],
+  ['奇美拉', ['chimera', '嵌合体']],
+  ['无显著特征', ['人耳', '无兽耳', '普通人']],
+  ['蒙面遮挡', ['蒙面', '头盔', '面具', '防毒面具', '遮面', '兜帽']],
+  ['兽耳未细分', ['兽耳']],
+  ['非人形', ['机械', '无人机', '动物', '野兽', '海嗣', '灵体', '怪物']],
+];
+
+const GENERIC_NPC_RACE_ALIAS_MAP: ReadonlyMap<string, string> = (() => {
+  const map = new Map<string, string>();
+  for (const canonical of GENERIC_NPC_RACES) {
+    map.set(normalize(canonical), canonical);
+  }
+  for (const [canonical, aliases] of GENERIC_NPC_RACE_SYNONYM_GROUPS) {
+    map.set(normalize(canonical), canonical);
+    for (const alias of aliases) {
+      map.set(normalize(alias), canonical);
+    }
+  }
+  return map;
+})();
+
+const KNOWN_GENERIC_NPC_RACES = new Set<string>(GENERIC_NPC_RACES);
+const GENERIC_NPC_FALLBACK_SET = new Set<string>(GENERIC_NPC_RACE_FALLBACKS);
+
+/** 上半身通常无显眼兽耳/角、与 `无显著特征` 高度安全兼容的种族集合。 */
+const LOW_FEATURE_COMPATIBLE_RACES = new Set<string>([
+  '黎博利',
+  '阿戈尔',
+  '杜林',
+  '萨弗拉',
+  '阿达克利斯',
+  '斐迪亚',
+  '安努拉',
+  '阿纳萨',
+  '匹特拉姆',
+  '依特拉',
+  '皮洛萨',
+  '奇美拉',
+]);
+
+/** 明显兽耳系（短/中兽耳，不含高辨识长兔耳 `卡特斯`）与 `兽耳未细分` 兼容集合。 */
+const FURRY_EAR_COMPATIBLE_RACES = new Set<string>([
+  '菲林',
+  '佩洛',
+  '鲁珀',
+  '沃尔珀',
+  '阿斯兰',
+  '札拉克',
+  '库兰塔',
+  '乌萨斯',
+  '阿纳缇',
+  '瑞柏巴',
+]);
+
+/** 既是国家/地域名也是种族名的重名词集：避免按地域查路人时误过滤。 */
+const REGION_RACE_OVERLAP_SET = new Set<string>(['乌萨斯', '阿戈尔']);
+const NON_HUMANOID_ROLES = new Set<string>(['动物生物', '机械无人机', '灵体异类']);
+
+/** 将种族入参（含 PRTS 英文名、常见中文俗称/特征词及常见错字）规范化为标准泰拉种族名或安全兜底值。 */
+export function normalizeGenericNpcRace(raw?: string): string {
+  const clean = normalize(raw ?? '');
+  if (clean.length === 0) return '';
+  const direct = GENERIC_NPC_RACE_ALIAS_MAP.get(clean);
+  if (direct !== undefined) return direct;
+  if (clean.endsWith('族') && clean.length >= 2) {
+    const stripped = GENERIC_NPC_RACE_ALIAS_MAP.get(clean.slice(0, -1));
+    if (stripped !== undefined) return stripped;
+  }
+  return clean;
+}
+
+function isNonHumanoidRoleQuery(roleNorm: string): boolean {
+  if (roleNorm.length === 0) return false;
+  if (NON_HUMANOID_ROLES.has(roleNorm)) return true;
+  return /动物|生物|机械|无人机|灵体|异类/u.test(roleNorm);
+}
+
+function resolveEffectiveGenericNpcRace(args: { race?: string; keywords?: string[] }): string {
+  const explicit = normalizeGenericNpcRace(args.race);
+  if (explicit.length > 0) {
+    return explicit;
+  }
+  const keywords = dedupeNormalized(args.keywords);
+  for (const kw of keywords) {
+    if (REGION_RACE_OVERLAP_SET.has(kw)) {
+      continue;
+    }
+    const mapped = normalizeGenericNpcRace(kw);
+    // 仅从 keywords 自动推断具体泰拉种族，不劫持「兜帽/头盔/防毒面具/机械」等服装道具词为严格兜底过滤
+    if (KNOWN_GENERIC_NPC_RACES.has(mapped) && !GENERIC_NPC_FALLBACK_SET.has(mapped)) {
+      return mapped;
+    }
+  }
+  return '';
+}
+
 function toGenericNpcHit(entry: GenericNpcEntry, score: number): GenericNpcHit {
   return {
     packId: entry.packId,
@@ -657,6 +791,7 @@ function toGenericNpcHit(entry: GenericNpcEntry, score: number): GenericNpcHit {
     role: entry.role,
     gender: entry.gender,
     ageGroup: entry.ageGroup,
+    ...(entry.race !== undefined ? { race: entry.race } : {}),
     visualBrief: entry.visualBrief,
     ...(entry.emotions !== undefined && entry.emotions.length > 0
       ? { emotions: [...entry.emotions] }
@@ -666,24 +801,91 @@ function toGenericNpcHit(entry: GenericNpcEntry, score: number): GenericNpcHit {
 }
 
 export function searchGenericNpcs(
-  args: { region?: string; role?: string; gender?: string; keywords?: string[]; limit?: number },
+  args: {
+    region?: string;
+    role?: string;
+    gender?: string;
+    race?: string;
+    keywords?: string[];
+    limit?: number;
+  },
   index: DirectorIndex,
 ): GenericNpcHit[] {
   const pool = index.genericNpcs ?? [];
   const region = normalize(args.region ?? '');
   const role = normalize(args.role ?? '');
   const gender = normalizeGenderFilter(args.gender);
+  const effectiveRace = resolveEffectiveGenericNpcRace(args);
   const keywords = dedupeNormalized(args.keywords);
-  if (region.length === 0 && role.length === 0 && gender.length === 0 && keywords.length === 0) {
+  if (
+    region.length === 0 &&
+    role.length === 0 &&
+    gender.length === 0 &&
+    effectiveRace.length === 0 &&
+    keywords.length === 0
+  ) {
     return [];
   }
   const limit = resolveSearchLimit(args.limit);
+  const queryIsExplicitHumanoidRole = role.length > 0 && !isNonHumanoidRoleQuery(role);
 
   const scored: { entry: GenericNpcEntry; score: number }[] = [];
   for (const entry of pool) {
+    const entryRace = entry.race !== undefined ? normalizeGenericNpcRace(entry.race) : '';
+    const isEntryNonHumanoid = entryRace === '非人形' || NON_HUMANOID_ROLES.has(entry.role);
+
     let score = 0;
     let roleMatched = false;
     let regionMatched = false;
+    let raceMatched = false;
+
+    // 双向隔离 `非人形` + 具体人形种族硬过滤防穿帮
+    if (effectiveRace === '非人形') {
+      if (!isEntryNonHumanoid) {
+        continue;
+      }
+      score += 12;
+      raceMatched = true;
+    } else if (effectiveRace.length > 0) {
+      if (isEntryNonHumanoid) {
+        continue;
+      }
+      if (GENERIC_NPC_FALLBACK_SET.has(effectiveRace)) {
+        if (entryRace === effectiveRace) {
+          score += 12;
+          raceMatched = true;
+        } else {
+          continue;
+        }
+      } else if (entryRace.length > 0) {
+        if (entryRace === effectiveRace) {
+          score += 12;
+          raceMatched = true;
+        } else if (entryRace === '无显著特征') {
+          score += LOW_FEATURE_COMPATIBLE_RACES.has(effectiveRace) ? 6 : 2;
+          raceMatched = true;
+        } else if (entryRace === '蒙面遮挡') {
+          score += effectiveRace === '萨科塔' ? 4 : 5;
+          raceMatched = true;
+        } else if (entryRace === '兽耳未细分') {
+          if (FURRY_EAR_COMPATIBLE_RACES.has(effectiveRace)) {
+            score += 4;
+            raceMatched = true;
+          } else {
+            continue;
+          }
+        } else {
+          // 明确异族硬冲突，直接排除
+          continue;
+        }
+      } else {
+        // 旧数据未标 race：向后兼容，低优先级保留
+        score += 1;
+        raceMatched = true;
+      }
+    } else if (queryIsExplicitHumanoidRole && isEntryNonHumanoid) {
+      continue;
+    }
 
     if (region.length > 0 && normalize(entry.region).includes(region)) {
       score += 3;
@@ -708,6 +910,7 @@ export function searchGenericNpcs(
         normalize(entry.visualBrief).includes(kw) ||
         normalize(entry.role).includes(kw) ||
         normalize(entry.region).includes(kw) ||
+        normalize(entry.race ?? '').includes(kw) ||
         entry.keywords.some((item) => normalize(item).includes(kw));
       if (hit) {
         score += 2;
@@ -715,9 +918,10 @@ export function searchGenericNpcs(
       }
     }
 
-    // 仅性别命中而所有实质筛选词（region/role/keywords）全部失配时不返回噪声结果
-    const hasContentFilter = region.length > 0 || role.length > 0 || keywords.length > 0;
-    if (hasContentFilter && !regionMatched && !roleMatched && kwHits === 0) {
+    // 仅性别命中而所有实质筛选词（region/role/race/keywords）全部失配时不返回噪声结果
+    const hasContentFilter =
+      region.length > 0 || role.length > 0 || effectiveRace.length > 0 || keywords.length > 0;
+    if (hasContentFilter && !regionMatched && !roleMatched && !raceMatched && kwHits === 0) {
       continue;
     }
     if (score > 0) {
@@ -1035,20 +1239,40 @@ function buildBgmZeroHitFallback(
 }
 
 function buildGenericNpcZeroHitFallback(
-  args: { region?: string; role?: string; gender?: string; keywords?: string[] },
+  args: { region?: string; role?: string; gender?: string; race?: string; keywords?: string[] },
   index: DirectorIndex,
 ): Record<string, unknown> {
   const pool = index.genericNpcs ?? [];
-  const queries = [args.region ?? '', args.role ?? '', ...(args.keywords ?? [])]
+  const effectiveRace = resolveEffectiveGenericNpcRace(args);
+  const safePool =
+    effectiveRace.length === 0
+      ? pool
+      : effectiveRace === '非人形'
+        ? pool.filter((entry) => {
+            const entryRace = entry.race !== undefined ? normalizeGenericNpcRace(entry.race) : '';
+            return entryRace === '非人形' || NON_HUMANOID_ROLES.has(entry.role);
+          })
+        : pool.filter((entry) => {
+            const entryRace = entry.race !== undefined ? normalizeGenericNpcRace(entry.race) : '';
+            return (
+              entryRace.length === 0 ||
+              entryRace === effectiveRace ||
+              entryRace === '蒙面遮挡' ||
+              entryRace === '无显著特征'
+            );
+          });
+
+  const queries = [args.region ?? '', args.role ?? '', args.race ?? '', ...(args.keywords ?? [])]
     .flatMap((t) => t.split(/\s+/u))
     .map((t) => normalize(t))
     .filter((t) => t.length > 0);
-  const ranked = pool
+  const ranked = safePool
     .map((entry) => ({
       entry,
       score: bestFieldSimilarity(queries, [
         entry.region,
         entry.role,
+        entry.race ?? '',
         entry.visualBrief,
         ...entry.keywords,
       ]),
@@ -1064,7 +1288,10 @@ function buildGenericNpcZeroHitFallback(
     searchedScope: `generic_npcs(${pool.length})`,
     suggestions: ranked.map((item) => formatGenericNpcHitCompact(toGenericNpcHit(item.entry, 0))),
     availableRoles: [...GENERIC_NPC_ROLES],
-    hint: '未命中精确路人包；可放宽地域/性别条件、参考 availableRoles，或调用 vfs_grep("/catalog/generic_npcs.tsv", ...)。',
+    hint:
+      effectiveRace.length > 0
+        ? '未命中精确路人包；为防种族穿帮，以上仅保留同族或安全兜底候选。可改用蒙面遮挡/无显著特征立绘、放宽地域/性别条件，或保持 portraitId: null（无立绘纯对白），亦可调用 vfs_grep("/catalog/generic_npcs.tsv", ...)。'
+        : '未命中精确路人包；可放宽地域/性别条件、参考 availableRoles，或调用 vfs_grep("/catalog/generic_npcs.tsv", ...)。',
   };
 }
 
@@ -1137,6 +1364,7 @@ const SearchGenericNpcsArgsSchema = z
     region: z.string().optional(),
     role: z.string().optional(),
     gender: z.string().optional(),
+    race: z.string().optional(),
     keywords: z.array(z.string()).optional(),
     limit: OptionalLimitSchema,
   })
@@ -1289,6 +1517,7 @@ export function runTool(
         (parsed.data.region?.trim().length ?? 0) > 0 ||
         (parsed.data.role?.trim().length ?? 0) > 0 ||
         (parsed.data.gender?.trim().length ?? 0) > 0 ||
+        (parsed.data.race?.trim().length ?? 0) > 0 ||
         (parsed.data.keywords?.some((k) => k.trim().length > 0) ?? false);
       if (hits.length === 0 && hasFilter) {
         return {

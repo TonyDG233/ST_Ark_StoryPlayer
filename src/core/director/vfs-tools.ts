@@ -235,12 +235,12 @@ export function buildDirectorVfs(options: {
 
   // 3. /catalog/generic_npcs.tsv（全模式常驻，零静态 System Prompt 膨胀；多差分路人透出可用情绪）
   const genericNpcRows: string[] = [
-    'packId\tregion\trole\tgender\tageGroup\tvisualBrief\tkeywords\temotions',
+    'packId\tregion\trole\tgender\tageGroup\trace\tvisualBrief\tkeywords\temotions',
   ];
   for (const npc of options.bundle.genericNpcs) {
     const ems = npc.emotions && npc.emotions.length > 0 ? npc.emotions.join(',') : '';
     genericNpcRows.push(
-      `${npc.packId}\t${npc.region}\t${npc.role}\t${npc.gender}\t${npc.ageGroup}\t${npc.visualBrief}\t${npc.keywords.join(',')}\t${ems}`,
+      `${npc.packId}\t${npc.region}\t${npc.role}\t${npc.gender}\t${npc.ageGroup}\t${npc.race ?? ''}\t${npc.visualBrief}\t${npc.keywords.join(',')}\t${ems}`,
     );
   }
   files['/catalog/generic_npcs.tsv'] = genericNpcRows.join('\n');

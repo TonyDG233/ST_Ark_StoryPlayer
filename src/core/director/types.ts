@@ -20,6 +20,7 @@ export interface GenericNpcEntry {
   role: string;
   gender: 'male' | 'female' | 'unknown';
   ageGroup: 'child' | 'youth' | 'adult' | 'elder' | 'unknown';
+  race?: string;
   visualBrief: string;
   keywords: string[];
   emotions?: string[];

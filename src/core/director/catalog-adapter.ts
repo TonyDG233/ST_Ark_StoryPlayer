@@ -71,6 +71,7 @@ export interface GenericNpcMeta {
   readonly role: string;
   readonly gender: string;
   readonly ageGroup: string;
+  readonly race?: string;
   readonly visualBrief: string;
   readonly keywords: readonly string[];
   readonly emotions?: readonly string[];
@@ -1160,6 +1161,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
       if (existingMeta !== undefined && existingMeta.isGenericNpc !== true) continue;
 
       const keywords = dedupeStrings(sem.keywords);
+      const race = sem.race?.trim();
       const ems = Object.keys(emotionMap[packId] ?? {}) as CoreEmotion[];
       const noteMap = emotionNotes[packId];
       const displayEmotions = ems.map((emotion) => {
@@ -1172,6 +1174,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         role: sem.role,
         gender: sem.gender,
         ageGroup: sem.ageGroup,
+        ...(race !== undefined && race.length > 0 ? { race } : {}),
         visualBrief: sem.visualBrief.trim(),
         keywords,
         ...(displayEmotions.length > 0 ? { emotions: displayEmotions } : {}),
@@ -1182,6 +1185,7 @@ export function buildDirectorCatalogBundle(sources: DirectorCatalogSources): Dir
         role: sem.role,
         gender: sem.gender,
         ageGroup: sem.ageGroup,
+        ...(race !== undefined && race.length > 0 ? { race } : {}),
         visualBrief: sem.visualBrief.trim(),
         keywords,
         ...(displayEmotions.length > 0 ? { emotions: displayEmotions } : {}),

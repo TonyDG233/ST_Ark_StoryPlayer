@@ -848,11 +848,71 @@ export const GENERIC_NPC_ROLES = [
 export const GenericNpcRoleSchema = z.enum(GENERIC_NPC_ROLES);
 export type GenericNpcRole = z.infer<typeof GenericNpcRoleSchema>;
 
+/** PRTS Wiki 权威 36 个官方泰拉人类种族（严格按 PRTS 官方汉字写法）。 */
+export const GENERIC_NPC_TERRA_RACES = [
+  '阿达克利斯',
+  '阿戈尔',
+  '阿斯兰',
+  '阿纳缇',
+  '阿纳萨',
+  '埃拉菲亚',
+  '安努拉',
+  '德拉克',
+  '杜林',
+  '斐迪亚',
+  '菲林',
+  '丰蹄',
+  '鬼',
+  '精灵',
+  '卡普里尼',
+  '卡特斯',
+  '库兰塔',
+  '黎博利',
+  '龙',
+  '鲁珀',
+  '曼提柯',
+  '佩洛',
+  '皮洛萨',
+  '匹特拉姆',
+  '麒麟',
+  '奇美拉',
+  '瑞柏巴',
+  '萨弗拉',
+  '萨卡兹',
+  '萨科塔',
+  '塞拉托',
+  '瓦伊凡',
+  '沃尔珀',
+  '乌萨斯',
+  '依特拉',
+  '札拉克',
+] as const;
+
+export type GenericNpcTerraRace = (typeof GENERIC_NPC_TERRA_RACES)[number];
+
+/** 4 个工程安全兜底值。 */
+export const GENERIC_NPC_RACE_FALLBACKS = [
+  '无显著特征',
+  '蒙面遮挡',
+  '兽耳未细分',
+  '非人形',
+] as const;
+
+export type GenericNpcRaceFallback = (typeof GENERIC_NPC_RACE_FALLBACKS)[number];
+
+export const GENERIC_NPC_RACES = [
+  ...GENERIC_NPC_TERRA_RACES,
+  ...GENERIC_NPC_RACE_FALLBACKS,
+] as const;
+
+export type GenericNpcRace = (typeof GENERIC_NPC_RACES)[number];
+
 export const GenericNpcSemanticEntrySchema = z.object({
   region: NonEmptyStringSchema,
   role: GenericNpcRoleSchema,
   gender: z.enum(['male', 'female', 'unknown']),
   ageGroup: z.enum(['child', 'youth', 'adult', 'elder', 'unknown']),
+  race: NonEmptyStringSchema.optional(),
   visualBrief: NonEmptyStringSchema,
   keywords: z.array(NonEmptyStringSchema).min(1),
 });

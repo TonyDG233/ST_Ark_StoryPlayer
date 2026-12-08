@@ -16,7 +16,12 @@ import {
   DIRECTOR_THREE_ACTOR_SPREAD_X,
   stripMatchingOuterQuotes,
 } from '../../src/core/compile/from-annotations';
-import { FaceEmotionsFileSchema } from '../../src/core/data/catalogs';
+import {
+  FaceEmotionsFileSchema,
+  GENERIC_NPC_RACES,
+  GENERIC_NPC_TERRA_RACES,
+  tryParseGenericNpcSemanticsFile,
+} from '../../src/core/data/catalogs';
 import { pretagFloorMessage } from '../../src/core/director/block-pretagger';
 import { buildDirectorCatalogBundle } from '../../src/core/director/catalog-adapter';
 import {
@@ -44,7 +49,13 @@ import {
   expandRuntimeCatalogPackage,
   type RuntimeCatalogPackage,
 } from '../../src/core/director/runtime-catalog';
-import { runTool, searchBackgrounds, searchCharacters } from '../../src/core/director/tools';
+import {
+  normalizeGenericNpcRace,
+  runTool,
+  searchBackgrounds,
+  searchCharacters,
+  searchGenericNpcs,
+} from '../../src/core/director/tools';
 import {
   buildDirectorVfs,
   createVfsToolExecutionState,
@@ -2026,5 +2037,205 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     );
     const md = formatValidatedAssetSheetMarkdown(sheet);
     expect(md).toContain('avg_npc_092 | 表情: 平静,担忧(拄拐杖) (村口引路)');
+  });
+
+  it('通用 NPC 种族权威字典、防穿帮硬过滤、同义词/重名防误杀与零命中安全回退', () => {
+    // 1. 校验 36 泰拉人类种族 + 4 安全兜底 = 40，汉字严格按 PRTS 官方写法
+    expect(GENERIC_NPC_TERRA_RACES).toHaveLength(36);
+    expect(GENERIC_NPC_RACES).toHaveLength(40);
+    for (const required of ['札拉克', '阿纳缇', '斐迪亚', '塞拉托', '匹特拉姆', '依特拉', '精灵']) {
+      expect(GENERIC_NPC_TERRA_RACES).toContain(required);
+    }
+
+    // 2. 同义词与常见错字归一
+    expect(normalizeGenericNpcRace('鸟人')).toBe('黎博利');
+    expect(normalizeGenericNpcRace('狗耳')).toBe('佩洛');
+    expect(normalizeGenericNpcRace('扎拉克')).toBe('札拉克');
+    expect(normalizeGenericNpcRace('阿纳提')).toBe('阿纳缇');
+
+    // 3. 构建通用路人语义集（含哥伦比亚黎博利官员外测场景、猫耳侍者、乌萨斯跨族平民、无 race 旧数据）
+    const genericSem = tryParseGenericNpcSemanticsFile({
+      avg_npc_liberi_lat: {
+        region: '拉特兰',
+        role: '贵族官员',
+        gender: 'male',
+        ageGroup: 'adult',
+        race: '黎博利',
+        visualBrief: '拉特兰羽饰礼服男性官员',
+        keywords: ['官员', '礼服', '羽饰'],
+      },
+      avg_npc_col_plain: {
+        region: '哥伦比亚',
+        role: '贵族官员',
+        gender: 'male',
+        ageGroup: 'adult',
+        race: '无显著特征',
+        visualBrief: '哥伦比亚西装行政官，无显眼兽耳',
+        keywords: ['西装', '官员', '行政官'],
+      },
+      avg_npc_col_mask: {
+        region: '哥伦比亚',
+        role: '贵族官员',
+        gender: 'male',
+        ageGroup: 'adult',
+        race: '蒙面遮挡',
+        visualBrief: '戴面具与礼帽的哥伦比亚神秘官僚',
+        keywords: ['面具', '官员', '礼帽'],
+      },
+      avg_npc_col_perro: {
+        region: '哥伦比亚',
+        role: '贵族官员',
+        gender: 'male',
+        ageGroup: 'adult',
+        race: '佩洛',
+        visualBrief: '长有明显垂耳狗耳的哥伦比亚男官员',
+        keywords: ['狗耳', '西装', '官员'],
+      },
+      avg_npc_col_furry: {
+        region: '哥伦比亚',
+        role: '贵族官员',
+        gender: 'male',
+        ageGroup: 'adult',
+        race: '兽耳未细分',
+        visualBrief: '长有短兽耳的哥伦比亚西装官僚',
+        keywords: ['兽耳', '官员'],
+      },
+      avg_npc_col_drone: {
+        region: '哥伦比亚',
+        role: '贵族官员',
+        gender: 'unknown',
+        ageGroup: 'unknown',
+        race: '非人形',
+        visualBrief: '哥伦比亚自动办公机械终端',
+        keywords: ['机械', '终端', '官员'],
+      },
+      avg_npc_feline_waiter: {
+        region: '维多利亚',
+        role: '商贩工人',
+        gender: 'female',
+        ageGroup: 'youth',
+        race: '菲林',
+        visualBrief: '戴领结的菲林猫耳女侍者',
+        keywords: ['侍者', '服务员', '猫耳'],
+      },
+      avg_npc_ursus_feline_civ: {
+        region: '乌萨斯',
+        role: '平民',
+        gender: 'female',
+        ageGroup: 'adult',
+        race: '菲林',
+        visualBrief: '穿厚棉袄的乌萨斯普通菲林市民',
+        keywords: ['市民', '棉袄'],
+      },
+      avg_npc_ursus_bear_civ: {
+        region: '乌萨斯',
+        role: '平民',
+        gender: 'male',
+        ageGroup: 'adult',
+        race: '乌萨斯',
+        visualBrief: '身形魁梧的乌萨斯熊族市民',
+        keywords: ['市民', '大衣'],
+      },
+      avg_npc_legacy_untagged: {
+        region: '通用',
+        role: '平民',
+        gender: 'male',
+        ageGroup: 'adult',
+        visualBrief: '未标种族字段的旧数据路人',
+        keywords: ['路人'],
+      },
+    });
+    expect(genericSem).not.toBeNull();
+
+    const expanded = expandRuntimeCatalogPackage(TEST_PKG, {
+      genericNpcSemantics: genericSem,
+    });
+    const ctx = { history: [], memory: [] };
+
+    // 4. 外测真实场景：哥伦比亚黎博利男性贵族官员
+    const liberiHits = searchGenericNpcs(
+      { region: '哥伦比亚', role: '贵族官员', gender: 'male', race: '黎博利' },
+      expanded.bundle.index,
+    );
+    const liberiIds = liberiHits.map((h) => h.packId);
+    expect(liberiIds[0]).toBe('avg_npc_liberi_lat');
+    expect(liberiIds).toContain('avg_npc_col_plain');
+    expect(liberiIds).toContain('avg_npc_col_mask');
+    expect(liberiIds).not.toContain('avg_npc_col_perro');
+    expect(liberiIds).not.toContain('avg_npc_col_furry');
+    expect(liberiIds).not.toContain('avg_npc_col_drone');
+
+    // 5. 忘传 race 但 keywords 含 ['猫耳', '侍者'] 自动触发菲林防穿帮
+    const autoFelineHits = searchGenericNpcs({ keywords: ['猫耳', '侍者'] }, expanded.bundle.index);
+    const autoFelineIds = autoFelineHits.map((h) => h.packId);
+    expect(autoFelineIds[0]).toBe('avg_npc_feline_waiter');
+    expect(autoFelineIds).not.toContain('avg_npc_col_perro');
+    expect(autoFelineIds).not.toContain('avg_npc_liberi_lat');
+    expect(autoFelineIds).not.toContain('avg_npc_col_drone');
+
+    // 6. 国家与种族重名防误杀：region='乌萨斯', role='平民' 不把非熊族乌萨斯平民过滤掉
+    const ursusCivHits = searchGenericNpcs(
+      { region: '乌萨斯', role: '平民' },
+      expanded.bundle.index,
+    );
+    const ursusCivIds = ursusCivHits.map((h) => h.packId);
+    expect(ursusCivIds).toContain('avg_npc_ursus_feline_civ');
+    expect(ursusCivIds).toContain('avg_npc_ursus_bear_civ');
+
+    // 7. 罕见种族零命中回退：suggestions 严禁含冲突异族，且 hint 提示安全兜底与 portraitId: null
+    const rarePoolIndex = {
+      ...expanded.bundle.index,
+      genericNpcs: (expanded.bundle.index.genericNpcs ?? []).filter(
+        (n) => n.packId === 'avg_npc_col_perro' || n.packId === 'avg_npc_col_drone',
+      ),
+    };
+    const rareRes = runTool(
+      'search_generic_npcs',
+      { region: '哥伦比亚', role: '贵族官员', race: '麒麟' },
+      { index: rarePoolIndex, context: ctx },
+    );
+    expect(rareRes.ok).toBe(true);
+    if (rareRes.ok) {
+      const payload = rareRes.result as {
+        hits: unknown[];
+        suggestions: string[];
+        hint: string;
+      };
+      expect(payload.hits).toEqual([]);
+      expect(payload.suggestions).toEqual([]);
+      expect(payload.hint).toContain('蒙面遮挡/无显著特征');
+      expect(payload.hint).toContain('portraitId: null');
+    }
+
+    // 8. 紧凑输出含 race 列（无 race 时输出 -）与 /catalog/generic_npcs.tsv 含 race 列
+    const compactRes = runTool(
+      'search_generic_npcs',
+      { region: '哥伦比亚', role: '贵族官员', gender: 'male', race: '黎博利' },
+      { index: expanded.bundle.index, context: ctx },
+    );
+    expect(compactRes.ok).toBe(true);
+    if (compactRes.ok) {
+      const lines = compactRes.result as string[];
+      expect(lines[0]).toBe(
+        'avg_npc_liberi_lat | 拉特兰 | 贵族官员 | male | 黎博利 | 拉特兰羽饰礼服男性官员',
+      );
+      expect(lines.some((line) => line.includes('| - | 未标种族字段的旧数据路人'))).toBe(true);
+    }
+
+    const vfs = buildDirectorVfs({ bundle: expanded.bundle, includeCatalogTsv: true });
+    const state = createVfsToolExecutionState();
+    const tsvRes = runVfsTool('vfs_read', { path: '/catalog/generic_npcs.tsv' }, vfs, state);
+    expect(tsvRes.ok).toBe(true);
+    if (tsvRes.ok) {
+      const content = (tsvRes.result as { content: string }).content;
+      const rows = content.split('\n');
+      expect(rows[0]).toBe(
+        'packId\tregion\trole\tgender\tageGroup\trace\tvisualBrief\tkeywords\temotions',
+      );
+      expect(content).toContain(
+        'avg_npc_liberi_lat\t拉特兰\t贵族官员\tmale\tadult\t黎博利\t拉特兰羽饰礼服男性官员',
+      );
+    }
+    vfs.dispose();
   });
 });
