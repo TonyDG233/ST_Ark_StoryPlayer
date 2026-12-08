@@ -28,19 +28,26 @@
 
 ### 方式一：SillyTavern 原生扩展（推荐 PC / 长期使用）
 
+**在线 URL 安装（推荐，支持插件内一键原地更新）**：
+
 1. 打开 SillyTavern → 顶部 **扩展（Extensions）** → **安装扩展（Install extension）**。
 2. 仓库 URL 填写：
    ```text
    https://github.com/TonyDG233/ST_Ark_StoryPlayer
    ```
-3. **分支（Branch）**填写：**`release`**（仅含精简构建产物，下载快、支持原生检查与一键更新）。
+3. **分支（Branch）**填写：**`release`**（由酒馆后端直接拉取精简产物分支，下载快且支持一键更新）。
 4. 安装完成后刷新页面，即可在输入栏或最新 AI 回复底部入口启动剧场。
+
+**离线 ZIP 手动安装（酒馆所在机器无法直连 GitHub 时）**：
+
+1. 前往 [Releases 页面](https://github.com/TonyDG233/ST_Ark_StoryPlayer/releases/latest) 下载 `ark-story-player-extension-v*.zip`。
+2. 解压到 SillyTavern 第三方扩展目录（如 `data/default-user/extensions/ST_Ark_StoryPlayer/` 或 `public/scripts/extensions/third-party/ST_Ark_StoryPlayer/`），重启或刷新页面即可生效（注意：手动解压安装不含 `.git` 目录，后续需手动覆盖升级，无法使用原生 Git 一键拉取更新）。
 
 ### 方式二：酒馆助手（TavernHelper / JS-Slash-Runner）单体脚本
 
 1. 前往本仓库 [Releases 页面](https://github.com/TonyDG233/ST_Ark_StoryPlayer/releases/latest) 下载 `ark-story-player.tavernhelper.json`。
 2. 在 SillyTavern 中打开 **酒馆助手 → 脚本库 → 导入脚本**，选择下载的 JSON 文件并启用。
-3. 启用后在输入栏点击 **「Ark播放器」** 按钮或最新 AI 回复底部快捷入口即可进入全屏剧场。
+3. 启用后在输入栏点击 **「Ark播放器」** 按钮或最新 AI 回复底部快捷入口即可进入全屏剧场（后续可直接在插件设置里一键原地更新）。
 
 ---
 

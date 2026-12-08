@@ -79,7 +79,6 @@ jobs:
         run: |
           VERSION="${{ steps.meta.outputs.version }}"
           (cd release-stage && zip -r "../release-artifacts/ark-story-player-extension-v${VERSION}.zip" . -x "ark-story-player.tavernhelper.json" ".git" ".git/*")
-          cp dist/tavernhelper/ark-story-player.tavernhelper.json "release-artifacts/ark-story-player-v${VERSION}.tavernhelper.json"
           cp dist/tavernhelper/ark-story-player.tavernhelper.json release-artifacts/ark-story-player.tavernhelper.json
           cp dist/version.json release-artifacts/version.json
           node scripts/release-utils.mjs extract-changelog "${VERSION}" docs/CHANGELOGS.md release-artifacts/RELEASE_NOTES.md
@@ -115,7 +114,6 @@ jobs:
           TAG="${{ steps.meta.outputs.tag }}"
           ASSETS=(
             "release-artifacts/ark-story-player-extension-v${VERSION}.zip"
-            "release-artifacts/ark-story-player-v${VERSION}.tavernhelper.json"
             "release-artifacts/ark-story-player.tavernhelper.json"
             "release-artifacts/version.json"
           )
