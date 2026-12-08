@@ -104,21 +104,56 @@ export function hashFloorText(text: string): string {
 }
 
 const NON_PROSE_CACHE_BLOCK_RE =
-  /<(thinking|thought|cot|reasoning|updatevariable|tableedit|table_edit|status|statusbar|summary|details|style|script|memory|memory_summary)\b[^>]*>[\s\S]*?<\/\1>/giu;
+  /<(thinking|thought|think_nya|report_nya|cot|reasoning|updatevariable|tableedit|table_edit|status|statusbar|status_bar|summary|details|style|script|memory|memory_summary|options|comment|silu|weizhi|background|os|meta|mvu)\b[^>]*>[\s\S]*?<\/\1~?>/giu;
 
 /** 剔除酒馆插件/正则会在后续楼层动态改写的非正文元数据块，生成稳定正文文本供缓存命中兜底。 */
 export function extractStableProseForCache(text: string): string {
-  let cleaned = text.replace(/<!--[\s\S]*?-->/gu, '');
+  let cleaned = text.replace(/<!--[\s\S]*?-->/gu, '').replace(/<tag_fixed\s*\/?>/giu, '');
   let prev = '';
   while (cleaned !== prev) {
     prev = cleaned;
     cleaned = cleaned.replace(NON_PROSE_CACHE_BLOCK_RE, '');
   }
+  // 剥离包裹正文的 <game>...</game> 外壳，避免正文外壳标签增删导致指纹漂移
+  cleaned = cleaned.replace(/<\/?game\b[^>]*>/giu, '');
   // 剔除开头残留的孤立闭合思维链标签块（如 `... </konatan_planning~>`）
   cleaned = cleaned.replace(/^\s*[\s\S]*?<\/[a-zA-Z0-9_\u4e00-\u9fff~-]{2,64}>\s*/u, (match) =>
     match.length < cleaned.length * 0.75 ? '' : match,
   );
   return cleaned.replace(/\s+/gu, ' ').trim();
+}
+
+/** 从缓存 JSONL 中提取若干代表性台词/旁白片段（用于外部插件改写楼层标签后的内容锚点比对）。 */
+export function extractAnchorSnippetsFromJsonl(jsonl: string): readonly string[] {
+  const candidates: string[] = [];
+  for (const rawLine of jsonl.split(/\r?\n/u)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed.startsWith('{')) continue;
+    try {
+      const obj = JSON.parse(trimmed) as { text?: unknown };
+      if (typeof obj.text !== 'string') continue;
+      if (obj.text.includes('{{') || obj.text.includes('}}')) continue;
+      const clean = obj.text
+        .replace(/[*_`~]/gu, '')
+        .replace(/^[「『“"'‘]+|[」』”"'’]+$/gu, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      if (clean.length >= 8) {
+        candidates.push(clean.slice(0, 20));
+      }
+    } catch {
+      // 忽略单行解析异常
+    }
+  }
+  if (candidates.length <= 5) return candidates;
+  const indices = [
+    0,
+    Math.floor(candidates.length * 0.25),
+    Math.floor(candidates.length * 0.5),
+    Math.floor(candidates.length * 0.75),
+    candidates.length - 1,
+  ];
+  return [...new Set(indices.map((idx) => candidates[idx] ?? ''))].filter((s) => s.length >= 8);
 }
 
 export function hashFloorProse(text: string): string {

@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadRuntimeDirectorCatalogs } from '../../src/adapters/browser-director';
@@ -9,9 +11,11 @@ import {
   createIndexedDbChatArchiveBackend,
   isValidArkChatBundle,
 } from '../../src/adapters/chat-archive-persistence';
+import { computeChatHash, createChatSidecarStorage } from '../../src/adapters/chat-sidecar-storage';
 import {
   buildFloorCacheKey,
   createFloorDirectorCache,
+  extractStableProseForCache,
   hashFloorText,
   normalizeFloorCacheEntry,
 } from '../../src/adapters/director-cache';
@@ -1513,5 +1517,311 @@ describe('createStExtensionRuntime 全屏挂载、并发锁、三 Tab 诊断与�
         configurable: true,
       });
     }
+  });
+
+  it('并发启动水合不丢缓存：慢速 /user/files 水合期间打开待机态与播放同一最新楼层均等待完成并直接命中缓存', async () => {
+    const floorText = '罗德岛舰桥的夜风吹过窗棂，阿米娅轻轻推开了档案室的门。';
+    const rawChatId = 'concurrent-hydrate-chat-001';
+    const chatIdentity = `st:0:${hashFloorText(rawChatId)}`;
+    const chatHash = computeChatHash(chatIdentity);
+    const pointerFilename = `ark_stage_${chatHash}_1_1700000001.json`;
+
+    document.body.innerHTML = `
+      <div id="chat">
+        <div class="mes" mesid="0" is_user="true"><div class="mes_block"><div class="mes_text">开始</div></div></div>
+        <div class="mes" mesid="1" is_user="false"><div class="mes_block"><div class="mes_text">${floorText}</div></div></div>
+      </div>
+    `;
+    const eventHandlers = new Map<string, Array<() => void>>();
+    const winWithTh = window as unknown as Record<string, unknown>;
+    winWithTh.SillyTavern = {
+      getCurrentChatId: () => rawChatId,
+      getContext: () => ({
+        chatId: rawChatId,
+        characterId: 0,
+        name1: '博士',
+        name2: '阿米娅',
+        chat: [
+          { mes: '开始', is_user: true, is_system: false, name: '博士', swipe_id: 0 },
+          { mes: floorText, is_user: false, is_system: false, name: '阿米娅', swipe_id: 0 },
+        ],
+        extensionSettings: {
+          [ST_EXTENSION_SETTINGS_KEY]: {
+            filePointers: { [chatHash]: pointerFilename },
+          },
+        },
+        saveSettingsDebounced: vi.fn(),
+      }),
+    };
+    winWithTh.getScriptId = () => 'script-hydrate-race';
+    winWithTh.getScriptButtons = () => [];
+    winWithTh.replaceScriptButtons = vi.fn();
+    winWithTh.getButtonEvent = (name: string) => `btn_ev:${name}`;
+    winWithTh.eventOn = (ev: string, fn: () => void) => {
+      const list = eventHandlers.get(ev) ?? [];
+      list.push(fn);
+      eventHandlers.set(ev, list);
+    };
+
+    const gzB64 = gzipSync(Buffer.from(JSON.stringify(SAMPLE_RUNTIME_PKG), 'utf8')).toString(
+      'base64',
+    );
+    const sidecarArchive = {
+      schemaVersion: 1,
+      chatIdentity,
+      chatHash,
+      updatedAt: '2026-12-09T00:00:00.000Z',
+      floors: {
+        '1': {
+          mesId: 1,
+          swipeId: 0,
+          contentHash: hashFloorText(floorText),
+          mode: 'full',
+          expandedJsonl: JSON.stringify({
+            slice: 1,
+            op: 'stage.set',
+            payload: {
+              background: 'bg_rhodesroom',
+              speaker: '阿米娅',
+              text: '罗德岛舰桥的夜风吹过窗棂。',
+            },
+          }),
+          startSnapshot: null,
+          endSnapshot: {
+            backgroundId: 'bg_rhodesroom',
+            bgmKey: null,
+            actors: [],
+          },
+          directorScratchpad: null,
+          lastBeatIndex: 0,
+          warnings: [],
+          infos: [],
+          updatedAt: '2026-12-09T00:00:00.000Z',
+        },
+      },
+      portraitOverrides: { characterLocks: {} },
+    };
+
+    let sidecarFetchCount = 0;
+    let directorApiCalls = 0;
+    const mockSidecarFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes(`/user/files/${pointerFilename}`)) {
+        sidecarFetchCount += 1;
+        // 故意制造 45ms 网络延迟，验证并发调用方共同 await 同一水合 Promise
+        await new Promise((r) => setTimeout(r, 45));
+        return new Response(JSON.stringify(sidecarArchive), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    });
+    const mockFetch = vi.fn(async () => {
+      directorApiCalls += 1;
+      return new Response(JSON.stringify({ error: 'unexpected director call' }), { status: 500 });
+    });
+
+    const rt = createStExtensionRuntime({
+      doc: document,
+      win: window,
+      instant: true,
+      cache: createFloorDirectorCache({ indexedDB: null }),
+      sidecarStorage: createChatSidecarStorage({
+        win: window,
+        fetchImpl: mockSidecarFetch as unknown as typeof fetch,
+      }),
+      embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
+      fetchImpl: mockFetch as unknown as typeof fetch,
+      reinstall: true,
+    });
+    rt.updateSettings({
+      apiBase: 'http://127.0.0.1:9999/v1',
+      indexMode: 'full',
+      prtsOnlineAssets: false,
+    });
+
+    // 启动后立即（水合尚未完成时）点击脚本按钮进入待机态
+    for (const fn of eventHandlers.get('btn_ev:Ark播放器') ?? []) {
+      fn();
+    }
+    await new Promise((r) => setTimeout(r, 80));
+
+    const primaryBtn = rt.root.querySelector<HTMLButtonElement>('[data-ark-action="end-primary"]');
+    const redirectBtn = rt.root.querySelector<HTMLButtonElement>(
+      '[data-ark-action="end-redirect"]',
+    );
+    expect(sidecarFetchCount).toBe(1);
+    expect(primaryBtn?.textContent).toBe('继续播放');
+    expect(redirectBtn?.hidden).toBe(false);
+
+    // 紧接着播放最新楼：必须 100% 命中已水合缓存，0 次 AI 导演请求
+    const playRes = await rt.playFloor(1, { openStage: true });
+    expect(playRes.fromCache).toBe(true);
+    expect(directorApiCalls).toBe(0);
+
+    rt.dispose();
+    delete winWithTh.getScriptId;
+    delete winWithTh.getScriptButtons;
+    delete winWithTh.replaceScriptButtons;
+    delete winWithTh.getButtonEvent;
+    delete winWithTh.eventOn;
+  });
+
+  it('v2 缓存兼容外部预设/插件非正文标签变更（think_nya/options/comment/game）与锚点回退，且 LOG 与播放命中判定完全一致', async () => {
+    const rawWithPluginTags = [
+      '<think_nya>预设思考块</think_nya>',
+      '<game>',
+      '甲板上的警示灯闪烁着微弱的琥珀色光芒。',
+      '“博士，舰桥的通信链路已经恢复正常了。”阿米娅轻声汇报。',
+      '</game>',
+      '<options>1. 前往舰桥\n2. 留在甲板</options>',
+      '<comment>小剧场备注</comment><tag_fixed/>',
+    ].join('\n');
+    const strippedProse = extractStableProseForCache(rawWithPluginTags);
+    expect(strippedProse).not.toContain('预设思考块');
+    expect(strippedProse).not.toContain('前往舰桥');
+    expect(strippedProse).not.toContain('小剧场备注');
+    expect(strippedProse).toContain('甲板上的警示灯闪烁着微弱的琥珀色光芒。');
+
+    const chatList = [
+      { name: '博士', is_user: true, mes: '汇报情况', swipe_id: 0 },
+      { name: '阿米娅', is_user: false, mes: rawWithPluginTags, swipe_id: 0 },
+    ];
+    const rawChatId = 'anchor-fallback-consistency-chat';
+    window.SillyTavern = {
+      getCurrentChatId: () => rawChatId,
+      getContext: () => ({
+        characters: [{ name: '阿米娅' }],
+        characterId: 0,
+        name1: '博士',
+        name2: '阿米娅',
+        chatId: rawChatId,
+        chat: chatList,
+        eventSource: { on: () => undefined, removeListener: () => undefined },
+        eventTypes: {},
+        extensionSettings: {},
+      }),
+    };
+
+    const gzB64 = gzipSync(Buffer.from(JSON.stringify(SAMPLE_RUNTIME_PKG), 'utf8')).toString(
+      'base64',
+    );
+    let apiCalls = 0;
+    const mockFetch = vi.fn(async () => {
+      apiCalls += 1;
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: JSON.stringify({
+                  slice: 1,
+                  op: 'stage.set',
+                  payload: {
+                    background: 'bg_rhodesroom',
+                    speaker: '阿米娅',
+                    text: '全新的重写台词内容。',
+                  },
+                }),
+              },
+            },
+          ],
+          usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+
+    const memCache = createFloorDirectorCache({ indexedDB: null });
+    const chatIdentity = readStChatIdentity(window);
+    const oldContentHash = hashFloorText('旧版带未剔除标签时的原文');
+    // 预置一条旧版 v2 缓存：其 contentHash 和 proseHash 都与当前楼层不同（模拟更新前旧算法计算出的 v2 proseHash）
+    await memCache.put(
+      {
+        schemaVersion: 2,
+        key: buildFloorCacheKey({
+          chatIdentity,
+          mesId: 1,
+          swipeId: 0,
+          contentHash: oldContentHash,
+        }),
+        chatIdentity,
+        mesId: 1,
+        swipeId: 0,
+        contentHash: oldContentHash,
+        proseHash: 'deadbeef',
+        mode: 'full',
+        jsonl: JSON.stringify({
+          slice: 1,
+          op: 'stage.set',
+          payload: {
+            background: 'bg_rhodesroom',
+            speaker: '阿米娅',
+            text: '博士，舰桥的通信链路已经恢复正常了。',
+          },
+        }),
+        startSnapshot: null,
+        endSnapshot: {
+          backgroundId: 'bg_rhodesroom',
+          bgmKey: null,
+          actors: [],
+        },
+        nextStageSnapshot: {
+          backgroundId: 'bg_rhodesroom',
+          bgmKey: null,
+          actors: [],
+        },
+        usedAssetsSummary: {
+          backgrounds: ['bg_rhodesroom'],
+          bgms: [],
+          portraitPacks: [],
+          lastSpeaker: '阿米娅',
+          lastLineExcerpt: '博士，舰桥的通信链路已经恢复正常了。',
+        },
+        warnings: [],
+        infos: [],
+        updatedAt: '2026-12-09T00:00:00.000Z',
+      },
+      chatIdentity,
+    );
+
+    const rt = createStExtensionRuntime({
+      doc: document,
+      win: window,
+      instant: true,
+      cache: memCache,
+      embeddedAssets: { runtimeCatalogsGzipB64: gzB64 },
+      fetchImpl: mockFetch as unknown as typeof fetch,
+      reinstall: true,
+    });
+    rt.updateSettings({
+      apiBase: 'http://127.0.0.1:9999/v1',
+      indexMode: 'full',
+      prtsOnlineAssets: false,
+    });
+
+    // 1. 虽然 v2 记录已有旧 proseHash='deadbeef'，仍须通过锚点比对命中缓存（0 次 AI 请求）
+    const anchorHit = await rt.playFloor(1, { openStage: true });
+    expect(anchorHit.fromCache).toBe(true);
+    expect(apiCalls).toBe(0);
+
+    // 2. 若楼层正文被彻底改写（无指纹也无锚点命中），LOG 视图必须与播放一致判定为未缓存，而非误标「已渲染 · 跳转」
+    if (chatList[1] !== undefined) {
+      chatList[1].mes = '完全不相关的另一段新剧情，凯尔希站在切尔诺伯格废墟前。';
+    }
+    rt.controller.setOverlay('history');
+    await new Promise((r) => setTimeout(r, 25));
+    const railBtn = rt.root.querySelector<HTMLButtonElement>(
+      '.ark-sp-floor-rail-btn[data-ark-mesid="1"]',
+    );
+    expect(railBtn?.hasAttribute('data-uncached')).toBe(true);
+
+    // 3. style.css 显式守护 .ark-sp-end-btn[hidden] 隐藏规则，防止待机态「开始渲染」与「重新渲染」并排同显
+    const styleCss = readFileSync(resolve(process.cwd(), 'src/ui/style.css'), 'utf8');
+    expect(styleCss).toMatch(/\.ark-sp-end-btn\[hidden\]\s*\{\s*display:\s*none/u);
+
+    rt.dispose();
   });
 });

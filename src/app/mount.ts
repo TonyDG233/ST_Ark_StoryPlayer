@@ -25,6 +25,7 @@ import {
 import {
   buildFloorCacheKey,
   createFloorDirectorCache,
+  extractAnchorSnippetsFromJsonl,
   extractStableProseForCache,
   extractUsedAssetsSummary,
   type FloorDirectorCache,
@@ -375,6 +376,7 @@ export function createStExtensionRuntime(
   let stagePlaySessionSeq = 0;
   let resumeBannerBeat: number | null = null;
   const hydratedChats = new Set<string>();
+  const hydratingPromises = new Map<string, Promise<void>>();
   let isGenerating = false;
   let pendingInlineSend = false;
   let pendingInlineSendBaselineMesId: number | null = null;
@@ -503,17 +505,36 @@ export function createStExtensionRuntime(
   }
 
   async function ensureChatHydrated(chatIdentity: string): Promise<void> {
-    if (!hydratedChats.has(chatIdentity)) {
-      hydratedChats.add(chatIdentity);
-      try {
-        await sidecarStorage.hydrateCache(chatIdentity, cache);
-      } catch (err) {
-        logger.warn('cache', '尝试从独立旁挂文件水合热缓存失败', {
-          error: err instanceof Error ? err.message : String(err),
-        });
+    const cleanId = chatIdentity.trim();
+    if (!cleanId) return;
+    if (!hydratedChats.has(cleanId)) {
+      let inflight = hydratingPromises.get(cleanId);
+      if (inflight === undefined) {
+        inflight = (async () => {
+          try {
+            const res = await sidecarStorage.hydrateCache(cleanId, cache);
+            // 仅在真实稳定聊天 ID 且水合未抛错时标记完成；早期启动过渡态（:active / standalone）允许后续重探
+            if (
+              !cleanId.endsWith(':active') &&
+              cleanId !== 'standalone:default' &&
+              (res.archive !== null ||
+                sidecarStorage.getBackendStatus(cleanId).pointerFilename === null)
+            ) {
+              hydratedChats.add(cleanId);
+            }
+          } catch (err) {
+            logger.warn('cache', '尝试从独立旁挂文件水合热缓存失败', {
+              error: err instanceof Error ? err.message : String(err),
+            });
+          } finally {
+            hydratingPromises.delete(cleanId);
+          }
+        })();
+        hydratingPromises.set(cleanId, inflight);
       }
+      await inflight;
     }
-    controller.skin.setPortraitOverrides(sidecarStorage.getPortraitOverrides(chatIdentity));
+    controller.skin.setPortraitOverrides(sidecarStorage.getPortraitOverrides(cleanId));
   }
 
   function readViewportSize(): { readonly width: number; readonly height: number } {
@@ -963,30 +984,98 @@ export function createStExtensionRuntime(
     return true;
   }
 
+  function matchCachedEntryForFloor(
+    floor: {
+      readonly chatIdentity: string;
+      readonly mesId: number;
+      readonly swipeId: number;
+      readonly contentHash: string;
+      readonly text: string;
+    },
+    sameFloorCandidates: readonly FloorDirectorCacheEntry[],
+  ): {
+    readonly entry: FloorDirectorCacheEntry | null;
+    readonly matchedBy: 'exact' | 'prose' | 'anchor' | null;
+  } {
+    const exactKey = buildFloorCacheKey({
+      chatIdentity: floor.chatIdentity,
+      mesId: floor.mesId,
+      swipeId: floor.swipeId,
+      contentHash: floor.contentHash,
+    });
+    for (const candidate of sameFloorCandidates) {
+      if (candidate.key === exactKey) {
+        return { entry: candidate, matchedBy: 'exact' };
+      }
+    }
+    const stableProse = extractStableProseForCache(floor.text);
+    const currentProseHash = hashFloorProse(floor.text);
+    for (const candidate of sameFloorCandidates) {
+      if (candidate.proseHash !== undefined && candidate.proseHash === currentProseHash) {
+        return { entry: candidate, matchedBy: 'prose' };
+      }
+    }
+    const compactRaw = floor.text
+      .replace(/[*_`~]/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    const compactProse = stableProse
+      .replace(/[*_`~]/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    const matchTarget = compactProse.length > 0 ? compactProse : compactRaw;
+    if (matchTarget.length > 0) {
+      for (const candidate of sameFloorCandidates) {
+        const excerpt = (candidate.usedAssetsSummary?.lastLineExcerpt ?? '')
+          .replace(/…+$/u, '')
+          .replace(/[*_`~]/gu, '')
+          .replace(/^[「『“"'‘]+|[」』”"'’]+$/gu, '')
+          .replace(/\s+/gu, ' ')
+          .trim();
+        if (
+          excerpt.length >= 6 &&
+          (matchTarget.includes(excerpt) || compactRaw.includes(excerpt))
+        ) {
+          return { entry: candidate, matchedBy: 'anchor' };
+        }
+        const anchors = extractAnchorSnippetsFromJsonl(candidate.jsonl);
+        if (
+          anchors.some((snippet) => matchTarget.includes(snippet) || compactRaw.includes(snippet))
+        ) {
+          return { entry: candidate, matchedBy: 'anchor' };
+        }
+      }
+    }
+    return { entry: null, matchedBy: null };
+  }
+
   async function buildChatLogContext(): Promise<SkinChatLogContext> {
     const chatIdentity = readStChatIdentity(win);
+    await ensureChatHydrated(chatIdentity);
     const floors = readStChatFloors({ win, doc });
     const cachedEntries = await cache.listByChat(chatIdentity);
 
-    // 按当前楼层实际 (mesId, swipeId, contentHash) 精确匹配，同时保留最新缓存的已渲染楼层列表
-    const cachedKeySet = new Set(cachedEntries.map((e) => e.key));
-    const latestEntryByMesId = new Map<number, (typeof cachedEntries)[number]>();
+    // 与 findCachedFloorEntry 使用同一套严格命中判定，避免 LOG 显示「已渲染 · 跳转」但点开触发重导
+    const entriesByMesId = new Map<number, FloorDirectorCacheEntry[]>();
     for (const entry of cachedEntries) {
-      if (!latestEntryByMesId.has(entry.mesId)) {
-        latestEntryByMesId.set(entry.mesId, entry);
+      const bucket = entriesByMesId.get(entry.mesId);
+      if (bucket === undefined) {
+        entriesByMesId.set(entry.mesId, [entry]);
+      } else {
+        bucket.push(entry);
       }
     }
-
     const floorByMesId = new Map(floors.map((f) => [f.mesId, f]));
+    const matchedEntryByMesId = new Map<number, FloorDirectorCacheEntry>();
 
     const tavernMessages: SkinTavernFloorMessage[] = floors.map((floor) => {
-      const exactKey = buildFloorCacheKey({
-        chatIdentity: floor.chatIdentity,
-        mesId: floor.mesId,
-        swipeId: floor.swipeId,
-        contentHash: floor.contentHash,
-      });
-      const cached = cachedKeySet.has(exactKey) || latestEntryByMesId.has(floor.mesId);
+      const candidates = (entriesByMesId.get(floor.mesId) ?? []).filter(
+        (item) => item.swipeId === floor.swipeId,
+      );
+      const matched = matchCachedEntryForFloor(floor, candidates).entry;
+      if (matched !== null) {
+        matchedEntryByMesId.set(floor.mesId, matched);
+      }
       return {
         mesId: floor.mesId,
         swipeId: floor.swipeId,
@@ -994,13 +1083,13 @@ export function createStExtensionRuntime(
         isSystem: floor.isSystem,
         speaker: floor.speakerName || (floor.isUser ? '博士' : '角色'),
         text: floor.text,
-        cached,
+        cached: matched !== null,
         current: activeMesId === floor.mesId,
       };
     });
 
     const renderedFloorMap = new Map<number, SkinRenderedFloorItem>();
-    for (const [mesId, entry] of latestEntryByMesId.entries()) {
+    for (const [mesId, entry] of matchedEntryByMesId.entries()) {
       const liveFloor = floorByMesId.get(mesId);
       const speaker = liveFloor?.speakerName || entry.usedAssetsSummary?.lastSpeaker || '角色';
       const rawPreview =
@@ -1010,6 +1099,22 @@ export function createStExtensionRuntime(
       renderedFloorMap.set(mesId, {
         mesId,
         swipeId: liveFloor?.swipeId ?? entry.swipeId,
+        speaker,
+        preview: rawPreview.length > 26 ? `${rawPreview.slice(0, 26)}…` : rawPreview,
+        current: activeMesId === mesId,
+        cached: true,
+      });
+    }
+    // 兜底保留已删除或未在当前 DOM/chat 中枚举到的离线缓存楼层
+    for (const [mesId, entries] of entriesByMesId.entries()) {
+      if (renderedFloorMap.has(mesId) || floorByMesId.has(mesId)) continue;
+      const entry = entries[0];
+      if (entry === undefined) continue;
+      const speaker = entry.usedAssetsSummary?.lastSpeaker || '角色';
+      const rawPreview = entry.usedAssetsSummary?.lastLineExcerpt || `第 #${mesId} 楼`;
+      renderedFloorMap.set(mesId, {
+        mesId,
+        swipeId: entry.swipeId,
         speaker,
         preview: rawPreview.length > 26 ? `${rawPreview.slice(0, 26)}…` : rawPreview,
         current: activeMesId === mesId,
@@ -1059,8 +1164,9 @@ export function createStExtensionRuntime(
     readonly text: string;
   }): Promise<{
     readonly entry: FloorDirectorCacheEntry | null;
-    readonly matchedBy: 'exact' | 'prose' | 'legacy' | null;
+    readonly matchedBy: 'exact' | 'prose' | 'anchor' | null;
   }> {
+    await ensureChatHydrated(floor.chatIdentity);
     const exactKey = buildFloorCacheKey({
       chatIdentity: floor.chatIdentity,
       mesId: floor.mesId,
@@ -1071,29 +1177,10 @@ export function createStExtensionRuntime(
     if (exactHit !== null) {
       return { entry: exactHit, matchedBy: 'exact' };
     }
-    const stableProse = extractStableProseForCache(floor.text);
-    const currentProseHash = hashFloorProse(floor.text);
     const sameFloorCandidates = (await cache.listByChat(floor.chatIdentity)).filter(
       (item) => item.mesId === floor.mesId && item.swipeId === floor.swipeId,
     );
-    for (const candidate of sameFloorCandidates) {
-      if (candidate.proseHash !== undefined && candidate.proseHash === currentProseHash) {
-        return { entry: candidate, matchedBy: 'prose' };
-      }
-    }
-    if (stableProse.length > 0) {
-      for (const candidate of sameFloorCandidates) {
-        if (candidate.proseHash !== undefined) continue;
-        const excerpt = (candidate.usedAssetsSummary?.lastLineExcerpt ?? '')
-          .replace(/…+$/u, '')
-          .replace(/\s+/gu, ' ')
-          .trim();
-        if (excerpt.length >= 6 && stableProse.includes(excerpt)) {
-          return { entry: candidate, matchedBy: 'legacy' };
-        }
-      }
-    }
-    return { entry: null, matchedBy: null };
+    return matchCachedEntryForFloor(floor, sameFloorCandidates);
   }
 
   async function syncLatestFloorCacheVisualState(): Promise<void> {
@@ -2219,7 +2306,10 @@ export function createStExtensionRuntime(
         });
       },
     });
-    void syncLatestFloorCacheVisualState();
+    const bootChatId = readStChatIdentity(win);
+    void ensureChatHydrated(bootChatId).then(() => {
+      void syncLatestFloorCacheVisualState();
+    });
 
     scriptButtonReg = registerTavernHelperScriptButton({
       name: TAVERN_HELPER_MAIN_BUTTON_NAME,

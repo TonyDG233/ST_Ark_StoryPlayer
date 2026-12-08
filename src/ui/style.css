@@ -1600,6 +1600,10 @@
     color 140ms ease;
 }
 
+.ark-sp-end-btn[hidden] {
+  display: none;
+}
+
 .ark-sp-end-btn:hover {
   border-color: var(--ark-sp-accent);
 }
@@ -3126,6 +3130,7 @@
 .ark-sp-skin .ark-sp-end-dock[hidden],
 .ark-sp-skin .ark-sp-inline-composer[hidden],
 .ark-sp-skin .ark-sp-end[hidden],
+.ark-sp-skin .ark-sp-end-btn[hidden],
 .ark-sp-skin .ark-sp-restore[hidden],
 .ark-sp-skin .ark-sp-history[hidden],
 .ark-sp-skin .ark-sp-settings[hidden],
