@@ -483,20 +483,15 @@
       "note": "[auto 0.94] 白红整合运动兜帽斗篷雪怪小队战士，11章复用"
     },
     "avg_npc_039_1": {
-      "generic": true,
-      "archetypeTags": [
-        "炎国监察司",
-        "红兜帽金纹长袍",
-        "朝廷官员"
-      ],
+      "name": "惊蛰",
       "extraAliases": [
-        "监察司",
-        "麟青砚",
-        "惊蛰"
+        "监察司兜帽装",
+        "麟青砚"
       ],
-      "source": "ai-visual-auto",
+      "source": "manual-human",
       "confidence": "high",
-      "note": "[auto 0.86] 炎国赤红金纹兜帽长袍（多用于监察司/早期麟青砚惊蛰等角色），12章复用"
+      "reviewStatus": "verified",
+      "note": "惊蛰（本名麟青砚）炎国监察司红兜帽形态，人工终审移出通用池并归入惊蛰实体"
     },
     "avg_npc_045": {
       "generic": true,
@@ -4201,6 +4196,13 @@
       "confidence": "high",
       "note": "[auto 0.93] 牛角大胡子白汗衫斜披深蓝布袍米诺斯男性，4章复用"
     },
+    "avg_npc_2103_1": {
+      "name": "斑弥罗",
+      "source": "manual-human",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "东国剧情具名角色斑弥罗，人工终审移出通用池"
+    },
     "avg_npc_2104_1": {
       "generic": true,
       "archetypeTags": [
@@ -5027,6 +5029,16 @@
       "confidence": "high",
       "reviewStatus": "verified",
       "note": "世界书映射全量审计核验：正规干员在目录中以本名 NPC 包存在，补齐干员代号别名"
+    },
+    "avg_npc_232": {
+      "name": "苇草",
+      "extraAliases": [
+        "重症感染者"
+      ],
+      "source": "manual-human",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "第九章苇草重伤/初期形态（剧情称重症感染者），人工终审移出通用池并归入苇草实体"
     },
     "avg_npc_2321_1": {
       "name": "米格鲁",
@@ -6138,6 +6150,13 @@
       "source": "ai-visual-auto",
       "confidence": "high",
       "note": "[auto 0.93] 熊耳黑发白毛披肩蒙面黑大衣持剑谢拉格护卫，7章复用"
+    },
+    "avg_npc_294_1": {
+      "name": "老船夫",
+      "source": "manual-human",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "《将进酒》独立剧情角色老船夫，人工终审移出通用池"
     },
     "avg_npc_296_1": {
       "name": "杜遥夜",

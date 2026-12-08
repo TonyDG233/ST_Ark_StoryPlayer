@@ -16,6 +16,9 @@ from tagging.aggregate_generic_npc_batch import aggregate_generic_npc_batches  #
 from tagging.build_generic_npc_batch import select_diverse_pilot  # noqa: E402
 from tagging.validate_generic_npc_results import (  # noqa: E402
     NON_HUMAN_ROLES,
+    RACE_FALLBACKS,
+    TERRA_RACES,
+    VALID_RACES,
     VALID_ROLES,
     load_generic_npc_pool,
     validate_generic_npc_payload,
@@ -28,6 +31,14 @@ class GenericNpcPipelineTests(unittest.TestCase):
         self.assertEqual(len(VALID_ROLES), 18)
         self.assertEqual(NON_HUMAN_ROLES, frozenset({"动物生物", "机械无人机", "灵体异类"}))
         self.assertNotIn("动物非人", VALID_ROLES)
+        # PRTS 真源 36 泰拉种族 + 4 工程安全兜底值
+        self.assertEqual(len(TERRA_RACES), 36)
+        self.assertEqual(len(RACE_FALLBACKS), 4)
+        self.assertEqual(len(VALID_RACES), 40)
+        self.assertIn("札拉克", VALID_RACES)
+        self.assertNotIn("扎拉克", VALID_RACES)
+        self.assertIn("阿纳缇", VALID_RACES)
+        self.assertNotIn("阿纳提", VALID_RACES)
 
     def test_validator_enforces_schema_16_constraints(self) -> None:
         valid = {
@@ -111,6 +122,36 @@ class GenericNpcPipelineTests(unittest.TestCase):
         self.assertIn(("avg_npc_900_1", "gender"), fields)
         self.assertIn(("avg_npc_900_1", "visualBrief"), fields)
         self.assertIn(("avg_npc_901_1", "gender"), fields)
+
+        # 2. race 校验：拒绝错字（扎拉克/阿纳提）以及非人角色与人类种族错配
+        bad_race = {
+            "avg_npc_228_1": {
+                "region": "维多利亚",
+                "role": "士兵",
+                "gender": "male",
+                "ageGroup": "adult",
+                "race": "扎拉克",
+                "visualBrief": "维多利亚灰甲步兵、持长枪、戴半面罩",
+                "keywords": ["维多利亚士兵", "城防兵", "步兵"],
+            },
+            "avg_npc_900_1": {
+                "region": "通用",
+                "role": "机械无人机",
+                "gender": "unknown",
+                "ageGroup": "unknown",
+                "race": "菲林",
+                "visualBrief": "全身银灰金属壳体的圆润小型工业无人机",
+                "keywords": ["无人机", "机械体", "工业机器人"],
+            },
+        }
+        race_errs = validate_generic_npc_payload(
+            bad_race,
+            allowed_packs={"avg_npc_228_1", "avg_npc_900_1"},
+            require_race=True,
+        )
+        race_fields = {(e.pack_id, e.field) for e in race_errs}
+        self.assertIn(("avg_npc_228_1", "race"), race_fields)
+        self.assertIn(("avg_npc_900_1", "race"), race_fields)
 
     def test_aggregator_merges_overrides_and_rejects_duplicates(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -209,16 +250,17 @@ class GenericNpcPipelineTests(unittest.TestCase):
         sem_p = repo / "data/generated/generic_npc_semantics.json"
         if cat_p.is_file() and ov_p.is_file():
             pool = load_generic_npc_pool(char_catalog_path=cat_p, names_override_path=ov_p)
-            self.assertEqual(len(pool), 520)
+            self.assertEqual(len(pool), 529)
             if sem_p.is_file():
                 payload = json.loads(sem_p.read_text(encoding="utf-8"))
                 errs = validate_generic_npc_payload(
                     payload,
                     allowed_packs=pool,
                     require_full_coverage=True,
+                    require_race=True,
                 )
                 self.assertEqual(errs, [])
-                self.assertEqual(len(payload), 520)
+                self.assertEqual(len(payload), 529)
 
 
 if __name__ == "__main__":

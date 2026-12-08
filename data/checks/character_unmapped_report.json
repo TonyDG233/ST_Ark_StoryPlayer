@@ -3,9 +3,9 @@
   "counts": {
     "characters": 1866,
     "mapped": 543,
-    "nameNull": 442,
+    "nameNull": 441,
     "nonCharacter": 11,
-    "scriptNamesMatchingPrts": 123,
+    "scriptNamesMatchingPrts": 125,
     "suspectedWrongNames": 0,
     "unmapped": 1312,
     "unmappedNonNpc": 26
@@ -144,14 +144,6 @@
       "currentName": null,
       "form": "npc",
       "id": "avg_npc_037",
-      "mappingReason": "npc-pack",
-      "reason": "npc-without-solo-focus-name"
-    },
-    {
-      "charId": null,
-      "currentName": null,
-      "form": "npc",
-      "id": "avg_npc_039_1",
       "mappingReason": "npc-pack",
       "reason": "npc-without-solo-focus-name"
     },
@@ -3554,16 +3546,16 @@
     "unmapped": "script_solo_focus"
   },
   "nameSourceCounts": {
-    "manual_override": 593,
+    "manual_override": 596,
     "none": 0,
     "prts-wiki": 521,
     "prts_story_index": 0,
-    "script_solo_focus": 752,
+    "script_solo_focus": 749,
     "story-cooccurrence": 0
   },
   "nameStatusCounts": {
-    "generic": 534,
-    "mapped": 1321,
+    "generic": 529,
+    "mapped": 1326,
     "non_character": 11,
     "unmapped": 0
   },
@@ -3585,6 +3577,14 @@
         "char_311_mudrok"
       ],
       "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "惊蛰",
+      "id": "avg_npc_039_1",
+      "matchedCharIds": [
+        "char_306_leizi"
+      ],
+      "nameSource": "manual_override"
     },
     {
       "currentName": "迷迭香",
@@ -4148,6 +4148,14 @@
         "char_4039_horn"
       ],
       "nameSource": "script_solo_focus"
+    },
+    {
+      "currentName": "苇草",
+      "id": "avg_npc_232",
+      "matchedCharIds": [
+        "char_261_sddrag"
+      ],
+      "nameSource": "manual_override"
     },
     {
       "currentName": "杜宾",

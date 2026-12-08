@@ -26,6 +26,54 @@ DEFAULT_NAMES_OVERRIDE = Path("data/overrides/character_names.json")
 REQUIRED_FIELDS: frozenset[str] = frozenset(
     {"region", "role", "gender", "ageGroup", "visualBrief", "keywords"}
 )
+OPTIONAL_FIELDS: frozenset[str] = frozenset({"race"})
+ALLOWED_FIELDS: frozenset[str] = REQUIRED_FIELDS | OPTIONAL_FIELDS
+
+TERRA_RACES: tuple[str, ...] = (
+    "阿达克利斯",
+    "阿戈尔",
+    "阿斯兰",
+    "阿纳缇",
+    "阿纳萨",
+    "埃拉菲亚",
+    "安努拉",
+    "德拉克",
+    "杜林",
+    "斐迪亚",
+    "菲林",
+    "丰蹄",
+    "鬼",
+    "精灵",
+    "卡普里尼",
+    "卡特斯",
+    "库兰塔",
+    "黎博利",
+    "龙",
+    "鲁珀",
+    "曼提柯",
+    "佩洛",
+    "皮洛萨",
+    "匹特拉姆",
+    "麒麟",
+    "奇美拉",
+    "瑞柏巴",
+    "萨弗拉",
+    "萨卡兹",
+    "萨科塔",
+    "塞拉托",
+    "瓦伊凡",
+    "沃尔珀",
+    "乌萨斯",
+    "依特拉",
+    "札拉克",
+)
+RACE_FALLBACKS: tuple[str, ...] = (
+    "无显著特征",
+    "蒙面遮挡",
+    "兽耳未细分",
+    "非人形",
+)
+VALID_RACES: frozenset[str] = frozenset(TERRA_RACES + RACE_FALLBACKS)
 
 VALID_REGIONS: frozenset[str] = frozenset(
     {
@@ -123,14 +171,19 @@ def load_generic_npc_pool(
     return pool
 
 
-def validate_generic_npc_entry(pack_id: str, entry: Any) -> list[GenericNpcValidationError]:
+def validate_generic_npc_entry(
+    pack_id: str,
+    entry: Any,
+    *,
+    require_race: bool = False,
+) -> list[GenericNpcValidationError]:
     if not isinstance(entry, Mapping):
         return [GenericNpcValidationError(pack_id, "$", "条目必须为 JSON 对象")]
 
     errs: list[GenericNpcValidationError] = []
     keys = set(entry.keys())
     missing = sorted(REQUIRED_FIELDS - keys)
-    extra = sorted(keys - REQUIRED_FIELDS)
+    extra = sorted(keys - ALLOWED_FIELDS)
     if missing:
         errs.append(GenericNpcValidationError(pack_id, "$", f"缺少必填字段：{missing}"))
     if extra:
@@ -167,6 +220,35 @@ def validate_generic_npc_entry(pack_id: str, entry: Any) -> list[GenericNpcValid
         errs.append(
             GenericNpcValidationError(pack_id, "ageGroup", f"非法 ageGroup：{age_group!r}")
         )
+
+    if "race" in entry:
+        race = entry.get("race")
+        if not isinstance(race, str) or race not in VALID_RACES:
+            errs.append(
+                GenericNpcValidationError(
+                    pack_id,
+                    "race",
+                    f"非法 race：{race!r}（须严格属于 PRTS 36+4 词表，注意札拉克/阿纳缇汉字）",
+                )
+            )
+        elif role in NON_HUMAN_ROLES and race != "非人形":
+            errs.append(
+                GenericNpcValidationError(
+                    pack_id,
+                    "race",
+                    f"role 为非人角色 {role!r} 时 race 必须为 '非人形'，当前 {race!r}",
+                )
+            )
+        elif role not in NON_HUMAN_ROLES and race == "非人形":
+            errs.append(
+                GenericNpcValidationError(
+                    pack_id,
+                    "race",
+                    f"race 为 '非人形' 时 role 必须属于非人三类，当前 {role!r}",
+                )
+            )
+    elif require_race:
+        errs.append(GenericNpcValidationError(pack_id, "race", "缺少必填字段 race"))
 
     brief = entry.get("visualBrief")
     if not isinstance(brief, str) or not brief.strip():
@@ -224,6 +306,7 @@ def validate_generic_npc_payload(
     *,
     allowed_packs: set[str] | frozenset[str] | None = None,
     require_full_coverage: bool = False,
+    require_race: bool = False,
 ) -> list[GenericNpcValidationError]:
     if not isinstance(payload, Mapping):
         return [GenericNpcValidationError("$", "$", "顶层必须为 Record<packId, GenericNpcSemanticEntry> 对象")]
@@ -239,7 +322,7 @@ def validate_generic_npc_payload(
             errs.append(
                 GenericNpcValidationError(pid, "$", "该 packId 不在通用 NPC 池中")
             )
-        errs.extend(validate_generic_npc_entry(pid, entry))
+        errs.extend(validate_generic_npc_entry(pid, entry, require_race=require_race))
 
     if require_full_coverage and allowed_packs is not None:
         missing = sorted(allowed_packs - set(payload.keys()))

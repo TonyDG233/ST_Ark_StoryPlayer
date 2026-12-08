@@ -116338,6 +116338,90 @@
       ],
       "stateLabel": "早期NPC立绘"
     },
+    "avg_npc_039_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "惊蛰",
+      "chapters": [
+        "activities/level_act11mini_st02",
+        "activities/level_act15side_09_end",
+        "activities/level_act15side_st03",
+        "activities/level_act31side_st03",
+        "activities/level_act40side_01_beg",
+        "activities/level_act40side_03_beg",
+        "activities/level_act40side_07_beg",
+        "activities/level_act40side_07_end",
+        "obt/level_main_06-04_BEG",
+        "obt/level_main_06-12_END",
+        "obt/level_st_06-03",
+        "obt/story_leizi_1_1"
+      ],
+      "charId": null,
+      "defaultPack": "avg_npc_039_1",
+      "entityId": "char_306_leizi",
+      "extraAliases": [
+        "监察司兜帽装",
+        "麟青砚"
+      ],
+      "form": "npc",
+      "forms": [],
+      "frequency": 138,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "惊蛰",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [
+        {
+          "count": 64,
+          "name": "麟青砚"
+        },
+        {
+          "count": 33,
+          "name": "惊蛰"
+        },
+        {
+          "count": 22,
+          "name": "左乐"
+        },
+        {
+          "count": 18,
+          "name": "监察司"
+        },
+        {
+          "count": 7,
+          "name": "近卫局队长"
+        },
+        {
+          "count": 6,
+          "name": "解真"
+        },
+        {
+          "count": 1,
+          "name": "太合"
+        },
+        {
+          "count": 1,
+          "name": "宁茵"
+        }
+      ],
+      "packPath": "4_visual_assets/characters/avg_npc_039_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": "avg_npc_039_1[alpha]",
+          "isWholeBody": false,
+          "name": "avg_npc_039_1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
     "avg_npc_1898_1": {
       "aliases": [],
       "alterGroup": [],
@@ -116878,24 +116962,24 @@
       "alterGroupId": null,
       "archetypeTags": [],
       "baseCharId": null,
-      "canonicalName": "avg_npc_2237_1",
+      "canonicalName": "战争术师",
       "chapters": [
         "obt/level_main_17-17_end",
         "obt/level_st_17-02"
       ],
       "charId": null,
       "defaultPack": "avg_npc_2237_1",
-      "entityId": "pack:avg_npc_2237_1",
+      "entityId": "npc:战争术师",
       "extraAliases": [],
       "form": "npc",
       "forms": [],
       "frequency": 10,
       "isAlter": null,
-      "isGenericNpc": true,
+      "isGenericNpc": false,
       "mappingReason": "npc-pack",
       "name": "战争术师",
       "nameSource": "manual_override",
-      "nameStatus": "generic",
+      "nameStatus": "mapped",
       "observedSpeakers": [
         {
           "count": 8,
@@ -119976,7 +120060,7 @@
       "alterGroupId": null,
       "archetypeTags": [],
       "baseCharId": null,
-      "canonicalName": "avg_npc_2103_1",
+      "canonicalName": "斑弥罗",
       "chapters": [
         "activities/level_act50side_02_beg",
         "activities/level_act50side_02_end",
@@ -119993,17 +120077,17 @@
       ],
       "charId": null,
       "defaultPack": "avg_npc_2103_1",
-      "entityId": "pack:avg_npc_2103_1",
+      "entityId": "npc:斑弥罗",
       "extraAliases": [],
       "form": "npc",
       "forms": [],
       "frequency": 100,
       "isAlter": null,
-      "isGenericNpc": true,
+      "isGenericNpc": false,
       "mappingReason": "npc-pack",
       "name": "斑弥罗",
-      "nameSource": "script_solo_focus",
-      "nameStatus": "generic",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
       "observedSpeakers": [
         {
           "count": 107,
@@ -142443,7 +142527,7 @@
       "alterGroupId": null,
       "archetypeTags": [],
       "baseCharId": null,
-      "canonicalName": "avg_npc_294_1",
+      "canonicalName": "老船夫",
       "chapters": [
         "activities/level_act11mini_st02",
         "activities/level_act15side_01_beg",
@@ -142465,17 +142549,17 @@
       ],
       "charId": null,
       "defaultPack": "avg_npc_294_1",
-      "entityId": "pack:avg_npc_294_1",
+      "entityId": "npc:老船夫",
       "extraAliases": [],
       "form": "npc",
       "forms": [],
       "frequency": 300,
       "isAlter": null,
-      "isGenericNpc": true,
+      "isGenericNpc": false,
       "mappingReason": "npc-pack",
       "name": "老船夫",
-      "nameSource": "script_solo_focus",
-      "nameStatus": "generic",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
       "observedSpeakers": [
         {
           "count": 208,
@@ -145513,6 +145597,51 @@
           "alpha": null,
           "isWholeBody": false,
           "name": "avg_npc_1684_1$1"
+        }
+      ],
+      "stateLabel": "早期NPC立绘"
+    },
+    "avg_npc_232": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "苇草",
+      "chapters": [
+        "obt/level_main_09-12_beg",
+        "obt/level_main_09-16_end"
+      ],
+      "charId": null,
+      "defaultPack": "avg_npc_232",
+      "entityId": "char_261_sddrag",
+      "extraAliases": [
+        "重症感染者"
+      ],
+      "form": "npc",
+      "forms": [],
+      "frequency": 15,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "npc-pack",
+      "name": "苇草",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [
+        {
+          "count": 16,
+          "name": "重症感染者"
+        }
+      ],
+      "packPath": "4_visual_assets/characters/avg_npc_232",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": "avg_npc_232[alpha]",
+          "isWholeBody": false,
+          "name": "avg_npc_232"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -156988,49 +157117,6 @@
           "alpha": "avg_npc_1035_1$1[alpha]",
           "isWholeBody": false,
           "name": "avg_npc_1035_1$1"
-        }
-      ],
-      "stateLabel": "早期NPC立绘"
-    },
-    "avg_npc_232": {
-      "aliases": [],
-      "alterGroup": [],
-      "alterGroupId": null,
-      "archetypeTags": [],
-      "baseCharId": null,
-      "canonicalName": "avg_npc_232",
-      "chapters": [
-        "obt/level_main_09-12_beg",
-        "obt/level_main_09-16_end"
-      ],
-      "charId": null,
-      "defaultPack": "avg_npc_232",
-      "entityId": "pack:avg_npc_232",
-      "extraAliases": [],
-      "form": "npc",
-      "forms": [],
-      "frequency": 15,
-      "isAlter": null,
-      "isGenericNpc": true,
-      "mappingReason": "npc-pack",
-      "name": "重症感染者",
-      "nameSource": "script_solo_focus",
-      "nameStatus": "generic",
-      "observedSpeakers": [
-        {
-          "count": 16,
-          "name": "重症感染者"
-        }
-      ],
-      "packPath": "4_visual_assets/characters/avg_npc_232",
-      "packRole": "early_npc",
-      "sortIndex": null,
-      "sprites": [
-        {
-          "alias": "",
-          "alpha": "avg_npc_232[alpha]",
-          "isWholeBody": false,
-          "name": "avg_npc_232"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -170848,95 +170934,6 @@
           "alpha": "avg_npc_037_2[alpha]",
           "isWholeBody": false,
           "name": "avg_npc_037_2"
-        }
-      ],
-      "stateLabel": "早期NPC立绘"
-    },
-    "avg_npc_039_1": {
-      "aliases": [],
-      "alterGroup": [],
-      "alterGroupId": null,
-      "archetypeTags": [
-        "朝廷官员",
-        "炎国监察司",
-        "红兜帽金纹长袍"
-      ],
-      "baseCharId": null,
-      "canonicalName": "avg_npc_039_1",
-      "chapters": [
-        "activities/level_act11mini_st02",
-        "activities/level_act15side_09_end",
-        "activities/level_act15side_st03",
-        "activities/level_act31side_st03",
-        "activities/level_act40side_01_beg",
-        "activities/level_act40side_03_beg",
-        "activities/level_act40side_07_beg",
-        "activities/level_act40side_07_end",
-        "obt/level_main_06-04_BEG",
-        "obt/level_main_06-12_END",
-        "obt/level_st_06-03",
-        "obt/story_leizi_1_1"
-      ],
-      "charId": null,
-      "defaultPack": "avg_npc_039_1",
-      "entityId": "pack:avg_npc_039_1",
-      "extraAliases": [
-        "惊蛰",
-        "监察司",
-        "麟青砚"
-      ],
-      "form": "npc",
-      "forms": [],
-      "frequency": 138,
-      "isAlter": null,
-      "isGenericNpc": true,
-      "mappingReason": "npc-pack",
-      "name": null,
-      "nameSource": "manual_override",
-      "nameStatus": "generic",
-      "observedSpeakers": [
-        {
-          "count": 64,
-          "name": "麟青砚"
-        },
-        {
-          "count": 33,
-          "name": "惊蛰"
-        },
-        {
-          "count": 22,
-          "name": "左乐"
-        },
-        {
-          "count": 18,
-          "name": "监察司"
-        },
-        {
-          "count": 7,
-          "name": "近卫局队长"
-        },
-        {
-          "count": 6,
-          "name": "解真"
-        },
-        {
-          "count": 1,
-          "name": "太合"
-        },
-        {
-          "count": 1,
-          "name": "宁茵"
-        }
-      ],
-      "packPath": "4_visual_assets/characters/avg_npc_039_1",
-      "packRole": "early_npc",
-      "sortIndex": null,
-      "sprites": [
-        {
-          "alias": "",
-          "alpha": "avg_npc_039_1[alpha]",
-          "isWholeBody": false,
-          "name": "avg_npc_039_1"
         }
       ],
       "stateLabel": "早期NPC立绘"
@@ -205839,13 +205836,15 @@
         "avg_1020_reed2_1": "alter",
         "avg_226_weed_1": "story_default",
         "avg_npc_1684_1": "early_npc",
-        "avg_npc_1694_1": "early_npc"
+        "avg_npc_1694_1": "early_npc",
+        "avg_npc_232": "early_npc"
       },
       "packs": [
         "avg_1020_reed2_1",
         "avg_226_weed_1",
         "avg_npc_1684_1",
-        "avg_npc_1694_1"
+        "avg_npc_1694_1",
+        "avg_npc_232"
       ]
     },
     "char_263_skadi": {
@@ -206125,11 +206124,13 @@
       "canonicalName": "惊蛰",
       "packRoles": {
         "avg_1043_leizi2_1": "alter",
-        "avg_306_leizi_1": "story_default"
+        "avg_306_leizi_1": "story_default",
+        "avg_npc_039_1": "early_npc"
       },
       "packs": [
         "avg_1043_leizi2_1",
-        "avg_306_leizi_1"
+        "avg_306_leizi_1",
+        "avg_npc_039_1"
       ]
     },
     "char_308_swire": {
@@ -210741,6 +210742,15 @@
         "avg_npc_647_1"
       ]
     },
+    "npc:战争术师": {
+      "canonicalName": "战争术师",
+      "packRoles": {
+        "avg_npc_2237_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2237_1"
+      ]
+    },
     "npc:战士比尔": {
       "canonicalName": "战士比尔",
       "packRoles": {
@@ -210866,6 +210876,15 @@
       },
       "packs": [
         "avg_npc_2270_1"
+      ]
+    },
+    "npc:斑弥罗": {
+      "canonicalName": "斑弥罗",
+      "packRoles": {
+        "avg_npc_2103_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_2103_1"
       ]
     },
     "npc:断罪者": {
@@ -212304,6 +212323,15 @@
       },
       "packs": [
         "avg_npc_2352_1"
+      ]
+    },
+    "npc:老船夫": {
+      "canonicalName": "老船夫",
+      "packRoles": {
+        "avg_npc_294_1": "early_npc"
+      },
+      "packs": [
+        "avg_npc_294_1"
       ]
     },
     "npc:老骑士": {
@@ -213907,16 +213935,6 @@
       },
       "packs": [
         "avg_npc_038"
-      ]
-    },
-    "pack:avg_npc_039_1": {
-      "canonicalName": "avg_npc_039_1",
-      "isGenericNpc": true,
-      "packRoles": {
-        "avg_npc_039_1": "early_npc"
-      },
-      "packs": [
-        "avg_npc_039_1"
       ]
     },
     "pack:avg_npc_045": {
@@ -216499,16 +216517,6 @@
         "avg_npc_2090_1"
       ]
     },
-    "pack:avg_npc_2103_1": {
-      "canonicalName": "avg_npc_2103_1",
-      "isGenericNpc": true,
-      "packRoles": {
-        "avg_npc_2103_1": "early_npc"
-      },
-      "packs": [
-        "avg_npc_2103_1"
-      ]
-    },
     "pack:avg_npc_2104_1": {
       "canonicalName": "avg_npc_2104_1",
       "isGenericNpc": true,
@@ -216918,16 +216926,6 @@
         "avg_npc_2233_1"
       ]
     },
-    "pack:avg_npc_2237_1": {
-      "canonicalName": "avg_npc_2237_1",
-      "isGenericNpc": true,
-      "packRoles": {
-        "avg_npc_2237_1": "early_npc"
-      },
-      "packs": [
-        "avg_npc_2237_1"
-      ]
-    },
     "pack:avg_npc_2238_1": {
       "canonicalName": "avg_npc_2238_1",
       "isGenericNpc": true,
@@ -217056,16 +217054,6 @@
       },
       "packs": [
         "avg_npc_2278_1"
-      ]
-    },
-    "pack:avg_npc_232": {
-      "canonicalName": "avg_npc_232",
-      "isGenericNpc": true,
-      "packRoles": {
-        "avg_npc_232": "early_npc"
-      },
-      "packs": [
-        "avg_npc_232"
       ]
     },
     "pack:avg_npc_2322_1": {
@@ -217776,16 +217764,6 @@
       },
       "packs": [
         "avg_npc_286_1"
-      ]
-    },
-    "pack:avg_npc_294_1": {
-      "canonicalName": "avg_npc_294_1",
-      "isGenericNpc": true,
-      "packRoles": {
-        "avg_npc_294_1": "early_npc"
-      },
-      "packs": [
-        "avg_npc_294_1"
       ]
     },
     "pack:avg_npc_303_1": {
@@ -219088,29 +219066,29 @@
       "ambiguous": 0,
       "characters": 1866,
       "entityStats": {
-        "crossFamily": 185,
-        "generic": 534,
+        "crossFamily": 186,
+        "generic": 529,
         "maxEntityId": "char_003_kalts",
         "maxPacks": 10,
-        "total": 1474
+        "total": 1472
       },
-      "idOnly": 453,
+      "idOnly": 452,
       "mapped": 543,
       "missing": 6,
-      "nameOverrides": 593,
+      "nameOverrides": 596,
       "nameSources": {
-        "manual_override": 593,
+        "manual_override": 596,
         "none": 0,
         "prts-wiki": 521,
-        "script_solo_focus": 752
+        "script_solo_focus": 749
       },
       "nameStatus": {
-        "generic": 534,
-        "mapped": 1321,
+        "generic": 529,
+        "mapped": 1326,
         "non_character": 11,
         "unmapped": 0
       },
-      "named": 1413,
+      "named": 1414,
       "nonCharacter": 11,
       "npc": 1296,
       "packRoles": {

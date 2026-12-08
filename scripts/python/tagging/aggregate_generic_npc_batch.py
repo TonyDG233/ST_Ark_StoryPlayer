@@ -36,6 +36,7 @@ _FIELD_ORDER: tuple[str, ...] = (
     "role",
     "gender",
     "ageGroup",
+    "race",
     "visualBrief",
     "keywords",
 )
@@ -65,6 +66,7 @@ def aggregate_generic_npc_batches(
     char_catalog_path: Path = DEFAULT_CHAR_CATALOG,
     names_override_path: Path = DEFAULT_NAMES_OVERRIDE,
     require_full_coverage: bool = True,
+    require_race: bool = False,
 ) -> dict[str, dict[str, Any]]:
     files = _collect_input_files(input_paths)
     if not files:
@@ -109,6 +111,7 @@ def aggregate_generic_npc_batches(
         merged,
         allowed_packs=pool if pool else None,
         require_full_coverage=require_full_coverage,
+        require_race=require_race,
     )
     if errs:
         preview = "\n".join(f"  - {e.pack_id}.{e.field}: {e.message}" for e in errs[:40])
@@ -134,6 +137,7 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CHAR_CATALOG)
     parser.add_argument("--names-override", type=Path, default=DEFAULT_NAMES_OVERRIDE)
     parser.add_argument("--allow-partial", action="store_true")
+    parser.add_argument("--require-race", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -147,6 +151,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             char_catalog_path=args.catalog,
             names_override_path=args.names_override,
             require_full_coverage=not args.allow_partial,
+            require_race=args.require_race,
         )
     except Exception as exc:  # noqa: BLE001
         print(f"[aggregate-generic-npc] FAIL: {exc}", file=sys.stderr)

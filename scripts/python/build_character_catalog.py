@@ -116,7 +116,6 @@ GENERIC_NPC_NAMES = frozenset(
         "盐鳞",
         "墨魉",
         "谛兽",
-        "斑弥罗",
         "阿咬",
         "感染者骑士",
         "牧群化萨卡兹战士",
@@ -521,11 +520,17 @@ def _default_entity_assignment(
             _canonical_name_for_entity(base_char_id, prts_index, entry.get("name")),
             False,
         )
+    explicit_named_override = (
+        isinstance(name_override, Mapping)
+        and name_override.get("generic") is not True
+        and isinstance(name_override.get("name"), str)
+        and bool(name_override["name"].strip())
+    )
     name = entry.get("name")
     if isinstance(name, str):
         normalized = normalize_entity_name(name)
         if normalized:
-            if is_generic_npc_name(normalized):
+            if not explicit_named_override and is_generic_npc_name(normalized):
                 return (f"{ENTITY_ID_PACK_PREFIX}{pack}", pack, True)
             return (f"{ENTITY_ID_NPC_PREFIX}{normalized}", normalized, False)
     # 空名只是「未映射」，不等同于泛称 NPC，不得再标 isGenericNpc。
