@@ -1,0 +1,132 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  CI: "true"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate version alignment
+        id: meta
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            if (!pkg.version || pkg.version !== manifest.version) {
+              throw new Error(`Version mismatch: package.json=${pkg.version} vs manifest.json=${manifest.version}`);
+            }
+            const refType = process.env.GITHUB_REF_TYPE || "";
+            const refName = process.env.GITHUB_REF_NAME || "";
+            if (refType === "tag") {
+              const stripped = refName.replace(/^v/, "");
+              if (stripped !== pkg.version) {
+                throw new Error(`Tag mismatch: tag=${refName} vs package.json=${pkg.version}`);
+              }
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\ntag=v${pkg.version}\n`);
+            console.log(`Validated release version=${pkg.version} tag=v${pkg.version}`);
+          '
+
+      - name: Lint, typecheck, and asset guard
+        run: pnpm check
+
+      - name: Unit tests
+        run: pnpm test --run
+
+      - name: Build distribution artifacts
+        run: pnpm build
+
+      - name: Assemble clean release-stage directory
+        run: |
+          rm -rf release-stage release-artifacts
+          mkdir -p release-stage release-artifacts
+          cp dist/manifest.json dist/index.js dist/style.css dist/runtime-catalogs.json dist/version.json release-stage/
+          for f in dist/*.json; do
+            base="$(basename "$f")"
+            cp "$f" "release-stage/$base"
+          done
+          cp dist/tavernhelper/ark-story-player.tavernhelper.json release-stage/ark-story-player.tavernhelper.json
+          cp LICENSE LICENSE-DATA THIRD-PARTY-NOTICES.md release-stage/
+
+      - name: Package release assets and extract changelog
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          (cd release-stage && zip -r "../release-artifacts/ark-story-player-extension-v${VERSION}.zip" . -x "ark-story-player.tavernhelper.json" ".git" ".git/*")
+          cp dist/tavernhelper/ark-story-player.tavernhelper.json "release-artifacts/ark-story-player-v${VERSION}.tavernhelper.json"
+          cp dist/tavernhelper/ark-story-player.tavernhelper.json release-artifacts/ark-story-player.tavernhelper.json
+          cp dist/version.json release-artifacts/version.json
+          node scripts/release-utils.mjs extract-changelog "${VERSION}" docs/CHANGELOGS.md release-artifacts/RELEASE_NOTES.md
+
+      - name: Force-push orphan release branch
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          REPO="${{ github.repository }}"
+          cd release-stage
+          git init -b release
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: v${VERSION}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Purge jsDelivr CDN cache
+        run: |
+          REPO="${{ github.repository }}"
+          for path in version.json ark-story-player.tavernhelper.json manifest.json index.js style.css runtime-catalogs.json; do
+            echo "Purging jsDelivr cache for @release/${path}..."
+            curl -fsS --max-time 15 "https://purge.jsdelivr.net/gh/${REPO}@release/${path}" || echo "::warning::jsDelivr purge failed for ${path}"
+            echo ""
+          done
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          TAG="${{ steps.meta.outputs.tag }}"
+          ASSETS=(
+            "release-artifacts/ark-story-player-extension-v${VERSION}.zip"
+            "release-artifacts/ark-story-player-v${VERSION}.tavernhelper.json"
+            "release-artifacts/ark-story-player.tavernhelper.json"
+            "release-artifacts/version.json"
+          )
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" \
+              --title "Ark Story Player ${TAG}" \
+              --notes-file release-artifacts/RELEASE_NOTES.md
+            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
+          else
+            gh release create "${TAG}" "${ASSETS[@]}" \
+              --target "${{ github.sha }}" \
+              --title "Ark Story Player ${TAG}" \
+              --notes-file release-artifacts/RELEASE_NOTES.md
+          fi

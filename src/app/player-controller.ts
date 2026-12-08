@@ -65,6 +65,8 @@ export interface StoryPlayerControllerOptions {
   readonly onImportSidecarArchive?: (
     rawJson: string,
   ) => Promise<{ readonly hydratedCount: number }> | { readonly hydratedCount: number };
+  readonly onCheckUpdates?: () => void;
+  readonly onApplyUpdate?: () => void;
   readonly onOverlayChange?: (mode: SkinOverlayMode) => void;
   readonly onExit?: () => void;
   readonly onToggleFullscreen?: () => void;
@@ -1363,6 +1365,8 @@ export function createStoryPlayerController(
     ...(options.onRedirectActiveFloor === undefined
       ? {}
       : { onRedirectActiveFloor: options.onRedirectActiveFloor }),
+    ...(options.onCheckUpdates === undefined ? {} : { onCheckUpdates: options.onCheckUpdates }),
+    ...(options.onApplyUpdate === undefined ? {} : { onApplyUpdate: options.onApplyUpdate }),
     ...(options.portraitOverrides === undefined
       ? {}
       : { portraitOverrides: options.portraitOverrides }),

@@ -36,6 +36,7 @@ export interface StContext {
   eventTypes: Record<string, string>;
   extensionSettings: Record<string, unknown>;
   powerUserSettings?: Readonly<Record<string, unknown>>;
+  saveSettings?: () => unknown;
   saveSettingsDebounced?: () => void;
   getRequestHeaders?: () => Record<string, string>;
   getCurrentChatId?: () => string | undefined;
@@ -78,6 +79,13 @@ export interface TavernHelperLite {
   stopGenerationById?: (id: unknown) => Promise<unknown>;
   getButtonEvent?: (name: string) => string;
   appendInexistentScriptButtons?: (buttons: readonly StScriptButtonItem[]) => void;
+  getScriptTrees?: (option: unknown) => unknown;
+  replaceScriptTrees?: (trees: unknown, option: unknown) => unknown;
+  updateScriptTreesWith?: (
+    updater: (trees: unknown) => unknown,
+    option: unknown,
+  ) => Promise<unknown> | unknown;
+  updateExtension?: (extensionId: string) => Promise<Response>;
 }
 
 declare global {
@@ -90,5 +98,13 @@ declare global {
     eventOn?: (event: string, handler: (...args: unknown[]) => void) => StEventOnReturn | undefined;
     getButtonEvent?: (name: string) => string;
     appendInexistentScriptButtons?: (buttons: readonly StScriptButtonItem[]) => void;
+    getScriptId?: () => string;
+    getScriptTrees?: (option: unknown) => unknown;
+    replaceScriptTrees?: (trees: unknown, option: unknown) => unknown;
+    updateScriptTreesWith?: (
+      updater: (trees: unknown) => unknown,
+      option: unknown,
+    ) => Promise<unknown> | unknown;
+    triggerSlash?: (command: unknown) => Promise<unknown>;
   }
 }

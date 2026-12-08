@@ -75,7 +75,17 @@ export interface SkinExtensionSettings {
   readonly streamingPlayback?: boolean;
   readonly experimentalStagingLint?: boolean;
   readonly showBootToast?: boolean;
+  readonly autoCheckUpdates?: boolean;
   readonly debugLogs?: boolean;
+}
+
+export interface SkinUpdateState {
+  readonly status: 'idle' | 'checking' | 'up-to-date' | 'available' | 'updating' | 'error';
+  readonly currentVersion: string;
+  readonly latestVersion?: string;
+  readonly message?: string;
+  readonly changelog?: readonly string[];
+  readonly releaseUrl?: string;
 }
 
 export interface SkinDiagnosticMetric {
@@ -210,6 +220,8 @@ export interface AvgSkinOptions {
   readonly onImportSidecarArchive?: (
     rawJson: string,
   ) => Promise<{ readonly hydratedCount: number }> | { readonly hydratedCount: number };
+  readonly onCheckUpdates?: () => void;
+  readonly onApplyUpdate?: () => void;
 }
 
 export type SkinOverlayMode = 'none' | 'history' | 'settings';
@@ -253,6 +265,7 @@ export interface AvgSkin {
   setExtensionSettings(next: SkinExtensionSettings): void;
   setPortraitOverrides(next: SkinPortraitOverrides): void;
   setPortraitCatalog(items: readonly SkinPortraitCharacterOption[]): void;
+  setUpdateState(state: SkinUpdateState): void;
   setFullscreenState(active: boolean, visible?: boolean): void;
   setVisible(visible: boolean): void;
   dispose(): void;
@@ -392,6 +405,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     },
   ];
 
+  let settingsHudBtn: HTMLButtonElement | null = null;
   for (const spec of leftSpecs) {
     const button = doc.createElement('button');
     button.type = 'button';
@@ -404,6 +418,9 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       event.stopPropagation();
       spec.onClick();
     });
+    if (spec.dataIcon === 'setting') {
+      settingsHudBtn = button;
+    }
     hudLeft.appendChild(button);
   }
 
@@ -1658,6 +1675,11 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
   let syncPortraitCatalogUi: (() => void) | null = null;
   const extSyncers: Array<() => void> = [];
   let renderDiagnosticsPane: (() => void) | null = null;
+  let syncUpdateStateUi: ((state: SkinUpdateState) => void) | null = null;
+  let currentUpdateState: SkinUpdateState = {
+    status: 'idle',
+    currentVersion: '0.0.0-dev',
+  };
 
   function emitExtSettings(patch: Partial<SkinExtensionSettings>): void {
     if (currentExtSettings === null) {
@@ -2768,7 +2790,107 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
       extSection.appendChild(cacheRow);
     }
 
-    // ===== 运行诊断 Tab =====
+    // ===== 运行诊断 Tab（顶部含版本与更新卡片） =====
+    const updateCard = doc.createElement('div');
+    updateCard.className = 'ark-sp-update-card';
+
+    const updateHeading = doc.createElement('div');
+    updateHeading.className = 'ark-sp-set-heading';
+    updateHeading.textContent = '版本与更新';
+
+    const updateMeta = doc.createElement('div');
+    updateMeta.className = 'ark-sp-update-meta';
+
+    const updateChangelog = doc.createElement('ul');
+    updateChangelog.className = 'ark-sp-update-changelog';
+    updateChangelog.hidden = true;
+
+    const autoCheckRow = makeChoiceRow<'on' | 'off'>(
+      '启动时静默检查更新',
+      [
+        { value: 'on', label: '开启' },
+        { value: 'off', label: '关闭' },
+      ],
+      () => (currentExtSettings?.autoCheckUpdates !== false ? 'on' : 'off'),
+      (val) => emitExtSettings({ autoCheckUpdates: val === 'on' }),
+    );
+    extSyncers.push(autoCheckRow.sync);
+    autoCheckRow.sync();
+
+    const updateActions = doc.createElement('div');
+    updateActions.className = 'ark-sp-update-actions';
+
+    const checkUpdateBtn = doc.createElement('button');
+    checkUpdateBtn.type = 'button';
+    checkUpdateBtn.className = 'ark-sp-set-action';
+    checkUpdateBtn.dataset.arkAction = 'check-updates';
+    checkUpdateBtn.textContent = '检查更新';
+    checkUpdateBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      options.onCheckUpdates?.();
+    });
+
+    const applyUpdateBtn = doc.createElement('button');
+    applyUpdateBtn.type = 'button';
+    applyUpdateBtn.className = 'ark-sp-set-action ark-sp-update-apply';
+    applyUpdateBtn.dataset.arkAction = 'apply-update';
+    applyUpdateBtn.textContent = '一键更新并刷新';
+    applyUpdateBtn.hidden = true;
+    applyUpdateBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      options.onApplyUpdate?.();
+    });
+
+    updateActions.append(checkUpdateBtn, applyUpdateBtn);
+    updateCard.append(updateHeading, updateMeta, updateChangelog, autoCheckRow.row, updateActions);
+
+    syncUpdateStateUi = (state: SkinUpdateState): void => {
+      const hasUpdate = state.status === 'available';
+      if (hasUpdate) {
+        diagTabBtn.dataset.hasUpdate = 'true';
+      } else {
+        delete diagTabBtn.dataset.hasUpdate;
+      }
+      const verLabel = state.currentVersion.startsWith('v')
+        ? state.currentVersion
+        : `v${state.currentVersion}`;
+      const statusText =
+        state.message && state.message.trim().length > 0
+          ? state.message.trim()
+          : state.status === 'checking'
+            ? '正在检查更新…'
+            : state.status === 'up-to-date'
+              ? '当前已是最新版本'
+              : state.status === 'available'
+                ? `发现新版本 v${state.latestVersion ?? ''}`
+                : state.status === 'updating'
+                  ? '正在更新，请勿关闭页面…'
+                  : '点击「检查更新」获取最新版本';
+      updateMeta.textContent = `当前版本 ${verLabel} · ${statusText}`;
+      updateMeta.dataset.updateStatus = state.status;
+
+      const items = (state.changelog ?? []).slice(0, 6);
+      updateChangelog.replaceChildren();
+      if (state.status === 'available' && items.length > 0) {
+        for (const item of items) {
+          const li = doc.createElement('li');
+          li.textContent = item;
+          updateChangelog.appendChild(li);
+        }
+        updateChangelog.hidden = false;
+      } else {
+        updateChangelog.hidden = true;
+      }
+
+      const busy = state.status === 'checking' || state.status === 'updating';
+      checkUpdateBtn.disabled = busy;
+      checkUpdateBtn.textContent = state.status === 'checking' ? '检查中…' : '检查更新';
+      applyUpdateBtn.hidden = state.status !== 'available' && state.status !== 'updating';
+      applyUpdateBtn.disabled = busy;
+      applyUpdateBtn.textContent = state.status === 'updating' ? '更新中…' : '一键更新并刷新';
+    };
+    syncUpdateStateUi(currentUpdateState);
+
     const diagHeading = doc.createElement('div');
     diagHeading.className = 'ark-sp-set-heading';
     diagHeading.textContent = '运行环境体检与实时脱敏日志';
@@ -2908,6 +3030,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     diagLogList.setAttribute('aria-label', '运行日志流');
 
     diagSection.append(
+      updateCard,
       diagHeading,
       diagActionBar,
       diagStatusHint,
@@ -3427,6 +3550,18 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     syncPortraitCatalogUi?.();
   }
 
+  function setUpdateState(state: SkinUpdateState): void {
+    currentUpdateState = state;
+    if (settingsHudBtn !== null) {
+      if (state.status === 'available') {
+        settingsHudBtn.dataset.hasUpdate = 'true';
+      } else {
+        delete settingsHudBtn.dataset.hasUpdate;
+      }
+    }
+    syncUpdateStateUi?.(state);
+  }
+
   function setFullscreenState(active: boolean, visible = true): void {
     if (fullscreenBtn === null) {
       return;
@@ -3492,6 +3627,7 @@ export function createAvgSkin(options: AvgSkinOptions): AvgSkin {
     setExtensionSettings,
     setPortraitOverrides,
     setPortraitCatalog,
+    setUpdateState,
     setFullscreenState,
     setVisible,
     dispose,

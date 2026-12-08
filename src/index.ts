@@ -82,6 +82,27 @@ export {
   sanitizeLogString,
 } from './adapters/runtime-logger';
 export {
+  type ApplyPluginInPlaceUpdateOptions,
+  type ApplyUpdateResult,
+  applyPluginInPlaceUpdate,
+  type CheckForPluginUpdateOptions,
+  checkForPluginUpdate,
+  compareSemver,
+  computeSha256Hex,
+  DEFAULT_RELEASE_URL,
+  DEFAULT_TAVERN_HELPER_FILENAME,
+  DEFAULT_TAVERN_HELPER_SCRIPT_ID,
+  DEFAULT_VERSION_CHECK_URLS,
+  extractStExtensionFolderName,
+  parseRemoteVersionManifest,
+  type RemoteVersionManifest,
+  reloadHostPage,
+  type TavernHelperScriptScope,
+  UPDATE_CHECK_CACHE_KEY,
+  UPDATE_CHECK_COOLDOWN_MS,
+  type UpdateCheckResult,
+} from './adapters/self-updater';
+export {
   API_KEY_OBFUSCATION_PREFIX,
   type ArkExtensionSettings,
   attachStLatestFloorButton,

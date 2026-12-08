@@ -3,7 +3,7 @@
 /**
  * 构建期 & 独立命令完整导演提示词审查导出器（`pnpm prompt:dump`）：
  * - 使用 100% 纯合成脱敏样例（绝不含任何真实角色卡正文、官方剧情原文或本机绝对路径）；
- * - 默认按 `tiered` 模式拼装输出（可用 `--mode full` 切换全量模式）；
+ * - 默认按 `d0` 零静态字典模式拼装输出（可用 `--mode full` / `--mode tiered` 切换）；
  * - 末尾直接调用正式 `dist/tavernhelper/index.js` 运行时工具与内存 VFS / DraftBeatStore，
  *   输出 100% 真实同源的「各工具实测查询返回案例」（纯本地内存执行，零 LLM 费用）；
  * - 输出至 gitignored 目录：`reference/prompt_preview/director_prompt_preview.txt`。
@@ -426,8 +426,18 @@ export async function generateDirectorPromptPreview(options = {}) {
     sfxSemantics: mod.tryParseSfxSemanticsFile(sfxSem),
   });
 
+  const d0Index = mod.buildCompactDirectorIndex(expanded.bundle, 'd0');
   const tieredIndex = mod.buildCompactDirectorIndex(expanded.bundle, 'tiered');
   const fullIndex = mod.buildCompactDirectorIndex(expanded.bundle, 'full');
+
+  const d0Prompt = mod.buildDirectorFloorPrompt({
+    compactIndex: d0Index,
+    prose: SYNTHETIC_SAMPLE_FLOOR,
+    previousStage: SYNTHETIC_SAMPLE_PREV_STAGE,
+    recentAssets: SYNTHETIC_SAMPLE_RECENT_ASSETS,
+    directorScratchpad: SYNTHETIC_SAMPLE_SCRATCHPAD,
+    variables: SYNTHETIC_SAMPLE_VARIABLES,
+  });
 
   const tieredPrompt = mod.buildDirectorFloorPrompt({
     compactIndex: tieredIndex,
@@ -449,20 +459,31 @@ export async function generateDirectorPromptPreview(options = {}) {
 
   const fullTools = mod.getDirectorToolsForMode('full', { enablePrtsWikiSearch: true });
   const tieredTools = mod.getDirectorToolsForMode('tiered', { enablePrtsWikiSearch: true });
+  const d0Tools = mod.getDirectorToolsForMode('d0', { enablePrtsWikiSearch: true });
   const fullToolsJson = JSON.stringify(fullTools, null, 2);
   const tieredToolsJson = JSON.stringify(tieredTools, null, 2);
+  const d0ToolsJson = JSON.stringify(d0Tools, null, 2);
   const fullToolsTokens = mod.estimateDeepSeekTokens(fullToolsJson);
   const tieredToolsTokens = mod.estimateDeepSeekTokens(tieredToolsJson);
+  const d0ToolsTokens = mod.estimateDeepSeekTokens(d0ToolsJson);
   const playbookTokens = mod.estimateDeepSeekTokens(mod.COMPACT_EFFECTOR_PLAYBOOK);
   const rulesOnlyTokens = fullPrompt.estimatedSystemTokens - fullIndex.stats.estimatedTokens.total;
 
-  const activePrompt = mode === 'full' ? fullPrompt : tieredPrompt;
-  const activeToolsJson = mode === 'full' ? fullToolsJson : tieredToolsJson;
-  const modeLabel = mode === 'full' ? 'full 可选全量模式' : 'tiered 默认模式';
+  const activePrompt = mode === 'full' ? fullPrompt : mode === 'tiered' ? tieredPrompt : d0Prompt;
+  const activeToolsJson =
+    mode === 'full' ? fullToolsJson : mode === 'tiered' ? tieredToolsJson : d0ToolsJson;
+  const modeLabel =
+    mode === 'full'
+      ? 'full 可选全量模式'
+      : mode === 'tiered'
+        ? 'tiered 兼容分层模式'
+        : 'd0 默认零静态字典模式';
   const toolsLabel =
     mode === 'full'
       ? 'full 可选模式：VFS + 泛化路人检索 + PRTS Wiki 在线检索'
-      : 'tiered 默认模式：角色/背景/BGM/路人检索 + VFS + PRTS Wiki 在线检索';
+      : mode === 'tiered'
+        ? 'tiered 兼容模式：角色/背景/BGM/SFX/路人检索 + VFS + PRTS Wiki 在线检索'
+        : 'd0 默认模式：角色/背景/BGM/SFX/路人检索 + VFS + PRTS Wiki 在线检索';
 
   const toolExamples = buildRealToolExamplesSection(mod, expanded.bundle, activePrompt);
 
@@ -470,6 +491,26 @@ export async function generateDirectorPromptPreview(options = {}) {
     mode,
     version: runtimePkg.version,
     catalogStats: expanded.bundle.stats,
+    d0: {
+      systemTokens: d0Prompt.estimatedSystemTokens,
+      rulesAndPlaybookTokens: d0Prompt.estimatedSystemTokens - d0Index.stats.estimatedTokens.total,
+      playbookTokens,
+      indexTokens: d0Index.stats.estimatedTokens.total,
+      charactersTokens: d0Index.stats.estimatedTokens.characters,
+      backgroundsTokens: d0Index.stats.estimatedTokens.backgrounds,
+      bgmsTokens: d0Index.stats.estimatedTokens.bgms,
+      sfxTokens: d0Index.stats.estimatedTokens.sfx,
+      toolsTokens: d0ToolsTokens,
+      toolCount: d0Tools.length,
+      userTokens: d0Prompt.estimatedUserTokens,
+      totalWithToolsTokens:
+        d0Prompt.estimatedSystemTokens + d0ToolsTokens + d0Prompt.estimatedUserTokens,
+      entities: d0Index.stats.characterEntities,
+      packs: d0Index.stats.characterPacks,
+      backgrounds: d0Index.stats.backgrounds,
+      bgms: d0Index.stats.bgms,
+      sfx: d0Index.stats.sfx,
+    },
     tiered: {
       systemTokens: tieredPrompt.estimatedSystemTokens,
       rulesAndPlaybookTokens:
@@ -524,13 +565,14 @@ export async function generateDirectorPromptPreview(options = {}) {
     '================================================================================',
     `ARK STORY PLAYER DIRECTOR PROMPT PREVIEW (v${runtimePkg.version} · Harness v2.2 · 输出模式=${mode})`,
     '唯一默认提示词真源：src/core/director/default-prompts.json',
-    '命令行切换：pnpm prompt:dump（默认 tiered） | node scripts/dump-director-prompt.mjs --mode full',
+    '命令行切换：pnpm prompt:dump（默认 d0） | node scripts/dump-director-prompt.mjs --mode full',
     '声明：本文件仅使用纯合成脱敏样例，绝不含真实角色卡设定正文或官方剧情原文。',
     '================================================================================',
     '',
     '## 一、目录覆盖与 Token 统计摘要',
     `- 全量目录统计：规范实体=${summary.catalogStats.mappedEntities} | 立绘包=${summary.catalogStats.characterPacks}（含泛化路人=${summary.catalogStats.genericNpcPacks}） | 已过滤视觉重复包=${summary.catalogStats.dedupedDuplicatePacks} | 场景背景=${summary.catalogStats.sceneBackgrounds}（语义覆盖=${summary.catalogStats.semanticTaggedBackgrounds}） | BGM=${summary.catalogStats.bgmTracks}（语义覆盖=${summary.catalogStats.semanticTaggedBgms}） | SFX=${summary.catalogStats.sfxTracks}（语义覆盖=${summary.catalogStats.semanticTaggedSfx}） | 表情已标包=${summary.catalogStats.faceTaggedPacks}`,
-    `- [tiered 默认模式] System=${summary.tiered.systemTokens} tok（规则+效果器手册=${summary.tiered.rulesAndPlaybookTokens} [其中手册=${summary.tiered.playbookTokens}] + 精简字典=${summary.tiered.indexTokens} [角色=${summary.tiered.charactersTokens} / 背景=${summary.tiered.backgroundsTokens} / BGM=${summary.tiered.bgmsTokens} / SFX=${summary.tiered.sfxTokens}]） | Tools(${summary.tiered.toolCount})=${summary.tiered.toolsTokens} tok | User=${summary.tiered.userTokens} tok | 合计=${summary.tiered.totalWithToolsTokens} tok`,
+    `- [d0 默认模式]     System=${summary.d0.systemTokens} tok（规则+效果器手册=${summary.d0.rulesAndPlaybookTokens} [其中手册=${summary.d0.playbookTokens}] + 目录摘要=${summary.d0.indexTokens}） | Tools(${summary.d0.toolCount})=${summary.d0.toolsTokens} tok | User=${summary.d0.userTokens} tok | 合计=${summary.d0.totalWithToolsTokens} tok`,
+    `- [tiered 兼容模式] System=${summary.tiered.systemTokens} tok（规则+效果器手册=${summary.tiered.rulesAndPlaybookTokens} [其中手册=${summary.tiered.playbookTokens}] + 精简字典=${summary.tiered.indexTokens} [角色=${summary.tiered.charactersTokens} / 背景=${summary.tiered.backgroundsTokens} / BGM=${summary.tiered.bgmsTokens} / SFX=${summary.tiered.sfxTokens}]） | Tools(${summary.tiered.toolCount})=${summary.tiered.toolsTokens} tok | User=${summary.tiered.userTokens} tok | 合计=${summary.tiered.totalWithToolsTokens} tok`,
     `- [tiered 字典覆盖] 实体=${summary.tiered.entities} | 代表立绘包=${summary.tiered.packs} | 背景=${summary.tiered.backgrounds} | BGM=${summary.tiered.bgms} | SFX=${summary.tiered.sfx}（其余按需通过工具或 vfs_grep /catalog/*.tsv 检索）`,
     `- [full 可选模式]   System=${summary.full.systemTokens} tok（规则+效果器手册=${summary.full.rulesAndPlaybookTokens} [其中手册=${summary.full.playbookTokens}] + 全量字典=${summary.full.indexTokens} [角色=${summary.full.charactersTokens} / 背景=${summary.full.backgroundsTokens} / BGM=${summary.full.bgmsTokens} / SFX=${summary.full.sfxTokens}]） | Tools(${summary.full.toolCount})=${summary.full.toolsTokens} tok | User=${summary.full.userTokens} tok | 合计=${summary.full.totalWithToolsTokens} tok`,
     `- [full 字典覆盖]   实体=${summary.full.entities} | 代表立绘包=${summary.full.packs} | 背景=${summary.full.backgrounds} | BGM=${summary.full.bgms} | SFX=${summary.full.sfx}`,
@@ -569,7 +611,7 @@ if (isCli) {
   generateDirectorPromptPreview({ mode: cliMode })
     .then(({ summary }) => {
       console.log(
-        `[prompt:dump] ok (mode=${summary.mode}) -> reference/prompt_preview/director_prompt_preview.txt | tiered=${summary.tiered.totalWithToolsTokens} tok (sys=${summary.tiered.systemTokens}, tools=${summary.tiered.toolsTokens}, user=${summary.tiered.userTokens}) | full=${summary.full.totalWithToolsTokens} tok | sfxSem=${summary.catalogStats.semanticTaggedSfx}/${summary.catalogStats.sfxTracks} | examples=${summary.toolExampleToc.length}`,
+        `[prompt:dump] ok (mode=${summary.mode}) -> reference/prompt_preview/director_prompt_preview.txt | d0=${summary.d0.totalWithToolsTokens} tok (sys=${summary.d0.systemTokens}, tools=${summary.d0.toolsTokens}, user=${summary.d0.userTokens}) | full=${summary.full.totalWithToolsTokens} tok | sfxSem=${summary.catalogStats.semanticTaggedSfx}/${summary.catalogStats.sfxTracks} | examples=${summary.toolExampleToc.length}`,
       );
     })
     .catch((err) => {

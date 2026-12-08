@@ -4,22 +4,22 @@
 
 | 顺序 | 文档 | 用途 |
 | --- | --- | --- |
-| 1 | `docs/TASK_BOARD.md` | 总任务看板：双轨进度、阻塞、下一步、变更记录 |
-| 2 | `docs/BLUEPRINT.md` | 一页系统蓝图：数据流、模块边界、MVP、双线写入隔离 |
-| 3 | `docs/specs/ASSET_TAGGING_ROADMAP.md` | 打标批次 B1–B4、背景优先、schema 冻结 |
-| 4 | `docs/architecture/ARCHITECTURE_BLUEPRINT.md` | 完整实施蓝图（ADR、里程碑、风险） |
-| 5 | `docs/DATA_SCHEMAS.md` | `data/generated/` 唯一数据真源与打标字段 |
-| 6 | `docs/ASSET_PIPELINE_SPEC.md` | 资产管线规格（只读勘探结论） |
+| 1 | `docs/TASK_BOARD.md` | 总任务看板：双轨当前基线、活跃待办与近期变更 |
+| 2 | `docs/architecture/ARCHITECTURE.md` | 现行架构说明：四层职责、导演双模、发布/原地自更新与 ADR 精要 |
+| 3 | `docs/CHANGELOGS.md` | 面向用户的版本变更日志（供 `build.mjs` 与 Release 自动抽取） |
+| 4 | `docs/DATA_SCHEMAS.md` | `data/generated/` 唯一数据真源与打标字段（含 §16 36+4 种族契约） |
+| 5 | `docs/ASSET_PIPELINE_SPEC.md` | 资产管线规格（只读勘探结论） |
+| 6 | `docs/specs/ASSET_TAGGING_ROADMAP.md` | 打标批次 B1–B4、背景优先、schema 冻结 |
 | 7 | `docs/specs/portrait_face_tagging_spec.md` | 表情打标施工与校验规范 |
 | 8 | `docs/specs/ui_canvas_and_hud_spec.md` | 舞台画布视觉与 UI 交互对齐规范（Ranana + 0.3.9 + 真源） |
 | 9 | `docs/specs/st_runtime_usability_and_harness_spec.md` | SillyTavern/酒馆助手可用性、双模式 LOG、Agentic Harness v2 与共存规范 |
 | 10 | `docs/research/avg_commands_and_runtime_audit.md` | AVG 全指令盘点、客户端二进制真源参数与现有运行时核验 |
 | 11 | `docs/research/*.md` | PRTS / 目标卡 / 生态适配 / 模板调研 |
-| — | `docs/archive/` | 历史与归档；`docs/reviews/` 为内部审计（已 gitignore） |
+| — | `docs/archive/` | 历史与归档（含 `MOVED.md` 迁移清单）；`docs/reviews/` 为内部审计（已 gitignore） |
 
 ## 标准开工指南
 
-1. **阅读顺序**：本文件 → `docs/TASK_BOARD.md` → `docs/BLUEPRINT.md` → 所属领域文档（第 3–9 项）→ 对应代码目录。不要只凭文件名猜结构。
+1. **阅读顺序**：本文件 → `docs/TASK_BOARD.md` → `docs/architecture/ARCHITECTURE.md` → 所属领域文档（第 4–10 项）→ 对应代码目录。不要只凭文件名猜结构。
 2. **认领任务**：先在 `docs/TASK_BOARD.md` 的「下一步勾选清单」勾选并写明会话标识；一个 Worker 只认一条轨道，跨轨需求先提问题或走 `data/overrides/`，不直接改对方文件。
 3. **跨会话知识持久化（硬规矩）**：凡跨会话有复用价值的逆向调研、客户端真源参数核实、架构/代码审计结论与设计定稿，**必须脱敏后落盘到仓库 `docs/research/` 或对应 `docs/specs/` 目录**（严守资产零泄露红线：不含官方剧情正文、媒体本体、绝对本机路径或 Agent 私有记忆区路径），**不得仅保留在 Agent 私有记忆区**，确保后续任意会话或新接手 Agent 都能直接复用。
 4. **参考真源优先级**：游戏解包实现（`reference/game_assets/0_demo_player/`、`1_stories/`、`3_ui_and_specs/`） > PRTS Widget（`reference/prts-widgets/`） > 目标卡解包与 `reference/baseline_0.3.9/`；发现旧文档与客户端实测口径冲突时，必须同步修正旧文档，禁止继续沿用过时假设。
@@ -52,15 +52,15 @@ SillyTavern 零侵入《明日方舟》视觉小说剧情播放器：剧情以�
 
 | 目录 | 职责 | 禁止事项 |
 | --- | --- | --- |
-| `src/core/` | 纯逻辑：卡解码、归一化、标注校验 | 禁止 DOM / SillyTavern / Node API |
-| `src/adapters/` | 旁路只读适配（宿主消息、资源、PNG 读取） | 禁止写回宿主状态 |
-| `src/ui/` | 原生 TS DOM 渲染与样式 | 禁止引入 React/Vue/jQuery |
-| `src/app/` | 组合根：会话装配、播放器状态机、生命周期编排（ADR-001） | 禁止承载可测纯逻辑；禁止直接读写宿主状态（须经 adapters） |
-| `src/types/` | 领域类型、自写宿主类型 `st-host.d.ts`、vendor shim | 禁止搬运第三方类型文本 |
+| `src/core/` | 纯逻辑：AI 导演引擎、只读检索/VFS、IR、语义预设编译、卡解码、目录校验 | 禁止 DOM / SillyTavern / Node API |
+| `src/adapters/` | 旁路只读适配、COW `/api/files` 旁挂持久化、PRTS 解析、多源检查更新与双端原地更新 | 禁止静默改写聊天正文或破坏原版角色卡 |
+| `src/ui/` | 原生 TS DOM 渲染、双轨音频、移动端防息屏与样式 | 禁止引入 React/Vue/jQuery |
+| `src/app/` | 组合根：会话装配、播放器状态机、并发锁、生命周期与更新编排（ADR-001） | 禁止承载可测纯逻辑；禁止绕过 adapters 直写宿主状态 |
+| `src/types/` | 领域类型、原创最小宿主声明 `st-host.d.ts`、vendor shim | 禁止搬运第三方类型文本 |
 | `scripts/card-tools/` | 角色卡 inspect / unpack CLI（只读原始卡） | 禁止修改输入卡 |
 | `scripts/python/` | 离线数据管线与打标脚本（只读 `reference/`，产物只落 `data/` 与 `reference/tagging_tasks/`） | 禁止提交官方素材产物；禁止改写 UI/宿主状态 |
-| `docs/` | 原创分析与 API 导读（CC BY-NC-SA 4.0）；根目录只放开开工必读与代码引用文档 | 禁止逐字摘录上游文档 |
-| `docs/architecture/` | 完整实施蓝图与架构决策 | 禁止写剧情正文 |
+| `docs/` | 原创分析、现行架构说明、版本变更日志与 API 导读（CC BY-NC-SA 4.0） | 禁止逐字摘录上游文档 |
+| `docs/architecture/` | 现行架构说明 `ARCHITECTURE.md` 与 ADR 精要 | 禁止写剧情正文 |
 | `docs/research/` | PRTS / 目标卡 / 生态 / 模板调研 | 禁止逐字搬运上游文档或代码 |
 | `docs/specs/` | 各资产域施工规范与打标路线 | 禁止写素材产物或绝对本机路径 |
 | `docs/archive/` | 历史与过期文档（含 `MOVED.md` 迁移清单） | 禁止把活动文档归档后继续引用旧语义 |
@@ -79,9 +79,17 @@ pnpm guard        # 资产守卫（单独复查时用）
 pnpm build        # esbuild 双产物，应出现 [ark] verify ok
 ```
 
-- `pnpm check` 内部顺序为 Biome → `tsc --noEmit` → 资产守卫；CI 与本地都以它为准。
-- 修改构建脚本后额外确认 `dist/index.js`、`dist/style.css`、`dist/manifest.json`、`dist/tavernhelper/index.js` 均生成。
+- `pnpm check` 内部顺序为 Biome（已通过 `biome.json` 排除旁路 `scripts/python` 与 `scripts/calibrator`）→ `tsc --noEmit` → 资产守卫；CI 与本地都以它为准。
+- 修改构建脚本后额外确认 `dist/index.js`、`dist/style.css`、`dist/manifest.json`、`dist/version.json`、`dist/tavernhelper/index.js` 与 `dist/tavernhelper/ark-story-player.tavernhelper.json` 均生成。
 - 任何门禁失败先修根因，不要用跳过检查、放宽 `tsconfig` 或注释测试的方式过关。
+
+## 版本号与发布规范（硬规则）
+
+- **版本号唯一真源**：根目录 `package.json`（与根 `manifest.json` 必须保持一致，当前基线保持 `0.1.0`）。**严禁擅自递增版本号**，仅在用户显式指示需要更新版本时通过 `pnpm release:bump <patch|minor|major|x.y.z>` 同步更新：
+  - Bug 修复或对用户不可见的后端/构建/性能优化：`+0.0.1`（`patch`）；
+  - 面向用户的新增功能或资产域能力扩展：`+0.1.0`（`minor`）；
+  - 涉及整体架构重构或合并旧项目的重大变更：`+1.0.0`（`major`，**必须获得用户明确许可**）。
+- 每次发版前必须在 `docs/CHANGELOGS.md` 对应版本段落填写面向用户的精简更新要点（不直接塞原始 commit 流水），由 `scripts/build.mjs` 自动写入 `dist/version.json` 并由 `.github/workflows/release.yml` 自动同步至 `release` 分支与 GitHub Release。
 
 ## 浏览器与端到端测试红线（硬约束）
 
@@ -103,8 +111,9 @@ pnpm build        # esbuild 双产物，应出现 [ark] verify ok
 
 ## 许可
 
-- `src/**` 与 `scripts/**`：**GNU GPL-3.0-only**，允许商业使用。
+- `src/**` 与 `scripts/**`：**GNU GPL-3.0-only**（使用、修改或二次分发须保留原作者署名与许可声明，并以相同协议开源）。
 - `data/**` 与 `docs/**`：**CC BY-NC-SA 4.0**。
+- 本项目为开源同人工具，不含任何官方游戏素材；所有《明日方舟》相关美术、音频与世界观版权均归鹰角网络所有。
 - 禁止重新引入任何非兼容许可的第三方类型文本；宿主类型统一由 `src/types/st-host.d.ts` 原创覆盖。
 - 上游模板只作开发环境与思路参考，不复制、不分发其代码或类型声明。
 

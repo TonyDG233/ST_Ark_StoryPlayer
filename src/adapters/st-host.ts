@@ -152,6 +152,7 @@ export interface ArkExtensionSettings {
   /** 实验性功能（默认 false 关闭）：批级演出 Warning 审查与流式前 1 轮返工门禁。 */
   readonly experimentalStagingLint: boolean;
   readonly showBootToast: boolean;
+  readonly autoCheckUpdates: boolean;
   readonly debugLogs: boolean;
 }
 
@@ -176,6 +177,7 @@ export const DEFAULT_ARK_EXTENSION_SETTINGS: ArkExtensionSettings = {
   streamingPlayback: true,
   experimentalStagingLint: false,
   showBootToast: true,
+  autoCheckUpdates: true,
   debugLogs: false,
 };
 
@@ -373,6 +375,10 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     typeof obj.showBootToast === 'boolean'
       ? obj.showBootToast
       : DEFAULT_ARK_EXTENSION_SETTINGS.showBootToast;
+  const autoCheckUpdates =
+    typeof obj.autoCheckUpdates === 'boolean'
+      ? obj.autoCheckUpdates
+      : DEFAULT_ARK_EXTENSION_SETTINGS.autoCheckUpdates;
   const debugLogs =
     typeof obj.debugLogs === 'boolean' ? obj.debugLogs : DEFAULT_ARK_EXTENSION_SETTINGS.debugLogs;
 
@@ -397,6 +403,7 @@ export function normalizeExtensionSettings(raw: unknown): ArkExtensionSettings {
     streamingPlayback,
     experimentalStagingLint,
     showBootToast,
+    autoCheckUpdates,
     debugLogs,
   };
 }

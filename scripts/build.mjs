@@ -10,12 +10,14 @@
  */
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { watch } from 'node:fs';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
+import { extractChangelogSection } from './release-utils.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(rootDir, 'dist');
@@ -25,9 +27,14 @@ const entryFile = path.join(rootDir, 'src', 'index.ts');
 const tavernHelperEntryFile = path.join(rootDir, 'src', 'tavernhelper-entry.ts');
 const styleFile = path.join(rootDir, 'src', 'ui', 'style.css');
 const manifestFile = path.join(rootDir, 'manifest.json');
+const changelogFile = path.join(rootDir, 'docs', 'CHANGELOGS.md');
 
+const REPO_SLUG = 'TonyDG233/ST_Ark_StoryPlayer';
+const RELEASE_BRANCH = 'release';
+const TAVERN_HELPER_FILENAME = 'ark-story-player.tavernhelper.json';
 const TAVERN_HELPER_SCRIPT_ID = '8b4c9a1e-4f2d-4c8b-9a3e-1f6d7c8a0100';
 const isWatch = process.argv.includes('--watch');
+const skipPromptDump = process.argv.includes('--no-prompt-dump') || process.env.CI === 'true';
 const extDir = process.env.ST_EXT_DIR ?? '';
 
 /**
@@ -764,8 +771,13 @@ async function buildTavernHelperSelfContained(version, runtimeJson, mergedWorldb
     },
   };
 
-  const jsonPath = path.join(distDir, 'tavernhelper', 'ark-story-player.tavernhelper.json');
-  await writeFile(jsonPath, `${JSON.stringify(tavernHelperScript, null, 2)}\n`, 'utf8');
+  const jsonPath = path.join(distDir, 'tavernhelper', TAVERN_HELPER_FILENAME);
+  const jsonRaw = `${JSON.stringify(tavernHelperScript, null, 2)}\n`;
+  await writeFile(jsonPath, jsonRaw, 'utf8');
+  return {
+    jsonPath,
+    tavernHelperBuf: Buffer.from(jsonRaw, 'utf8'),
+  };
 }
 
 async function copyAssets(version) {
@@ -805,7 +817,37 @@ async function copyAssets(version) {
     copiedOptional.push('worldbook_portrait_map.json');
   }
 
-  await buildTavernHelperSelfContained(version, runtimeJson, mergedWorldbookMapBuf);
+  const { tavernHelperBuf } = await buildTavernHelperSelfContained(
+    version,
+    runtimeJson,
+    mergedWorldbookMapBuf,
+  );
+
+  const tavernHelperSha256 = createHash('sha256').update(tavernHelperBuf).digest('hex');
+  let changelogEntries = [];
+  try {
+    const changelogMd = await readFile(changelogFile, 'utf8');
+    changelogEntries = extractChangelogSection(changelogMd, version).entries;
+  } catch {
+    // docs/CHANGELOGS.md 缺失时静默回退空数组
+  }
+  const versionMeta = {
+    schemaVersion: 1,
+    version,
+    releasedAt: new Date().toISOString(),
+    repo: REPO_SLUG,
+    releaseBranch: RELEASE_BRANCH,
+    releaseUrl: `https://github.com/${REPO_SLUG}/releases/tag/v${version}`,
+    tavernHelperFilename: TAVERN_HELPER_FILENAME,
+    tavernHelperSha256,
+    tavernHelperBytes: tavernHelperBuf.byteLength,
+    changelog: changelogEntries,
+  };
+  await writeFile(
+    path.join(distDir, 'version.json'),
+    `${JSON.stringify(versionMeta, null, 2)}\n`,
+    'utf8',
+  );
 
   if (extDir.length > 0) {
     await mkdir(extDir, { recursive: true });
@@ -815,6 +857,7 @@ async function copyAssets(version) {
       path.join(distDir, 'runtime-catalogs.json'),
       path.join(extDir, 'runtime-catalogs.json'),
     );
+    await copyFile(path.join(distDir, 'version.json'), path.join(extDir, 'version.json'));
     await writeFile(path.join(extDir, 'manifest.json'), rendered, 'utf8');
     for (const name of copiedOptional) {
       await copyFile(path.join(distDir, name), path.join(extDir, name));
@@ -868,7 +911,7 @@ async function verifyDist(version) {
   );
 
   const thJsonRaw = await readFile(
-    path.join(distDir, 'tavernhelper', 'ark-story-player.tavernhelper.json'),
+    path.join(distDir, 'tavernhelper', TAVERN_HELPER_FILENAME),
     'utf8',
   );
   const thJson = JSON.parse(thJsonRaw);
@@ -880,8 +923,26 @@ async function verifyDist(version) {
     'tavernhelper.json content 必须与 ark-story-player.bundle.js 一致',
   );
 
+  const versionJsonRaw = await readFile(path.join(distDir, 'version.json'), 'utf8');
+  const versionMeta = JSON.parse(versionJsonRaw);
+  assert(versionMeta.schemaVersion === 1, 'dist/version.json schemaVersion 必须为 1');
+  assert(
+    versionMeta.version === version,
+    `dist/version.json 版本 ${versionMeta.version} 与 package.json ${version} 不一致`,
+  );
+  assert(
+    typeof versionMeta.tavernHelperSha256 === 'string' &&
+      /^[0-9a-f]{64}$/u.test(versionMeta.tavernHelperSha256),
+    'dist/version.json 缺少合法 64 位小写 SHA-256 摘要',
+  );
+  assert(
+    versionMeta.tavernHelperBytes === Buffer.byteLength(thJsonRaw, 'utf8'),
+    'dist/version.json tavernHelperBytes 与实际文件字节数不一致',
+  );
+  assert(Array.isArray(versionMeta.changelog), 'dist/version.json changelog 必须为数组');
+
   console.log(
-    `[ark] verify ok: version=${version} index.js=${Math.round(iife.length / 1024)}KB runtime-catalogs=${Math.round(runtimeRaw.length / 1024)}KB th-bundle=${Math.round(thBundle.length / 1024)}KB th-json=${Math.round(thJsonRaw.length / 1024)}KB`,
+    `[ark] verify ok: version=${version} index.js=${Math.round(iife.length / 1024)}KB runtime-catalogs=${Math.round(runtimeRaw.length / 1024)}KB th-bundle=${Math.round(thBundle.length / 1024)}KB th-json=${Math.round(thJsonRaw.length / 1024)}KB version.json=ok`,
   );
 }
 
@@ -894,17 +955,21 @@ async function runOnce() {
   await esbuild.build(buildOptions(path.join(distDir, 'tavernhelper', 'index.js'), 'esm', version));
   await copyAssets(version);
   await verifyDist(version);
-  try {
-    const dumpUrl = pathToFileURL(path.join(rootDir, 'scripts', 'dump-director-prompt.mjs')).href;
-    const { generateDirectorPromptPreview } = await import(dumpUrl);
-    const { summary } = await generateDirectorPromptPreview();
-    console.log(
-      `[ark] prompt preview ok -> reference/prompt_preview/director_prompt_preview.txt (full=${summary.full.totalWithToolsTokens} tok, tiered=${summary.tiered.totalWithToolsTokens} tok, deduped=${summary.catalogStats.dedupedDuplicatePacks}, bgs=${summary.catalogStats.semanticTaggedBackgrounds}/${summary.catalogStats.sceneBackgrounds})`,
-    );
-  } catch (error) {
-    console.warn(
-      `[ark] prompt preview skipped: ${error instanceof Error ? error.message : String(error)}`,
-    );
+  if (skipPromptDump) {
+    console.log('[ark] prompt preview skipped (CI / --no-prompt-dump)');
+  } else {
+    try {
+      const dumpUrl = pathToFileURL(path.join(rootDir, 'scripts', 'dump-director-prompt.mjs')).href;
+      const { generateDirectorPromptPreview } = await import(dumpUrl);
+      const { summary } = await generateDirectorPromptPreview();
+      console.log(
+        `[ark] prompt preview ok -> reference/prompt_preview/director_prompt_preview.txt (d0=${summary.d0.totalWithToolsTokens} tok, full=${summary.full.totalWithToolsTokens} tok, deduped=${summary.catalogStats.dedupedDuplicatePacks}, bgs=${summary.catalogStats.semanticTaggedBackgrounds}/${summary.catalogStats.sceneBackgrounds})`,
+      );
+    } catch (error) {
+      console.warn(
+        `[ark] prompt preview skipped: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
   console.log('[ark] build ok -> dist/');
 }

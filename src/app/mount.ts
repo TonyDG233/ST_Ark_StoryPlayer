@@ -37,6 +37,12 @@ import {
   type RuntimeLogger,
 } from '../adapters/runtime-logger';
 import {
+  applyPluginInPlaceUpdate,
+  checkForPluginUpdate,
+  type RemoteVersionManifest,
+  reloadHostPage,
+} from '../adapters/self-updater';
+import {
   type ArkExtensionSettings,
   attachStLatestFloorButton,
   findLatestAiFloorId,
@@ -370,6 +376,10 @@ export function createStExtensionRuntime(
   let pendingInlineSendBaselineMesId: number | null = null;
   let autoTriggerTimer: ReturnType<typeof setTimeout> | null = null;
   let lastDirectorMetrics: LastDirectorMetrics | null = null;
+  let latestRemoteManifest: RemoteVersionManifest | null = null;
+  let updateCheckInFlight = false;
+  let updateApplyInFlight = false;
+  let hasRunOpenAutoCheck = false;
 
   // 四元组并发防重入锁：同一楼层正在导演时复用同一个 Promise，绝不重复扣费
   const inFlightDirects = new Map<string, Promise<PlayFloorResult>>();
@@ -708,6 +718,154 @@ export function createStExtensionRuntime(
     }
   }
 
+  function triggerBrowserDownload(filename: string, content: string): void {
+    try {
+      const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = doc.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.style.display = 'none';
+      doc.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          // 忽略释放异常
+        }
+      }, 1500);
+    } catch {
+      // 受限环境忽略自动下载异常
+    }
+  }
+
+  async function triggerCheckUpdates(force: boolean): Promise<void> {
+    if (disposed || updateCheckInFlight || updateApplyInFlight) {
+      return;
+    }
+    updateCheckInFlight = true;
+    if (force) {
+      controller.skin.setUpdateState({
+        status: 'checking',
+        currentVersion: version,
+        message: '正在检查新版本…',
+      });
+    }
+    try {
+      const res = await checkForPluginUpdate({
+        currentVersion: version,
+        force,
+        ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+      });
+      if (disposed) return;
+      if (!res.ok) {
+        if (force) {
+          controller.skin.setUpdateState({
+            status: 'error',
+            currentVersion: version,
+            message: res.error,
+          });
+        }
+        return;
+      }
+      latestRemoteManifest = res.remote;
+      if (res.hasUpdate) {
+        controller.skin.setUpdateState({
+          status: 'available',
+          currentVersion: version,
+          latestVersion: res.remote.version,
+          message: `发现新版本 v${res.remote.version}`,
+          changelog: res.remote.changelog,
+          ...(res.remote.releaseUrl === undefined ? {} : { releaseUrl: res.remote.releaseUrl }),
+        });
+        logger.info('boot', '检测到可用插件更新', {
+          currentVersion: version,
+          latestVersion: res.remote.version,
+          fromCache: res.fromCache,
+        });
+      } else if (force) {
+        controller.skin.setUpdateState({
+          status: 'up-to-date',
+          currentVersion: version,
+          latestVersion: res.remote.version,
+          message: `当前已是最新版本（v${version}）`,
+        });
+      } else {
+        controller.skin.setUpdateState({
+          status: 'idle',
+          currentVersion: version,
+        });
+      }
+    } finally {
+      updateCheckInFlight = false;
+    }
+  }
+
+  async function triggerApplyUpdate(): Promise<void> {
+    if (disposed || updateApplyInFlight || latestRemoteManifest === null) {
+      return;
+    }
+    updateApplyInFlight = true;
+    const remote = latestRemoteManifest;
+    controller.skin.setUpdateState({
+      status: 'updating',
+      currentVersion: version,
+      latestVersion: remote.version,
+      message: '正在准备原地更新…',
+    });
+    try {
+      const res = await applyPluginInPlaceUpdate({
+        inIframe,
+        remote,
+        hostWin: win,
+        scriptWin,
+        scriptBaseUrl: options.baseUrl ?? capturedScriptBaseUrl,
+        ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
+        onProgress: (label) => {
+          if (disposed) return;
+          controller.skin.setUpdateState({
+            status: 'updating',
+            currentVersion: version,
+            latestVersion: remote.version,
+            message: label,
+          });
+        },
+      });
+      if (disposed) return;
+      if (res.ok) {
+        controller.skin.setUpdateState({
+          status: 'updating',
+          currentVersion: version,
+          latestVersion: res.updatedVersion,
+          message: `已安装 v${res.updatedVersion}，正在刷新页面…`,
+        });
+        logger.info('boot', '一键原地更新成功，准备刷新宿主页面', {
+          mode: res.mode,
+          updatedVersion: res.updatedVersion,
+        });
+        setTimeout(() => {
+          reloadHostPage(win, scriptWin);
+        }, 450);
+        return;
+      }
+      if (res.fallbackDownload !== undefined) {
+        triggerBrowserDownload(res.fallbackDownload.filename, res.fallbackDownload.content);
+      }
+      controller.skin.setUpdateState({
+        status: 'error',
+        currentVersion: version,
+        latestVersion: remote.version,
+        message: res.error,
+        ...(res.releaseUrl === undefined ? {} : { releaseUrl: res.releaseUrl }),
+      });
+      logger.warn('boot', '一键原地更新未完成', { error: res.error });
+    } finally {
+      updateApplyInFlight = false;
+    }
+  }
+
   function open(): void {
     if (disposed) return;
     userExitedFullscreen = false;
@@ -717,6 +875,16 @@ export function createStExtensionRuntime(
     void screenWakeLock.acquire();
     tryEnterMobileNativeLandscape();
     scheduleViewportSync();
+    if (
+      settings.autoCheckUpdates &&
+      version !== '0.0.0-dev' &&
+      options.fetchImpl === undefined &&
+      !hasRunOpenAutoCheck &&
+      !updateCheckInFlight
+    ) {
+      hasRunOpenAutoCheck = true;
+      void triggerCheckUpdates(false);
+    }
   }
 
   function close(): void {
@@ -1208,6 +1376,12 @@ export function createStExtensionRuntime(
         // 错误已通过状态栏与日志呈现
       });
     },
+    onCheckUpdates: () => {
+      void triggerCheckUpdates(true);
+    },
+    onApplyUpdate: () => {
+      void triggerApplyUpdate();
+    },
     onOverlayChange: (mode) => {
       if (mode === 'history') {
         void syncChatLogContextToSkin();
@@ -1264,6 +1438,11 @@ export function createStExtensionRuntime(
   statusCloseBtn.addEventListener('click', (event) => {
     event.stopPropagation();
     close();
+  });
+
+  controller.skin.setUpdateState({
+    status: 'idle',
+    currentVersion: version,
   });
 
   function openSettings(tab: 'playback' | 'director' | 'diagnostics' = 'playback'): void {

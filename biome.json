@@ -6,7 +6,16 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "scripts/**", "tests/**", "*.ts", "*.mjs", "*.json"],
+    "includes": [
+      "src/**",
+      "scripts/**",
+      "tests/**",
+      "*.ts",
+      "*.mjs",
+      "*.json",
+      "!scripts/python",
+      "!scripts/calibrator"
+    ],
     "ignoreUnknown": true
   },
   "formatter": {

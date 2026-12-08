@@ -45,3 +45,12 @@
 - `docs/reviews/REV-*.md` 是**当时审计的冻结快照**，其中的旧路径（如 `docs/ARCHITECTURE_BLUEPRINT.md`）故意不改写，以免篡改审计证据；它们已被 `.gitignore` 排除，不影响当前导航。
 - `docs/archive/migration_plan_039.md:252` 引用的 `docs/DECISIONS.md` 历史上从未创建（既有缺陷，非本次移动造成），归档文档不回改。
 - 全仓 grep 旧路径时，除 MOVED 映射表、历史审计与上述既有缺陷外应无命中；如发现活动文档仍指旧路径，视为待修缺陷。
+
+## 6. 2026-12-08 架构文档收敛与归档
+
+| 旧路径 | 新路径 | 说明 |
+| --- | --- | --- |
+| `docs/BLUEPRINT.md` | `docs/archive/BLUEPRINT_legacy.md` | 早期 M4/M5a-1 一页蓝图已过时，由 `docs/architecture/ARCHITECTURE.md` 取代 |
+| `docs/architecture/ARCHITECTURE_BLUEPRINT.md` | `docs/archive/ARCHITECTURE_BLUEPRINT_legacy.md` | 早期 M4 实施蓝图已过时，核心 ADR 精要已收拢进 `docs/architecture/ARCHITECTURE.md` |
+
+- 同步新建 `docs/architecture/ARCHITECTURE.md`（现行精炼架构说明）与 `docs/CHANGELOGS.md`（面向用户的版本变更日志，供 `scripts/build.mjs` 与 GitHub Release 自动抽取）。
