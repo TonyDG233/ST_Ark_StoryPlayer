@@ -448,6 +448,75 @@ describe('SpriteLayer', () => {
     expect(img?.classList.contains('ark-sp-sprite-media')).toBe(true);
   });
 
+  it('portraitLayouts online-only 基体 baseRawWidth=0 时使用 base.naturalWidth/Height（2048×2048）合成', async () => {
+    const recorder = createCanvasRecorder();
+    const portraitLayouts: PortraitLayoutTable = {
+      avg_4247_oxi_1: {
+        bodySprite: 'avg_4247_oxi_1$1',
+        onlineBase: 'avg_4247_oxi_1',
+        geometrySource: 'prts-pos-size',
+        width: 1024,
+        height: 1024,
+        left: -512,
+        top: 0,
+        sprites: [
+          {
+            name: 'avg_4247_oxi_1$1',
+            onlineName: 'avg_4247_oxi_1%241',
+            alias: '',
+            availability: 'online-only',
+            alpha: null,
+            face: [920, 262, 1029, 352],
+            isBody: true,
+            isWholeBody: false,
+            geometrySource: 'prts-pos-size',
+            groupIndex: 0,
+          },
+          {
+            name: '1$1',
+            onlineName: '1%241',
+            alias: '',
+            availability: 'online-only',
+            alpha: null,
+            face: null,
+            isBody: false,
+            isWholeBody: false,
+            geometrySource: 'face-rect',
+            groupIndex: 0,
+          },
+        ],
+      },
+    };
+    const onlineLoader: AssetLoader = {
+      loadImage: async (logicalId: string) => {
+        const img = document.createElement('img');
+        if (logicalId === 'avg_4247_oxi_1/avg_4247_oxi_1$1') {
+          Object.defineProperty(img, 'naturalWidth', { value: 2048, configurable: true });
+          Object.defineProperty(img, 'naturalHeight', { value: 2048, configurable: true });
+        } else {
+          Object.defineProperty(img, 'naturalWidth', { value: 109, configurable: true });
+          Object.defineProperty(img, 'naturalHeight', { value: 90, configurable: true });
+        }
+        return img;
+      },
+    } as unknown as AssetLoader;
+
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: onlineLoader,
+      canvasFactory: recorder.factory,
+      portraitLayouts,
+    });
+
+    const patchResult = await layer.apply([
+      { op: 'actor.enter', slot: 1, portraitId: 'avg_4247_oxi_1#1$1' },
+    ]);
+    expect(patchResult.level).toBe('full');
+    expect(recorder.calls).toHaveLength(2);
+    expect(recorder.calls[0]?.slice(1)).toEqual([0, 0, 2048, 2048]);
+    expect(recorder.calls[1]?.slice(5)).toEqual([920, 262, 109, 90]);
+  });
+
   it('portraitLayouts face-patch 贴片加载失败时回退基体整图（partial）并记警告', async () => {
     const recorder = createCanvasRecorder();
     const portraitLayouts: PortraitLayoutTable = {
@@ -695,7 +764,7 @@ describe('SpriteLayer', () => {
     expect(layer.getSlots().map((s) => s.portraitId)).toEqual(['texas', null, 'texas', null]);
   });
 
-  it('自定义 URL 立绘（本地上传 / 外链）采用 720px 舞台内框安全排版，不被压出舞台底边', async () => {
+  it('自定义 URL 立绘（本地上传 / 外链）采用半身对齐下延默认框，并支持 autoFrame 与实时 transforms 无损叠加', async () => {
     const customUrl = '/user/files/ark_user_portrait_demo.webp';
     const layer = createSpriteLayer({
       doc: document,
@@ -705,12 +774,20 @@ describe('SpriteLayer', () => {
     await layer.apply([{ op: 'actor.enter', slot: 1, portraitId: customUrl }]);
     const el = slotElement(layer, 1) as HTMLElement | null;
     expect(el).not.toBeNull();
-    const top = Number.parseFloat(el?.style.top ?? 'NaN');
-    const height = Number.parseFloat(el?.style.height ?? 'NaN');
-    expect(top).toBe(80);
-    expect(height).toBe(640);
-    expect(top + height).toBe(720);
+    expect(Number.parseFloat(el?.style.top ?? 'NaN')).toBe(75);
+    expect(Number.parseFloat(el?.style.height ?? 'NaN')).toBe(900);
     expect(el?.querySelector('img')).not.toBeNull();
+
+    layer.setCustomPortraitMeta({
+      autoFrames: {
+        [customUrl]: { framing: 'full-body', width: 520, height: 1080, left: -260, top: 85 },
+      },
+      transforms: {
+        [customUrl]: { scale: 1.15, offsetX: 24, offsetY: -18 },
+      },
+    });
+    expect(Number.parseFloat(el?.style.height ?? 'NaN')).toBeGreaterThan(1000);
+    expect(el?.style.top).toBeDefined();
   });
 
   it('源码扫描：UI 层不包含画布像素读回 API', () => {

@@ -31,6 +31,7 @@ import {
   type SkinPreferences,
   type SkinUploadedPortraitResult,
 } from '../ui/skin/skin';
+import type { CustomPortraitMeta } from '../ui/sprites';
 import { createStageRenderer, type StageRenderer } from '../ui/stage-renderer';
 
 export interface StoryPlayerControllerOptions {
@@ -61,6 +62,7 @@ export interface StoryPlayerControllerOptions {
     | readonly SkinPortraitCharacterOption[];
   readonly onUploadUserPortraitFile?: (
     file: File,
+    options?: { readonly removeSolidBg?: boolean },
   ) => Promise<SkinUploadedPortraitResult> | SkinUploadedPortraitResult;
   readonly onExportSidecarArchive?: () => Promise<string> | string;
   readonly onImportSidecarArchive?: (
@@ -141,6 +143,7 @@ export interface StoryPlayerController {
   getPreferences(): SkinPreferences;
   setMacros(macros?: MacroContext): void;
   setPortraitLayouts(layouts?: PortraitLayoutTable): void;
+  setCustomPortraitMeta(meta: CustomPortraitMeta): void;
   getSnapshot(): StoryPlayerSnapshot;
   dispose(): void;
 }
@@ -1797,6 +1800,9 @@ export function createStoryPlayerController(
     },
     setPortraitLayouts(next) {
       renderer.setPortraitLayouts(next);
+    },
+    setCustomPortraitMeta(meta) {
+      renderer.setCustomPortraitMeta(meta);
     },
     getSnapshot,
     dispose() {

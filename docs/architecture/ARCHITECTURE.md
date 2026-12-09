@@ -25,7 +25,7 @@ src/core/       100% 纯逻辑（零 DOM / 零 ST / 零 Node）：IR、编译、
 src/app/        组合根：播放状态机、并发锁、流式边写边播、全屏与生命周期编排
         │
         ▼
-src/ui/         原生 DOM/CSS/Canvas/WebAudio 渲染内核与 AVG 皮肤（零前端框架）
+src/ui/         分层前端：舞台演出内核（零框架原生 DOM/Canvas/WebAudio）+ 外围交互面板层（src/ui/panels/*.tsx Preact + Signals 挂载岛）
 ```
 
 | 目录 | 核心模块 | 职责与边界 |
@@ -33,7 +33,7 @@ src/ui/         原生 DOM/CSS/Canvas/WebAudio 渲染内核与 AVG 皮肤（零�
 | `src/core/` | `director/`（`director-engine.ts`、`compact-index.ts`、`tools.ts`、`vfs-tools.ts`、`draft-store.ts`、`staging-linter.ts`、`worldbook-matcher.ts`、`catalog-adapter.ts`、`default-prompts.json`）、`ir/schema.ts`、`compile/`（`from-annotations.ts`、`staging-presets.ts`、`annotation-normalize.ts`、`from-dsl.ts`）、`data/catalogs.ts`、`stage/stage-at.ts`、`text/` | 100% 纯 TypeScript，Node 可直接单测；官剧原版 DSL 编译路径 `from-dsl.ts` 保持 100% 零干预。 |
 | `src/adapters/` | `st-host.ts`（原生/iframe 穿透、事件订阅、轻量设置 `< 8 KB` 与 `obf:v1:` Key 混淆）、`chat-sidecar-storage.ts`（`/api/files` COW 持久化 + IndexedDB 热缓存）、`director-cache.ts`、`browser-director.ts`、`catalog-asset-resolver.ts`、`prts-wiki-search.ts`、`self-updater.ts`、`runtime-logger.ts` | 封装全部宿主与网络副作用；缺失接口一律 feature-detect 优雅降级。 |
 | `src/app/` | `mount.ts`（浮层挂载、并发防重入锁、流式推播、双端更新联动）、`player-controller.ts`（交互状态机、4 路限流按序预热、断点续播、分支与回溯） | 仅做装配与状态编排，不承载纯算法，不绕过 adapters 直写宿主。 |
-| `src/ui/` | `stage-renderer.ts`、`sprites.ts`、`stage-layout.ts`、`camera.ts`、`transitions.ts`、`effects.ts`、`audio.ts`、`location-banner.ts`、`screen-wake-lock.ts`、`skin/skin.ts`、`style.css` | 原生 DOM + Canvas 2D + WebAudio；作用域硬隔离，防 SillyTavern 全局 CSS 污染。 |
+| `src/ui/` | 舞台内核：`stage-renderer.ts`、`sprites.ts`、`stage-layout.ts`、`camera.ts`、`transitions.ts`、`effects.ts`、`audio.ts`、`location-banner.ts`、`screen-wake-lock.ts`、`skin/skin.ts`、`style.css`；外围面板：`panels/*.tsx`（`SettingsDrawer.tsx`、`settings-store.ts` 等） | 舞台内核保持 100% 零框架原生 DOM + Canvas 2D + WebAudio；外围交互面板层采用 Preact + Signals (TSX) 挂载岛，作用域硬隔离防 SillyTavern 全局 CSS 污染。 |
 | `src/types/` | `st-host.d.ts`、`domain.ts`、`assets.d.ts`、`embedded-assets.d.ts` | 领域类型与原创最小宿主声明（严禁搬运上游 `.d.ts`）。 |
 
 ## 3. AI 导演、语义预设与防穿帮目录体系
@@ -68,7 +68,7 @@ src/ui/         原生 DOM/CSS/Canvas/WebAudio 渲染内核与 AVG 皮肤（零�
 | --- | --- | --- |
 | ADR-001 | 引入 `src/app/` 组合根，分离纯逻辑、宿主适配与 DOM 渲染 | `src/app/mount.ts`、`src/app/player-controller.ts` |
 | ADR-002 | 在线按需优先（浏览器缓存 → PRTS → 占位），不要求下载离线大包 | `src/adapters/catalog-asset-resolver.ts` |
-| ADR-003 | 零框架原生 DOM/CSS + Canvas 2D 粒子 + WebAudio 渲染内核 | `src/ui/` |
+| ADR-003 | 前端严格分层：**舞台演出内核**（`stage-renderer`/`sprites`/`audio`/`effects`/`motion`/`camera` 等）保持 100% 零框架原生 DOM/CSS + Canvas 2D + WebAudio；**外围交互面板层**（`src/ui/panels/*.tsx`：设置抽屉、立绘编辑、LOG、未来世界书管理等）采用 Preact + Signals (TSX) 挂载岛 | `src/ui/`、`src/ui/panels/` |
 | ADR-004 R1 | 零侵入主聊天；`extension_settings` 仅存 `< 8 KB` 配置与轻量指针，硬盘真源走 `/api/files` COW，IndexedDB 作热缓存 | `src/adapters/st-host.ts`、`src/adapters/chat-sidecar-storage.ts` |
 | ADR-005 | 仅移植行为不变式，不搬运第三方无许可或非兼容许可源码/类型 | `src/types/st-host.d.ts`、`THIRD-PARTY-NOTICES.md` |
 | ADR-006 | 全链路分级回退与单行容错，任何资源或标注异常绝不阻塞阅读 | `src/core/compile/`、`src/ui/asset-loader.ts` |

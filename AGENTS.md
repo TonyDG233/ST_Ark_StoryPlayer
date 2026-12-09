@@ -54,7 +54,7 @@ SillyTavern 零侵入《明日方舟》视觉小说剧情播放器：剧情以�
 | --- | --- | --- |
 | `src/core/` | 纯逻辑：AI 导演引擎、只读检索/VFS、IR、语义预设编译、卡解码、目录校验 | 禁止 DOM / SillyTavern / Node API |
 | `src/adapters/` | 旁路只读适配、COW `/api/files` 旁挂持久化、PRTS 解析、多源检查更新与双端原地更新 | 禁止静默改写聊天正文或破坏原版角色卡 |
-| `src/ui/` | 原生 TS DOM 渲染、双轨音频、移动端防息屏与样式 | 禁止引入 React/Vue/jQuery |
+| `src/ui/` | 分层 UI：**舞台演出内核**（`stage-renderer` / `sprites` / `audio` / `effects` / `motion` / `camera` 等）保持 100% 零框架原生 TS DOM+Canvas+WebAudio；**外围交互面板层**（`src/ui/panels/*.tsx`：设置抽屉、立绘编辑、LOG、未来世界书管理等）采用 Preact + Signals (TSX) 挂载岛 | 舞台内核禁止引入前端框架或 jQuery；禁止引入 React/Vue/jQuery |
 | `src/app/` | 组合根：会话装配、播放器状态机、并发锁、生命周期与更新编排（ADR-001） | 禁止承载可测纯逻辑；禁止绕过 adapters 直写宿主状态 |
 | `src/types/` | 领域类型、原创最小宿主声明 `st-host.d.ts`、vendor shim | 禁止搬运第三方类型文本 |
 | `scripts/card-tools/` | 角色卡 inspect / unpack CLI（只读原始卡） | 禁止修改输入卡 |
@@ -128,6 +128,9 @@ pnpm build        # esbuild 双产物，应出现 [ark] verify ok
 
 - TypeScript strict + `noUncheckedIndexedAccess`；不使用 `any` 兜底，未知形状用 `unknown` 再收窄。
 - 核心逻辑保持纯函数与可测试；副作用集中在适配层与 UI 挂载点。
-- UI 用原生 DOM 与命名空间样式，不引入前端框架或 jQuery。
+- UI 分层遵守 ADR-003：**舞台演出内核**坚持零框架原生 DOM+Canvas+WebAudio 与命名空间样式；**外围交互面板层**（`src/ui/panels/*.tsx`）采用 Preact + Signals (TSX) 挂载岛。
 - 不写无意义注释；只在「为什么这样做」不明显时补一行中文说明。
-- 新增逻辑优先补测试（TDD），测试数据必须可重复生成。
+- **务实测试与验收规范**：
+  - Vitest 自动化单测聚焦纯算法、状态机、缓存/COW 持久化、XSS 安全、更新源契约与真实线上 Bug 回归（测试数据必须可重复生成）。
+  - **禁止再为新建 UI 文件或内部 helper 机械补“验证节点存在/Mock 回调”的形式主义冒泡试验**。
+  - UI 排版、CSS 显隐与视觉比例统一走 Playground + 本机 Chromium 真实截图验收（严守 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` 零下载红线）。

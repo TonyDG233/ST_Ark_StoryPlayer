@@ -415,10 +415,20 @@ export function resolvePortraitRenderPlan(
     isOversizedForFacePatch ||
     base === undefined ||
     base.name === target.name ||
-    !isValidFaceRect(faceRect) ||
-    baseRawWidth <= 0 ||
-    baseRawHeight <= 0
+    !isValidFaceRect(faceRect)
   ) {
+    const looksLikeBareFacePatch =
+      target.isBody !== true &&
+      target.isWholeBody !== true &&
+      !isOversizedForFacePatch &&
+      /^\d+\$\d+$/u.test(target.name);
+    if (looksLikeBareFacePatch && base !== undefined && base.name !== target.name) {
+      return {
+        mode: 'whole',
+        packId: resolvedPackId,
+        sprite: base.name,
+      };
+    }
     return {
       mode: 'whole',
       packId: resolvedPackId,

@@ -83,7 +83,7 @@ jobs:
           cp dist/version.json release-artifacts/version.json
           node scripts/release-utils.mjs extract-changelog "${VERSION}" docs/CHANGELOGS.md release-artifacts/RELEASE_NOTES.md
 
-      - name: Force-push orphan release branch
+      - name: Force-push orphan release branch and immutable release tag
         run: |
           VERSION="${{ steps.meta.outputs.version }}"
           REPO="${{ github.repository }}"
@@ -94,6 +94,8 @@ jobs:
           git add -A
           git commit -m "release: v${VERSION}"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/release
+          git tag -f "release-v${VERSION}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git" "refs/tags/release-v${VERSION}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

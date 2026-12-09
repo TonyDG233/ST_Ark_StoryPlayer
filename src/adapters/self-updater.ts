@@ -15,12 +15,16 @@ export const DEFAULT_TAVERN_HELPER_SCRIPT_ID = '8b4c9a1e-4f2d-4c8b-9a3e-1f6d7c8a
 export const DEFAULT_TAVERN_HELPER_FILENAME = 'ark-story-player.tavernhelper.json';
 export const DEFAULT_RELEASE_URL =
   'https://github.com/TonyDG233/ST_Ark_StoryPlayer/releases/latest';
+export const JSDELIVR_PACKAGE_METADATA_URL =
+  'https://data.jsdelivr.com/v1/packages/gh/TonyDG233/ST_Ark_StoryPlayer';
+
+const REPO_SLUG = 'TonyDG233/ST_Ark_StoryPlayer';
+const RELEASE_TAG_PATTERN = /^release-v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/u;
 
 export const DEFAULT_VERSION_CHECK_URLS: readonly string[] = [
-  'https://cdn.jsdelivr.net/gh/TonyDG233/ST_Ark_StoryPlayer@release/version.json',
-  'https://fastly.jsdelivr.net/gh/TonyDG233/ST_Ark_StoryPlayer@release/version.json',
-  'https://gcore.jsdelivr.net/gh/TonyDG233/ST_Ark_StoryPlayer@release/version.json',
-  'https://raw.githubusercontent.com/TonyDG233/ST_Ark_StoryPlayer/release/version.json',
+  `https://raw.githubusercontent.com/${REPO_SLUG}/release/version.json`,
+  `https://fastly.jsdelivr.net/gh/${REPO_SLUG}@release/version.json`,
+  `https://gcore.jsdelivr.net/gh/${REPO_SLUG}@release/version.json`,
 ];
 
 export type TavernHelperScriptScope = 'global' | 'character' | 'preset';
@@ -279,6 +283,104 @@ export interface CheckForPluginUpdateOptions {
   readonly now?: () => number;
 }
 
+type ManifestProbeResult =
+  | { readonly ok: true; readonly remote: RemoteVersionManifest; readonly sourceUrl: string }
+  | { readonly ok: false; readonly error: string };
+
+async function fetchManifestFromUrl(
+  url: string,
+  fetchImpl: typeof fetch,
+  timeoutMs: number,
+): Promise<ManifestProbeResult> {
+  const res = await fetchTextWithTimeout(url, fetchImpl, timeoutMs);
+  if (!res.ok) {
+    return { ok: false, error: `${url}: ${res.error}` };
+  }
+  try {
+    const parsed: unknown = JSON.parse(res.text);
+    const remote = parseRemoteVersionManifest(parsed);
+    if (remote === null) {
+      return { ok: false, error: `${url}: version.json 格式无效` };
+    }
+    return { ok: true, remote, sourceUrl: url };
+  } catch (error) {
+    return {
+      ok: false,
+      error: `${url}: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+}
+
+function extractHighestReleaseTag(raw: unknown): string | null {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    return null;
+  }
+  const versions = (raw as Record<string, unknown>).versions;
+  if (!Array.isArray(versions)) {
+    return null;
+  }
+  let bestTag: string | null = null;
+  let bestVer = '';
+  for (const item of versions) {
+    const tag =
+      typeof item === 'string'
+        ? item.trim()
+        : item !== null &&
+            typeof item === 'object' &&
+            typeof (item as Record<string, unknown>).version === 'string'
+          ? String((item as Record<string, unknown>).version).trim()
+          : '';
+    const match = RELEASE_TAG_PATTERN.exec(tag);
+    const ver = match?.[1];
+    if (!ver) continue;
+    if (bestTag === null || compareSemver(ver, bestVer) > 0) {
+      bestTag = tag;
+      bestVer = ver;
+    }
+  }
+  return bestTag;
+}
+
+async function probeJsdelivrImmutableManifest(
+  fetchImpl: typeof fetch,
+  timeoutMs: number,
+): Promise<ManifestProbeResult> {
+  const metaRes = await fetchTextWithTimeout(
+    JSDELIVR_PACKAGE_METADATA_URL,
+    fetchImpl,
+    Math.min(timeoutMs, 3500),
+  );
+  if (!metaRes.ok) {
+    return { ok: false, error: `${JSDELIVR_PACKAGE_METADATA_URL}: ${metaRes.error}` };
+  }
+  let latestTag: string | null = null;
+  try {
+    latestTag = extractHighestReleaseTag(JSON.parse(metaRes.text));
+  } catch (error) {
+    return {
+      ok: false,
+      error: `${JSDELIVR_PACKAGE_METADATA_URL}: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+  if (latestTag === null) {
+    return { ok: false, error: `${JSDELIVR_PACKAGE_METADATA_URL}: 未发现 release-v* 标签` };
+  }
+  const tagUrls = [
+    `https://cdn.jsdelivr.net/gh/${REPO_SLUG}@${latestTag}/version.json`,
+    `https://fastly.jsdelivr.net/gh/${REPO_SLUG}@${latestTag}/version.json`,
+    `https://gcore.jsdelivr.net/gh/${REPO_SLUG}@${latestTag}/version.json`,
+  ];
+  let lastError = `${latestTag}: 不可达`;
+  for (const url of tagUrls) {
+    const res = await fetchManifestFromUrl(url, fetchImpl, timeoutMs);
+    if (res.ok) {
+      return res;
+    }
+    lastError = res.error;
+  }
+  return { ok: false, error: lastError };
+}
+
 export async function checkForPluginUpdate(
   options: CheckForPluginUpdateOptions,
 ): Promise<UpdateCheckResult> {
@@ -307,38 +409,44 @@ export async function checkForPluginUpdate(
   }
 
   const fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
-  const urls = options.sourceUrls ?? DEFAULT_VERSION_CHECK_URLS;
-  const errors: string[] = [];
+  const probes: Promise<ManifestProbeResult>[] =
+    options.sourceUrls !== undefined
+      ? options.sourceUrls.map((url) => fetchManifestFromUrl(url, fetchImpl, timeoutMs))
+      : [
+          probeJsdelivrImmutableManifest(fetchImpl, timeoutMs),
+          ...DEFAULT_VERSION_CHECK_URLS.map((url) =>
+            fetchManifestFromUrl(url, fetchImpl, timeoutMs),
+          ),
+        ];
 
-  for (const url of urls) {
-    const res = await fetchTextWithTimeout(url, fetchImpl, timeoutMs);
+  const results = await Promise.all(probes);
+  const errors: string[] = [];
+  let best: { readonly remote: RemoteVersionManifest; readonly sourceUrl: string } | null = null;
+
+  for (const res of results) {
     if (!res.ok) {
-      errors.push(`${url}: ${res.error}`);
+      errors.push(res.error);
       continue;
     }
-    try {
-      const parsed: unknown = JSON.parse(res.text);
-      const remote = parseRemoteVersionManifest(parsed);
-      if (remote === null) {
-        errors.push(`${url}: version.json 格式无效`);
-        continue;
-      }
-      writeCachedUpdateCheck(storage, {
-        checkedAt: nowFn(),
-        sourceUrl: url,
-        remote,
-      });
-      return {
-        ok: true,
-        hasUpdate: compareSemver(remote.version, options.currentVersion) > 0,
-        currentVersion: options.currentVersion,
-        remote,
-        sourceUrl: url,
-        fromCache: false,
-      };
-    } catch (error) {
-      errors.push(`${url}: ${error instanceof Error ? error.message : String(error)}`);
+    if (best === null || compareSemver(res.remote.version, best.remote.version) > 0) {
+      best = { remote: res.remote, sourceUrl: res.sourceUrl };
     }
+  }
+
+  if (best !== null) {
+    writeCachedUpdateCheck(storage, {
+      checkedAt: nowFn(),
+      sourceUrl: best.sourceUrl,
+      remote: best.remote,
+    });
+    return {
+      ok: true,
+      hasUpdate: compareSemver(best.remote.version, options.currentVersion) > 0,
+      currentVersion: options.currentVersion,
+      remote: best.remote,
+      sourceUrl: best.sourceUrl,
+      fromCache: false,
+    };
   }
 
   return {
@@ -386,14 +494,28 @@ export function extractStExtensionFolderName(scriptBaseUrl: string | null): stri
   }
 }
 
-function buildTavernHelperDownloadUrls(filename: string): readonly string[] {
+export function buildTavernHelperDownloadUrls(
+  filename: string,
+  version?: string,
+): readonly string[] {
   const safeName = encodeURIComponent(filename);
+  const cleanVer = version?.trim().replace(/^v/iu, '') ?? '';
+  const immutableTagUrls =
+    cleanVer.length > 0
+      ? [
+          `https://cdn.jsdelivr.net/gh/${REPO_SLUG}@release-v${cleanVer}/${safeName}`,
+          `https://fastly.jsdelivr.net/gh/${REPO_SLUG}@release-v${cleanVer}/${safeName}`,
+          `https://gcore.jsdelivr.net/gh/${REPO_SLUG}@release-v${cleanVer}/${safeName}`,
+          `https://raw.githubusercontent.com/${REPO_SLUG}/release-v${cleanVer}/${safeName}`,
+        ]
+      : [];
   return [
-    `https://cdn.jsdelivr.net/gh/TonyDG233/ST_Ark_StoryPlayer@release/${safeName}`,
-    `https://fastly.jsdelivr.net/gh/TonyDG233/ST_Ark_StoryPlayer@release/${safeName}`,
-    `https://gcore.jsdelivr.net/gh/TonyDG233/ST_Ark_StoryPlayer@release/${safeName}`,
-    `https://raw.githubusercontent.com/TonyDG233/ST_Ark_StoryPlayer/release/${safeName}`,
-    `https://github.com/TonyDG233/ST_Ark_StoryPlayer/releases/latest/download/${safeName}`,
+    ...immutableTagUrls,
+    `https://cdn.jsdelivr.net/gh/${REPO_SLUG}@release/${safeName}`,
+    `https://fastly.jsdelivr.net/gh/${REPO_SLUG}@release/${safeName}`,
+    `https://gcore.jsdelivr.net/gh/${REPO_SLUG}@release/${safeName}`,
+    `https://raw.githubusercontent.com/${REPO_SLUG}/release/${safeName}`,
+    `https://github.com/${REPO_SLUG}/releases/latest/download/${safeName}`,
   ];
 }
 
@@ -593,7 +715,8 @@ export async function applyPluginInPlaceUpdate(
 
   if (options.inIframe) {
     const filename = options.remote.tavernHelperFilename ?? DEFAULT_TAVERN_HELPER_FILENAME;
-    const downloadUrls = options.downloadUrls ?? buildTavernHelperDownloadUrls(filename);
+    const downloadUrls =
+      options.downloadUrls ?? buildTavernHelperDownloadUrls(filename, options.remote.version);
     const timeoutMs = options.downloadTimeoutMs ?? 30_000;
 
     options.onProgress?.('正在下载最新酒馆助手脚本包…');

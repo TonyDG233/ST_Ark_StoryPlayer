@@ -194,6 +194,159 @@ async function buildRuntimeCatalogPackage(version) {
     return Boolean(entry?.isGenericNpc);
   };
 
+  const extractBaseSpriteName = (basePath) => {
+    if (typeof basePath !== 'string') return '';
+    const trimmed = basePath.trim();
+    if (!trimmed) return '';
+    const slashIdx = trimmed.lastIndexOf('/');
+    return slashIdx >= 0 ? trimmed.slice(slashIdx + 1).trim() : trimmed;
+  };
+
+  const encodeOnlineSpriteName = (name) => encodeURIComponent(name);
+
+  const normalizeOnlinePortraitPack = (p) => {
+    if (!p || typeof p !== 'object' || !Array.isArray(p.sprites)) return p;
+    if (!Array.isArray(p.groups) || p.groups.length === 0) return p;
+
+    const needsBodySprite = !p.bodySprite;
+    const needsFaceOverlayBase = p.groups.some((group, groupIndex) => {
+      if (group?.mode !== 'face_overlay') return false;
+      const baseName = extractBaseSpriteName(group?.base);
+      return !p.sprites.some(
+        (s) =>
+          s?.isBody === true && (s.groupIndex === groupIndex || (baseName && s.name === baseName)),
+      );
+    });
+    if (!needsBodySprite && !needsFaceOverlayBase) return p;
+
+    const existingByName = new Map();
+    for (const s of p.sprites) {
+      if (s && typeof s.name === 'string' && !existingByName.has(s.name)) {
+        existingByName.set(s.name, s);
+      }
+    }
+
+    const mergedSprites = [];
+    const seenNames = new Set();
+    let resolvedBodySprite =
+      typeof p.bodySprite === 'string' && p.bodySprite ? p.bodySprite : undefined;
+
+    for (let groupIndex = 0; groupIndex < p.groups.length; groupIndex += 1) {
+      const group = p.groups[groupIndex];
+      const isFaceOverlay = group?.mode === 'face_overlay';
+      const baseName = extractBaseSpriteName(group?.base);
+      const fr = group?.faceRect;
+      const face =
+        fr &&
+        typeof fr.x === 'number' &&
+        typeof fr.y === 'number' &&
+        typeof fr.w === 'number' &&
+        typeof fr.h === 'number' &&
+        fr.w > 0 &&
+        fr.h > 0
+          ? [fr.x, fr.y, fr.x + fr.w, fr.y + fr.h]
+          : undefined;
+
+      if (isFaceOverlay) {
+        if (baseName && !seenNames.has(baseName)) {
+          const existing = existingByName.get(baseName);
+          const resolvedFace = face ?? existing?.face;
+          mergedSprites.push({
+            ...(existing ?? {}),
+            name: baseName,
+            alias: existing?.alias ?? '',
+            onlineName: existing?.onlineName ?? encodeOnlineSpriteName(baseName),
+            availability: existing?.availability ?? 'online-only',
+            isBody: true,
+            isWholeBody: false,
+            groupIndex,
+            ...(resolvedFace ? { face: resolvedFace } : {}),
+          });
+          seenNames.add(baseName);
+          if (!resolvedBodySprite) {
+            resolvedBodySprite = baseName;
+          }
+        }
+        const groupSprites = Array.isArray(group?.sprites) ? group.sprites : [];
+        for (const gs of groupSprites) {
+          const spName = typeof gs?.name === 'string' ? gs.name.trim() : '';
+          if (!spName || seenNames.has(spName)) continue;
+          const existing = existingByName.get(spName);
+          mergedSprites.push({
+            ...(existing ?? {}),
+            name: spName,
+            alias: existing?.alias ?? gs?.alias ?? '',
+            onlineName: existing?.onlineName ?? encodeOnlineSpriteName(spName),
+            availability: existing?.availability ?? 'online-only',
+            isBody: false,
+            isWholeBody: false,
+            groupIndex,
+            geometrySource: 'face-rect',
+          });
+          seenNames.add(spName);
+        }
+      } else {
+        if (baseName && !seenNames.has(baseName)) {
+          const existing = existingByName.get(baseName);
+          mergedSprites.push({
+            ...(existing ?? {}),
+            name: baseName,
+            alias: existing?.alias ?? '',
+            onlineName: existing?.onlineName ?? encodeOnlineSpriteName(baseName),
+            availability: existing?.availability ?? 'online-only',
+            isBody: true,
+            isWholeBody: true,
+            groupIndex,
+          });
+          seenNames.add(baseName);
+          if (!resolvedBodySprite) {
+            resolvedBodySprite = baseName;
+          }
+        }
+        const groupSprites = Array.isArray(group?.sprites) ? group.sprites : [];
+        for (const gs of groupSprites) {
+          const spName = typeof gs?.name === 'string' ? gs.name.trim() : '';
+          if (!spName || seenNames.has(spName)) continue;
+          const existing = existingByName.get(spName);
+          mergedSprites.push({
+            ...(existing ?? {}),
+            name: spName,
+            alias: existing?.alias ?? gs?.alias ?? '',
+            onlineName: existing?.onlineName ?? encodeOnlineSpriteName(spName),
+            availability: existing?.availability ?? 'online-only',
+            isBody: existing?.isBody ?? true,
+            isWholeBody: true,
+            groupIndex,
+          });
+          seenNames.add(spName);
+          if (!resolvedBodySprite) {
+            resolvedBodySprite = spName;
+          }
+        }
+      }
+    }
+
+    for (const s of p.sprites) {
+      if (s && typeof s.name === 'string' && !seenNames.has(s.name)) {
+        mergedSprites.push(s);
+        seenNames.add(s.name);
+      }
+    }
+
+    return {
+      ...p,
+      ...(resolvedBodySprite ? { bodySprite: resolvedBodySprite } : {}),
+      sprites: mergedSprites,
+    };
+  };
+
+  const normalizedPortraits = {};
+  if (layoutDoc?.portraits && typeof layoutDoc.portraits === 'object') {
+    for (const [packId, p] of Object.entries(layoutDoc.portraits)) {
+      normalizedPortraits[packId] = normalizeOnlinePortraitPack(p);
+    }
+  }
+
   const characters = [];
   const promotedNamedIdSet = new Set();
   if (charDoc?.characters && typeof charDoc.characters === 'object') {
@@ -274,7 +427,7 @@ async function buildRuntimeCatalogPackage(version) {
           ? stateOv.visualEffect.trim()
           : undefined;
       const groups = groupLabelsByPack.get(id);
-      const layout = layoutDoc?.portraits?.[id];
+      const layout = normalizedPortraits[id];
       const defaultSprite =
         layout?.bodySprite ??
         layout?.sprites?.find((s) => s.isBody || s.isWholeBody)?.name ??
@@ -349,34 +502,32 @@ async function buildRuntimeCatalogPackage(version) {
   }
 
   const portraits = {};
-  if (layoutDoc?.portraits && typeof layoutDoc.portraits === 'object') {
-    for (const [packId, p] of Object.entries(layoutDoc.portraits).sort(([a], [b]) =>
-      a < b ? -1 : a > b ? 1 : 0,
-    )) {
-      if (!p || !Array.isArray(p.sprites)) continue;
-      portraits[packId] = {
-        ...(p.bodySprite ? { b: p.bodySprite } : {}),
-        ob: p.onlineBase ?? packId.toLowerCase(),
-        g: p.geometrySource ?? 'bbox-k',
-        ...(typeof p.width === 'number' ? { w: p.width } : {}),
-        ...(typeof p.height === 'number' ? { h: p.height } : {}),
-        ...(typeof p.left === 'number' ? { l: p.left } : {}),
-        ...(typeof p.top === 'number' ? { t: p.top } : {}),
-        ...(p.pos && typeof p.pos.x === 'number' ? { px: p.pos.x, py: p.pos.y } : {}),
-        ...(p.size && typeof p.size.x === 'number' ? { sx: p.size.x, sy: p.size.y } : {}),
-        sp: p.sprites.map((s) => ({
-          n: s.name,
-          ...(s.onlineName && s.onlineName !== s.name.toLowerCase() ? { o: s.onlineName } : {}),
-          ...(typeof s.rawWidth === 'number' ? { rw: s.rawWidth } : {}),
-          ...(typeof s.rawHeight === 'number' ? { rh: s.rawHeight } : {}),
-          ...(Array.isArray(s.face) && s.face.length === 4 ? { f: s.face } : {}),
-          ...(s.isBody === true ? { ib: true } : {}),
-          ...(typeof s.groupIndex === 'number' ? { gi: s.groupIndex } : {}),
-          ...(s.geometrySource === 'face-rect' ? { fr: true } : {}),
-          ...(s.isWholeBody ? { wb: true } : {}),
-        })),
-      };
-    }
+  for (const [packId, p] of Object.entries(normalizedPortraits).sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  )) {
+    if (!p || !Array.isArray(p.sprites)) continue;
+    portraits[packId] = {
+      ...(p.bodySprite ? { b: p.bodySprite } : {}),
+      ob: p.onlineBase ?? packId.toLowerCase(),
+      g: p.geometrySource ?? 'bbox-k',
+      ...(typeof p.width === 'number' ? { w: p.width } : {}),
+      ...(typeof p.height === 'number' ? { h: p.height } : {}),
+      ...(typeof p.left === 'number' ? { l: p.left } : {}),
+      ...(typeof p.top === 'number' ? { t: p.top } : {}),
+      ...(p.pos && typeof p.pos.x === 'number' ? { px: p.pos.x, py: p.pos.y } : {}),
+      ...(p.size && typeof p.size.x === 'number' ? { sx: p.size.x, sy: p.size.y } : {}),
+      sp: p.sprites.map((s) => ({
+        n: s.name,
+        ...(s.onlineName && s.onlineName !== s.name.toLowerCase() ? { o: s.onlineName } : {}),
+        ...(typeof s.rawWidth === 'number' ? { rw: s.rawWidth } : {}),
+        ...(typeof s.rawHeight === 'number' ? { rh: s.rawHeight } : {}),
+        ...(Array.isArray(s.face) && s.face.length === 4 ? { f: s.face } : {}),
+        ...(s.isBody === true ? { ib: true } : {}),
+        ...(typeof s.groupIndex === 'number' ? { gi: s.groupIndex } : {}),
+        ...(s.geometrySource === 'face-rect' ? { fr: true } : {}),
+        ...(s.isWholeBody ? { wb: true } : {}),
+      })),
+    };
   }
 
   const backgrounds = [];
@@ -636,6 +787,8 @@ function buildOptions(outfile, format, version, extraPlugins = []) {
     ...(format === 'iife' ? { globalName: 'ArkStoryPlayer' } : {}),
     platform: 'browser',
     target: 'es2022',
+    jsx: 'automatic',
+    jsxImportSource: 'preact',
     minify: !isWatch,
     sourcemap: true,
     charset: 'utf8',
@@ -721,6 +874,8 @@ async function buildTavernHelperSelfContained(version, runtimeJson, mergedWorldb
     globalName: 'ArkStoryPlayerTavernHelperBundle',
     platform: 'browser',
     target: 'es2022',
+    jsx: 'automatic',
+    jsxImportSource: 'preact',
     minify: true,
     sourcemap: false,
     charset: 'utf8',

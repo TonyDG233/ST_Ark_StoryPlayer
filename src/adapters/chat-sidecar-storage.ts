@@ -7,6 +7,12 @@
  * - 支持三宿主自适应（原生 ST / 酒馆助手同源 iframe 直调 `hostWindow.fetch`；TauriTavern 或受限环境自动标记 `fileBackendUnavailable` 优雅降级为 IndexedDB + 手动 `.json` 导出/导入）。
  */
 
+import {
+  analyzePortraitAutoFrame,
+  type CustomPortraitAutoFrame,
+  type PortraitTransformOverride,
+  removeSolidBackgroundRgba,
+} from '../core/compile/portrait-auto-frame';
 import type { CompactIndexMode, CompressedStageSnapshot } from '../core/director/compact-index';
 import {
   buildFloorCacheKey,
@@ -34,6 +40,8 @@ export type CharacterPortraitLock =
 export interface ChatPortraitOverrides {
   readonly userCustomPortraitId?: string;
   readonly characterLocks: Readonly<Record<string, CharacterPortraitLock>>;
+  readonly portraitAutoFrames?: Readonly<Record<string, CustomPortraitAutoFrame>>;
+  readonly portraitTransforms?: Readonly<Record<string, PortraitTransformOverride>>;
 }
 
 export interface ChatSidecarFloorRecord {
@@ -170,9 +178,104 @@ export function normalizePortraitOverrides(raw?: unknown): ChatPortraitOverrides
       }
     }
   }
+  const autoFramesOut: Record<string, CustomPortraitAutoFrame> = {};
+  if (
+    obj.portraitAutoFrames !== null &&
+    typeof obj.portraitAutoFrames === 'object' &&
+    !Array.isArray(obj.portraitAutoFrames)
+  ) {
+    for (const [rawKey, val] of Object.entries(obj.portraitAutoFrames as Record<string, unknown>)) {
+      const key = rawKey.trim();
+      if (key.length === 0 || val === null || typeof val !== 'object' || Array.isArray(val)) {
+        continue;
+      }
+      const f = val as Record<string, unknown>;
+      const framing =
+        f.framing === 'full-body' || f.framing === 'half-body' || f.framing === 'bust'
+          ? f.framing
+          : null;
+      if (
+        framing === null ||
+        typeof f.width !== 'number' ||
+        !Number.isFinite(f.width) ||
+        f.width <= 0 ||
+        typeof f.height !== 'number' ||
+        !Number.isFinite(f.height) ||
+        f.height <= 0 ||
+        typeof f.left !== 'number' ||
+        !Number.isFinite(f.left) ||
+        typeof f.top !== 'number' ||
+        !Number.isFinite(f.top)
+      ) {
+        continue;
+      }
+      const cr = f.cropRatio;
+      const validCropRatio =
+        cr !== null &&
+        typeof cr === 'object' &&
+        !Array.isArray(cr) &&
+        typeof (cr as Record<string, unknown>).x === 'number' &&
+        typeof (cr as Record<string, unknown>).y === 'number' &&
+        typeof (cr as Record<string, unknown>).w === 'number' &&
+        typeof (cr as Record<string, unknown>).h === 'number'
+          ? {
+              x: (cr as Record<string, number>).x ?? 0,
+              y: (cr as Record<string, number>).y ?? 0,
+              w: (cr as Record<string, number>).w ?? 1,
+              h: (cr as Record<string, number>).h ?? 1,
+            }
+          : undefined;
+      autoFramesOut[key] = {
+        framing,
+        width: Math.round(f.width),
+        height: Math.round(f.height),
+        left: Math.round(f.left),
+        top: Math.round(f.top),
+        ...(validCropRatio === undefined ? {} : { cropRatio: validCropRatio }),
+      };
+    }
+  }
+
+  const transformsOut: Record<string, PortraitTransformOverride> = {};
+  if (
+    obj.portraitTransforms !== null &&
+    typeof obj.portraitTransforms === 'object' &&
+    !Array.isArray(obj.portraitTransforms)
+  ) {
+    for (const [rawKey, val] of Object.entries(obj.portraitTransforms as Record<string, unknown>)) {
+      const key = rawKey.trim();
+      if (key.length === 0 || val === null || typeof val !== 'object' || Array.isArray(val)) {
+        continue;
+      }
+      const t = val as Record<string, unknown>;
+      const scale =
+        typeof t.scale === 'number' && Number.isFinite(t.scale)
+          ? Math.max(0.5, Math.min(2.0, Math.round(t.scale * 100) / 100))
+          : undefined;
+      const offsetX =
+        typeof t.offsetX === 'number' && Number.isFinite(t.offsetX)
+          ? Math.max(-300, Math.min(300, Math.round(t.offsetX)))
+          : undefined;
+      const offsetY =
+        typeof t.offsetY === 'number' && Number.isFinite(t.offsetY)
+          ? Math.max(-300, Math.min(300, Math.round(t.offsetY)))
+          : undefined;
+      if (scale === undefined && offsetX === undefined && offsetY === undefined) {
+        continue;
+      }
+      transformsOut[key] = {
+        ...(scale === undefined ? {} : { scale }),
+        ...(offsetX === undefined ? {} : { offsetX }),
+        ...(offsetY === undefined ? {} : { offsetY }),
+      };
+    }
+  }
+
   return {
     ...(userCustom === undefined ? {} : { userCustomPortraitId: userCustom }),
     characterLocks: locksOut,
+    ...(Object.keys(autoFramesOut).length > 0 ? { portraitAutoFrames: autoFramesOut } : {}),
+    ...(Object.keys(transformsOut).length > 0 ? { portraitTransforms: transformsOut } : {}),
   };
 }
 
@@ -882,6 +985,8 @@ export interface UploadUserPortraitResult {
   readonly url: string;
   readonly storage: 'tavern-files' | 'data-url';
   readonly bytes: number;
+  readonly autoFrame?: CustomPortraitAutoFrame;
+  readonly bgRemoved?: boolean;
 }
 
 export interface UploadUserPortraitOptions {
@@ -889,6 +994,7 @@ export interface UploadUserPortraitOptions {
   readonly fetchImpl?: typeof fetch;
   readonly getRequestHeaders?: () => Record<string, string>;
   readonly maxDimension?: number;
+  readonly removeSolidBg?: boolean;
 }
 
 const MAX_PORTRAIT_INPUT_BYTES = 12 * 1024 * 1024;
@@ -928,14 +1034,21 @@ async function readFileAsDataUrl(file: File): Promise<string> {
   return `data:${mime};base64,${bytesToBase64Chunked(new Uint8Array(buf))}`;
 }
 
-async function compressPortraitDataUrl(
+interface ProcessedPortraitResult {
+  readonly dataUrl: string;
+  readonly autoFrame?: CustomPortraitAutoFrame;
+  readonly bgRemoved?: boolean;
+}
+
+async function processPortraitDataUrl(
   rawDataUrl: string,
   maxDimension: number,
   win?: Window | null,
-): Promise<string> {
+  removeSolidBg = false,
+): Promise<ProcessedPortraitResult> {
   const targetDoc = win?.document ?? (typeof document !== 'undefined' ? document : null);
   if (targetDoc === null) {
-    return rawDataUrl;
+    return { dataUrl: rawDataUrl };
   }
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -947,28 +1060,80 @@ async function compressPortraitDataUrl(
     const natW = img.naturalWidth || img.width;
     const natH = img.naturalHeight || img.height;
     if (natW <= 0 || natH <= 0) {
-      return rawDataUrl;
+      return { dataUrl: rawDataUrl };
     }
-    const scale = Math.min(1, maxDimension / Math.max(natW, natH));
-    const dstW = Math.max(1, Math.round(natW * scale));
-    const dstH = Math.max(1, Math.round(natH * scale));
-    const canvas = targetDoc.createElement('canvas');
-    canvas.width = dstW;
-    canvas.height = dstH;
-    const ctx = canvas.getContext('2d');
-    if (ctx === null) {
-      return rawDataUrl;
+
+    // 离屏解码至工作画布（大尺寸先限幅至 2048px 防止移动端 OOM）
+    const workScale = Math.min(1, 2048 / Math.max(natW, natH));
+    const workW = Math.max(1, Math.round(natW * workScale));
+    const workH = Math.max(1, Math.round(natH * workScale));
+    const workCanvas = targetDoc.createElement('canvas');
+    workCanvas.width = workW;
+    workCanvas.height = workH;
+    const workCtx = workCanvas.getContext('2d');
+    if (workCtx === null) {
+      return { dataUrl: rawDataUrl };
     }
-    ctx.clearRect(0, 0, dstW, dstH);
-    ctx.drawImage(img, 0, 0, dstW, dstH);
-    const webp = canvas.toDataURL('image/webp', 0.9);
-    if (webp.startsWith('data:image/webp;base64,')) {
-      return webp;
+    workCtx.clearRect(0, 0, workW, workH);
+    workCtx.drawImage(img, 0, 0, workW, workH);
+
+    let cropX = 0;
+    let cropY = 0;
+    let cropW = workW;
+    let cropH = workH;
+    let autoFrame: CustomPortraitAutoFrame | undefined;
+    let bgRemoved = false;
+
+    try {
+      if (typeof workCtx.getImageData === 'function') {
+        const imgData = workCtx.getImageData(0, 0, workW, workH);
+        if (imgData && imgData.data.length >= workW * workH * 4) {
+          if (removeSolidBg) {
+            const bgRes = removeSolidBackgroundRgba(imgData.data, workW, workH);
+            if (bgRes.removedPixels > 0 && typeof workCtx.putImageData === 'function') {
+              workCtx.putImageData(imgData, 0, 0);
+              bgRemoved = true;
+            }
+          }
+          const analysis = analyzePortraitAutoFrame(imgData.data, workW, workH);
+          cropX = analysis.cropRect.x;
+          cropY = analysis.cropRect.y;
+          cropW = analysis.cropRect.w;
+          cropH = analysis.cropRect.h;
+          autoFrame = analysis.autoFrame;
+        }
+      }
+    } catch {
+      // 无真实 2D 像素读回能力时（如 happy-dom 或受限环境）安全降级
     }
-    const png = canvas.toDataURL('image/png');
-    return png.startsWith('data:image/') ? png : rawDataUrl;
+
+    const outScale = Math.min(1, maxDimension / Math.max(cropW, cropH));
+    const dstW = Math.max(1, Math.round(cropW * outScale));
+    const dstH = Math.max(1, Math.round(cropH * outScale));
+    const outCanvas = targetDoc.createElement('canvas');
+    outCanvas.width = dstW;
+    outCanvas.height = dstH;
+    const outCtx = outCanvas.getContext('2d');
+    if (outCtx === null) {
+      return {
+        dataUrl: rawDataUrl,
+        ...(autoFrame === undefined ? {} : { autoFrame }),
+        ...(bgRemoved ? { bgRemoved: true } : {}),
+      };
+    }
+    outCtx.clearRect(0, 0, dstW, dstH);
+    outCtx.drawImage(workCanvas, cropX, cropY, cropW, cropH, 0, 0, dstW, dstH);
+    const webp = outCanvas.toDataURL('image/webp', 0.9);
+    const encoded = webp.startsWith('data:image/webp;base64,')
+      ? webp
+      : outCanvas.toDataURL('image/png');
+    return {
+      dataUrl: encoded.startsWith('data:image/') ? encoded : rawDataUrl,
+      ...(autoFrame === undefined ? {} : { autoFrame }),
+      ...(bgRemoved ? { bgRemoved: true } : {}),
+    };
   } catch {
-    return rawDataUrl;
+    return { dataUrl: rawDataUrl };
   }
 }
 
@@ -1013,12 +1178,22 @@ export async function uploadUserPortraitFile(
   }
   const rawDataUrl = await readFileAsDataUrl(file);
   const maxDim = Math.max(256, Math.min(2048, options.maxDimension ?? DEFAULT_PORTRAIT_MAX_DIM));
-  const finalDataUrl = await compressPortraitDataUrl(rawDataUrl, maxDim, options.win);
+  const processed = await processPortraitDataUrl(
+    rawDataUrl,
+    maxDim,
+    options.win,
+    options.removeSolidBg === true,
+  );
+  const finalDataUrl = processed.dataUrl;
   const parsed = parseImageDataUrl(finalDataUrl);
   if (parsed === null) {
     throw new Error('无法解析所选图片内容');
   }
   const approxBytes = Math.floor((parsed.base64.length * 3) / 4);
+  const metaTail = {
+    ...(processed.autoFrame === undefined ? {} : { autoFrame: processed.autoFrame }),
+    ...(processed.bgRemoved ? { bgRemoved: true } : {}),
+  };
 
   const fetchImpl = options.fetchImpl ?? resolveDefaultFetch(options.win);
   const detectedCtx = options.fetchImpl === undefined ? getStContext(options.win) : null;
@@ -1048,6 +1223,7 @@ export async function uploadUserPortraitFile(
           url: `/user/files/${filename}`,
           storage: 'tavern-files',
           bytes: approxBytes,
+          ...metaTail,
         };
       }
     } catch {
@@ -1059,5 +1235,6 @@ export async function uploadUserPortraitFile(
     url: finalDataUrl,
     storage: 'data-url',
     bytes: approxBytes,
+    ...metaTail,
   };
 }

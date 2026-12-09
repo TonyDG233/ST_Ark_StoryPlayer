@@ -387,4 +387,84 @@ describe('resolvePortraitRenderPlan', () => {
       baseRawHeight: 1024,
     });
   });
+
+  it('online-only 立绘包 baseRawWidth/Height 为 0 但具备有效 faceRect 时仍返回 face-patch', () => {
+    const onlineOnlyPack = makePack(
+      1024,
+      0,
+      100,
+      [
+        makeSprite({
+          name: 'avg_4247_oxi_1$1',
+          isBody: true,
+          isWholeBody: false,
+          geometrySource: 'prts-pos-size',
+          face: [920, 262, 1029, 352],
+          rawWidth: undefined,
+          rawHeight: undefined,
+          groupIndex: 0,
+        }),
+        makeSprite({
+          name: '1$1',
+          isBody: false,
+          isWholeBody: false,
+          geometrySource: 'face-rect',
+          face: null,
+          rawWidth: undefined,
+          rawHeight: undefined,
+          groupIndex: 0,
+        }),
+      ],
+      'avg_4247_oxi_1$1',
+    );
+    const table: PortraitLayoutTable = { avg_4247_oxi_1: onlineOnlyPack };
+
+    expect(resolvePortraitRenderPlan('avg_4247_oxi_1', '1$1', table)).toEqual({
+      mode: 'face-patch',
+      packId: 'avg_4247_oxi_1',
+      baseSprite: 'avg_4247_oxi_1$1',
+      patchSprite: '1$1',
+      faceRect: [920, 262, 1029, 352],
+      baseRawWidth: 0,
+      baseRawHeight: 0,
+    });
+  });
+
+  it('裸脸贴片（1$1）缺失有效 faceRect 时回退到 bodySprite 整图而非裸渲染贴片', () => {
+    const brokenPack = makePack(
+      1024,
+      0,
+      100,
+      [
+        makeSprite({
+          name: 'avg_4247_oxi_1$1',
+          isBody: true,
+          isWholeBody: false,
+          geometrySource: 'prts-pos-size',
+          face: null,
+          rawWidth: undefined,
+          rawHeight: undefined,
+          groupIndex: 0,
+        }),
+        makeSprite({
+          name: '1$1',
+          isBody: false,
+          isWholeBody: false,
+          geometrySource: 'face-rect',
+          face: null,
+          rawWidth: undefined,
+          rawHeight: undefined,
+          groupIndex: 0,
+        }),
+      ],
+      'avg_4247_oxi_1$1',
+    );
+    const table: PortraitLayoutTable = { avg_4247_oxi_1: brokenPack };
+
+    expect(resolvePortraitRenderPlan('avg_4247_oxi_1', '1$1', table)).toEqual({
+      mode: 'whole',
+      packId: 'avg_4247_oxi_1',
+      sprite: 'avg_4247_oxi_1$1',
+    });
+  });
 });

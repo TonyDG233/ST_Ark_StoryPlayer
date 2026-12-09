@@ -179,25 +179,29 @@ describe('createAvgSkin', () => {
     });
 
     // 2. 中文名搜索「苇草」→ 点选形态卡片「异格·焰影苇草」
+    const flushUi = () => new Promise((r) => setTimeout(r, 0));
     const searchInput = skin.element.querySelector<HTMLInputElement>(
       'input[data-ark-portrait-lock="search"]',
     );
     expect(searchInput).not.toBeNull();
     if (searchInput) {
       searchInput.value = '苇草';
-      searchInput.dispatchEvent(new Event('input'));
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    await flushUi();
     const candidateBtn = skin.element.querySelector<HTMLButtonElement>(
       'button[data-ark-portrait-candidate="苇草"]',
     );
     expect(candidateBtn).not.toBeNull();
     candidateBtn?.click();
+    await flushUi();
 
     const alterCard = skin.element.querySelector<HTMLButtonElement>(
       'button[data-ark-form-pack="avg_1020_reed2_1"]',
     );
     expect(alterCard).not.toBeNull();
     alterCard?.click();
+    await flushUi();
 
     expect(onOverrides).toHaveBeenLastCalledWith({
       userCustomPortraitId: '/user/files/ark_user_portrait_abc123.webp',
@@ -212,13 +216,15 @@ describe('createAvgSkin', () => {
     // 3. 搜索未收录的 OC 名字「艾瑟恩」→ 一键锁定无立绘
     if (searchInput) {
       searchInput.value = '艾瑟恩';
-      searchInput.dispatchEvent(new Event('input'));
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    await flushUi();
     const ocNoneBtn = skin.element.querySelector<HTMLButtonElement>(
       'button[data-ark-action="lock-custom-character-none"]',
     );
     expect(ocNoneBtn).not.toBeNull();
     ocNoneBtn?.click();
+    await flushUi();
     expect(onOverrides).toHaveBeenLastCalledWith({
       userCustomPortraitId: '/user/files/ark_user_portrait_abc123.webp',
       characterLocks: {

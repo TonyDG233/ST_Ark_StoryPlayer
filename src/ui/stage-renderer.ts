@@ -23,6 +23,7 @@ import { renderRichText } from './rich-text-dom';
 import { createShowItemLayer, type ShowItemLayer } from './show-item';
 import {
   type CanvasFactory,
+  type CustomPortraitMeta,
   createSpriteLayer,
   type SlotIndex,
   type SpriteLayer,
@@ -69,6 +70,7 @@ export interface StageRenderer {
   setMacros(next?: MacroContext): void;
   setMarkdownEmphasis?(enabled: boolean): void;
   setPortraitLayouts(next?: PortraitLayoutTable): void;
+  setCustomPortraitMeta(meta: CustomPortraitMeta): void;
   setVignetteVisible(visible: boolean): void;
   setVignetteAlpha(alphaPercent: number): void;
   cancelPendingWaits(options?: { keepBanner?: boolean }): void;
@@ -1228,6 +1230,9 @@ export function createStageRenderer(options: StageRendererOptions): StageRendere
     setPortraitLayouts(next) {
       spriteLayer.setPortraitLayouts(next);
       extras.setPortraitLayouts(next);
+    },
+    setCustomPortraitMeta(meta) {
+      spriteLayer.setCustomPortraitMeta(meta);
     },
     setVignetteVisible(visible) {
       vignette.hidden = !visible;

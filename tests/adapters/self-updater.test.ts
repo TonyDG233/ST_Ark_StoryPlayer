@@ -119,6 +119,59 @@ describe('adapters/self-updater', () => {
       }
       expect(calls).toHaveLength(4);
     });
+
+    it('races all default sources and selects the highest SemVer instead of short-circuiting on stale @release', async () => {
+      const storage = createMemoryStorage();
+      const calls: string[] = [];
+
+      const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        calls.push(url);
+        if (url.includes('data.jsdelivr.com')) {
+          return new Response(
+            JSON.stringify({
+              versions: ['release-v0.1.1', 'release-v0.1.3', 'v0.1.3'],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (url.includes('@release-v0.1.3/version.json')) {
+          return new Response(
+            JSON.stringify({
+              schemaVersion: 1,
+              version: '0.1.3',
+              changelog: ['修复国内 CDN 镜像缓存延迟'],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        // 模拟 @release 分支节点返回 HTTP 200 的旧版 0.1.1
+        return new Response(
+          JSON.stringify({
+            schemaVersion: 1,
+            version: '0.1.1',
+            changelog: ['旧版缓存'],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }) as unknown as typeof fetch;
+
+      const res = await checkForPluginUpdate({
+        currentVersion: '0.1.1',
+        force: true,
+        fetchImpl,
+        storage,
+      });
+
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.hasUpdate).toBe(true);
+        expect(res.remote.version).toBe('0.1.3');
+        expect(res.sourceUrl).toContain('@release-v0.1.3/version.json');
+      }
+      expect(calls.some((u) => u.includes('data.jsdelivr.com'))).toBe(true);
+      expect(calls.some((u) => u.includes('@release/version.json'))).toBe(true);
+    });
   });
 
   describe('applyPluginInPlaceUpdate', () => {
@@ -211,6 +264,61 @@ describe('adapters/self-updater', () => {
       expect(res.ok).toBe(true);
       expect(calls).toEqual(['https://stale.cdn/ark.json', 'https://fresh.cdn/ark.json']);
       expect((storedTrees[0] as { content: string }).content).toBe('console.log("v0.2.0");');
+    });
+
+    it('prefers immutable @release-vX.Y.Z bundle URL and verifies SHA-256 by default', async () => {
+      const payload = JSON.stringify({
+        type: 'script',
+        id: '8b4c9a1e-4f2d-4c8b-9a3e-1f6d7c8a0100',
+        name: 'Ark v0.1.3',
+        content: 'console.log("v0.1.3");',
+      });
+      const expectedSha = await computeSha256Hex(payload);
+      expect(expectedSha).not.toBeNull();
+      const remote: RemoteVersionManifest = {
+        version: '0.1.3',
+        ...(expectedSha === null ? {} : { tavernHelperSha256: expectedSha }),
+        changelog: [],
+      };
+      const calls: string[] = [];
+      const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        calls.push(url);
+        return new Response(payload, { status: 200 });
+      }) as unknown as typeof fetch;
+
+      let storedTrees: unknown[] = [
+        {
+          type: 'script',
+          id: '8b4c9a1e-4f2d-4c8b-9a3e-1f6d7c8a0100',
+          name: 'Ark v0.1.1',
+          content: 'console.log("v0.1.1");',
+          enabled: true,
+        },
+      ];
+      const hostWin = {
+        TavernHelper: {
+          getScriptTrees: () => storedTrees,
+          replaceScriptTrees: (next: unknown[]) => {
+            storedTrees = next;
+          },
+        },
+      } as unknown as Window;
+
+      const res = await applyPluginInPlaceUpdate({
+        inIframe: true,
+        remote,
+        hostWin,
+        scriptWin: hostWin,
+        fetchImpl,
+        settleDelayMs: 0,
+      });
+
+      expect(res.ok).toBe(true);
+      expect(calls[0]).toBe(
+        'https://cdn.jsdelivr.net/gh/TonyDG233/ST_Ark_StoryPlayer@release-v0.1.3/ark-story-player.tavernhelper.json',
+      );
+      expect((storedTrees[0] as { content: string }).content).toBe('console.log("v0.1.3");');
     });
 
     it('recursively updates script inside ScriptFolder while preserving enabled/button/data', async () => {

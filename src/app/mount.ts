@@ -83,6 +83,7 @@ import type {
   SkinRenderedFloorItem,
   SkinTavernFloorMessage,
 } from '../ui/skin/skin';
+import { portraitLogicalId, resolvePortraitRenderPlan } from '../ui/stage-layout';
 import { createStoryPlayerController, type StoryPlayerController } from './player-controller';
 
 export const ARK_PLAYER_STYLE_ID = 'ark-story-player-style';
@@ -189,7 +190,7 @@ export interface StExtensionRuntime {
   open(): void;
   close(): void;
   isOpen(): boolean;
-  openSettings(tab?: 'playback' | 'director' | 'diagnostics'): void;
+  openSettings(tab?: 'playback' | 'portraits' | 'director' | 'data' | 'diagnostics'): void;
   playFloor(mesId: number, options?: PlayFloorOptions): Promise<PlayFloorResult>;
   playLatestFloor(): Promise<PlayFloorResult | null>;
   refreshFloorButtons(): number;
@@ -534,7 +535,19 @@ export function createStExtensionRuntime(
       }
       await inflight;
     }
-    controller.skin.setPortraitOverrides(sidecarStorage.getPortraitOverrides(cleanId));
+    const hydratedOverrides = sidecarStorage.getPortraitOverrides(cleanId);
+    controller.skin.setPortraitOverrides(hydratedOverrides);
+    controller.setCustomPortraitMeta({
+      ...(hydratedOverrides.portraitAutoFrames
+        ? { autoFrames: hydratedOverrides.portraitAutoFrames }
+        : {}),
+      ...(hydratedOverrides.portraitTransforms
+        ? { transforms: hydratedOverrides.portraitTransforms }
+        : {}),
+      ...(hydratedOverrides.userCustomPortraitId
+        ? { userPortraitId: hydratedOverrides.userCustomPortraitId }
+        : {}),
+    });
   }
 
   function readViewportSize(): { readonly width: number; readonly height: number } {
@@ -1392,6 +1405,17 @@ export function createStExtensionRuntime(
     },
     portraitOverrides: sidecarStorage.getPortraitOverrides(readStChatIdentity(win)),
     onPortraitOverridesChange: async (nextOverrides) => {
+      controller.setCustomPortraitMeta({
+        ...(nextOverrides.portraitAutoFrames
+          ? { autoFrames: nextOverrides.portraitAutoFrames }
+          : {}),
+        ...(nextOverrides.portraitTransforms
+          ? { transforms: nextOverrides.portraitTransforms }
+          : {}),
+        ...(nextOverrides.userCustomPortraitId
+          ? { userPortraitId: nextOverrides.userCustomPortraitId }
+          : {}),
+      });
       const chatId = readStChatIdentity(win);
       await sidecarStorage.updatePortraitOverrides(chatId, nextOverrides, { immediate: true });
       logger.info('host', '已更新本聊立绘锁定配置', {
@@ -1451,9 +1475,10 @@ export function createStExtensionRuntime(
       const catalogs = await ensureCatalogs();
       return buildPortraitCatalogOptions(catalogs);
     },
-    onUploadUserPortraitFile: (file) =>
+    onUploadUserPortraitFile: (file, uploadOpts) =>
       uploadUserPortraitFile(file, {
         win,
+        ...(uploadOpts?.removeSolidBg ? { removeSolidBg: true } : {}),
         ...(options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl }),
       }),
     onExportSidecarArchive: async () => {
@@ -1464,7 +1489,19 @@ export function createStExtensionRuntime(
       const chatId = readStChatIdentity(win);
       const res = await sidecarStorage.importArchiveJson(rawJson, cache, chatId);
       hydratedChats.add(chatId);
-      controller.skin.setPortraitOverrides(res.archive.portraitOverrides);
+      const importedOverrides = res.archive.portraitOverrides;
+      controller.skin.setPortraitOverrides(importedOverrides);
+      controller.setCustomPortraitMeta({
+        ...(importedOverrides.portraitAutoFrames
+          ? { autoFrames: importedOverrides.portraitAutoFrames }
+          : {}),
+        ...(importedOverrides.portraitTransforms
+          ? { transforms: importedOverrides.portraitTransforms }
+          : {}),
+        ...(importedOverrides.userCustomPortraitId
+          ? { userPortraitId: importedOverrides.userCustomPortraitId }
+          : {}),
+      });
       await syncLatestFloorCacheVisualState();
       await syncChatLogContextToSkin();
       logger.info('cache', '已手动导入本聊独立归档 JSON', {
@@ -1583,7 +1620,9 @@ export function createStExtensionRuntime(
     currentVersion: version,
   });
 
-  function openSettings(tab: 'playback' | 'director' | 'diagnostics' = 'playback'): void {
+  function openSettings(
+    tab: 'playback' | 'portraits' | 'director' | 'data' | 'diagnostics' = 'playback',
+  ): void {
     open();
     hideStatus();
     controller.setOverlay('settings');
@@ -1604,13 +1643,25 @@ export function createStExtensionRuntime(
       );
       const effectivePacks = nonDupPacks.length > 0 ? nonDupPacks : entity.packs;
       const forms: SkinPortraitFormOption[] = effectivePacks.map((pack) => {
-        const defaultSprite =
-          loaded.bundle.defaultSprites[pack.packId] ??
-          loaded.portraitLayouts.portraits[pack.packId]?.sprites[0]?.name;
+        const plan = resolvePortraitRenderPlan(
+          pack.packId,
+          undefined,
+          loaded.portraitLayouts.portraits,
+        );
+        const previewLogicalId =
+          plan !== null
+            ? portraitLogicalId(
+                plan.packId,
+                plan.mode === 'face-patch' ? plan.baseSprite : plan.sprite,
+              )
+            : (() => {
+                const defaultSprite =
+                  loaded.bundle.defaultSprites[pack.packId] ??
+                  loaded.portraitLayouts.portraits[pack.packId]?.sprites[0]?.name;
+                return defaultSprite !== undefined ? `${pack.packId}/${defaultSprite}` : null;
+              })();
         const previewUrl =
-          defaultSprite !== undefined
-            ? dynamicResolver.resolve(`${pack.packId}/${defaultSprite}`, 'portrait')
-            : null;
+          previewLogicalId !== null ? dynamicResolver.resolve(previewLogicalId, 'portrait') : null;
         return {
           packId: pack.packId,
           label: pack.stateLabel || '常规',

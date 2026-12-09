@@ -7,6 +7,11 @@
  */
 
 import { isCustomPortraitUrl } from '../core/compile/annotation-normalize';
+import {
+  type CustomPortraitAutoFrame,
+  inferFallbackCustomFrameByAspect,
+  type PortraitTransformOverride,
+} from '../core/compile/portrait-auto-frame';
 import type { PortraitLayoutPack, PortraitLayoutTable } from '../core/data/catalogs';
 import type { StageOp } from '../core/ir/schema';
 import type { AssetLoader } from './asset-loader';
@@ -95,12 +100,19 @@ export interface SpriteSlotSnapshot {
   readonly dimmed: boolean;
 }
 
+export interface CustomPortraitMeta {
+  readonly autoFrames?: Readonly<Record<string, CustomPortraitAutoFrame>>;
+  readonly transforms?: Readonly<Record<string, PortraitTransformOverride>>;
+  readonly userPortraitId?: string;
+}
+
 export interface SpriteLayer {
   readonly element: HTMLElement;
   apply(ops: readonly StageOp[], options?: { instant?: boolean }): Promise<SpriteApplyResult>;
   preload(portraitId: string, expr?: string | null): Promise<void>;
   focus(slots: readonly SlotIndex[], dimOthers?: boolean): void;
   setPortraitLayouts(next?: PortraitLayoutTable): void;
+  setCustomPortraitMeta(meta: CustomPortraitMeta): void;
   clearAll(): void;
   getSlots(): readonly SpriteSlotSnapshot[];
   dispose(): void;
@@ -111,12 +123,12 @@ const FALLBACK_GEOMETRY: ActorBoxGeometry = {
   size: { x: 1024, y: 1024 },
   pos: { x: 0, y: 0 },
 };
-/** 非官方图集的自定义整身立绘（本地上传 / data URL / 外链）使用舞台内框贴底安全盒，避免被压出 720px 底边。 */
-const CUSTOM_PORTRAIT_GEOMETRY: ActorBoxGeometry = {
-  width: 640,
-  height: 640,
-  left: -320,
-  top: 80,
+/** 非官方图集的自定义整身立绘（本地上传 / data URL / 外链）默认兜底几何（半身比例友好）。 */
+export const CUSTOM_PORTRAIT_GEOMETRY: ActorBoxGeometry = {
+  width: 900,
+  height: 900,
+  left: -450,
+  top: 75,
 };
 const LEVEL_RANK: Readonly<Record<SpriteLevel, number>> = {
   full: 4,
@@ -202,6 +214,10 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
   const canvasFactory = options.canvasFactory ?? createDefaultCanvasFactory(doc);
   const meta: SpriteMeta = options.spriteMeta ?? {};
   let portraitLayouts = options.portraitLayouts;
+  let customAutoFrames: Readonly<Record<string, CustomPortraitAutoFrame>> = {};
+  let customTransforms: Readonly<Record<string, PortraitTransformOverride>> = {};
+  let customUserPortraitId: string | undefined;
+  const inferredAutoFrames = new Map<string, CustomPortraitAutoFrame>();
   const slotMemory = options.slotMemory ?? false;
   const defaultInstant = options.instant ?? false;
   const clock = options.clock ?? createTimerClock(doc);
@@ -269,17 +285,44 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     return findPortraitLayoutPack(portraitLayouts, splitPortraitId(portraitId).packId)?.pack;
   }
 
+  function resolveTransformFor(portraitId: string | null): PortraitTransformOverride | undefined {
+    if (portraitId === null) {
+      return undefined;
+    }
+    const direct = customTransforms[portraitId];
+    if (direct !== undefined) {
+      return direct;
+    }
+    const { packId } = splitPortraitId(portraitId);
+    const byPack = customTransforms[packId];
+    if (byPack !== undefined) {
+      return byPack;
+    }
+    if (
+      customUserPortraitId !== undefined &&
+      (portraitId === customUserPortraitId || packId === customUserPortraitId)
+    ) {
+      return customTransforms.__user__;
+    }
+    return undefined;
+  }
+
   function applyLayout(state: SlotState): void {
-    const pack = state.portraitId === null ? undefined : layoutPackFor(state.portraitId);
+    const pid = state.portraitId;
+    const pack = pid === null ? undefined : layoutPackFor(pid);
     const source: ActorBoxGeometry =
       pack ??
-      (state.portraitId !== null && isCustomPortraitUrl(state.portraitId)
-        ? CUSTOM_PORTRAIT_GEOMETRY
+      (pid !== null && isCustomPortraitUrl(pid)
+        ? (customAutoFrames[pid] ?? inferredAutoFrames.get(pid) ?? CUSTOM_PORTRAIT_GEOMETRY)
         : FALLBACK_GEOMETRY);
+    const adj = resolveTransformFor(pid);
+    const effectiveScale = state.scale * (adj?.scale ?? 1);
+    const effectiveDx = state.x + (adj?.offsetX ?? 0);
+    const effectiveDy = state.y + (adj?.offsetY ?? 0);
     const box = computeActorBox(source, SLOT_POS[state.slot], {
-      scale: state.scale,
-      dx: state.x,
-      dy: state.y,
+      scale: effectiveScale,
+      dx: effectiveDx,
+      dy: effectiveDy,
     });
     const style = state.element.style;
     style.left = `${box.left}px`;
@@ -369,6 +412,31 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     state.element.replaceChildren(image);
     state.element.classList.add('ark-sp-active');
     state.level = level;
+
+    const pid = state.portraitId;
+    if (
+      pid !== null &&
+      isCustomPortraitUrl(pid) &&
+      customAutoFrames[pid] === undefined &&
+      !inferredAutoFrames.has(pid)
+    ) {
+      const applyInferred = (): void => {
+        if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+          inferredAutoFrames.set(
+            pid,
+            inferFallbackCustomFrameByAspect(image.naturalWidth, image.naturalHeight),
+          );
+          if (state.portraitId === pid) {
+            applyLayout(state);
+          }
+        }
+      };
+      if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+        applyInferred();
+      } else {
+        image.addEventListener('load', applyInferred, { once: true });
+      }
+    }
   }
 
   function composeFacePatch(
@@ -532,9 +600,15 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
 
     const [x0, y0, x1, y1] = plan.faceRect;
     const faceRect: FaceRect = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    const canvasWidth = plan.baseRawWidth > 0 ? plan.baseRawWidth : base.naturalWidth;
+    const canvasHeight = plan.baseRawHeight > 0 ? plan.baseRawHeight : base.naturalHeight;
     if (patchResult.status === 'fulfilled') {
       const patch = patchResult.value;
-      if (composeFacePatch(state, base, patch, faceRect, plan.baseRawWidth, plan.baseRawHeight)) {
+      if (
+        canvasWidth > 0 &&
+        canvasHeight > 0 &&
+        composeFacePatch(state, base, patch, faceRect, canvasWidth, canvasHeight)
+      ) {
         state.level = 'full';
         return true;
       }
@@ -1042,6 +1116,14 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
     },
     setPortraitLayouts(next) {
       portraitLayouts = next;
+      for (const state of slots) {
+        applyLayout(state);
+      }
+    },
+    setCustomPortraitMeta(nextMeta) {
+      customAutoFrames = nextMeta.autoFrames ? { ...nextMeta.autoFrames } : {};
+      customTransforms = nextMeta.transforms ? { ...nextMeta.transforms } : {};
+      customUserPortraitId = nextMeta.userPortraitId;
       for (const state of slots) {
         applyLayout(state);
       }
