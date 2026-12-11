@@ -57,6 +57,7 @@ _COMPOUND_FORM_WORDS = frozenset(
     {"summer", "winter", "spring", "autumn", "skin", "outfit", "story"}
 )
 _FORM_SHORT_TOKENS = frozenset({"n", "ns", "na", "ex", "sp"})
+_NON_OPERATOR_STEMS = frozenset({"doc"})
 _PACK_PREFIXES = ("avgnew_", "avg_", "new_", "char_")
 _VARIANT_RE = re.compile(r"_\d{1,2}$")
 _CHAR_ID_RE = re.compile(r"^char_(?P<number>[^_]+)_(?P<suffix>.+)$")
@@ -376,6 +377,8 @@ def map_pack(
     stem = pack_stem(pack)
     if not stem:
         return _unmapped("no-unique-match")
+    if stem in _NON_OPERATOR_STEMS:
+        return _unmapped("reserved-non-operator")
 
     exact_id = f"char_{stem}"
     exact = characters.get(exact_id)
@@ -392,19 +395,19 @@ def map_pack(
             return _resolved(base_id, reason, index)
 
     token = stripped.split("_")[-1] if stripped else ""
-    by_suffix = index.get("bySuffix")
-    by_suffix = by_suffix if isinstance(by_suffix, Mapping) else {}
-    matches = by_suffix.get(token)
-    if isinstance(matches, list) and len(matches) == 1:
-        return _resolved(str(matches[0]), "prts:token-suffix", index)
-
-    by_appellation = index.get("byAppellation")
-    by_appellation = by_appellation if isinstance(by_appellation, Mapping) else {}
-    matches = by_appellation.get(normalize_key(token))
-    if isinstance(matches, list) and len(matches) == 1:
-        return _resolved(str(matches[0]), "prts:appellation", index)
-
     numeric = numeric_of(f"char_{stem}")
+    if numeric is not None:
+        by_suffix = index.get("bySuffix")
+        by_suffix = by_suffix if isinstance(by_suffix, Mapping) else {}
+        matches = by_suffix.get(token)
+        if isinstance(matches, list) and len(matches) == 1:
+            return _resolved(str(matches[0]), "prts:token-suffix", index)
+
+        by_appellation = index.get("byAppellation")
+        by_appellation = by_appellation if isinstance(by_appellation, Mapping) else {}
+        matches = by_appellation.get(normalize_key(token))
+        if isinstance(matches, list) and len(matches) == 1:
+            return _resolved(str(matches[0]), "prts:appellation", index)
     groups_by_base_name = index.get("groupsByBaseName")
     groups_by_base_name = (
         groups_by_base_name if isinstance(groups_by_base_name, Mapping) else {}

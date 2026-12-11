@@ -2,13 +2,13 @@
   "catalogSchemaVersion": 8,
   "counts": {
     "characters": 1866,
-    "mapped": 543,
+    "mapped": 542,
     "nameNull": 441,
     "nonCharacter": 11,
     "scriptNamesMatchingPrts": 125,
     "suspectedWrongNames": 0,
-    "unmapped": 1312,
-    "unmappedNonNpc": 26
+    "unmapped": 1313,
+    "unmappedNonNpc": 27
   },
   "nameNull": [
     {
@@ -3546,9 +3546,9 @@
     "unmapped": "script_solo_focus"
   },
   "nameSourceCounts": {
-    "manual_override": 596,
+    "manual_override": 597,
     "none": 0,
-    "prts-wiki": 521,
+    "prts-wiki": 520,
     "prts_story_index": 0,
     "script_solo_focus": 749,
     "story-cooccurrence": 0
@@ -4638,6 +4638,14 @@
       "id": "avg_496_wdmane_1",
       "mappingReason": "no-unique-match",
       "reason": "no-unique-match"
+    },
+    {
+      "currentName": "博士",
+      "form": "base",
+      "frequency": 23,
+      "id": "avg_doc_1",
+      "mappingReason": "reserved-non-operator",
+      "reason": "reserved-non-operator"
     },
     {
       "currentName": "小黑",

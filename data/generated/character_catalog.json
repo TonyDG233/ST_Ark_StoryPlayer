@@ -5420,7 +5420,7 @@
       "frequency": 50,
       "isAlter": false,
       "isGenericNpc": false,
-      "mappingReason": "prts:token-suffix",
+      "mappingReason": "prts:name-similarity",
       "name": "白金",
       "nameSource": "prts-wiki",
       "nameStatus": "mapped",
@@ -14581,7 +14581,7 @@
       "frequency": 94,
       "isAlter": false,
       "isGenericNpc": false,
-      "mappingReason": "prts:token-suffix",
+      "mappingReason": "prts:name-similarity",
       "name": "杜林",
       "nameSource": "prts-wiki",
       "nameStatus": "mapped",
@@ -73998,55 +73998,6 @@
       ],
       "stateLabel": "常规"
     },
-    "avg_doc_1": {
-      "aliases": [],
-      "alterGroup": [],
-      "alterGroupId": null,
-      "archetypeTags": [],
-      "baseCharId": "char_4125_rdoc",
-      "canonicalName": "医生",
-      "chapters": [
-        "activities/level_act7fun_03_end",
-        "activities/level_act7fun_entry",
-        "obt/level_main_13-04_beg",
-        "obt/level_main_13-08_end",
-        "obt/level_main_13-13_end"
-      ],
-      "charId": "char_4125_rdoc",
-      "defaultPack": "avg_doc_1",
-      "entityId": "char_4125_rdoc",
-      "extraAliases": [],
-      "form": "base",
-      "forms": [
-        {
-          "charId": "char_4125_rdoc",
-          "kind": "base",
-          "name": "医生",
-          "profession": "WARRIOR",
-          "source": "prts-wiki"
-        }
-      ],
-      "frequency": 23,
-      "isAlter": false,
-      "isGenericNpc": false,
-      "mappingReason": "prts:appellation",
-      "name": "医生",
-      "nameSource": "prts-wiki",
-      "nameStatus": "mapped",
-      "observedSpeakers": [],
-      "packPath": "4_visual_assets/characters/avg_doc_1",
-      "packRole": "story_default",
-      "sortIndex": 1267,
-      "sprites": [
-        {
-          "alias": "",
-          "alpha": "avg_doc_1[alpha]",
-          "isWholeBody": false,
-          "name": "avg_doc_1"
-        }
-      ],
-      "stateLabel": "常规"
-    },
     "char_143_ghost": {
       "aliases": [
         "归溟幽灵鲨"
@@ -94371,6 +94322,49 @@
         }
       ],
       "stateLabel": "早期NPC立绘"
+    },
+    "avg_doc_1": {
+      "aliases": [],
+      "alterGroup": [],
+      "alterGroupId": null,
+      "archetypeTags": [],
+      "baseCharId": null,
+      "canonicalName": "博士",
+      "chapters": [
+        "activities/level_act7fun_03_end",
+        "activities/level_act7fun_entry",
+        "obt/level_main_13-04_beg",
+        "obt/level_main_13-08_end",
+        "obt/level_main_13-13_end"
+      ],
+      "charId": null,
+      "defaultPack": "avg_doc_1",
+      "entityId": "npc:博士",
+      "extraAliases": [
+        "罗德岛博士"
+      ],
+      "form": "base",
+      "forms": [],
+      "frequency": 23,
+      "isAlter": null,
+      "isGenericNpc": false,
+      "mappingReason": "reserved-non-operator",
+      "name": "博士",
+      "nameSource": "manual_override",
+      "nameStatus": "mapped",
+      "observedSpeakers": [],
+      "packPath": "4_visual_assets/characters/avg_doc_1",
+      "packRole": "early_npc",
+      "sortIndex": null,
+      "sprites": [
+        {
+          "alias": "",
+          "alpha": "avg_doc_1[alpha]",
+          "isWholeBody": false,
+          "name": "avg_doc_1"
+        }
+      ],
+      "stateLabel": null
     },
     "avg_npc_048": {
       "aliases": [],
@@ -207228,12 +207222,10 @@
     "char_4125_rdoc": {
       "canonicalName": "医生",
       "packRoles": {
-        "avg_4125_rdoc_1": "story_default",
-        "avg_doc_1": "story_default"
+        "avg_4125_rdoc_1": "story_default"
       },
       "packs": [
-        "avg_4125_rdoc_1",
-        "avg_doc_1"
+        "avg_4125_rdoc_1"
       ]
     },
     "char_4126_fuze": {
@@ -209421,10 +209413,12 @@
     "npc:博士": {
       "canonicalName": "博士",
       "packRoles": {
+        "avg_doc_1": "early_npc",
         "avg_npc_048": "early_npc",
         "avg_npc_1360_1": "early_npc"
       },
       "packs": [
+        "avg_doc_1",
         "avg_npc_048",
         "avg_npc_1360_1"
       ]
@@ -219066,20 +219060,20 @@
       "ambiguous": 0,
       "characters": 1866,
       "entityStats": {
-        "crossFamily": 186,
+        "crossFamily": 187,
         "generic": 529,
         "maxEntityId": "char_003_kalts",
         "maxPacks": 10,
         "total": 1472
       },
       "idOnly": 452,
-      "mapped": 543,
+      "mapped": 542,
       "missing": 6,
-      "nameOverrides": 596,
+      "nameOverrides": 597,
       "nameSources": {
-        "manual_override": 596,
+        "manual_override": 597,
         "none": 0,
-        "prts-wiki": 521,
+        "prts-wiki": 520,
         "script_solo_focus": 749
       },
       "nameStatus": {
@@ -219095,15 +219089,15 @@
         "alter": 40,
         "battle_damaged": 1,
         "disguise": 1,
-        "early_npc": 1319,
+        "early_npc": 1320,
         "operator": 151,
         "outfit_or_state": 34,
-        "story_default": 319,
+        "story_default": 318,
         "young_or_past": 1
       },
       "packs": 1872,
-      "sortIndexed": 543,
-      "unmapped": 1312
+      "sortIndexed": 542,
+      "unmapped": 1313
     },
     "hubs": "sha256:ab102f8d6618ea8fb074ef5c6d73f9c9d29e55e908996d2ba18d6eeb8868de16",
     "prts": {

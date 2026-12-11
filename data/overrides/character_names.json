@@ -216,6 +216,17 @@
       "source": "manual-visual-audit",
       "confidence": "high"
     },
+    "avg_doc_1": {
+      "name": "博士",
+      "extraAliases": [
+        "罗德岛博士"
+      ],
+      "archetypeTags": [],
+      "source": "manual-audit",
+      "confidence": "high",
+      "reviewStatus": "verified",
+      "note": "主线第13章与愚人节剧情中的罗德岛博士立绘，防止误匹配彩六联动干员医生(char_4125_rdoc)"
+    },
     "avg_npc_001": {
       "extraAliases": [],
       "archetypeTags": [

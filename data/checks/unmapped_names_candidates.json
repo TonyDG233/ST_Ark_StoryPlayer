@@ -8,7 +8,7 @@
       "non_character": 11,
       "unmapped": 0
     },
-    "nonNpcUnmapped": 26
+    "nonNpcUnmapped": 27
   },
   "highFrequencyNpcs": [],
   "nonNpcUnmapped": [
@@ -1474,6 +1474,14 @@
       "frequency": 33,
       "nameStatus": "mapped",
       "packId": "avg_4215_buddyd_1"
+    },
+    {
+      "candidates": [],
+      "currentName": "博士",
+      "form": "base",
+      "frequency": 23,
+      "nameStatus": "mapped",
+      "packId": "avg_doc_1"
     },
     {
       "candidates": [

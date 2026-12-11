@@ -1098,7 +1098,7 @@
       "stateLabel": "常规·黑蓝制服护目镜持短刀"
     },
     "avg_doc_1": {
-      "entityId": "char_4125_rdoc",
+      "entityId": "npc:博士",
       "packRole": "outfit_or_state",
       "stateLabel": "罗德岛博士兜帽风衣",
       "reviewStatus": "auto",

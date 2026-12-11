@@ -190,6 +190,10 @@
       "fromEntityId": "pack:avg_npc_1360_1"
     },
     {
+      "entityId": "npc:博士",
+      "fromEntityId": "pack:avg_doc_1"
+    },
+    {
       "entityId": "pack:avg_npc_210_1",
       "fromEntityId": "npc:“银枪的天马”"
     },

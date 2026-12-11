@@ -167,6 +167,35 @@ def test_map_pack_is_pure_and_does_not_guess() -> None:
     assert map_pack("avg_npc_001_1", None, "npc", index)["mappingReason"] == "npc-pack"
 
 
+def test_avg_doc_1_does_not_map_to_r6s_doc_or_bare_appellation() -> None:
+    char_table = _fixture("character_table") | {
+        "char_4125_rdoc": {
+            "name": "医生",
+            "appellation": "Doc",
+            "profession": "WARRIOR",
+            "subProfessionId": "instructor",
+            "rarity": "TIER_5",
+        }
+    }
+    index = build_prts_index(
+        char_table,
+        _fixture("char_meta_table"),
+        _fixture("char_patch_table"),
+        VERSION,
+    )
+
+    doc_result = map_pack("avg_doc_1", None, "base", index)
+    assert doc_result["charId"] is None
+    assert doc_result["mappingReason"] == "reserved-non-operator"
+
+    bare_result = map_pack("avg_alpha_1", None, "base", index)
+    assert bare_result["charId"] is None
+
+    numbered_result = map_pack("avg_4125_doc_1", None, "base", index)
+    assert numbered_result["charId"] == "char_4125_rdoc"
+    assert numbered_result["mappingReason"] == "prts:appellation"
+
+
 def test_second_build_is_byte_identical_and_groups_are_counted(
     tmp_path: Path,
 ) -> None:
