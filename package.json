@@ -1,6 +1,6 @@
 {
   "name": "st-ark-storyplayer",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "description": "SillyTavern 零侵入《明日方舟》视觉小说剧情播放器插件（旁路标注驱动）",
