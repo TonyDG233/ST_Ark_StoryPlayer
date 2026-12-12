@@ -303,7 +303,10 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       prose: '测试正文',
       directorScratchpad: '【场景时间】罗德岛指挥舱',
     });
-    expect(prompt.system).toContain(COMPACT_EFFECTOR_PLAYBOOK);
+    expect(prompt.system).toContain(
+      COMPACT_EFFECTOR_PLAYBOOK.replace(/，详版见 \/docs\/effectors\.md/gu, ''),
+    );
+    expect(prompt.system).not.toContain('/docs/effectors.md');
     expect(prompt.system).toContain('40–90 字');
     expect(prompt.user).toContain('[导演记事板] 【场景时间】罗德岛指挥舱');
 
@@ -395,18 +398,11 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     const afterDispose = runVfsTool('vfs_read', { path: '/chat/floor_4.txt' }, vfs, state);
     expect(afterDispose.ok).toBe(false);
 
-    // full 模式保留 VFS + search_generic_npcs + search_sfx + search_prts_wiki（6 个工具），tiered 模式含全套 9 个工具
+    // full 模式严格单次零工具直出（0 个工具），tiered 模式含全套 9 个工具
     const fullTools = getDirectorToolsForMode('full', { enablePrtsWikiSearch: true }).map(
       (t) => t.function.name,
     );
-    expect(fullTools).toEqual([
-      'vfs_ls',
-      'vfs_read',
-      'vfs_grep',
-      'search_generic_npcs',
-      'search_sfx',
-      'search_prts_wiki',
-    ]);
+    expect(fullTools).toEqual([]);
     const tieredTools = getDirectorToolsForMode('tiered', { enablePrtsWikiSearch: true }).map(
       (t) => t.function.name,
     );
@@ -587,21 +583,23 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       maxAgentTurns: 22,
     });
 
-    // 显式注入 maxAgentTurns
-    expect(fullPrompt.system).toContain('最高允许执行 18 轮 Agent 交互');
+    // tiered 模式显式注入 maxAgentTurns 与工具约束；full 模式零工具直出并引导 <director_plan>
+    expect(fullPrompt.system).toContain('<director_plan>');
+    expect(fullPrompt.system).not.toContain('最高允许执行 18 轮 Agent 交互');
+    expect(fullPrompt.system).not.toContain('search_generic_npcs');
     expect(tieredPrompt.system).toContain('最高允许执行 22 轮 Agent 交互');
-    // 解除省轮次束缚 + 删除一刀切 comedy 禁令 + 鼓励反差配乐 + /chat 负边界
+    // 解除省轮次束缚 + 删除一刀切 comedy 禁令 + 鼓励反差配乐
     for (const sys of [fullPrompt.system, tieredPrompt.system]) {
       expect(sys).not.toContain('0–3 轮');
       expect(sys).not.toContain('无需多轮翻查');
       expect(sys).not.toContain('错配 comedy');
       expect(sys).toContain('反差配乐');
       expect(sys).toContain('location');
-      expect(sys).toContain('严禁在 `/chat` 中');
     }
+    expect(tieredPrompt.system).toContain('严禁在 `/chat` 中');
     expect(tieredPrompt.system).toContain('并发调用');
 
-    // 4 区块结构核验：独立审美块（视窗即摄像机置顶）→ 协议与默认兜底透明清单 → 工具与预设硬性手册 → 独立负面避坑清单
+    // 4 区块结构核验：独立审美块（视窗即摄像机置顶）→ 协议与默认兜底透明清单 → 预设与策略 → 独立负面避坑清单
     const aestheticsIdx = fullPrompt.system.indexOf('【一、明日方舟官方演出审美与视听文法】');
     const protocolIdx = fullPrompt.system.indexOf('【二、输出协议与系统默认兜底透明清单】');
     const playbookIdx = fullPrompt.system.indexOf('【三、工具与语义预设硬性手册】');
@@ -847,7 +845,7 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     expect(slice3Ops.some((o) => o.op === 'audio.stopSfx')).toBe(true);
   });
 
-  it('full 模式正确透传 4 工具且支持多轮 Agent 调用（绝不被误锁为单轮）', async () => {
+  it('full 模式严格锁死 1 楼 1 RPD 零工具直出，支持剥离并提取 <director_plan> 思维链，且失败不触发二次自修', async () => {
     clearPrtsWikiMemoryCache();
     const expanded = expandRuntimeCatalogPackage(TEST_PKG);
     const catalogs: LoadedRuntimeCatalogs = {
@@ -862,81 +860,34 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
     };
 
     const recordedRequests: Array<{ tools?: Array<{ function?: { name?: string } }> }> = [];
-    let chatTurn = 0;
-    const mockFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input);
-      if (url.includes('prts.wiki/api.php')) {
-        return new Response(
-          JSON.stringify({
-            query: {
-              search: [{ title: '孤星/音乐', snippet: '肃穆深沉的废墟背景音乐。' }],
-            },
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
-        );
-      }
+    const mockFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body ?? '{}')) as {
         tools?: Array<{ function?: { name?: string } }>;
       };
       recordedRequests.push(body);
-      chatTurn += 1;
-      if (chatTurn === 1) {
-        return new Response(
-          JSON.stringify({
-            choices: [
-              {
-                message: {
-                  role: 'assistant',
-                  content: null,
-                  tool_calls: [
-                    {
-                      id: 'tc_1',
-                      type: 'function',
-                      function: {
-                        name: 'search_prts_wiki',
-                        arguments: JSON.stringify({ query: '孤星 音乐', assetKey: 'm_dia_rhodes' }),
-                      },
-                    },
-                    {
-                      id: 'tc_2',
-                      type: 'function',
-                      function: {
-                        name: 'vfs_read',
-                        arguments: JSON.stringify({ path: '/chat/schema' }),
-                      },
-                    },
-                  ],
-                },
-              },
-            ],
-            usage: { prompt_tokens: 1000, completion_tokens: 40, total_tokens: 1040 },
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
-        );
-      }
+      const rawReply = [
+        '<director_plan>',
+        '1. 场景：罗德岛舰桥控制室（bg_rhodesroom），BGM 选用 m_dia_rhodes。',
+        '2. 角色：凯尔希入场中位，平稳交代数据。',
+        '</director_plan>',
+        JSON.stringify({
+          slice: 1,
+          op: 'stage.set',
+          payload: {
+            background: 'bg_rhodesroom',
+            bgm: 'm_dia_rhodes',
+            speaker: '凯尔希',
+            text: '监测数据已确认。',
+          },
+        }),
+      ].join('\n');
       return new Response(
         JSON.stringify({
-          choices: [
-            {
-              message: {
-                role: 'assistant',
-                content: JSON.stringify({
-                  slice: 1,
-                  op: 'stage.set',
-                  payload: {
-                    background: 'bg_rhodesroom',
-                    bgm: 'm_dia_rhodes',
-                    speaker: '凯尔希',
-                    text: '监测数据已确认。',
-                  },
-                }),
-              },
-            },
-          ],
+          choices: [{ message: { role: 'assistant', content: rawReply } }],
           usage: {
             prompt_tokens: 1200,
-            completion_tokens: 60,
-            total_tokens: 1260,
+            completion_tokens: 80,
+            total_tokens: 1280,
             prompt_cache_hit_tokens: 1000,
           },
         }),
@@ -957,22 +908,41 @@ describe('Batch 2：旁路 130 去重 / groups 标签 / 1,081 背景语义直出
       fetchImpl: mockFetch as unknown as typeof fetch,
     });
 
-    expect(recordedRequests).toHaveLength(2);
-    expect(recordedRequests[0]?.tools?.map((t) => t.function?.name)).toEqual([
-      'vfs_ls',
-      'vfs_read',
-      'vfs_grep',
-      'search_generic_npcs',
-      'search_sfx',
-      'search_prts_wiki',
-      'append_beats',
-      'patch_beats',
-      'finish_script',
-    ]);
+    expect(recordedRequests).toHaveLength(1);
+    expect(recordedRequests[0]?.tools).toBeUndefined();
     expect(result.mode).toBe('full');
-    expect(result.modelTurns).toBe(2);
-    expect(result.toolCallCount).toBe(2);
+    expect(result.pipelineMode).toBe('single');
+    expect(result.modelTurns).toBe(1);
+    expect(result.toolCallCount).toBe(0);
+    expect(result.directorPlan).toContain('bg_rhodesroom');
     expect(result.playableScript.ops.some((op) => op.op === 'text.say')).toBe(true);
+
+    // 即使单次输出全坏，full 模式也严格锁死 1 RPD，绝不悄悄发第 2 次自修请求
+    let brokenCalls = 0;
+    const brokenFetch = vi.fn(async () => {
+      brokenCalls += 1;
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { role: 'assistant', content: '完全不是合法 JSONL 的乱码响应' } }],
+          usage: { prompt_tokens: 1200, completion_tokens: 20, total_tokens: 1220 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    });
+    const brokenResult = await runBrowserDirectorFloor({
+      prose: '凯尔希说道：“监测数据已确认。”',
+      catalogs,
+      settings: {
+        ...DEFAULT_ARK_EXTENSION_SETTINGS,
+        apiBase: 'http://127.0.0.1:9999/v1',
+        indexMode: 'full',
+      },
+      fetchImpl: brokenFetch as unknown as typeof fetch,
+    });
+    expect(brokenCalls).toBe(1);
+    expect(brokenResult.modelTurns).toBe(1);
+    expect(brokenResult.repaired).toBe(false);
+    expect(brokenResult.partial).toBe(true);
   });
 
   it('非语义化音效草稿双模式对齐：full 全量进字典不挂 /catalog，tiered 高频截断并挂载 /catalog/sfx.tsv 供渐进披露，含白名单与在线 URL 解析', () => {

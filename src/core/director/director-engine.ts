@@ -9,6 +9,7 @@
  *   - `twoStageThresholdChars` / `stage2BatchMaxChars` / `stage2BatchMaxLines` 全部配置化可调。
  */
 
+import { extractDirectorPlanBlock, stripModelReasoningAndFence } from '../annotation/jsonl';
 import {
   type CharacterLockRule,
   type CompileAnnotationsResult,
@@ -408,6 +409,8 @@ export interface DirectorEngineResult {
   readonly playableScript: StageScript;
   readonly nextStageSnapshot: CompressedStageSnapshot;
   readonly scratchpadNote: string | null;
+  /** `full` 单次直出模式下模型在 `<director_plan>` 中输出的内部导演规划（仅用于评测与日志，不展示给观众）。 */
+  readonly directorPlan?: string | null;
   readonly warnings: readonly string[];
   readonly infos: readonly string[];
   readonly structuralErrors: readonly string[];
@@ -534,9 +537,7 @@ function finalizeUsageAcc(acc: MutableUsageAcc, maxContextTokens: number): Direc
 }
 
 export function stripCodeFence(raw: string): string {
-  const trimmed = raw.trim();
-  const fenced = /^```(?:jsonl|json)?\s*\r?\n([\s\S]*?)\r?\n```$/iu.exec(trimmed);
-  return fenced?.[1]?.trim() ?? trimmed;
+  return stripModelReasoningAndFence(raw);
 }
 
 export function normalizeChatEndpoint(apiBase: string): string {
@@ -1310,7 +1311,7 @@ export async function runDirectorEngine(
   }
 
   const mode: CompactIndexMode = settings.indexMode ?? 'd0';
-  const maxAgentTurns = clampMaxAgentTurns(settings.maxAgentTurns);
+  const maxAgentTurns = mode === 'full' ? 1 : clampMaxAgentTurns(settings.maxAgentTurns);
   const maxContextTokens = clampMaxContextTokens(settings.maxContextTokens);
   const maxOutputTokens = clampMaxOutputTokens(settings.maxOutputTokens);
   const reasoningEffort = normalizeReasoningEffort(settings.reasoningEffort);
@@ -1346,20 +1347,20 @@ export async function runDirectorEngine(
 
   const pretag = pretagFloorMessage(prose, options.variables);
   const effectivePipeline: 'two-stage' | 'single' =
-    settings.pipelineMode === 'single'
+    mode === 'full'
       ? 'single'
-      : settings.pipelineMode === 'two-stage'
-        ? 'two-stage'
-        : mode === 'full'
-          ? 'single'
+      : settings.pipelineMode === 'single'
+        ? 'single'
+        : settings.pipelineMode === 'two-stage'
+          ? 'two-stage'
           : twoStageThresholdChars > 0 && pretag.proseChars <= twoStageThresholdChars
             ? 'single'
             : 'two-stage';
 
   // 统一同头：单阶段、两阶段 Stage 1 与 Stage 2 共享 100% 逐字节一致的 System Prompt 与工具集；
-  // 除纯单轮 full 模式（maxAgentTurns <= 1）外，全局开放 Agent 可选的 append_beats/patch_beats/finish_script 分批写入工具。
+  // `full` 模式严格锁死 1 楼 = 1 RPD（单次直出零工具），其他模式开放可选分批写入工具。
   const unifiedSystemPrompt = buildUnifiedDirectorSystemPrompt(compactIndex, maxAgentTurns);
-  const enableDraftWriteTools = !(mode === 'full' && maxAgentTurns <= 1);
+  const enableDraftWriteTools = mode !== 'full';
   const unifiedTools = getDirectorToolsForMode(mode, {
     enablePrtsWikiSearch: settings.enablePrtsWikiSearch,
     writeMode: enableDraftWriteTools ? 'incremental' : 'fast',
@@ -1788,6 +1789,7 @@ export async function runDirectorEngine(
     let stage1Stats: Stage1ExecutionStats | null = null;
     const stage2BatchesStats: Stage2BatchExecutionStats[] = [];
     let validatedSheet: ValidatedAssetSheet | null = null;
+    let extractedDirectorPlan: string | null = null;
     const batchSizes: number[] = [];
     let usedDraftStore = false;
 
@@ -2092,6 +2094,10 @@ export async function runDirectorEngine(
       }
 
       // 分支 B：Agent 选择直接一次性输出完整扁平 JSONL
+      const planText = extractDirectorPlanBlock(rawContent);
+      if (planText !== null) {
+        extractedDirectorPlan = planText;
+      }
       let candidateOut = stripCodeFence(rawContent);
       let initialCompiled = compileFromAnnotations({
         ...compileBase,
@@ -2111,7 +2117,12 @@ export async function runDirectorEngine(
 
       const isEmptyInitial =
         initialCompiled.stats.accepted === 0 || initialCompiled.script.ops.length === 0;
+      if (isEmptyInitial && mode === 'full') {
+        partial = true;
+      }
+      // `full` 模式严格锁死 1 楼 = 1 RPD，绝不静默追加第 2 次返修请求（失败由 UI 提示用户手动重 roll）
       if (
+        mode !== 'full' &&
         lintBefore.shouldRevise &&
         (isEmptyInitial || (!writeTruncated && modelTurns < maxAgentTurns))
       ) {
@@ -2444,7 +2455,7 @@ export async function runDirectorEngine(
       });
 
       let singleUserContent: string;
-      if (mode === 'full' && maxAgentTurns <= 1) {
+      if (mode === 'full') {
         const floorPrompt = buildDirectorFloorPrompt({
           compactIndex,
           prose,
@@ -2455,6 +2466,7 @@ export async function runDirectorEngine(
           maxAgentTurns,
           writeMode: 'fast',
           hasUserPersona,
+          userPersonaText: userPersona,
           ...(customPortrait || options.characterLocks
             ? {
                 portraitOverrides: {
@@ -2465,7 +2477,10 @@ export async function runDirectorEngine(
             : {}),
           ...(worldbookContext ? { worldbookContext } : {}),
         });
-        singleUserContent = floorPrompt.user;
+        const firstFloorHint = !options.previousStage?.backgroundId
+          ? '[首楼开场提示] 请在第一拍用 "op":"stage.set" 设定开场背景与 BGM。\n'
+          : '';
+        singleUserContent = `${firstFloorHint}${floorPrompt.user}`;
       } else {
         const sharedFloorContextUser = buildSharedFloorContextUser();
         singleUserContent = [
@@ -2562,6 +2577,7 @@ export async function runDirectorEngine(
       playableScript: { irVersion: 1, source: 'annotations', ops: combinedOps },
       nextStageSnapshot,
       scratchpadNote: compiled.scratchpadNote,
+      ...(extractedDirectorPlan !== null ? { directorPlan: extractedDirectorPlan } : {}),
       warnings: [...runtimeWarnings, ...compiled.warnings],
       infos: compiled.infos,
       structuralErrors: compiled.structuralErrors,

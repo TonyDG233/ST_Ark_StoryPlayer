@@ -96,6 +96,7 @@ export interface BrowserDirectorRunResult {
   readonly finishReasons: readonly string[];
   readonly playerPortraitBlockedCount: number;
   readonly jsonl: string;
+  readonly directorPlan?: string | null;
   readonly userPrompt: string;
   readonly trace: readonly DirectorTraceStep[];
   readonly script: StageScript;
@@ -509,6 +510,7 @@ export async function runBrowserDirectorFloor(options: {
     finishReasons: engineResult.finishReasons,
     playerPortraitBlockedCount: engineResult.playerPortraitBlockedCount,
     jsonl: engineResult.jsonl,
+    directorPlan: engineResult.directorPlan ?? null,
     userPrompt: engineResult.userPrompt,
     trace: traceSteps,
     script: engineResult.script,

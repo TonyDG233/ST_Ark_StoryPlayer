@@ -358,7 +358,7 @@ describe('模块 2：双模式紧凑索引与无状态楼层提示词（KV Cache
     expect(floor2.estimatedUserTokens).toBeLessThan(150);
   });
 
-  it('buildRepairHint 迁移至 compact-index 确定性可用，且 tiered/full 双模式均暴露 search_sfx', () => {
+  it('buildRepairHint 迁移至 compact-index 确定性可用；tiered 暴露 search_sfx，full 模式零工具直出', () => {
     expect(buildRepairHint(0)).toBe('');
     expect(buildRepairHint(0, ['bg-a'])).toBe('');
     const hint = buildRepairHint(1, ['bg-a', 'bg-b', 'bg-c', 'bg-d']);
@@ -368,7 +368,7 @@ describe('模块 2：双模式紧凑索引与无状态楼层提示词（KV Cache
 
     const fullNames = getDirectorToolsForMode('full').map((t) => t.function.name);
     const tieredNames = getDirectorToolsForMode('tiered').map((t) => t.function.name);
-    expect(fullNames).toContain('search_sfx');
+    expect(fullNames).toEqual([]);
     expect(tieredNames).toContain('search_sfx');
   });
 });

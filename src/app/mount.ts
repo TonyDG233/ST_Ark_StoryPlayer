@@ -2062,6 +2062,15 @@ export function createStExtensionRuntime(
             : {}),
         });
 
+        if (!streamLoaded && result.script.ops.length === 0) {
+          const reason = result.truncated
+            ? '输出触及长度上限且未能解析出有效节拍'
+            : result.partial
+              ? '输出格式校验未通过，未能解析出有效节拍'
+              : '模型未返回任何有效演出节拍';
+          throw new Error(`${reason}，请点击「重新生成」重试`);
+        }
+
         const nowIso = new Date().toISOString();
         const usedAssetsSummary = extractUsedAssetsSummary(
           result.playableScript,
@@ -2186,16 +2195,18 @@ export function createStExtensionRuntime(
         });
         if (openStage) {
           showStatus(`剧场导演失败：${detail}`, true);
-          if (
-            stillOwnsStage() &&
-            (activeMesId === null || controller.getSnapshot().phase === 'idle')
-          ) {
+          if (stillOwnsStage()) {
+            const compactDetail = detail.length > 68 ? `${detail.slice(0, 68)}…` : detail;
             controller.skin.setStandby({
-              label: `第 #${floor.mesId} 楼待渲染（可在左上角 ⚙ 配置模型后点击重试）`,
-              primaryLabel: '开始渲染',
+              label: `第 #${floor.mesId} 楼生成失败：${compactDetail}`,
+              primaryLabel: '重新生成',
               showRedirect: false,
               onPrimary: () => {
-                void playFloor(floor.mesId, { openStage: true, source: 'manual' }).catch(() => {
+                void playFloor(floor.mesId, {
+                  forceRedirect: true,
+                  openStage: true,
+                  source: 'manual',
+                }).catch(() => {
                   // 错误已通过状态条与日志呈现
                 });
               },

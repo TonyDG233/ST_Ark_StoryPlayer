@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { parseAnnotationJsonl } from '../../src/core/annotation/jsonl';
+import {
+  extractDirectorPlanBlock,
+  parseAnnotationJsonl,
+  stripModelReasoningAndFence,
+} from '../../src/core/annotation/jsonl';
 import { makeTolerantJsonl } from '../fixtures/synthetic/annotation-lines';
 
 /** 构造长度精确可控的合法 JSONL 行（UTF-16 长度）。 */
@@ -148,5 +152,27 @@ describe('parseAnnotationJsonl', () => {
 
     expect(result.accepted).toHaveLength(1);
     expect(result.rejected).toEqual([]);
+  });
+
+  it('无损剥离 <think> 与 <director_plan> 思考链块并可提取导演规划摘要', () => {
+    const raw = [
+      '<think>内部推理草稿</think>',
+      '<director_plan>',
+      '1. 选景 bg_rhodesroom',
+      '2. 角色阿米娅入场',
+      '</director_plan>',
+      '```jsonl',
+      '{"slice":1,"op":"stage.set","payload":{"background":"bg_rhodesroom"}}',
+      '```',
+    ].join('\n');
+
+    expect(extractDirectorPlanBlock(raw)).toBe('1. 选景 bg_rhodesroom\n2. 角色阿米娅入场');
+    const stripped = stripModelReasoningAndFence(raw);
+    expect(stripped).not.toContain('director_plan');
+    expect(stripped).not.toContain('内部推理草稿');
+    const parsed = parseAnnotationJsonl(raw);
+    expect(parsed.accepted).toHaveLength(1);
+    expect(parsed.rejected).toEqual([]);
+    expect(parsed.warnings).toEqual([]);
   });
 });

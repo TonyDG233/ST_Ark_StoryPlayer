@@ -328,10 +328,12 @@ describe('Wave 6B-2: 全量旁路数据合流、泛化路人与特殊形态规�
     expect(aprilIdx).toBeGreaterThan(regularIdx);
   });
 
-  it('5. full 模式同样统一挂载全量 /catalog/*.tsv 与 search_generic_npcs 工具（零静默截断）', () => {
+  it('5. full 模式零工具直出，VFS 仍统一挂载全量 /catalog/*.tsv 且 tiered 暴露 search_generic_npcs', () => {
     const expanded = expandRuntimeCatalogPackage(makeBaseRuntimePkg());
     const fullTools = getDirectorToolsForMode('full', { enablePrtsWikiSearch: true });
-    expect(fullTools.some((t) => t.function.name === 'search_generic_npcs')).toBe(true);
+    expect(fullTools).toEqual([]);
+    const tieredTools = getDirectorToolsForMode('tiered', { enablePrtsWikiSearch: true });
+    expect(tieredTools.some((t) => t.function.name === 'search_generic_npcs')).toBe(true);
 
     const vfs = buildDirectorVfs({ bundle: expanded.bundle, includeCatalogTsv: false });
     expect(vfs.directories['/']).toContain('/catalog');

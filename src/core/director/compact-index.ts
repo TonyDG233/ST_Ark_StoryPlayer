@@ -16,6 +16,7 @@ import type {
   CharacterEntitySummary,
   CharacterPackMeta,
   DirectorCatalogBundle,
+  GenericNpcMeta,
   SfxCategory,
   SfxMeta,
 } from './catalog-adapter';
@@ -74,11 +75,13 @@ export interface CompactIndexStats {
   readonly mode: CompactIndexMode;
   readonly characterEntities: number;
   readonly characterPacks: number;
+  readonly genericNpcs: number;
   readonly backgrounds: number;
   readonly bgms: number;
   readonly sfx: number;
   readonly chars: {
     readonly characters: number;
+    readonly genericNpcs: number;
     readonly backgrounds: number;
     readonly bgms: number;
     readonly sfx: number;
@@ -86,6 +89,7 @@ export interface CompactIndexStats {
   };
   readonly estimatedTokens: {
     readonly characters: number;
+    readonly genericNpcs: number;
     readonly backgrounds: number;
     readonly bgms: number;
     readonly sfx: number;
@@ -96,6 +100,7 @@ export interface CompactIndexStats {
 export interface CompactDirectorIndex {
   readonly mode: CompactIndexMode;
   readonly charactersSection: string;
+  readonly genericNpcsSection: string;
   readonly backgroundsSection: string;
   readonly bgmsSection: string;
   readonly sfxSection: string;
@@ -310,7 +315,78 @@ function formatBgmShortLabel(bgm: BgmMeta): string {
   return moodShort.length > 0 ? moodShort : '氛围';
 }
 
-function formatGroupedBgms(items: readonly BgmMeta[]): string {
+function formatGenderCompact(gender: string): string {
+  const g = gender.trim().toLowerCase();
+  if (g === 'male' || g === '男') return '男';
+  if (g === 'female' || g === '女') return '女';
+  return '';
+}
+
+function formatGroupedGenericNpcs(items: readonly GenericNpcMeta[]): string {
+  const byRegion = new Map<string, GenericNpcMeta[]>();
+  for (const item of items) {
+    const group = item.region.trim().length > 0 ? item.region.trim() : '通用';
+    const list = byRegion.get(group) ?? [];
+    list.push(item);
+    byRegion.set(group, list);
+  }
+  const regionNames = [...byRegion.keys()].sort((a, b) => {
+    if (a === '通用') return 1;
+    if (b === '通用') return -1;
+    return compareAsc(a, b);
+  });
+
+  const lines: string[] = [];
+  for (const region of regionNames) {
+    const list = byRegion.get(region) ?? [];
+    const sorted = [...list].sort((a, b) => compareAsc(a.packId, b.packId));
+    const entries = sorted.map((npc) => {
+      const metaParts: string[] = [];
+      if (npc.role.trim().length > 0) metaParts.push(npc.role.trim());
+      const g = formatGenderCompact(npc.gender);
+      if (g.length > 0) metaParts.push(g);
+      if (npc.race && npc.race.trim().length > 0) metaParts.push(npc.race.trim());
+      const head = metaParts.join('/');
+      const brief = npc.visualBrief.trim().replace(/\s+/gu, ' ');
+      const desc = brief.length > 0 ? (head.length > 0 ? `${head}:${brief}` : brief) : head;
+      return desc.length > 0 ? `${npc.packId}(${desc})` : npc.packId;
+    });
+    lines.push(`[${region}] ${entries.join('; ')}`);
+  }
+  return lines.join('\n');
+}
+
+function formatBgmFullLabel(bgm: BgmMeta): string {
+  const parts: string[] = [`I${bgm.intensity}`];
+  if (bgm.region && bgm.region.trim().length > 0) {
+    parts.push(bgm.region.trim());
+  }
+  const title = bgm.titleZh?.trim() || bgm.displayName?.trim() || '';
+  if (title.length > 0) {
+    parts.push(title);
+  }
+  const scenesShort =
+    bgm.scenes && bgm.scenes.length > 0
+      ? bgm.scenes
+          .slice(0, 3)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0)
+          .join('/')
+      : '';
+  const summaryFull = bgm.summary?.trim().replace(/\s+/gu, ' ') ?? '';
+  if (summaryFull.length > 0) {
+    parts.push(
+      scenesShort.length > 0 && !summaryFull.includes(scenesShort)
+        ? `${scenesShort}·${summaryFull}`
+        : summaryFull,
+    );
+  } else if (scenesShort.length > 0) {
+    parts.push(scenesShort);
+  }
+  return parts.join('|');
+}
+
+function formatGroupedBgms(items: readonly BgmMeta[], fullMode = false): string {
   const byMood = new Map<string, BgmMeta[]>();
   for (const item of items) {
     const primaryMood = item.mood[0] ?? '氛围';
@@ -323,13 +399,17 @@ function formatGroupedBgms(items: readonly BgmMeta[]): string {
   for (const mood of moodNames) {
     const list = byMood.get(mood) ?? [];
     const sorted = [...list].sort((a, b) => compareAsc(a.key, b.key));
-    const entries = sorted.map((bgm) => `${bgm.key}(${formatBgmShortLabel(bgm)})`);
-    lines.push(`[${mood}] ${entries.join(', ')}`);
+    const entries = sorted.map((bgm) =>
+      fullMode
+        ? `${bgm.key}(${formatBgmFullLabel(bgm)})`
+        : `${bgm.key}(${formatBgmShortLabel(bgm)})`,
+    );
+    lines.push(`[${mood}] ${entries.join(fullMode ? '; ' : ', ')}`);
   }
   return lines.join('\n');
 }
 
-function formatGroupedSfx(items: readonly SfxMeta[]): string {
+function formatGroupedSfx(items: readonly SfxMeta[], fullMode = false): string {
   const byCategory = new Map<SfxCategory, SfxMeta[]>();
   for (const item of items) {
     const list = byCategory.get(item.category) ?? [];
@@ -341,12 +421,22 @@ function formatGroupedSfx(items: readonly SfxMeta[]): string {
     const list = byCategory.get(cat);
     if (list === undefined || list.length === 0) continue;
     const sorted = [...list].sort((a, b) => compareAsc(a.key, b.key));
-    const entries = sorted.map((sfx) =>
-      sfx.category === 'env' || sfx.durationMs >= 5000
+    const entries = sorted.map((sfx) => {
+      if (fullMode) {
+        const meta: string[] = [];
+        const zh = sfx.nameZh?.trim();
+        if (zh && zh.length > 0) meta.push(zh);
+        if (sfx.isLoop) meta.push('loop');
+        if (sfx.category === 'env' || sfx.durationMs >= 5000) {
+          meta.push(`${Math.max(1, Math.round(sfx.durationMs / 1000))}s`);
+        }
+        return meta.length > 0 ? `${sfx.key}(${meta.join('|')})` : sfx.key;
+      }
+      return sfx.category === 'env' || sfx.durationMs >= 5000
         ? `${sfx.key}(${Math.max(1, Math.round(sfx.durationMs / 1000))}s)`
-        : sfx.key,
-    );
-    lines.push(`[${SFX_CATEGORY_LABELS[cat]}] ${entries.join(', ')}`);
+        : sfx.key;
+    });
+    lines.push(`[${SFX_CATEGORY_LABELS[cat]}] ${entries.join(fullMode ? '; ' : ', ')}`);
   }
   return lines.join('\n');
 }
@@ -385,6 +475,7 @@ export function buildCompactDirectorIndex(
     return {
       mode,
       charactersSection: '',
+      genericNpcsSection: '',
       backgroundsSection: '',
       bgmsSection: '',
       sfxSection: '',
@@ -393,11 +484,13 @@ export function buildCompactDirectorIndex(
         mode,
         characterEntities: 0,
         characterPacks: 0,
+        genericNpcs: 0,
         backgrounds: 0,
         bgms: 0,
         sfx: 0,
         chars: {
           characters: 0,
+          genericNpcs: 0,
           backgrounds: 0,
           bgms: 0,
           sfx: 0,
@@ -405,6 +498,7 @@ export function buildCompactDirectorIndex(
         },
         estimatedTokens: {
           characters: 0,
+          genericNpcs: 0,
           backgrounds: 0,
           bgms: 0,
           sfx: 0,
@@ -447,20 +541,33 @@ export function buildCompactDirectorIndex(
     charLines.push(line);
   }
 
+  const isFullMode = mode === 'full';
+  const pickedGenericNpcs = isFullMode ? bundle.genericNpcs : [];
+
   const charactersSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.characters}\n${charLines.join('\n')}`;
+  const genericNpcsSection =
+    pickedGenericNpcs.length > 0
+      ? `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.genericNpcs}\n${formatGroupedGenericNpcs(pickedGenericNpcs)}`
+      : '';
   const backgroundsSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.backgrounds}\n${formatGroupedBackgrounds(pickedBackgrounds)}`;
-  const bgmsSection = `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.bgms}\n${formatGroupedBgms(pickedBgms)}`;
+  const bgmsSection = `${isFullMode ? DEFAULT_DIRECTOR_PROMPTS.indexHeaders.bgmsFull : DEFAULT_DIRECTOR_PROMPTS.indexHeaders.bgms}\n${formatGroupedBgms(pickedBgms, isFullMode)}`;
   const sfxSection =
     pickedSfx.length > 0
-      ? `${DEFAULT_DIRECTOR_PROMPTS.indexHeaders.sfx}\n${formatGroupedSfx(pickedSfx)}`
+      ? `${isFullMode ? DEFAULT_DIRECTOR_PROMPTS.indexHeaders.sfxFull : DEFAULT_DIRECTOR_PROMPTS.indexHeaders.sfx}\n${formatGroupedSfx(pickedSfx, isFullMode)}`
       : '';
-  const sections = [charactersSection, backgroundsSection, bgmsSection];
+  const sections = [charactersSection];
+  if (genericNpcsSection.length > 0) {
+    sections.push(genericNpcsSection);
+  }
+  sections.push(backgroundsSection, bgmsSection);
   if (sfxSection.length > 0) {
     sections.push(sfxSection);
   }
   const text = sections.join('\n\n');
 
   const charTokens = estimateDeepSeekTokens(charactersSection);
+  const genericNpcTokens =
+    genericNpcsSection.length > 0 ? estimateDeepSeekTokens(genericNpcsSection) : 0;
   const bgTokens = estimateDeepSeekTokens(backgroundsSection);
   const bgmTokens = estimateDeepSeekTokens(bgmsSection);
   const sfxTokens = sfxSection.length > 0 ? estimateDeepSeekTokens(sfxSection) : 0;
@@ -468,6 +575,7 @@ export function buildCompactDirectorIndex(
   return {
     mode,
     charactersSection,
+    genericNpcsSection,
     backgroundsSection,
     bgmsSection,
     sfxSection,
@@ -476,11 +584,13 @@ export function buildCompactDirectorIndex(
       mode,
       characterEntities: pickedEntities.length,
       characterPacks: packCount,
+      genericNpcs: pickedGenericNpcs.length,
       backgrounds: pickedBackgrounds.length,
       bgms: pickedBgms.length,
       sfx: pickedSfx.length,
       chars: {
         characters: charactersSection.length,
+        genericNpcs: genericNpcsSection.length,
         backgrounds: backgroundsSection.length,
         bgms: bgmsSection.length,
         sfx: sfxSection.length,
@@ -488,10 +598,11 @@ export function buildCompactDirectorIndex(
       },
       estimatedTokens: {
         characters: charTokens,
+        genericNpcs: genericNpcTokens,
         backgrounds: bgTokens,
         bgms: bgmTokens,
         sfx: sfxTokens,
-        total: charTokens + bgTokens + bgmTokens + sfxTokens,
+        total: charTokens + genericNpcTokens + bgTokens + bgmTokens + sfxTokens,
       },
     },
   };
@@ -548,6 +659,7 @@ export function formatCompressedStageSnapshot(snapshot?: CompressedStageSnapshot
 function buildStaticSystemRules(mode: CompactIndexMode, maxAgentTurns: number): string {
   const emotions = CORE_EMOTION_NAMES.join('、');
   const clampedTurns = clampMaxAgentTurns(maxAgentTurns);
+  const isFull = mode === 'full';
   const toolPolicyTemplate =
     mode === 'd0'
       ? DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.d0
@@ -556,18 +668,72 @@ function buildStaticSystemRules(mode: CompactIndexMode, maxAgentTurns: number): 
         : DEFAULT_DIRECTOR_PROMPTS.system.toolPolicy.full;
   const toolPolicy = renderPromptTemplate(toolPolicyTemplate, { maxAgentTurns: clampedTurns });
 
+  const roleIntro = isFull
+    ? joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.roleIntroFull)
+    : joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.roleIntro);
+
+  const protocolVars = isFull
+    ? {
+        emotions,
+        sfxLoopSource: '音效字典中标为 `loop` ',
+        charLookupSource: '角色立绘字典中',
+        genericNpcRule:
+          '下方「泛化路人 NPC 字典」**仅用于无名士兵/市民/商贩/群众等泛化配角**，绝不拿来替代未导入立绘的 `{{user}}`、重要原创角色或特殊机械体。',
+        genericNpcRaceRule: '选角时**必须严格核对路人字典中的种族字段**，',
+      }
+    : {
+        emotions,
+        sfxLoopSource: ' `search_sfx` 标为 `loop` ',
+        charLookupSource: '`search_characters` ',
+        genericNpcRule:
+          '`search_generic_npcs`（泛化路人池）**仅用于无名士兵/市民/商贩/群众等泛化配角**，绝不拿来替代未导入立绘的 `{{user}}`、重要原创角色或特殊机械体。',
+        genericNpcRaceRule: '调用 `search_generic_npcs` **必须传 `race`**；',
+      };
+
+  const pacingVars = isFull
+    ? {
+        metaFoldHint: '',
+        policyHeading: '单次直出统筹与全量字典查证策略',
+        toolPolicy,
+        writeRule:
+          '只读旁路铁律与单次完整直出：绝不改写宿主消息；本模式锁定单次响应直出，请在 `</director_plan>` 后一次性输出覆盖 `L001..LNNN` 全文的完整扁平 JSONL（可选末行附 `director.scratchpad`），严禁中途截断或省略后半段；务必严格保持单拍 40–90 字的舒适阅读粒度——凡超过 90 字的长自然段、长台词或对话动作夹心段，均须按语义与句读自然拆分为连续多拍，严禁合并相邻自然段或为了省行数把大段正文压缩塞进单拍。',
+      }
+    : {
+        metaFoldHint: '（已折叠块挂载于 `/current/meta.md`）',
+        policyHeading: '资产查证与多轮检索策略',
+        toolPolicy,
+        writeRule:
+          '只读旁路铁律与可选分段写稿：绝不改写宿主消息。你既可以直接一次输出完整扁平 JSONL，也可以在长楼/复杂场景时主动调用可选写稿工具 `append_beats`（按场景每批写入 30–60 拍并立即查看编译回执与 `Lxxx` 行覆盖进度，同时驱动实时流式开播）、`patch_beats`（随时按 1-based 拍号修正任意已写节拍），写完后调用 `finish_script` 定稿。',
+      };
+
+  const negativeVars = isFull
+    ? {
+        genericNpcRaceNegativeRule: '须严格核对泛化路人字典中的种族字段，',
+        sfxLoopNegativeRule:
+          '严禁对音效字典中未标 `loop` 的瞬时/短音效强行开启 `loop: true`，也严禁对抽气/喘息/心跳等生理声随意开启无上限 `loop: true`；确需持续循环环境音时须选用字典中标为 `loop` 的音轨，',
+      }
+    : {
+        genericNpcRaceNegativeRule: '必传 `race`，',
+        sfxLoopNegativeRule:
+          '严禁对 `search_sfx` 标为 `once` 的瞬时/短音效强行开启 `loop: true`，也严禁对抽气/喘息/心跳等生理声随意开启无上限 `loop: true`；确需持续循环环境音时须用 `search_sfx(isLoopable: true)` 检索 `loop` 音轨，',
+      };
+
+  const playbookText = isFull
+    ? COMPACT_EFFECTOR_PLAYBOOK.replace('，详版见 /docs/effectors.md', '')
+    : COMPACT_EFFECTOR_PLAYBOOK;
+
   return [
-    joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.roleIntro),
+    roleIntro,
     '',
     joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.aesthetics),
     '',
-    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.protocol, { emotions }),
+    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.protocol, protocolVars),
     '',
-    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.pacingAndRules, { toolPolicy }),
+    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.pacingAndRules, pacingVars),
     '',
-    COMPACT_EFFECTOR_PLAYBOOK,
+    playbookText,
     '',
-    joinPromptLines(DEFAULT_DIRECTOR_PROMPTS.system.negativeChecklist),
+    renderPromptTemplate(DEFAULT_DIRECTOR_PROMPTS.system.negativeChecklist, negativeVars),
   ].join('\n');
 }
 
@@ -641,6 +807,8 @@ export function buildDirectorFloorPrompt(options: {
   readonly writeMode?: DirectorWriteMode;
   /** 若当前挂载了 `/user/persona.md`，仅注入 1 行轻量提示；留空时完全不输出任何占位文本。 */
   readonly hasUserPersona?: boolean;
+  /** `full` 零工具模式下直接内联的精简玩家人格面具文本（省略 VFS 路径）。 */
+  readonly userPersonaText?: string | null;
   /** 可选本聊级立绘锁定覆盖（玩家专属立绘 / 角色强制绑定或强制无立绘），非空时在 User Prompt 注入 1 行精简约束。 */
   readonly portraitOverrides?: {
     readonly userCustomPortraitId?: string;
@@ -693,12 +861,18 @@ export function buildDirectorFloorPrompt(options: {
     userLines.push(`${up.scratchpadPrefix} ${options.directorScratchpad.trim().slice(0, 600)}`);
   }
 
-  if (options.hasUserPersona === true) {
-    userLines.push(up.personaHint);
-  }
-
-  if (pretag.hasMetaVfs) {
-    userLines.push(up.metaVfsHint);
+  if (options.compactIndex.mode === 'full') {
+    const personaInline = options.userPersonaText?.trim();
+    if (personaInline && personaInline.length > 0) {
+      userLines.push(`[玩家人格面具（仅供参考，严禁朗读）]\n${personaInline.slice(0, 1200)}`);
+    }
+  } else {
+    if (options.hasUserPersona === true) {
+      userLines.push(up.personaHint);
+    }
+    if (pretag.hasMetaVfs) {
+      userLines.push(up.metaVfsHint);
+    }
   }
 
   let hasCustomUserPortrait = false;
@@ -960,7 +1134,7 @@ const LEGACY_CATALOG_SEARCH_TOOLS: readonly OpenAiToolDefinition[] = [
   },
 ];
 
-/** 按索引模式、写稿通道与开关动态组装工具列表：`d0`/`tiered` 包含全套 5 检索工具 + VFS + 可选 PRTS Wiki；`full` 保留 VFS + `search_generic_npcs` + `search_sfx` + PRTS Wiki；`incremental` 额外挂载增量写稿三工具。 */
+/** 按索引模式、写稿通道与开关动态组装工具列表：`d0`/`tiered` 包含全套 5 检索工具 + VFS + 可选 PRTS Wiki；`full` 锁定单次直出零工具（返回空数组）；`incremental` 额外挂载增量写稿三工具。 */
 export function getDirectorToolsForMode(
   mode: CompactIndexMode,
   options?: {
@@ -968,6 +1142,9 @@ export function getDirectorToolsForMode(
     readonly writeMode?: DirectorWriteMode;
   },
 ): readonly OpenAiToolDefinition[] {
+  if (mode === 'full') {
+    return [];
+  }
   const withWiki = options?.enablePrtsWikiSearch !== false;
   const base: OpenAiToolDefinition[] = [
     ...VFS_OPENAI_TOOLS,

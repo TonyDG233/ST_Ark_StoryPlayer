@@ -33,7 +33,23 @@ function stripModelBlocks(text: string): string {
   return text
     .replace(/<!--[\s\S]*?-->/gu, blankPreservingLines)
     .replace(/<thinking\b[\s\S]*?<\/thinking\s*>/giu, blankPreservingLines)
-    .replace(/<thought\b[\s\S]*?<\/thought\s*>/giu, blankPreservingLines);
+    .replace(/<thought\b[\s\S]*?<\/thought\s*>/giu, blankPreservingLines)
+    .replace(/<think\b[\s\S]*?<\/think\s*>/giu, blankPreservingLines)
+    .replace(/<director_plan\b[\s\S]*?<\/director_plan\s*>/giu, blankPreservingLines);
+}
+
+/** 提取模型在 JSONL 前输出的 `<director_plan>...</director_plan>` 规划思考文本（仅供日志与评测复盘，不展示给观众）。 */
+export function extractDirectorPlanBlock(raw: string): string | null {
+  const match = /<director_plan\b[^>]*>([\s\S]*?)<\/director_plan\s*>/iu.exec(raw);
+  const inner = match?.[1]?.trim();
+  return inner && inner.length > 0 ? inner : null;
+}
+
+/** 剥离模型输出首尾思考标签（`<think>`/`<thinking>`/`<thought>`/`<director_plan>`）与外层代码围栏，提取纯净 JSONL 文本。 */
+export function stripModelReasoningAndFence(raw: string): string {
+  const stripped = stripModelBlocks(raw).trim();
+  const fenced = /^```(?:jsonl|json)?\s*\r?\n([\s\S]*?)\r?\n```$/iu.exec(stripped);
+  return fenced?.[1]?.trim() ?? stripped;
 }
 
 /**

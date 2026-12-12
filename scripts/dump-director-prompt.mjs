@@ -480,7 +480,7 @@ export async function generateDirectorPromptPreview(options = {}) {
         : 'd0 默认零静态字典模式';
   const toolsLabel =
     mode === 'full'
-      ? 'full 可选模式：VFS + 泛化路人检索 + PRTS Wiki 在线检索'
+      ? 'full 单次直出模式：零工具（1 楼 = 1 RPD，请求体不传 tools）'
       : mode === 'tiered'
         ? 'tiered 兼容模式：角色/背景/BGM/SFX/路人检索 + VFS + PRTS Wiki 在线检索'
         : 'd0 默认模式：角色/背景/BGM/SFX/路人检索 + VFS + PRTS Wiki 在线检索';
@@ -538,6 +538,7 @@ export async function generateDirectorPromptPreview(options = {}) {
       playbookTokens,
       indexTokens: fullIndex.stats.estimatedTokens.total,
       charactersTokens: fullIndex.stats.estimatedTokens.characters,
+      genericNpcsTokens: fullIndex.stats.estimatedTokens.genericNpcs,
       backgroundsTokens: fullIndex.stats.estimatedTokens.backgrounds,
       bgmsTokens: fullIndex.stats.estimatedTokens.bgms,
       sfxTokens: fullIndex.stats.estimatedTokens.sfx,
@@ -548,6 +549,7 @@ export async function generateDirectorPromptPreview(options = {}) {
         fullPrompt.estimatedSystemTokens + fullToolsTokens + fullPrompt.estimatedUserTokens,
       entities: fullIndex.stats.characterEntities,
       packs: fullIndex.stats.characterPacks,
+      genericNpcs: fullIndex.stats.genericNpcs,
       backgrounds: fullIndex.stats.backgrounds,
       bgms: fullIndex.stats.bgms,
       sfx: fullIndex.stats.sfx,
@@ -574,8 +576,8 @@ export async function generateDirectorPromptPreview(options = {}) {
     `- [d0 默认模式]     System=${summary.d0.systemTokens} tok（规则+效果器手册=${summary.d0.rulesAndPlaybookTokens} [其中手册=${summary.d0.playbookTokens}] + 目录摘要=${summary.d0.indexTokens}） | Tools(${summary.d0.toolCount})=${summary.d0.toolsTokens} tok | User=${summary.d0.userTokens} tok | 合计=${summary.d0.totalWithToolsTokens} tok`,
     `- [tiered 兼容模式] System=${summary.tiered.systemTokens} tok（规则+效果器手册=${summary.tiered.rulesAndPlaybookTokens} [其中手册=${summary.tiered.playbookTokens}] + 精简字典=${summary.tiered.indexTokens} [角色=${summary.tiered.charactersTokens} / 背景=${summary.tiered.backgroundsTokens} / BGM=${summary.tiered.bgmsTokens} / SFX=${summary.tiered.sfxTokens}]） | Tools(${summary.tiered.toolCount})=${summary.tiered.toolsTokens} tok | User=${summary.tiered.userTokens} tok | 合计=${summary.tiered.totalWithToolsTokens} tok`,
     `- [tiered 字典覆盖] 实体=${summary.tiered.entities} | 代表立绘包=${summary.tiered.packs} | 背景=${summary.tiered.backgrounds} | BGM=${summary.tiered.bgms} | SFX=${summary.tiered.sfx}（其余按需通过工具或 vfs_grep /catalog/*.tsv 检索）`,
-    `- [full 可选模式]   System=${summary.full.systemTokens} tok（规则+效果器手册=${summary.full.rulesAndPlaybookTokens} [其中手册=${summary.full.playbookTokens}] + 全量字典=${summary.full.indexTokens} [角色=${summary.full.charactersTokens} / 背景=${summary.full.backgroundsTokens} / BGM=${summary.full.bgmsTokens} / SFX=${summary.full.sfxTokens}]） | Tools(${summary.full.toolCount})=${summary.full.toolsTokens} tok | User=${summary.full.userTokens} tok | 合计=${summary.full.totalWithToolsTokens} tok`,
-    `- [full 字典覆盖]   实体=${summary.full.entities} | 代表立绘包=${summary.full.packs} | 背景=${summary.full.backgrounds} | BGM=${summary.full.bgms} | SFX=${summary.full.sfx}`,
+    `- [full 单次直出]   System=${summary.full.systemTokens} tok（规则+效果器手册=${summary.full.rulesAndPlaybookTokens} [其中手册=${summary.full.playbookTokens}] + 全量字典=${summary.full.indexTokens} [角色=${summary.full.charactersTokens} / 路人=${summary.full.genericNpcsTokens} / 背景=${summary.full.backgroundsTokens} / BGM=${summary.full.bgmsTokens} / SFX=${summary.full.sfxTokens}]） | Tools(${summary.full.toolCount})=${summary.full.toolsTokens} tok | User=${summary.full.userTokens} tok | 合计=${summary.full.totalWithToolsTokens} tok`,
+    `- [full 字典覆盖]   实体=${summary.full.entities} | 代表立绘包=${summary.full.packs} | 泛化路人=${summary.full.genericNpcs} | 背景=${summary.full.backgrounds} | BGM=${summary.full.bgms} | SFX=${summary.full.sfx}`,
     `- [预分类器输出]    区块数=${summary.pretag.blockCount}（${summary.pretag.hints.join(', ')}） | 提取线索=${summary.pretag.statusClues.length} 条 | 检测选项=${summary.pretag.detectedChoices.length} 项`,
     '- [实测工具案例目录]',
     ...toolExamples.toc.map((line) => `  ${line}`),

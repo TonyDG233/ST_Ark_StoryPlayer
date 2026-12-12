@@ -49,8 +49,12 @@ async function readOptionalJson(filePath) {
   }
 }
 
-/** 从仓库根目录 `.env.local` 解析可选本地配置（永不落盘、永不对外回传密钥）。 */
-export async function readLocalEnvConfig(rootDir) {
+/**
+ * 从仓库根目录 `.env.local` 解析可选本地配置（永不落盘、永不对外回传密钥）。
+ * 支持通过 `profile` 切换并存配置（如 `gemini` -> `GEMINI_API_BASE` / `GEMINI_API_KEY` / `GEMINI_MODEL`，
+ * 或任意自定义 `<PREFIX>_API_BASE` / `<PREFIX>_API_KEY` / `<PREFIX>_MODEL`）。
+ */
+export async function readLocalEnvConfig(rootDir, profile = '') {
   const envMap = {};
   try {
     const raw = await readFile(path.join(rootDir, '.env.local'), 'utf8');
@@ -87,7 +91,37 @@ export async function readLocalEnvConfig(rootDir) {
     return '';
   };
 
+  const normalizedProfile = typeof profile === 'string' ? profile.trim().toLowerCase() : '';
+  if (
+    normalizedProfile.length > 0 &&
+    normalizedProfile !== 'default' &&
+    normalizedProfile !== 'deepseek'
+  ) {
+    const prefix = normalizedProfile.replace(/[^a-z0-9]+/giu, '_').toUpperCase();
+    const isGeminiAlias =
+      normalizedProfile === 'gemini' ||
+      normalizedProfile === 'gemini4' ||
+      normalizedProfile === '4hydrogen' ||
+      normalizedProfile === 'hydrogen';
+    const baseKeys = isGeminiAlias
+      ? ['GEMINI_API_BASE', 'ARK_GEMINI_API_BASE', 'GEMINI_BASE_URL', `${prefix}_API_BASE`]
+      : [`${prefix}_API_BASE`, `ARK_${prefix}_API_BASE`, `${prefix}_BASE_URL`];
+    const keyKeys = isGeminiAlias
+      ? ['GEMINI_API_KEY', 'ARK_GEMINI_API_KEY', `${prefix}_API_KEY`]
+      : [`${prefix}_API_KEY`, `ARK_${prefix}_API_KEY`];
+    const modelKeys = isGeminiAlias
+      ? ['GEMINI_MODEL', 'ARK_GEMINI_MODEL', `${prefix}_MODEL`]
+      : [`${prefix}_MODEL`, `ARK_${prefix}_MODEL`];
+    return {
+      profile: normalizedProfile,
+      apiBase: pick(...baseKeys),
+      apiKey: pick(...keyKeys),
+      model: pick(...modelKeys),
+    };
+  }
+
   return {
+    profile: normalizedProfile || 'default',
     apiBase:
       pick('ARK_DIRECTOR_API_BASE', 'DEEPSEEK_API_BASE', 'OPENAI_BASE_URL') || DEFAULT_API_BASE,
     apiKey: pick('ARK_DIRECTOR_API_KEY', 'DEEPSEEK_API_KEY', 'OPENAI_API_KEY'),
@@ -287,8 +321,9 @@ export async function runDirectorFloor(rootDir, requestBody, runtimeHooks = {}) 
       ? requestBody.previousStage
       : null;
 
+  const envProfile = typeof requestBody?.profile === 'string' ? requestBody.profile.trim() : '';
   const [envCfg, { core, bundle, indexes, worldbookPortraitMap }] = await Promise.all([
-    readLocalEnvConfig(rootDir),
+    readLocalEnvConfig(rootDir, envProfile),
     getDirectorBundleAndIndexes(rootDir),
   ]);
 
@@ -559,6 +594,7 @@ export async function runDirectorFloor(rootDir, requestBody, runtimeHooks = {}) 
       estimatedUserTokens: engineResult.estimatedUserTokens,
     },
     nextStageSnapshot: engineResult.nextStageSnapshot,
+    ...(engineResult.directorPlan ? { directorPlan: engineResult.directorPlan } : {}),
     latencyMs: engineResult.latencyMs,
   };
 }
@@ -754,6 +790,16 @@ export function formatDirectorRunMarkdown(run, meta = {}) {
           .slice(0, 260)}\``,
       );
     }
+  }
+
+  if (typeof safeRun.directorPlan === 'string' && safeRun.directorPlan.trim().length > 0) {
+    lines.push(
+      '',
+      '## 3.5 内部导演规划（`<director_plan>`，不展示给观众）',
+      '```text',
+      safeRun.directorPlan.trim(),
+      '```',
+    );
   }
 
   lines.push(

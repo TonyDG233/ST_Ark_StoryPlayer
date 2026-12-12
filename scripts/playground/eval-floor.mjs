@@ -27,6 +27,7 @@ function printUsage() {
       '  --chat <path>               必选：SillyTavern .jsonl 或本地导出 .json 会话文件路径',
       '  --floor <N>                 必选：目标楼层 mesId（非负整数）',
       '  --mode <d0|tiered|full>     索引模式（默认 d0）',
+      '  --profile <name>            选择 .env.local 模型配置组（如 gemini -> GEMINI_API_BASE/KEY/MODEL）',
       '  --pipeline <auto|two-stage|single> 可选覆盖管线形态（默认 auto）',
       '  --model <name>              覆盖模型名（默认读取 .env.local 或 deepseek-flash）',
       '  --api-base <url>            覆盖 API Base URL',
@@ -48,6 +49,7 @@ function parseCliArgs(argv) {
     chat: '',
     floor: null,
     mode: 'd0',
+    profile: '',
     pipeline: 'auto',
     model: '',
     apiBase: '',
@@ -97,6 +99,11 @@ function parseCliArgs(argv) {
     if (arg === '--mode') {
       const m = takeValue(i, arg);
       opts.mode = m === 'full' ? 'full' : m === 'tiered' ? 'tiered' : 'd0';
+      i += 1;
+      continue;
+    }
+    if (arg === '--profile') {
+      opts.profile = takeValue(i, arg).trim();
       i += 1;
       continue;
     }
@@ -288,6 +295,7 @@ async function main() {
   const result = await runDirectorFloor(ROOT_DIR, {
     prose: String(target.mes ?? ''),
     mode: opts.mode,
+    ...(opts.profile ? { profile: opts.profile } : {}),
     pipelineMode: opts.pipeline,
     ...(opts.model ? { model: opts.model } : {}),
     ...(opts.apiBase ? { apiBase: opts.apiBase } : {}),
