@@ -1,0 +1,12 @@
+{
+  "display_name": "Ark Story Player",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "TonyDG233",
+  "version": "0.1.4",
+  "homePage": "https://github.com/TonyDG233/ST_Ark_StoryPlayer",
+  "auto_update": false
+}

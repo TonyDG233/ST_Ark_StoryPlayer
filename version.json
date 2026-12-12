@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.4",
+  "releasedAt": "2026-12-12T18:50:14.354Z",
+  "repo": "TonyDG233/ST_Ark_StoryPlayer",
+  "releaseBranch": "release",
+  "releaseUrl": "https://github.com/TonyDG233/ST_Ark_StoryPlayer/releases/tag/v0.1.4",
+  "tavernHelperFilename": "ark-story-player.tavernhelper.json",
+  "tavernHelperSha256": "cd6a5ecc0cc1cb7161fe3443f2dac7ab24fac433d6245db3367ea8efbbe1d1c0",
+  "tavernHelperBytes": 3432536,
+  "changelog": [
+    "**【实验性优化】`full` 模式面向大上下文按次计费模型（如 Gemini 4 / AI Studio 反代）的单轮直出重构**：严格锁定 1 楼 = 1 RPD、请求体彻底省略 `tools`（避免反代 400）、全量内联 529 泛化路人池 + BGM 强度/忌用警示 + 1,337 条 SFX 中文语义与 `loop` 标记，并新增 `<director_plan>` 规划思考链剥离与拆拍提示词迭代（本项提示词与节奏为实验项，实际观感将视实机反馈持续微调；默认 `d0` 模式零改动、零回归）。",
+    "优化模型生成失败或返回 0 有效演出节拍时的交互兜底：舞台底栏直接提示具体失败原因并展示一键「重新生成」重试按钮，避免空白卡死或静默多烧请求额度。",
+    "修复角色目录中博士立绘 `avg_doc_1` 被 PRTS 英文代号误匹配为彩六联动干员「医生（`char_4125_rdoc`）」的数据错配，现已正确归入 `npc:博士` 并收紧裸词映射规则防复发。"
+  ]
+}
