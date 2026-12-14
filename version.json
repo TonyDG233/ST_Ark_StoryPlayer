@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.6",
+  "releasedAt": "2026-12-14T18:53:03.723Z",
+  "repo": "TonyDG233/ST_Ark_StoryPlayer",
+  "releaseBranch": "release",
+  "releaseUrl": "https://github.com/TonyDG233/ST_Ark_StoryPlayer/releases/tag/v0.1.6",
+  "tavernHelperFilename": "ark-story-player.tavernhelper.json",
+  "tavernHelperSha256": "50a60e155cbbc4443f2e0dc451e0349a36a48f048be0f374fbf3f29d72df3395",
+  "tavernHelperBytes": 3432915,
+  "changelog": [
+    "修复局部换脸（`face-patch`）合成未对齐客户端 `AVG_Char_AlphaSplit` 整块替换语义的底层渲染 Bug：现在在舞台立绘与特写切入（`CharacterCutin`）绘制表情贴片前均先 `clearRect(faceRect)` 再绘制贴片，彻底消除垂耳、脱帽、发饰/头角形变差分在透明区透出基体旧轮廓的重影问题（全库 6,767 张贴片已核验无副作用）。",
+    "本次修复直接解决全库 **10 名角色（14 组形态）** 的多耳/脱帽残留/发饰重影问题：",
+    "**四只兽耳 / 垂耳重影**：**莫菲丝**（`avg_npc_1942_1`）、**虎狼丸**（`avg_4220_kormr_1` 全部 3 套形态）、**汉科**（`avg_npc_2300_1`）、**阿雅吉**（`avg_npc_1484_1`）、**有袋鼷兽 / 一撮毛**（`avg_npc_2349_1`）；",
+    "**脱帽 / 发饰 / 轮廓重影**：**太阳谷维修员 / 矿工**（`avg_npc_2358_1` 脱帽差分残留安全帽）、**克莱门莎**（`avg_4231_clemnt_1` 头顶发饰双份重影）、**乔万娜**（`avg_npc_687_1`）、**莎草**（`avg_4139_papyrs_1`）、**摆渡人**（`avg_4166_varkis_1`）。"
+  ]
+}
