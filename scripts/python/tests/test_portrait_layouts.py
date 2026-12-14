@@ -1199,3 +1199,12 @@ def test_apply_online_syncs_drifted_prts_face_rect(tmp_path: Path) -> None:
     assert body["face"] == [503, 79, 602, 209]
     assert "rawWidth" not in body
     assert "rawHeight" not in body
+
+
+def test_composite_face_replaces_transparent_pixels_in_face_rect() -> None:
+    """对齐 AVG_Char_AlphaSplit：贴片透明像素必须覆盖清空基体对应像素，不透出旧耳/发丝。"""
+    base = Image.new("RGBA", (100, 100), (200, 100, 50, 255))
+    patch = Image.new("RGBA", (20, 20), (0, 0, 0, 0))
+    composite = composite_face(base, patch, [30.0, 10.0, 50.0, 30.0])
+    assert composite.getpixel((40, 20)) == (0, 0, 0, 0)
+    assert composite.getpixel((10, 10)) == (200, 100, 50, 255)

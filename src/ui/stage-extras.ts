@@ -290,6 +290,19 @@ export function createStageExtrasLayer(options: {
                 ? baseImg.naturalHeight
                 : plan.baseRawHeight,
           );
+          const canvas = doc.createElement('canvas');
+          canvas.width = bw;
+          canvas.height = bh;
+          const ctx = canvas.getContext('2d');
+          if (ctx !== null && bw > 1 && bh > 1) {
+            canvas.className = 'ark-sp-cutin-img';
+            ctx.clearRect(0, 0, bw, bh);
+            ctx.drawImage(baseImg, 0, 0, bw, bh);
+            // 与舞台立绘保持一致：清空脸区再绘贴片，避免垂耳/形变差分透出基体旧轮廓
+            ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
+            ctx.drawImage(patchImg, x0, y0, x1 - x0, y1 - y0);
+            return canvas;
+          }
           patchImg.style.left = `${(x0 / bw) * 100}%`;
           patchImg.style.top = `${(y0 / bh) * 100}%`;
           patchImg.style.width = `${((x1 - x0) / bw) * 100}%`;

@@ -1937,11 +1937,11 @@ def _face_int_rect(face: Sequence[float], size: tuple[int, int]) -> tuple[int, i
 def composite_face(
     base: Image.Image, patch: Image.Image, face: Sequence[float]
 ) -> Image.Image:
-    """基体 RGBA + 真实脸贴片 resize 到 faceRect 后 paste，返回完整合成身体图。"""
+    """基体 RGBA + 真实脸贴片 resize 到 faceRect 后整块替换 RGBA（含透明区，对齐 AVG_Char_AlphaSplit）。"""
     composite = base.convert("RGBA").copy()
     x0, y0, x1, y1 = _face_int_rect(face, composite.size)
     thumb = patch.convert("RGBA").resize((x1 - x0, y1 - y0), Image.LANCZOS)
-    composite.paste(thumb, (x0, y0), thumb)
+    composite.paste(thumb, (x0, y0))
     return composite
 
 

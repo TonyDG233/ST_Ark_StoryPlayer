@@ -41,11 +41,13 @@ function createLoader(map: Record<string, string | null>): AssetLoader {
 interface DrawRecorder {
   readonly factory: CanvasFactory;
   readonly calls: unknown[][];
+  readonly clears: unknown[][];
   readonly composite: string[];
 }
 
 function createCanvasRecorder(): DrawRecorder {
   const calls: unknown[][] = [];
+  const clears: unknown[][] = [];
   const composite: string[] = [];
   const factory: CanvasFactory = {
     create(width, height) {
@@ -53,7 +55,9 @@ function createCanvasRecorder(): DrawRecorder {
       canvas.width = width;
       canvas.height = height;
       const context: SpriteCanvasContext = {
-        clearRect: vi.fn(),
+        clearRect: (...args: unknown[]) => {
+          clears.push(args);
+        },
         setCompositeOperation: (value) => {
           composite.push(value);
         },
@@ -64,7 +68,7 @@ function createCanvasRecorder(): DrawRecorder {
       return { canvas, context };
     },
   };
-  return { factory, calls, composite };
+  return { factory, calls, clears, composite };
 }
 
 function slotElement(layer: SpriteLayer, slot: number): Element | null {
@@ -799,15 +803,24 @@ describe('SpriteLayer', () => {
     await layer.apply([{ op: 'actor.enter', slot: 1, portraitId: 'avg_003_kalts_1', expr: '2$1' }]);
     const firstCanvas = slotElement(layer, 1)?.querySelector('canvas');
     expect(createSpy).toHaveBeenCalledTimes(1);
+    // 首绘须在绘完基体后清空脸区再绘贴片（对齐 AVG_Char_AlphaSplit 整块替换语义，防四只兽耳重影）
+    expect(recorder.clears).toEqual([
+      [0, 0, 1280, 1280],
+      [551, 62, 136, 181],
+    ]);
 
     await layer.apply([{ op: 'actor.pose', slot: 1, expr: '3$1' }]);
     const secondCanvas = slotElement(layer, 1)?.querySelector('canvas');
     expect(createSpy).toHaveBeenCalledTimes(1);
     expect(secondCanvas).toBe(firstCanvas);
-    // 第二次换表情采用 9 参数局部回填基体脸区，不再整图重绘 1280x1280
-    expect(recorder.calls).toHaveLength(4);
+    // 第二次换表情仅清空脸部脏矩形并直绘新贴片，既不重绘整图也不回填基体旧轮廓
+    expect(recorder.clears).toEqual([
+      [0, 0, 1280, 1280],
+      [551, 62, 136, 181],
+      [551, 62, 136, 181],
+    ]);
+    expect(recorder.calls).toHaveLength(3);
     expect(recorder.calls[2]?.slice(5)).toEqual([551, 62, 136, 181]);
-    expect(recorder.calls[3]?.slice(5)).toEqual([551, 62, 136, 181]);
   });
 
   it('同一角色跨槽位迁移（slot 1 → slot 2 / slot 0）自动清理旧槽防止复制人，同批双槽入场予以保留', async () => {

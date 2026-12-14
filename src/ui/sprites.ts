@@ -504,20 +504,15 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
       canvasHeight > 0;
 
     if (canPartialRedraw) {
-      // 仅重绘脸部脏矩形：从基体回填脸区再叠新贴片，省去整幅 1024²/2048² 主线程重画与显存抖动
+      // 仅清空脸部脏矩形再直绘新贴片：对齐客户端 AVG_Char_AlphaSplit 整块替换语义（含透明像素），
+      // 既省去基体脸区回填，也避免垂耳/发丝形变差分在透明区透出基体旧轮廓（如四只兽耳）
       context.clearRect(rect.x, rect.y, rect.width, rect.height);
       context.setCompositeOperation('source-over');
-      const baseSrcW = base.naturalWidth > 0 ? base.naturalWidth : canvasWidth;
-      const baseSrcH = base.naturalHeight > 0 ? base.naturalHeight : canvasHeight;
-      const sx = (rect.x / canvasWidth) * baseSrcW;
-      const sy = (rect.y / canvasHeight) * baseSrcH;
-      const sw = (rect.width / canvasWidth) * baseSrcW;
-      const sh = (rect.height / canvasHeight) * baseSrcH;
-      context.drawImage(base, sx, sy, sw, sh, rect.x, rect.y, rect.width, rect.height);
     } else {
       context.clearRect(0, 0, canvasWidth, canvasHeight);
       context.setCompositeOperation('source-over');
       context.drawImage(base, 0, 0, canvasWidth, canvasHeight);
+      context.clearRect(rect.x, rect.y, rect.width, rect.height);
     }
 
     const sourceWidth = patch.naturalWidth > 0 ? patch.naturalWidth : rect.width;
