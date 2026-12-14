@@ -1155,3 +1155,47 @@ def test_generate_online_scan_is_idempotent_and_writes_checks(tmp_path: Path) ->
 
     cleanup_online_tmp(tmp_path / "a-tmp")
     assert not (tmp_path / "a-tmp").exists()
+
+
+def test_apply_online_syncs_drifted_prts_face_rect(tmp_path: Path) -> None:
+    """PRTS 更新过脸部裁切框/分辨率时，apply_online 以 PRTS faceRect 为准并清过期 rawWidth/Height。"""
+    chars = tmp_path / "characters"
+    directory = _pack(chars, "avg_npc_2156_1")
+    _rgba(directory / "T_avg_npc_2156_1_1.png", (1168, 1168), (200, 0, 900, 1167))
+    _rgba(directory / "T_1_1.png", (128, 128), (0, 0, 127, 127))
+
+    hubs = {
+        "avg_npc_2156_1": _hub(
+            [_sprite("1$1"), _sprite("avg_npc_2156_1$1")],
+            face_pos=(519.0, 110.0),
+            face_size=(82.0, 61.0),
+        )
+    }
+    online_character = {
+        "avg_npc_2156_1": {
+            "pos": {"x": 0.0, "y": 110.0},
+            "size": {"x": 980.0, "y": 980.0},
+            "groups": [
+                {
+                    "mode": "face_overlay",
+                    "base": "avg_npc_2156_1/avg_npc_2156_1$1",
+                    "faceRect": {"x": 503, "y": 79, "w": 99, "h": 130},
+                }
+            ],
+            "array": [{"name": "1$1", "alias": "", "group": 0, "face": "avg_npc_2156_1/1$1"}],
+        }
+    }
+    table = build_table(
+        hubs,
+        chars,
+        hubs_sha256="sha256:test",
+        online_character=online_character,
+        prts_version={"latestId": 368, "resVersion": "26-11-13-06-37-23-89286612"},
+    )
+    sprites = {
+        s["name"]: s for s in table["layout"]["portraits"]["avg_npc_2156_1"]["sprites"]
+    }
+    body = sprites["avg_npc_2156_1$1"]
+    assert body["face"] == [503, 79, 602, 209]
+    assert "rawWidth" not in body
+    assert "rawHeight" not in body

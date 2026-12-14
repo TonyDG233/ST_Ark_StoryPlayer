@@ -179576,16 +179576,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "1$1",
           "onlineName": "1%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179606,16 +179606,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "2$1",
           "onlineName": "2%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179636,16 +179636,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "3$1",
           "onlineName": "3%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179666,16 +179666,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "4$1",
           "onlineName": "4%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179696,16 +179696,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "5$1",
           "onlineName": "5%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179726,16 +179726,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "6$1",
           "onlineName": "6%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179756,16 +179756,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "7$1",
           "onlineName": "7%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179786,16 +179786,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "8$1",
           "onlineName": "8%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179816,16 +179816,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "9$1",
           "onlineName": "9%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179846,16 +179846,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "10$1",
           "onlineName": "10%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179876,16 +179876,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 95.36,
+          "height": 103.03,
           "isBody": false,
           "isWholeBody": false,
-          "left": 7.18,
+          "left": 0.0,
           "name": "11$1",
           "onlineName": "11%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 174.73,
-          "width": 98.44
+          "top": 173.91,
+          "width": 123.38
         },
         {
           "alias": "",
@@ -179904,10 +179904,10 @@
             1.0
           ],
           "face": [
-            519.0,
-            68.0,
-            615.0,
-            161.0
+            800,
+            105,
+            988,
+            262
           ],
           "geometrySource": "prts-pos-size",
           "groupIndex": 0,
@@ -179917,8 +179917,8 @@
           "left": -525.0,
           "name": "avg_497_ctable_1$1",
           "onlineName": "avg_497_ctable_1%241",
-          "rawHeight": 1024,
-          "rawWidth": 1024,
+          "rawHeight": 1600,
+          "rawWidth": 1600,
           "top": 105.0,
           "width": 1050.0
         }
@@ -286543,16 +286543,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 62.5,
+          "height": 64.48,
           "isBody": false,
           "isWholeBody": false,
-          "left": 19.87,
+          "left": 19.73,
           "name": "1$1",
           "onlineName": "1%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 97.05,
-          "width": 75.53
+          "top": 97.11,
+          "width": 76.27
         },
         {
           "alias": "",
@@ -286573,16 +286573,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 62.5,
+          "height": 64.48,
           "isBody": false,
           "isWholeBody": false,
-          "left": 19.87,
+          "left": 19.73,
           "name": "2$1",
           "onlineName": "2%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 97.05,
-          "width": 75.53
+          "top": 97.11,
+          "width": 76.27
         },
         {
           "alias": "",
@@ -286603,16 +286603,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 62.5,
+          "height": 64.48,
           "isBody": false,
           "isWholeBody": false,
-          "left": 19.87,
+          "left": 19.73,
           "name": "3$1",
           "onlineName": "3%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 97.05,
-          "width": 75.53
+          "top": 97.11,
+          "width": 76.27
         },
         {
           "alias": "",
@@ -286633,16 +286633,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 62.5,
+          "height": 64.48,
           "isBody": false,
           "isWholeBody": false,
-          "left": 19.87,
+          "left": 19.73,
           "name": "4$1",
           "onlineName": "4%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 97.05,
-          "width": 75.53
+          "top": 97.11,
+          "width": 76.27
         },
         {
           "alias": "",
@@ -286661,10 +286661,10 @@
             1.0
           ],
           "face": [
-            691.0,
-            83.0,
-            778.0,
-            155.0
+            865,
+            104,
+            975,
+            197
           ],
           "geometrySource": "prts-pos-size",
           "groupIndex": 0,
@@ -286674,8 +286674,8 @@
           "left": -580.0,
           "name": "avg_npc_1938_1$1",
           "onlineName": "avg_npc_1938_1%241",
-          "rawHeight": 1198,
-          "rawWidth": 1198,
+          "rawHeight": 1500,
+          "rawWidth": 1500,
           "top": 25.0,
           "width": 1040.0
         }
@@ -316109,16 +316109,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "1$1",
           "onlineName": "1%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316139,16 +316139,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "2$1",
           "onlineName": "2%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316169,16 +316169,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "3$1",
           "onlineName": "3%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316199,16 +316199,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "4$1",
           "onlineName": "4%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316229,16 +316229,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "5$1",
           "onlineName": "5%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316259,16 +316259,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "6$1",
           "onlineName": "6%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316289,16 +316289,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "7$1",
           "onlineName": "7%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316319,16 +316319,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "8$1",
           "onlineName": "8%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316349,16 +316349,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "9$1",
           "onlineName": "9%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316379,16 +316379,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "10$1",
           "onlineName": "10%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316409,16 +316409,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "11$1",
           "onlineName": "11%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316439,16 +316439,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "12$1",
           "onlineName": "12%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316469,16 +316469,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "13$1",
           "onlineName": "13%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316499,16 +316499,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "14$1",
           "onlineName": "14%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316529,16 +316529,16 @@
           "face": null,
           "geometrySource": "face-rect",
           "groupIndex": 0,
-          "height": 51.18,
+          "height": 109.08,
           "isBody": false,
           "isWholeBody": false,
-          "left": -54.54,
+          "left": -67.96,
           "name": "15$1",
           "onlineName": "15%241",
           "rawHeight": 128,
           "rawWidth": 128,
-          "top": 212.29,
-          "width": 68.8
+          "top": 186.28,
+          "width": 83.07
         },
         {
           "alias": "",
@@ -316557,10 +316557,10 @@
             1.0
           ],
           "face": [
-            519.0,
-            110.0,
-            601.0,
-            171.0
+            503,
+            79,
+            602,
+            209
           ],
           "geometrySource": "prts-pos-size",
           "groupIndex": 0,

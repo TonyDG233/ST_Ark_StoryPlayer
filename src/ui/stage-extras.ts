@@ -269,8 +269,27 @@ export function createStageExtrasLayer(options: {
           baseImg.className = 'ark-sp-cutin-composite-base';
           patchImg.className = 'ark-sp-cutin-composite-face';
           const [x0, y0, x1, y1] = plan.faceRect;
-          const bw = Math.max(1, plan.baseRawWidth);
-          const bh = Math.max(1, plan.baseRawHeight);
+          const baseRawFitsFace =
+            plan.baseRawWidth > 0 &&
+            plan.baseRawHeight > 0 &&
+            x1 <= plan.baseRawWidth &&
+            y1 <= plan.baseRawHeight;
+          const bw = Math.max(
+            1,
+            baseRawFitsFace
+              ? plan.baseRawWidth
+              : baseImg.naturalWidth > 0
+                ? baseImg.naturalWidth
+                : plan.baseRawWidth,
+          );
+          const bh = Math.max(
+            1,
+            baseRawFitsFace
+              ? plan.baseRawHeight
+              : baseImg.naturalHeight > 0
+                ? baseImg.naturalHeight
+                : plan.baseRawHeight,
+          );
           patchImg.style.left = `${(x0 / bw) * 100}%`;
           patchImg.style.top = `${(y0 / bh) * 100}%`;
           patchImg.style.width = `${((x1 - x0) / bw) * 100}%`;

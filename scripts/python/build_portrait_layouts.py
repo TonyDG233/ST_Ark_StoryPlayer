@@ -758,27 +758,88 @@ def _online_groups(
     return output
 
 
+def _sync_online_face_rects(
+    entry: dict[str, Any],
+    online_payload: Mapping[str, Any],
+) -> int:
+    """用 PRTS ``character.json`` 的 ``groups[].faceRect`` 校准已漂移的本地脸区坐标。
+
+    线上运行时拉取的是 PRTS 现行贴图；若官方热修过某立绘包的贴片裁切区或基体分辨率
+    （如 ``avg_npc_2156_1``、``avg_497_ctable_1``、``avg_npc_1938_1``），沿用旧解包
+    ``char_sprite_hubs.json`` 的 ``face`` 会导致脸部贴片错位/压扁。
+    当 ``faceRect`` 漂移 > 1px 时以 PRTS 为准，并清除过期的本地 ``rawWidth/rawHeight``
+    （让运行时自动采用实载基体 ``naturalWidth/naturalHeight``）。
+    """
+    raw_groups = online_payload.get("groups")
+    sprites = entry.get("sprites")
+    if not isinstance(raw_groups, list) or not isinstance(sprites, list):
+        return 0
+    synced = 0
+    for group_index, group in enumerate(raw_groups):
+        if not isinstance(group, Mapping) or group.get("mode") != "face_overlay":
+            continue
+        online_face = _face_rect_online(group.get("faceRect"))
+        if online_face is None:
+            continue
+        prts_rect = [
+            online_face["x"],
+            online_face["y"],
+            online_face["x"] + online_face["w"],
+            online_face["y"] + online_face["h"],
+        ]
+        body = next(
+            (
+                sprite
+                for sprite in sprites
+                if isinstance(sprite, dict)
+                and sprite.get("isBody") is True
+                and sprite.get("groupIndex") == group_index
+            ),
+            None,
+        )
+        if body is None:
+            continue
+        local_face = body.get("face")
+        if isinstance(local_face, list) and len(local_face) == 4:
+            max_delta = max(abs(float(p) - float(l)) for p, l in zip(prts_rect, local_face))
+            if max_delta <= 1.0:
+                continue
+        body["face"] = prts_rect
+        body.pop("rawWidth", None)
+        body.pop("rawHeight", None)
+        synced += 1
+    return synced
+
+
 def apply_online(
     portraits: dict[str, Any],
     character: Mapping[str, Any],
     *,
     local_packs: Iterable[str] | None = None,
 ) -> dict[str, int]:
-    """在本地布局上补在线寻址信息，并追加 PRTS 独有的仅线上包（不测量、不下载图片）。"""
+    """在本地布局上补在线寻址信息，同步漂移的 PRTS ``faceRect``，并追加仅线上包（不下载图片）。"""
+    online_by_lower = {
+        pack.lower(): payload
+        for pack, payload in character.items()
+        if isinstance(pack, str) and isinstance(payload, Mapping)
+    }
     for pack, entry in portraits.items():
-        if not isinstance(entry, Mapping):
+        if not isinstance(entry, dict):
             continue
         entry["onlineBase"] = online_base(pack)
         sprites = entry.get("sprites")
         if not isinstance(sprites, list):
             continue
         for sprite in sprites:
-            if not isinstance(sprite, Mapping):
+            if not isinstance(sprite, dict):
                 continue
             name = sprite.get("name")
             if isinstance(name, str) and name:
                 sprite["onlineName"] = encode_online_name(name)
             sprite["availability"] = "local+online"
+        online_payload = online_by_lower.get(pack.lower())
+        if online_payload is not None:
+            _sync_online_face_rects(entry, online_payload)
 
     # 归属判断用完整 hub 键集（含本地缺图的包），确保「仅线上新增」严格等于 58 个差集。
     local_lower = {pack.lower() for pack in (local_packs if local_packs is not None else portraits)}

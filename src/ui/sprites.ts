@@ -600,8 +600,21 @@ export function createSpriteLayer(options: SpriteLayerOptions): SpriteLayer {
 
     const [x0, y0, x1, y1] = plan.faceRect;
     const faceRect: FaceRect = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
-    const canvasWidth = plan.baseRawWidth > 0 ? plan.baseRawWidth : base.naturalWidth;
-    const canvasHeight = plan.baseRawHeight > 0 ? plan.baseRawHeight : base.naturalHeight;
+    const baseRawFitsFace =
+      plan.baseRawWidth > 0 &&
+      plan.baseRawHeight > 0 &&
+      x1 <= plan.baseRawWidth &&
+      y1 <= plan.baseRawHeight;
+    const canvasWidth = baseRawFitsFace
+      ? plan.baseRawWidth
+      : base.naturalWidth > 0
+        ? base.naturalWidth
+        : plan.baseRawWidth;
+    const canvasHeight = baseRawFitsFace
+      ? plan.baseRawHeight
+      : base.naturalHeight > 0
+        ? base.naturalHeight
+        : plan.baseRawHeight;
     if (patchResult.status === 'fulfilled') {
       const patch = patchResult.value;
       if (

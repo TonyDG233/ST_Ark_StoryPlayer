@@ -517,6 +517,79 @@ describe('SpriteLayer', () => {
     expect(recorder.calls[1]?.slice(5)).toEqual([920, 262, 109, 90]);
   });
 
+  it('portraitLayouts 当 faceRect 超出旧 baseRawWidth 时自动退回 base.naturalWidth/Height 合成', async () => {
+    const recorder = createCanvasRecorder();
+    const portraitLayouts: PortraitLayoutTable = {
+      avg_497_ctable_1: {
+        bodySprite: 'avg_497_ctable_1$1',
+        onlineBase: 'avg_497_ctable_1',
+        geometrySource: 'prts-pos-size',
+        width: 1024,
+        height: 1024,
+        left: -512,
+        top: 0,
+        sprites: [
+          {
+            name: 'avg_497_ctable_1$1',
+            onlineName: 'avg_497_ctable_1%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: [800, 105, 1100, 262],
+            rawWidth: 1024,
+            rawHeight: 1024,
+            isBody: true,
+            isWholeBody: false,
+            geometrySource: 'prts-pos-size',
+            groupIndex: 0,
+          },
+          {
+            name: '1$1',
+            onlineName: '1%241',
+            alias: '',
+            availability: 'local+online',
+            alpha: null,
+            face: null,
+            rawWidth: 256,
+            rawHeight: 256,
+            isBody: false,
+            isWholeBody: false,
+            geometrySource: 'face-rect',
+            groupIndex: 0,
+          },
+        ],
+      },
+    };
+    const prtsLoader: AssetLoader = {
+      loadImage: async (logicalId: string) => {
+        const img = document.createElement('img');
+        if (logicalId === 'avg_497_ctable_1/avg_497_ctable_1$1') {
+          Object.defineProperty(img, 'naturalWidth', { value: 1600, configurable: true });
+          Object.defineProperty(img, 'naturalHeight', { value: 1600, configurable: true });
+        } else {
+          Object.defineProperty(img, 'naturalWidth', { value: 256, configurable: true });
+          Object.defineProperty(img, 'naturalHeight', { value: 256, configurable: true });
+        }
+        return img;
+      },
+    } as unknown as AssetLoader;
+
+    const layer = createSpriteLayer({
+      doc: document,
+      loader: prtsLoader,
+      canvasFactory: recorder.factory,
+      portraitLayouts,
+    });
+
+    const patchResult = await layer.apply([
+      { op: 'actor.enter', slot: 1, portraitId: 'avg_497_ctable_1#1$1' },
+    ]);
+    expect(patchResult.level).toBe('full');
+    expect(recorder.calls).toHaveLength(2);
+    expect(recorder.calls[0]?.slice(1)).toEqual([0, 0, 1600, 1600]);
+    expect(recorder.calls[1]?.slice(5)).toEqual([800, 105, 300, 157]);
+  });
+
   it('portraitLayouts face-patch 贴片加载失败时回退基体整图（partial）并记警告', async () => {
     const recorder = createCanvasRecorder();
     const portraitLayouts: PortraitLayoutTable = {
