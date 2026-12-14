@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.5",
+  "releasedAt": "2026-12-14T16:37:09.855Z",
+  "repo": "TonyDG233/ST_Ark_StoryPlayer",
+  "releaseBranch": "release",
+  "releaseUrl": "https://github.com/TonyDG233/ST_Ark_StoryPlayer/releases/tag/v0.1.5",
+  "tavernHelperFilename": "ark-story-player.tavernhelper.json",
+  "tavernHelperSha256": "b972b4635429402f78baabdb2a159b6c538aa2512e210036da03d280fa169bb7",
+  "tavernHelperBytes": 3432839,
+  "changelog": [
+    "修复 3 个因 PRTS 线上资源更新导致差分贴片坐标/分辨率与本地旧解包数据漂移的立绘拼接错位问题，并补全离线同步校准与运行时尺寸防线防复发：",
+    "**真理（成人形态，`avg_npc_2156_1`）**：修复表情差分贴片被压扁、领口胸针错叠到下巴处的问题（同步 PRTS 新版 `faceRect`）；",
+    "**晓歌（`avg_497_ctable_1`）**：修复立绘升至 1600×1600 后脸部横向压缩与颊侧接缝错位；",
+    "**沃尔夫（`avg_npc_1938_1`）**：修复立绘升至 1500×1500 后眼鼻轻度错位接缝。",
+    "同步修复特写切入（`CharacterCutin`）在渲染 `online-only` 或无静态原始宽高立绘时未回退到底图自然宽高导致脸部贴片偏移的隐患。"
+  ]
+}
