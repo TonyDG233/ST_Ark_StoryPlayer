@@ -175,4 +175,29 @@ describe('parseAnnotationJsonl', () => {
     expect(parsed.rejected).toEqual([]);
     expect(parsed.warnings).toEqual([]);
   });
+
+  it('兼容未闭合 <director_plan>/<think> 块、说明文字包裹围栏及未闭合围栏', () => {
+    const unclosedPlan = [
+      '<director_plan>',
+      '1. 先切罗德岛宿舍背景',
+      '2. 接阿米娅入场',
+      '```jsonl',
+      '{"slice":1,"op":"stage.set","payload":{"background":"bg_rhodesroom"}}',
+      '```',
+    ].join('\n');
+    expect(extractDirectorPlanBlock(unclosedPlan)).toContain('先切罗德岛宿舍背景');
+    const r1 = parseAnnotationJsonl(unclosedPlan);
+    expect(r1.accepted).toHaveLength(1);
+    expect(r1.rejected).toEqual([]);
+
+    const proseWrappedUnclosedFence = [
+      '以下是本楼层的分镜标注结果：',
+      '```jsonl',
+      '{"slice":1,"op":"stage.set","payload":{"background":"bg_rhodesroom"}}',
+      '{"slice":2,"op":"stage.clear","payload":{}}',
+    ].join('\n');
+    const r2 = parseAnnotationJsonl(proseWrappedUnclosedFence);
+    expect(r2.accepted.map((item) => item.slice)).toEqual([1, 2]);
+    expect(r2.rejected).toEqual([]);
+  });
 });

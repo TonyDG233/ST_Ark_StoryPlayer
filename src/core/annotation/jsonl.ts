@@ -35,21 +35,48 @@ function stripModelBlocks(text: string): string {
     .replace(/<thinking\b[\s\S]*?<\/thinking\s*>/giu, blankPreservingLines)
     .replace(/<thought\b[\s\S]*?<\/thought\s*>/giu, blankPreservingLines)
     .replace(/<think\b[\s\S]*?<\/think\s*>/giu, blankPreservingLines)
-    .replace(/<director_plan\b[\s\S]*?<\/director_plan\s*>/giu, blankPreservingLines);
+    .replace(/<director_plan\b[\s\S]*?<\/director_plan\s*>/giu, blankPreservingLines)
+    .replace(
+      /<(?:thinking|thought|think|director_plan)\b[^>]*>[\s\S]*?(?=\r?\n\s*(?:```|\{)|$)/giu,
+      blankPreservingLines,
+    );
 }
 
 /** 提取模型在 JSONL 前输出的 `<director_plan>...</director_plan>` 规划思考文本（仅供日志与评测复盘，不展示给观众）。 */
 export function extractDirectorPlanBlock(raw: string): string | null {
-  const match = /<director_plan\b[^>]*>([\s\S]*?)<\/director_plan\s*>/iu.exec(raw);
-  const inner = match?.[1]?.trim();
-  return inner && inner.length > 0 ? inner : null;
+  const closed = /<director_plan\b[^>]*>([\s\S]*?)<\/director_plan\s*>/iu.exec(raw);
+  const closedInner = closed?.[1]?.trim();
+  if (closedInner && closedInner.length > 0) {
+    return closedInner;
+  }
+  const unclosed = /<director_plan\b[^>]*>([\s\S]*?)(?=\r?\n\s*(?:```|\{)|$)/iu.exec(raw);
+  const unclosedInner = unclosed?.[1]?.trim();
+  return unclosedInner && unclosedInner.length > 0 ? unclosedInner : null;
 }
 
 /** 剥离模型输出首尾思考标签（`<think>`/`<thinking>`/`<thought>`/`<director_plan>`）与外层代码围栏，提取纯净 JSONL 文本。 */
 export function stripModelReasoningAndFence(raw: string): string {
   const stripped = stripModelBlocks(raw).trim();
-  const fenced = /^```(?:jsonl|json)?\s*\r?\n([\s\S]*?)\r?\n```$/iu.exec(stripped);
-  return fenced?.[1]?.trim() ?? stripped;
+  const exactFenced = /^```(?:jsonl|json)?\s*\r?\n([\s\S]*?)\r?\n```$/iu.exec(stripped);
+  if (exactFenced?.[1] !== undefined) {
+    return exactFenced[1].trim();
+  }
+  const embeddedBlocks: string[] = [];
+  const fenceRe = /```(?:jsonl|json)?\s*\r?\n([\s\S]*?)\r?\n```/giu;
+  for (let match = fenceRe.exec(stripped); match !== null; match = fenceRe.exec(stripped)) {
+    const body = match[1]?.trim();
+    if (body?.includes('{')) {
+      embeddedBlocks.push(body);
+    }
+  }
+  if (embeddedBlocks.length > 0) {
+    return embeddedBlocks.join('\n');
+  }
+  const unclosedFence = /```(?:jsonl|json)?\s*\r?\n([\s\S]*)$/iu.exec(stripped);
+  if (unclosedFence?.[1]?.includes('{')) {
+    return unclosedFence[1].trim();
+  }
+  return stripped;
 }
 
 /**

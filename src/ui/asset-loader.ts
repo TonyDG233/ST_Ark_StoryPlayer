@@ -27,6 +27,10 @@ export interface AssetLoaderOptions {
   clock?: TimerClock;
   /** 内存已解码图片 LRU 上限（默认桌面 48、移动端 28，控制显存占用）。 */
   maxCacheSize?: number;
+  /** 图片加载遇到 load/timeout 失败时的最大重试次数（默认 1 次，不重试 unresolved/disposed）。 */
+  maxRetries?: number;
+  /** 图片重试前的短退避等待时长（毫秒，默认 700ms）。 */
+  retryDelayMs?: number;
 }
 
 export type AssetErrorReason = 'unresolved' | 'load' | 'timeout' | 'disposed';
@@ -50,6 +54,8 @@ export class AssetLoadError extends Error {
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_IMAGE_MAX_RETRIES = 1;
+const DEFAULT_IMAGE_RETRY_DELAY_MS = 700;
 const DESKTOP_MAX_IMAGE_CACHE_SIZE = 48;
 const MOBILE_MAX_IMAGE_CACHE_SIZE = 28;
 
@@ -86,6 +92,8 @@ export class AssetLoader {
   private readonly probe: AssetLoaderOptions['probeCors'];
   private readonly timeoutMs: number;
   private readonly maxCacheSize: number;
+  private readonly maxRetries: number;
+  private readonly retryDelayMs: number;
   private readonly clock: TimerClock;
   private readonly capabilities = new Map<string, Capability>();
   private readonly probes = new Map<string, Promise<Capability>>();
@@ -101,6 +109,11 @@ export class AssetLoader {
     this.maxCacheSize = Math.max(
       4,
       Math.trunc(options.maxCacheSize ?? resolveDefaultMaxImageCacheSize(this.doc)),
+    );
+    this.maxRetries = Math.max(0, Math.trunc(options.maxRetries ?? DEFAULT_IMAGE_MAX_RETRIES));
+    this.retryDelayMs = Math.max(
+      0,
+      Math.trunc(options.retryDelayMs ?? DEFAULT_IMAGE_RETRY_DELAY_MS),
     );
     this.clock = options.clock ?? createTimerClock(this.doc);
   }
@@ -161,27 +174,32 @@ export class AssetLoader {
       return master.isConnected ? (master.cloneNode(false) as HTMLImageElement) : master;
     }
 
-    const el = this.doc.createElement('img');
-    el.decoding = 'async';
-    el.alt = '';
-
     this.maybeProbe(url);
 
     const flight = (async (): Promise<HTMLImageElement> => {
-      const settled = this.waitForImage(el, logicalId, kind, url);
-      el.src = url;
-      await settled;
-      if (typeof el.decode === 'function') {
+      let lastError: unknown;
+      for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
+        if (this.disposed) {
+          throw new AssetLoadError(logicalId, kind, url, 'disposed');
+        }
         try {
-          await el.decode();
-        } catch {
-          // 部分测试环境或 SVG 场景下 decode 不可用时不影响已完成的 load。
+          const el = await this.loadImageOnce(logicalId, kind, url);
+          if (!this.disposed) {
+            this.rememberDecodedImage(cacheKey, el);
+          }
+          return el;
+        } catch (error) {
+          lastError = error;
+          const retryable =
+            error instanceof AssetLoadError &&
+            (error.reason === 'timeout' || error.reason === 'load');
+          if (!retryable || attempt >= this.maxRetries || this.disposed) {
+            throw error;
+          }
+          await this.sleepBeforeRetry();
         }
       }
-      if (!this.disposed) {
-        this.rememberDecodedImage(cacheKey, el);
-      }
-      return el;
+      throw lastError;
     })();
 
     this.imageInflight.set(cacheKey, flight);
@@ -306,6 +324,38 @@ export class AssetLoader {
       });
     this.probes.set(domain, normalized);
     void normalized;
+  }
+
+  private async loadImageOnce(
+    logicalId: string,
+    kind: 'portrait' | 'background' | 'cg' | 'item' | 'avatar',
+    url: string,
+  ): Promise<HTMLImageElement> {
+    const el = this.doc.createElement('img');
+    el.decoding = 'async';
+    el.alt = '';
+    const settled = this.waitForImage(el, logicalId, kind, url);
+    el.src = url;
+    await settled;
+    if (typeof el.decode === 'function') {
+      try {
+        await el.decode();
+      } catch {
+        // 部分测试环境或 SVG 场景下 decode 不可用时不影响已完成的 load。
+      }
+    }
+    return el;
+  }
+
+  private sleepBeforeRetry(): Promise<void> {
+    if (this.retryDelayMs <= 0) {
+      return Promise.resolve();
+    }
+    return new Promise<void>((resolve) => {
+      this.clock.setTimeout(() => {
+        resolve();
+      }, this.retryDelayMs);
+    });
   }
 
   private waitForImage(

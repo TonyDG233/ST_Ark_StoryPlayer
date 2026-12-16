@@ -682,7 +682,7 @@ describe('Wave 6B-1：共享 DraftBeatStore 四道机械锁 + 双通道分流 + 
     expect(fastRes.repaired).toBe(true);
     expect(fastRes.modelTurns).toBe(2);
     expect(fastRes.script.ops.some((op) => op.op === 'flow.decision')).toBe(true);
-    expect(fastBodies[0]).toHaveProperty('temperature');
+    expect(fastBodies[0]).not.toHaveProperty('temperature');
     expect(fastBodies[0]).not.toHaveProperty('reasoning_effort');
     expect(fastBodies[1]?.tool_choice).toBe('none');
     expect(fastBodies[1]?.tools).toEqual(fastBodies[0]?.tools);

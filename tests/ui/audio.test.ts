@@ -678,4 +678,92 @@ describe('AudioController', () => {
     expect(native.records[1]?.el.src).toBe('');
     nativeCtrl.dispose();
   });
+
+  it('原生 <audio> 首次 Autoplay 被拦截后，unlock() 与同曲 playBgm() 可恢复播放且尊重静音与停播', async () => {
+    let allowPlay = false;
+    const records: Array<{ played: number; pauses: number; el: HTMLAudioElement }> = [];
+    const factory = (): HTMLAudioElement => {
+      let played = 0;
+      let pauses = 0;
+      const element = {
+        preload: '',
+        loop: false,
+        src: '',
+        volume: 1,
+        duration: 10,
+        currentTime: 0,
+        play: () => {
+          played += 1;
+          return allowPlay ? Promise.resolve() : Promise.reject(new Error('NotAllowedError'));
+        },
+        pause: () => {
+          pauses += 1;
+        },
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      };
+      const rec = {
+        get played() {
+          return played;
+        },
+        get pauses() {
+          return pauses;
+        },
+        el: element as unknown as HTMLAudioElement,
+      };
+      records.push(rec);
+      return rec.el;
+    };
+
+    const ctrl = new AudioController({
+      doc: document,
+      capability: () => 'blocked',
+      audioElementFactory: factory,
+    });
+
+    ctrl.playBgm('bgm-1', 'https://cdn.test/bgm1.mp3', { volume: 0.7 });
+    await flush();
+    expect(ctrl.getDiagnostics().autoplayBlocked).toBe(true);
+    expect(records[0]?.played).toBe(1);
+
+    // 用户交互后 unlock() 自动补播被拦截的原生 BGM
+    allowPlay = true;
+    ctrl.unlock();
+    await flush();
+    expect(records[0]?.played).toBe(2);
+    expect(ctrl.getDiagnostics().autoplayBlocked).toBe(false);
+
+    // 再次模拟新曲被拦截，用户切到同曲 playBgm() 也应触发补播
+    allowPlay = false;
+    ctrl.playBgm('bgm-2', 'https://cdn.test/bgm2.mp3', { volume: 0.8 });
+    await flush();
+    expect(ctrl.getDiagnostics().autoplayBlocked).toBe(true);
+    expect(records[1]?.played).toBe(1);
+
+    allowPlay = true;
+    ctrl.playBgm('bgm-2', 'https://cdn.test/bgm2.mp3', { volume: 0.8 });
+    await flush();
+    expect(records[1]?.played).toBe(2);
+    expect(ctrl.getDiagnostics().autoplayBlocked).toBe(false);
+
+    // 若用户已静音或已停播，unlock() 不得强制补播
+    allowPlay = false;
+    ctrl.playBgm('bgm-3', 'https://cdn.test/bgm3.mp3');
+    await flush();
+    expect(ctrl.getDiagnostics().autoplayBlocked).toBe(true);
+    const playedBeforeMute = records[2]?.played ?? 0;
+    ctrl.setMuted(true);
+    allowPlay = true;
+    ctrl.unlock();
+    await flush();
+    expect(records[2]?.played).toBe(playedBeforeMute);
+
+    ctrl.setMuted(false);
+    ctrl.stopBgm(0);
+    ctrl.unlock();
+    await flush();
+    expect(records[2]?.played).toBe(playedBeforeMute);
+
+    ctrl.dispose();
+  });
 });

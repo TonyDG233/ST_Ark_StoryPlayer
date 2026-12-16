@@ -105,6 +105,7 @@ export function clampStage2BatchMaxLines(raw?: number): number {
 }
 
 const DEFAULT_ENGINE_REQUEST_TIMEOUT_MS = 480_000;
+const DEFAULT_SSE_IDLE_TIMEOUT_MS = 180_000;
 
 export type DirectorPipelineMode = 'auto' | 'two-stage' | 'single';
 
@@ -428,18 +429,24 @@ export interface DirectorEngineResult {
   readonly latencyMs: number;
 }
 
-interface OpenAiChatResponse {
+export interface OpenAiToolCall {
+  id?: string;
+  type?: string;
+  function?: { name?: string; arguments?: string };
+  thought_signature?: string | null;
+  extra_content?: Record<string, unknown>;
+}
+
+export interface OpenAiChatResponse {
   choices?: Array<{
     finish_reason?: string | null;
     message?: {
       role?: string;
       content?: string | null;
       reasoning_content?: string | null;
-      tool_calls?: Array<{
-        id?: string;
-        type?: string;
-        function?: { name?: string; arguments?: string };
-      }>;
+      thought_signature?: string | null;
+      extra_content?: Record<string, unknown>;
+      tool_calls?: OpenAiToolCall[];
     };
   }>;
   usage?: {
@@ -453,6 +460,278 @@ interface OpenAiChatResponse {
   };
   error?: { message?: string };
   message?: string;
+}
+
+interface OpenAiSseDeltaToolCall {
+  index?: number;
+  id?: string;
+  type?: string;
+  function?: { name?: string; arguments?: string };
+  thought_signature?: string | null;
+  extra_content?: Record<string, unknown>;
+}
+
+interface OpenAiSseChunk {
+  choices?: Array<{
+    finish_reason?: string | null;
+    delta?: {
+      role?: string;
+      content?: string | null;
+      reasoning_content?: string | null;
+      reasoning?: string | null;
+      thought_signature?: string | null;
+      extra_content?: Record<string, unknown>;
+      tool_calls?: OpenAiSseDeltaToolCall[];
+    };
+  }>;
+  usage?: OpenAiChatResponse['usage'];
+  error?: { message?: string };
+  message?: string;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function mergeExtraContent(
+  target: Record<string, unknown> | undefined,
+  incoming: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+  if (!isPlainRecord(incoming)) {
+    return target;
+  }
+  const base: Record<string, unknown> = target !== undefined ? { ...target } : {};
+  for (const [k, v] of Object.entries(incoming)) {
+    if (isPlainRecord(v) && isPlainRecord(base[k])) {
+      base[k] = { ...(base[k] as Record<string, unknown>), ...v };
+    } else if (v !== undefined) {
+      base[k] = v;
+    }
+  }
+  return base;
+}
+
+export interface OpenAiSseAggregator {
+  pushText(chunkText: string): void;
+  finish(): OpenAiChatResponse;
+}
+
+/** 纯状态机：增量聚合 OpenAI / DeepSeek / Gemini 兼容 SSE 流片段为标准 `OpenAiChatResponse`。 */
+export function createOpenAiSseAggregator(): OpenAiSseAggregator {
+  let lineBuffer = '';
+  let content = '';
+  let hasContent = false;
+  let reasoningContent = '';
+  let thoughtSignature: string | undefined;
+  let extraContent: Record<string, unknown> | undefined;
+  let finishReason: string | null = null;
+  let usage: OpenAiChatResponse['usage'];
+  let sawChoice = false;
+  let streamError: { message?: string } | undefined;
+  const toolCallsByIndex = new Map<
+    number,
+    {
+      id: string;
+      type: string;
+      name: string;
+      arguments: string;
+      thought_signature?: string;
+      extra_content?: Record<string, unknown>;
+    }
+  >();
+
+  const processLine = (rawLine: string): void => {
+    const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
+    if (line.length === 0 || line.startsWith(':')) {
+      return;
+    }
+    if (!line.startsWith('data:')) {
+      return;
+    }
+    const payload = line.slice(5).trim();
+    if (payload.length === 0 || payload === '[DONE]') {
+      return;
+    }
+    let chunk: OpenAiSseChunk;
+    try {
+      chunk = JSON.parse(payload) as OpenAiSseChunk;
+    } catch {
+      return;
+    }
+    if (chunk.error !== undefined) {
+      streamError = chunk.error;
+    }
+    if (chunk.usage !== undefined && chunk.usage !== null) {
+      usage = chunk.usage;
+    }
+    const choice = Array.isArray(chunk.choices) ? chunk.choices[0] : undefined;
+    if (choice === undefined) {
+      return;
+    }
+    sawChoice = true;
+    if (typeof choice.finish_reason === 'string' && choice.finish_reason.length > 0) {
+      finishReason = choice.finish_reason;
+    }
+    const delta = choice.delta;
+    if (delta === undefined) {
+      return;
+    }
+    if (typeof delta.content === 'string') {
+      content += delta.content;
+      hasContent = true;
+    }
+    const reasoningPart =
+      typeof delta.reasoning_content === 'string'
+        ? delta.reasoning_content
+        : typeof delta.reasoning === 'string'
+          ? delta.reasoning
+          : undefined;
+    if (reasoningPart !== undefined && reasoningPart.length > 0) {
+      reasoningContent += reasoningPart;
+    }
+    if (typeof delta.thought_signature === 'string' && delta.thought_signature.length > 0) {
+      thoughtSignature = delta.thought_signature;
+    }
+    if (isPlainRecord(delta.extra_content)) {
+      extraContent = mergeExtraContent(extraContent, delta.extra_content);
+    }
+    if (Array.isArray(delta.tool_calls)) {
+      for (const tc of delta.tool_calls) {
+        const idx = typeof tc.index === 'number' && Number.isInteger(tc.index) ? tc.index : 0;
+        let acc = toolCallsByIndex.get(idx);
+        if (acc === undefined) {
+          acc = { id: '', type: 'function', name: '', arguments: '' };
+          toolCallsByIndex.set(idx, acc);
+        }
+        if (typeof tc.id === 'string' && tc.id.length > 0) {
+          acc.id = tc.id;
+        }
+        if (typeof tc.type === 'string' && tc.type.length > 0) {
+          acc.type = tc.type;
+        }
+        if (typeof tc.function?.name === 'string' && tc.function.name.length > 0) {
+          acc.name += tc.function.name;
+        }
+        if (typeof tc.function?.arguments === 'string' && tc.function.arguments.length > 0) {
+          acc.arguments += tc.function.arguments;
+        }
+        if (typeof tc.thought_signature === 'string' && tc.thought_signature.length > 0) {
+          acc.thought_signature = tc.thought_signature;
+        }
+        if (isPlainRecord(tc.extra_content)) {
+          acc.extra_content = mergeExtraContent(acc.extra_content, tc.extra_content);
+        }
+      }
+    }
+  };
+
+  return {
+    pushText(chunkText: string): void {
+      lineBuffer += chunkText;
+      let nl = lineBuffer.indexOf('\n');
+      while (nl >= 0) {
+        processLine(lineBuffer.slice(0, nl));
+        lineBuffer = lineBuffer.slice(nl + 1);
+        nl = lineBuffer.indexOf('\n');
+      }
+    },
+    finish(): OpenAiChatResponse {
+      if (lineBuffer.length > 0) {
+        processLine(lineBuffer);
+        lineBuffer = '';
+      }
+      if (streamError !== undefined && !sawChoice) {
+        return { error: streamError };
+      }
+      const orderedToolCalls: OpenAiToolCall[] = [...toolCallsByIndex.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([, acc]) => ({
+          ...(acc.id.length > 0 ? { id: acc.id } : {}),
+          type: acc.type,
+          function: {
+            name: acc.name,
+            arguments: acc.arguments,
+          },
+          ...(acc.thought_signature !== undefined
+            ? { thought_signature: acc.thought_signature }
+            : {}),
+          ...(acc.extra_content !== undefined ? { extra_content: acc.extra_content } : {}),
+        }));
+      const message: NonNullable<NonNullable<OpenAiChatResponse['choices']>[number]['message']> = {
+        role: 'assistant',
+        content: hasContent ? content : orderedToolCalls.length > 0 ? null : content,
+        ...(reasoningContent.length > 0 ? { reasoning_content: reasoningContent } : {}),
+        ...(thoughtSignature !== undefined ? { thought_signature: thoughtSignature } : {}),
+        ...(extraContent !== undefined ? { extra_content: extraContent } : {}),
+        ...(orderedToolCalls.length > 0 ? { tool_calls: orderedToolCalls } : {}),
+      };
+      return {
+        choices: sawChoice
+          ? [
+              {
+                finish_reason: finishReason,
+                message,
+              },
+            ]
+          : [],
+        ...(usage !== undefined ? { usage } : {}),
+        ...(streamError !== undefined ? { error: streamError } : {}),
+      };
+    },
+  };
+}
+
+/** 增量读取 `ReadableStream<Uint8Array>` 形态的 SSE 响应体并维护 chunk 空闲超时。 */
+export async function consumeOpenAiSseStream(
+  body: ReadableStream<Uint8Array>,
+  options?: {
+    readonly idleTimeoutMs?: number;
+    readonly onIdleTimeout?: () => void;
+  },
+): Promise<OpenAiChatResponse> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  const aggregator = createOpenAiSseAggregator();
+  const idleMs = options?.idleTimeoutMs ?? DEFAULT_SSE_IDLE_TIMEOUT_MS;
+  let idleTimer: ReturnType<typeof setTimeout> | null = null;
+  const resetIdleTimer = (): void => {
+    if (idleTimer !== null) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+    if (idleMs > 0 && options?.onIdleTimeout !== undefined) {
+      idleTimer = setTimeout(() => {
+        options.onIdleTimeout?.();
+      }, idleMs);
+    }
+  };
+  try {
+    resetIdleTimer();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      resetIdleTimer();
+      if (value !== undefined && value.byteLength > 0) {
+        aggregator.pushText(decoder.decode(value, { stream: true }));
+      }
+    }
+    const tail = decoder.decode();
+    if (tail.length > 0) {
+      aggregator.pushText(tail);
+    }
+    return aggregator.finish();
+  } finally {
+    if (idleTimer !== null) {
+      clearTimeout(idleTimer);
+    }
+    try {
+      reader.releaseLock();
+    } catch {
+      // 忽略已释放锁异常
+    }
+  }
 }
 
 interface MutableUsageAcc {
@@ -575,13 +854,14 @@ function normalizePlayerNames(raw?: readonly string[]): readonly string[] {
   return [...names];
 }
 
-function buildAssistantHistoryEntry(
-  msg: { content?: string | null; reasoning_content?: string | null },
-  toolCalls?: Array<{
-    id?: string;
-    type?: string;
-    function?: { name?: string; arguments?: string };
-  }>,
+export function buildAssistantHistoryEntry(
+  msg: {
+    content?: string | null;
+    reasoning_content?: string | null;
+    thought_signature?: string | null;
+    extra_content?: Record<string, unknown>;
+  },
+  toolCalls?: OpenAiToolCall[],
   fallbackContent?: string,
 ): Record<string, unknown> {
   const entry: Record<string, unknown> = {
@@ -590,6 +870,12 @@ function buildAssistantHistoryEntry(
   };
   if (typeof msg.reasoning_content === 'string' && msg.reasoning_content.length > 0) {
     entry.reasoning_content = msg.reasoning_content;
+  }
+  if (typeof msg.thought_signature === 'string' && msg.thought_signature.length > 0) {
+    entry.thought_signature = msg.thought_signature;
+  }
+  if (isPlainRecord(msg.extra_content)) {
+    entry.extra_content = msg.extra_content;
   }
   if (toolCalls !== undefined && toolCalls.length > 0) {
     entry.tool_calls = toolCalls;
@@ -1407,6 +1693,7 @@ export async function runDirectorEngine(
     readonly durationMs: number;
   }> {
     const ctrl = new AbortController();
+    let idleTimedOut = false;
     const timer = setTimeout(() => ctrl.abort(), requestTimeoutMs);
     const onExternalAbort = () => ctrl.abort();
     if (options.signal !== undefined) {
@@ -1419,41 +1706,85 @@ export async function runDirectorEngine(
     const turnStartedAt = Date.now();
     try {
       const omitTemp = shouldOmitTemperature(settings.model, params.effort);
-      const tempVal = params.temperature ?? settings.temperature ?? 0.2;
-      const bodyPayload: Record<string, unknown> = {
-        model: settings.model,
-        messages: params.messages,
-        ...(!omitTemp ? { temperature: tempVal } : {}),
-        ...(params.effort.length > 0 ? { reasoning_effort: params.effort } : {}),
-        ...(maxOutputTokens > 0 ? { max_tokens: maxOutputTokens } : {}),
-        ...(params.tools.length > 0
-          ? { tools: params.tools, tool_choice: params.allowTools ? 'auto' : 'none' }
-          : {}),
-      };
-      const resp = await fetchImpl(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(settings.apiKey.trim().length > 0
-            ? { Authorization: `Bearer ${settings.apiKey.trim()}` }
+      const rawTemp = params.temperature ?? settings.temperature;
+      const hasExplicitTemp = typeof rawTemp === 'number' && Number.isFinite(rawTemp);
+      const sendRequest = async (includeStreamOptions: boolean): Promise<Response> => {
+        const bodyPayload: Record<string, unknown> = {
+          model: settings.model,
+          messages: params.messages,
+          stream: true,
+          ...(includeStreamOptions ? { stream_options: { include_usage: true } } : {}),
+          ...(!omitTemp && hasExplicitTemp ? { temperature: rawTemp } : {}),
+          ...(params.effort.length > 0 ? { reasoning_effort: params.effort } : {}),
+          ...(maxOutputTokens > 0 ? { max_tokens: maxOutputTokens } : {}),
+          ...(params.tools.length > 0
+            ? { tools: params.tools, tool_choice: params.allowTools ? 'auto' : 'none' }
             : {}),
-        },
-        body: JSON.stringify(bodyPayload),
-        signal: ctrl.signal,
-      });
-      const text = await resp.text();
+        };
+        return fetchImpl(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(settings.apiKey.trim().length > 0
+              ? { Authorization: `Bearer ${settings.apiKey.trim()}` }
+              : {}),
+          },
+          body: JSON.stringify(bodyPayload),
+          signal: ctrl.signal,
+        });
+      };
+
+      let resp = await sendRequest(true);
       let parsed: OpenAiChatResponse | null = null;
-      try {
-        parsed = JSON.parse(text) as OpenAiChatResponse;
-      } catch {
-        // 下方统一报错
+      let rawText = '';
+
+      if (!resp.ok && resp.status === 400) {
+        rawText = await resp.text();
+        if (/stream_options/iu.test(rawText)) {
+          resp = await sendRequest(false);
+          rawText = '';
+        }
       }
-      if (!resp.ok) {
-        const msg = parsed?.error?.message ?? parsed?.message ?? text.slice(0, 240);
-        throw new Error(`导演接口返回 HTTP ${resp.status}：${msg}`);
+
+      const contentType = resp.headers?.get?.('content-type') ?? '';
+      const isEventStream =
+        resp.ok &&
+        /text\/event-stream/iu.test(contentType) &&
+        resp.body !== null &&
+        resp.body !== undefined;
+
+      if (isEventStream && resp.body !== null) {
+        const sseIdleTimeoutMs = Math.min(DEFAULT_SSE_IDLE_TIMEOUT_MS, requestTimeoutMs);
+        parsed = await consumeOpenAiSseStream(resp.body, {
+          idleTimeoutMs: sseIdleTimeoutMs,
+          onIdleTimeout: () => {
+            idleTimedOut = true;
+            ctrl.abort();
+          },
+        });
+      } else {
+        const text = rawText.length > 0 ? rawText : await resp.text();
+        try {
+          parsed = JSON.parse(text) as OpenAiChatResponse;
+        } catch {
+          // 兼容部分反代未返回 text/event-stream 响应头但实际输出 SSE 文本的场景
+          if (resp.ok && /^\s*(?:data:|event:|:)/mu.test(text)) {
+            const agg = createOpenAiSseAggregator();
+            agg.pushText(text);
+            parsed = agg.finish();
+          }
+        }
+        if (!resp.ok) {
+          const msg = parsed?.error?.message ?? parsed?.message ?? text.slice(0, 240);
+          throw new Error(`导演接口返回 HTTP ${resp.status}：${msg}`);
+        }
       }
+
       if (parsed === null || !Array.isArray(parsed.choices) || parsed.choices.length === 0) {
-        throw new Error('导演接口响应缺少有效 choices');
+        const errMsg = parsed?.error?.message;
+        throw new Error(
+          errMsg ? `导演接口流式响应异常：${errMsg}` : '导演接口响应缺少有效 choices',
+        );
       }
       const turnUsage = extractTurnUsage(parsed.usage);
       addToUsageAcc(totalUsage, turnUsage);
@@ -1462,6 +1793,12 @@ export async function runDirectorEngine(
       if (ctrl.signal.aborted) {
         if (options.signal?.aborted) {
           throw new Error('导演请求已取消');
+        }
+        if (idleTimedOut) {
+          const idleSec = Math.round(
+            Math.min(DEFAULT_SSE_IDLE_TIMEOUT_MS, requestTimeoutMs) / 1000,
+          );
+          throw new Error(`导演流式响应空闲超时（超过 ${idleSec} 秒未收到数据）`);
         }
         throw new Error(`导演请求超时（超过 ${Math.round(requestTimeoutMs / 1000)} 秒）`);
       }

@@ -104,6 +104,7 @@ interface BgmEntry {
   stop(fadeMs?: number): void;
   setScriptVolume(value: number, fadeMs?: number): void;
   syncMaster(): void;
+  resumeIfBlocked(): void;
 }
 
 interface SfxChannelEntry {
@@ -321,6 +322,7 @@ export class AudioController {
         () => undefined,
       );
     }
+    this.bgm?.resumeIfBlocked();
   }
 
   playBgm(logicalId: string, url: string | null, options: PlayBgmOptions = {}): void {
@@ -352,6 +354,7 @@ export class AudioController {
       this.bgmLogicalId = logicalId;
       this.scriptBgmVolume = nextScriptVol;
       this.bgm.setScriptVolume(nextScriptVol, fadeMs);
+      this.bgm.resumeIfBlocked();
       return;
     }
     if (
@@ -731,22 +734,31 @@ export class AudioController {
     this.activeRamps.set(element, firstHandle);
   }
 
-  private safePlay(element: HTMLAudioElement): void {
+  private safePlay(
+    element: HTMLAudioElement,
+    hooks?: { readonly onSuccess?: () => void; readonly onBlocked?: () => void },
+  ): void {
     try {
       const result: unknown = element.play();
       if (isThenable(result)) {
         result.then(
           () => {
             this.autoplayBlocked = false;
+            hooks?.onSuccess?.();
           },
           (error: unknown) => {
             this.autoplayBlocked = true;
+            hooks?.onBlocked?.();
             this.warn(`自动播放受限，保持静音：${describeError(error)}`);
           },
         );
+      } else {
+        this.autoplayBlocked = false;
+        hooks?.onSuccess?.();
       }
     } catch (error) {
       this.autoplayBlocked = true;
+      hooks?.onBlocked?.();
       this.warn(`自动播放受限，保持静音：${describeError(error)}`);
     }
   }
@@ -794,9 +806,22 @@ export class AudioController {
     let standbyEl: HTMLAudioElement | null = null;
     let scriptVol = clamp01(initialScriptVol);
     let stopped = false;
+    let blocked = false;
     let crossfadeSec = 0;
     let crossfading = false;
     const targetVol = () => clamp01(scriptVol * this.effectiveMasterBgm());
+    const playEl = (el: HTMLAudioElement): void => {
+      this.safePlay(el, {
+        onSuccess: () => {
+          blocked = false;
+        },
+        onBlocked: () => {
+          if (!stopped) {
+            blocked = true;
+          }
+        },
+      });
+    };
 
     const triggerCrossfade = (): void => {
       if (stopped || crossfading || crossfadeSec <= 0) {
@@ -886,7 +911,7 @@ export class AudioController {
     activeEl.src = url;
     activeEl.volume = fadeMs > 0 ? 0 : targetVol();
     activeEl.addEventListener('loadedmetadata', onLoadedMetadata);
-    this.safePlay(activeEl);
+    playEl(activeEl);
     if (fadeMs > 0) {
       this.ramp(activeEl, targetVol(), fadeMs);
     }
@@ -898,6 +923,7 @@ export class AudioController {
           return;
         }
         stopped = true;
+        blocked = false;
         activeEl.removeEventListener('loadedmetadata', onLoadedMetadata);
         activeEl.removeEventListener('timeupdate', onTimeUpdate);
         activeEl.removeEventListener('ended', onEndedFallback);
@@ -926,6 +952,14 @@ export class AudioController {
           standbyEl.volume = Math.min(standbyEl.volume, targetVol());
         }
       },
+      resumeIfBlocked: () => {
+        if (stopped || this.disposed || this.userMuted) {
+          return;
+        }
+        if (blocked || this.autoplayBlocked) {
+          playEl(activeEl);
+        }
+      },
     };
   }
 
@@ -951,8 +985,21 @@ export class AudioController {
 
     let switched = false;
     let stopped = false;
+    let blocked = false;
     let loopCrossfadeSec = 0;
     let loopCrossfading = false;
+    const playEl = (el: HTMLAudioElement): void => {
+      this.safePlay(el, {
+        onSuccess: () => {
+          blocked = false;
+        },
+        onBlocked: () => {
+          if (!stopped) {
+            blocked = true;
+          }
+        },
+      });
+    };
 
     const triggerLoopCrossfade = (): void => {
       if (stopped || !switched || loopCrossfading || loopCrossfadeSec <= 0) {
@@ -1048,7 +1095,7 @@ export class AudioController {
     };
 
     intro.addEventListener('timeupdate', onTimeUpdate);
-    this.safePlay(intro);
+    playEl(intro);
     if (fadeMs > 0) {
       this.ramp(intro, targetVol(), fadeMs);
     }
@@ -1061,6 +1108,7 @@ export class AudioController {
           return;
         }
         stopped = true;
+        blocked = false;
         intro.removeEventListener('timeupdate', onTimeUpdate);
         activeLoop.removeEventListener('loadedmetadata', onLoopLoadedMetadata);
         activeLoop.removeEventListener('timeupdate', onLoopTimeUpdate);
@@ -1094,6 +1142,14 @@ export class AudioController {
           if (standbyLoop !== null && loopCrossfading) {
             standbyLoop.volume = Math.min(standbyLoop.volume, targetVol());
           }
+        }
+      },
+      resumeIfBlocked: () => {
+        if (stopped || this.disposed || this.userMuted) {
+          return;
+        }
+        if (blocked || this.autoplayBlocked) {
+          playEl(switched ? activeLoop : intro);
         }
       },
     };
@@ -1664,6 +1720,7 @@ export class AudioController {
           this.masterBgmGain.gain.value = this.effectiveMasterBgm();
         }
       },
+      resumeIfBlocked: () => undefined,
     });
   }
 

@@ -910,6 +910,7 @@ export function createStExtensionRuntime(
     needsMobileFullscreenRecovery = false;
     root.hidden = false;
     controller.skin.setVisible(true);
+    controller.renderer.getAudio().unlock();
     void screenWakeLock.acquire();
     tryEnterMobileNativeLandscape();
     scheduleViewportSync();

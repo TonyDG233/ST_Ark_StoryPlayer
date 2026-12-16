@@ -82,6 +82,7 @@ describe('AssetLoader', () => {
     const loader = new AssetLoader({
       doc: document,
       resolver: createResolver({ bg: 'https://cdn.test/bg.png' }),
+      maxRetries: 0,
     });
 
     const pending = loader.loadImage('bg', 'background');
@@ -169,6 +170,7 @@ describe('AssetLoader', () => {
       doc: document,
       resolver: createResolver({ slow: 'https://cdn.test/slow.png' }),
       timeoutMs: 5,
+      retryDelayMs: 5,
     });
 
     await expect(loader.loadImage('slow', 'cg')).rejects.toMatchObject({
@@ -232,5 +234,46 @@ describe('AssetLoader', () => {
     expect(loader.getCacheSize()).toBe(2);
     loader.dispose();
     expect(loader.getCacheSize()).toBe(0);
+  });
+
+  it('图片瞬时 load 失败与 timeout 均自动重试一次并成功，unresolved 不重试', async () => {
+    const images = captureImages();
+    const loader = new AssetLoader({
+      doc: document,
+      resolver: createResolver({
+        flaky: 'https://cdn.test/flaky.png',
+        slowThenOk: 'https://cdn.test/slow.png',
+      }),
+      maxRetries: 1,
+      retryDelayMs: 5,
+      timeoutMs: 15,
+    });
+
+    // 1. 首次 error，重试后成功
+    const p1 = loader.loadImage('flaky', 'portrait');
+    expect(images).toHaveLength(1);
+    images[0]?.dispatchEvent(new Event('error'));
+    await new Promise((r) => setTimeout(r, 15));
+    expect(images).toHaveLength(2);
+    images[1]?.dispatchEvent(new Event('load'));
+    const img1 = await p1;
+    expect(img1.src).toBe('https://cdn.test/flaky.png');
+
+    // 2. 首次 timeout，重试后成功
+    const p2 = loader.loadImage('slowThenOk', 'portrait');
+    expect(images).toHaveLength(3);
+    await new Promise((r) => setTimeout(r, 25));
+    expect(images).toHaveLength(4);
+    images[3]?.dispatchEvent(new Event('load'));
+    const img2 = await p2;
+    expect(img2.src).toBe('https://cdn.test/slow.png');
+
+    // 3. unresolved 立即失败且不创建任何 Image
+    const countBefore = images.length;
+    await expect(loader.loadImage('missing', 'portrait')).rejects.toMatchObject({
+      reason: 'unresolved',
+    });
+    expect(images).toHaveLength(countBefore);
+    loader.dispose();
   });
 });

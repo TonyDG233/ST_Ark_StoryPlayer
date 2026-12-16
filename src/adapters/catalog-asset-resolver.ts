@@ -59,23 +59,55 @@ function encodeSegmentIfNeeded(segment: string): string {
  * `portrait_layouts.json` 中部分包的 `onlineBase` 目录段被统一转成了小写（如 `char_259_jessica_1/`），
  * 而 PRTS CDN 实际路径与 `bodySprite` 前缀大小写一致（如 `char_259_Jessica_1/`、`avg_502_Yato_1/`、`char_264_Mountain_1/`）。
  */
-function restorePrtsPortraitDirCasing(
+export function restorePrtsPortraitDirCasing(
   onlinePack: string,
   bodySprite: string | null | undefined,
+  sprites?: ReadonlyArray<{ readonly name: string; readonly onlineName?: string | null }>,
 ): string {
-  if (typeof bodySprite !== 'string' || bodySprite.length === 0) {
-    return onlinePack;
-  }
   const trimmed = onlinePack.replace(/\/+$/u, '');
   const lastSlash = trimmed.lastIndexOf('/');
   const dirSeg = lastSlash >= 0 ? trimmed.slice(lastSlash + 1) : trimmed;
   if (dirSeg.length === 0) {
     return onlinePack;
   }
-  if (bodySprite.toLowerCase().startsWith(dirSeg.toLowerCase())) {
-    const canonicalDir = bodySprite.slice(0, dirSeg.length);
-    if (canonicalDir !== dirSeg) {
-      return lastSlash >= 0 ? `${trimmed.slice(0, lastSlash + 1)}${canonicalDir}` : canonicalDir;
+  const dirLower = dirSeg.toLowerCase();
+  const tryCandidate = (raw: string | null | undefined): string | null => {
+    if (typeof raw !== 'string' || raw.length < dirSeg.length) {
+      return null;
+    }
+    const clean = raw.replace(/^\/+/u, '').replace(/\.png$/iu, '');
+    if (clean.toLowerCase().startsWith(dirLower)) {
+      const canonicalDir = clean.slice(0, dirSeg.length);
+      if (canonicalDir !== dirSeg) {
+        return lastSlash >= 0 ? `${trimmed.slice(0, lastSlash + 1)}${canonicalDir}` : canonicalDir;
+      }
+      return onlinePack;
+    }
+    return null;
+  };
+
+  const fromBody = tryCandidate(bodySprite);
+  if (fromBody !== null) {
+    return fromBody;
+  }
+  if (sprites !== undefined) {
+    for (const item of sprites) {
+      const fromName = tryCandidate(item.name);
+      if (fromName !== null) {
+        return fromName;
+      }
+      if (typeof item.onlineName === 'string' && item.onlineName.length > 0) {
+        let decoded = item.onlineName;
+        try {
+          decoded = decodeURIComponent(item.onlineName);
+        } catch {
+          // 保留原串继续匹配
+        }
+        const fromOnline = tryCandidate(decoded) ?? tryCandidate(item.onlineName);
+        if (fromOnline !== null) {
+          return fromOnline;
+        }
+      }
     }
   }
   return onlinePack;
@@ -164,8 +196,12 @@ export function createCatalogAssetResolver(sources: CatalogAssetResolverSources)
         (item) => item.name.toLowerCase() === spriteName.toLowerCase(),
       );
       const rawOnlinePack = pack?.onlineBase ?? packId.toLowerCase();
-      const onlinePack = restorePrtsPortraitDirCasing(rawOnlinePack, pack?.bodySprite);
-      const onlineName = sprite?.onlineName ?? spriteName.toLowerCase();
+      const onlinePack = restorePrtsPortraitDirCasing(
+        rawOnlinePack,
+        pack?.bodySprite,
+        pack?.sprites,
+      );
+      const onlineName = sprite?.onlineName ?? sprite?.name ?? spriteName;
       if (!allowFallback && pack === undefined) {
         return null;
       }

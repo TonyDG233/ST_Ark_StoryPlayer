@@ -14,7 +14,7 @@ import {
 } from '../core/compile/portrait-auto-frame';
 import type { PortraitLayoutPack, PortraitLayoutTable } from '../core/data/catalogs';
 import type { StageOp } from '../core/ir/schema';
-import type { AssetLoader } from './asset-loader';
+import { AssetLoadError, type AssetLoader } from './asset-loader';
 import { createTimerClock, type TimerClock } from './internal/clock';
 import {
   type ActorBoxGeometry,
@@ -186,6 +186,10 @@ function createDefaultCanvasFactory(doc: Document): CanvasFactory {
 }
 
 function describeError(error: unknown): string {
+  if (error instanceof AssetLoadError) {
+    const target = error.url ?? '未解析到 URL';
+    return `${error.message} [reason=${error.reason}, url=${target}]`;
+  }
   return error instanceof Error ? error.message : String(error);
 }
 
